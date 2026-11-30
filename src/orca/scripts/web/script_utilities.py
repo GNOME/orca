@@ -2549,9 +2549,7 @@ class Utilities(script_utilities.Utilities):
         has_explicit_name = AXUtilities.has_explicit_name(obj)
         if not (AXUtilities.is_image_or_canvas(obj) or AXUtilities.is_svg(obj)):
             rv = False
-        if rv and (
-            AXObject.get_name(obj) or AXObject.get_description(obj) or self.has_long_desc(obj)
-        ):
+        if rv and (AXObject.get_name(obj) or AXObject.get_description(obj)):
             rv = False
         if rv and self.is_clickable_element(obj) and not has_explicit_name:
             rv = False
@@ -2624,13 +2622,6 @@ class Utilities(script_utilities.Utilities):
 
         self._cache.set_for_object(namespace, obj, rv)
         return rv
-
-    def has_long_desc(self, obj: Atspi.Accessible) -> bool:
-        """Returns true if obj has a long description."""
-
-        if not (obj and self.in_document_content(obj)):
-            return False
-        return AXUtilities.has_action(obj, "showlongdesc")
 
     def infer_label_for(self, obj: Atspi.Accessible) -> tuple[str | None, list[Atspi.Accessible]]:
         """Attempts to infer the text serving as the functional label for obj."""

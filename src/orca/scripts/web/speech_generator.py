@@ -259,21 +259,6 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_accessible_description(obj)
 
     @log_generator_output
-    def _generate_has_long_description(self, obj: Atspi.Accessible) -> list[Any]:
-        if self._only_speak_displayed_text():
-            return []
-
-        if not self._script.utilities.in_document_content(obj):
-            return []
-
-        if not self._script.utilities.has_long_desc(obj):
-            return []
-
-        result: list[Any] = [object_properties.STATE_HAS_LONGDESC]
-        result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
-        return result
-
-    @log_generator_output
     def _generate_has_details(self, obj: Atspi.Accessible) -> list[Any]:
         if self._only_speak_displayed_text():
             return []

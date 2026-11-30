@@ -494,10 +494,6 @@ STATE_COLLAPSED = _("collapsed")
 # means the item's children are not showing; expanded means they are.
 STATE_EXPANDED = _("expanded")
 
-# Translators: This is a state which applies to elements in document content
-# which have a longdesc attribute. http://www.w3.org/TR/WCAG20-TECHS/H45.html
-STATE_HAS_LONGDESC = _("has long description")
-
 # Translators: This is a state which applies to the orientation of widgets
 # such as sliders and scroll bars.
 STATE_HORIZONTAL = _("horizontal")
@@ -655,7 +651,6 @@ RADIO_BUTTON_INDICATORS_SOUND = ["unselected", "selected"]
 SWITCH_INDICATORS_SOUND = ["off", "on"]
 TOGGLE_BUTTON_INDICATORS_SOUND = ["not_pressed", "pressed"]
 STATE_CLICKABLE_SOUND = "clickable"
-STATE_HAS_LONGDESC_SOUND = "haslongdesc"
 STATE_INSENSITIVE_SOUND = "insensitive"
 STATE_MULTISELECT_SOUND = "multiselect"
 STATE_READ_ONLY_SOUND = "readonly"

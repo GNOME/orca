@@ -841,14 +841,6 @@ class Utilities:
 
         return False
 
-    def has_long_desc(
-        self,
-        obj: Atspi.Accessible,  # pylint: disable=unused-argument
-    ) -> bool:
-        """Returns true if obj has a longdesc (deprecated web attribute)."""
-
-        return False
-
     def has_meaningful_toggle_action(self, obj: Atspi.Accessible) -> bool:
         """Returns true if obj has a toggle action that is meaningful. Because app bugs."""
 

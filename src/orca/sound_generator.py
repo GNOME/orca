@@ -126,18 +126,6 @@ class SoundGenerator(generator.Generator):
 
         return []
 
-    def _generate_has_long_description(self, obj: Atspi.Accessible) -> list[Any]:
-        """Returns an array of sounds indicating obj has a longdesc."""
-
-        if not self._script.utilities.has_long_desc(obj):
-            return []
-
-        filename = object_properties.STATE_HAS_LONGDESC_SOUND
-        if result := self._convert_filename_to_icon(filename):
-            return [result]
-
-        return []
-
     def _generate_state_multiselectable(self, obj: Atspi.Accessible) -> list[Any]:
         """Returns an array of sounds indicating obj is multiselectable."""
 

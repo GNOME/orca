@@ -720,10 +720,6 @@ class SpeechGenerator(generator.Generator):
         return []
 
     @log_generator_output
-    def _generate_has_long_description(self, obj: Atspi.Accessible) -> list[Any]:
-        return []
-
-    @log_generator_output
     def _generate_has_details(self, obj: Atspi.Accessible) -> list[Any]:
         return []
 
@@ -3205,7 +3201,6 @@ class SpeechGenerator(generator.Generator):
         result = self._generate_default_prefix(obj)
         result += self._generate_accessible_label_and_name(obj)
         result += self._generate_accessible_role(obj)
-        result += self._generate_has_long_description(obj)
         result += self._generate_default_suffix(obj)
         return result
 
