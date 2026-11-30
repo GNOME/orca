@@ -986,11 +986,6 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        if self.utilities.event_is_autocomplete_noise_deprecated(event, document):
-            msg = "WEB: Event ignored: Autocomplete noise"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
         if not self.utilities.treat_as_text_object(event.source) and not AXUtilities.is_editable(
             event.source,
         ):
@@ -1785,11 +1780,6 @@ class Script(default.Script):
         focus = focus_manager.get_manager().get_locus_of_focus()
         if not self.utilities.in_document_content(focus):
             msg = "WEB: Locus of focus is not in document content"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
-        if self.utilities.event_is_autocomplete_noise_deprecated(event):
-            msg = "WEB: Ignoring: Event believed to be autocomplete noise"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 

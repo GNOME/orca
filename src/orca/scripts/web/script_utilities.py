@@ -2678,38 +2678,6 @@ class Utilities(script_utilities.Utilities):
 
         return rv
 
-    def event_is_autocomplete_noise_deprecated(self, event, document=None):
-        """Returns true if event is believed to be autocomplete noise."""
-
-        # TODO - JD: This should be in AXEventUtilities. And also fixed.
-
-        in_content = document is not None or self.in_document_content(event.source)
-        if not in_content:
-            return False
-
-        def is_list_box_item(x):
-            return AXUtilities.is_list_box(AXObject.get_parent(x))
-
-        def is_menu_item(x):
-            return AXUtilities.is_menu(AXObject.get_parent(x))
-
-        def is_combo_box_item(x):
-            return AXUtilities.is_combo_box(AXObject.get_parent(x))
-
-        if AXUtilities.is_editable(event.source) and event.type.startswith("object:text-"):
-            obj, _offset = self.get_caret_context(document)
-            if is_list_box_item(obj) or is_menu_item(obj):
-                return True
-
-            if (
-                obj == event.source
-                and is_combo_box_item(obj)
-                and input_event_manager.get_manager().last_event_was_up_or_down()
-            ):
-                return True
-
-        return False
-
     def event_is_browser_ui_page_switch(self, event: Atspi.Event) -> bool:
         """Returns true if event is a browser UI page switch event."""
 
