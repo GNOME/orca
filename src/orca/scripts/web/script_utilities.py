@@ -33,7 +33,6 @@ from __future__ import annotations
 
 import re
 import time
-import urllib
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
@@ -2581,29 +2580,6 @@ class Utilities(script_utilities.Utilities):
         self._cache.set_for_object(namespace, obj, rv)
         return rv
 
-    def has_valid_name(self, obj: Atspi.Accessible) -> bool:
-        """Returns true if obj has a valid name."""
-
-        name = AXObject.get_name(obj)
-        if not name:
-            return False
-
-        if len(name.split()) > 1:
-            return True
-
-        parsed = urllib.parse.parse_qs(name)
-        if len(parsed) > 2:
-            tokens = ["WEB: name of", obj, "is suspected query string"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return False
-
-        if len(name) == 1 and ord(name) in range(0xE000, 0xF8FF):
-            tokens = ["WEB: name of", obj, "is in unicode private use area"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return False
-
-        return True
-
     def _is_useless_empty_element(self, obj: Atspi.Accessible) -> bool:
         if not (obj and self.in_document_content(obj)):
             return False
@@ -2622,7 +2598,7 @@ class Utilities(script_utilities.Utilities):
             reason = "focusable"
         elif AXUtilities.is_editable(obj):
             reason = "editable"
-        elif self.has_valid_name(obj):
+        elif AXUtilities.has_valid_name(obj):
             reason = "has valid name"
         elif AXObject.get_description(obj):
             reason = "has description"

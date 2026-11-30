@@ -28,6 +28,7 @@ from __future__ import annotations
 import functools
 import inspect
 import re
+import urllib.parse
 from typing import TYPE_CHECKING, Any
 
 import gi
@@ -1414,6 +1415,30 @@ class AXUtilities:
         """Returns True if obj has an author/app-provided name as opposed to a calculated name."""
 
         return AXObject.get_attribute(obj, "explicit-name") == "true"
+
+    @staticmethod
+    def has_valid_name(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj has a valid name."""
+
+        name = AXObject.get_name(obj)
+        if not name:
+            return False
+
+        if len(name.split()) > 1:
+            return True
+
+        parsed = urllib.parse.parse_qs(name)
+        if len(parsed) > 2:
+            tokens = ["AXUtilities: name of", obj, "is suspected query string"]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            return False
+
+        if len(name) == 1 and ord(name) in range(0xE000, 0xF8FF):
+            tokens = ["AXUtilities: name of", obj, "is in unicode private use area"]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            return False
+
+        return True
 
     @staticmethod
     def name_is_from_descendant(obj: Atspi.Accessible, descendant: Atspi.Accessible) -> bool:

@@ -213,7 +213,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if self._prefer_description_over_name(obj):
             return [AXObject.get_description(obj)]
 
-        if AXObject.get_name(obj) and not self._script.utilities.has_valid_name(obj):
+        if AXObject.get_name(obj) and not AXUtilities.has_valid_name(obj):
             return []
 
         result = super()._generate_accessible_name(obj)
