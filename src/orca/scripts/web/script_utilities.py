@@ -862,7 +862,7 @@ class Utilities(script_utilities.Utilities):
             rv
             and self._treat_object_as_whole(obj, -1)
             and AXObject.get_name(obj)
-            and not self._is_cell_with_name_from_header(obj)
+            and not AXUtilities.is_cell_with_name_from_header(obj)
         ):
             tokens = ["WEB: Treating", obj, "as non-text: named object treated as whole."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -2201,22 +2201,6 @@ class Utilities(script_utilities.Utilities):
 
         self._cache.set_for_object(namespace, obj, rv)
         return rv
-
-    def _is_cell_with_name_from_header(self, obj: Atspi.Accessible) -> bool:
-        # TODO - JD: Move into one of the AX* classes.
-        if not AXUtilities.is_table_cell(obj):
-            return False
-
-        name = AXObject.get_name(obj)
-        if not name:
-            return False
-
-        headers = AXUtilities.get_column_headers(obj)
-        if any(AXObject.get_name(header) == name for header in headers):
-            return True
-
-        headers = AXUtilities.get_row_headers(obj)
-        return any(AXObject.get_name(header) == name for header in headers)
 
     def should_read_full_row(
         self,

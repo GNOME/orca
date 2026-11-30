@@ -1494,6 +1494,8 @@ class AXUtilities:
     @staticmethod
     def has_column_headers(table: Atspi.Accessible, stop_after: int = 10) -> bool: ...
     @staticmethod
+    def is_cell_with_name_from_header(obj: Atspi.Accessible) -> bool: ...
+    @staticmethod
     def get_presentable_sort_order_from_header(
         obj: Atspi.Accessible,
         include_name: bool = False,

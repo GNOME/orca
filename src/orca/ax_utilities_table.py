@@ -253,6 +253,24 @@ class AXUtilitiesTable:
         return any(AXTable.get_column_headers_from_table(table, i) for i in range(stop_after))
 
     @staticmethod
+    def is_cell_with_name_from_header(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj is a table cell whose name matches the name of one of its headers."""
+
+        if not AXUtilitiesRole.is_table_cell(obj):
+            return False
+
+        name = AXObject.get_name(obj)
+        if not name:
+            return False
+
+        headers = AXUtilitiesTable.get_column_headers(obj)
+        if any(AXObject.get_name(header) == name for header in headers):
+            return True
+
+        headers = AXUtilitiesTable.get_row_headers(obj)
+        return any(AXObject.get_name(header) == name for header in headers)
+
+    @staticmethod
     def get_presentable_sort_order_from_header(
         obj: Atspi.Accessible,
         include_name: bool = False,
