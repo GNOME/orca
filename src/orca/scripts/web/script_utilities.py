@@ -2958,13 +2958,6 @@ class Utilities(script_utilities.Utilities):
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return False
 
-    def event_is_for_non_navigable_text_object(self, event):
-        """Returns true if event is for an object we're treating as a whole."""
-
-        if not event.type.startswith("object:text-"):
-            return False
-        return self._treat_object_as_whole(event.source)
-
     def caret_moved_outside_active_grid(self, event, old_focus=None):
         """Returns true if caret moved outside the active grid."""
 

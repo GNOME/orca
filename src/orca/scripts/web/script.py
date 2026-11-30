@@ -844,11 +844,6 @@ class Script(default.Script):
 
         document = self.utilities.get_top_level_document_for_object(event.source)
         if not document:
-            if self.utilities.event_is_browser_ui_noise_deprecated(event):
-                msg = "WEB: Ignoring event believed to be browser UI noise"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return True
-
             if self.utilities.event_is_browser_ui_autocomplete_noise_deprecated(event):
                 msg = "WEB: Ignoring event believed to be browser UI autocomplete noise"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1810,11 +1805,6 @@ class Script(default.Script):
         """Callback for object:text-selection-changed accessibility events."""
 
         _reason = EventUtilities.get_text_event_reason(event)
-        if self.utilities.event_is_browser_ui_noise_deprecated(event):
-            msg = "WEB: Ignoring event believed to be browser UI noise"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
         if self.utilities.in_find_container():
             msg = "WEB: Event handled: Presenting find results"
             debug.print_message(debug.LEVEL_INFO, msg, True)
