@@ -79,12 +79,6 @@ class TestFocusManager:
         else:
             test_context.patch_object(AXUtilities, "get_application", new=test_context.Mock())
 
-        test_context.patch_object(
-            AXUtilities,
-            "save_object_info_for_events",
-            new=test_context.Mock(),
-        )
-
         mock_get_cell_coordinates = test_context.Mock(return_value=cell_coords)
         test_context.patch_object(AXTable, "get_cell_coordinates", new=mock_get_cell_coordinates)
 
@@ -120,6 +114,7 @@ class TestFocusManager:
             "orca.ax_text",
             "orca.ax_utilities",
             "orca.document_presenter",
+            "orca.event_utilities",
         ]
         essential_modules = test_context._setup_essential_modules(all_modules)
 
@@ -175,7 +170,6 @@ class TestFocusManager:
         ax_utilities_mock.AXUtilities = test_context.Mock()
         ax_utilities_mock.AXUtilities.is_table_cell = test_context.Mock(return_value=False)
         ax_utilities_mock.AXUtilities.get_application = test_context.Mock()
-        ax_utilities_mock.AXUtilities.save_object_info_for_events = test_context.Mock()
         ax_utilities_mock.AXUtilities.is_active = test_context.Mock(return_value=True)
         ax_utilities_mock.AXUtilities.is_ancestor = test_context.Mock(return_value=False)
         ax_utilities_mock.AXUtilities.get_focused_object = test_context.Mock()

@@ -323,8 +323,8 @@ class TestFlatReviewPresenter:
         """Test an unpresentable automatic change does not move the review location."""
 
         self._setup_dependencies(test_context)
-        from orca.ax_utilities import AXUtilities
         from orca.enums import TextEventReason
+        from orca.event_utilities import EventUtilities
         from orca.flat_review_presenter import FlatReviewPresenter, FocusTracking
 
         presenter = FlatReviewPresenter()
@@ -332,7 +332,7 @@ class TestFlatReviewPresenter:
         insertion = test_context.Mock() if event_kind == "insertion" else None
         caret = test_context.Mock() if event_kind == "caret" else None
         test_context.patch_object(
-            AXUtilities,
+            EventUtilities,
             "get_text_event_reason",
             return_value=TextEventReason.AUTO_INSERTION_UNPRESENTABLE,
         )
@@ -348,8 +348,8 @@ class TestFlatReviewPresenter:
         """Test a change caused by typing moves flat review when tracking is on."""
 
         self._setup_dependencies(test_context)
-        from orca.ax_utilities import AXUtilities
         from orca.enums import TextEventReason
+        from orca.event_utilities import EventUtilities
         from orca.flat_review_presenter import FlatReviewPresenter, FocusTracking
 
         presenter = FlatReviewPresenter()
@@ -357,7 +357,7 @@ class TestFlatReviewPresenter:
         insertion = test_context.Mock() if event_kind == "insertion" else None
         caret = test_context.Mock() if event_kind == "caret" else None
         test_context.patch_object(
-            AXUtilities,
+            EventUtilities,
             "get_text_event_reason",
             return_value=TextEventReason.TYPING,
         )

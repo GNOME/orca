@@ -40,6 +40,7 @@ from orca.ax_table import AXTable
 from orca.ax_text import AXText
 from orca.ax_utilities import AXUtilities
 from orca.enums import BraillePanDirection, CaretSetReason, TextEventReason
+from orca.event_utilities import EventUtilities
 from orca.scripts import default
 
 from .braille_generator import BrailleGenerator
@@ -210,7 +211,7 @@ class Script(default.Script):
 
         manager = focus_manager.get_manager()
         obj, offset = manager.get_last_cursor_position()
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if (event.source, event.detail1) == (obj, offset) and reason in (
             TextEventReason.NAVIGATION_BY_LINE,
             TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,

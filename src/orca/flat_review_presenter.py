@@ -58,6 +58,7 @@ from .ax_object import AXObject
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
 from .enums import ActivePresentationMode, CaretSetReason, TextEventReason
+from .event_utilities import EventUtilities
 from .extension import Extension
 from .flat_review_presenter_preferences_grid import FlatReviewPreferencesGrid
 from .flat_review_presenter_settings import FlatReviewSettings, FocusTracking
@@ -137,22 +138,22 @@ class FlatReviewPresenter(Extension):
         if tracking == FocusTracking.ON.value:
             if (
                 caret_moved is not None
-                and AXUtilities.get_text_event_reason(caret_moved)
+                and EventUtilities.get_text_event_reason(caret_moved)
                 != TextEventReason.AUTO_INSERTION_UNPRESENTABLE
             ):
                 return True
             return (
                 text_inserted is not None
-                and AXUtilities.get_text_event_reason(text_inserted)
+                and EventUtilities.get_text_event_reason(text_inserted)
                 != TextEventReason.AUTO_INSERTION_UNPRESENTABLE
             )
 
-        if text_inserted is not None and AXUtilities.get_text_event_reason(text_inserted) in (
+        if text_inserted is not None and EventUtilities.get_text_event_reason(text_inserted) in (
             TextEventReason.TYPING,
             TextEventReason.AUTO_INSERTION_PRESENTABLE,
         ):
             return True
-        return caret_moved is not None and AXUtilities.get_text_event_reason(caret_moved) in (
+        return caret_moved is not None and EventUtilities.get_text_event_reason(caret_moved) in (
             TextEventReason.NAVIGATION_BY_LINE,
             TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,
         )

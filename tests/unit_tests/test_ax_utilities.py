@@ -61,7 +61,6 @@ class TestAXUtilities:
             "orca.ax_text",
             "orca.ax_utilities_application",
             "orca.ax_utilities_collection",
-            "orca.ax_utilities_event",
             "orca.ax_utilities_relation",
             "orca.ax_utilities_role",
             "orca.ax_utilities_selection",

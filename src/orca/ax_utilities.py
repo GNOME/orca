@@ -46,7 +46,6 @@ from .ax_utilities_application import AXUtilitiesApplication
 from .ax_utilities_collection import AXUtilitiesCollection
 from .ax_utilities_component import AXUtilitiesComponent
 from .ax_utilities_document import AXUtilitiesDocument
-from .ax_utilities_event import AXUtilitiesEvent
 from .ax_utilities_hypertext import AXUtilitiesHypertext
 from .ax_utilities_math import AXUtilitiesMath
 from .ax_utilities_object import AXUtilitiesObject
@@ -1832,9 +1831,6 @@ for method_name, method in inspect.getmembers(AXUtilitiesAction, predicate=inspe
     setattr(AXUtilities, method_name, method)
 
 for method_name, method in inspect.getmembers(AXUtilitiesApplication, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesEvent, predicate=inspect.isfunction):
     setattr(AXUtilities, method_name, method)
 
 for method_name, method in inspect.getmembers(AXUtilitiesHypertext, predicate=inspect.isfunction):

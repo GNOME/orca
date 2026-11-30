@@ -32,14 +32,21 @@ import enum
 import re
 import time
 from difflib import SequenceMatcher
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 import gi
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import ax_cache_manager, debug, focus_manager
+from . import (
+    ax_cache_manager,
+    debug,
+    focus_manager,
+    input_event_manager,
+    text_selection_manager,
+    typing_echo_presenter,
+)
 from .ax_object import AXObject
 from .ax_selection import AXSelection
 from .ax_text import AXText
@@ -60,8 +67,21 @@ if TYPE_CHECKING:
     from .input_event import InputEvent
     from .input_event_manager import InputEventManager
 
-    TerminalDeletionRecord = tuple[Hashable, float, str]
-    TerminalRepaintRecord = tuple[Hashable, InputEvent | None, str]
+
+class TerminalDeletionRecord(NamedTuple):
+    """The text a terminal deleted during line navigation, and when."""
+
+    obj_key: Hashable
+    timestamp: float
+    text: str
+
+
+class TerminalRepaintRecord(NamedTuple):
+    """The line presented when a terminal repainted during line navigation."""
+
+    obj_key: Hashable
+    input_event: InputEvent | None
+    line: str
 
 
 class CheckedState(enum.Enum):
@@ -72,22 +92,22 @@ class CheckedState(enum.Enum):
     MIXED = enum.auto()
 
 
-class _AXUtilitiesEventCache:
+class _EventUtilitiesCache:
     """Provides event-specific access to manager-backed cached values."""
 
-    LAST_KNOWN_DESCRIPTION = "AXUtilitiesEvent.last-known-description"
-    LAST_KNOWN_NAME = "AXUtilitiesEvent.last-known-name"
-    LAST_KNOWN_CHECKED = "AXUtilitiesEvent.last-known-checked"
-    LAST_KNOWN_CHECKED_STATE = "AXUtilitiesEvent.last-known-checked-state"
-    LAST_KNOWN_EXPANDED = "AXUtilitiesEvent.last-known-expanded"
-    LAST_KNOWN_INDETERMINATE = "AXUtilitiesEvent.last-known-indeterminate"
-    LAST_KNOWN_INVALID_ENTRY = "AXUtilitiesEvent.last-known-invalid-entry"
-    LAST_KNOWN_PRESSED = "AXUtilitiesEvent.last-known-pressed"
-    LAST_KNOWN_SELECTED = "AXUtilitiesEvent.last-known-selected"
-    LAST_KNOWN_VALUE = "AXUtilitiesEvent.last-known-value"
-    LAST_KNOWN_VALUE_TEXT = "AXUtilitiesEvent.last-known-value-text"
-    IGNORE_NAME_CHANGES_FOR = "AXUtilitiesEvent.ignore-name-changes-for"
-    TEXT_EVENT_REASON = "AXUtilitiesEvent.text-event-reason"
+    LAST_KNOWN_DESCRIPTION = "EventUtilities.last-known-description"
+    LAST_KNOWN_NAME = "EventUtilities.last-known-name"
+    LAST_KNOWN_CHECKED = "EventUtilities.last-known-checked"
+    LAST_KNOWN_CHECKED_STATE = "EventUtilities.last-known-checked-state"
+    LAST_KNOWN_EXPANDED = "EventUtilities.last-known-expanded"
+    LAST_KNOWN_INDETERMINATE = "EventUtilities.last-known-indeterminate"
+    LAST_KNOWN_INVALID_ENTRY = "EventUtilities.last-known-invalid-entry"
+    LAST_KNOWN_PRESSED = "EventUtilities.last-known-pressed"
+    LAST_KNOWN_SELECTED = "EventUtilities.last-known-selected"
+    LAST_KNOWN_VALUE = "EventUtilities.last-known-value"
+    LAST_KNOWN_VALUE_TEXT = "EventUtilities.last-known-value-text"
+    IGNORE_NAME_CHANGES_FOR = "EventUtilities.ignore-name-changes-for"
+    TEXT_EVENT_REASON = "EventUtilities.text-event-reason"
 
     _NAMESPACES = (
         LAST_KNOWN_DESCRIPTION,
@@ -246,36 +266,38 @@ class _AXUtilitiesEventCache:
             cache.put(ax_cache_manager.get_object_key(obj), True)
 
 
-class AXUtilitiesEvent:
+class EventUtilities:
     """Utilities for accessible events."""
 
     # How recent a caret set must be for its resulting event to be attributed to it.
     CARET_SET_EVENT_WINDOW_SECONDS = 1.0
     TERMINAL_REPAINT_EVENT_WINDOW_SECONDS = 1.0
 
-    _CACHE = _AXUtilitiesEventCache()
+    _CACHE = _EventUtilitiesCache()
     _LAST_TERMINAL_LINE_NAVIGATION_DELETION: TerminalDeletionRecord | None = None
     _LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE: TerminalRepaintRecord | None = None
 
     @staticmethod
     def _save_terminal_line_navigation_deletion(event: Atspi.Event) -> None:
-        AXUtilitiesEvent._LAST_TERMINAL_LINE_NAVIGATION_DELETION = (
+        EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_DELETION = TerminalDeletionRecord(
             ax_cache_manager.get_object_key(event.source),
             time.monotonic(),
             event.any_data,
         )
-        AXUtilitiesEvent._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = None
+        EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = None
 
     @staticmethod
     def save_terminal_line_navigation_repaint_line(
         event: Atspi.Event, mgr: InputEventManager
     ) -> None:
+        """Saves the line just presented for event so that a repeat of it can be recognized."""
+
         unit, line = AXUtilitiesText.get_last_text_unit_spoken()
         if unit != TextUnit.LINE or line is None:
-            AXUtilitiesEvent._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = None
+            EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = None
             return
 
-        AXUtilitiesEvent._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = (
+        EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = TerminalRepaintRecord(
             ax_cache_manager.get_object_key(event.source),
             mgr.get_last_input_event(),
             line,
@@ -287,24 +309,23 @@ class AXUtilitiesEvent:
     ) -> str | None:
         """Returns the line this keypress's repaint of obj presented, if there was one."""
 
-        prior = AXUtilitiesEvent._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE
+        prior = EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE
         if prior is None:
             return None
 
-        obj_key, saved_event, line = prior
-        if obj_key != ax_cache_manager.get_object_key(obj):
+        if prior.obj_key != ax_cache_manager.get_object_key(obj):
             return None
 
-        if not mgr.last_event_equals_or_is_release_for_event(saved_event):
+        if not mgr.last_event_equals_or_is_release_for_event(prior.input_event):
             return None
 
-        return line
+        return prior.line
 
     @staticmethod
     def _repeats_terminal_line_navigation_repaint_line(
         event: Atspi.Event, mgr: InputEventManager
     ) -> bool:
-        line = AXUtilitiesEvent._get_terminal_line_navigation_repaint_line(event.source, mgr)
+        line = EventUtilities._get_terminal_line_navigation_repaint_line(event.source, mgr)
         if line is None or not line.strip():
             return False
 
@@ -322,26 +343,26 @@ class AXUtilitiesEvent:
         """Returns True if the caret's line in obj was already presented via a repaint."""
 
         # A repaint shifts the contents out from under the offset _did_line_change saved.
-        repaint_line = AXUtilitiesEvent._get_terminal_line_navigation_repaint_line(obj, mgr)
+        repaint_line = EventUtilities._get_terminal_line_navigation_repaint_line(obj, mgr)
         if repaint_line == AXText.get_line_at_offset(obj)[0]:
             return True
 
-        return not AXUtilitiesEvent._did_line_change(obj)
+        return not EventUtilities._did_line_change(obj)
 
     @staticmethod
     def _is_terminal_scrolling_repaint(event: Atspi.Event) -> bool:
-        prior = AXUtilitiesEvent._LAST_TERMINAL_LINE_NAVIGATION_DELETION
+        prior = EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_DELETION
         if prior is None:
             return False
 
-        obj_key, timestamp, text = prior
-        if obj_key != ax_cache_manager.get_object_key(event.source):
+        if prior.obj_key != ax_cache_manager.get_object_key(event.source):
             return False
 
-        if time.monotonic() - timestamp > AXUtilitiesEvent.TERMINAL_REPAINT_EVENT_WINDOW_SECONDS:
+        elapsed = time.monotonic() - prior.timestamp
+        if elapsed > EventUtilities.TERMINAL_REPAINT_EVENT_WINDOW_SECONDS:
             return False
 
-        deleted_lines = text.split("\n")
+        deleted_lines = prior.text.split("\n")
         inserted_lines = event.any_data.split("\n")
         if min(len(deleted_lines), len(inserted_lines)) < 4:
             return False
@@ -371,7 +392,7 @@ class AXUtilitiesEvent:
 
         similarity = round(SequenceMatcher(None, str1.lower(), str2.lower()).ratio(), 2)
         tokens = [
-            "AXUtilitiesEvent: Similarity between '",
+            "EVENT UTILITIES: Similarity between '",
             str1,
             "', '",
             str2,
@@ -392,64 +413,64 @@ class AXUtilitiesEvent:
             return
 
         state_set = AXObject.get_state_set(obj)
-        AXUtilitiesEvent._CACHE.set_description(obj, AXObject.get_description(obj))
-        AXUtilitiesEvent._CACHE.set_name(obj, AXObject.get_name(obj))
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_CHECKED,
+        EventUtilities._CACHE.set_description(obj, AXObject.get_description(obj))
+        EventUtilities._CACHE.set_name(obj, AXObject.get_name(obj))
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_CHECKED,
             obj,
             AXUtilitiesState.is_checked(obj, state_set),
         )
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_EXPANDED,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_EXPANDED,
             obj,
             AXUtilitiesState.is_expanded(obj, state_set),
         )
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_INDETERMINATE,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_INDETERMINATE,
             obj,
             AXUtilitiesState.is_indeterminate(obj, state_set),
         )
         if AXUtilitiesRole.is_check_box(obj):
-            AXUtilitiesEvent._CACHE.set_checked_state(obj, AXUtilitiesEvent._get_checked_state(obj))
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_PRESSED,
+            EventUtilities._CACHE.set_checked_state(obj, EventUtilities._get_checked_state(obj))
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_PRESSED,
             obj,
             AXUtilitiesState.is_pressed(obj, state_set),
         )
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_SELECTED,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_SELECTED,
             obj,
             AXUtilitiesState.is_selected(obj, state_set),
         )
 
         window = focus_manager.get_manager().get_active_window()
-        AXUtilitiesEvent._CACHE.set_name(window, AXObject.get_name(window))
-        AXUtilitiesEvent._CACHE.set_description(window, AXObject.get_description(window))
+        EventUtilities._CACHE.set_name(window, AXObject.get_name(window))
+        EventUtilities._CACHE.set_description(window, AXObject.get_description(window))
 
     @staticmethod
     def get_text_event_reason(event: Atspi.Event) -> TextEventReason:
         """Returns the TextEventReason for the given event."""
 
-        reason = AXUtilitiesEvent._CACHE.get_text_event_reason(event)
+        reason = EventUtilities._CACHE.get_text_event_reason(event)
         if reason is not None:
-            tokens = ["AXUtilitiesEvent: Cached reason for", event, ":", reason]
+            tokens = ["EVENT UTILITIES: Cached reason for", event, ":", reason]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return reason
 
         reason = TextEventReason.UNKNOWN
         if event.type.startswith("object:text-changed:insert"):
-            reason = AXUtilitiesEvent._get_text_insertion_event_reason(event)
+            reason = EventUtilities._get_text_insertion_event_reason(event)
         elif event.type.startswith("object:text-caret-moved"):
-            reason = AXUtilitiesEvent._get_caret_moved_event_reason(event)
+            reason = EventUtilities._get_caret_moved_event_reason(event)
         elif event.type.startswith("object:text-changed:delete"):
-            reason = AXUtilitiesEvent._get_text_deletion_event_reason(event)
+            reason = EventUtilities._get_text_deletion_event_reason(event)
         elif event.type.startswith("object:text-selection-changed"):
-            reason = AXUtilitiesEvent._get_text_selection_changed_event_reason(event)
+            reason = EventUtilities._get_text_selection_changed_event_reason(event)
         else:
             raise ValueError(f"Unexpected event type: {event.type}")
 
-        AXUtilitiesEvent._CACHE.set_text_event_reason(event, reason)
-        tokens = ["AXUtilitiesEvent: Reason for", event, ":", reason]
+        EventUtilities._CACHE.set_text_event_reason(event, reason)
+        tokens = ["EVENT UTILITIES: Reason for", event, ":", reason]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return reason
 
@@ -602,8 +623,6 @@ class AXUtilitiesEvent:
     def _get_caret_moved_event_reason(event: Atspi.Event) -> TextEventReason:
         """Returns the TextEventReason for the given event."""
 
-        from . import input_event_manager  # pylint: disable=import-outside-toplevel
-
         mgr = input_event_manager.get_manager()
         obj = event.source
         last_caret_set = AXUtilitiesText.get_last_caret_set()
@@ -613,9 +632,9 @@ class AXUtilitiesEvent:
             and obj == last_caret_set.obj
             and event.detail1 in (last_caret_set.offset, -1)
             and time.monotonic() - last_caret_set.time
-            < AXUtilitiesEvent.CARET_SET_EVENT_WINDOW_SECONDS
+            < EventUtilities.CARET_SET_EVENT_WINDOW_SECONDS
         ):
-            reason = AXUtilitiesEvent._get_text_event_reason_for_caret_set_reason(
+            reason = EventUtilities._get_text_event_reason_for_caret_set_reason(
                 last_caret_set.reason
             )
             if reason is not None:
@@ -631,16 +650,16 @@ class AXUtilitiesEvent:
         is_terminal = AXUtilitiesRole.is_terminal(obj)
         if is_terminal:
             line, _start, _end = AXText.get_line_at_offset(obj)
-            if AXUtilitiesEvent._is_terminal_escape_sequence(line):
+            if EventUtilities._is_terminal_escape_sequence(line):
                 return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
         if (
             mgr.last_event_was_up_or_down() or mgr.last_event_was_page_up_or_page_down()
-        ) and AXUtilitiesEvent._is_spin_button_descendant(obj):
+        ) and EventUtilities._is_spin_button_descendant(obj):
             return TextEventReason.SPIN_BUTTON_VALUE_CHANGE
         if mgr.last_event_was_caret_selection():
-            return AXUtilitiesEvent._get_selection_navigation_reason(mgr)
+            return EventUtilities._get_selection_navigation_reason(mgr)
         if mgr.last_event_was_caret_navigation():
-            result = AXUtilitiesEvent._get_caret_navigation_reason(mgr)
+            result = EventUtilities._get_caret_navigation_reason(mgr)
             # For performance purposes, the input event manager does very little sanity checking
             # when determining whether an input event was line navigation. A terminal presents new
             # content via the insertion event, so a caret move that is a side effect of its redraw
@@ -651,7 +670,7 @@ class AXUtilitiesEvent:
                 result == TextEventReason.NAVIGATION_BY_PAGE
                 or (
                     result == TextEventReason.NAVIGATION_BY_LINE
-                    and AXUtilitiesEvent._terminal_caret_line_is_redundant(obj, mgr)
+                    and EventUtilities._terminal_caret_line_is_redundant(obj, mgr)
                 )
             ):
                 result = TextEventReason.AUTO_INSERTION_UNPRESENTABLE
@@ -661,7 +680,7 @@ class AXUtilitiesEvent:
         if mgr.last_event_was_primary_click_or_release():
             return TextEventReason.MOUSE_PRIMARY_BUTTON
         if AXUtilitiesState.is_editable(obj) or is_terminal:
-            reason = AXUtilitiesEvent._get_editing_reason(mgr)
+            reason = EventUtilities._get_editing_reason(mgr)
             if reason != TextEventReason.UNKNOWN:
                 return reason
             if mgr.last_event_was_page_switch():
@@ -672,7 +691,7 @@ class AXUtilitiesEvent:
                 return TextEventReason.UNSPECIFIED_COMMAND
             if mgr.last_event_was_printable_key(unmodified=True):
                 return TextEventReason.TYPING
-            if AXUtilitiesEvent._is_terminal_being_flat_reviewed(obj):
+            if EventUtilities._is_terminal_being_flat_reviewed(obj):
                 return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
             return TextEventReason.UNKNOWN
         if mgr.last_event_was_tab_navigation() and AXUtilitiesState.is_focused(obj):
@@ -685,21 +704,19 @@ class AXUtilitiesEvent:
     def _get_text_deletion_event_reason(event: Atspi.Event) -> TextEventReason:
         """Returns the TextEventReason for the given event."""
 
-        from . import input_event_manager  # pylint: disable=import-outside-toplevel
-
         mgr = input_event_manager.get_manager()
-        reason = AXUtilitiesEvent._get_obj_type_reason_or_none(event, mgr)
+        reason = EventUtilities._get_obj_type_reason_or_none(event, mgr)
         if reason is not None:
             return reason
 
-        if AXUtilitiesEvent._is_children_change(event):
+        if EventUtilities._is_children_change(event):
             return TextEventReason.CHILDREN_CHANGE
 
         obj = event.source
         if not (AXUtilitiesState.is_editable(obj) or AXUtilitiesRole.is_terminal(obj)):
-            return AXUtilitiesEvent._get_non_editable_reason(mgr)
+            return EventUtilities._get_non_editable_reason(mgr)
 
-        reason = AXUtilitiesEvent._get_editing_reason(mgr)
+        reason = EventUtilities._get_editing_reason(mgr)
         if reason == TextEventReason.BACKSPACE:
             selected_text, _start, _end = AXUtilitiesText.get_cached_selected_text(obj)
             if event.any_data != selected_text and len(event.any_data.splitlines()) > 1:
@@ -730,7 +747,7 @@ class AXUtilitiesEvent:
         if mgr.last_event_was_printable_key(unmodified=True):
             return TextEventReason.TYPING
         if mgr.last_event_was_up_or_down() or mgr.last_event_was_page_up_or_page_down():
-            if AXUtilitiesEvent._is_spin_button_descendant(obj):
+            if EventUtilities._is_spin_button_descendant(obj):
                 return TextEventReason.SPIN_BUTTON_VALUE_CHANGE
             if (
                 AXUtilitiesRole.is_terminal(obj)
@@ -738,13 +755,13 @@ class AXUtilitiesEvent:
                 and mgr.last_event_was_line_navigation()
                 and len(event.any_data.split("\n")) >= 4
             ):
-                AXUtilitiesEvent._save_terminal_line_navigation_deletion(event)
+                EventUtilities._save_terminal_line_navigation_deletion(event)
             return TextEventReason.AUTO_DELETION_UNPRESENTABLE
 
         selected_text, _start, _end = AXUtilitiesText.get_cached_selected_text(obj)
         if selected_text and event.any_data.strip() == selected_text.strip():
             return TextEventReason.SELECTED_TEXT_DELETION
-        if AXUtilitiesEvent._is_terminal_being_flat_reviewed(obj):
+        if EventUtilities._is_terminal_being_flat_reviewed(obj):
             return TextEventReason.AUTO_DELETION_UNPRESENTABLE
         return TextEventReason.UNKNOWN
 
@@ -752,17 +769,12 @@ class AXUtilitiesEvent:
     def _get_text_insertion_event_reason(event: Atspi.Event) -> TextEventReason:
         """Returns the TextEventReason for the given event."""
 
-        from . import (
-            input_event_manager,  # pylint: disable=import-outside-toplevel
-            typing_echo_presenter,  # pylint: disable=import-outside-toplevel
-        )
-
         mgr = input_event_manager.get_manager()
-        reason = AXUtilitiesEvent._get_obj_type_reason_or_none(event, mgr)
+        reason = EventUtilities._get_obj_type_reason_or_none(event, mgr)
         if reason is not None:
             return reason
 
-        if AXUtilitiesEvent._is_children_change(event):
+        if EventUtilities._is_children_change(event):
             return TextEventReason.CHILDREN_CHANGE
 
         obj = event.source
@@ -770,9 +782,9 @@ class AXUtilitiesEvent:
         is_terminal = AXUtilitiesRole.is_terminal(obj, source_role)
         source_states = AXObject.get_state_set(obj)
         if not (AXUtilitiesState.is_editable(obj, source_states) or is_terminal):
-            return AXUtilitiesEvent._get_non_editable_reason(mgr)
+            return EventUtilities._get_non_editable_reason(mgr)
 
-        if is_terminal and AXUtilitiesEvent._is_terminal_escape_sequence(event.any_data):
+        if is_terminal and EventUtilities._is_terminal_escape_sequence(event.any_data):
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
 
         selected_text, _start, _end = AXUtilitiesText.get_selected_text(obj)
@@ -802,7 +814,7 @@ class AXUtilitiesEvent:
         is_document = (
             not is_terminal
             and not AXUtilitiesState.is_single_line(obj, source_states)
-            and not AXUtilitiesEvent._is_spin_button_descendant(obj)
+            and not EventUtilities._is_spin_button_descendant(obj)
         )
         if is_document and (
             mgr.last_event_was_caret_navigation()
@@ -842,31 +854,31 @@ class AXUtilitiesEvent:
         if mgr.last_event_was_middle_click() or mgr.last_event_was_middle_release():
             return TextEventReason.MOUSE_MIDDLE_BUTTON
         if mgr.last_event_was_up_or_down() or mgr.last_event_was_page_up_or_page_down():
-            if AXUtilitiesEvent._is_spin_button_descendant(obj):
+            if EventUtilities._is_spin_button_descendant(obj):
                 return TextEventReason.SPIN_BUTTON_VALUE_CHANGE
             if (
                 is_terminal
                 and mgr.last_event_was_up_or_down()
                 and mgr.last_event_was_line_navigation()
             ):
-                if AXUtilitiesEvent._is_terminal_scrolling_repaint(event):
+                if EventUtilities._is_terminal_scrolling_repaint(event):
                     return TextEventReason.TERMINAL_SCROLLING_REPAINT
                 # VTE can draw the row scrolled into view as a separate insertion after the
                 # repaint. If the repaint handling already presented exactly that line, saying
                 # it again is noise.
-                if AXUtilitiesEvent._repeats_terminal_line_navigation_repaint_line(event, mgr):
+                if EventUtilities._repeats_terminal_line_navigation_repaint_line(event, mgr):
                     return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
                 # Only an insertion confined to the caret's line is content, such as a recalled
                 # shell command. Anything wider drags in the ruler and status line, and scrolling
                 # can leave the caret's offset unchanged, so present the caret's line instead.
-                if not AXUtilitiesEvent._insertion_is_within_caret_line(event):
+                if not EventUtilities._insertion_is_within_caret_line(event):
                     if "\n" not in event.any_data:
                         return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
                     return TextEventReason.TERMINAL_LINE_NAVIGATION_REPAINT
             return TextEventReason.AUTO_INSERTION_PRESENTABLE
         if has_selected:
             return TextEventReason.SELECTED_TEXT_INSERTION
-        if AXUtilitiesEvent._is_terminal_being_flat_reviewed(obj):
+        if EventUtilities._is_terminal_being_flat_reviewed(obj):
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
         if (
             event.detail1 == 0
@@ -898,11 +910,6 @@ class AXUtilitiesEvent:
     def _get_text_selection_changed_event_reason(event: Atspi.Event) -> TextEventReason:
         """Returns the TextEventReason for the given event."""
 
-        from . import (  # pylint: disable=import-outside-toplevel
-            input_event_manager,
-            text_selection_manager,
-        )
-
         mgr = input_event_manager.get_manager()
         selection_manager = text_selection_manager.get_manager()
         obj = event.source
@@ -914,7 +921,7 @@ class AXUtilitiesEvent:
         if selection_command is not None:
             last_caret_set = AXUtilitiesText.get_last_caret_set()
             if last_caret_set is not None:
-                reason = AXUtilitiesEvent._get_text_event_reason_for_caret_set_reason(
+                reason = EventUtilities._get_text_event_reason_for_caret_set_reason(
                     last_caret_set.reason
                 )
                 if reason is not None:
@@ -924,11 +931,11 @@ class AXUtilitiesEvent:
                 return TextEventReason.SEARCH_UNPRESENTABLE
             return TextEventReason.SEARCH_PRESENTABLE
         if mgr.last_event_was_caret_selection():
-            return AXUtilitiesEvent._get_selection_navigation_reason(mgr)
+            return EventUtilities._get_selection_navigation_reason(mgr)
         if selection_command is not None:
             return TextEventReason.UNSPECIFIED_SELECTION
         if mgr.last_event_was_caret_navigation():
-            return AXUtilitiesEvent._get_caret_navigation_reason(mgr)
+            return EventUtilities._get_caret_navigation_reason(mgr)
         if mgr.last_event_was_select_all():
             return TextEventReason.SELECT_ALL
         if mgr.last_event_was_primary_click_or_release():
@@ -936,7 +943,7 @@ class AXUtilitiesEvent:
         if not (AXUtilitiesState.is_editable(obj) or AXUtilitiesRole.is_terminal(obj)):
             return TextEventReason.UNKNOWN
 
-        reason = AXUtilitiesEvent._get_editing_reason(mgr)
+        reason = EventUtilities._get_editing_reason(mgr)
         if reason != TextEventReason.UNKNOWN:
             return reason
         if mgr.last_event_was_page_switch():
@@ -955,7 +962,7 @@ class AXUtilitiesEvent:
                     return TextEventReason.AUTO_UNSELECTION
             return TextEventReason.TYPING
         if mgr.last_event_was_up_or_down() or mgr.last_event_was_page_up_or_page_down():
-            if AXUtilitiesEvent._is_spin_button_descendant(obj):
+            if EventUtilities._is_spin_button_descendant(obj):
                 return TextEventReason.SPIN_BUTTON_VALUE_CHANGE
         return TextEventReason.UNKNOWN
 
@@ -964,14 +971,14 @@ class AXUtilitiesEvent:
         """Returns True if this event should be presented as an active-descendant change."""
 
         if not event.any_data:
-            msg = "AXUtilitiesEvent: No any_data."
+            msg = "EVENT UTILITIES: No any_data."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if not (
             AXUtilitiesState.is_focused(event.source) or AXUtilitiesState.is_focused(event.any_data)
         ):
-            msg = "AXUtilitiesEvent: Neither source nor child have focused state."
+            msg = "EVENT UTILITIES: Neither source nor child have focused state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -979,11 +986,11 @@ class AXUtilitiesEvent:
         if AXUtilitiesRole.is_table_cell(focus):
             table = AXUtilitiesObject.find_ancestor(focus, AXUtilitiesRole.is_tree_or_tree_table)
             if table is not None and table != event.source:
-                msg = "AXUtilitiesEvent: Event is from a different tree or tree table."
+                msg = "EVENT UTILITIES: Event is from a different tree or tree table."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -991,32 +998,30 @@ class AXUtilitiesEvent:
     def is_presentable_checked_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a checked-state change."""
 
-        if not AXUtilitiesEvent._checked_state_changed(event):
+        if not EventUtilities._checked_state_changed(event):
             return False
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         if event.source != focus:
             if not AXUtilitiesObject.is_ancestor(event.source, focus):
-                msg = "AXUtilitiesEvent: The source is not the locus of focus or its descendant."
+                msg = "EVENT UTILITIES: The source is not the locus of focus or its descendant."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
             if not (AXUtilitiesRole.is_list_item(focus) or AXUtilitiesRole.is_tree_item(focus)):
-                msg = "AXUtilitiesEvent: The source descends from non-interactive-item focus."
+                msg = "EVENT UTILITIES: The source descends from non-interactive-item focus."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
-
-        from . import input_event_manager  # pylint: disable=import-outside-toplevel
 
         mgr = input_event_manager.get_manager()
 
         # Radio buttons normally change their state when you arrow to them, so we handle the
         # announcement of their state changes in the focus handling code.
         if AXUtilitiesRole.is_radio_button(event.source) and not mgr.last_event_was_space():
-            msg = "AXUtilitiesEvent: Only presentable for this role if toggled by user."
+            msg = "EVENT UTILITIES: Only presentable for this role if toggled by user."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1034,24 +1039,24 @@ class AXUtilitiesEvent:
     def _checked_state_changed(event: Atspi.Event) -> bool:
         """Returns True if the source's checked state differs from the last known state."""
 
-        matches_msg = "AXUtilitiesEvent: The new state matches the old state."
+        matches_msg = "EVENT UTILITIES: The new state matches the old state."
         if AXUtilitiesRole.is_check_box(event.source):
-            old_value = AXUtilitiesEvent._CACHE.get_checked_state(event.source)
+            old_value = EventUtilities._CACHE.get_checked_state(event.source)
             AXObject.clear_cache(event.source, False, "Deriving the tri-state checked value.")
-            new_value = AXUtilitiesEvent._get_checked_state(event.source)
-            AXUtilitiesEvent._CACHE.set_checked_state(event.source, new_value)
+            new_value = EventUtilities._get_checked_state(event.source)
+            EventUtilities._CACHE.set_checked_state(event.source, new_value)
             if old_value == new_value:
                 debug.print_message(debug.LEVEL_INFO, matches_msg, True)
                 return False
             return True
 
-        old_state = AXUtilitiesEvent._CACHE.get_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_CHECKED,
+        old_state = EventUtilities._CACHE.get_state(
+            EventUtilities._CACHE.LAST_KNOWN_CHECKED,
             event.source,
         )
         new_state = AXUtilitiesState.is_checked(event.source)
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_CHECKED,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_CHECKED,
             event.source,
             new_state,
         )
@@ -1066,20 +1071,20 @@ class AXUtilitiesEvent:
         """Returns True if the description data warrants further presentability checks."""
 
         if not isinstance(event.any_data, str):
-            msg = "AXUtilitiesEvent: The any_data is not a string."
+            msg = "EVENT UTILITIES: The any_data is not a string."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        old_description = AXUtilitiesEvent._CACHE.get_description(event.source)
+        old_description = EventUtilities._CACHE.get_description(event.source)
         new_description = event.any_data
         if old_description == new_description:
-            msg = "AXUtilitiesEvent: The new description matches the old description."
+            msg = "EVENT UTILITIES: The new description matches the old description."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        if AXUtilitiesEvent._strings_are_redundant(old_description, new_description):
+        if EventUtilities._strings_are_redundant(old_description, new_description):
             tokens = [
-                "AXUtilitiesEvent: The new description ('",
+                "EVENT UTILITIES: The new description ('",
                 new_description,
                 "') is too similar to the old description ('",
                 old_description,
@@ -1088,9 +1093,9 @@ class AXUtilitiesEvent:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_description(event.source, new_description)
+        EventUtilities._CACHE.set_description(event.source, new_description)
         if not new_description:
-            msg = "AXUtilitiesEvent: The description is empty."
+            msg = "EVENT UTILITIES: The description is empty."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -1100,28 +1105,28 @@ class AXUtilitiesEvent:
     def is_presentable_description_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a description change."""
 
-        if not AXUtilitiesEvent._is_changed_description_to_present(event):
+        if not EventUtilities._is_changed_description_to_present(event):
             return False
 
         if not AXUtilitiesState.is_showing(event.source):
-            msg = "AXUtilitiesEvent: The event source is not showing."
+            msg = "EVENT UTILITIES: The event source is not showing."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         manager = focus_manager.get_manager()
         focus = manager.get_locus_of_focus()
         if event.source != focus and not AXUtilitiesObject.is_ancestor(focus, event.source):
-            msg = "AXUtilitiesEvent: The event is not from the locus of focus or ancestor."
+            msg = "EVENT UTILITIES: The event is not from the locus of focus or ancestor."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         window = manager.get_active_window()
         if event.source != window and event.any_data == AXObject.get_name(window):
-            msg = "AXUtilitiesEvent: The new description matches the active window's name."
+            msg = "EVENT UTILITIES: The new description matches the active window's name."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1129,29 +1134,29 @@ class AXUtilitiesEvent:
     def is_presentable_expanded_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as an expanded-state change."""
 
-        old_state = AXUtilitiesEvent._CACHE.get_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_EXPANDED,
+        old_state = EventUtilities._CACHE.get_state(
+            EventUtilities._CACHE.LAST_KNOWN_EXPANDED,
             event.source,
         )
         new_state = AXUtilitiesState.is_expanded(event.source)
         if old_state == new_state:
-            msg = "AXUtilitiesEvent: The new state matches the old state."
+            msg = "EVENT UTILITIES: The new state matches the old state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_EXPANDED,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_EXPANDED,
             event.source,
             new_state,
         )
         focus = focus_manager.get_manager().get_locus_of_focus()
         if event.source == focus:
-            msg = "AXUtilitiesEvent: Event is presentable, from the locus of focus."
+            msg = "EVENT UTILITIES: Event is presentable, from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
         if not event.detail1 and not AXUtilitiesObject.is_ancestor(focus, event.source):
-            msg = "AXUtilitiesEvent: Event is not from the locus of focus or ancestor."
+            msg = "EVENT UTILITIES: Event is not from the locus of focus or ancestor."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -1159,7 +1164,7 @@ class AXUtilitiesEvent:
         if AXUtilitiesRole.is_table_row(event.source, role) or AXUtilitiesRole.is_list_box(
             event.source, role
         ):
-            msg = "AXUtilitiesEvent: Event is presentable based on role."
+            msg = "EVENT UTILITIES: Event is presentable based on role."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
@@ -1168,7 +1173,7 @@ class AXUtilitiesEvent:
             or AXUtilitiesRole.is_menu(event.source, role)
             or AXUtilitiesRole.is_menu_item_of_any_kind(event.source, role)
         ) and AXUtilitiesRole.is_menu_related(focus):
-            msg = "AXUtilitiesEvent: Ignoring expansion after focus moved into a menu."
+            msg = "EVENT UTILITIES: Ignoring expansion after focus moved into a menu."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -1176,11 +1181,11 @@ class AXUtilitiesEvent:
             event.source, role
         ):
             if not AXUtilitiesState.is_focused(event.source):
-                msg = "AXUtilitiesEvent: Only presentable for this role if focused."
+                msg = "EVENT UTILITIES: Only presentable for this role if focused."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1190,22 +1195,22 @@ class AXUtilitiesEvent:
 
         if AXUtilitiesRole.is_check_box(event.source):
             return (
-                AXUtilitiesEvent._checked_state_changed(event)
+                EventUtilities._checked_state_changed(event)
                 and event.source == focus_manager.get_manager().get_locus_of_focus()
             )
 
-        old_state = AXUtilitiesEvent._CACHE.get_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_INDETERMINATE,
+        old_state = EventUtilities._CACHE.get_state(
+            EventUtilities._CACHE.LAST_KNOWN_INDETERMINATE,
             event.source,
         )
         new_state = AXUtilitiesState.is_indeterminate(event.source)
         if old_state == new_state:
-            msg = "AXUtilitiesEvent: The new state matches the old state."
+            msg = "EVENT UTILITIES: The new state matches the old state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_INDETERMINATE,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_INDETERMINATE,
             event.source,
             new_state,
         )
@@ -1213,16 +1218,16 @@ class AXUtilitiesEvent:
         # If this state is cleared, the new state will become checked or unchecked
         # and we should get object:state-changed:checked events for those cases.
         if not new_state:
-            msg = "AXUtilitiesEvent: The new state should be presented as a checked-change."
+            msg = "EVENT UTILITIES: The new state should be presented as a checked-change."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if event.source != focus_manager.get_manager().get_locus_of_focus():
-            msg = "AXUtilitiesEvent: The event is not from the locus of focus."
+            msg = "EVENT UTILITIES: The event is not from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1230,27 +1235,27 @@ class AXUtilitiesEvent:
     def is_presentable_invalid_entry_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as an invalid-entry-state change."""
 
-        old_state = AXUtilitiesEvent._CACHE.get_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_INVALID_ENTRY,
+        old_state = EventUtilities._CACHE.get_state(
+            EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
             event.source,
         )
         new_state = AXUtilitiesState.is_invalid_entry(event.source)
         if old_state == new_state:
-            msg = "AXUtilitiesEvent: The new state matches the old state."
+            msg = "EVENT UTILITIES: The new state matches the old state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_INVALID_ENTRY,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
             event.source,
             new_state,
         )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
-            msg = "AXUtilitiesEvent: The event is not from the locus of focus."
+            msg = "EVENT UTILITIES: The event is not from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1259,7 +1264,7 @@ class AXUtilitiesEvent:
         """Returns True if a frame's name-change event should be presented."""
 
         if event.source != focus_manager.get_manager().get_active_window():
-            msg = "AXUtilitiesEvent: Event is for frame other than the active window."
+            msg = "EVENT UTILITIES: Event is for frame other than the active window."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -1270,15 +1275,15 @@ class AXUtilitiesEvent:
             and AXText.get_character_count(focus)
             and AXText.get_all_text(focus) in event.any_data
         ):
-            msg = "AXUtilitiesEvent: Event is redundant notification for the locus of focus."
+            msg = "EVENT UTILITIES: Event is redundant notification for the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if AXUtilitiesRole.is_terminal(focus):
             text = AXText.get_line_at_offset(focus)[0].strip()
-            if AXUtilitiesEvent._strings_are_redundant(text, event.any_data):
+            if EventUtilities._strings_are_redundant(text, event.any_data):
                 tokens = [
-                    "AXUtilitiesEvent: The new name ('",
+                    "EVENT UTILITIES: The new name ('",
                     event.any_data,
                     "') is too similar to the text at offset ('",
                     text,
@@ -1287,7 +1292,7 @@ class AXUtilitiesEvent:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1295,29 +1300,29 @@ class AXUtilitiesEvent:
     def _is_changed_name_to_present(event: Atspi.Event) -> bool:
         """Returns True if the name data warrants further presentability checks."""
 
-        if AXUtilitiesEvent._CACHE.is_ignoring_name_changes_for(event.source):
-            msg = "AXUtilitiesEvent: Ignoring name change for this source."
+        if EventUtilities._CACHE.is_ignoring_name_changes_for(event.source):
+            msg = "EVENT UTILITIES: Ignoring name change for this source."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if not isinstance(event.any_data, str):
-            msg = "AXUtilitiesEvent: The any_data is not a string."
+            msg = "EVENT UTILITIES: The any_data is not a string."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        old_name = AXUtilitiesEvent._CACHE.get_name(event.source)
+        old_name = EventUtilities._CACHE.get_name(event.source)
         new_name = event.any_data
         if old_name == new_name:
-            msg = "AXUtilitiesEvent: The new name matches the old name."
+            msg = "EVENT UTILITIES: The new name matches the old name."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if AXUtilitiesRole.is_combo_box(event.source):
-            msg = "AXUtilitiesEvent: The source is a combo box."
+            msg = "EVENT UTILITIES: The source is a combo box."
             debug.print_message(debug.LEVEL_INFO, msg, True)
-        elif AXUtilitiesEvent._strings_are_redundant(old_name, new_name):
+        elif EventUtilities._strings_are_redundant(old_name, new_name):
             tokens = [
-                "AXUtilitiesEvent: The new name ('",
+                "EVENT UTILITIES: The new name ('",
                 new_name,
                 "') is too similar to the old name ('",
                 old_name,
@@ -1326,9 +1331,9 @@ class AXUtilitiesEvent:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_name(event.source, new_name)
+        EventUtilities._CACHE.set_name(event.source, new_name)
         if not new_name:
-            msg = "AXUtilitiesEvent: The name is empty."
+            msg = "EVENT UTILITIES: The name is empty."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -1338,20 +1343,20 @@ class AXUtilitiesEvent:
     def is_presentable_name_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a name change."""
 
-        if not AXUtilitiesEvent._is_changed_name_to_present(event):
+        if not EventUtilities._is_changed_name_to_present(event):
             return False
 
         if not AXUtilitiesState.is_showing(event.source):
-            msg = "AXUtilitiesEvent: The event source is not showing."
+            msg = "EVENT UTILITIES: The event source is not showing."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             if event.source != focus_manager.get_manager().get_locus_of_focus():
                 return False
 
         if AXUtilitiesRole.is_frame(event.source):
-            return AXUtilitiesEvent._is_presentable_frame_name_change(event)
+            return EventUtilities._is_presentable_frame_name_change(event)
 
         if event.source != focus_manager.get_manager().get_locus_of_focus():
-            msg = "AXUtilitiesEvent: The event is not from the locus of focus."
+            msg = "EVENT UTILITIES: The event is not from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
@@ -1371,12 +1376,12 @@ class AXUtilitiesEvent:
                     is not None
                 )
             if has_progress_bar:
-                msg = "AXUtilitiesEvent: The list item contains a progress bar."
+                msg = "EVENT UTILITIES: The list item contains a progress bar."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
-                AXUtilitiesEvent._CACHE.ignore_name_changes_for(event.source)
+                EventUtilities._CACHE.ignore_name_changes_for(event.source)
                 return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1384,27 +1389,27 @@ class AXUtilitiesEvent:
     def is_presentable_pressed_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a pressed-state change."""
 
-        old_state = AXUtilitiesEvent._CACHE.get_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_PRESSED,
+        old_state = EventUtilities._CACHE.get_state(
+            EventUtilities._CACHE.LAST_KNOWN_PRESSED,
             event.source,
         )
         new_state = AXUtilitiesState.is_pressed(event.source)
         if old_state == new_state:
-            msg = "AXUtilitiesEvent: The new state matches the old state."
+            msg = "EVENT UTILITIES: The new state matches the old state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_PRESSED,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_PRESSED,
             event.source,
             new_state,
         )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
-            msg = "AXUtilitiesEvent: The event is not from the locus of focus."
+            msg = "EVENT UTILITIES: The event is not from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1412,35 +1417,33 @@ class AXUtilitiesEvent:
     def is_presentable_selected_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a selected-state change."""
 
-        old_state = AXUtilitiesEvent._CACHE.get_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_SELECTED,
+        old_state = EventUtilities._CACHE.get_state(
+            EventUtilities._CACHE.LAST_KNOWN_SELECTED,
             event.source,
         )
         new_state = AXUtilitiesState.is_selected(event.source)
         if old_state == new_state:
-            msg = "AXUtilitiesEvent: The new state matches the old state."
+            msg = "EVENT UTILITIES: The new state matches the old state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        AXUtilitiesEvent._CACHE.set_state(
-            AXUtilitiesEvent._CACHE.LAST_KNOWN_SELECTED,
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_SELECTED,
             event.source,
             new_state,
         )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
-            msg = "AXUtilitiesEvent: The event is not from the locus of focus."
+            msg = "EVENT UTILITIES: The event is not from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
     @staticmethod
     def is_presentable_selection_change(event: Atspi.Event) -> bool:
         """Returns True if this object:selection-changed event should be presented."""
-
-        from . import input_event_manager  # pylint: disable=import-outside-toplevel
 
         mgr = input_event_manager.get_manager()
         focus = focus_manager.get_manager().get_locus_of_focus()
@@ -1449,7 +1452,7 @@ class AXUtilitiesEvent:
             # An ignored selection change can invalidate the previous Select All result.
             AXUtilitiesSelection.set_all_items_selected_state(event.source, False)
             if event.source != focus:
-                msg = "AXUtilitiesEvent: Selection toggled via space; handled elsewhere."
+                msg = "EVENT UTILITIES: Selection toggled via space; handled elsewhere."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
@@ -1463,13 +1466,13 @@ class AXUtilitiesEvent:
             if not AXUtilitiesState.is_focused(event.source, source_states) or (
                 focus is not None and not AXObject.is_dead(focus)
             ):
-                msg = "AXUtilitiesEvent: Source manages descendants; handled elsewhere."
+                msg = "EVENT UTILITIES: Source manages descendants; handled elsewhere."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
         if AXUtilitiesRole.is_menu(event.source):
             if AXUtilitiesState.is_showing_and_visible(event.source, source_states):
-                msg = "AXUtilitiesEvent: Event is presentable: Source is a menu."
+                msg = "EVENT UTILITIES: Event is presentable: Source is a menu."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 
@@ -1481,7 +1484,7 @@ class AXUtilitiesEvent:
                     and AXUtilitiesState.is_showing_and_visible(parent, parent_states)
                     and (parent == focus or AXUtilitiesState.is_focused(parent, parent_states))
                 ):
-                    msg = "AXUtilitiesEvent: Selection changed in a focused, collapsed combo box."
+                    msg = "EVENT UTILITIES: Selection changed in a focused, collapsed combo box."
                     debug.print_message(debug.LEVEL_INFO, msg, True)
                     return True
 
@@ -1490,14 +1493,14 @@ class AXUtilitiesEvent:
             child = AXSelection.get_selected_child(event.source, 0)
             if child is not None and AXUtilitiesState.is_showing_and_visible(child):
                 tokens = [
-                    "AXUtilitiesEvent: Event is presentable: Selected child",
+                    "EVENT UTILITIES: Event is presentable: Selected child",
                     child,
                     "is showing and visible",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return True
 
-            tokens = ["AXUtilitiesEvent: Menu lacks showing + visible:", event.source]
+            tokens = ["EVENT UTILITIES: Menu lacks showing + visible:", event.source]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
@@ -1510,7 +1513,7 @@ class AXUtilitiesEvent:
                 or AXUtilitiesObject.is_ancestor(focus, event.source)
             ):
                 msg = (
-                    "AXUtilitiesEvent: Collapsed combo box is unfocused "
+                    "EVENT UTILITIES: Collapsed combo box is unfocused "
                     "and unrelated to the locus of focus."
                 )
                 debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1519,11 +1522,11 @@ class AXUtilitiesEvent:
                 event.source, AXUtilitiesRole.is_text_input
             )
             if text_input is not None and AXUtilitiesState.is_focused(text_input):
-                msg = "AXUtilitiesEvent: Combo box text input is focused; not a user selection."
+                msg = "EVENT UTILITIES: Combo box text input is focused; not a user selection."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
             if event.source == focus and mgr.last_event_was_return():
-                msg = "AXUtilitiesEvent: Selection change after collapsing combo box."
+                msg = "EVENT UTILITIES: Selection change after collapsing combo box."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
@@ -1533,7 +1536,7 @@ class AXUtilitiesEvent:
             and not mgr.last_event_was_page_up_or_page_down()
         ):
             if AXUtilitiesRelation.object_is_controlled_by(event.source, focus):
-                msg = "AXUtilitiesEvent: Source is autocomplete for focused widget; not presenting."
+                msg = "EVENT UTILITIES: Source is autocomplete for focused widget; not presenting."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
         if event.source != focus and not AXUtilitiesState.is_showing_and_visible(
@@ -1541,17 +1544,17 @@ class AXUtilitiesEvent:
         ):
             combobox = AXUtilitiesObject.find_ancestor(event.source, AXUtilitiesRole.is_combo_box)
             if combobox != focus and event.source != AXObject.get_parent(focus):
-                tokens = ["AXUtilitiesEvent: Source lacks showing + visible:", event.source]
+                tokens = ["EVENT UTILITIES: Source lacks showing + visible:", event.source]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return False
 
         active_window = focus_manager.get_manager().get_active_window()
         if active_window and not AXUtilitiesObject.is_ancestor(event.source, active_window):
-            tokens = ["AXUtilitiesEvent:", event.source, "is not inside", active_window]
+            tokens = ["EVENT UTILITIES:", event.source, "is not inside", active_window]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable: Not ruled out by any checks."
+        msg = "EVENT UTILITIES: Event is presentable: Not ruled out by any checks."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1559,30 +1562,30 @@ class AXUtilitiesEvent:
     def is_presentable_value_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a value change."""
 
-        old_value = AXUtilitiesEvent._CACHE.get_value(event.source)
+        old_value = EventUtilities._CACHE.get_value(event.source)
         new_value = AXValue.get_current_value(event.source)
-        AXUtilitiesEvent._CACHE.set_value(event.source, new_value)
+        EventUtilities._CACHE.set_value(event.source, new_value)
 
-        old_value_text = AXUtilitiesEvent._CACHE.get_value_text(event.source)
+        old_value_text = EventUtilities._CACHE.get_value_text(event.source)
         new_value_text = AXValue.get_current_value_text(event.source)
-        AXUtilitiesEvent._CACHE.set_value_text(event.source, new_value_text)
+        EventUtilities._CACHE.set_value_text(event.source, new_value_text)
 
         if old_value == new_value and old_value_text == new_value_text:
-            msg = "AXUtilitiesEvent: The new value matches the old value."
+            msg = "EVENT UTILITIES: The new value matches the old value."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if AXUtilitiesRole.is_progress_bar(event.source):
             if AXUtilitiesComponent.has_no_size(event.source):
-                tokens = ["AXUtilitiesEvent:", event.source, "has no size."]
+                tokens = ["EVENT UTILITIES:", event.source, "has no size."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return False
             if AXUtilitiesObject.find_ancestor(event.source, AXUtilitiesRole.is_status_bar):
-                tokens = ["AXUtilitiesEvent:", event.source, "is in a status bar."]
+                tokens = ["EVENT UTILITIES:", event.source, "is in a status bar."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1595,25 +1598,25 @@ class AXUtilitiesEvent:
             AXUtilitiesState.is_editable(event.source, source_states)
             or AXUtilitiesRole.is_terminal(event.source)
         ):
-            msg = "AXUtilitiesEvent: The source is neither editable nor a terminal."
+            msg = "EVENT UTILITIES: The source is neither editable nor a terminal."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         if focus != event.source and not AXUtilitiesState.is_focused(event.source, source_states):
-            msg = "AXUtilitiesEvent: The source is neither focused, nor the locus of focus"
+            msg = "EVENT UTILITIES: The source is neither focused, nor the locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
 
             # This can happen in web content where the focus is a contenteditable element and a
             # new child element is created for new or changed text.
             if AXUtilitiesObject.is_ancestor(event.source, focus):
-                msg = "AXUtilitiesEvent: The locus of focus is an ancestor of the source."
+                msg = "EVENT UTILITIES: The locus of focus is an ancestor of the source."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 
             return False
 
-        msg = "AXUtilitiesEvent: Event is presentable."
+        msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 
@@ -1621,16 +1624,16 @@ class AXUtilitiesEvent:
     def is_presentable_text_attributes_change(event: Atspi.Event) -> bool:
         """Returns True if this text-attributes-change event should be presented."""
 
-        return AXUtilitiesEvent._is_presentable_text_event(event)
+        return EventUtilities._is_presentable_text_event(event)
 
     @staticmethod
     def is_presentable_text_deletion(event: Atspi.Event) -> bool:
         """Returns True if this text-deletion event should be presented."""
 
-        return AXUtilitiesEvent._is_presentable_text_event(event)
+        return EventUtilities._is_presentable_text_event(event)
 
     @staticmethod
     def is_presentable_text_insertion(event: Atspi.Event) -> bool:
         """Returns True if this text-insertion event should be presented."""
 
-        return AXUtilitiesEvent._is_presentable_text_event(event)
+        return EventUtilities._is_presentable_text_event(event)

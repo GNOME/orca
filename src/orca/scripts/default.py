@@ -80,7 +80,6 @@ from orca.ax_object import AXObject
 from orca.ax_selection import AXSelection
 from orca.ax_text import AXText
 from orca.ax_utilities import AXUtilities
-from orca.ax_utilities_event import AXUtilitiesEvent
 from orca.enums import (
     ActivePresentationMode,
     BraillePanDirection,
@@ -89,6 +88,7 @@ from orca.enums import (
     TextEventReason,
     TextUnit,
 )
+from orca.event_utilities import EventUtilities
 
 if TYPE_CHECKING:
     import gi
@@ -393,7 +393,7 @@ class Script(script.Script):
     def _on_active_descendant_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:active-descendant-changed accessibility events."""
 
-        if AXUtilities.is_presentable_active_descendant_change(event):
+        if EventUtilities.is_presentable_active_descendant_change(event):
             focus_manager.get_manager().set_locus_of_focus(event, event.any_data)
 
         return True
@@ -401,7 +401,7 @@ class Script(script.Script):
     def _on_checked_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:checked accessibility events."""
 
-        if AXUtilities.is_presentable_checked_change(event):
+        if EventUtilities.is_presentable_checked_change(event):
             presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
             self.present_object(event.source, reason=PresentationReason.CHECKED_STATE_CHANGE)
 
@@ -423,7 +423,7 @@ class Script(script.Script):
     def _on_caret_moved(self, event: Atspi.Event) -> bool:
         """Callback for object:text-caret-moved accessibility events."""
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         selection_reasons = {
             TextEventReason.SELECTION_BY_CHARACTER,
             TextEventReason.SELECTION_BY_LINE,
@@ -552,7 +552,7 @@ class Script(script.Script):
     def _on_description_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:property-change:accessible-description events."""
 
-        if AXUtilities.is_presentable_description_change(event):
+        if EventUtilities.is_presentable_description_change(event):
             presentation_manager.get_manager().present_message(event.any_data)
         return True
 
@@ -575,7 +575,7 @@ class Script(script.Script):
     def _on_expanded_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:expanded accessibility events."""
 
-        presentable = AXUtilities.is_presentable_expanded_change(event)
+        presentable = EventUtilities.is_presentable_expanded_change(event)
         AXUtilities.clear_all_cache_now(event.source, "expanded-changed event.")
         if not presentable:
             return True
@@ -591,7 +591,7 @@ class Script(script.Script):
     def _on_indeterminate_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:indeterminate accessibility events."""
 
-        if AXUtilities.is_presentable_indeterminate_change(event):
+        if EventUtilities.is_presentable_indeterminate_change(event):
             presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
             self.present_object(event.source, reason=PresentationReason.CHECKED_STATE_CHANGE)
 
@@ -600,7 +600,7 @@ class Script(script.Script):
     def _on_invalid_entry_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:invalid-entry accessibility events."""
 
-        if not AXUtilities.is_presentable_invalid_entry_change(event):
+        if not EventUtilities.is_presentable_invalid_entry_change(event):
             return True
 
         if event.detail1:
@@ -628,7 +628,7 @@ class Script(script.Script):
     def _on_name_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:property-change:accessible-name events."""
 
-        if not AXUtilities.is_presentable_name_change(event):
+        if not EventUtilities.is_presentable_name_change(event):
             return True
 
         manager = focus_manager.get_manager()
@@ -652,7 +652,7 @@ class Script(script.Script):
     def _on_pressed_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:pressed accessibility events."""
 
-        if AXUtilities.is_presentable_pressed_change(event):
+        if EventUtilities.is_presentable_pressed_change(event):
             presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
             self.present_object(event.source, reason=PresentationReason.STATE_CHANGE)
 
@@ -661,7 +661,7 @@ class Script(script.Script):
     def _on_selected_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:selected accessibility events."""
 
-        if not AXUtilities.is_presentable_selected_change(event):
+        if not EventUtilities.is_presentable_selected_change(event):
             return True
 
         if speech_presenter.get_presenter().get_only_speak_displayed_text():
@@ -694,7 +694,7 @@ class Script(script.Script):
     def _on_selection_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:selection-changed accessibility events."""
 
-        if not AXUtilities.is_presentable_selection_change(event):
+        if not EventUtilities.is_presentable_selection_change(event):
             return True
 
         presentation_manager.get_manager().present_command_announcement()
@@ -802,7 +802,7 @@ class Script(script.Script):
     def _on_text_attributes_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:text-attributes-changed accessibility events."""
 
-        if not AXUtilities.is_presentable_text_attributes_change(event):
+        if not EventUtilities.is_presentable_text_attributes_change(event):
             return True
 
         changes = AXUtilities.get_text_attribute_changes(event.source)
@@ -825,10 +825,10 @@ class Script(script.Script):
     def _on_text_deleted(self, event: Atspi.Event) -> bool:
         """Callback for object:text-changed:delete accessibility events."""
 
-        if not AXUtilities.is_presentable_text_deletion(event):
+        if not EventUtilities.is_presentable_text_deletion(event):
             return True
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.AUTO_DELETION_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be irrelevant auto deletion"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -873,10 +873,10 @@ class Script(script.Script):
     def _on_text_inserted(self, event: Atspi.Event) -> bool:
         """Callback for object:text-changed:insert accessibility events."""
 
-        if not AXUtilities.is_presentable_text_insertion(event):
+        if not EventUtilities.is_presentable_text_insertion(event):
             return True
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.AUTO_INSERTION_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be irrelevant auto insertion"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -901,7 +901,7 @@ class Script(script.Script):
                     presentation_offset += event.detail2 - 1
             self.update_braille(event.source)
             self.say_line(event.source, presentation_offset)
-            AXUtilitiesEvent.save_terminal_line_navigation_repaint_line(event, manager)
+            EventUtilities.save_terminal_line_navigation_repaint_line(event, manager)
             focus_manager.get_manager().set_last_cursor_position(event.source, offset)
             self.utilities.set_caret_context(event.source, offset)
             return True
@@ -990,7 +990,7 @@ class Script(script.Script):
         # If there is an application for which text-changed events are
         # missing upon undo, handle them in an app or toolkit script.
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.UNKNOWN and not event_is_from_orca_selection:
             msg = "DEFAULT: Ignoring event because reason for change is unknown"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1080,7 +1080,7 @@ class Script(script.Script):
     def _on_value_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:property-change:accessible-value accessibility events."""
 
-        if not AXUtilities.is_presentable_value_change(event):
+        if not EventUtilities.is_presentable_value_change(event):
             return True
 
         manager = focus_manager.get_manager()

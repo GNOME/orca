@@ -35,6 +35,7 @@ from .ax_table import AXTable
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
 from .enums import ActivePresentationMode
+from .event_utilities import EventUtilities
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -296,7 +297,7 @@ class FocusManager:
 
         # We save additional information about the object for events that were received at the same
         # time as the prioritized focus-change event so we don't double-present aspects about obj.
-        AXUtilities.save_object_info_for_events(obj)
+        EventUtilities.save_object_info_for_events(obj)
 
     def old_focus_was_dead(self) -> bool:
         """Returns True if the previous locus of focus was dead when last replaced."""

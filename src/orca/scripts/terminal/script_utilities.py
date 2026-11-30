@@ -27,8 +27,8 @@ from typing import TYPE_CHECKING
 
 from orca import clipboard_presenter, debug, focus_manager, input_event_manager, script_utilities
 from orca.ax_text import AXText
-from orca.ax_utilities import AXUtilities
 from orca.enums import TextEventReason
+from orca.event_utilities import EventUtilities
 
 if TYPE_CHECKING:
     import gi
@@ -54,7 +54,10 @@ class Utilities(script_utilities.Utilities):
         if len(event.any_data) == 1:
             return event.any_data
 
-        if AXUtilities.get_text_event_reason(event) == TextEventReason.AUTO_INSERTION_PRESENTABLE:
+        if (
+            EventUtilities.get_text_event_reason(event)
+            == TextEventReason.AUTO_INSERTION_PRESENTABLE
+        ):
             return event.any_data
 
         if clipboard_presenter.get_presenter().is_clipboard_text_changed_event(event):

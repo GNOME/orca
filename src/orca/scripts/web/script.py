@@ -65,6 +65,7 @@ from orca.enums import (
     TextEventReason,
     TextUnit,
 )
+from orca.event_utilities import EventUtilities
 from orca.scripts import default
 
 from .braille_generator import BrailleGenerator
@@ -835,7 +836,7 @@ class Script(default.Script):
     def _on_caret_moved(self, event: Atspi.Event) -> bool:
         """Callback for object:text-caret-moved accessibility events."""
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.BRAILLE_PANNING:
             msg = "WEB: Ignoring caret-moved event that is a side effect of braille panning"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1629,7 +1630,7 @@ class Script(default.Script):
     def _on_text_deleted(self, event: Atspi.Event) -> bool:
         """Callback for object:text-changed:delete accessibility events."""
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.PAGE_SWITCH:
             msg = "WEB: Deletion is believed to be due to page switch"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1717,7 +1718,7 @@ class Script(default.Script):
     def _on_text_inserted(self, event: Atspi.Event) -> bool:
         """Callback for object:text-changed:insert accessibility events."""
 
-        reason = AXUtilities.get_text_event_reason(event)
+        reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.PAGE_SWITCH:
             msg = "WEB: Insertion is believed to be due to page switch"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1808,7 +1809,7 @@ class Script(default.Script):
     def _on_text_selection_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:text-selection-changed accessibility events."""
 
-        _reason = AXUtilities.get_text_event_reason(event)
+        _reason = EventUtilities.get_text_event_reason(event)
         if self.utilities.event_is_browser_ui_noise_deprecated(event):
             msg = "WEB: Ignoring event believed to be browser UI noise"
             debug.print_message(debug.LEVEL_INFO, msg, True)

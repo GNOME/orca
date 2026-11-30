@@ -169,7 +169,6 @@ class TestWhereAmIPresenter:
         ax_utilities_mock.AXUtilities.is_table_cell_or_header = test_context.Mock(
             return_value=False,
         )
-        ax_utilities_mock.AXUtilities.save_object_info_for_events = test_context.Mock()
         ax_utilities_mock.AXUtilities.is_list_item = test_context.Mock(return_value=False)
         ax_utilities_mock.AXUtilities.get_selected_text = test_context.Mock(
             return_value=("selected text", 0, 5),
