@@ -2786,21 +2786,6 @@ class Utilities(script_utilities.Utilities):
 
         return False
 
-    def event_is_browser_ui_noise_deprecated(self, event: Atspi.Event) -> bool:
-        """Returns true if event is believed to be browser UI noise."""
-
-        # TODO - JD: This is pretty generic and belongs in AXEventUtilities.
-        if self.in_document_content(event.source):
-            return False
-
-        if event.type.endswith("accessible-name"):
-            return (
-                AXUtilities.is_status_bar(event.source)
-                or AXUtilities.is_label(event.source)
-                or AXUtilities.is_frame(event.source)
-            )
-        return event.type.startswith("object:children-changed")
-
     def event_is_autocomplete_noise_deprecated(self, event, document=None):
         """Returns true if event is believed to be autocomplete noise."""
 

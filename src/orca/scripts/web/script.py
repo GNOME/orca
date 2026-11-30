@@ -1464,8 +1464,8 @@ class Script(default.Script):
     def _on_name_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:property-change:accessible-name events."""
 
-        if self.utilities.event_is_browser_ui_noise_deprecated(event):
-            msg = "WEB: Ignoring event believed to be browser UI noise"
+        if AXUtilities.is_frame(event.source):
+            msg = "WEB: Ignoring name change for the browser window"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
