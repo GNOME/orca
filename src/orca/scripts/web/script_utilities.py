@@ -2761,18 +2761,6 @@ class Utilities(script_utilities.Utilities):
             AXObject.get_parent(obj),
         )
 
-    def event_is_spinner_noise_deprecated(self, event: Atspi.Event) -> bool:
-        """Returns true if event is believed to be spinner noise."""
-
-        # TODO - JD: This should be in AXEventUtilities.
-        if not self._is_spinner_entry(event.source):
-            return False
-
-        return (
-            event.type.startswith("object:text-selection-changed")
-            and input_event_manager.get_manager().last_event_was_up_or_down()
-        )
-
     def treat_event_as_spinner_value_change_deprecated(self, event: Atspi.Event) -> bool:
         """Returns true if event should be treated as a spinner value change."""
         # TODO - JD: This should be in AXEventUtilities.

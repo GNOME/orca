@@ -1822,11 +1822,6 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        if self.utilities.event_is_spinner_noise_deprecated(event):
-            msg = "WEB: Ignoring: Event believed to be spinner noise"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
         if (
             event.source != focus
             and AXUtilities.is_text_input(event.source)
