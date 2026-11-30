@@ -119,6 +119,7 @@ class TextEventReason(Enum):
     AUTO_INSERTION_UNPRESENTABLE = auto()
     AUTO_SELECTION = auto()
     AUTO_UNSELECTION = auto()
+    AUTOCOMPLETE_SUGGESTION_CHANGE = auto()
     BACKSPACE = auto()
     BRAILLE_PANNING = auto()
     CHILDREN_CHANGE = auto()

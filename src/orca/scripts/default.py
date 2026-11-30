@@ -454,6 +454,11 @@ class Script(script.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
+        if reason == TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE:
+            msg = "DEFAULT: Ignoring caret-moved event; the suggestion is the locus of focus"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
+
         manager = focus_manager.get_manager()
         focus = manager.get_locus_of_focus()
         if focus != event.source:

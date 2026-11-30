@@ -2788,9 +2788,6 @@ class Utilities(script_utilities.Utilities):
         if self.in_document_content(event.source):
             return False
 
-        if self._event_is_browser_ui_autocomplete_text_noise(event):
-            return True
-
         return self._event_is_browser_ui_autocomplete_selection_noise(event)
 
     def _event_is_browser_ui_autocomplete_selection_noise(self, event):
@@ -2806,23 +2803,6 @@ class Utilities(script_utilities.Utilities):
         if AXUtilities.is_entry(focus) and AXUtilities.is_focused(focus):
             if not input_event_manager.get_manager().last_event_was_up_or_down():
                 return True
-
-        return False
-
-    def _event_is_browser_ui_autocomplete_text_noise(self, event: Atspi.Event) -> bool:
-        # TODO - JD: This should be in AXEventUtilities.
-
-        if not event.type.startswith(
-            "object:text-",
-        ) or not AXUtilities.is_single_line_autocomplete_entry(event.source):
-            return False
-
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if not AXUtilities.is_selectable(focus):
-            return False
-
-        if AXUtilities.is_menu_item_of_any_kind(focus) or AXUtilities.is_list_item(focus):
-            return input_event_manager.get_manager().last_event_was_up_or_down()
 
         return False
 

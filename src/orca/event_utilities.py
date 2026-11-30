@@ -498,6 +498,30 @@ class EventUtilities:
         return AXUtilitiesObject.find_ancestor(obj, AXUtilitiesRole.is_spin_button) is not None
 
     @staticmethod
+    def _is_autocomplete_suggestion_change(
+        obj: Atspi.Accessible, focus: Atspi.Accessible | None, mgr: InputEventManager
+    ) -> bool:
+        """Returns True if obj changed because the user arrowed to focus, one of its suggestions."""
+
+        if not mgr.last_event_was_up_or_down():
+            return False
+
+        state_set = AXObject.get_state_set(obj)
+        if not (
+            AXUtilitiesState.supports_autocompletion(obj, state_set)
+            and AXUtilitiesState.is_single_line(obj, state_set)
+            and AXUtilitiesState.is_editable(obj, state_set)
+        ):
+            return False
+
+        if not AXUtilitiesState.is_selectable(focus):
+            return False
+
+        return AXUtilitiesRole.is_menu_item_of_any_kind(focus) or AXUtilitiesRole.is_list_item(
+            focus
+        )
+
+    @staticmethod
     def _did_line_change(obj: Atspi.Accessible) -> bool:
         """Returns True if the last known line in obj differs from the current line."""
 
@@ -656,6 +680,8 @@ class EventUtilities:
             mgr.last_event_was_up_or_down() or mgr.last_event_was_page_up_or_page_down()
         ) and EventUtilities._is_spin_button_descendant(obj):
             return TextEventReason.SPIN_BUTTON_VALUE_CHANGE
+        if EventUtilities._is_autocomplete_suggestion_change(obj, focus, mgr):
+            return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
         if mgr.last_event_was_caret_selection():
             return EventUtilities._get_selection_navigation_reason(mgr)
         if mgr.last_event_was_caret_navigation():

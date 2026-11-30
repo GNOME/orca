@@ -844,11 +844,6 @@ class Script(default.Script):
 
         document = self.utilities.get_top_level_document_for_object(event.source)
         if not document:
-            if self.utilities.event_is_browser_ui_autocomplete_noise_deprecated(event):
-                msg = "WEB: Ignoring event believed to be browser UI autocomplete noise"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return True
-
             if self.utilities.in_find_container() and reason not in (
                 TextEventReason.NAVIGATION_BY_CHARACTER,
                 TextEventReason.NAVIGATION_BY_WORD,
@@ -1487,11 +1482,6 @@ class Script(default.Script):
 
     def _on_selected_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:selected accessibility events."""
-
-        if self.utilities.event_is_browser_ui_autocomplete_noise_deprecated(event):
-            msg = "WEB: Ignoring event believed to be browser UI autocomplete noise"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         if self.utilities.event_is_browser_ui_page_switch(event):
