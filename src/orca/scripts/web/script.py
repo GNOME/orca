@@ -991,13 +991,6 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        if document_presenter.get_presenter().in_focus_mode(
-            self.app,
-        ) and self.utilities.caret_moved_outside_active_grid(event):
-            msg = "WEB: Event ignored: Caret moved outside active grid during focus mode"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
         if not self.utilities.treat_as_text_object(event.source) and not AXUtilities.is_editable(
             event.source,
         ):

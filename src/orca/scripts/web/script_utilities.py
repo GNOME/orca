@@ -2839,19 +2839,6 @@ class Utilities(script_utilities.Utilities):
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return False
 
-    def caret_moved_outside_active_grid(self, event, old_focus=None):
-        """Returns true if caret moved outside the active grid."""
-
-        # TODO - JD: This is one of those "noise" functions.
-        if not (event and event.type.startswith("object:text-caret-moved")):
-            return False
-
-        old_focus = old_focus or focus_manager.get_manager().get_locus_of_focus()
-        if not AXUtilities.is_grid_descendant(old_focus):
-            return False
-
-        return not AXUtilities.is_grid_descendant(event.source)
-
     def caret_moved_to_same_page_fragment(self, event, old_focus=None):
         """Returns true if the caret moved to a same-page fragment."""
 
