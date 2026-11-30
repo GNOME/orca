@@ -2473,28 +2473,6 @@ class Utilities(script_utilities.Utilities):
         self._cache.set_for_object(namespace, obj, rv)
         return rv
 
-    def is_item_for_editable_combo_box(
-        self,
-        item: Atspi.Accessible,
-        combobox: Atspi.Accessible,
-    ) -> bool:
-        """Returns true if item is an item for editable combobox combobox."""
-
-        # TODO - JD: Move into AXUtilities.
-        if not (AXUtilities.is_list_item(item) or AXUtilities.is_menu_item(item)):
-            return False
-        if not AXUtilities.is_editable_combo_box(combobox):
-            return False
-        if AXUtilities.is_ancestor(item, combobox):
-            return True
-
-        container = AXUtilities.find_ancestor(
-            item,
-            lambda x: AXUtilities.is_list_box(x) or AXUtilities.is_combo_box(x),
-        )
-        targets = AXUtilities.get_is_controlled_by(container)
-        return combobox in targets
-
     def _is_fake_placeholder_for_entry(self, obj: Atspi.Accessible) -> bool:
         if not (obj and self.in_document_content(obj) and AXObject.get_parent(obj)):
             return False

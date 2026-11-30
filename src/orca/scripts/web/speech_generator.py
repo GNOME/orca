@@ -133,7 +133,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         ):
             return result
 
-        if self._script.utilities.is_item_for_editable_combo_box(obj, prior_obj):
+        if AXUtilities.is_item_for_editable_combo_box(obj, prior_obj):
             return result
 
         stop_at_roles = [

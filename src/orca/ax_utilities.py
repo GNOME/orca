@@ -913,6 +913,24 @@ class AXUtilities:
         )
 
     @staticmethod
+    def is_item_for_editable_combo_box(item: Atspi.Accessible, combobox: Atspi.Accessible) -> bool:
+        """Returns True if item is an item for editable combo box combobox."""
+
+        if not (AXUtilitiesRole.is_list_item(item) or AXUtilitiesRole.is_menu_item(item)):
+            return False
+        if not AXUtilitiesRole.is_editable_combo_box(combobox):
+            return False
+        if AXUtilitiesObject.is_ancestor(item, combobox):
+            return True
+
+        container = AXUtilitiesObject.find_ancestor(
+            item,
+            lambda x: AXUtilitiesRole.is_list_box(x) or AXUtilitiesRole.is_combo_box(x),
+        )
+        targets = AXUtilitiesRelation.get_is_controlled_by(container)
+        return combobox in targets
+
+    @staticmethod
     def is_embedded_descendant(
         obj: Atspi.Accessible,
         inclusive: bool = False,

@@ -978,7 +978,7 @@ class Script(default.Script):
         focus = focus_manager.get_manager().get_locus_of_focus()
         i_e_manager = input_event_manager.get_manager()
         if (
-            self.utilities.is_item_for_editable_combo_box(focus, event.source)
+            AXUtilities.is_item_for_editable_combo_box(focus, event.source)
             and not i_e_manager.last_event_was_character_navigation()
             and not i_e_manager.last_event_was_line_boundary_navigation()
         ):
