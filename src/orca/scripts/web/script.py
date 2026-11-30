@@ -1003,13 +1003,6 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        if self.utilities.treat_event_as_spinner_value_change_deprecated(event):
-            msg = "WEB: Event handled as the value-change event we wish we'd get"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.update_braille(event.source)
-            self._present_caret_moved_event(event)
-            return True
-
         if not self.utilities.treat_as_text_object(event.source) and not AXUtilities.is_editable(
             event.source,
         ):

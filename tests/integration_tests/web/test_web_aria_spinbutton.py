@@ -130,18 +130,12 @@ def test_rating_focus_and_arrow(web_aria_spinbutton: BrowserSession) -> None:
         [
             helpers.BrailleLine(8, "Rating 75 $l", "Rating 75 $l", "\x00" * 12),
             helpers.BrailleLine(8, "Rating 76 $l", "Rating 76 $l", "\x00" * 12),
-            helpers.BrailleLine(8, "Rating 76 $l", "Rating 76 $l", "\x00" * 12),
-            helpers.BrailleLine(8, "Rating 76 $l", "Rating 76 $l", "\x00" * 12),
         ],
     )
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["75"],
-        [
-            helpers.BrailleLine(8, "Rating 75 $l", "Rating 75 $l", "\x00" * 12),
-            helpers.BrailleLine(8, "Rating 75 $l", "Rating 75 $l", "\x00" * 12),
-            helpers.BrailleLine(8, "Rating 75 $l", "Rating 75 $l", "\x00" * 12),
-        ],
+        [helpers.BrailleLine(8, "Rating 75 $l", "Rating 75 $l", "\x00" * 12)],
     )
 
 

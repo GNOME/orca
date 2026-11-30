@@ -2749,31 +2749,6 @@ class Utilities(script_utilities.Utilities):
 
         return rv
 
-    def _is_spinner_entry(self, obj: Atspi.Accessible) -> bool:
-        # TODO - JD: This should be in AXUtilities.
-        if not self.in_document_content(obj):
-            return False
-
-        if not AXUtilities.is_editable(obj):
-            return False
-
-        return AXUtilities.is_spin_button(obj) or AXUtilities.is_spin_button(
-            AXObject.get_parent(obj),
-        )
-
-    def treat_event_as_spinner_value_change_deprecated(self, event: Atspi.Event) -> bool:
-        """Returns true if event should be treated as a spinner value change."""
-        # TODO - JD: This should be in AXEventUtilities.
-
-        if event.type.startswith("object:text-caret-moved") and self._is_spinner_entry(
-            event.source,
-        ):
-            if input_event_manager.get_manager().last_event_was_up_or_down():
-                obj = self.get_caret_context()[0]
-                return event.source == obj
-
-        return False
-
     def event_is_autocomplete_noise_deprecated(self, event, document=None):
         """Returns true if event is believed to be autocomplete noise."""
 
