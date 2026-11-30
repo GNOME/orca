@@ -2781,31 +2781,6 @@ class Utilities(script_utilities.Utilities):
 
         return False
 
-    def event_is_browser_ui_autocomplete_noise_deprecated(self, event: Atspi.Event) -> bool:
-        """Returns true if event is browser ui autocomplete noise."""
-
-        # TODO - JD: This should be in AXEventUtilities.
-        if self.in_document_content(event.source):
-            return False
-
-        return self._event_is_browser_ui_autocomplete_selection_noise(event)
-
-    def _event_is_browser_ui_autocomplete_selection_noise(self, event):
-        # TODO - JD: This should be in AXEventUtilities.
-        selection = ["object:selection-changed", "object:state-changed:selected"]
-        if event.type not in selection:
-            return False
-
-        if not AXUtilities.is_menu_related(event.source):
-            return False
-
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if AXUtilities.is_entry(focus) and AXUtilities.is_focused(focus):
-            if not input_event_manager.get_manager().last_event_was_up_or_down():
-                return True
-
-        return False
-
     def event_is_browser_ui_page_switch(self, event: Atspi.Event) -> bool:
         """Returns true if event is a browser UI page switch event."""
 

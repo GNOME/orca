@@ -1510,11 +1510,6 @@ class Script(default.Script):
     def _on_selection_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:selection-changed accessibility events."""
 
-        if self.utilities.event_is_browser_ui_autocomplete_noise_deprecated(event):
-            msg = "WEB: Ignoring event believed to be browser UI autocomplete noise"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
         if self.utilities.event_is_browser_ui_page_switch(event):
             msg = "WEB: Ignoring event believed to be browser UI page switch"
             debug.print_message(debug.LEVEL_INFO, msg, True)
