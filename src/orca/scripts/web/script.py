@@ -1089,39 +1089,34 @@ class Script(default.Script):
 
         AXUtilities.clear_all_cache_now(event.source, "children-changed event.")
 
-        if self.utilities.event_is_browser_ui_noise_deprecated(event):
-            msg = "WEB: Ignoring event believed to be browser UI noise"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
-        is_live_region = AXUtilities.is_live_region(event.source)
         document = self.utilities.get_top_level_document_for_object(event.source)
-        if document and not is_live_region:
-            focus = focus_manager.get_manager().get_locus_of_focus()
-            if event.source == focus:
-                msg = "WEB: Dumping cache: source is focus"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.dump_cache(document, preserve_context=True)
-            elif focus_manager.get_manager().focus_is_dead():
-                msg = "WEB: Dumping cache: dead focus"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.dump_cache(document, preserve_context=True)
-            elif AXUtilities.find_ancestor(focus, lambda x: x == event.source):
-                msg = "WEB: Dumping cache: source is ancestor of focus"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.dump_cache(document, preserve_context=True)
-            else:
-                msg = "WEB: Not dumping full cache"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.clear_cached_objects()
-        elif is_live_region:
-            msg = "WEB: Ignoring event from live region."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-        else:
+        if not document:
             msg = "WEB: Could not get document for event source"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
+
+        if AXUtilities.is_live_region(event.source):
+            msg = "WEB: Ignoring event from live region."
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
+
+        focus = focus_manager.get_manager().get_locus_of_focus()
+        if event.source == focus:
+            msg = "WEB: Dumping cache: source is focus"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            self.utilities.dump_cache(document, preserve_context=True)
+        elif focus_manager.get_manager().focus_is_dead():
+            msg = "WEB: Dumping cache: dead focus"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            self.utilities.dump_cache(document, preserve_context=True)
+        elif AXUtilities.find_ancestor(focus, lambda x: x == event.source):
+            msg = "WEB: Dumping cache: source is ancestor of focus"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            self.utilities.dump_cache(document, preserve_context=True)
+        else:
+            msg = "WEB: Not dumping full cache"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            self.utilities.clear_cached_objects()
 
         if self._loading_content:
             msg = "WEB: Ignoring because document content is being loaded."
