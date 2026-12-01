@@ -1160,6 +1160,11 @@ class Script(default.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 self.utilities.clear_cached_objects()
 
+        if focus_manager.get_manager().in_say_all():
+            msg = "WEB: Not updating focus for removed child during say all"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
+
         if self.utilities.handle_event_for_removed_child(event):
             msg = "WEB: Event handled for removed child."
             debug.print_message(debug.LEVEL_INFO, msg, True)

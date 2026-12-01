@@ -64,6 +64,18 @@ def requires_browser_version(name: str, *minimum: int, when: bool = True) -> pyt
     return requires_version(name, actual, *minimum, when=applies)
 
 
+def browser_is_at_least(name: str, *minimum: int) -> bool:
+    """Returns True if the named browser is selected and is at least the minimum version."""
+
+    if name not in browser.BROWSERS:
+        raise ValueError(f"Unknown browser: {name!r}")
+    if browser.selected_browser() != name:
+        return False
+    binary = browser.resolve_binary(name)
+    actual = command_version((binary, "--version")) if binary is not None else None
+    return version_at_least(actual, *minimum)
+
+
 def requires_atril_version(*minimum: int) -> pytest.MarkDecorator:
     """Skips tests which require fixes in a newer Atril release."""
 

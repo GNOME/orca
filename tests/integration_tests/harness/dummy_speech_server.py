@@ -84,7 +84,7 @@ class SpeechServer(speechserver.SpeechServer):
             progress_callback(pending_context.copy(), speechserver.SayAllContext.PROGRESS)
             return GLib.SOURCE_CONTINUE
 
-        self._say_all_source = GLib.idle_add(advance)
+        self._say_all_source = GLib.idle_add(advance, priority=GLib.PRIORITY_LOW)
 
     def stop(self) -> None:
         """Cancels pending test speech when presentation is interrupted."""

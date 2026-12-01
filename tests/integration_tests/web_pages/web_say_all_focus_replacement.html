@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca Web Say All Focus Replacement ready</title>
+</head>
+<body>
+<h1>Reading start</h1>
+<p>This is the end of the first message. Keep reading to reach the second message.</p>
+<button id="show">Show message actions</button>
+<template id="actions">
+  <div role="toolbar" aria-label="Message actions" tabindex="-1">
+    <button>Copy</button>
+  </div>
+</template>
+<p>Second message. Say All reached the end.</p>
+<script>
+  const trigger = document.getElementById("show");
+  trigger.addEventListener("focus", () => {
+    if (location.hash === "#control") return;
+    const toolbar = document.getElementById("actions").content.firstElementChild.cloneNode(true);
+    trigger.replaceWith(toolbar);
+    toolbar.focus();
+  });
+</script>
+</body>
+</html>

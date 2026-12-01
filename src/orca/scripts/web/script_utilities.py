@@ -618,7 +618,7 @@ class Utilities(script_utilities.Utilities):
         # TODO - JD: Audit callers and see if this can be merged into the default logic.
 
         self.set_caret_position(obj, offset, reason=reason)
-        self._script.update_braille(obj)
+        self._script.update_braille(obj, offset)
 
     def next_context(
         self,
