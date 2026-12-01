@@ -839,6 +839,11 @@ class Script(script.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
+        if reason == TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE:
+            msg = "DEFAULT: Ignoring deletion; the suggestion is the locus of focus"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
+
         if reason == TextEventReason.SPIN_BUTTON_VALUE_CHANGE:
             msg = "DEFAULT: Ignoring deletion; spin button value is presented via value-changed"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -884,6 +889,11 @@ class Script(script.Script):
         reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.AUTO_INSERTION_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be irrelevant auto insertion"
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
+
+        if reason == TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE:
+            msg = "DEFAULT: Ignoring insertion; the suggestion is the locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 

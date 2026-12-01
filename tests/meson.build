@@ -292,6 +292,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_dialogs.py',
     'integration_tests/web/test_web_aria_spinbutton.py',
     'integration_tests/web/test_web_autocomplete.py',
+    'integration_tests/web/test_web_autocomplete_inline.py',
     'integration_tests/web/test_web_dynamic_content.py',
     'integration_tests/web/test_web_focus_mutations.py',
     'integration_tests/web/test_web_removed_child_recovery.py',

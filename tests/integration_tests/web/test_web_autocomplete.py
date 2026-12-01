@@ -129,3 +129,61 @@ def test_alert_region_announced(web_autocomplete: BrowserSession) -> None:
 
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     assert helpers.speech(session, wait_async=True) == ["Form could not be submitted"]
+
+
+def _entry_line(session: BrowserSession, text: str, cursor: int) -> helpers.BrailleLine:
+    # Firefox reports a caret offset of -1 for the entry while it has an active descendant.
+    cursor = helpers.expected_for_browser(session, cursor, firefox=6)
+    full = f"Fruit {text} $l"
+    return helpers.BrailleLine(cursor, full, full, "\x00" * len(full))
+
+
+@pytest.mark.native_app
+def test_entry_navigation_and_typing_after_suggestion(web_autocomplete: BrowserSession) -> None:
+    """Tests caret navigation and typing in the entry after arrowing to a suggestion."""
+
+    session = web_autocomplete
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    for key in "ap":
+        keyboard.tap_key(ord(key))
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.speech(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.speech(session) == ["Apple"]
+
+    for key, character, cursor in (
+        (keyboard.KEYSYM_LEFT, "p", 8),
+        (keyboard.KEYSYM_LEFT, "a", 7),
+        (keyboard.KEYSYM_RIGHT, "p", 8),
+        (keyboard.KEYSYM_HOME, "a", 7),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [character]
+        assert brailled[-1] == _entry_line(session, "ap", cursor)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Avocado"]
+    assert brailled[-1] == helpers.BrailleLine(1, "Avocado", "Avocado", "\x00" * 7)
+
+    keyboard.tap_key(ord("x"))
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["x"]
+    assert brailled[-1] == _entry_line(session, "xap", 8)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.speech(session) == ["Apricot"]
+
+    keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["x"]
+    assert brailled[-1] == _entry_line(session, "ap", 7)
+
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_END)
+    keyboard.tap_key(keyboard.KEYSYM_DELETE)
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    session.reader.reset()

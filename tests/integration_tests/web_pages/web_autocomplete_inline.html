@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca Web Autocomplete Inline ready</title>
+<script>
+const FRUITS = ["Apricot", "Apple", "Avocado"];
+let active = 0;
+function showSuggestion(index) {
+  const combo = document.getElementById("combo");
+  const opts = document.querySelectorAll("#listbox [role=option]");
+  opts.forEach((opt, i) => opt.setAttribute("aria-selected", i === index ? "true" : "false"));
+  active = index;
+  combo.setAttribute("aria-activedescendant", opts[index].id);
+  combo.value = FRUITS[index];
+}
+function showPopup() {
+  const list = document.getElementById("listbox");
+  list.innerHTML = "";
+  FRUITS.forEach((name, i) => {
+    const opt = document.createElement("div");
+    opt.id = "opt" + i;
+    opt.setAttribute("role", "option");
+    opt.textContent = name;
+    list.appendChild(opt);
+  });
+  list.hidden = false;
+  document.getElementById("combo").setAttribute("aria-expanded", "true");
+  showSuggestion(0);
+}
+function hidePopup() {
+  const list = document.getElementById("listbox");
+  list.hidden = true;
+  list.innerHTML = "";
+  const combo = document.getElementById("combo");
+  combo.setAttribute("aria-expanded", "false");
+  combo.removeAttribute("aria-activedescendant");
+}
+function onKey(e) {
+  const hidden = document.getElementById("listbox").hidden;
+  if (e.key === "ArrowDown") {
+    if (hidden) showPopup(); else showSuggestion((active + 1) % FRUITS.length);
+    e.preventDefault();
+  } else if (e.key === "ArrowUp") {
+    if (!hidden) showSuggestion((active + FRUITS.length - 1) % FRUITS.length);
+    e.preventDefault();
+  } else if (e.key === "Escape" && !hidden) {
+    hidePopup();
+    e.preventDefault();
+  }
+}
+</script>
+</head>
+<body>
+<h1>Inline Autocomplete</h1>
+<label for="combo">Fruit</label>
+<input id="combo" type="text" role="combobox" aria-expanded="false"
+       aria-controls="listbox" aria-autocomplete="both" autocomplete="off"
+       spellcheck="false" onkeydown="onKey(event)">
+<div id="listbox" role="listbox" hidden></div>
+</body>
+</html>

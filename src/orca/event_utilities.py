@@ -50,6 +50,7 @@ from . import (
 from .ax_object import AXObject
 from .ax_selection import AXSelection
 from .ax_text import AXText
+from .ax_utilities import AXUtilities
 from .ax_utilities_collection import AXUtilitiesCollection
 from .ax_utilities_component import AXUtilitiesComponent
 from .ax_utilities_object import AXUtilitiesObject
@@ -742,6 +743,10 @@ class EventUtilities:
         if not (AXUtilitiesState.is_editable(obj) or AXUtilitiesRole.is_terminal(obj)):
             return EventUtilities._get_non_editable_reason(mgr)
 
+        focus = focus_manager.get_manager().get_locus_of_focus()
+        if EventUtilities._is_autocomplete_suggestion_change(obj, focus, mgr):
+            return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
+
         reason = EventUtilities._get_editing_reason(mgr)
         if reason == TextEventReason.BACKSPACE:
             selected_text, _start, _end = AXUtilitiesText.get_cached_selected_text(obj)
@@ -812,6 +817,10 @@ class EventUtilities:
 
         if is_terminal and EventUtilities._is_terminal_escape_sequence(event.any_data):
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
+
+        focus = focus_manager.get_manager().get_locus_of_focus()
+        if EventUtilities._is_autocomplete_suggestion_change(obj, focus, mgr):
+            return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
 
         selected_text, _start, _end = AXUtilitiesText.get_selected_text(obj)
         has_selected = bool(selected_text and event.any_data == selected_text)
@@ -1637,6 +1646,11 @@ class EventUtilities:
             # new child element is created for new or changed text.
             if AXUtilitiesObject.is_ancestor(event.source, focus):
                 msg = "EVENT UTILITIES: The locus of focus is an ancestor of the source."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return True
+
+            if AXUtilities.is_item_for_editable_combo_box(focus, event.source):
+                msg = "EVENT UTILITIES: The locus of focus is an item of the source."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 

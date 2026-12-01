@@ -101,6 +101,7 @@ from .orca_fixtures import (  # noqa: F401
     _web_article_headers,
     _web_attribute_mask,
     _web_autocomplete,
+    _web_autocomplete_inline,
     _web_basic,
     _web_block_context,
     _web_blockquote_line_breaks,

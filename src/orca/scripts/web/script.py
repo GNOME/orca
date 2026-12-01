@@ -1017,20 +1017,10 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             notify = force = handled = True
 
-        # TODO - JD: Can this be removed now that events use the priority queue?
-        elif event.source != focus and AXUtilities.is_editable(event.source):
-            if not AXUtilities.is_focused(event.source) and AXUtilities.is_focusable(event.source):
-                msg = "WEB: Ignoring caret event from unfocused editable widget."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return True
-
-            msg = "WEB: Editable object is not (yet) the locus of focus."
+        elif reason == TextEventReason.UNKNOWN and event.source != focus:
+            msg = "WEB: Event ignored: Reason is unknown and source is not the locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            notify = force = handled = (
-                i_e_manager.last_event_was_line_navigation()
-                or i_e_manager.last_event_was_return()
-                or i_e_manager.last_event_was_command()
-            )
+            return True
 
         elif reason in (
             TextEventReason.NAVIGATION_BY_CHARACTER,

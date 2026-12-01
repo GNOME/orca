@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
+from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -93,7 +94,7 @@ def test_line_navigation_down_and_up(web_editable_embedded: BrowserSession) -> N
 @pytest.mark.native_app
 @helpers.skip_firefox_caret_tab()
 def test_word_navigation_onto_embedded_link(web_editable_embedded: BrowserSession) -> None:
-    """Tests that word-navigating onto an embedded link in a contenteditable announces it."""
+    """Tests word navigation onto an embedded link in a contenteditable."""
 
     session = web_editable_embedded
     helpers.reset_web_state(session)
@@ -115,15 +116,42 @@ def test_word_navigation_onto_embedded_link(web_editable_embedded: BrowserSessio
 
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
-        ["the link", "link"],
+        ["the "],
         [helpers.BrailleLine(1, "the link", "the link", "\xc0" * 8)],
     )
 
 
 @pytest.mark.native_app
 @helpers.skip_firefox_caret_tab()
+@pytest.mark.xfail(
+    browser.selected_browser() == "firefox",
+    reason="The caret is reported just past the link rather than at the end of its text",
+    raises=AssertionError,
+    strict=True,
+)
+def test_word_navigation_through_embedded_link(web_editable_embedded: BrowserSession) -> None:
+    """Tests word navigation through an embedded link in a contenteditable."""
+
+    session = web_editable_embedded
+    helpers.reset_web_state(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session, wait_async=True)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session, wait_async=True)
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+    assert helpers.speech(session) == ["See "]
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+    assert helpers.speech(session) == ["the "]
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+    assert helpers.speech(session) == ["link"]
+
+
+@pytest.mark.native_app
+@helpers.skip_firefox_caret_tab()
 def test_character_navigation_into_embedded_link(web_editable_embedded: BrowserSession) -> None:
-    """Tests that character-navigating into an embedded link switches braille to the link."""
+    """Tests character navigation into an embedded link in a contenteditable."""
 
     session = web_editable_embedded
     helpers.reset_web_state(session)
