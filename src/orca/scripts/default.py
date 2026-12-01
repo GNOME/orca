@@ -904,7 +904,6 @@ class Script(script.Script):
             msg = "DEFAULT: Presenting line due to terminal line-navigation repaint"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             offset = AXText.get_caret_offset(event.source)
-            manager = input_event_manager.get_manager()
             presentation_offset = offset
             if (
                 reason == TextEventReason.TERMINAL_SCROLLING_REPAINT
@@ -912,11 +911,11 @@ class Script(script.Script):
             ):
                 # Pagers can leave the caret on a status line outside the scrolling content.
                 presentation_offset = event.detail1
-                if manager.last_event_was_down():
+                if input_event_manager.get_manager().last_event_was_down():
                     presentation_offset += event.detail2 - 1
             self.update_braille(event.source)
             self.say_line(event.source, presentation_offset)
-            EventUtilities.save_terminal_line_navigation_repaint_line(event, manager)
+            EventUtilities.save_terminal_line_navigation_repaint_line(event)
             focus_manager.get_manager().set_last_cursor_position(event.source, offset)
             self.utilities.set_caret_context(event.source, offset)
             return True

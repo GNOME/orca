@@ -66,7 +66,6 @@ if TYPE_CHECKING:
     from collections.abc import Hashable
 
     from .input_event import InputEvent
-    from .input_event_manager import InputEventManager
 
 
 class TerminalDeletionRecord(NamedTuple):
@@ -288,9 +287,7 @@ class EventUtilities:
         EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = None
 
     @staticmethod
-    def save_terminal_line_navigation_repaint_line(
-        event: Atspi.Event, mgr: InputEventManager
-    ) -> None:
+    def save_terminal_line_navigation_repaint_line(event: Atspi.Event) -> None:
         """Saves the line just presented for event so that a repeat of it can be recognized."""
 
         unit, line = AXUtilitiesText.get_last_text_unit_spoken()
@@ -300,14 +297,12 @@ class EventUtilities:
 
         EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE = TerminalRepaintRecord(
             ax_cache_manager.get_object_key(event.source),
-            mgr.get_last_input_event(),
+            input_event_manager.get_manager().get_last_input_event(),
             line,
         )
 
     @staticmethod
-    def _get_terminal_line_navigation_repaint_line(
-        obj: Atspi.Accessible, mgr: InputEventManager
-    ) -> str | None:
+    def _get_terminal_line_navigation_repaint_line(obj: Atspi.Accessible) -> str | None:
         """Returns the line this keypress's repaint of obj presented, if there was one."""
 
         prior = EventUtilities._LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE
@@ -317,16 +312,15 @@ class EventUtilities:
         if prior.obj_key != ax_cache_manager.get_object_key(obj):
             return None
 
+        mgr = input_event_manager.get_manager()
         if not mgr.last_event_equals_or_is_release_for_event(prior.input_event):
             return None
 
         return prior.line
 
     @staticmethod
-    def _repeats_terminal_line_navigation_repaint_line(
-        event: Atspi.Event, mgr: InputEventManager
-    ) -> bool:
-        line = EventUtilities._get_terminal_line_navigation_repaint_line(event.source, mgr)
+    def _repeats_terminal_line_navigation_repaint_line(event: Atspi.Event) -> bool:
+        line = EventUtilities._get_terminal_line_navigation_repaint_line(event.source)
         if line is None or not line.strip():
             return False
 
@@ -340,11 +334,11 @@ class EventUtilities:
         return start <= event.detail1 and event.detail1 + event.detail2 <= end
 
     @staticmethod
-    def _terminal_caret_line_is_redundant(obj: Atspi.Accessible, mgr: InputEventManager) -> bool:
+    def _terminal_caret_line_is_redundant(obj: Atspi.Accessible) -> bool:
         """Returns True if the caret's line in obj was already presented via a repaint."""
 
         # A repaint shifts the contents out from under the offset _did_line_change saved.
-        repaint_line = EventUtilities._get_terminal_line_navigation_repaint_line(obj, mgr)
+        repaint_line = EventUtilities._get_terminal_line_navigation_repaint_line(obj)
         if repaint_line == AXText.get_line_at_offset(obj)[0]:
             return True
 
@@ -499,12 +493,10 @@ class EventUtilities:
         return AXUtilitiesObject.find_ancestor(obj, AXUtilitiesRole.is_spin_button) is not None
 
     @staticmethod
-    def _is_autocomplete_suggestion_change(
-        obj: Atspi.Accessible, focus: Atspi.Accessible | None, mgr: InputEventManager
-    ) -> bool:
-        """Returns True if obj changed because the user arrowed to focus, one of its suggestions."""
+    def _is_autocomplete_suggestion_change(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj changed because the user arrowed to one of its suggestions."""
 
-        if not mgr.last_event_was_up_or_down():
+        if not input_event_manager.get_manager().last_event_was_up_or_down():
             return False
 
         state_set = AXObject.get_state_set(obj)
@@ -515,6 +507,7 @@ class EventUtilities:
         ):
             return False
 
+        focus = focus_manager.get_manager().get_locus_of_focus()
         if not AXUtilitiesState.is_selectable(focus):
             return False
 
@@ -533,10 +526,7 @@ class EventUtilities:
         return not AXUtilitiesText.offset_is_on_current_line(obj, last_offset)
 
     @staticmethod
-    def _get_obj_type_reason_or_none(
-        event: Atspi.Event,
-        mgr: InputEventManager,
-    ) -> TextEventReason | None:
+    def _get_obj_type_reason_or_none(event: Atspi.Event) -> TextEventReason | None:
         """Returns the reason if obj-type or event-type dictates one, else None to continue."""
 
         obj = event.source
@@ -546,7 +536,7 @@ class EventUtilities:
             return TextEventReason.UI_UPDATE
         if event.type.endswith("system"):
             return TextEventReason.SYSTEM_UPDATE
-        if mgr.last_event_was_page_switch():
+        if input_event_manager.get_manager().last_event_was_page_switch():
             return TextEventReason.PAGE_SWITCH
         return None
 
@@ -557,17 +547,18 @@ class EventUtilities:
         return bool(event.any_data) and not event.any_data.replace("\ufffc", "")
 
     @staticmethod
-    def _get_non_editable_reason(mgr: InputEventManager) -> TextEventReason:
+    def _get_non_editable_reason() -> TextEventReason:
         """Returns the reason for an insert/delete in a non-editable, non-terminal object."""
 
-        if mgr.last_event_was_command():
+        if input_event_manager.get_manager().last_event_was_command():
             return TextEventReason.UNSPECIFIED_COMMAND
         return TextEventReason.UNKNOWN
 
     @staticmethod
-    def _get_selection_navigation_reason(mgr: InputEventManager) -> TextEventReason:
+    def _get_selection_navigation_reason() -> TextEventReason:
         """Returns the selection-granularity reason based on the last input event."""
 
+        mgr = input_event_manager.get_manager()
         if mgr.last_event_was_line_navigation():
             reason = TextEventReason.SELECTION_BY_LINE
         elif mgr.last_event_was_word_navigation():
@@ -605,9 +596,10 @@ class EventUtilities:
         return reasons.get(reason)
 
     @staticmethod
-    def _get_caret_navigation_reason(mgr: InputEventManager) -> TextEventReason:
+    def _get_caret_navigation_reason() -> TextEventReason:
         """Returns the caret-navigation-granularity reason based on the last input event."""
 
+        mgr = input_event_manager.get_manager()
         if mgr.last_event_was_line_navigation():
             reason = TextEventReason.NAVIGATION_BY_LINE
         elif mgr.last_event_was_word_navigation():
@@ -625,9 +617,10 @@ class EventUtilities:
         return reason
 
     @staticmethod
-    def _get_editing_reason(mgr: InputEventManager) -> TextEventReason:
+    def _get_editing_reason() -> TextEventReason:
         """Returns the editing-operation reason based on the last input event."""
 
+        mgr = input_event_manager.get_manager()
         if mgr.last_event_was_backspace():
             reason = TextEventReason.BACKSPACE
         elif mgr.last_event_was_delete():
@@ -681,12 +674,12 @@ class EventUtilities:
             mgr.last_event_was_up_or_down() or mgr.last_event_was_page_up_or_page_down()
         ) and EventUtilities._is_spin_button_descendant(obj):
             return TextEventReason.SPIN_BUTTON_VALUE_CHANGE
-        if EventUtilities._is_autocomplete_suggestion_change(obj, focus, mgr):
+        if EventUtilities._is_autocomplete_suggestion_change(obj):
             return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
         if mgr.last_event_was_caret_selection():
-            return EventUtilities._get_selection_navigation_reason(mgr)
+            return EventUtilities._get_selection_navigation_reason()
         if mgr.last_event_was_caret_navigation():
-            result = EventUtilities._get_caret_navigation_reason(mgr)
+            result = EventUtilities._get_caret_navigation_reason()
             # For performance purposes, the input event manager does very little sanity checking
             # when determining whether an input event was line navigation. A terminal presents new
             # content via the insertion event, so a caret move that is a side effect of its redraw
@@ -697,7 +690,7 @@ class EventUtilities:
                 result == TextEventReason.NAVIGATION_BY_PAGE
                 or (
                     result == TextEventReason.NAVIGATION_BY_LINE
-                    and EventUtilities._terminal_caret_line_is_redundant(obj, mgr)
+                    and EventUtilities._terminal_caret_line_is_redundant(obj)
                 )
             ):
                 result = TextEventReason.AUTO_INSERTION_UNPRESENTABLE
@@ -707,7 +700,7 @@ class EventUtilities:
         if mgr.last_event_was_primary_click_or_release():
             return TextEventReason.MOUSE_PRIMARY_BUTTON
         if AXUtilitiesState.is_editable(obj) or is_terminal:
-            reason = EventUtilities._get_editing_reason(mgr)
+            reason = EventUtilities._get_editing_reason()
             if reason != TextEventReason.UNKNOWN:
                 return reason
             if mgr.last_event_was_page_switch():
@@ -732,7 +725,7 @@ class EventUtilities:
         """Returns the TextEventReason for the given event."""
 
         mgr = input_event_manager.get_manager()
-        reason = EventUtilities._get_obj_type_reason_or_none(event, mgr)
+        reason = EventUtilities._get_obj_type_reason_or_none(event)
         if reason is not None:
             return reason
 
@@ -741,13 +734,12 @@ class EventUtilities:
 
         obj = event.source
         if not (AXUtilitiesState.is_editable(obj) or AXUtilitiesRole.is_terminal(obj)):
-            return EventUtilities._get_non_editable_reason(mgr)
+            return EventUtilities._get_non_editable_reason()
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if EventUtilities._is_autocomplete_suggestion_change(obj, focus, mgr):
+        if EventUtilities._is_autocomplete_suggestion_change(obj):
             return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
 
-        reason = EventUtilities._get_editing_reason(mgr)
+        reason = EventUtilities._get_editing_reason()
         if reason == TextEventReason.BACKSPACE:
             selected_text, _start, _end = AXUtilitiesText.get_cached_selected_text(obj)
             if event.any_data != selected_text and len(event.any_data.splitlines()) > 1:
@@ -801,7 +793,7 @@ class EventUtilities:
         """Returns the TextEventReason for the given event."""
 
         mgr = input_event_manager.get_manager()
-        reason = EventUtilities._get_obj_type_reason_or_none(event, mgr)
+        reason = EventUtilities._get_obj_type_reason_or_none(event)
         if reason is not None:
             return reason
 
@@ -813,13 +805,12 @@ class EventUtilities:
         is_terminal = AXUtilitiesRole.is_terminal(obj, source_role)
         source_states = AXObject.get_state_set(obj)
         if not (AXUtilitiesState.is_editable(obj, source_states) or is_terminal):
-            return EventUtilities._get_non_editable_reason(mgr)
+            return EventUtilities._get_non_editable_reason()
 
         if is_terminal and EventUtilities._is_terminal_escape_sequence(event.any_data):
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if EventUtilities._is_autocomplete_suggestion_change(obj, focus, mgr):
+        if EventUtilities._is_autocomplete_suggestion_change(obj):
             return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
 
         selected_text, _start, _end = AXUtilitiesText.get_selected_text(obj)
@@ -901,7 +892,7 @@ class EventUtilities:
                 # VTE can draw the row scrolled into view as a separate insertion after the
                 # repaint. If the repaint handling already presented exactly that line, saying
                 # it again is noise.
-                if EventUtilities._repeats_terminal_line_navigation_repaint_line(event, mgr):
+                if EventUtilities._repeats_terminal_line_navigation_repaint_line(event):
                     return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
                 # Only an insertion confined to the caret's line is content, such as a recalled
                 # shell command. Anything wider drags in the ruler and status line, and scrolling
@@ -966,11 +957,11 @@ class EventUtilities:
                 return TextEventReason.SEARCH_UNPRESENTABLE
             return TextEventReason.SEARCH_PRESENTABLE
         if mgr.last_event_was_caret_selection():
-            return EventUtilities._get_selection_navigation_reason(mgr)
+            return EventUtilities._get_selection_navigation_reason()
         if selection_command is not None:
             return TextEventReason.UNSPECIFIED_SELECTION
         if mgr.last_event_was_caret_navigation():
-            return EventUtilities._get_caret_navigation_reason(mgr)
+            return EventUtilities._get_caret_navigation_reason()
         if mgr.last_event_was_select_all():
             return TextEventReason.SELECT_ALL
         if mgr.last_event_was_primary_click_or_release():
@@ -978,7 +969,7 @@ class EventUtilities:
         if not (AXUtilitiesState.is_editable(obj) or AXUtilitiesRole.is_terminal(obj)):
             return TextEventReason.UNKNOWN
 
-        reason = EventUtilities._get_editing_reason(mgr)
+        reason = EventUtilities._get_editing_reason()
         if reason != TextEventReason.UNKNOWN:
             return reason
         if mgr.last_event_was_page_switch():
