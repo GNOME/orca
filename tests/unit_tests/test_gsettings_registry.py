@@ -1991,3 +1991,62 @@ class TestGetKeybindings:
         # Second lookup should not see the mutation (it must return a new {"a": "1"})
         dict2 = registry.layered_lookup("speech", "entries", "a{ss}")
         assert dict2 == {"a": "1"}
+
+
+@pytest.mark.unit
+class TestDconfListCache:
+    """dconf_list runs the dconf tool once per path until settings change."""
+
+    def _setup(self, test_context: OrcaTestContext):
+        test_context.setup_shared_dependencies(
+            ["orca.cmdnames", "orca.messages", "orca.orca_i18n", "orca.input_event"]
+        )
+
+    def test_listing_is_cached_until_value_cache_cleared(
+        self, test_context: OrcaTestContext
+    ) -> None:
+        """A second listing reuses the first result; clearing the cache lists again."""
+
+        self._setup(test_context)
+        from orca import gsettings_registry
+        from orca.gsettings_registry import GSettingsRegistry
+
+        gsettings_registry._DCONF_LIST_CACHE.clear()
+        completed = test_context.Mock(stdout="primary/\nspanish/\n")
+        run = test_context.patch_object(
+            gsettings_registry.subprocess, "run", return_value=completed
+        )
+        sync = test_context.patch_object(gsettings_registry.Gio.Settings, "sync")
+
+        path = "/org/gnome/orca/default/voice-sets/"
+        assert GSettingsRegistry.dconf_list(path) == ["primary", "spanish"]
+        first = GSettingsRegistry.dconf_list(path)
+        first.append("mutated")
+        assert GSettingsRegistry.dconf_list(path) == ["primary", "spanish"]
+        assert run.call_count == 1
+
+        assert sync.call_count == 1  # pending writes are flushed before listing
+
+        gsettings_registry.get_registry().clear_value_cache()
+        assert GSettingsRegistry.dconf_list(path) == ["primary", "spanish"]
+        assert run.call_count == 2
+        gsettings_registry._DCONF_LIST_CACHE.clear()
+
+    def test_failed_listing_is_not_cached(self, test_context: OrcaTestContext) -> None:
+        """Errors and timeouts return an empty list and are retried next time."""
+
+        self._setup(test_context)
+        from orca import gsettings_registry
+        from orca.gsettings_registry import GSettingsRegistry
+
+        gsettings_registry._DCONF_LIST_CACHE.clear()
+        test_context.patch_object(gsettings_registry.Gio.Settings, "sync")
+        run = test_context.patch_object(
+            gsettings_registry.subprocess,
+            "run",
+            side_effect=gsettings_registry.subprocess.TimeoutExpired(["dconf"], 5),
+        )
+        path = "/org/gnome/orca/default/voice-sets/"
+        assert GSettingsRegistry.dconf_list(path) == []
+        assert GSettingsRegistry.dconf_list(path) == []
+        assert run.call_count == 2

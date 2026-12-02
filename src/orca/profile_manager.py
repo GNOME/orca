@@ -258,6 +258,7 @@ class ProfileManager(Extension):
                 e,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        registry.clear_value_cache()
 
     def rename_profile(self, old_internal_name: str, new_profile: list[str]) -> None:
         """Renames a profile."""

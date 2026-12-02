@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 GSETTINGS_PATH_PREFIX = "/org/gnome/orca/"
+_DCONF_LIST_CACHE: dict[str, tuple[str, ...]] = {}
 PRIMARY_VOICE_SET = "primary"
 VOICE_TYPES: list[str] = ["default", "uppercase", "hyperlink", "system"]
 _NOT_SET = object()
@@ -214,9 +215,10 @@ class GSettingsRegistry:
         self._profile_change_observers: list[Callable[[str], None]] = []
 
     def clear_value_cache(self) -> None:
-        """Clears the cached GSettings lookup values."""
+        """Clears the cached GSettings lookup values and dconf listings."""
 
         self._cache.clear()
+        _DCONF_LIST_CACHE.clear()
 
     def set_ignore_runtime(self, ignore: bool) -> None:
         """Sets whether layered_lookup should skip runtime overrides."""
@@ -676,16 +678,23 @@ class GSettingsRegistry:
     def dconf_list(path: str) -> list[str]:
         """Returns directory entries under a dconf path, stripped of trailing slashes."""
 
+        if (cached := _DCONF_LIST_CACHE.get(path)) is not None:
+            return list(cached)
+        # The dconf tool does not see this process's pending GSettings writes.
+        Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
         try:
             result = subprocess.run(  # noqa: S603
                 ["dconf", "list", path],  # noqa: S607
                 capture_output=True,
                 text=True,
                 check=True,
+                timeout=5,
             )
-        except (subprocess.CalledProcessError, FileNotFoundError):
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
             return []
-        return [e.strip("/") for e in result.stdout.strip().splitlines() if e.strip("/")]
+        entries = [e.strip("/") for e in result.stdout.strip().splitlines() if e.strip("/")]
+        _DCONF_LIST_CACHE[path] = tuple(entries)
+        return entries
 
     def get_schema_names(self) -> list[str]:
         """Returns the list of registered schema names."""

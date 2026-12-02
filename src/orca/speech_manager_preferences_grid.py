@@ -1481,6 +1481,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._staged_configs.clear()
         self._deleted_sets.clear()
         self._has_unsaved_changes = False
+        gsettings_registry.get_registry().clear_value_cache()
         self._manager.refresh_voice_set_commands()
         return {}
 
