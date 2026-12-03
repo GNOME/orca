@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers, pdf_helpers
+from tests.integration_tests import helpers, pdf_helpers, version_helpers
 from tests.integration_tests.apps import pdf_viewer
 from tests.integration_tests.harness import keyboard
 
@@ -71,6 +71,11 @@ def test_read_wrapped_lines(wrapped_pdf: NativeAppSession) -> None:
         assert brailled[-1].full == line
 
 
+@pytest.mark.parametrize(
+    "caret_control",
+    ["application", pytest.param("orca", marks=version_helpers.requires_atril_version(1, 28, 7))],
+    indirect=True,
+)
 def test_select_wrapped_lines(wrapped_pdf: NativeAppSession, caret_control: str) -> None:
     """Selects two wrapped lines, reports the selection, and shrinks it to one line."""
 
