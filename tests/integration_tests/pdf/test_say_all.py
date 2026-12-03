@@ -26,36 +26,39 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import atril_helpers, helpers
+from tests.integration_tests import helpers, pdf_helpers
+from tests.integration_tests.apps import pdf_viewer
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
-    from tests.integration_tests.orca_fixtures import AtrilSession
+    from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("style", ["line", "sentence"])
-def test_say_all_across_pages(atril: AtrilSession, style: str) -> None:
+def test_say_all_across_pages(pdf: NativeAppSession, style: str) -> None:
     """Checks that Say All reads both pages once and finishes on the second page."""
 
-    previous_style = atril.orca.get("SayAllPresenter", "Style")
+    previous_style = pdf.orca.get("SayAllPresenter", "Style")
     try:
-        with atril_helpers.navigation_session(atril, native=False):
-            atril.orca.set("SayAllPresenter", "Style", style)
+        with pdf_helpers.navigation_session(pdf, native=False):
+            pdf.orca.set("SayAllPresenter", "Style", style)
             keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-            spoken, brailled = helpers.capture(atril, quiescence=0.4, overall=10.0)
+            spoken, brailled = helpers.capture(pdf, quiescence=0.4, overall=10.0)
 
             # The page-change notification can arrive between utterances.
+            if pdf_viewer.is_papers() and " ".join(" ".join(spoken).split()) == " ".join(
+                pdf_helpers.FIRST_PAGE.split()
+            ):
+                pytest.xfail(pdf_helpers.PAPERS_PAGE)
             assert spoken.count("Page 2") == 1
             spoken.remove("Page 2")
-            expected = " ".join(
-                (atril_helpers.FIRST_PAGE + " " + atril_helpers.SECOND_PAGE).split()
-            )
+            expected = " ".join((pdf_helpers.FIRST_PAGE + " " + pdf_helpers.SECOND_PAGE).split())
             assert " ".join(" ".join(spoken).split()) == expected
 
-            last_line = atril_helpers.SECOND_PAGE.splitlines()[-1 if style == "line" else -2]
+            last_line = pdf_helpers.SECOND_PAGE.splitlines()[-1 if style == "line" else -2]
             assert brailled[-1] == helpers.BrailleLine(
                 1, last_line, last_line, "\x00" * len(last_line)
             )
     finally:
-        atril.orca.set("SayAllPresenter", "Style", previous_style)
+        pdf.orca.set("SayAllPresenter", "Style", previous_style)

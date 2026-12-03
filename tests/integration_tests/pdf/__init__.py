@@ -18,4 +18,4 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Atril integration tests."""
+"""Shared PDF viewer integration tests."""

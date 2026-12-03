@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 os.environ["GSETTINGS_BACKEND"] = "memory"
 
-from .apps import browser, gtk, qt, terminal
+from .apps import browser, gtk, pdf_viewer, qt, terminal
 from .dbus_fixtures import (  # noqa: F401
     _bus,
     _dbus_service_proxy,
@@ -42,9 +42,9 @@ from .gsettings_fixtures import (  # noqa: F401
     _gsettings_registry,
 )
 from .orca_fixtures import (  # noqa: F401
-    _atril,
     _caja,
     _dolphin,
+    _garden_pdf,
     _gtk_announcement,
     _gtk_buttons,
     _gtk_combo_box,
@@ -68,6 +68,7 @@ from .orca_fixtures import (  # noqa: F401
     _nautilus,
     _notification_daemon,
     _orca,
+    _pdf,
     _qt_combo_box,
     _qt_entry_completion,
     _qt_item_views,
@@ -215,6 +216,8 @@ from .orca_fixtures import (  # noqa: F401
     _web_word_boundaries,
     _web_wrapped_link,
     _web_wrapping_text,
+    _wrapped_pdf,
+    _writer,
 )
 
 if TYPE_CHECKING:
@@ -229,6 +232,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption("--user-agent", choices=tuple(browser.USER_AGENTS))
     parser.addoption("--terminal-toolkit", choices=tuple(terminal.TOOLKITS))
     parser.addoption("--gtk-toolkit", choices=tuple(gtk.TOOLKITS))
+    parser.addoption("--pdf-viewer", choices=pdf_viewer.VIEWERS)
     parser.addoption("--qt-toolkit", choices=tuple(qt.TOOLKITS))
 
 
@@ -238,6 +242,7 @@ def pytest_configure(config: pytest.Config) -> None:
     browser.configure(config.getoption("user_agent"))
     terminal.configure(config.getoption("terminal_toolkit"))
     gtk.configure(config.getoption("gtk_toolkit"))
+    pdf_viewer.configure(config.getoption("pdf_viewer"))
     qt.configure(config.getoption("qt_toolkit"))
 
     config.addinivalue_line("markers", "dbus: marks tests as D-Bus specific tests")

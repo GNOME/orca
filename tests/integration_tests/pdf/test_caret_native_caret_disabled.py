@@ -18,41 +18,37 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests Orca navigation and selection with Atril's native caret disabled."""
+"""Tests navigation and selection with the PDF viewer's native caret disabled."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import gi
 import pytest
 
-gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi
-
-from tests.integration_tests import atril_helpers, helpers, version_helpers
 from tests.integration_tests import caret_selection_helpers as commands
+from tests.integration_tests import helpers, pdf_helpers, version_helpers
+from tests.integration_tests.apps import pdf_viewer
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from tests.integration_tests.orca_fixtures import AtrilSession
+    from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
 @pytest.fixture
-def native_caret_disabled(atril: AtrilSession) -> Iterator[AtrilSession]:
-    """Disables Atril's native caret before establishing Orca's caret context."""
+def native_caret_disabled(pdf: NativeAppSession) -> Iterator[NativeAppSession]:
+    """Disables the viewer's native caret."""
 
     keyboard.tap_key(keyboard.KEYSYM_F7)
-    helpers.capture(atril)
+    helpers.capture(pdf)
     try:
-        with atril_helpers.selection_session(atril, native=False):
-            assert tuple(Atspi.Text.get_caret_offset(page) for page in atril.pages) == (-1, -1)
-            yield atril
+        with pdf_helpers.selection_session(pdf, native=False):
+            yield pdf
     finally:
         keyboard.tap_key(keyboard.KEYSYM_F7)
-        helpers.capture(atril)
+        helpers.capture(pdf)
 
 
 @pytest.mark.native_app
@@ -87,7 +83,7 @@ def native_caret_disabled(atril: AtrilSession) -> Iterator[AtrilSession]:
     ids=["character", "word", "line"],
 )
 def test_navigation(
-    native_caret_disabled: AtrilSession,
+    native_caret_disabled: NativeAppSession,
     forward: int,
     backward: int,
     modifiers: list[int],
@@ -98,27 +94,30 @@ def test_navigation(
     """Checks forward and reverse movement without a native caret or selection."""
 
     session = native_caret_disabled
-    # Atril reports -1 for both offsets while its native caret is disabled.
-    atril_helpers.assert_navigation(
+    pdf_helpers.assert_navigation(
         session,
         forward,
         modifiers,
         spoken,
         brailled,
-        (-1, -1),
     )
-    atril_helpers.assert_navigation(
+    pdf_helpers.assert_navigation(
         session,
         backward,
         modifiers,
         reverse_spoken,
         helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
-        (-1, -1),
     )
 
 
 @pytest.mark.native_app
-def test_navigation_between_pages(native_caret_disabled: AtrilSession) -> None:
+@pytest.mark.xfail(
+    pdf_viewer.is_papers(),
+    strict=True,
+    raises=AssertionError,
+    reason=pdf_helpers.PAPERS_PAGE,
+)
+def test_navigation_between_pages(native_caret_disabled: NativeAppSession) -> None:
     """Checks crossing a page boundary in both directions without the native caret."""
 
     session = native_caret_disabled
@@ -133,30 +132,27 @@ def test_navigation_between_pages(native_caret_disabled: AtrilSession) -> None:
         ("Another one!\n", "Another one!", "\x40" * 12),
         ("The end.", "The end.", "\x00" * 8),
     ):
-        atril_helpers.assert_navigation(
+        pdf_helpers.assert_navigation(
             session,
             keyboard.KEYSYM_DOWN,
             [],
             [spoken],
             helpers.BrailleLine(1, text, text, mask),
-            (-1, -1),
         )
-    atril_helpers.assert_navigation(
+    pdf_helpers.assert_navigation(
         session,
         keyboard.KEYSYM_DOWN,
         [],
         ["More pages!\n", "Page 2"],
         helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-        (-1, -1),
         helpers.BrailleLine(0, "Page 2", "Page 2", "\x00" * 6),
     )
-    atril_helpers.assert_navigation(
+    pdf_helpers.assert_navigation(
         session,
         keyboard.KEYSYM_UP,
         [],
         ["The end.", "page", "Page 1"],
         helpers.BrailleLine(1, "The end.", "The end.", "\x00" * 8),
-        (-1, -1),
         helpers.BrailleLine(0, "Page 1", "Page 1", "\x00" * 6),
     )
 
@@ -248,7 +244,7 @@ def test_navigation_between_pages(native_caret_disabled: AtrilSession) -> None:
 )
 @version_helpers.requires_atril_version(1, 28, 7)
 def test_selection(
-    native_caret_disabled: AtrilSession,
+    native_caret_disabled: NativeAppSession,
     forward: str,
     backward: str,
     steps: list[tuple[list[str], helpers.BrailleLine, int]],
@@ -258,7 +254,5 @@ def test_selection(
 
     session = native_caret_disabled
     for command, (spoken, brailled, end) in zip((forward, forward, backward), steps, strict=True):
-        atril_helpers.assert_step(
-            session, command, spoken, brailled, ([(0, end)], []), native=False
-        )
+        pdf_helpers.assert_step(session, command, spoken, brailled, ([(0, end)], []), native=False)
     assert helpers.say_selection(session) == [f"Selected text is:  {selected_text}"]

@@ -55,3 +55,28 @@ def build_sandbox_env(sandbox: Path) -> dict[str, str]:
     # makes the exact-braille assertions depend on the developer's hardware.
     env["BRLAPI_HOST"] = "127.0.0.1:9999"
     return env
+
+
+def prepare_window(pid: int) -> None:
+    """Sizes and focuses the application's window."""
+
+    # pylint: disable-next=import-outside-toplevel
+    from Xlib import X, display  # type: ignore[import-untyped]
+
+    connection = display.Display()
+    try:
+        pid_atom = connection.intern_atom("_NET_WM_PID")
+        for window in connection.screen().root.query_tree().children:
+            owner = window.get_full_property(pid_atom, X.AnyPropertyType)
+            if owner is None or owner.value[0] != pid:
+                continue
+            attributes = window.get_attributes()
+            if attributes.map_state != X.IsViewable or attributes.win_class != X.InputOutput:
+                continue
+            window.configure(x=0, y=0, width=1023, height=767)
+            window.set_input_focus(X.RevertToParent, X.CurrentTime)
+            connection.sync()
+            return
+        raise RuntimeError(f"No mapped window found for pid {pid}")
+    finally:
+        connection.close()

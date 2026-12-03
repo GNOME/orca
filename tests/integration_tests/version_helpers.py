@@ -36,7 +36,7 @@ import pytest
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from .apps import browser
+from .apps import browser, pdf_viewer
 
 Version = tuple[int, ...]
 
@@ -79,6 +79,8 @@ def browser_is_at_least(name: str, *minimum: int) -> bool:
 def requires_atril_version(*minimum: int) -> pytest.MarkDecorator:
     """Skips tests which require fixes in a newer Atril release."""
 
+    if not pdf_viewer.is_atril():
+        return pytest.mark.skipif(False, reason="Atril only")
     return requires_version("Atril", command_version(("atril", "--version")), *minimum)
 
 

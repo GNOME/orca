@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text"
+    xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+    xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+    xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+    xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+  <office:automatic-styles>
+    <style:style style:name="NewPage" style:family="paragraph">
+      <style:paragraph-properties fo:break-before="page"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p>Start here.</text:p>
+    <text:h text:outline-level="1">Garden plan</text:h>
+    <text:p>Plant the seeds.</text:p>
+    <text:p>Water the beds.</text:p>
+    <text:h text:outline-level="2">Planting dates</text:h>
+    <table:table table:name="Planting">
+      <table:table-column table:number-columns-repeated="2"/>
+      <table:table-row>
+        <table:table-cell><text:p>Beans</text:p></table:table-cell>
+        <table:table-cell><text:p>April</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell><text:p>Peas</text:p></table:table-cell>
+        <table:table-cell><text:p>March</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <text:p>End of schedule.</text:p>
+    <text:p text:style-name="NewPage">Notes on page two.</text:p>
+    <text:p text:style-name="NewPage">Notes on page three.</text:p>
+    <text:h text:outline-level="1">Harvest</text:h>
+  </office:text></office:body>
+</office:document>

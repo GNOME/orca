@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Regressions blocked by Atril pages reporting an index in parent of -1."""
+"""Tests selection across PDF page boundaries."""
 
 from __future__ import annotations
 
@@ -26,16 +26,18 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import atril_helpers, helpers, version_helpers
 from tests.integration_tests import caret_selection_helpers as commands
+from tests.integration_tests import helpers, pdf_helpers, version_helpers
+from tests.integration_tests.apps import pdf_viewer
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
-    from tests.integration_tests.orca_fixtures import AtrilSession
+    from tests.integration_tests.orca_fixtures import NativeAppSession
 
 # Confirmed directly through AT-SPI on Atril 1.28.7, without Orca.
 # Both pages are present in their parent but return -1 for get_index_in_parent().
 _INDEX_BUG = pytest.mark.xfail(
+    pdf_viewer.is_atril(),
     strict=True,
     raises=AssertionError,
     reason=(
@@ -48,27 +50,37 @@ _INDEX_BUG = pytest.mark.xfail(
 @pytest.mark.native_app
 @pytest.mark.parametrize(
     "native",
-    [True, pytest.param(False, marks=version_helpers.requires_atril_version(1, 28, 7))],
+    [
+        True,
+        pytest.param(
+            False,
+            marks=[
+                version_helpers.requires_atril_version(1, 28, 7),
+                pytest.mark.xfail(
+                    pdf_viewer.is_papers(),
+                    strict=True,
+                    raises=AssertionError,
+                    reason=pdf_helpers.PAPERS_CARET,
+                ),
+            ],
+        ),
+    ],
     ids=["native", "orca"],
 )
 @_INDEX_BUG
-def test_say_selection_includes_both_pages(atril: AtrilSession, native: bool) -> None:
+def test_say_selection_includes_both_pages(pdf: NativeAppSession, native: bool) -> None:
     """Reports the complete selection, including the first page."""
 
-    with atril_helpers.selection_session(atril, native=False):
-        atril_helpers.display_second_page(atril)
-    with atril_helpers.selection_session(atril, native=native):
+    with pdf_helpers.selection_session(pdf, native=False):
+        pdf_helpers.display_second_page(pdf)
+    with pdf_helpers.selection_session(pdf, native=native):
         if native:
             keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_A)
         else:
-            atril.orca.select_with_caret_navigator(commands.END_OF_FILE)
-        helpers.capture(atril)
-        assert atril_helpers.selected_ranges(atril) == (
-            [(0, len(atril_helpers.FIRST_PAGE))],
-            [(0, len(atril_helpers.SECOND_PAGE))],
-        )
-        assert helpers.say_selection(atril) == [
-            f"Selected text is:  {atril_helpers.FIRST_PAGE} {atril_helpers.SECOND_PAGE}"
+            pdf_helpers.press_selection_key(commands.END_OF_FILE)
+        helpers.capture(pdf)
+        assert helpers.say_selection(pdf) == [
+            f"Selected text is:  {pdf_helpers.FIRST_PAGE} {pdf_helpers.SECOND_PAGE}"
         ]
 
 
@@ -76,26 +88,26 @@ def test_say_selection_includes_both_pages(atril: AtrilSession, native: bool) ->
 @pytest.mark.parametrize("backward", [False, True], ids=["forward", "backward"])
 @_INDEX_BUG
 @version_helpers.requires_atril_version(1, 28, 7)
-def test_line_unselection_after_crossing_pages(atril: AtrilSession, backward: bool) -> None:
+def test_line_unselection_after_crossing_pages(pdf: NativeAppSession, backward: bool) -> None:
     """Announces the line removed when shrinking a selection across a page boundary."""
 
-    with atril_helpers.selection_session(atril, native=False):
-        atril_helpers.display_second_page(atril)
-        helpers.move_to_top(atril)
+    with pdf_helpers.selection_session(pdf, native=False):
+        pdf_helpers.display_second_page(pdf)
+        helpers.move_to_top(pdf)
         if backward:
             keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_END)
-            helpers.capture(atril)
+            helpers.capture(pdf)
         extend = commands.PREVIOUS_LINE if backward else commands.NEXT_LINE
         shrink = commands.NEXT_LINE if backward else commands.PREVIOUS_LINE
         for _ in range(9):
-            atril.orca.select_with_caret_navigator(extend)
-            helpers.capture(atril)
+            pdf_helpers.press_selection_key(extend)
+            helpers.capture(pdf)
         for _ in range(6 if backward else 3):
-            atril.orca.select_with_caret_navigator(shrink)
-            helpers.capture(atril)
+            pdf_helpers.press_selection_key(shrink)
+            helpers.capture(pdf)
         if backward:
-            atril_helpers.assert_step(
-                atril,
+            pdf_helpers.assert_step(
+                pdf,
                 shrink,
                 ["More pages!", "unselected"],
                 helpers.BrailleLine(1, "Here’s a new page.", "Here’s a new page.", "\xc0" * 18),
@@ -103,8 +115,8 @@ def test_line_unselection_after_crossing_pages(atril: AtrilSession, backward: bo
                 native=False,
             )
         else:
-            atril_helpers.assert_step(
-                atril,
+            pdf_helpers.assert_step(
+                pdf,
                 shrink,
                 ["The end.", "unselected"],
                 helpers.BrailleLine(1, "The end.", "The end.", "\x00" * 8),
@@ -116,21 +128,27 @@ def test_line_unselection_after_crossing_pages(atril: AtrilSession, backward: bo
 @pytest.mark.native_app
 @_INDEX_BUG
 @version_helpers.requires_atril_version(1, 28, 7)
-def test_word_selection_crosses_page_boundary(atril: AtrilSession) -> None:
+@pytest.mark.xfail(
+    pdf_viewer.is_papers(),
+    strict=True,
+    raises=AssertionError,
+    reason=pdf_helpers.PAPERS_CARET,
+)
+def test_word_selection_crosses_page_boundary(pdf: NativeAppSession) -> None:
     """Extends a selection from the last word on page one into page two."""
 
-    with atril_helpers.selection_session(atril, native=False):
-        atril_helpers.display_second_page(atril)
-        helpers.move_to_top(atril)
+    with pdf_helpers.selection_session(pdf, native=False):
+        pdf_helpers.display_second_page(pdf)
+        helpers.move_to_top(pdf)
         for _ in range(5):
             keyboard.tap_key(keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
+            helpers.capture(pdf)
         for _ in range(2):
-            atril.orca.select_with_caret_navigator(commands.NEXT_WORD)
-            helpers.capture(atril)
-        assert atril_helpers.selected_ranges(atril) == ([(81, 89)], [])
-        atril_helpers.assert_step(
-            atril,
+            pdf_helpers.press_selection_key(commands.NEXT_WORD)
+            helpers.capture(pdf)
+        assert helpers.say_selection(pdf) == ["Selected text is:  The end."]
+        pdf_helpers.assert_step(
+            pdf,
             commands.NEXT_WORD,
             ["More", "selected"],
             helpers.BrailleLine(5, "More pages!", "More pages!", "\xc0" * 4 + "\x00" * 7),

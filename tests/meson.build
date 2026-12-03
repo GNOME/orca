@@ -130,15 +130,23 @@ orca_integration_tests = {
   'caja': ['integration_tests/file_manager/test_caja.py'],
   'dolphin': ['integration_tests/file_manager/test_dolphin.py'],
   'nautilus': ['integration_tests/file_manager/test_nautilus.py'],
-  'document': [
-    'integration_tests/atril/test_atril_native_navigation.py',
-    'integration_tests/atril/test_atril_native_selection.py',
-    'integration_tests/atril/test_atril_selection_page_boundaries.py',
-    'integration_tests/atril/test_caret_atril_native_caret_disabled.py',
-    'integration_tests/atril/test_caret_navigation_atril.py',
-    'integration_tests/atril/test_caret_selection_atril.py',
-    'integration_tests/atril/test_caret_selection_atril_unvisited_page.py',
-    'integration_tests/atril/test_say_all_atril.py',
+  'writer': [
+    'integration_tests/writer/test_writer_caret_navigation.py',
+    'integration_tests/writer/test_writer_inline_objects.py',
+    'integration_tests/writer/test_writer_page_reading.py',
+    'integration_tests/writer/test_writer_structural_navigation.py',
+  ],
+  'pdf': [
+    'integration_tests/pdf/test_pdf_document_objects.py',
+    'integration_tests/pdf/test_pdf_wrapped_paragraph.py',
+    'integration_tests/pdf/test_native_navigation.py',
+    'integration_tests/pdf/test_native_selection.py',
+    'integration_tests/pdf/test_selection_page_boundaries.py',
+    'integration_tests/pdf/test_caret_native_caret_disabled.py',
+    'integration_tests/pdf/test_caret_navigation.py',
+    'integration_tests/pdf/test_caret_selection.py',
+    'integration_tests/pdf/test_caret_selection_unvisited_page.py',
+    'integration_tests/pdf/test_say_all.py',
   ],
   'gtk': [
     'integration_tests/gtk/test_gtk_caret_navigation.py',
@@ -359,6 +367,10 @@ integration_wrapper = configure_file(
 
 test_timeouts = {
   'test_caja': 300,
+  'test_caret_selection': 240,
+  'test_native_navigation': 180,
+  'test_native_selection': 180,
+  'test_writer_caret_navigation': 180,
   'test_dolphin': 300,
   'test_nautilus': 300,
   'test_web_clipboard': 180,
@@ -377,6 +389,8 @@ foreach group, test_files : orca_integration_tests
   variants = [group]
   if group == 'web'
     variants = ['chromium', 'gecko']
+  elif group == 'pdf'
+    variants = ['atril', 'papers']
   elif group == 'terminal'
     variants = ['gtk3-terminal', 'gtk4-terminal', 'konsole-terminal']
   elif group == 'gtk'
@@ -390,6 +404,9 @@ foreach group, test_files : orca_integration_tests
     if group == 'web'
       app_args = ['--user-agent=' + variant]
       suffix = variant == 'gecko' ? '_gecko' : ''
+    elif group == 'pdf'
+      app_args = ['--pdf-viewer=' + variant]
+      suffix = '_' + variant
     elif group == 'terminal'
       toolkit = variant.split('-')[0]
       app_args = ['--terminal-toolkit=' + toolkit]
@@ -402,6 +419,9 @@ foreach group, test_files : orca_integration_tests
       suffix = variant == 'qt5' ? '_qt5' : ''
     endif
     suites = ['integration', variant]
+    if group in ['pdf', 'writer']
+      suites += ['document']
+    endif
     if group in ['caja', 'dolphin', 'nautilus']
       suites += ['file-manager']
     endif

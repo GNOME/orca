@@ -47,7 +47,7 @@ def test_activate_aria_action(web_actions_list: BrowserSession, action: str, res
     helpers.reset_web_state(session)
     helpers.tab_and_swallow_presentation(session)
     keyboard.press_chord([keyboard.KEYSYM_INSERT, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_A)
-    helpers.focus_dialog("Actions")
+    helpers.focus_window("Actions")
 
     count, first = helpers.expected_for_browser(session, (4, "click"), firefox=(3, "Press"))
     spoken, brailled = helpers.capture(session, wait_async=True)

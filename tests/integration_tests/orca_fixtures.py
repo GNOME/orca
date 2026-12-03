@@ -44,9 +44,8 @@ from gi.repository import Atspi, Gio, GLib, PangoCairo
 
 from orca.output_reader import OutputReader
 
-from . import version_helpers
+from . import helpers, version_helpers
 from .apps import (
-    atril,
     browser,
     file_manager,
     gtk,
@@ -69,6 +68,7 @@ from .apps import (
     gtk3_two_windows,
     gtk3_widget_notebook,
     konsole_terminal,
+    pdf_viewer,
     qt,
     qt6_combo_box,
     qt6_entry_completion,
@@ -106,13 +106,6 @@ class FileManagerSession(NativeAppSession):
     """A file-manager session and its configured view."""
 
     view: str
-
-
-@dataclass
-class AtrilSession(NativeAppSession):
-    """An Atril session with the two PDF page objects used to check selection."""
-
-    pages: tuple[Atspi.Accessible, ...]
 
 
 @dataclass
@@ -254,48 +247,124 @@ def _dolphin(
     yield from _run_file_manager("dolphin", tmp_path_factory, request)
 
 
-@pytest.fixture(scope="session", name="atril")
-def _atril(tmp_path_factory: pytest.TempPathFactory) -> Iterator[AtrilSession]:
-    """Opens the two-page PDF in Atril with native caret navigation enabled."""
+@pytest.fixture(name="writer")
+def _writer(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[NativeAppSession]:
+    """Opens the document in Writer."""
 
-    binary = shutil.which("atril")
+    launcher = shutil.which("soffice")
+    if launcher is None:
+        pytest.skip("LibreOffice is not installed")
+    binary = Path(launcher).resolve().with_name("soffice.bin")
+    if not binary.is_file() or not binary.with_name("libswlo.so").is_file():
+        pytest.skip("LibreOffice Writer is not installed")
+
+    if name := getattr(request, "param", None):
+        document = tmp_path / name
+        shutil.copyfile(Path(__file__).parent / "documents" / name, document)
+    else:
+        document = tmp_path / "Example.rtf"
+        document.write_text(r"{\rtf1\ansi First line\par Second line\par Third line}")
+    profile = "-env:UserInstallation=" + (tmp_path / "profile").as_uri()
+    # The launcher handles the restart required to initialize a new profile.
+    subprocess.run(
+        [launcher, profile, "--headless", "--terminate_after_init"],
+        env=sandbox.build_sandbox_env(tmp_path),
+        check=True,
+        timeout=30,
+    )
+
+    def document_showing(app: Atspi.Accessible) -> bool:
+        for i in range(app.get_child_count()):
+            window = app.get_child_at_index(i)
+            if window and document.name in window.get_name():
+                return window.get_state_set().contains(Atspi.StateType.SHOWING)
+        return False
+
+    # Launch the registered AT-SPI process directly so the harness owns its PID.
+    yield from _run_app_with_orca(
+        tmp_path,
+        argv=[
+            "env",
+            "SAL_USE_VCLPLUGIN=gtk3",
+            str(binary),
+            profile,
+            "--nologo",
+            "--norestore",
+            "--writer",
+            str(document),
+        ],
+        ready_predicate=document_showing,
+        prepare_window=sandbox.prepare_window,
+    )
+
+
+def _run_pdf_viewer(tmp_path: Path, filename: str, first_line: str) -> Iterator[NativeAppSession]:
+    """Opens the PDF with native caret navigation enabled."""
+
+    viewer = pdf_viewer.selected_viewer()
+    binary = shutil.which(viewer)
     if binary is None:
-        pytest.skip("Atril is not installed")
-    pages: list[Atspi.Accessible] = []
+        pytest.skip(f"{viewer} is not installed")
+    document = tmp_path / filename
+    shutil.copyfile(Path(__file__).parent / "documents" / document.name, document)
+    argv = [sys.executable, "-m", pdf_viewer.__name__, binary, str(document)]
 
-    def pages_loaded(app: Atspi.Accessible) -> bool:
+    page_role = Atspi.Role.PAGE if viewer == "atril" else Atspi.Role.PARAGRAPH
+
+    def page_loaded(app: Atspi.Accessible) -> bool:
         pending = [app]
         while pending:
             obj = pending.pop()
-            children = [
+            if obj.get_role() == page_role and Atspi.Text.get_character_count(obj) > 0:
+                return True
+            pending.extend(
                 child
                 for i in range(obj.get_child_count())
                 if (child := obj.get_child_at_index(i)) is not None
-            ]
-            if obj.get_role() == Atspi.Role.DOCUMENT_FRAME:
-                candidates = [child for child in children if child.get_role() == Atspi.Role.PAGE]
-                if len(candidates) == 2 and all(
-                    Atspi.Text.get_character_count(page) > 0 for page in candidates
-                ):
-                    pages[:] = candidates
-                    return True
-            pending.extend(children)
+            )
         return False
 
-    sandbox_dir = tmp_path_factory.mktemp("atril-session")
-    document = sandbox_dir / "simple-two-pages.pdf"
-    shutil.copyfile(Path(__file__).parent / "documents" / document.name, document)
-    argv = [sys.executable, "-m", atril.__name__, binary, str(document)]
     for session in _run_app_with_orca(
-        sandbox_dir,
-        argv=argv,
-        ready_predicate=pages_loaded,
-        prepare_window=atril.prepare_window,
+        tmp_path, argv=argv, ready_predicate=page_loaded, prepare_window=sandbox.prepare_window
     ):
         keyboard.tap_key(keyboard.KEYSYM_F7)
-        session.reader.drain(quiescence_timeout=0.1, overall_timeout=2.0)
+        session.reader.drain(quiescence_timeout=0.2, overall_timeout=2.0)
         session.reader.reset()
-        yield AtrilSession(session.orca, session.reader, tuple(pages))
+        if viewer == "papers":
+            # Start from the page selector because Papers can initially focus its sidebar.
+            keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_L)
+            helpers.capture(session)
+            for _ in range(12):
+                keyboard.tap_key(keyboard.KEYSYM_TAB)
+                spoken, _ = helpers.capture(session, wait_async=True, quiescence=0.2)
+                if any(first_line in item for item in spoken):
+                    break
+            else:
+                pytest.fail("Tab did not reach the document in Papers")
+        yield session
+
+
+@pytest.fixture(name="garden_pdf")
+def _garden_pdf(tmp_path: Path) -> Iterator[NativeAppSession]:
+    """Opens the tagged garden guide PDF."""
+
+    yield from _run_pdf_viewer(tmp_path, "garden-guide.pdf", "Garden guide")
+
+
+@pytest.fixture(name="wrapped_pdf")
+def _wrapped_pdf(tmp_path: Path) -> Iterator[NativeAppSession]:
+    """Opens a PDF with a paragraph wrapped across three lines."""
+
+    yield from _run_pdf_viewer(tmp_path, "wrapped-paragraph.pdf", "The little red boat sailed")
+
+
+@pytest.fixture(scope="session", name="pdf")
+def _pdf(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+    """Opens the two-page PDF."""
+
+    yield from _run_pdf_viewer(
+        tmp_path_factory.mktemp("pdf-session"), "simple-two-pages.pdf", "Do headings work?"
+    )
 
 
 @pytest.fixture(scope="session", name="gtk_drop_down")

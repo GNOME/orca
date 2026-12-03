@@ -18,765 +18,665 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests native Atril caret navigation without selection."""
+"""Tests navigation with Orca controlling the caret."""
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import atril_helpers, helpers
+from tests.integration_tests import helpers, pdf_helpers
+from tests.integration_tests.apps import pdf_viewer
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
-    from tests.integration_tests.orca_fixtures import AtrilSession
+    from tests.integration_tests.orca_fixtures import NativeAppSession
+
+
+_OFFSCREEN_PAGE = pytest.mark.xfail(
+    pdf_viewer.is_papers(),
+    strict=True,
+    raises=AssertionError,
+    reason=pdf_helpers.PAPERS_PAGE,
+)
 
 
 @pytest.mark.native_app
-def test_lines_across_pages(atril: AtrilSession) -> None:
-    """Checks lines across pages without creating a selection."""
+@_OFFSCREEN_PAGE
+def test_lines_across_pages(pdf: NativeAppSession) -> None:
+    """Reads lines across a page break."""
 
-    with atril_helpers.navigation_session(atril, native=True):
-        atril_helpers.assert_navigation(
-            atril,
+    with pdf_helpers.navigation_session(pdf, native=False):
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
             ["Hello world.\n"],
             helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
             ["I am a test.\n"],
             helpers.BrailleLine(1, "I am a test.", "I am a test.", "\x00" * 12),
-            (31, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            ["Look, a link link! In a PDF.\n"],
+            ["Look, a link! In a PDF.\n"],
             helpers.BrailleLine(
                 1,
                 "Look, a link! In a PDF.",
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (44, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            ["Another one! link\n"],
+            ["Another one!\n"],
             helpers.BrailleLine(1, "Another one!", "Another one!", "\x40" * 12),
-            (68, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
             ["The end."],
             helpers.BrailleLine(1, "The end.", "The end.", "\x00" * 8),
-            (81, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            ["More pages!\n"],
+            ["More pages!\n", "Page 2"],
             helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 0),
-            wait_async=True,
+            helpers.BrailleLine(0, "Page 2", "Page 2", "\x00" * 6),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
             ["Here’s a new page.\n"],
             helpers.BrailleLine(1, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 12),
         )
-        # Speech is checked separately in test_last_line_speech.
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            None,
+            ["I really like pages."],
             helpers.BrailleLine(1, "I really like pages.", "I really like pages.", "\x00" * 20),
-            (-1, 31),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
             ["Here’s a new page.\n"],
             helpers.BrailleLine(1, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 12),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
             ["More pages!\n"],
             helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 0),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
-            ["The end."],
-            helpers.BrailleLine(8, "The end.", "The end.", "\x00" * 8),
-            (88, -1),
-            wait_async=True,
+            ["The end.", "page", "Page 1"],
+            helpers.BrailleLine(1, "The end.", "The end.", "\x00" * 8),
+            helpers.BrailleLine(0, "Page 1", "Page 1", "\x00" * 6),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
-            ["Another one! link\n"],
+            ["Another one!\n"],
             helpers.BrailleLine(1, "Another one!", "Another one!", "\x40" * 12),
-            (68, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
-            ["Look, a link link! In a PDF.\n"],
+            ["Look, a link! In a PDF.\n"],
             helpers.BrailleLine(
                 1,
                 "Look, a link! In a PDF.",
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (44, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
             ["I am a test.\n"],
             helpers.BrailleLine(1, "I am a test.", "I am a test.", "\x00" * 12),
-            (31, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
             ["Hello world.\n"],
             helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
             ["Do headings work?\n"],
             helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (0, -1),
         )
 
 
 @pytest.mark.native_app
-def test_characters(atril: AtrilSession) -> None:
-    """Checks characters without creating a selection."""
+def test_characters(pdf: NativeAppSession) -> None:
+    """Reads characters with Left and Right."""
 
-    with atril_helpers.navigation_session(atril, native=True):
-        atril_helpers.assert_navigation(
-            atril,
+    with pdf_helpers.navigation_session(pdf, native=False):
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["o"],
             helpers.BrailleLine(2, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (1, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             [" "],
             helpers.BrailleLine(3, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (2, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["h"],
             helpers.BrailleLine(4, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (3, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["e"],
             helpers.BrailleLine(5, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (4, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["h"],
             helpers.BrailleLine(4, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (3, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             [" "],
             helpers.BrailleLine(3, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (2, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["o"],
             helpers.BrailleLine(2, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (1, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["D"],
             helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (0, -1),
         )
 
 
 @pytest.mark.native_app
-def test_words(atril: AtrilSession) -> None:
-    """Checks words without creating a selection."""
+def test_words(pdf: NativeAppSession) -> None:
+    """Reads words with Ctrl+Left and Ctrl+Right."""
 
-    with atril_helpers.navigation_session(atril, native=True):
-        atril_helpers.assert_navigation(
-            atril,
+    with pdf_helpers.navigation_session(pdf, native=False):
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
             ["Do"],
             helpers.BrailleLine(3, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (2, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
             ["headings"],
             helpers.BrailleLine(12, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (11, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["work"],
-            helpers.BrailleLine(17, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (16, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["?\nHello"],
-            helpers.BrailleLine(6, "Hello world.", "Hello world.", "\x00" * 12),
-            (23, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["world"],
-            helpers.BrailleLine(12, "Hello world.", "Hello world.", "\x00" * 12),
-            (29, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["world"],
-            helpers.BrailleLine(7, "Hello world.", "Hello world.", "\x00" * 12),
-            (24, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["Hello"],
-            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
             [keyboard.KEYSYM_CONTROL_L],
             ["work?"],
-            helpers.BrailleLine(13, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (12, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["headings"],
-            helpers.BrailleLine(4, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (3, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["Do"],
-            helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (0, -1),
-        )
-
-
-@pytest.mark.native_app
-def test_line_boundaries(atril: AtrilSession) -> None:
-    """Checks line boundaries without creating a selection."""
-
-    with atril_helpers.navigation_session(atril, native=True):
-        keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-        helpers.capture(atril)
-        for _ in range(4):
-            keyboard.press_chord([], keyboard.KEYSYM_RIGHT)
-            helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_END,
-            [],
-            ["blank"],
-            helpers.BrailleLine(13, "Hello world.", "Hello world.", "\x00" * 12),
-            (30, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_HOME,
-            [],
-            ["H"],
-            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_END,
-            [],
-            ["blank"],
-            helpers.BrailleLine(13, "Hello world.", "Hello world.", "\x00" * 12),
-            (30, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_HOME,
-            [],
-            ["H"],
-            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
-        )
-
-
-@pytest.mark.native_app
-def test_characters_across_lines(atril: AtrilSession) -> None:
-    """Checks characters across lines without creating a selection."""
-
-    with atril_helpers.navigation_session(atril, native=True):
-        keyboard.press_chord([], keyboard.KEYSYM_END)
-        helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [],
-            ["H"],
-            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [],
-            ["e"],
-            helpers.BrailleLine(2, "Hello world.", "Hello world.", "\x00" * 12),
-            (19, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [],
-            ["l"],
-            helpers.BrailleLine(3, "Hello world.", "Hello world.", "\x00" * 12),
-            (20, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [],
-            ["e"],
-            helpers.BrailleLine(2, "Hello world.", "Hello world.", "\x00" * 12),
-            (19, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [],
-            ["H"],
-            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [],
-            ["blank"],
             helpers.BrailleLine(18, "Do headings work?", "Do headings work?", "\x00" * 17),
-            (17, -1),
         )
-
-
-@pytest.mark.native_app
-def test_words_across_lines(atril: AtrilSession) -> None:
-    """Checks words across lines without creating a selection."""
-
-    with atril_helpers.navigation_session(atril, native=True):
-        keyboard.press_chord([], keyboard.KEYSYM_END)
-        helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
             ["Hello"],
             helpers.BrailleLine(6, "Hello world.", "Hello world.", "\x00" * 12),
-            (23, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
-            ["world"],
-            helpers.BrailleLine(12, "Hello world.", "Hello world.", "\x00" * 12),
-            (29, -1),
+            ["world."],
+            helpers.BrailleLine(13, "Hello world.", "Hello world.", "\x00" * 12),
         )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            [".\nI"],
-            helpers.BrailleLine(2, "I am a test.", "I am a test.", "\x00" * 12),
-            (32, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["I"],
-            helpers.BrailleLine(1, "I am a test.", "I am a test.", "\x00" * 12),
-            (31, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [keyboard.KEYSYM_CONTROL_L],
             ["world."],
             helpers.BrailleLine(7, "Hello world.", "Hello world.", "\x00" * 12),
-            (24, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [keyboard.KEYSYM_CONTROL_L],
             ["Hello"],
             helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
-            (18, -1),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["work?"],
+            helpers.BrailleLine(13, "Do headings work?", "Do headings work?", "\x00" * 17),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["headings"],
+            helpers.BrailleLine(4, "Do headings work?", "Do headings work?", "\x00" * 17),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["Do"],
+            helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
         )
 
 
 @pytest.mark.native_app
-def test_characters_across_pages(atril: AtrilSession) -> None:
-    """Checks characters across pages without creating a selection."""
+def test_line_boundaries(pdf: NativeAppSession) -> None:
+    """Presents the line start and end on Home and End."""
 
-    with atril_helpers.navigation_session(atril, native=True):
-        for _ in range(5):
-            keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
+    with pdf_helpers.navigation_session(pdf, native=False):
+        keyboard.press_chord([], keyboard.KEYSYM_DOWN)
+        helpers.capture(pdf)
+        for _ in range(4):
+            keyboard.press_chord([], keyboard.KEYSYM_RIGHT)
+            helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_END,
+            [],
+            ["blank"],
+            helpers.BrailleLine(13, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_HOME,
+            [],
+            ["H"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_END,
+            [],
+            ["blank"],
+            helpers.BrailleLine(13, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_HOME,
+            [],
+            ["H"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+
+
+@pytest.mark.native_app
+def test_characters_across_lines(pdf: NativeAppSession) -> None:
+    """Reads characters across a line break."""
+
+    with pdf_helpers.navigation_session(pdf, native=False):
         keyboard.press_chord([], keyboard.KEYSYM_END)
-        helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
+        helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
-            ["M"],
-            helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 0),
-            wait_async=True,
+            ["H"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [],
+            ["e"],
+            helpers.BrailleLine(2, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [],
+            ["l"],
+            helpers.BrailleLine(3, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [],
+            ["e"],
+            helpers.BrailleLine(2, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [],
+            ["H"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [],
+            ["blank"],
+            helpers.BrailleLine(18, "Do headings work?", "Do headings work?", "\x00" * 17),
+        )
+
+
+@pytest.mark.native_app
+def test_words_across_lines(pdf: NativeAppSession) -> None:
+    """Reads words across a line break."""
+
+    with pdf_helpers.navigation_session(pdf, native=False):
+        keyboard.press_chord([], keyboard.KEYSYM_END)
+        helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["Hello"],
+            helpers.BrailleLine(6, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["world."],
+            helpers.BrailleLine(13, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["I"],
+            helpers.BrailleLine(2, "I am a test.", "I am a test.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["I"],
+            helpers.BrailleLine(1, "I am a test.", "I am a test.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["world."],
+            helpers.BrailleLine(7, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["Hello"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+
+
+@pytest.mark.native_app
+@_OFFSCREEN_PAGE
+def test_characters_across_pages(pdf: NativeAppSession) -> None:
+    """Reads characters across a page break."""
+
+    with pdf_helpers.navigation_session(pdf, native=False):
+        for _ in range(5):
+            keyboard.press_chord([], keyboard.KEYSYM_DOWN)
+            helpers.capture(pdf)
+        keyboard.press_chord([], keyboard.KEYSYM_END)
+        helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [],
+            ["M", "Page 2"],
+            helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
+            helpers.BrailleLine(0, "Page 2", "Page 2", "\x00" * 6),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["o"],
             helpers.BrailleLine(2, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["r"],
             helpers.BrailleLine(3, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 2),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["o"],
             helpers.BrailleLine(2, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["M"],
             helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 0),
         )
-        # Speech is checked separately in test_previous_page_end_speech.
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
-            None,
-            helpers.BrailleLine(9, "The end.", "The end.", "\x00" * 8),
-            (89, -1),
-            wait_async=True,
+            [".", "Page 1"],
+            helpers.BrailleLine(8, "The end.", "The end.", "\x00" * 8),
+            helpers.BrailleLine(0, "Page 1", "Page 1", "\x00" * 6),
         )
 
 
 @pytest.mark.native_app
-def test_words_across_pages(atril: AtrilSession) -> None:
-    """Checks words across pages without creating a selection."""
+@pytest.mark.xfail(
+    pdf_viewer.is_atril(),
+    strict=True,
+    raises=AssertionError,
+    reason=(
+        "Atril page accessibles return index -1, preventing word navigation between pages: "
+        "https://github.com/mate-desktop/atril/issues/732"
+    ),
+)
+@_OFFSCREEN_PAGE
+def test_words_to_next_page(pdf: NativeAppSession) -> None:
+    """Reads words across a page break."""
 
-    with atril_helpers.navigation_session(atril, native=True):
+    with pdf_helpers.navigation_session(pdf, native=False):
         for _ in range(5):
             keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
+            helpers.capture(pdf)
         keyboard.press_chord([], keyboard.KEYSYM_HOME)
-        helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
+        helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
             ["The"],
             helpers.BrailleLine(4, "The end.", "The end.", "\x00" * 8),
-            (84, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["end"],
-            helpers.BrailleLine(8, "The end.", "The end.", "\x00" * 8),
-            (88, -1),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["More"],
-            helpers.BrailleLine(5, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 4),
-            wait_async=True,
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["pages"],
-            helpers.BrailleLine(11, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 10),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_RIGHT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["!\nHere"],
-            helpers.BrailleLine(5, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 16),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["Here"],
-            helpers.BrailleLine(1, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 12),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["pages!"],
-            helpers.BrailleLine(6, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 5),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
-            [keyboard.KEYSYM_CONTROL_L],
-            ["More"],
-            helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-            (-1, 0),
-        )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
             [keyboard.KEYSYM_CONTROL_L],
             ["end."],
-            helpers.BrailleLine(5, "The end.", "The end.", "\x00" * 8),
-            (85, -1),
-            wait_async=True,
+            helpers.BrailleLine(9, "The end.", "The end.", "\x00" * 8),
         )
-        atril_helpers.assert_navigation(
-            atril,
-            keyboard.KEYSYM_LEFT,
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
-            ["The"],
-            helpers.BrailleLine(1, "The end.", "The end.", "\x00" * 8),
-            (81, -1),
+            ["More", "Page 2"],
+            helpers.BrailleLine(5, "More pages!", "More pages!", "\x00" * 11),
+            helpers.BrailleLine(0, "Page 2", "Page 2", "\x00" * 6),
         )
 
 
 @pytest.mark.native_app
-def test_unicode(atril: AtrilSession) -> None:
-    """Checks unicode without creating a selection."""
+@_OFFSCREEN_PAGE
+def test_unicode(pdf: NativeAppSession) -> None:
+    """Reads through a curly apostrophe."""
 
-    with atril_helpers.navigation_session(atril, native=True):
+    with pdf_helpers.navigation_session(pdf, native=False):
         for _ in range(7):
             keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
+            helpers.capture(pdf)
         keyboard.press_chord([], keyboard.KEYSYM_HOME)
-        helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
+        helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["e"],
             helpers.BrailleLine(2, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 13),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["r"],
             helpers.BrailleLine(3, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 14),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["e"],
             helpers.BrailleLine(4, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 15),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["’"],
             helpers.BrailleLine(5, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 16),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["s"],
             helpers.BrailleLine(6, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 17),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             [" "],
             helpers.BrailleLine(7, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 18),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["s"],
             helpers.BrailleLine(6, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 17),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["’"],
             helpers.BrailleLine(5, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 16),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["e"],
             helpers.BrailleLine(4, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 15),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["r"],
             helpers.BrailleLine(3, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 14),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["e"],
             helpers.BrailleLine(2, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 13),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["H"],
             helpers.BrailleLine(1, "Here’s a new page.", "Here’s a new page.", "\x00" * 18),
-            (-1, 12),
         )
 
 
 @pytest.mark.native_app
-def test_links(atril: AtrilSession) -> None:
-    """Checks links without creating a selection."""
+@pytest.mark.xfail(
+    pdf_viewer.is_papers(),
+    strict=True,
+    raises=AssertionError,
+    reason=pdf_helpers.PAPERS_LINKS,
+)
+def test_links(pdf: NativeAppSession) -> None:
+    """Reads linked text and marks the link in braille."""
 
-    with atril_helpers.navigation_session(atril, native=True):
+    check_link = partial(pdf_helpers.assert_navigation, check_link=True)
+    with pdf_helpers.navigation_session(pdf, native=False):
         for _ in range(3):
             keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
+            helpers.capture(pdf)
         keyboard.press_chord([], keyboard.KEYSYM_HOME)
-        helpers.capture(atril)
+        helpers.capture(pdf)
         for _ in range(7):
             keyboard.press_chord([], keyboard.KEYSYM_RIGHT)
-            helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
+            helpers.capture(pdf)
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["l"],
@@ -786,10 +686,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (52, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["i"],
@@ -799,10 +698,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (53, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["n"],
@@ -812,10 +710,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (54, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["k"],
@@ -825,10 +722,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (55, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["!"],
@@ -838,10 +734,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (56, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             [" "],
@@ -851,10 +746,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (57, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["I"],
@@ -864,10 +758,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (58, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             [" "],
@@ -877,10 +770,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (57, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["!"],
@@ -890,10 +782,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (56, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["k"],
@@ -903,10 +794,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (55, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["n"],
@@ -916,10 +806,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (54, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["i"],
@@ -929,10 +818,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (53, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["l"],
@@ -942,10 +830,9 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (52, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        check_link(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             [" "],
@@ -955,82 +842,116 @@ def test_links(atril: AtrilSession) -> None:
                 "Look, a link! In a PDF.",
                 "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
             ),
-            (51, -1),
         )
 
 
 @pytest.mark.native_app
-def test_start_boundary(atril: AtrilSession) -> None:
-    """Checks start boundary without creating a selection."""
+def test_start_boundary(pdf: NativeAppSession) -> None:
+    """Stays silent when moving backward at the document start."""
 
-    with atril_helpers.navigation_session(atril, native=True):
-        atril_helpers.assert_navigation(
-            atril,
+    with pdf_helpers.navigation_session(pdf, native=False):
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             [],
             None,
-            (0, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_UP,
             [],
             [],
             None,
-            (0, -1),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [keyboard.KEYSYM_CONTROL_L],
             [],
             None,
-            (0, -1),
         )
 
 
 @pytest.mark.native_app
-def test_end_boundary(atril: AtrilSession) -> None:
-    """Checks end boundary without creating a selection."""
+@_OFFSCREEN_PAGE
+def test_end_boundary(pdf: NativeAppSession) -> None:
+    """Presents caret movement at the document end."""
 
-    with atril_helpers.navigation_session(atril, native=True, bottom=True):
-        atril_helpers.assert_navigation(
-            atril,
+    with pdf_helpers.navigation_session(pdf, native=False, bottom=True):
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             [],
-            None,
-            (-1, 51),
+            helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_DOWN,
             [],
             [],
             None,
-            (-1, 51),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
-            [],
-            None,
-            (-1, 51),
+            ["pages."],
+            helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
         )
-        atril_helpers.assert_navigation(
-            atril,
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_LEFT,
             [],
             ["."],
             helpers.BrailleLine(20, "I really like pages.", "I really like pages.", "\x00" * 20),
-            (-1, 50),
+        )
+
+
+@pytest.mark.native_app
+@_OFFSCREEN_PAGE
+def test_file_boundaries(pdf: NativeAppSession) -> None:
+    """Reads the last and first lines on Ctrl+End and Ctrl+Home."""
+
+    with pdf_helpers.navigation_session(pdf, native=False):
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_END,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["I really like pages.", "Page 2"],
+            helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
+            helpers.BrailleLine(0, "Page 2", "Page 2", "\x00" * 6),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_HOME,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["Do headings work?\n", "Page 1"],
+            helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
+            helpers.BrailleLine(0, "Page 1", "Page 1", "\x00" * 6),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_END,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["I really like pages.", "Page 2"],
+            helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
+            helpers.BrailleLine(0, "Page 2", "Page 2", "\x00" * 6),
+        )
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_HOME,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["Do headings work?\n", "Page 1"],
+            helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
+            helpers.BrailleLine(0, "Page 1", "Page 1", "\x00" * 6),
         )
 
 
 @pytest.mark.native_app
 @pytest.mark.xfail(
+    pdf_viewer.is_atril(),
     strict=True,
     raises=AssertionError,
     reason=(
@@ -1038,57 +959,81 @@ def test_end_boundary(atril: AtrilSession) -> None:
         "https://github.com/mate-desktop/atril/issues/731"
     ),
 )
-def test_character_to_document_end(atril: AtrilSession) -> None:
+@_OFFSCREEN_PAGE
+def test_character_to_document_end(pdf: NativeAppSession) -> None:
     """Checks moving from the final character to the document end."""
 
-    with atril_helpers.navigation_session(atril, native=True, bottom=True):
+    with pdf_helpers.navigation_session(pdf, native=False, bottom=True):
         keyboard.press_chord([], keyboard.KEYSYM_LEFT)
-        helpers.capture(atril)
-        atril_helpers.assert_navigation(
-            atril,
+        helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
             keyboard.KEYSYM_RIGHT,
             [],
             ["blank"],
             helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
-            (-1, 51),
+        )
+
+
+@pytest.mark.native_app
+@_OFFSCREEN_PAGE
+def test_word_to_previous_page(pdf: NativeAppSession) -> None:
+    """Checks backward word navigation across the page boundary."""
+
+    with pdf_helpers.navigation_session(pdf, native=False):
+        for _ in range(6):
+            keyboard.tap_key(keyboard.KEYSYM_DOWN)
+            helpers.capture(pdf)
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [keyboard.KEYSYM_CONTROL_L],
+            ["end.", "Page 1"],
+            helpers.BrailleLine(5, "The end.", "The end.", "\x00" * 8),
+            helpers.BrailleLine(0, "Page 1", "Page 1", "\x00" * 6),
         )
 
 
 @pytest.mark.native_app
 @pytest.mark.xfail(
+    pdf_viewer.is_papers(),
     strict=True,
     raises=AssertionError,
-    reason=(
-        "Atril returns an attribute range excluding the final period of page 2: "
-        "https://github.com/mate-desktop/atril/issues/733"
-    ),
+    reason=pdf_helpers.PAPERS_CARET,
 )
-def test_last_line_speech(atril: AtrilSession) -> None:
-    """Checks that native line navigation announces the complete final line."""
+def test_toggle_caret_navigation(pdf: NativeAppSession) -> None:
+    """Checks that native and Orca navigation resume from the same caret."""
 
-    with atril_helpers.navigation_session(atril, native=True):
-        for _ in range(7):
-            keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
-        keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        assert helpers.capture(atril)[0] == ["I really like pages."]
-
-
-@pytest.mark.native_app
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Atril returns the whole page and bounds (-1, -1) at the text end offset: "
-        "https://github.com/mate-desktop/atril/issues/731"
-    ),
-)
-def test_previous_page_end_speech(atril: AtrilSession) -> None:
-    """Checks speech when Left lands at the previous page's end offset."""
-
-    with atril_helpers.navigation_session(atril, native=True):
-        for _ in range(6):
-            keyboard.press_chord([], keyboard.KEYSYM_DOWN)
-            helpers.capture(atril)
-        keyboard.tap_key(keyboard.KEYSYM_LEFT)
-        assert helpers.capture(atril)[0] == ["blank"]
+    with pdf_helpers.navigation_session(pdf, native=False):
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_DOWN,
+            [],
+            ["Hello world.\n"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
+        )
+        pdf.orca.press_orca_key(keyboard.KEYSYM_F12)
+        try:
+            assert helpers.capture(pdf)[0] == ["The application is controlling the caret."]
+            pdf_helpers.assert_navigation(
+                pdf,
+                keyboard.KEYSYM_DOWN,
+                [],
+                ["I am a test.\n"],
+                helpers.BrailleLine(1, "I am a test.", "I am a test.", "\x00" * 12),
+            )
+        finally:
+            pdf.orca.press_orca_key(keyboard.KEYSYM_F12)
+            assert helpers.capture(pdf)[0] == ["The screen reader is controlling the caret."]
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_DOWN,
+            [],
+            ["Look, a link! In a PDF.\n"],
+            helpers.BrailleLine(
+                1,
+                "Look, a link! In a PDF.",
+                "Look, a link! In a PDF.",
+                "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
+            ),
+        )

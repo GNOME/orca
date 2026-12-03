@@ -22,6 +22,7 @@ def _run(
     terminal_toolkit: str | None = None,
     gtk_toolkit: str | None = None,
     qt_toolkit: str | None = None,
+    pdf_viewer: str | None = None,
 ) -> subprocess.CompletedProcess:
     test_file = tmp_path / "test_example.py"
     test_file.write_text(source, encoding="utf-8")
@@ -32,6 +33,8 @@ def _run(
         args.append(f"--gtk-toolkit={gtk_toolkit}")
     if qt_toolkit is not None:
         args.append(f"--qt-toolkit={qt_toolkit}")
+    if pdf_viewer is not None:
+        args.append(f"--pdf-viewer={pdf_viewer}")
     if user_agent is not None:
         args.append(f"--user-agent={user_agent}")
         (tmp_path / "conftest.py").write_text(
@@ -268,6 +271,7 @@ def test_example():
         ("terminal_toolkit", "gtk3", "gtk4"),
         ("gtk_toolkit", "gtk3", "gtk4"),
         ("qt_toolkit", "qt5", "qt6"),
+        ("pdf_viewer", "atril", "papers"),
     ],
 )
 def test_toolkit_variants_preserve_each_others_results(

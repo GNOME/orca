@@ -152,7 +152,7 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
         ["Loading.  Please wait."],
         [helpers.BrailleLine(0, "Loading.  Please wait.", "Loading.  Please wait.", "\x00" * 22)],
     )
-    helpers.focus_dialog("Paragraphs: ")
+    helpers.focus_window("Paragraphs: ")
 
     assert helpers.capture(session, wait_async=True) == (
         [

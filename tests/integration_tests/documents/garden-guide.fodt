@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text"
+    xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+    xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+    xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+    xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+    xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+  <office:automatic-styles>
+    <style:style style:name="Dates" style:family="table">
+      <style:table-properties style:width="3.2cm" table:align="left"/>
+    </style:style>
+    <style:style style:name="Column" style:family="table-column">
+      <style:table-column-properties style:column-width="1.6cm"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p>Garden guide</text:p>
+    <text:p>Read the <text:a xlink:type="simple" xlink:href="#crops">seed list</text:a> today.</text:p>
+    <text:p>By <draw:frame draw:name="Leaf" text:anchor-type="as-char" svg:width="0.5cm" svg:height="0.5cm">
+      <draw:image draw:mime-type="image/png"><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA1ElEQVR4nNXWPQ6CUAzA8WK4BJuTJrhzAhN3PYxn8DAegIQTuDu4uXmMumgDzfto+/oGOjH9/i8UCA0iQs3ZVNVXGzjdjnTduotsLIEEZwyoRDb5HRj08TpJAyVnzweE+vvxMQbkeqIRDUiOT+526HQBLz0cKNTnj1Ag4Hj2cMBXVwe0ui4g0dkCeCCxAJsu+tjNXyKtng8Ib3pMz+ygXE8FXPRowEtfBOgRctQDS5Z/ZISzCDDdJkYDpL/uz3KX5reD/eVQQwcAwP/szj1WmGb1f9df/H/IP2AH4QQAAAAASUVORK5CYII=</office:binary-data></draw:image>
+      <svg:title>Green leaf</svg:title>
+    </draw:frame> see the <text:a xlink:type="simple" xlink:href="#crops">pond</text:a>.</text:p>
+    <text:p><text:bookmark text:name="crops"/>Planting dates</text:p>
+    <table:table table:name="Planting" table:style-name="Dates">
+      <table:table-column table:style-name="Column" table:number-columns-repeated="2"/>
+      <table:table-header-rows>
+        <table:table-row>
+          <table:table-cell><text:p>Crop</text:p></table:table-cell>
+          <table:table-cell><text:p>Month</text:p></table:table-cell>
+        </table:table-row>
+      </table:table-header-rows>
+      <table:table-row>
+        <table:table-cell><text:p>Beans</text:p></table:table-cell>
+        <table:table-cell><text:p>April</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell><text:p>Peas</text:p></table:table-cell>
+        <table:table-cell><text:p>March</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <text:p>End of guide.</text:p>
+  </office:text></office:body>
+</office:document>

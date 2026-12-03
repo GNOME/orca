@@ -205,17 +205,20 @@ def move_to_top(
     session.reader.reset()
 
 
-def focus_dialog(title_prefix: str) -> None:
-    """Focuses our dialog on Xvfb, which has no window manager."""
+def focus_window(title_prefix: str) -> None:
+    """Focuses the window whose title starts with the given prefix."""
 
     from Xlib import X, display  # type: ignore[import-untyped]
 
     connection = display.Display()
     try:
+        name_atom = connection.intern_atom("_NET_WM_NAME")
+        utf8 = connection.intern_atom("UTF8_STRING")
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             for window in connection.screen().root.query_tree().children:
-                if not (window.get_wm_name() or "").startswith(title_prefix):
+                title = window.get_wm_name() or window.get_full_text_property(name_atom, utf8)
+                if not title or not title.startswith(title_prefix):
                     continue
                 if window.get_attributes().map_state != X.IsViewable:
                     continue
@@ -224,7 +227,7 @@ def focus_dialog(title_prefix: str) -> None:
                 connection.sync()
                 return
             time.sleep(0.05)
-        raise RuntimeError(f"Dialog {title_prefix!r} did not appear")
+        raise RuntimeError(f"Window {title_prefix!r} did not appear")
     finally:
         connection.close()
 

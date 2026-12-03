@@ -189,6 +189,7 @@ integration-tests-document:
   extends: .integration-tests
   allow_failure: false
   script:
+    - rpm -q libreoffice-gtk3 libreoffice-writer papers papers-plugin-pdfdocument
     - atril --version
     - meson test -C "${MESON_BUILD_DIR}" --suite document --num-processes 1 --timeout-multiplier 2 --print-errorlogs
 

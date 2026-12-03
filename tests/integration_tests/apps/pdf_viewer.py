@@ -18,9 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-# pylint: disable=import-outside-toplevel
-
-"""Launches Atril with settings confined to the integration-test sandbox."""
+"""Selects and launches the PDF viewer."""
 
 from __future__ import annotations
 
@@ -32,42 +30,51 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio
 
+VIEWERS = ("atril", "papers")
+_selected_viewer: str | None = None
 
-def prepare_window(pid: int) -> None:
-    """Sizes and focuses the owned Atril window on Xvfb, without a window manager."""
 
-    from Xlib import X, display  # type: ignore[import-untyped]
+def configure(viewer: str | None) -> None:
+    """Selects the PDF viewer."""
 
-    connection = display.Display()
-    try:
-        pid_atom = connection.intern_atom("_NET_WM_PID")
-        for window in connection.screen().root.query_tree().children:
-            owner = window.get_full_property(pid_atom, X.AnyPropertyType)
-            if owner is None or owner.value[0] != pid:
-                continue
-            attributes = window.get_attributes()
-            if attributes.map_state != X.IsViewable or attributes.win_class != X.InputOutput:
-                continue
-            window.configure(x=0, y=0, width=1023, height=767)
-            window.set_input_focus(X.RevertToParent, X.CurrentTime)
-            connection.sync()
-            return
-        raise RuntimeError(f"No mapped Atril window found for pid {pid}")
-    finally:
-        connection.close()
+    global _selected_viewer  # noqa: PLW0603
+    _selected_viewer = viewer
+
+
+def selected_viewer() -> str:
+    """Returns the selected viewer."""
+
+    if _selected_viewer is None:
+        raise RuntimeError("PDF tests require the atril or papers Meson suite")
+    return _selected_viewer
+
+
+def is_papers() -> bool:
+    """Returns whether the Papers suite was selected."""
+
+    return _selected_viewer == "papers"
+
+
+def is_atril() -> bool:
+    """Returns whether the Atril suite was selected."""
+
+    return _selected_viewer == "atril"
 
 
 def main() -> None:
-    """Writes private settings which survive exec, then replaces this process with Atril."""
+    """Starts the viewer with the test PDF."""
 
     os.environ["GSETTINGS_BACKEND"] = "keyfile"
-    settings = Gio.Settings.new("org.mate.Atril")
-    settings.set_boolean("show-caret-navigation-message", False)
+    binary, document = sys.argv[1:]
+    if os.path.basename(binary) == "atril":
+        settings = Gio.Settings.new("org.mate.Atril")
+        settings.set_boolean("show-caret-navigation-message", False)
+    else:
+        settings = Gio.Settings.new("org.gnome.Papers")
     defaults = settings.get_child("default")
     defaults.set_boolean("show-sidebar", False)
     defaults.set_string("sizing-mode", "fit-page")
     Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
-    binary, document = sys.argv[1:]
     os.execv(binary, [binary, document])  # noqa: S606 - replaces the owned launcher process
 
 
