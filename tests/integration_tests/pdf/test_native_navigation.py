@@ -35,6 +35,15 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
+def _assert_page_end_braille(
+    lines: list[helpers.BrailleLine], expected: helpers.BrailleLine
+) -> None:
+    assert lines
+    if pdf_viewer.is_papers() and lines[-1] == helpers.BrailleLine(1, "", "", None):
+        pytest.xfail("Papers presents an empty braille line at a PDF page end")
+    assert lines[-1] == expected
+
+
 @pytest.mark.native_app
 @pytest.mark.xfail(
     pdf_viewer.is_papers(),
@@ -456,12 +465,6 @@ def test_words_across_lines(pdf: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    pdf_viewer.is_papers(),
-    strict=True,
-    raises=AssertionError,
-    reason="Papers presents an empty braille line at a PDF page end",
-)
 def test_characters_across_pages(pdf: NativeAppSession) -> None:
     """Reads characters across a page break."""
 
@@ -471,14 +474,12 @@ def test_characters_across_pages(pdf: NativeAppSession) -> None:
             helpers.capture(pdf)
         keyboard.press_chord([], keyboard.KEYSYM_END)
         helpers.capture(pdf)
-        pdf_helpers.assert_navigation(
-            pdf,
-            keyboard.KEYSYM_RIGHT,
-            [],
-            ["M"],
-            helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
-            wait_async=True,
-        )
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        spoken, brailled = helpers.capture(pdf, wait_async=True)
+        assert brailled[-1] == helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11)
+        if pdf_viewer.is_papers() and spoken == ["More pages!"]:
+            pytest.xfail("Right can speak the whole first line when entering page two in Papers")
+        assert spoken == ["M"]
         pdf_helpers.assert_navigation(
             pdf,
             keyboard.KEYSYM_RIGHT,
@@ -508,13 +509,10 @@ def test_characters_across_pages(pdf: NativeAppSession) -> None:
             helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
         )
         # Speech is checked separately in test_previous_page_end_speech.
-        pdf_helpers.assert_navigation(
-            pdf,
-            keyboard.KEYSYM_LEFT,
-            [],
-            None,
-            helpers.BrailleLine(9, "The end.", "The end.", "\x00" * 8),
-            wait_async=True,
+        keyboard.tap_key(keyboard.KEYSYM_LEFT)
+        _, brailled = helpers.capture(pdf, wait_async=True)
+        _assert_page_end_braille(
+            brailled, helpers.BrailleLine(9, "The end.", "The end.", "\x00" * 8)
         )
 
 
@@ -961,23 +959,17 @@ def test_end_boundary(pdf: NativeAppSession) -> None:
         "https://github.com/mate-desktop/atril/issues/731"
     ),
 )
-@pytest.mark.xfail(
-    pdf_viewer.is_papers(),
-    strict=True,
-    raises=AssertionError,
-    reason="Papers presents an empty braille line at a PDF page end",
-)
 def test_character_to_document_end(pdf: NativeAppSession) -> None:
     """Checks moving from the final character to the document end."""
 
     with pdf_helpers.navigation_session(pdf, native=True, bottom=True):
         keyboard.press_chord([], keyboard.KEYSYM_LEFT)
         helpers.capture(pdf)
-        pdf_helpers.assert_navigation(
-            pdf,
-            keyboard.KEYSYM_RIGHT,
-            [],
-            ["blank"],
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        spoken, brailled = helpers.capture(pdf)
+        assert spoken == ["blank"]
+        _assert_page_end_braille(
+            brailled,
             helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
         )
 
