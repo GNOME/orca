@@ -1418,16 +1418,6 @@ class Script(script.Script):
         tokens = ["DEFAULT: Presenting object", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if offset is not None:
-            AXUtilities.set_caret_offset_with_reason(
-                obj, offset, CaretSetReason.OBJECT_PRESENTATION
-            )
-            if text_selection_manager.get_manager().has_known_selection(obj):
-                text_selection_presenter.get_presenter().present_text_selection_change(
-                    self,
-                    obj,
-                )
-
         presentation_manager.get_manager().present_object(
             self,
             obj,
@@ -1436,3 +1426,22 @@ class Script(script.Script):
             prior_obj=prior_obj,
             reason=reason,
         )
+
+        if reason != PresentationReason.FOCUS_CHANGE:
+            return
+
+        text_obj = obj if offset is not None else None
+        if text_obj is not None and not AXObject.supports_text(text_obj):
+            text_obj = AXUtilities.get_descendant_supporting_text(text_obj)
+
+        focus_manager.get_manager().set_locus_of_focus(None, text_obj or obj, False)
+        if text_obj:
+            assert offset is not None
+            AXUtilities.set_caret_offset_with_reason(
+                text_obj, offset, CaretSetReason.OBJECT_PRESENTATION
+            )
+            if text_selection_manager.get_manager().has_known_selection(text_obj):
+                text_selection_presenter.get_presenter().present_text_selection_change(
+                    self,
+                    text_obj,
+                )

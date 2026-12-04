@@ -94,7 +94,7 @@ def test_jump_to_inline_objects(garden_pdf: NativeAppSession, key: int) -> None:
     helpers.move_to_top(session)
     for modifiers, link in (([], "seed list"), ([keyboard.KEYSYM_SHIFT_L], "pond")):
         spoken, brailled = _press(session, key, *modifiers)
-        if pdf_viewer.is_papers():
+        if pdf_viewer.is_papers() or (key == keyboard.KEYSYM_G and modifiers):
             message = "No more links." if key == keyboard.KEYSYM_K else "No more images."
             assert spoken[-1:] == [message]
             assert brailled[-1].full == message

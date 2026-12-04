@@ -126,13 +126,16 @@ def test_read_inline_image_by_character(writer: NativeAppSession, browse: bool) 
 
 
 def test_jump_to_image(writer: NativeAppSession) -> None:
-    """Announces the named image when navigating to the next or previous image."""
+    """Reads the named image, then reports no more images when navigating backward."""
 
     _start(writer, browse=True)
-    for modifiers in ([], [keyboard.KEYSYM_SHIFT_L]):
+    for modifiers, expected in (
+        ([], "Green leaf image"),
+        ([keyboard.KEYSYM_SHIFT_L], "No more images."),
+    ):
         spoken, brailled = _press(writer, keyboard.KEYSYM_G, *modifiers)
-        assert spoken[-1:] == ["Green leaf image"]
-        assert brailled[-1].full == "Green leaf image"
+        assert spoken[-1:] == [expected]
+        assert brailled[-1].full == expected
 
 
 @pytest.mark.parametrize("backward", [False, True], ids=["next", "previous"])

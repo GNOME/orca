@@ -34,6 +34,23 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.native_app
+def test_navigation_from_only_image(web_custom_wrappers: BrowserSession) -> None:
+    """Reads the image, then reports no more images in either direction."""
+
+    session = web_custom_wrappers
+    helpers.move_to_top(session)
+    for modifiers, expected, line in (
+        ([], ["g", "Verified", "image"], "Verified image"),
+        ([keyboard.KEYSYM_SHIFT_L], ["G", "No more images."], "No more images."),
+        ([], ["g", "No more images."], "No more images."),
+    ):
+        keyboard.press_chord(modifiers, keyboard.KEYSYM_G)
+        speech, braille = helpers.capture(session)
+        assert speech == expected
+        assert braille[-1].full == line
+
+
+@pytest.mark.native_app
 def test_line_assembly_custom_element_wrappers(web_custom_wrappers: BrowserSession) -> None:
     """Tests that widgets nested in custom-element wrappers on one row share one line."""
 

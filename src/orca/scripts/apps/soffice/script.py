@@ -310,10 +310,12 @@ class Script(default.Script):
         if table_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "SOFFICE: Event ignored: Last input event was table navigation."
             debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
 
         if structural_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "SOFFICE: Event ignored: Last input event was structural navigation."
             debug.print_message(debug.LEVEL_INFO, msg, True)
+            return True
 
         if AXUtilities.is_text(event.source) or AXUtilities.is_list(event.source):
             combobox = AXUtilities.find_ancestor(event.source, AXUtilities.is_combo_box)

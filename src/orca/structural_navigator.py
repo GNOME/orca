@@ -60,7 +60,12 @@ from .ax_object import AXObject
 from .ax_table import AXTable
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
-from .enums import ActivePresentationMode, CaretSetReason, StructuralNavigationMode
+from .enums import (
+    ActivePresentationMode,
+    CaretSetReason,
+    PresentationReason,
+    StructuralNavigationMode,
+)
 from .extension import Extension
 from .structural_navigator_preferences_grid import StructuralNavigationPreferencesGrid
 from .structural_navigator_settings import StructuralNavigationSettings
@@ -547,13 +552,16 @@ class StructuralNavigator(Extension):
         if not objects:
             return None
 
+        obj = focus_manager.get_manager().get_locus_of_focus()
+        if len(objects) == 1 and obj == objects[0]:
+            return None
+
         if should_wrap is None:
             should_wrap = self.get_navigation_wraps()
 
         index_by_object = {match: i for i, match in enumerate(objects)}
 
         # If we're in a matching object, return the next/previous one in the list.
-        obj = focus_manager.get_manager().get_locus_of_focus()
         candidate = obj
         while candidate:
             if (index := index_by_object.get(candidate)) is None:
@@ -806,7 +814,12 @@ class StructuralNavigator(Extension):
             return
 
         presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
-        script.present_object(obj, offset=offset)
+        script.present_object(
+            obj,
+            offset=offset,
+            prior_obj=manager.get_locus_of_focus(),
+            reason=PresentationReason.FOCUS_CHANGE,
+        )
 
     def _present_object_list(
         self,

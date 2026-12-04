@@ -122,6 +122,16 @@ def test_wrapping(web_structural_navigation: BrowserSession) -> None:
     assert _next(session, keyboard.KEYSYM_B) == ["b", "Wrapping to top.", "Save", "button"]
 
     helpers.move_to_top(session)
+    assert _previous(session, keyboard.KEYSYM_X) == [
+        "X",
+        "Wrapping to bottom.",
+        "Agree",
+        "check box not checked",
+    ]
+    assert _next(session, keyboard.KEYSYM_X) == ["x", "No more check boxes."]
+    assert _previous(session, keyboard.KEYSYM_X) == ["X", "No more check boxes."]
+
+    helpers.move_to_top(session)
     assert _previous(session, keyboard.KEYSYM_P) == ["P", "Wrapping to bottom.", _LARGE_OBJECT_TEXT]
 
     helpers.move_to_top(session)

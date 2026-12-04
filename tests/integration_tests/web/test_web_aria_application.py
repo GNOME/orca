@@ -67,10 +67,8 @@ def test_heading_navigation_is_confined_to_the_nested_document(
         "heading 2",
     ]
 
-    # The nested document has one heading, so navigation wraps within it instead
-    # of continuing to "Main heading two" in the surrounding page.
     keyboard.tap_key(keyboard.KEYSYM_H)
-    assert helpers.speech(session) == ["h", "Wrapping to top.", "Document heading"]
+    assert helpers.speech(session) == ["h", "No more headings."]
 
 
 @pytest.mark.native_app

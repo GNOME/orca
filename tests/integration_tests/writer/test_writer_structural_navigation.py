@@ -66,12 +66,12 @@ def test_headings_and_paragraphs(writer: NativeAppSession) -> None:
 
     _start(writer)
     for key, modifiers, words, line in (
-        ("h", (), ["Garden plan", "heading 1"], "Garden plan $l h1"),
-        ("p", (), ["Plant the seeds."], "Plant the seeds. $l"),
-        ("p", (), ["Water the beds."], "Water the beds. $l"),
-        ("p", (keyboard.KEYSYM_SHIFT_L,), ["Plant the seeds."], "Plant the seeds. $l"),
-        ("h", (), ["Planting dates", "heading 2"], "Planting dates $l h2"),
-        ("h", (keyboard.KEYSYM_SHIFT_L,), ["Garden plan", "heading 1"], "Garden plan $l h1"),
+        ("h", (), ["h", "Garden plan", "heading 1"], "Garden plan $l h1"),
+        ("p", (), ["p", "Plant the seeds."], "Plant the seeds. $l"),
+        ("p", (), ["p", "Water the beds."], "Water the beds. $l"),
+        ("p", (keyboard.KEYSYM_SHIFT_L,), ["P", "Plant the seeds."], "Plant the seeds. $l"),
+        ("h", (), ["h", "Planting dates", "heading 2"], "Planting dates $l h2"),
+        ("h", (keyboard.KEYSYM_SHIFT_L,), ["H", "Garden plan", "heading 1"], "Garden plan $l h1"),
     ):
         assert _move(writer, ord(key), *modifiers) == (words, line)
 
@@ -80,30 +80,32 @@ def test_next_heading_on_page_three(writer: NativeAppSession) -> None:
     """Reads the next heading on page three from the last heading on page one."""
 
     _start(writer)
-    assert _move(writer, ord("h")) == (["Garden plan", "heading 1"], "Garden plan $l h1")
-    assert _move(writer, ord("h")) == (["Planting dates", "heading 2"], "Planting dates $l h2")
+    assert _move(writer, ord("h")) == (["h", "Garden plan", "heading 1"], "Garden plan $l h1")
+    assert _move(writer, ord("h")) == (["h", "Planting dates", "heading 2"], "Planting dates $l h2")
     result = _move(writer, ord("h"))
     if result[1] == "Garden plan $l h1":
         version = version_helpers.command_version(("soffice", "--version"))
         if version and version[:2] == (26, 8):
             pytest.xfail("Writer omits offscreen headings (tdf#35652)")
-    assert result == (["Harvest", "heading 1"], "Harvest $l h1")
+    assert result == (["h", "Harvest", "heading 1"], "Harvest $l h1")
     assert _move(writer, ord("h"), keyboard.KEYSYM_SHIFT_L) == (
-        ["Planting dates", "heading 2"],
+        ["H", "Planting dates", "heading 2"],
         "Planting dates $l h2",
     )
 
 
 def test_jump_to_table(writer: NativeAppSession) -> None:
-    """Presents the first row when jumping to a table."""
+    """Announces the table and first row, then reads the next cell's paragraph with P."""
 
     _start(writer)
     spoken, line = _move(writer, ord("t"))
-    assert spoken[-3:] == ["Beans", "A1 April", "B1"]
+    assert spoken[-5:] == ["Planting-1", "table with 2 rows 2 columns", "Beans", "A1 April", "B1"]
     assert line == "Beans $l April $l"
-    _move(writer, ord("p"))
+    spoken, line = _move(writer, ord("p"))
+    assert spoken[-2:] == ["column 2", "April"]
+    assert line == "April $l"
     spoken, line = _move(writer, ord("t"), keyboard.KEYSYM_SHIFT_L)
-    assert spoken[-3:] == ["Beans", "A1 April", "B1"]
+    assert spoken[-4:] == ["Wrapping to bottom.", "Beans", "A1 April", "B1"]
     assert line == "Beans $l April $l"
 
 
@@ -113,8 +115,6 @@ def test_move_to_next_cell_after_table_jump(writer: NativeAppSession) -> None:
     _start(writer)
     assert _move(writer, ord("t"))[1] == "Beans $l April $l"
     result = _move(writer, keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
-    if result == (["Not in a table."], "Not in a table."):
-        pytest.xfail("Orca table navigation does not enter the table after a Writer table jump")
     assert result == (["April", "Row 1, column 2."], "Row 1, column 2.")
 
 
