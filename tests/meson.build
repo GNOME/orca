@@ -175,6 +175,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_entry_completion.py',
     'integration_tests/gtk/test_gtk_spinbutton.py',
     'integration_tests/gtk/test_gtk_redundant_names.py',
+    'integration_tests/gtk/test_gtk_word_counts.py',
     'integration_tests/gtk/test_gtk_toolbar.py',
     'integration_tests/gtk/test_gtk_braille_panning.py',
     'integration_tests/gtk/test_gtk_sleep_mode.py',

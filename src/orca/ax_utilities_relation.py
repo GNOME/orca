@@ -182,17 +182,17 @@ class AXUtilitiesRelation:
                 AXUtilitiesRelation._CACHE.set_targets(obj, relation_type, [])
             return []
 
-        targets = set()
+        targets: dict[Atspi.Accessible, None] = {}
         for i in range(relation.get_n_targets()):
             if target := relation.get_target(i):
-                targets.add(target)
+                targets[target] = None
 
         # We want to avoid self-referential relationships.
         type_includes_object = [Atspi.RelationType.MEMBER_OF]
         if relation_type not in type_includes_object and obj in targets:
             tokens = ["AXUtilitiesRelation: ", obj, "is in its own", relation_type, "target list"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            targets.remove(obj)
+            del targets[obj]
 
         result = list(targets)
         if use_cache:

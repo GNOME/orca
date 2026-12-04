@@ -67,6 +67,7 @@ from .apps import (
     gtk3_two_entries,
     gtk3_two_windows,
     gtk3_widget_notebook,
+    gtk3_word_counts,
     konsole_terminal,
     pdf_viewer,
     qt,
@@ -486,6 +487,7 @@ _gtk_two_windows = _make_native_app_fixture(gtk3_two_windows, scope="function")
 _gtk_widget_notebook = _make_native_app_fixture(gtk3_widget_notebook)
 _gtk_toolbar = _make_native_app_fixture(gtk3_toolbar, scope="function")
 _gtk_redundant_names = _make_native_app_fixture(gtk3_redundant_names, scope="function")
+_gtk_word_counts = _make_native_app_fixture(gtk3_word_counts)
 
 _qt_two_entries = _make_native_app_fixture(qt6_two_entries, scope="function")
 _qt_text_view = _make_native_app_fixture(
