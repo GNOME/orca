@@ -18,10 +18,11 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests Say All after focus moves between terminals."""
+"""Tests reading and reviewing two terminals."""
 
 from __future__ import annotations
 
+import time
 from typing import TYPE_CHECKING
 
 import pytest
@@ -62,3 +63,32 @@ def test_say_all_after_terminal_focus_change(
     finally:
         session.orca.press_orca_key(keyboard.KEYSYM_F12)
         terminal_helpers.settle(session)
+
+
+@pytest.mark.native_app
+def test_flat_review_previous_line_stays_at_top(terminal_focus: NativeAppSession) -> None:
+    """Tests that holding previous line keeps flat review at the top of the window."""
+
+    session = terminal_focus
+    keyboard.tap_key(keyboard.KEYSYM_F6)
+    terminal_helpers.settle(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    assert helpers.speech(session) == ["Second terminal.\n"]
+
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_HOME)
+    spoken, brailled = helpers.capture(session)
+    first_line = "First terminal has a longer opening line."
+    assert spoken == [first_line + "\n"]
+    assert brailled[-1].full == first_line + " $l"
+
+    keyboard.press_key(keyboard.KEYSYM_KP_HOME)
+    try:
+        time.sleep(1.5)
+    finally:
+        keyboard.release_key(keyboard.KEYSYM_KP_HOME)
+    assert helpers.capture(session) == ([], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [first_line + "\n"]
+    assert brailled[-1].full == first_line + " $l"
