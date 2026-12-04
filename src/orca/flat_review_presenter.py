@@ -318,7 +318,7 @@ class FlatReviewPresenter(Extension):
                 self._context.set_current_to_zone_with_object(previous_obj)
 
             current_obj = self._context.get_current_object()
-            if previous_obj == current_obj and previous_location is not None:
+            if previous_location is not None and (previous_obj == current_obj or self.is_active()):
                 line, zone, word, char = previous_location
                 # Try the exact location first; if the new context's structure has
                 # shifted (e.g. a word got shorter), fall back progressively so we
@@ -329,7 +329,8 @@ class FlatReviewPresenter(Extension):
                     (line, zone, 0, 0),
                     (line, 0, 0, 0),
                 ):
-                    if self._context.can_set_location(fallback):
+                    if self._context.can_set_location(fallback, previous_obj):
+                        current_obj = previous_obj
                         tokens = [
                             "FLAT REVIEW PRESENTER: Restoring previous location in new context:",
                             current_obj,

@@ -1086,16 +1086,18 @@ class Context:
 
         self._line_index, self._zone_index, self._word_index, self._char_index = location
 
-    def can_set_location(self, location: tuple[int, int, int, int]) -> bool:
-        """Returns True if the (lineIndex, zoneIndex, wordIndex, charIndex) is valid."""
+    def can_set_location(
+        self, location: tuple[int, int, int, int], obj: Atspi.Accessible | None
+    ) -> bool:
+        """Returns True if the location is valid and belongs to obj."""
 
         line_idx, zone_idx, word_idx, char_idx = location
         if not 0 <= line_idx < len(self._lines):
             return False
-        zones = self._lines[line_idx].get_zones()
-        if not 0 <= zone_idx < len(zones):
+        zone = self._lines[line_idx].get_zone_at_index(zone_idx)
+        if zone is None or zone.get_object() != obj:
             return False
-        words = zones[zone_idx].get_words()
+        words = zone.get_words()
         if not words:
             return word_idx == 0 and char_idx == 0
         if not 0 <= word_idx < len(words):
