@@ -18,7 +18,7 @@ msgstr ""
 "Project-Id-Version: ca\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-10-29 13:57+0000\n"
-"PO-Revision-Date: 2026-12-03 11:09+0000\n"
+"PO-Revision-Date: 2026-12-04 17:45+0000\n"
 "Last-Translator: Xavi Ivars <xavi.ivars@gmail.com>\n"
 "Language-Team: Catalan <tradgnome@softcatala.org>\n"
 "Language: ca@valencia\n"
@@ -6496,7 +6496,7 @@ msgstr ""
 #. have sleep mode enabled.
 #: src/orca/guilabels.py:603
 msgid "Always use sleep mode with these applications"
-msgstr "Usa sempre el mode de son amb aquestes aplicacions"
+msgstr "Usa sempre el mode de son amb estes aplicacions"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to mouse interaction, such as routing the pointer, clicking
@@ -6810,7 +6810,7 @@ msgid ""
 "Continue updating the existing profile with these new changes?"
 msgstr ""
 "Ja existeix el perfil %s.\n"
-"Voleu continuar actualitzant el perfil existent amb aquests canvis nous?"
+"Voleu continuar actualitzant el perfil existent amb estos canvis nous?"
 
 #. Translators: Profiles in Orca make it possible for users to quickly switch
 #. amongst a group of pre-defined settings (e.g. an 'English' profile for reading
@@ -6880,8 +6880,8 @@ msgid ""
 "profile and all related settings?"
 msgstr ""
 "Esteu a punt de suprimir el perfil %s. Tots els paràmetres guardats i no "
-"guardats en aquest perfil es perdran. Voleu continuar i suprimir aquest "
-"perfil i tots els seus paràmetres associats?"
+"guardats en este perfil es perdran. Voleu continuar i suprimir este perfil i "
+"tots els seus paràmetres associats?"
 
 #. Translators: This is a message in a dialog shown when the user tries to create
 #. a new profile while there are unsaved changes in the preferences dialog.
@@ -7504,7 +7504,7 @@ msgid ""
 "These settings apply when the screen reader can identify the elements of the "
 "application's spell check dialog."
 msgstr ""
-"Aquests paràmetres s'apliquen quan el lector de pantalla pot identificar els "
+"Estos paràmetres s'apliquen quan el lector de pantalla pot identificar els "
 "elements del diàleg de verificació ortogràfica de l'aplicació."
 
 #. Translators: This is a label for a widget associated with an Orca setting.
@@ -8863,7 +8863,7 @@ msgstr "Ordres"
 #. mouse pointer.
 #: src/orca/guilabels.py:2279
 msgid "These settings may not work on Wayland."
-msgstr "És possible que aquests paràmetres no funcionen al Wayland."
+msgstr "És possible que estos paràmetres no funcionen al Wayland."
 
 #. Translators: This is the label of the Pronunciation page in the Orca Preferences
 #. dialog. On that page there is UI for customizing how a given word will be sent
@@ -9968,7 +9968,7 @@ msgid ""
 "Another screen reader process is already running for this session.\n"
 "Run “orca --replace” to replace that process with a new one."
 msgstr ""
-"Ja s'està executant un altre lector de pantalla en aquesta sessió.\n"
+"Ja s'està executant un altre lector de pantalla en esta sessió.\n"
 "Executeu «orca --replace» per a reemplaçar l'altre procés en execució per "
 "una instància nova."
 
@@ -10002,7 +10002,7 @@ msgstr "El sistema de la parla «%s» no està disponible (disponible: %s)"
 #. which prints the version of Orca. E.g. '1.23.4'.
 #: src/orca/messages.py:259
 msgid "Version of this application"
-msgstr "Versió d'aquesta aplicació"
+msgstr "Versió d'esta aplicació"
 
 #. Translators: This is the description of command line option '-r, --replace'
 #. which tells Orca to replace any existing Orca process that might be running.
@@ -10014,7 +10014,7 @@ msgstr "Reemplaça una instància del lector de pantalla en execució"
 #. which lists all the available command line options.
 #: src/orca/messages.py:267
 msgid "Show this help message and exit"
-msgstr "Mostra aquest missatge d'ajuda i ix"
+msgstr "Mostra este missatge d'ajuda i ix"
 
 #. Translators: This is the description of command line option '--debug' which
 #. causes debugging output for Orca to be sent to a file. The YYYY-MM-DD-HH:MM:SS
@@ -10694,7 +10694,8 @@ msgstr "La tecla nova és: %s"
 #. result of their input.
 #: src/orca/messages.py:743
 msgid "Key binding deleted. Press enter to confirm."
-msgstr "S'ha suprimit la vinculació de tecla. Premeu retorn per a confirmar-ho."
+msgstr ""
+"S'ha suprimit la vinculació de tecla. Premeu retorn per a confirmar-ho."
 
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. Orca has deleted an existing key combination (e.g. Alt+Ctrl+g) as a result of
@@ -12522,7 +12523,7 @@ msgstr "No s'ha trobat"
 #. structural navigation is not available. This is the detailed version.
 #: src/orca/messages.py:2068
 msgid "Not supported for this location."
-msgstr "No s’admet en aquesta ubicació."
+msgstr "No s’admet en esta ubicació."
 
 #. Translators: Orca has a command that allows the user to move to the next
 #. structural navigation object. In Orca, "structural navigation" refers to
