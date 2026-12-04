@@ -53,6 +53,7 @@ from .apps import (
     gtk3_buttons,
     gtk3_combo_box,
     gtk3_entry_completion,
+    gtk3_expander,
     gtk3_multi_select_list,
     gtk3_note_reader,
     gtk3_redundant_names,
@@ -72,6 +73,7 @@ from .apps import (
     pdf_viewer,
     qt,
     qt6_combo_box,
+    qt6_disclosure,
     qt6_entry_completion,
     qt6_item_views,
     qt6_plain_text_view,
@@ -478,6 +480,7 @@ _gtk_announcement = _make_native_app_fixture(gtk3_announcement, scope="function"
 _gtk_buttons = _make_native_app_fixture(gtk3_buttons)
 _gtk_combo_box = _make_native_app_fixture(gtk3_combo_box, scope="function")
 _gtk_entry_completion = _make_native_app_fixture(gtk3_entry_completion, scope="function")
+_gtk_expander = _make_native_app_fixture(gtk3_expander, scope="function")
 _gtk_note_reader = _make_native_app_fixture(gtk3_note_reader)
 _gtk_multi_select_list = _make_native_app_fixture(gtk3_multi_select_list, scope="function")
 _gtk_tree_view = _make_native_app_fixture(gtk3_tree_view, scope="function")
@@ -498,6 +501,7 @@ _qt_text_view = _make_native_app_fixture(
 
 _qt_widget_notebook = _make_native_app_fixture(qt6_widget_notebook)
 _qt_combo_box = _make_native_app_fixture(qt6_combo_box, scope="function")
+_qt_disclosure = _make_native_app_fixture(qt6_disclosure, scope="function")
 _qt_two_windows = _make_native_app_fixture(qt6_two_windows, scope="function")
 
 _qt_item_views = _make_native_app_fixture(qt6_item_views)

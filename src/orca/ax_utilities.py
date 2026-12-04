@@ -404,18 +404,24 @@ class AXUtilities:
         """Returns a list of non-empty text strings from the details of obj."""
 
         details = AXUtilitiesRelation.get_details(obj)
-        if (
-            not details
-            and AXUtilitiesRole.is_toggle_button(obj)
-            and AXUtilitiesState.is_expanded(obj)
-        ):
-            details = list(AXObject.iter_children(obj))
+        controlled = []
+        if not details:
+            role = AXObject.get_role(obj)
+            if not AXUtilitiesRole.is_button(obj, role) or not AXUtilitiesState.is_expanded(obj):
+                return []
+            if role == Atspi.Role.TOGGLE_BUTTON:
+                details = list(AXObject.iter_children(obj))
+            elif AXObject.get_toolkit_name(obj) == "gtk":
+                controlled = AXUtilitiesRelation.get_is_controller_for(obj)
 
         result: list[str] = []
-        for detail in details:
-            texts = [
-                AXText.get_all_text(d).strip() for d in AXUtilities.get_text_descendants(detail)
-            ]
+        for detail in details or controlled:
+            if controlled and AXObject.supports_text(detail):
+                texts = [AXText.get_all_text(detail).strip()]
+            else:
+                texts = [
+                    AXText.get_all_text(d).strip() for d in AXUtilities.get_text_descendants(detail)
+                ]
             result.extend(t for t in texts if t)
         return result
 
@@ -1713,11 +1719,15 @@ class AXUtilities:
     def treat_as_leaf_node(obj: Atspi.Accessible) -> bool:
         """Returns True if obj should be treated as a leaf node."""
 
-        if AXUtilitiesRole.children_are_presentational(obj):
-            # In GTK, the contents of the page tab descends from the page tab.
-            return not AXUtilitiesRole.is_page_tab(obj)
-
         role = AXObject.get_role(obj)
+        if AXUtilitiesRole.children_are_presentational(obj, role):
+            # GtkExpander exposes its contents as descendants of a toggle button in GTK3
+            # and a push button in GTK4. Both have the expanded state when open.
+            if AXUtilitiesRole.is_button(obj, role) and AXUtilitiesState.is_expanded(obj):
+                return False
+            # In GTK, the contents of the page tab descends from the page tab.
+            return not AXUtilitiesRole.is_page_tab(obj, role)
+
         if AXUtilitiesRole.is_combo_box(obj, role):
             return not AXUtilitiesState.is_expanded(obj)
 

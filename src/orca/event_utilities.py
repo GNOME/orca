@@ -1038,11 +1038,19 @@ class EventUtilities:
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
+        role = AXObject.get_role(event.source)
+        if AXUtilitiesRole.is_toggle_button(event.source, role) and AXUtilitiesState.is_expandable(
+            event.source
+        ):
+            msg = "EVENT UTILITIES: Checked change from an expandable toggle button."
+            debug.print_message(debug.LEVEL_INFO, msg, True)
+            return False
+
         mgr = input_event_manager.get_manager()
 
         # Radio buttons normally change their state when you arrow to them, so we handle the
         # announcement of their state changes in the focus handling code.
-        if AXUtilitiesRole.is_radio_button(event.source) and not mgr.last_event_was_space():
+        if AXUtilitiesRole.is_radio_button(event.source, role) and not mgr.last_event_was_space():
             msg = "EVENT UTILITIES: Only presentable for this role if toggled by user."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
