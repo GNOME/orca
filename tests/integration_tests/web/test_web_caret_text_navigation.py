@@ -192,12 +192,7 @@ def test_line_start_and_end(web_structural_navigation: BrowserSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     assert helpers.speech(session) == ["I"]
     keyboard.tap_key(keyboard.KEYSYM_END)
-    # At the offset after the period, Firefox returns an empty character range.
-    # Chromium returns invalid offsets, causing us to present the whole line.
-    # TODO: Review handling of invalid character ranges.
-    assert helpers.speech(session) == helpers.expected_for_browser(
-        session, ["Intro paragraph."], firefox=["blank"]
-    )
+    assert helpers.speech(session) == ["blank"]
 
 
 @pytest.mark.native_app
