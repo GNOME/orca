@@ -27,7 +27,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 
 from . import braille_presenter, debug, extension_loader, script_manager
 from .ax_object import AXObject
@@ -45,6 +45,16 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
+    from .script import Script
+
+
+class CaretPosition(NamedTuple):
+    """The reading root, when known, and an offset within an accessible object."""
+
+    root: Atspi.Accessible | None
+    obj: Atspi.Accessible | None
+    offset: int
+
 
 class FocusManager:
     """Manages the focused object, window, etc."""
@@ -55,8 +65,9 @@ class FocusManager:
         self._object_of_interest: Atspi.Accessible | None = None
         self._object_to_restore: Atspi.Accessible | None = None
         self._active_mode: ActivePresentationMode | None = None
-        self._last_cursor_position: tuple[Atspi.Accessible | None, int] = (None, -1)
-        self._penultimate_cursor_position: tuple[Atspi.Accessible | None, int] = (None, -1)
+        self._caret_positions: dict[Script, CaretPosition] = {}
+        self._last_cursor_position = CaretPosition(None, None, -1)
+        self._penultimate_cursor_position = self._last_cursor_position
         self._preferences_window: Atspi.Accessible | None = None
         self._preferences_window_pending: bool = False
         self._old_focus_was_dead: bool = False
@@ -248,29 +259,73 @@ class FocusManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return self._active_mode, self._object_of_interest
 
+    def get_caret_position(
+        self, script: Script, root: Atspi.Accessible | None = None
+    ) -> CaretPosition | None:
+        """Returns the script's reading position, optionally restricted to root."""
+
+        position = self._caret_positions.get(script)
+        if position is not None and (root is None or position.root == root):
+            return position
+        return None
+
+    def set_caret_position(
+        self,
+        script: Script,
+        obj: Atspi.Accessible | None,
+        offset: int,
+        *,
+        root: Atspi.Accessible | None = None,
+    ) -> None:
+        """Saves the reading position, or clears it when obj is None."""
+
+        previous = self._caret_positions.get(script)
+        if obj is None:
+            if previous is not None and (root is None or root == previous.root):
+                del self._caret_positions[script]
+            return
+
+        if root is None and previous is not None and previous.obj == obj:
+            root = previous.root
+        position = self._last_cursor_position
+        if position.obj != obj or position.offset != offset or position.root != root:
+            position = CaretPosition(root, obj, offset)
+        self._caret_positions[script] = position
+
+    def clear_caret_positions(self, app: Atspi.Accessible | None = None) -> None:
+        """Releases reading positions for a reclaimed application or for all scripts."""
+
+        if app is None:
+            self._caret_positions.clear()
+            return
+        for script in [script for script in self._caret_positions if script.app == app]:
+            del self._caret_positions[script]
+
     def get_penultimate_cursor_position(self) -> tuple[Atspi.Accessible | None, int]:
         """Returns the penultimate cursor position as a tuple of (object, offset)."""
 
-        obj, offset = self._penultimate_cursor_position
-        tokens = ["FOCUS MANAGER: Penultimate cursor position:", obj, offset]
+        position = self._penultimate_cursor_position
+        tokens = ["FOCUS MANAGER: Penultimate cursor position:", position.obj, position.offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        return obj, offset
+        return position.obj, position.offset
 
     def get_last_cursor_position(self) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the last cursor position as a tuple of (object, offset)."""
+        """Returns the last recorded cursor position."""
 
-        obj, offset = self._last_cursor_position
-        tokens = ["FOCUS MANAGER: Last cursor position:", obj, offset]
+        position = self._last_cursor_position
+        tokens = ["FOCUS MANAGER: Last cursor position:", position.obj, position.offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        return obj, offset
+        return position.obj, position.offset
 
-    def set_last_cursor_position(self, obj: Atspi.Accessible | None, offset: int) -> None:
-        """Sets the last cursor position as a tuple of (object, offset)."""
+    def set_last_cursor_position(
+        self, obj: Atspi.Accessible | None, offset: int, *, root: Atspi.Accessible | None = None
+    ) -> None:
+        """Records the cursor position and its root when known."""
 
         tokens = ["FOCUS MANAGER: Setting last cursor position to", obj, offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         self._penultimate_cursor_position = self._last_cursor_position
-        self._last_cursor_position = obj, offset
+        self._last_cursor_position = CaretPosition(root, obj, offset)
 
     def get_locus_of_focus(self) -> Atspi.Accessible | None:
         """Returns the current locus of focus (i.e. the object with visual focus)."""

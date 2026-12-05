@@ -34,7 +34,14 @@ gi.require_version("Atspi", "2.0")
 
 from typing import TYPE_CHECKING
 
-from . import command_manager, debug, gsettings_registry, sleep_mode_manager, speech_manager
+from . import (
+    command_manager,
+    debug,
+    focus_manager,
+    gsettings_registry,
+    sleep_mode_manager,
+    speech_manager,
+)
 from .ax_object import AXObject
 from .ax_utilities import AXUtilities
 from .scripts import apps, default, sleepmode, toolkits
@@ -83,6 +90,7 @@ class ScriptManager:
             self._default_script.deregister_event_types()
         self._default_script = None
         self.set_active_script(None, "deactivate")
+        focus_manager.get_manager().clear_caret_positions()
         self.app_scripts = {}
         self.toolkit_scripts = {}
         self.custom_scripts = {}
@@ -387,6 +395,7 @@ class ScriptManager:
 
             tokens = ["SCRIPT MANAGER: Old script for app found:", app_script, app_script.app]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            focus_manager.get_manager().clear_caret_positions(app)
 
             with contextlib.suppress(KeyError):
                 self._sleep_mode_scripts.pop(app)

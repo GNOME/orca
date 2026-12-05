@@ -65,11 +65,6 @@ class Utilities:
     def __init__(self, script):
         self._script = script
 
-        # TODO - JD: We actually need to keep track of a root object and its descendant
-        # caret context, just like we do in the web script. And it all should move into
-        # the focus manager. In the meantime, just get things working for the active app.
-        self._caret_context = (None, -1)
-
     def node_level(self, obj: Atspi.Accessible) -> int:
         """Returns the node level of the specified tree item."""
 
@@ -478,40 +473,39 @@ class Utilities:
 
     def clear_caret_context(
         self,
-        document: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
+        document: Atspi.Accessible | None = None,
     ) -> None:
         """Clears the caret context."""
 
-        # TODO - JD: This logic ultimately belongs in the focus manager.
-        self._caret_context = (None, -1)
+        focus_manager.get_manager().set_caret_position(self._script, None, -1, root=document)
 
     def set_caret_context(
         self,
-        obj: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
-        offset: int = -1,  # pylint: disable=unused-argument
-        document: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
+        obj: Atspi.Accessible | None = None,
+        offset: int = -1,
+        document: Atspi.Accessible | None = None,
     ) -> None:
         """Sets the caret context in document to (obj, offset)."""
 
-        # TODO - JD: This logic ultimately belongs in the focus manager.
-        self._caret_context = (obj, offset)
+        focus_manager.get_manager().set_caret_position(self._script, obj, offset, root=document)
 
     def get_caret_context(
         self,
-        document: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
+        document: Atspi.Accessible | None = None,
         search_if_needed: bool = True,  # pylint: disable=unused-argument
     ) -> tuple[Atspi.Accessible, int]:
         """Returns an (obj, offset) tuple representing the current location."""
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        obj, offset = self._caret_context
-        if obj is not None and obj == focus:
-            tokens = ["SCRIPT UTILITIES: Returning cached caret context", obj, offset]
+        manager = focus_manager.get_manager()
+        focus = manager.get_locus_of_focus()
+        position = manager.get_caret_position(self._script, document)
+        if position is not None and position.obj == focus:
+            tokens = ["SCRIPT UTILITIES: Returning cached caret context", focus, position.offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return obj, offset
+            return focus, position.offset
 
-        if obj is not None:
-            self.clear_caret_context()
+        if position is not None:
+            self.clear_caret_context(document)
         obj = focus
         offset = AXText.get_caret_offset(obj)
         tokens = ["SCRIPT UTILITIES: Returning focus + caret offset", obj, offset]
@@ -522,7 +516,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible,
         offset: int,
-        document: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
+        document: Atspi.Accessible | None = None,
         *,
         reason: CaretSetReason,
     ) -> None:
@@ -540,13 +534,8 @@ class Utilities:
             AXUtilities.clear_all_selected_text(obj)
         self.set_caret_offset(obj, offset, reason=reason)
 
-        # TODO - JD: The web script's set_caret_position() also sets the caret context.
-        # Ensuring global structural navigation, caret navigation, browse mode, etc.
-        # work means we should do the same here. Ultimately, however, we need to clearly
-        # define and unite the whole offset + position + context + locus of focus +
-        # last cursor position.
-        manager.set_last_cursor_position(obj, offset)
-        self.set_caret_context(obj, offset)
+        manager.set_last_cursor_position(obj, offset, root=document)
+        self.set_caret_context(obj, offset, document)
 
         scroll_to = max(0, min(offset, AXText.get_character_count(obj) - 1))
         ax_event_synthesizer.get_synthesizer().scroll_into_view(obj, scroll_to)

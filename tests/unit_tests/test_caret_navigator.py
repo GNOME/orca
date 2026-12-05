@@ -326,6 +326,7 @@ class TestCaretNavigator:
         mock_script.utilities.set_caret_position.assert_called_once_with(
             mock_obj,
             expected_offset,
+            document=mock_obj,
             reason=CaretSetReason.CARET_NAVIGATION,
         )
         selection_manager.get_known_text_selection_endpoints.assert_called_once_with(mock_obj)
@@ -380,6 +381,7 @@ class TestCaretNavigator:
         mock_script.utilities.set_caret_position.assert_called_once_with(
             destination,
             0,
+            document=root,
             reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -428,6 +430,7 @@ class TestCaretNavigator:
         mock_script.utilities.set_caret_position.assert_called_once_with(
             mock_obj,
             2,
+            document=None,
             reason=CaretSetReason.TEXT_SELECTION_BY_CHARACTER,
         )
         set_selected_text.assert_called_once_with(mock_obj, 0, 2)
@@ -1228,6 +1231,7 @@ class TestCaretNavigator:
         mock_script.utilities.set_caret_position.assert_called_once_with(
             "text",
             34,
+            document=None,
             reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
 

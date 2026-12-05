@@ -495,6 +495,7 @@ class CaretNavigator(Extension):
         """Sets the caret position, preserving selection when the reason requires it."""
 
         cleared_selection_objs: list[Atspi.Accessible] = []
+        root = None
         clear_selection = not reason.is_text_selection()
         if clear_selection:
             root = selection_root
@@ -509,6 +510,7 @@ class CaretNavigator(Extension):
         script.utilities.set_caret_position(
             obj,
             offset,
+            document=root,
             reason=reason,
         )
 

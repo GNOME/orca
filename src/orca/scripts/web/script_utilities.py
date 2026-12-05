@@ -537,6 +537,8 @@ class Utilities(script_utilities.Utilities):
         grab_focus = not avoid_expansion and self.grab_focus_when_setting_caret(obj, state_set)
 
         obj, offset = self.first_context(obj, offset)
+        if document is not None and not self.is_document(document):
+            document = None
         self.set_caret_context(obj, offset, document)
 
         old_focus = focus_manager.get_manager().get_locus_of_focus()

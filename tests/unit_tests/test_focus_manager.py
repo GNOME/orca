@@ -718,39 +718,31 @@ class TestFocusManager:
         mock_get_caret_offset.assert_not_called()
         mock_update_cached_selected_text.assert_not_called()
 
-    @pytest.mark.parametrize(
-        "method_name,attribute_name,test_offset",
-        [
-            pytest.param(
-                "get_penultimate_cursor_position",
-                "_penultimate_cursor_position",
-                42,
-                id="penultimate",
-            ),
-            pytest.param("get_last_cursor_position", "_last_cursor_position", 123, id="last"),
-        ],
-    )
-    def test_cursor_position_debug_logging(
-        self,
-        test_context: OrcaTestContext,
-        method_name,
-        attribute_name,
-        test_offset,
-    ) -> None:
-        """Test cursor position methods log debug information."""
+    def test_cursor_position_history(self, test_context: OrcaTestContext) -> None:
+        """Cursor history retains the preceding position when the root changes."""
 
         self._setup_dependencies(test_context)
         from orca.focus_manager import FocusManager
 
-        focus_manager = FocusManager()
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        setattr(focus_manager, attribute_name, (mock_obj, test_offset))
+        manager = FocusManager()
+        reader = test_context.Mock()
+        editor = test_context.Mock()
+        document = test_context.Mock(spec=Atspi.Accessible)
+        first = test_context.Mock(spec=Atspi.Accessible)
+        second = test_context.Mock(spec=Atspi.Accessible)
+        manager.set_last_cursor_position(first, 42, root=document)
+        manager.set_caret_position(reader, first, 42, root=document)
+        manager.set_last_cursor_position(second, 123, root=second)
+        manager.set_caret_position(editor, second, 123)
 
-        method = getattr(focus_manager, method_name)
-        obj, offset = method()
-
-        assert obj is mock_obj
-        assert offset == test_offset
+        assert manager.get_caret_position(reader, document) == (document, first, 42)
+        assert manager.get_caret_position(reader, second) is None
+        assert manager.get_caret_position(editor) == (None, second, 123)
+        assert manager.get_last_cursor_position() == (second, 123)
+        assert manager.get_penultimate_cursor_position() == (first, 42)
+        manager.clear_caret_positions(editor.app)
+        assert manager.get_caret_position(editor) is None
+        assert manager.get_caret_position(reader, document) == (document, first, 42)
 
     def test_set_locus_of_focus_null_object_with_debug(self, test_context: OrcaTestContext) -> None:
         """Test FocusManager.set_locus_of_focus with null object logs debug message."""
