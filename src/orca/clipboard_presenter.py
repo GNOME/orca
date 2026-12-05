@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING
 import gi
 
 gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi
+from gi.repository import Atspi, GLib
 
 from . import (
     clipboard_manager,
@@ -112,7 +112,14 @@ class ClipboardPresenter(Extension):
         """Deactivates the presenter."""
 
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivating", True)
-        self._event_listener.deregister("object:text-changed")
+        try:
+            self._event_listener.deregister("object:text-changed")
+        except GLib.GError as error:
+            tokens = [
+                "CLIPBOARD PRESENTER: Exception deregistering listener:",
+                error,
+            ]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         clipboard_manager.get_manager().disconnect()
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivated", True)
 
