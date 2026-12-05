@@ -111,6 +111,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
     def __init__(self) -> None:
         self._builtins: list[tuple[Callable[[], Extension], str]] = []
+        self._enabled_builtins: list[Extension] = []
         self._user_extensions: list[Extension] = []
         self._user_extensions_by_source: dict[str, Extension] = {}
         self._speech_output_handlers: list[Extension] = []
@@ -445,6 +446,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
         disabled = self.get_disabled_extensions()
 
+        self._enabled_builtins.clear()
         for getter, _group_label in self._builtins:
             ext = getter()
             if ext.module_name in disabled:
@@ -452,6 +454,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 continue
             tokens = ["EXTENSION LOADER: Loading built-in extension", ext.module_name]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            self._enabled_builtins.append(ext)
             ext.set_up_commands()
 
         self.set_up_user_commands()
@@ -469,21 +472,31 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             ext.set_up_commands()
 
-    def notify_user_extensions_ready(self) -> None:
-        """Notifies loaded user extensions that Orca is ready."""
+    def notify_extensions_ready(self) -> None:
+        """Notifies loaded extensions that Orca is ready."""
 
         if self._orca_is_ready:
             return
         self._orca_is_ready = True
-        for extension in self._user_extensions:
+        for extension in (*self._enabled_builtins, *self._user_extensions):
             self._run_lifecycle_hook(extension, extension.on_ready)
+
+    def notify_settings_reloaded(self) -> None:
+        """Notifies built-ins that need to act on reloaded settings."""
+
+        if not self._orca_is_ready:
+            return
+        for extension in self._enabled_builtins:
+            hook = getattr(extension, "on_settings_reloaded", None)
+            if hook is not None:
+                self._run_lifecycle_hook(extension, hook)
 
     @staticmethod
     def _run_lifecycle_hook(
         extension: Extension,
         hook: Callable[[], None],
     ) -> None:
-        """Runs a lifecycle hook for one user extension, logging exceptions."""
+        """Runs a lifecycle hook for one extension, logging exceptions."""
 
         tokens = ["EXTENSION LOADER: Calling", extension.module_name, ".", hook.__name__, "()"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -492,8 +505,11 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         except Exception:  # pylint: disable=broad-exception-caught
             debug.print_exception(debug.LEVEL_WARNING)
 
-    def shutdown_user_extensions(self) -> None:
-        """Notifies loaded user extensions that Orca is shutting down."""
+    def shutdown_extensions(self) -> None:
+        """Notifies loaded extensions that Orca is shutting down."""
+
+        for extension in self._enabled_builtins:
+            self._run_lifecycle_hook(extension, extension.on_shutdown)
 
         threads: list[tuple[Extension, threading.Thread]] = []
         for ext in self._user_extensions:

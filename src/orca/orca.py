@@ -40,7 +40,6 @@ from gi.repository import (
 
 from . import (
     ax_device_manager,
-    clipboard_presenter,
     command_manager,
     dbus_service,
     debug,
@@ -49,7 +48,6 @@ from . import (
     extension_loader,
     focus_manager,
     messages,
-    mouse_presenter,
     orca_modifier_manager,
     presentation_manager,
     screen_reader_manager,
@@ -66,22 +64,16 @@ def load_user_settings(skip_reload_message=False, is_reload=True):
 
     if is_reload:
         presentation_manager.get_manager().shutdown_presenters()
-        mouse_presenter.get_presenter().deactivate()
 
     event_manager.get_manager().pause_queuing(True, True, "Loading user settings.")
-
     command_manager.get_manager().load_keyboard_layout()
-
     presentation_manager.get_manager().start_presenters()
-    if is_reload and not skip_reload_message:
-        presentation_manager.get_manager().speak_message(messages.SETTINGS_RELOADED)
 
-    # TODO - JD: This ultimately belongs in an extension manager.
-    presenter = mouse_presenter.get_presenter()
-    if presenter.get_is_enabled():
-        presenter.activate()
+    if is_reload:
+        if not skip_reload_message:
+            presentation_manager.get_manager().speak_message(messages.SETTINGS_RELOADED)
+        extension_loader.get_loader().notify_settings_reloaded()
 
-    # Handle the case where a change was made in the Orca Preferences dialog.
     orca_modifier_manager.get_manager().refresh_orca_modifiers("Loading user settings.")
     event_manager.get_manager().pause_queuing(False, False, "User settings loaded.")
     debug.print_message(debug.LEVEL_INFO, "ORCA: User Settings Loaded", True)
@@ -180,10 +172,9 @@ def _activate_services():
         if focused_object:
             focus_manager.get_manager().set_locus_of_focus(None, focused_object)
 
-    clipboard_presenter.get_presenter().activate()
     Gdk.notify_startup_complete()  # pylint: disable=no-value-for-parameter
     systemd.get_manager().notify_ready()
-    extension_loader.get_loader().notify_user_extensions_ready()
+    extension_loader.get_loader().notify_extensions_ready()
 
 
 def main():

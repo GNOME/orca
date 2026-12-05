@@ -462,6 +462,24 @@ class MousePresenter(Extension):
 
         return MousePreferencesGrid(self)
 
+    def on_ready(self) -> None:
+        """Starts mouse review if enabled."""
+
+        if self.get_is_enabled():
+            self.activate()
+
+    def on_settings_reloaded(self) -> None:
+        """Restarts mouse review if enabled in the current settings."""
+
+        self.deactivate()
+        if self.get_is_enabled():
+            self.activate()
+
+    def on_shutdown(self) -> None:
+        """Stops mouse review."""
+
+        self.deactivate()
+
     def activate(self) -> None:
         """Activates mouse review."""
 

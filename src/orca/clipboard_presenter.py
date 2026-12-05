@@ -98,7 +98,7 @@ class ClipboardPresenter(Extension):
         )
         return True
 
-    def activate(self) -> None:
+    def on_ready(self) -> None:
         """Activates the presenter."""
 
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activating", True)
@@ -108,7 +108,7 @@ class ClipboardPresenter(Extension):
         clipboard_manager.get_manager().connect(self._present_clipboard_contents_change)
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activated", True)
 
-    def deactivate(self) -> None:
+    def on_shutdown(self) -> None:
         """Deactivates the presenter."""
 
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivating", True)

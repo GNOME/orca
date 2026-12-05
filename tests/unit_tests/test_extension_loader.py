@@ -361,11 +361,11 @@ class TestExtensionLoaderDataclass:
 
         assert changes == [RegionChange(obj, 3, 7, ActivePresentationMode.FLAT_REVIEW)]
 
-    def test_notify_user_extensions_ready_runs_all_hooks(
+    def test_notify_extensions_ready_runs_all_hooks(
         self,
         test_context: OrcaTestContext,
     ) -> None:
-        """Test loaded user extensions are notified when Orca is ready."""
+        """Enabled extensions receive ready notifications. Only built-ins receive reloads."""
 
         essential_modules = test_context.setup_shared_dependencies(
             ["orca.command_manager", "orca.gsettings_registry"]
@@ -384,22 +384,37 @@ class TestExtensionLoaderDataclass:
             def on_ready(self) -> None:
                 calls.append("first ready")
 
+            def on_settings_reloaded(self) -> None:
+                calls.append("first reloaded")
+
         class SecondExtension(Extension):
             GROUP_LABEL = "Second"
 
             def on_ready(self) -> None:
                 calls.append("second ready")
 
+            def on_settings_reloaded(self) -> None:
+                calls.append("second reloaded")
+
+        class DisabledExtension(FirstExtension):
+            pass
+
         loader = ExtensionLoader()
-        loader._user_extensions = [FirstExtension(), SecondExtension()]
+        loader.register_builtin(FirstExtension, "First")
+        loader.register_builtin(DisabledExtension, "Disabled")
+        loader._user_extensions = [SecondExtension()]
+        loader.get_disabled_extensions = test_context.Mock(return_value=["DisabledExtension"])
+        loader.set_up_all_commands()
 
-        loader.notify_user_extensions_ready()
-        loader.notify_user_extensions_ready()
+        loader.notify_settings_reloaded()
+        loader.notify_extensions_ready()
+        loader.notify_extensions_ready()
+        loader.notify_settings_reloaded()
 
-        assert calls == ["first ready", "second ready"]
+        assert calls == ["first ready", "second ready", "first reloaded"]
         assert loader._orca_is_ready is True
 
-    def test_notify_user_extensions_ready_logs_and_continues_after_exception(
+    def test_notify_extensions_ready_logs_and_continues_after_exception(
         self,
         test_context: OrcaTestContext,
     ) -> None:
@@ -432,15 +447,15 @@ class TestExtensionLoaderDataclass:
         loader = ExtensionLoader()
         loader._user_extensions = [FailingExtension(), WorkingExtension()]
 
-        loader.notify_user_extensions_ready()
+        loader.notify_extensions_ready()
 
         assert calls == ["failing", "working"]
 
-    def test_shutdown_user_extensions_notifies_loaded_extensions(
+    def test_shutdown_extensions_notifies_loaded_extensions(
         self,
         test_context: OrcaTestContext,
     ) -> None:
-        """Test loaded user extensions are notified of Orca shutdown."""
+        """Built-ins clean up on the main thread and user extensions on worker threads."""
 
         essential_modules = test_context.setup_shared_dependencies(
             ["orca.command_manager", "orca.gsettings_registry"]
@@ -457,22 +472,25 @@ class TestExtensionLoaderDataclass:
             GROUP_LABEL = "First"
 
             def on_shutdown(self) -> None:
-                calls.append("first")
+                calls.append(("first", threading.current_thread() is threading.main_thread()))
 
         class SecondExtension(Extension):
             GROUP_LABEL = "Second"
 
             def on_shutdown(self) -> None:
-                calls.append("second")
+                calls.append(("second", threading.current_thread() is threading.main_thread()))
 
         loader = ExtensionLoader()
-        loader._user_extensions = [FirstExtension(), SecondExtension()]
+        loader.register_builtin(FirstExtension, "First")
+        loader._user_extensions = [SecondExtension()]
+        loader.get_disabled_extensions = test_context.Mock(return_value=[])
+        loader.set_up_all_commands()
 
-        loader.shutdown_user_extensions()
+        loader.shutdown_extensions()
 
-        assert sorted(calls) == ["first", "second"]
+        assert calls == [("first", True), ("second", False)]
 
-    def test_shutdown_user_extensions_logs_and_continues_after_exception(
+    def test_shutdown_extensions_logs_and_continues_after_exception(
         self,
         test_context: OrcaTestContext,
     ) -> None:
@@ -505,11 +523,11 @@ class TestExtensionLoaderDataclass:
         loader = ExtensionLoader()
         loader._user_extensions = [FirstExtension(), FailingExtension()]
 
-        loader.shutdown_user_extensions()
+        loader.shutdown_extensions()
 
         assert sorted(calls) == ["failing", "first"]
 
-    def test_shutdown_user_extensions_stops_after_timeout(
+    def test_shutdown_extensions_stops_after_timeout(
         self,
         test_context: OrcaTestContext,
     ) -> None:
@@ -544,7 +562,7 @@ class TestExtensionLoaderDataclass:
         loader._SHUTDOWN_HOOK_TOTAL_TIMEOUT_SECONDS = 0.01
         loader._user_extensions = [FirstExtension(), BlockingExtension()]
 
-        loader.shutdown_user_extensions()
+        loader.shutdown_extensions()
         block.set()
 
         assert sorted(calls) == ["blocking", "first"]

@@ -33,7 +33,6 @@ from gi.repository import Atspi
 
 from . import (
     ax_device_manager,
-    clipboard_presenter,
     dbus_service,
     debug,
     event_manager,
@@ -41,7 +40,6 @@ from . import (
     guilabels,
     input_event,
     messages,
-    mouse_presenter,
     orca_modifier_manager,
     preferences_window,
     presentation_manager,
@@ -100,7 +98,7 @@ class ScreenReaderManager(Extension):
         manager.interrupt_presentation()
         manager.present_message(messages.STOP_ORCA)
 
-        extension_loader.get_loader().shutdown_user_extensions()
+        extension_loader.get_loader().shutdown_extensions()
         dbus_service.get_remote_controller().shutdown()
         orca_modifier_manager.get_manager().unset_orca_modifiers("Shutting down.")
 
@@ -111,10 +109,6 @@ class ScreenReaderManager(Extension):
         event_manager.get_manager().pause_queuing(True, True, "Shutting down.")
         script_manager.get_manager().deactivate()
         event_manager.get_manager().deactivate()
-
-        # TODO - JD: This ultimately belongs in an extension manager.
-        clipboard_presenter.get_presenter().deactivate()
-        mouse_presenter.get_presenter().deactivate()
 
         presentation_manager.get_manager().shutdown_presenters()
 
