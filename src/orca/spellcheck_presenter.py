@@ -29,14 +29,10 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-import gi
-
-gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi
-
 from orca import (
     dbus_service,
     debug,
+    event_manager,
     focus_manager,
     gsettings_registry,
     messages,
@@ -52,6 +48,8 @@ from .spellcheck_presenter_preferences_grid import SpellCheckPreferencesGrid
 from .spellcheck_presenter_settings import SpellCheckSettings
 
 if TYPE_CHECKING:
+    from gi.repository import Atspi
+
     from .scripts import default
 
 
@@ -88,6 +86,12 @@ class SpellCheckPresenter:
     """Singleton presenter for spell check support and preferences."""
 
     _SCHEMA = "spellcheck"
+    _EVENT_TYPES = (
+        "object:property-change:accessible-name",
+        "object:state-changed:sensitive",
+        "object:selection-changed",
+        "object:active-descendant-changed",
+    )
 
     def _get_setting(self, key: str, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
@@ -103,7 +107,6 @@ class SpellCheckPresenter:
         self._script: default.Script | None = None
         self._widgets: _SpellCheckWidgets | None = None
         self._state: _PresentationState = _PresentationState()
-        self._listener: Atspi.EventListener = Atspi.EventListener.new(self._on_event)
 
         msg = "SPELLCHECK PRESENTER: Registering D-Bus commands."
         debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -262,10 +265,9 @@ class SpellCheckPresenter:
 
         msg = "SPELL CHECK PRESENTER: Registering event listeners"
         debug.print_message(debug.LEVEL_INFO, msg, True)
-        self._listener.register("object:property-change:accessible-name")
-        self._listener.register("object:state-changed:sensitive")
-        self._listener.register("object:selection-changed")
-        self._listener.register("object:active-descendant-changed")
+        manager = event_manager.get_manager()
+        for event_type in self._EVENT_TYPES:
+            manager.register_event_observer(event_type, self._on_event)
 
         # Silently set locus of focus to the deepest focused child in the dialog
         # to prevent focus claims from document objects from interrupting presentation.
@@ -292,10 +294,7 @@ class SpellCheckPresenter:
 
         msg = "SPELL CHECK PRESENTER: Deregistering event listeners"
         debug.print_message(debug.LEVEL_INFO, msg, True)
-        self._listener.deregister("object:property-change:accessible-name")
-        self._listener.deregister("object:state-changed:sensitive")
-        self._listener.deregister("object:selection-changed")
-        self._listener.deregister("object:active-descendant-changed")
+        event_manager.get_manager().deregister_event_observer(self._on_event)
 
         self._clear_state()
 

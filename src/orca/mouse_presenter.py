@@ -52,6 +52,7 @@ from . import (
     ax_event_synthesizer,
     dbus_service,
     debug,
+    event_manager,
     flat_review_presenter,
     focus_manager,
     gsettings_registry,
@@ -408,7 +409,6 @@ class MousePresenter(Extension):
         self._windows: list[Wnck.Window] = []
         self._all_windows: list[Wnck.Window] = []
         self._handler_ids: dict[int, Wnck.Screen] = {}
-        self._event_listener: Atspi.EventListener = Atspi.EventListener.new(self._listener)
         self.in_mouse_event: bool = False
         self._event_queue: deque = deque()
         self._mouse_review_capable: bool = False
@@ -483,7 +483,7 @@ class MousePresenter(Extension):
         if self._use_atspi:
             ax_device_manager.get_manager().start_pointer_watcher(self._on_pointer_moved)
         else:
-            self._event_listener.register("mouse:abs")
+            event_manager.get_manager().register_event_observer("mouse:abs", self._listener)
             screen = Wnck.Screen.get_default()  # pylint: disable=no-value-for-parameter
             if screen is None:
                 self._active = False
@@ -513,11 +513,7 @@ class MousePresenter(Extension):
         if self._use_atspi:
             ax_device_manager.get_manager().stop_pointer_watcher()
         else:
-            try:
-                self._event_listener.deregister("mouse:abs")
-            except GLib.GError as error:
-                tokens = ["MOUSE REVIEW: Exception deregistering 'mouse:abs' listener:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            event_manager.get_manager().deregister_event_observer(self._listener)
 
             for key, value in self._handler_ids.items():
                 value.disconnect(key)

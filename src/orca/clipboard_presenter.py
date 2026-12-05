@@ -27,16 +27,12 @@ import re
 import time
 from typing import TYPE_CHECKING
 
-import gi
-
-gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi, GLib
-
 from . import (
     clipboard_manager,
     clipboard_presenter_command_definitions,
     dbus_service,
     debug,
+    event_manager,
     guilabels,
     input_event,
     input_event_manager,
@@ -48,6 +44,8 @@ from .ax_utilities import AXUtilities
 from .extension import Extension
 
 if TYPE_CHECKING:
+    from gi.repository import Atspi
+
     from .command import Command
     from .scripts import default
 
@@ -56,9 +54,9 @@ class ClipboardPresenter(Extension):
     """Manages clipboard-related functionality."""
 
     GROUP_LABEL = guilabels.KB_GROUP_CLIPBOARD
+    _EVENT_TYPES = ("object:text-changed:insert", "object:text-changed:delete")
 
     def __init__(self) -> None:
-        self._event_listener: Atspi.EventListener = Atspi.EventListener.new(self._listener)
         self._last_clipboard_update_text: str = ""
         self._last_clipboard_update_time: float = time.time()
         super().__init__()
@@ -104,7 +102,9 @@ class ClipboardPresenter(Extension):
         """Activates the presenter."""
 
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activating", True)
-        self._event_listener.register("object:text-changed")
+        manager = event_manager.get_manager()
+        for event_type in self._EVENT_TYPES:
+            manager.register_event_observer(event_type, self._on_text_changed)
         clipboard_manager.get_manager().connect(self._present_clipboard_contents_change)
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activated", True)
 
@@ -112,14 +112,7 @@ class ClipboardPresenter(Extension):
         """Deactivates the presenter."""
 
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivating", True)
-        try:
-            self._event_listener.deregister("object:text-changed")
-        except GLib.GError as error:
-            tokens = [
-                "CLIPBOARD PRESENTER: Exception deregistering listener:",
-                error,
-            ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        event_manager.get_manager().deregister_event_observer(self._on_text_changed)
         clipboard_manager.get_manager().disconnect()
         debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivated", True)
 
@@ -193,8 +186,8 @@ class ClipboardPresenter(Extension):
         msg = "CLIPBOARD PRESENTER: Not presenting change: is not cut, copy, or paste"
         debug.print_message(debug.LEVEL_INFO, msg, True)
 
-    def _listener(self, event: Atspi.Event) -> None:
-        """Generic listener for events of interest."""
+    def _on_text_changed(self, event: Atspi.Event) -> None:
+        """Presents a text change associated with the clipboard."""
 
         tokens = ["CLIPBOARD PRESENTER: Possible change event", event]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)

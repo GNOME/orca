@@ -56,6 +56,8 @@ from .ax_utilities import AXUtilities
 from .ax_utilities_debugging import AXUtilitiesDebugging
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from .scripts import default
 
 
@@ -98,6 +100,10 @@ class EventManager:
     def __init__(self) -> None:
         debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Initializing", True)
         self._script_event_type_counts: dict[str, int] = {}
+        # Each callback has its own AT-SPI listener and set of registered event types.
+        self._event_observers: dict[
+            Callable[[Atspi.Event], None], tuple[Atspi.EventListener, set[str]]
+        ] = {}
         self._active: bool = False
         self._paused: bool = False
         self._counter = itertools.count()
@@ -156,6 +162,8 @@ class EventManager:
             self._event_queue = queue.PriorityQueue(0)
             self._latest_event = {}
         self._script_event_type_counts = {}
+        for callback in tuple(self._event_observers):
+            self.deregister_event_observer(callback)
         debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Deactivated", True)
 
     def pause_queuing(
@@ -841,6 +849,42 @@ class EventManager:
             braille.clear_cache()
         return rerun
 
+    def register_event_observer(
+        self, event_type: str, callback: Callable[[Atspi.Event], None]
+    ) -> None:
+        """Registers a callback for an AT-SPI event type."""
+
+        registration = self._event_observers.get(callback)
+        if registration is None:
+            listener = Atspi.EventListener.new(callback)
+            event_types: set[str] = set()
+        else:
+            listener, event_types = registration
+            if event_type in event_types:
+                return
+
+        if not listener.register(event_type):
+            raise RuntimeError(f"Could not register AT-SPI event type {event_type}")
+        event_types.add(event_type)
+        self._event_observers[callback] = listener, event_types
+
+    def deregister_event_observer(self, callback: Callable[[Atspi.Event], None]) -> None:
+        """Deregisters all AT-SPI event types for this callback."""
+
+        registration = self._event_observers.pop(callback, None)
+        if registration is not None:
+            listener, event_types = registration
+            for event_type in event_types:
+                self._deregister_event_type(listener, event_type)
+
+    @staticmethod
+    def _deregister_event_type(listener: Atspi.EventListener, event_type: str) -> None:
+        try:
+            listener.deregister(event_type)
+        except GLib.GError as error:
+            tokens = ["EVENT MANAGER: Exception deregistering event type", event_type, error]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+
     def register_script_event_type(self, event_type: str) -> None:
         """Registers an AT-SPI event type for scripts on the first request."""
 
@@ -864,16 +908,7 @@ class EventManager:
 
         self._script_event_type_counts[event_type] -= 1
         if self._script_event_type_counts[event_type] == 0:
-            try:
-                self._listener.deregister(event_type)
-            except GLib.GError as error:
-                tokens = [
-                    "EVENT MANAGER: Exception deregistering script event type",
-                    event_type,
-                    ":",
-                    error,
-                ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            self._deregister_event_type(self._listener, event_type)
             del self._script_event_type_counts[event_type]
 
     def register_script_event_types(self, script: default.Script) -> None:

@@ -1613,6 +1613,30 @@ class TestEventManager:
         else:
             assert manager._script_event_type_counts[event_type] == case["expected_count"]
 
+    def test_event_observer_cleanup(self, test_context: OrcaTestContext) -> None:
+        """Deregistering an observer continues after a closed connection."""
+
+        mocks = self._setup_dependencies(test_context)
+        from orca.event_manager import EventManager
+
+        manager = EventManager()
+        factory = test_context.patch("gi.repository.Atspi.EventListener.new")
+        listener = factory.return_value
+        callback = test_context.Mock()
+        insert, delete = "object:text-changed:insert", "object:text-changed:delete"
+        manager.register_event_observer(insert, callback)
+        manager.register_event_observer(delete, callback)
+        manager.register_event_observer(insert, callback)
+        factory.assert_called_once_with(callback)
+        assert listener.register.call_args_list == [call(insert), call(delete)]
+
+        mocks["glib"].GError = OSError
+        listener.deregister.side_effect = [OSError("closed connection"), True]
+        manager.deregister_event_observer(callback)
+        manager.deregister_event_observer(callback)
+        assert listener.deregister.call_count == 2
+        listener.deregister.assert_has_calls([call(insert), call(delete)], any_order=True)
+
     @pytest.mark.parametrize(
         "case",
         [
