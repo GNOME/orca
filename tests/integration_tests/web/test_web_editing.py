@@ -145,6 +145,38 @@ def test_backspace_and_delete_in_textarea(web_editing: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    "keys,letter",
+    [
+        ([], "e"),
+        ([keyboard.KEYSYM_HOME, keyboard.KEYSYM_END], "e"),
+        ([keyboard.KEYSYM_LEFT, keyboard.KEYSYM_BACKSPACE], "c"),
+    ],
+    ids=["typing", "end", "backspace"],
+)
+def test_read_from_focus_mode_caret(
+    web_editing: BrowserSession, keys: list[int], letter: str
+) -> None:
+    """Left in browse mode reads the character before the focus-mode caret."""
+
+    session = web_editing
+    _focus_field(session, tab_count=1)
+    _type("abcde")
+    _quiet(session)
+    for key in keys:
+        keyboard.tap_key(key)
+        _quiet(session)
+
+    session.orca.press_orca_key(keyboard.KEYSYM_A)
+    assert helpers.speech(session) == ["Browse mode"]
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [letter]
+    line = brailled[-1]
+    assert line.cursor_cell > 0 and line.visible[line.cursor_cell - 1] == letter
+
+
+@pytest.mark.native_app
 def test_selection_change_in_textarea(web_editing: BrowserSession) -> None:
     """Tests that selecting and unselecting characters in a textarea is announced."""
 

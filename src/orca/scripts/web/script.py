@@ -963,19 +963,25 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        if reason in [TextEventReason.TYPING, TextEventReason.TYPING_ECHOABLE]:
-            msg = "WEB: Event handled: Updating position due to insertion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            focus_manager.get_manager().set_last_cursor_position(event.source, event.detail1)
-            return True
-
-        if reason in (TextEventReason.DELETE, TextEventReason.BACKSPACE):
-            msg = "WEB: Event handled: Updating position due to deletion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            focus_manager.get_manager().set_last_cursor_position(event.source, event.detail1)
-            return True
-
         focus = focus_manager.get_manager().get_locus_of_focus()
+        if reason in (
+            TextEventReason.TYPING,
+            TextEventReason.TYPING_ECHOABLE,
+            TextEventReason.DELETE,
+            TextEventReason.BACKSPACE,
+        ):
+            tokens = ["WEB: Event handled: Updating position due to", reason]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            focus_manager.get_manager().set_last_cursor_position(event.source, event.detail1)
+            if (
+                event.source == focus
+                and event.detail1 >= 0
+                and (obj, offset) != (event.source, event.detail1)
+                and document_presenter.get_presenter().in_focus_mode(self.app)
+            ):
+                self.utilities.set_caret_context(event.source, event.detail1, document)
+            return True
+
         i_e_manager = input_event_manager.get_manager()
         if (
             AXUtilities.is_item_for_editable_combo_box(focus, event.source)
