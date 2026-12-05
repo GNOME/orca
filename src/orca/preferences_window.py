@@ -627,7 +627,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
                 grid.save_settings(self._profile_name, save_app)
 
         gsettings_registry.get_registry().clear_runtime_values()
-        orca.load_user_settings(self.script, skip_reload_message=True)
+        orca.load_user_settings(skip_reload_message=True)
 
         # Speak the settings reloaded message after a delay to ensure speech has fully started.
         def speak_settings_reloaded() -> bool:
@@ -648,7 +648,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Discard in-session overrides and restore live state from dconf."""
 
         gsettings_registry.get_registry().clear_runtime_values()
-        orca.load_user_settings(self.script, skip_reload_message=True)
+        orca.load_user_settings(skip_reload_message=True)
         for grid in self._page_to_grid.values():
             grid.revert_changes()
 

@@ -59,7 +59,7 @@ from . import (
 from .ax_utilities import AXUtilities
 
 
-def load_user_settings(script=None, skip_reload_message=False, is_reload=True):
+def load_user_settings(skip_reload_message=False, is_reload=True):
     """(Re)Loads the user settings module, re-initializing things such as speech if necessary."""
 
     debug.print_message(debug.LEVEL_INFO, "ORCA: Loading User Settings", True)
@@ -69,9 +69,6 @@ def load_user_settings(script=None, skip_reload_message=False, is_reload=True):
         mouse_presenter.get_presenter().deactivate()
 
     event_manager.get_manager().pause_queuing(True, True, "Loading user settings.")
-
-    if script is None:
-        script = script_manager.get_manager().get_default_script()
 
     command_manager.get_manager().load_keyboard_layout()
 
