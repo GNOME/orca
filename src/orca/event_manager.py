@@ -100,9 +100,11 @@ class EventManager:
     def __init__(self) -> None:
         debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Initializing", True)
         self._script_event_type_counts: dict[str, int] = {}
-        # Each callback has its own AT-SPI listener and set of registered event types.
+        # (callback, app) -> (AT-SPI listener, registered event types). None means all apps.
+        # AT-SPI deregisters by listener and event type, so each scope needs its own listener.
         self._event_observers: dict[
-            Callable[[Atspi.Event], None], tuple[Atspi.EventListener, set[str]]
+            tuple[Callable[[Atspi.Event], None], Atspi.Accessible | None],
+            tuple[Atspi.EventListener, set[str]],
         ] = {}
         self._active: bool = False
         self._paused: bool = False
@@ -162,8 +164,8 @@ class EventManager:
             self._event_queue = queue.PriorityQueue(0)
             self._latest_event = {}
         self._script_event_type_counts = {}
-        for callback in tuple(self._event_observers):
-            self.deregister_event_observer(callback)
+        for callback, app in tuple(self._event_observers):
+            self.deregister_event_observer(callback, app=app)
         debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Deactivated", True)
 
     def pause_queuing(
@@ -850,11 +852,16 @@ class EventManager:
         return rerun
 
     def register_event_observer(
-        self, event_type: str, callback: Callable[[Atspi.Event], None]
+        self,
+        event_type: str,
+        callback: Callable[[Atspi.Event], None],
+        *,
+        app: Atspi.Accessible | None = None,
     ) -> None:
-        """Registers a callback for an AT-SPI event type."""
+        """Registers an AT-SPI callback globally or for the given application."""
 
-        registration = self._event_observers.get(callback)
+        key = (callback, app)
+        registration = self._event_observers.get(key)
         if registration is None:
             listener = Atspi.EventListener.new(callback)
             event_types: set[str] = set()
@@ -863,15 +870,21 @@ class EventManager:
             if event_type in event_types:
                 return
 
-        if not listener.register(event_type):
+        if app is None:
+            registered = listener.register(event_type)
+        else:
+            registered = listener.register_with_app(event_type, app=app)
+        if not registered:
             raise RuntimeError(f"Could not register AT-SPI event type {event_type}")
         event_types.add(event_type)
-        self._event_observers[callback] = listener, event_types
+        self._event_observers[key] = listener, event_types
 
-    def deregister_event_observer(self, callback: Callable[[Atspi.Event], None]) -> None:
-        """Deregisters all AT-SPI event types for this callback."""
+    def deregister_event_observer(
+        self, callback: Callable[[Atspi.Event], None], *, app: Atspi.Accessible | None = None
+    ) -> None:
+        """Deregisters the callback's event types for the given scope."""
 
-        registration = self._event_observers.pop(callback, None)
+        registration = self._event_observers.pop((callback, app), None)
         if registration is not None:
             listener, event_types = registration
             for event_type in event_types:

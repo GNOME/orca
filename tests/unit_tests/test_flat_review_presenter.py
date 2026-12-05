@@ -75,9 +75,6 @@ class TestFlatReviewPresenter:
 
         gi_repository_mock = essential_modules["gi.repository"]
         atspi_mock = essential_modules["gi.repository.Atspi"]
-        event_listener_mock = test_context.Mock()
-        atspi_mock.EventListener = test_context.Mock()
-        atspi_mock.EventListener.new = test_context.Mock(return_value=event_listener_mock)
         gi_repository_mock.Atspi = atspi_mock
 
         from orca.ax_utilities import AXUtilities

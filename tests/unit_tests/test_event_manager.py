@@ -1637,6 +1637,29 @@ class TestEventManager:
         assert listener.deregister.call_count == 2
         listener.deregister.assert_has_calls([call(insert), call(delete)], any_order=True)
 
+    def test_deregister_app_observer(self, test_context: OrcaTestContext) -> None:
+        """Removing an app subscription preserves the callback's global subscription."""
+
+        self._setup_dependencies(test_context)
+        from orca.event_manager import EventManager
+
+        manager = EventManager()
+        factory = test_context.patch("gi.repository.Atspi.EventListener.new")
+        global_listener, app_listener = test_context.Mock(), test_context.Mock()
+        factory.side_effect = [global_listener, app_listener]
+        callback, app = test_context.Mock(), test_context.Mock()
+        event_type = "object:text-caret-moved"
+        manager.register_event_observer(event_type, callback)
+        manager.register_event_observer(event_type, callback, app=app)
+        global_listener.register.assert_called_once_with(event_type)
+        app_listener.register_with_app.assert_called_once_with(event_type, app=app)
+
+        manager.deregister_event_observer(callback, app=app)
+        app_listener.deregister.assert_called_once_with(event_type)
+        global_listener.deregister.assert_not_called()
+        manager.deregister_event_observer(callback)
+        global_listener.deregister.assert_called_once_with(event_type)
+
     @pytest.mark.parametrize(
         "case",
         [

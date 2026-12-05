@@ -41,6 +41,7 @@ from . import (
     clipboard_manager,
     dbus_service,
     debug,
+    event_manager,
     flat_review,
     flat_review_presenter_command_definitions,
     focus_manager,
@@ -97,7 +98,6 @@ class FlatReviewPresenter(Extension):
         self._context_input_event: input_event.InputEvent | None = None
         self._restrict: bool = self.get_is_restricted()
         self._gui: FlatReviewContextGUI | None = None
-        self._event_listener: Atspi.EventListener = Atspi.EventListener.new(self._listener)
         self._registered_app: Atspi.Accessible | None = None
         self._context_invalidated: bool = False
         self._location_invalidated: bool = False
@@ -204,8 +204,13 @@ class FlatReviewPresenter(Extension):
             return
         if self._registered_app is not None:
             self._deregister_event_listeners()
-        for event_type in self._EVENT_TYPES:
-            self._event_listener.register_with_app(event_type, app=app)
+        manager = event_manager.get_manager()
+        try:
+            for event_type in self._EVENT_TYPES:
+                manager.register_event_observer(event_type, self._listener, app=app)
+        except (GLib.GError, RuntimeError):
+            manager.deregister_event_observer(self._listener, app=app)
+            raise
         self._registered_app = app
 
     def _deregister_event_listeners(self) -> None:
@@ -214,13 +219,9 @@ class FlatReviewPresenter(Extension):
         if self._registered_app is None:
             return
 
-        try:
-            for event_type in self._EVENT_TYPES:
-                self._event_listener.deregister(event_type)
-        except GLib.GError as error:
-            tokens = ["FLAT REVIEW PRESENTER: Exception deregistering", event_type, ":", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
+        event_manager.get_manager().deregister_event_observer(
+            self._listener, app=self._registered_app
+        )
         self._registered_app = None
 
     def _get_commands(self) -> list[Command]:
