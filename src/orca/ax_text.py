@@ -361,6 +361,9 @@ class AXText:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return "", 0, 0
 
+        if offset == length:
+            return "", length, length
+
         try:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.CHAR)
         except GLib.GError as error:
@@ -472,15 +475,17 @@ class AXText:
         if offset is None:
             offset = AXText.get_caret_offset(obj)
 
-        # Don't adjust the length in multiline text because we want to say "blank" at the end.
-        # This may or may not be sufficient. GTK3 seems to give us the correct, empty line. But
-        # (at least) Chromium does not. See comment below.
         if (
             not AXUtilitiesState.is_multi_line(obj)
             and not AXUtilitiesRole.is_paragraph(obj)
             and not AXUtilitiesRole.is_section(obj)
         ):
             offset = min(max(0, offset), length - 1)
+        elif offset == length:
+            # The caret can be past the last character. Query the line at a real character.
+            if AXText.get_substring(obj, length - 1, length) in ("\n", "\r"):
+                return "", length, length
+            offset -= 1
         else:
             offset = max(0, offset)
 
@@ -495,11 +500,6 @@ class AXText:
             tokens = ["AXText: get_string_at_offset (line) failed for", obj, "at", offset, "."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return "", 0, 0
-
-        # Try again, e.g. Chromium returns "", -1, -1.
-        if result.start_offset == result.end_offset == -1 and offset == length:
-            offset -= 1
-            result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
 
         if (
             debug.debugLevel <= debug.LEVEL_INFO

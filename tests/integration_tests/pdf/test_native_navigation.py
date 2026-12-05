@@ -35,22 +35,7 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-def _assert_page_end_braille(
-    lines: list[helpers.BrailleLine], expected: helpers.BrailleLine
-) -> None:
-    assert lines
-    if pdf_viewer.is_papers() and lines[-1] == helpers.BrailleLine(1, "", "", None):
-        pytest.xfail("Papers presents an empty braille line at a PDF page end")
-    assert lines[-1] == expected
-
-
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    pdf_viewer.is_papers(),
-    strict=True,
-    raises=AssertionError,
-    reason="Papers presents an empty braille line at a PDF page end",
-)
 def test_lines_across_pages(pdf: NativeAppSession) -> None:
     """Reads lines across a page break."""
 
@@ -137,9 +122,21 @@ def test_lines_across_pages(pdf: NativeAppSession) -> None:
             keyboard.KEYSYM_UP,
             [],
             ["The end."],
-            helpers.BrailleLine(8, "The end.", "The end.", "\x00" * 8),
+            # Papers places the caret after the period and Atril places it on the period.
+            helpers.BrailleLine(
+                9 if pdf_viewer.is_papers() else 8, "The end.", "The end.", "\x00" * 8
+            ),
             wait_async=True,
         )
+        if pdf_viewer.is_papers():
+            # Up from the page-end offset first moves to the start of the same line.
+            pdf_helpers.assert_navigation(
+                pdf,
+                keyboard.KEYSYM_UP,
+                [],
+                ["The end."],
+                helpers.BrailleLine(1, "The end.", "The end.", "\x00" * 8),
+            )
         pdf_helpers.assert_navigation(
             pdf,
             keyboard.KEYSYM_UP,
@@ -180,6 +177,9 @@ def test_lines_across_pages(pdf: NativeAppSession) -> None:
             ["Do headings work?\n"],
             helpers.BrailleLine(1, "Do headings work?", "Do headings work?", "\x00" * 17),
         )
+        if pdf_viewer.is_atril():
+            # Atril reaches the start of the document one keypress earlier.
+            pdf_helpers.assert_navigation(pdf, keyboard.KEYSYM_UP, [], [], None)
 
 
 @pytest.mark.native_app
@@ -509,10 +509,13 @@ def test_characters_across_pages(pdf: NativeAppSession) -> None:
             helpers.BrailleLine(1, "More pages!", "More pages!", "\x00" * 11),
         )
         # Speech is checked separately in test_previous_page_end_speech.
-        keyboard.tap_key(keyboard.KEYSYM_LEFT)
-        _, brailled = helpers.capture(pdf, wait_async=True)
-        _assert_page_end_braille(
-            brailled, helpers.BrailleLine(9, "The end.", "The end.", "\x00" * 8)
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_LEFT,
+            [],
+            None,
+            helpers.BrailleLine(9, "The end.", "The end.", "\x00" * 8),
+            wait_async=True,
         )
 
 
@@ -950,26 +953,17 @@ def test_end_boundary(pdf: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    pdf_viewer.is_atril(),
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Atril returns the whole page and bounds (-1, -1) at the text end offset: "
-        "https://github.com/mate-desktop/atril/issues/731"
-    ),
-)
 def test_character_to_document_end(pdf: NativeAppSession) -> None:
     """Checks moving from the final character to the document end."""
 
     with pdf_helpers.navigation_session(pdf, native=True, bottom=True):
         keyboard.press_chord([], keyboard.KEYSYM_LEFT)
         helpers.capture(pdf)
-        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
-        spoken, brailled = helpers.capture(pdf)
-        assert spoken == ["blank"]
-        _assert_page_end_braille(
-            brailled,
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_RIGHT,
+            [],
+            ["blank"],
             helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
         )
 
@@ -996,15 +990,6 @@ def test_last_line_speech(pdf: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    pdf_viewer.is_atril(),
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Atril returns the whole page and bounds (-1, -1) at the text end offset: "
-        "https://github.com/mate-desktop/atril/issues/731"
-    ),
-)
 def test_previous_page_end_speech(pdf: NativeAppSession) -> None:
     """Checks speech when Left lands at the previous page's end offset."""
 

@@ -515,15 +515,6 @@ def test_characters_across_pages(pdf: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    pdf_viewer.is_atril(),
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Atril page accessibles return index -1, preventing word navigation between pages: "
-        "https://github.com/mate-desktop/atril/issues/732"
-    ),
-)
 @_OFFSCREEN_PAGE
 def test_words_to_next_page(pdf: NativeAppSession) -> None:
     """Reads words across a page break."""
@@ -897,8 +888,8 @@ def test_end_boundary(pdf: NativeAppSession) -> None:
             pdf,
             keyboard.KEYSYM_RIGHT,
             [keyboard.KEYSYM_CONTROL_L],
-            ["pages."],
-            helpers.BrailleLine(21, "I really like pages.", "I really like pages.", "\x00" * 20),
+            [],
+            None,
         )
         pdf_helpers.assert_navigation(
             pdf,
@@ -950,15 +941,6 @@ def test_file_boundaries(pdf: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    pdf_viewer.is_atril(),
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Atril returns the whole page and bounds (-1, -1) at the text end offset: "
-        "https://github.com/mate-desktop/atril/issues/731"
-    ),
-)
 @_OFFSCREEN_PAGE
 def test_character_to_document_end(pdf: NativeAppSession) -> None:
     """Checks moving from the final character to the document end."""

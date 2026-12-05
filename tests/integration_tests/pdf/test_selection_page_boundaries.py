@@ -126,7 +126,6 @@ def test_line_unselection_after_crossing_pages(pdf: NativeAppSession, backward: 
 
 
 @pytest.mark.native_app
-@_INDEX_BUG
 @version_helpers.requires_atril_version(1, 28, 7)
 @pytest.mark.xfail(
     pdf_viewer.is_papers(),

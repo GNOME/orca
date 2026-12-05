@@ -2431,36 +2431,31 @@ class TestAXText:
         result = AXText.get_line_at_offset(test_context.Mock(spec=Atspi.Accessible))
         assert result == case["expected_result"]
 
-    def test_get_line_at_offset_chromium_fallback(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_line_at_offset with Chromium fallback for invalid result."""
+    @pytest.mark.parametrize("last_character", [".", "\n"])
+    def test_get_line_at_end_of_text(
+        self, test_context: OrcaTestContext, last_character: str
+    ) -> None:
+        """Gets the final line when the caret is past the last character."""
 
         self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
+        obj = test_context.Mock(spec=Atspi.Accessible)
         test_context.patch_object(AXText, "get_character_count", return_value=20)
-        test_context.patch_object(AXText, "get_caret_offset", return_value=20)
-        call_count = 0
-
-        def mock_get_string_at_offset(_obj, _offset, _granularity):
-            nonlocal call_count
-            call_count += 1
-            mock_result = test_context.Mock()
-            if call_count == 1:
-                mock_result.content = ""
-                mock_result.start_offset = -1
-                mock_result.end_offset = -1
-            else:
-                mock_result.content = "Valid line"
-                mock_result.start_offset = 10
-                mock_result.end_offset = 20
-            return mock_result
-
-        test_context.patch(
-            "gi.repository.Atspi.Text.get_string_at_offset",
-            new=mock_get_string_at_offset,
+        substring = test_context.patch_object(AXText, "get_substring", return_value=last_character)
+        line = test_context.Mock(content="Last line.", start_offset=10, end_offset=20)
+        get_line = test_context.patch(
+            "gi.repository.Atspi.Text.get_string_at_offset", return_value=line
         )
-        result = AXText.get_line_at_offset(test_context.Mock(spec=Atspi.Accessible), 20)
-        assert result == ("Valid line", 10, 20)
+
+        result = AXText.get_line_at_offset(obj, 20)
+        substring.assert_called_once_with(obj, 19, 20)
+        if last_character == "\n":
+            assert result == ("", 20, 20)
+            get_line.assert_not_called()
+        else:
+            assert result == ("Last line.", 10, 20)
+            get_line.assert_called_once_with(obj, 19, Atspi.TextGranularity.LINE)
 
     @pytest.mark.parametrize(
         "case",

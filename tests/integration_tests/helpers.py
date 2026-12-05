@@ -208,7 +208,7 @@ def move_to_top(
 def focus_window(title_prefix: str) -> None:
     """Focuses the window whose title starts with the given prefix."""
 
-    from Xlib import X, display  # type: ignore[import-untyped]
+    from Xlib import X, display, error  # type: ignore[import-untyped]
 
     connection = display.Display()
     try:
@@ -217,15 +217,21 @@ def focus_window(title_prefix: str) -> None:
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             for window in connection.screen().root.query_tree().children:
-                title = window.get_wm_name() or window.get_full_text_property(name_atom, utf8)
-                if not title or not title.startswith(title_prefix):
+                try:
+                    title = window.get_wm_name() or window.get_full_text_property(name_atom, utf8)
+                    if not title or not title.startswith(title_prefix):
+                        continue
+                    if window.get_attributes().map_state != X.IsViewable:
+                        continue
+                except error.BadWindow:
+                    # A dialog can close between listing the windows and reading its properties.
                     continue
-                if window.get_attributes().map_state != X.IsViewable:
-                    continue
-                window.configure(stack_mode=X.Above)
-                window.set_input_focus(X.RevertToParent, X.CurrentTime)
+                vanished = error.CatchError(error.BadWindow, error.BadMatch)
+                window.configure(stack_mode=X.Above, onerror=vanished)
+                window.set_input_focus(X.RevertToParent, X.CurrentTime, onerror=vanished)
                 connection.sync()
-                return
+                if vanished.get_error() is None:
+                    return
             time.sleep(0.05)
         raise RuntimeError(f"Window {title_prefix!r} did not appear")
     finally:
