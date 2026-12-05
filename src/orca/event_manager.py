@@ -97,7 +97,7 @@ class EventManager:
 
     def __init__(self) -> None:
         debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Initializing", True)
-        self._script_listener_counts: dict[str, int] = {}
+        self._script_event_type_counts: dict[str, int] = {}
         self._active: bool = False
         self._paused: bool = False
         self._counter = itertools.count()
@@ -155,7 +155,7 @@ class EventManager:
         with self._gidle_lock:
             self._event_queue = queue.PriorityQueue(0)
             self._latest_event = {}
-        self._script_listener_counts = {}
+        self._script_event_type_counts = {}
         debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Deactivated", True)
 
     def pause_queuing(
@@ -841,76 +841,58 @@ class EventManager:
             braille.clear_cache()
         return rerun
 
-    def register_listener(self, event_type: str) -> None:
-        """Tells this module to listen for the given event type.
+    def register_script_event_type(self, event_type: str) -> None:
+        """Registers an AT-SPI event type for scripts on the first request."""
 
-        Arguments:
-        - event_type: the event type.
-        """
-
-        tokens = ["EVENT MANAGER: registering listener for:", event_type]
+        tokens = ["EVENT MANAGER: registering script event type:", event_type]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if event_type in self._script_listener_counts:
-            self._script_listener_counts[event_type] += 1
+        if event_type in self._script_event_type_counts:
+            self._script_event_type_counts[event_type] += 1
         else:
             self._listener.register(event_type)
-            self._script_listener_counts[event_type] = 1
+            self._script_event_type_counts[event_type] = 1
 
-    def deregister_listener(self, event_type: str) -> None:
-        """Tells this module to stop listening for the given event type.
+    def deregister_script_event_type(self, event_type: str) -> None:
+        """Deregisters an AT-SPI event type for scripts when the last request is released."""
 
-        Arguments:
-        - event_type: the event type.
-        """
-
-        tokens = ["EVENT MANAGER: deregistering listener for:", event_type]
+        tokens = ["EVENT MANAGER: deregistering script event type:", event_type]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if event_type not in self._script_listener_counts:
+        if event_type not in self._script_event_type_counts:
             return
 
-        self._script_listener_counts[event_type] -= 1
-        if self._script_listener_counts[event_type] == 0:
+        self._script_event_type_counts[event_type] -= 1
+        if self._script_event_type_counts[event_type] == 0:
             try:
                 self._listener.deregister(event_type)
             except GLib.GError as error:
                 tokens = [
-                    "EVENT MANAGER: Exception deregistering listener for",
+                    "EVENT MANAGER: Exception deregistering script event type",
                     event_type,
                     ":",
                     error,
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            del self._script_listener_counts[event_type]
+            del self._script_event_type_counts[event_type]
 
-    def register_script_listeners(self, script: default.Script) -> None:
-        """Tells the event manager to start listening for all the event types
-        of interest to the script.
+    def register_script_event_types(self, script: default.Script) -> None:
+        """Registers the AT-SPI event types handled by the script."""
 
-        Arguments:
-        - script: the script.
-        """
-
-        tokens = ["EVENT MANAGER: Registering listeners for:", script]
+        tokens = ["EVENT MANAGER: Registering event types for:", script]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        for event_type in script.listeners:
-            self.register_listener(event_type)
+        for event_type in script.get_event_callbacks():
+            self.register_script_event_type(event_type)
 
-    def deregister_script_listeners(self, script: default.Script) -> None:
-        """Tells the event manager to stop listening for all the event types
-        of interest to the script.
+    def deregister_script_event_types(self, script: default.Script) -> None:
+        """Deregisters the AT-SPI event types handled by the script."""
 
-        Arguments:
-        - script: the script.
-        """
-
-        tokens = ["EVENT MANAGER: De-registering listeners for:", script]
+        tokens = ["EVENT MANAGER: Deregistering event types for:", script]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        for event_type in script.listeners:
-            self.deregister_listener(event_type)
+        for event_type in script.get_event_callbacks():
+            self.deregister_script_event_type(event_type)
 
     def _get_script_for_event(
         self,
@@ -1106,15 +1088,16 @@ class EventManager:
         return False
 
     @staticmethod
-    def _find_listener(script: default.Script, event_type: str):
-        """Returns the listener for event_type, or None."""
+    def _find_event_callback(script: default.Script, event_type: str):
+        """Returns the script callback for the given AT-SPI event type, or None."""
 
-        listener = script.listeners.get(event_type)
-        if listener is not None:
-            return listener
+        callbacks = script.get_event_callbacks()
+        callback = callbacks.get(event_type)
+        if callback is not None:
+            return callback
 
-        # The listener can be None if the event type has a suffix such as "system".
-        for key, value in script.listeners.items():
+        # Some event types have an additional suffix such as "system".
+        for key, value in callbacks.items():
             if event_type.startswith(key):
                 return value
 
@@ -1158,13 +1141,13 @@ class EventManager:
         if not self._should_process_event(event, script, active_script):
             return
 
-        listener = self._find_listener(script, event.type)
-        if listener is None:
-            tokens = ["EVENT MANAGER: No listener for event type", event.type]
+        callback = self._find_event_callback(script, event.type)
+        if callback is None:
+            tokens = ["EVENT MANAGER: No script callback for event type", event.type]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return
 
-        listener(event)
+        callback(event)
 
 
 _manager: EventManager = EventManager()

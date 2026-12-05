@@ -816,25 +816,25 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         return False
 
     def resume_events(self, reason: str = "") -> bool:
-        """Re-register event listeners suspended during UI creation and teardown."""
+        """Resumes delivery of script events suspended while showing or closing Preferences."""
 
         tokens = ["PREFERENCES: Re-registering events.", reason]
         debug.print_tokens(debug.LEVEL_ALL, tokens, True)
 
         manager = event_manager.get_manager()
         for event in self._EVENTS_TO_SUSPEND:
-            manager.register_listener(event)
+            manager.register_script_event_type(event)
         return False
 
     def suspend_events(self, reason: str = "") -> None:
-        """Deregister event listeners that flood Orca during UI creation and teardown."""
+        """Suspends script events that flood Orca while showing or closing Preferences."""
 
         tokens = ["PREFERENCES: Suspending events.", reason]
         debug.print_tokens(debug.LEVEL_ALL, tokens, True)
 
         manager = event_manager.get_manager()
         for event in self._EVENTS_TO_SUSPEND:
-            manager.deregister_listener(event)
+            manager.deregister_script_event_type(event)
 
     def _get_current_profile_label(self) -> str:
         """Get the display label for the current profile, including pending renames."""

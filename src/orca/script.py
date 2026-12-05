@@ -93,7 +93,7 @@ class Script:
         self.run_find_command_on: Atspi.Accessible | None = None
         self._cache = _ScriptCache()
 
-        self.listeners = self.get_listeners()
+        self._event_callbacks = self._create_event_callbacks()
         self.utilities = self.get_utilities()
 
         self._braille_generator = self._create_braille_generator()
@@ -126,8 +126,13 @@ class Script:
 
         return self._cache.get_queued_event(event_type)
 
-    def get_listeners(self) -> dict[str, Callable]:
-        """Returns a dictionary of the event listeners for this script."""
+    def get_event_callbacks(self) -> dict[str, Callable]:
+        """Returns the script's callbacks keyed by AT-SPI event type."""
+
+        return self._event_callbacks
+
+    def _create_event_callbacks(self) -> dict[str, Callable]:
+        """Builds the event callback mapping for this script."""
 
         return {
             "document:attributes-changed": self._on_document_attributes_changed,

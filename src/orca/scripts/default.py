@@ -166,15 +166,15 @@ class Script(script.Script):
         tokens = ["DEFAULT: Commands set up:", cmd_count, "keyboard commands"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-    def register_event_listeners(self) -> None:
-        """Registers for listeners needed by this script."""
+    def register_event_types(self) -> None:
+        """Registers the AT-SPI event types handled by this script."""
 
-        event_manager.get_manager().register_script_listeners(self)
+        event_manager.get_manager().register_script_event_types(self)
 
-    def deregister_event_listeners(self) -> None:
-        """De-registers the listeners needed by this script."""
+    def deregister_event_types(self) -> None:
+        """Deregisters the AT-SPI event types handled by this script."""
 
-        event_manager.get_manager().deregister_script_listeners(self)
+        event_manager.get_manager().deregister_script_event_types(self)
 
     def _get_queued_event(
         self,

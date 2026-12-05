@@ -81,7 +81,7 @@ class TestInputEventManager:
         script_mgr_instance = test_context.Mock()
         script_instance = test_context.Mock()
         script_instance.app = test_context.Mock()
-        script_instance.listeners = {}
+        script_instance.get_event_callbacks.return_value = {}
         script_instance.is_activatable_event = test_context.Mock(return_value=True)
         script_instance.force_script_activation = test_context.Mock(return_value=False)
         script_instance.present_if_inactive = False

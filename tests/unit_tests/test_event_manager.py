@@ -125,7 +125,7 @@ class TestEventManager:
         script_instance = test_context.Mock()
         script_instance.app = test_context.Mock()
         script_instance.record_queued_event = test_context.Mock()
-        script_instance.listeners = {}
+        script_instance.get_event_callbacks.return_value = {}
         script_instance.is_activatable_event = test_context.Mock(return_value=True)
         script_instance.force_script_activation = test_context.Mock(return_value=False)
         script_instance.present_if_inactive = False
@@ -197,7 +197,7 @@ class TestEventManager:
         from orca.event_manager import EventManager
 
         manager = EventManager()
-        assert not manager._script_listener_counts
+        assert not manager._script_event_type_counts
         assert manager._active is False
         assert manager._paused is False
         assert isinstance(manager._counter, itertools.count)
@@ -245,13 +245,13 @@ class TestEventManager:
         mock_get_input_mgr.return_value = mock_input_mgr
         manager = EventManager()
         manager._active = case["initial_active"]
-        manager._script_listener_counts = case["initial_counts"].copy()
+        manager._script_event_type_counts = case["initial_counts"].copy()
 
         getattr(manager, case["operation"])()
         assert manager._active is case["expected_active"]
 
         if case["operation"] == "deactivate":
-            assert not manager._script_listener_counts
+            assert not manager._script_event_type_counts
 
         getattr(mock_input_mgr, case["watcher_method"]).assert_called_once()
 
@@ -1579,12 +1579,12 @@ class TestEventManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_listener_registration(
+    def test_script_event_type_registration(
         self,
         test_context: OrcaTestContext,
         case: dict,
     ) -> None:
-        """Test EventManager register/deregister listener operations."""
+        """Tests reference counting for a script event type."""
         self._setup_dependencies(test_context)
         from orca.event_manager import EventManager
 
@@ -1593,57 +1593,57 @@ class TestEventManager:
         event_type = "object:text-changed:insert"
 
         if case["initial_count"] > 0:
-            manager._script_listener_counts[event_type] = case["initial_count"]
+            manager._script_event_type_counts[event_type] = case["initial_count"]
 
         if case["operation"] == "register":
-            manager.register_listener(event_type)
+            manager.register_script_event_type(event_type)
             if case["should_call_listener"]:
                 manager._listener.register.assert_called_once_with(event_type)
             else:
                 manager._listener.register.assert_not_called()
         else:  # deregister
-            manager.deregister_listener(event_type)
+            manager.deregister_script_event_type(event_type)
             if case["should_call_listener"]:
                 manager._listener.deregister.assert_called_once_with(event_type)
             else:
                 manager._listener.deregister.assert_not_called()
 
         if case["expected_count"] == 0:
-            assert event_type not in manager._script_listener_counts
+            assert event_type not in manager._script_event_type_counts
         else:
-            assert manager._script_listener_counts[event_type] == case["expected_count"]
+            assert manager._script_event_type_counts[event_type] == case["expected_count"]
 
     @pytest.mark.parametrize(
         "case",
         [
-            {"id": "register_script_listeners", "operation": "register"},
-            {"id": "deregister_script_listeners", "operation": "deregister"},
+            {"id": "register_script_event_types", "operation": "register"},
+            {"id": "deregister_script_event_types", "operation": "deregister"},
         ],
         ids=lambda case: case["id"],
     )
-    def test_script_listeners_operations(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test EventManager register/deregister script listeners operations."""
+    def test_script_event_types_operations(self, test_context: OrcaTestContext, case: dict) -> None:
+        """Tests registration and deregistration of all event types handled by a script."""
         self._setup_dependencies(test_context)
         from orca.event_manager import EventManager
 
         manager = EventManager()
-        mock_listener_method = test_context.Mock()
-        method_name = f"{case['operation']}_listener"
-        test_context.patch_object(manager, method_name, new=mock_listener_method)
+        mock_registration_method = test_context.Mock()
+        method_name = f"{case['operation']}_script_event_type"
+        test_context.patch_object(manager, method_name, new=mock_registration_method)
 
         mock_script = test_context.Mock()
-        mock_script.listeners = {
+        mock_script.get_event_callbacks.return_value = {
             "object:text-changed:insert": test_context.Mock(),
             "object:state-changed:focused": test_context.Mock(),
         }
 
-        getattr(manager, f"{case['operation']}_script_listeners")(mock_script)
+        getattr(manager, f"{case['operation']}_script_event_types")(mock_script)
 
         expected_calls = [
             call("object:text-changed:insert"),
             call("object:state-changed:focused"),
         ]
-        mock_listener_method.assert_has_calls(expected_calls, any_order=True)
+        mock_registration_method.assert_has_calls(expected_calls, any_order=True)
 
     def test_get_script_for_event_focus(self, test_context: OrcaTestContext) -> None:
         """Test EventManager._get_script_for_event for focused events."""

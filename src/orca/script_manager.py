@@ -66,7 +66,7 @@ class ScriptManager:
             return
 
         self._default_script = self.get_default_script(None)
-        self._default_script.register_event_listeners()
+        self._default_script.register_event_types()
         self.set_active_script(self._default_script, "activate")
         self._active = True
         debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Activated", True)
@@ -80,7 +80,7 @@ class ScriptManager:
             return
 
         if self._default_script is not None:
-            self._default_script.deregister_event_listeners()
+            self._default_script.deregister_event_types()
         self._default_script = None
         self.set_active_script(None, "deactivate")
         self.app_scripts = {}

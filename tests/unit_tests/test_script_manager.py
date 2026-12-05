@@ -137,8 +137,8 @@ class TestScriptManager:
 
             def __init__(self, app=None):
                 self.app = app
-                self.register_event_listeners = test_context.Mock()
-                self.deregister_event_listeners = test_context.Mock()
+                self.register_event_types = test_context.Mock()
+                self.deregister_event_types = test_context.Mock()
                 self.activate = test_context.Mock()
                 self.deactivate = test_context.Mock()
 
@@ -162,15 +162,15 @@ class TestScriptManager:
 
         default_script = test_context.Mock()
         default_script.app = test_context.Mock()
-        default_script.register_event_listeners = test_context.Mock()
-        default_script.deregister_event_listeners = test_context.Mock()
+        default_script.register_event_types = test_context.Mock()
+        default_script.deregister_event_types = test_context.Mock()
         default_script.activate = test_context.Mock()
         default_script.deactivate = test_context.Mock()
 
         sleepmode_script = test_context.Mock()
         sleepmode_script.app = test_context.Mock()
-        sleepmode_script.register_event_listeners = test_context.Mock()
-        sleepmode_script.deregister_event_listeners = test_context.Mock()
+        sleepmode_script.register_event_types = test_context.Mock()
+        sleepmode_script.deregister_event_types = test_context.Mock()
         sleepmode_script.activate = test_context.Mock()
         sleepmode_script.deactivate = test_context.Mock()
 
@@ -260,7 +260,7 @@ class TestScriptManager:
         if case["expects_script_creation"]:
             assert manager._default_script is not None
             assert manager._active_script is not None
-            default_script.register_event_listeners.assert_called_once()
+            default_script.register_event_types.assert_called_once()
 
     @pytest.mark.parametrize(
         "case",
@@ -281,7 +281,7 @@ class TestScriptManager:
 
         if case["expects_cleanup"]:
             mock_script = test_context.Mock()
-            mock_script.deregister_event_listeners = test_context.Mock()
+            mock_script.deregister_event_types = test_context.Mock()
             manager._default_script = mock_script
             manager.app_scripts = {"test": "script"}
             manager.toolkit_scripts = {"test": "script"}
@@ -296,7 +296,7 @@ class TestScriptManager:
             assert not manager.app_scripts
             assert not manager.toolkit_scripts
             assert not manager.custom_scripts
-            mock_script.deregister_event_listeners.assert_called_once()
+            mock_script.deregister_event_types.assert_called_once()
 
     @pytest.mark.parametrize(
         "case",
@@ -749,7 +749,7 @@ class TestScriptManager:
         result = manager.get_script(mock_app, mock_obj)
         if case["expected_script_type"] == "default":
             assert result is not None
-            assert hasattr(result, "register_event_listeners")
+            assert hasattr(result, "register_event_types")
         elif case["expected_script_type"] == "sleep":
             assert result == mock_sleep_script
         elif case["expected_script_type"] == "custom":
@@ -777,7 +777,7 @@ class TestScriptManager:
         test_context.patch_object(manager, "_create_script", side_effect=create_script_side_effect)
         result = manager.get_script(mock_app, mock_obj)
         assert result is not None
-        assert hasattr(result, "register_event_listeners")
+        assert hasattr(result, "register_event_types")
 
     @pytest.mark.parametrize(
         "case",
