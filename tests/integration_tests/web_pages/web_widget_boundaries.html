@@ -20,7 +20,9 @@ document.addEventListener("DOMContentLoaded", function () {
     let next;
     if (event.key === "ArrowDown") next = visible[index + 1];
     else if (event.key === "ArrowUp") next = visible[index - 1];
-    else if (event.key === "ArrowRight" && current.hasAttribute("aria-expanded")) {
+    else if (event.key === "Enter" && current.hasAttribute("aria-expanded")) {
+      current.setAttribute("aria-expanded", current.getAttribute("aria-expanded") !== "true");
+    } else if (event.key === "ArrowRight" && current.hasAttribute("aria-expanded")) {
       current.setAttribute("aria-expanded", "true");
     } else if (event.key === "ArrowLeft" && current.hasAttribute("aria-expanded")) {
       current.setAttribute("aria-expanded", "false");
@@ -60,6 +62,7 @@ document.addEventListener("DOMContentLoaded", function () {
       <li role="treeitem" tabindex="-1">Banana</li>
     </ul>
   </li>
+  <li role="treeitem" tabindex="-1">Vegetables</li>
 </ul>
 <p>After food.</p>
 <p>Before cities.</p>

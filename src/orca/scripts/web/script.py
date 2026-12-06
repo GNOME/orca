@@ -1278,20 +1278,6 @@ class Script(default.Script):
     def _on_expanded_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:expanded accessibility events."""
 
-        if not self.utilities.in_document_content(event.source):
-            msg = "WEB: Event source is not in document content"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return False
-
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        obj, offset = self.utilities.get_caret_context(search_if_needed=False)
-        tokens = ["WEB: Caret context is", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        if not AXObject.is_valid(obj) and event.source == focus:
-            msg = "WEB: Setting caret context to event source"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.utilities.set_caret_context(event.source, 0)
-
         return False
 
     def _on_focused_changed(self, event: Atspi.Event) -> bool:

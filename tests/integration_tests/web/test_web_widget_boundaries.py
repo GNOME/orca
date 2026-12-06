@@ -69,7 +69,7 @@ def test_caret_navigation_through_widgets(
         *(["Cat", "Dog", "Bird"] if sticky else ["Animals Cat"]),
         "After animals.",
         "Before food.",
-        *(["Fruits", "Apple", "Banana"] if sticky else ["Food"]),
+        *(["Fruits", "Apple", "Banana", "Vegetables"] if sticky else ["Food"]),
         "After food.",
         "Before cities.",
         *(["Oslo", "Lima", "Rome"] if sticky else ["Cities Oslo"]),
@@ -86,3 +86,36 @@ def test_caret_navigation_through_widgets(
             assert expected in " ".join(spoken), (expected, spoken)
             assert not session.orca.get("DocumentPresenter", "InFocusMode")
             assert session.orca.get("DocumentPresenter", "BrowseModeIsSticky") == sticky
+
+
+@pytest.mark.native_app
+def test_reading_in_browse_mode_after_tree_item_toggles(
+    web_widget_boundaries: BrowserSession,
+) -> None:
+    """Down reads the sibling after collapse and the first child after expansion."""
+
+    session = web_widget_boundaries
+    helpers.reset_web_state(session)
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    for _ in range(3):
+        helpers.tab_and_swallow_presentation(session)
+    session.orca.call("DocumentPresenter", "EnableStickyBrowseMode", True)
+    assert helpers.speech(session) == ["Browse mode is sticky."]
+
+    for state, speech, text in (
+        ("collapsed", ["Vegetables"], "Vegetables TREE LEVEL 1"),
+        ("expanded", ["Apple", "tree level 2"], "Apple TREE LEVEL 2"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_RETURN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [state]
+        assert brailled[-1].full == f"Fruits {state} TREE LEVEL 1"
+
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == speech
+        assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+
+        if state == "collapsed":
+            keyboard.tap_key(keyboard.KEYSYM_UP)
+            assert helpers.speech(session) == ["Fruits", "collapsed"]
