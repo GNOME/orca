@@ -943,7 +943,9 @@ class Script(default.Script):
 
             msg = "WEB: Event handled: Last command was mouse button"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.utilities.set_caret_context(event.source, event.detail1)
+            focus_manager.get_manager().set_caret_position(
+                self, event.source, event.detail1, root=document
+            )
             notify = not AXUtilities.is_entry_descendant(obj, inclusive=True)
             focus_manager.get_manager().set_locus_of_focus(event, event.source, notify, True)
             return True
@@ -1121,7 +1123,7 @@ class Script(default.Script):
                 tokens = ["WEB: Setting locusOfFocus and caret context to", focused]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 focus_manager.get_manager().set_locus_of_focus(event, focused, notify)
-                self.utilities.set_caret_context(focused, 0)
+                focus_manager.get_manager().set_caret_position(self, focused, 0, root=document)
             return True
 
         return False
@@ -1378,14 +1380,14 @@ class Script(default.Script):
                 focus_manager.get_manager().set_locus_of_focus(event, event.source)
             return True
 
-        obj, offset = self.utilities.get_caret_context()
+        obj, offset = self.utilities.get_caret_context(document)
         tokens = ["WEB: Caret context is", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if not AXObject.is_valid(obj) or prev_document != document:
             tokens = ["WEB: Clearing context - obj", obj, "is not valid or document changed"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            self.utilities.clear_caret_context()
+            self.utilities.clear_caret_context(document)
 
             obj, offset = AXUtilities.search_for_caret_context(
                 event.source, self.utilities.caret_policy, self.utilities.is_document
@@ -1394,7 +1396,7 @@ class Script(default.Script):
                 tokens = ["WEB: Updating focus and context to", obj, ", ", offset]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 focus_manager.get_manager().set_locus_of_focus(event, obj)
-                self.utilities.set_caret_context(obj, offset)
+                focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
             else:
                 msg = "WEB: Search for caret context failed"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1418,7 +1420,7 @@ class Script(default.Script):
             msg = "WEB: Event handled: Focus changed due to scrolling"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             focus_manager.get_manager().set_locus_of_focus(event, obj)
-            self.utilities.set_caret_context(obj, offset)
+            focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
             return True
 
         if AXUtilities.is_anchor(obj):
