@@ -381,8 +381,6 @@ class TestSayAllPresenter:
         focus_instance = test_context.Mock()
         focus_manager_mock.get_manager.return_value = focus_instance
 
-        mock_script.utilities.set_caret_context = test_context.Mock()
-
         if direction == "rewind":
             mock_script.utilities.previous_context.return_value = ("prev_obj", 8)
         else:
@@ -395,7 +393,6 @@ class TestSayAllPresenter:
 
         if expected_result:
             focus_instance.set_locus_of_focus.assert_called()
-            mock_script.utilities.set_caret_context.assert_called()
             if direction == "rewind":
                 mock_script.utilities.previous_context.assert_called()
             else:
@@ -573,7 +570,6 @@ class TestSayAllPresenter:
         focus_instance = test_context.Mock()
         focus_manager_mock.get_manager.return_value = focus_instance
 
-        mock_script.utilities.set_caret_context = test_context.Mock()
         if direction == "rewind":
             mock_script.utilities.previous_context.return_value = ("prev_obj", 3)
         else:
@@ -588,7 +584,6 @@ class TestSayAllPresenter:
 
         if expected_result:
             focus_instance.set_locus_of_focus.assert_called()
-            mock_script.utilities.set_caret_context.assert_called()
             presenter.say_all.assert_called_once()
 
     def test_say_all_initialization_clears_state(self, test_context: OrcaTestContext) -> None:

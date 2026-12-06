@@ -206,6 +206,28 @@ def test_say_all_across_pages(writer: NativeAppSession, style: str) -> None:
     assert brailled[-1].full == _LAST + " $l"
 
 
+@pytest.mark.parametrize("style", ["line", "sentence"])
+@pytest.mark.parametrize(
+    "key", [keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN], ids=["rewind", "forward"]
+)
+def test_say_all_across_empty_paragraph(writer: NativeAppSession, style: str, key: int) -> None:
+    """Up and Down resume Say All across an empty paragraph and continue to the end."""
+
+    _start(writer)
+    writer.orca.set("SayAllPresenter", "Style", style)
+    writer.orca.set("SayAllPresenter", "OnlySpeakDisplayedText", True)
+    before_blank = _CONTINUATION if style == "line" else _WRAPPED + _CONTINUATION
+    expected = [_BEFORE_BREAK, _AFTER_BREAK, _LAST]
+    if key == keyboard.KEYSYM_UP:
+        utterance = _BEFORE_BREAK
+        expected.insert(0, before_blank)
+    else:
+        utterance = before_blank
+    spoken, brailled = helpers.navigate_during_say_all(writer, utterance, key)
+    assert spoken == expected
+    assert brailled[-1].full == _LAST + " $l"
+
+
 def test_flat_review_body_text(writer: NativeAppSession) -> None:
     """Reviews a line, word, and character, then resumes at the original caret."""
 

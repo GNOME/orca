@@ -22,11 +22,12 @@
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 from gi.repository import GLib
 
-from orca import speechserver
+from orca import dbus_service, speechserver
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -47,6 +48,19 @@ class SpeechServer(speechserver.SpeechServer):
         super().__init__(server_id)
         speechserver.SpeechServer._active_servers[server_id] = self
         self._say_all_source = 0
+        self._hold_utterance: str | None = None
+        self._report_interruption: Callable[[], None] | None = None
+        if dbus_service.get_testing_secret():
+            dbus_service.get_remote_controller().register_decorated_module("TestSpeechServer", self)
+
+    @dbus_service.testing_command
+    def hold_say_all_at_for_testing(
+        self, token: str = "", text: str = "", script=None, event=None
+    ) -> bool:
+        """Holds the next matching utterance until speech is interrupted."""
+
+        self._hold_utterance = text
+        return True
 
     def get_voice_family(self) -> speechserver.VoiceFamily:
         """Returns the test voice."""
@@ -82,6 +96,18 @@ class SpeechServer(speechserver.SpeechServer):
                 self._say_all_source = 0
                 return GLib.SOURCE_REMOVE
             progress_callback(pending_context.copy(), speechserver.SayAllContext.PROGRESS)
+            if (
+                self._hold_utterance is not None
+                and pending_context.utterance.strip() == self._hold_utterance
+            ):
+                self._hold_utterance = None
+                self._say_all_source = 0
+                self._report_interruption = partial(
+                    progress_callback,
+                    pending_context.copy(),
+                    speechserver.SayAllContext.INTERRUPTED,
+                )
+                return GLib.SOURCE_REMOVE
             return GLib.SOURCE_CONTINUE
 
         self._say_all_source = GLib.idle_add(advance, priority=GLib.PRIORITY_LOW)
@@ -92,8 +118,12 @@ class SpeechServer(speechserver.SpeechServer):
         if self._say_all_source:
             GLib.source_remove(self._say_all_source)
             self._say_all_source = 0
+        if self._report_interruption is not None:
+            GLib.idle_add(self._report_interruption)
+            self._report_interruption = None
 
     def shutdown(self) -> None:
         """Cancels speech when the test switches profiles or closes Orca."""
 
+        self._report_interruption = None
         self.stop()

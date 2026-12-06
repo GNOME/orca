@@ -79,3 +79,26 @@ def test_end_of_file_then_caret_left(web_page_up_down: BrowserSession) -> None:
     for char in "Line forty."[::-1]:
         keyboard.tap_key(keyboard.KEYSYM_LEFT)
         assert helpers.speech(session) == [char]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "key", [keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN], ids=["rewind", "forward"]
+)
+def test_navigate_during_say_all_by_line(web_page_up_down: BrowserSession, key: int) -> None:
+    """Up and Down resume Say All on the line adjacent to the one Orca is speaking."""
+
+    session = web_page_up_down
+    helpers.reset_web_state(session)
+    session.orca.set("SayAllPresenter", "Style", "line")
+    helpers.move_to_bottom(session)
+    for _ in range(4):
+        keyboard.tap_key(keyboard.KEYSYM_UP)
+        helpers.speech(session)
+
+    spoken, brailled = helpers.navigate_during_say_all(session, "Line thirty-eight.", key)
+    expected = ["Line thirty-nine.", "Line forty."]
+    if key == keyboard.KEYSYM_UP:
+        expected = ["Line thirty-seven.", "Line thirty-eight.", *expected]
+    assert spoken == expected
+    assert brailled[-1].full == "Line forty."

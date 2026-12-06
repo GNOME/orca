@@ -180,6 +180,20 @@ def capture(
     return spoken, brailled
 
 
+def navigate_during_say_all(
+    session: NativeAppSession, utterance: str, key: int
+) -> tuple[list[str], list[BrailleLine]]:
+    """Presses an arrow while Orca is speaking the given utterance."""
+
+    session.orca.set("SayAllPresenter", "RewindAndFastForwardEnabled", True)
+    session.orca.hold_say_all_at(utterance)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+    session.reader.wait_for_speech(utterance)
+    session.reader.drain()
+    keyboard.tap_key(key)
+    return capture(session, wait_async=True)
+
+
 def say_selection(session: NativeAppSession) -> list[str]:
     """Presents the selected text and returns the speech."""
 

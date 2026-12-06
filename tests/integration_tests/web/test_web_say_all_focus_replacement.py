@@ -63,3 +63,23 @@ def test_say_all_continues_past_replaced_control(
     assert brailled[-1] == helpers.BrailleLine(
         17, following, "Second message. Say All reached ", "\x00" * len(following)
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "key", [keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN], ids=["rewind", "forward"]
+)
+def test_navigate_during_say_all_by_sentence(
+    web_say_all_focus_replacement: BrowserSession, key: int
+) -> None:
+    """Up and Down resume Say All at the adjacent sentence on the same line."""
+
+    session = web_say_all_focus_replacement
+    helpers.reset_web_state(session)
+    session.orca.set("SayAllPresenter", "Style", "sentence")
+    first = "Second message."
+    last = "Say All reached the end."
+    utterance = last if key == keyboard.KEYSYM_UP else first
+    spoken, brailled = helpers.navigate_during_say_all(session, utterance, key)
+    assert spoken == ([first + " ", last] if key == keyboard.KEYSYM_UP else [last])
+    assert brailled[-1].full == f"{first} {last}"

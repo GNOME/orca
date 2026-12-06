@@ -508,7 +508,7 @@ class SayAllPresenter(Extension):
                 contents = [c for c in contents if AXUtilities.is_ancestor(c[0], restrict_to, True)]
 
             filtered = self._script.utilities.filter_contents_for_presentation(contents)
-            self._contents.extend(filtered)
+            self._contents = filtered
 
             next_obj, next_offset = self._get_next_context(obj, contents, restrict_to)
 
@@ -545,7 +545,6 @@ class SayAllPresenter(Extension):
 
         focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
         assert self._script is not None, "Script must be set before calling _rewind."
-        self._script.utilities.set_caret_context(obj, start)
 
         prev_obj, prev_offset = self._script.utilities.previous_context(obj, start, True)
         self.say_all(self._script, obj=prev_obj, offset=prev_offset)
@@ -574,7 +573,6 @@ class SayAllPresenter(Extension):
 
         focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
         assert self._script is not None, "Script must be set before calling _fast_forward."
-        self._script.utilities.set_caret_context(obj, end)
 
         next_obj, next_offset = self._script.utilities.next_context(obj, end, True)
         self.say_all(self._script, obj=next_obj, offset=next_offset)

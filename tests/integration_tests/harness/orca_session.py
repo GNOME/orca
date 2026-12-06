@@ -185,6 +185,11 @@ class OrcaSession:
 
         self.call(module, "SetLogFileForTesting", self._rpc_secret, path)
 
+    def hold_say_all_at(self, text: str) -> None:
+        """Keeps the test speech server on this utterance until the next interruption."""
+
+        self.call("TestSpeechServer", "HoldSayAllAtForTesting", self._rpc_secret, text)
+
     @contextlib.contextmanager
     def bound_command(self, command_name: str, keysym: str, modifiers: int) -> Iterator[None]:
         """Binds command_name for the duration of the block, refreshing grabs on entry and exit."""
