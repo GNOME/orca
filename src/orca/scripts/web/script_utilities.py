@@ -101,7 +101,7 @@ class _WebUtilitiesCache:
     LINE_CONTENTS = "WebUtilities.line-contents"
     WORD_CONTENTS = "WebUtilities.word-contents"
     CHARACTER_CONTENTS = "WebUtilities.character-contents"
-    CAN_HAVE_CARET_CONTEXT = "WebUtilities.can-have-caret-context"
+    CAN_CONTAIN_READING_POSITION = "WebUtilities.can-contain-reading-position"
     FIND_CONTAINER = "WebUtilities.find-container"
 
     OBJECT_DECISION_NAMESPACES = (
@@ -138,7 +138,7 @@ class _WebUtilitiesCache:
         CHARACTER_CONTENTS,
     )
 
-    TEMPORARY_CONTEXT_NAMESPACES = (CAN_HAVE_CARET_CONTEXT,)
+    TEMPORARY_NAMESPACES = (CAN_CONTAIN_READING_POSITION,)
 
     _CONTENT_KEY = "contents"
     _FIND_CONTAINER_KEY = "container"
@@ -148,7 +148,7 @@ class _WebUtilitiesCache:
         for namespace in (
             self.OBJECT_DECISION_NAMESPACES
             + self.CONTENT_NAMESPACES
-            + self.TEMPORARY_CONTEXT_NAMESPACES
+            + self.TEMPORARY_NAMESPACES
             + (self.FIND_CONTAINER,)
         ):
             self._manager.register_cache(
@@ -163,7 +163,7 @@ class _WebUtilitiesCache:
             for namespace in (
                 self.OBJECT_DECISION_NAMESPACES
                 + self.CONTENT_NAMESPACES
-                + self.TEMPORARY_CONTEXT_NAMESPACES
+                + self.TEMPORARY_NAMESPACES
                 + (self.FIND_CONTAINER,)
             )
         }
@@ -237,26 +237,26 @@ class _WebUtilitiesCache:
             if cache := self._caches.get(namespace):
                 cache.invalidate(reason)
 
-    def get_caret_context_decision(self, obj: Atspi.Accessible) -> bool | None:
-        """Returns the cached caret-context decision for obj."""
+    def get_reading_position_eligibility(self, obj: Atspi.Accessible) -> bool | None:
+        """Returns whether obj can contain a reading position, or None on a cache miss."""
 
-        cache = self._caches.get(self.CAN_HAVE_CARET_CONTEXT)
+        cache = self._caches.get(self.CAN_CONTAIN_READING_POSITION)
         if cache is None:
             return None
 
         return cache.get(ax_cache_manager.get_object_key(obj), None)
 
-    def set_caret_context_decision(self, obj: Atspi.Accessible, decision: bool) -> None:
-        """Stores the caret-context decision for obj."""
+    def set_reading_position_eligibility(self, obj: Atspi.Accessible, eligible: bool) -> None:
+        """Caches whether obj can contain a reading position."""
 
-        cache = self._caches.get(self.CAN_HAVE_CARET_CONTEXT)
+        cache = self._caches.get(self.CAN_CONTAIN_READING_POSITION)
         if cache is not None:
-            cache.put(ax_cache_manager.get_object_key(obj), decision)
+            cache.put(ax_cache_manager.get_object_key(obj), eligible)
 
-    def clear_caret_context_decisions(self, reason: str = "") -> None:
-        """Clears cached caret-context decisions."""
+    def clear_reading_position_eligibility(self, reason: str = "") -> None:
+        """Clears cached reading position eligibility for all objects."""
 
-        cache = self._caches.get(self.CAN_HAVE_CARET_CONTEXT)
+        cache = self._caches.get(self.CAN_CONTAIN_READING_POSITION)
         if cache is not None:
             cache.invalidate(reason)
 
@@ -284,7 +284,7 @@ class Utilities(script_utilities.Utilities):
         super().__init__(script)
         self._cache = _WebUtilitiesCache()
         self.caret_policy: CaretPolicy = CaretPolicy(
-            can_have_caret_context=self._can_have_caret_context,
+            can_contain_reading_position=self._can_contain_reading_position,
             treat_as_text_object=self.treat_as_text_object,
             treat_as_whole=self._treat_object_as_whole,
             in_document_content=self.in_document_content,
@@ -337,7 +337,7 @@ class Utilities(script_utilities.Utilities):
 
         debug.print_message(debug.LEVEL_INFO, "WEB: cleaning up cached objects", True)
         self._cache.clear_object_decisions("web clear cached objects")
-        self._cache.clear_caret_context_decisions("web clear cached objects")
+        self._cache.clear_reading_position_eligibility("web clear cached objects")
         focus_manager.get_manager().prune_caret_positions(
             self._script, clear_prior=True, preserve_key=preserve_key
         )
@@ -1166,9 +1166,9 @@ class Utilities(script_utilities.Utilities):
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns the sentence contents for the specified offset."""
 
-        self._cache.clear_caret_context_decisions("web sentence contents")
+        self._cache.clear_reading_position_eligibility("web sentence contents")
         rv = self._get_sentence_contents_at_offset_internal(obj, offset, use_cache)
-        self._cache.clear_caret_context_decisions("web sentence contents")
+        self._cache.clear_reading_position_eligibility("web sentence contents")
         return rv
 
     def _get_sentence_contents_at_offset_internal(
@@ -1260,9 +1260,9 @@ class Utilities(script_utilities.Utilities):
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns the character contents for obj at the specified offset."""
 
-        self._cache.clear_caret_context_decisions("web character contents")
+        self._cache.clear_reading_position_eligibility("web character contents")
         rv = self._get_character_contents_at_offset_internal(obj, offset, use_cache)
-        self._cache.clear_caret_context_decisions("web character contents")
+        self._cache.clear_reading_position_eligibility("web character contents")
         return rv
 
     def _get_character_contents_at_offset_internal(
@@ -1296,9 +1296,9 @@ class Utilities(script_utilities.Utilities):
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the word at offset."""
 
-        self._cache.clear_caret_context_decisions("web word contents")
+        self._cache.clear_reading_position_eligibility("web word contents")
         rv = self._get_word_contents_at_offset(obj, offset, use_cache)
-        self._cache.clear_caret_context_decisions("web word contents")
+        self._cache.clear_reading_position_eligibility("web word contents")
         return rv
 
     def _get_word_contents_at_offset(
@@ -1404,9 +1404,9 @@ class Utilities(script_utilities.Utilities):
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the object at offset."""
 
-        self._cache.clear_caret_context_decisions("web object contents")
+        self._cache.clear_reading_position_eligibility("web object contents")
         rv = self._get_object_contents_at_offset(obj, offset, use_cache)
-        self._cache.clear_caret_context_decisions("web object contents")
+        self._cache.clear_reading_position_eligibility("web object contents")
         return rv
 
     def _get_object_contents_at_offset(
@@ -1585,10 +1585,10 @@ class Utilities(script_utilities.Utilities):
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
-        self._cache.clear_caret_context_decisions("web line contents")
+        self._cache.clear_reading_position_eligibility("web line contents")
         with self._hypertext_content_building_scope():
             rv = self._get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
-        self._cache.clear_caret_context_decisions("web line contents")
+        self._cache.clear_reading_position_eligibility("web line contents")
         return rv
 
     def _get_line_contents_at_offset(
@@ -2765,83 +2765,89 @@ class Utilities(script_utilities.Utilities):
         self._cache.set_for_object(namespace, obj, rv)
         return rv
 
-    def _can_have_caret_context(self, obj: Atspi.Accessible) -> bool:
-        rv = self._cache.get_caret_context_decision(obj)
+    def _can_contain_reading_position(self, obj: Atspi.Accessible) -> bool:
+        """Returns whether obj can contain Orca's reading position."""
+
+        rv = self._cache.get_reading_position_eligibility(obj)
         if rv is not None:
             return rv
 
         if obj is None:
             return False
         if AXObject.is_dead(obj):
-            msg = "WEB: Dead object cannot have caret context"
+            msg = "WEB: Dead object cannot contain a reading position"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
         if not AXObject.is_valid(obj):
-            tokens = ["WEB: Invalid object cannot have caret context", obj]
+            tokens = ["WEB: Invalid object cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
         if not AXUtilities.is_web_element(obj):
-            tokens = ["WEB: Non-element cannot have caret context", obj]
+            tokens = ["WEB: Non-element cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
         start_time = time.time()
         rv = None
         if AXUtilities.is_focusable(obj):
-            tokens = ["WEB: Focusable object can have caret context", obj]
+            tokens = ["WEB: Focusable object can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
         elif AXUtilities.is_editable(obj):
-            tokens = ["WEB: Editable object can have caret context", obj]
+            tokens = ["WEB: Editable object can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
         elif AXUtilities.is_landmark(obj):
-            tokens = ["WEB: Landmark can have caret context", obj]
+            tokens = ["WEB: Landmark can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
         elif AXUtilities.is_table_related(obj, True):
-            tokens = ["WEB: Table-related object can have caret context", obj]
+            tokens = ["WEB: Table-related object can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
         elif AXUtilities.is_tool_tip(obj):
-            tokens = ["WEB: Non-focusable tooltip cannot have caret context", obj]
+            tokens = ["WEB: Non-focusable tooltip cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif self._is_useless_empty_element(obj):
-            tokens = ["WEB: Useless empty element cannot have caret context", obj]
+            tokens = ["WEB: Useless empty element cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif self._is_off_screen_label(obj):
-            tokens = ["WEB: Off-screen label cannot have caret context", obj]
+            tokens = ["WEB: Off-screen label cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif self._is_useless_image(obj):
-            tokens = ["WEB: Useless image cannot have caret context", obj]
+            tokens = ["WEB: Useless image cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif self._is_empty_anchor(obj):
-            tokens = ["WEB: Empty anchor cannot have caret context", obj]
+            tokens = ["WEB: Empty anchor cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif self._is_fake_placeholder_for_entry(obj):
-            tokens = ["WEB: Fake placeholder for entry cannot have caret context", obj]
+            tokens = ["WEB: Fake placeholder for entry cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif AXUtilities.is_presentational_child(obj):
-            tokens = ["WEB: Presentational child cannot have caret context", obj]
+            tokens = ["WEB: Presentational child cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
         elif AXUtilities.has_no_size(obj):
-            tokens = ["WEB: Allowing sizeless object to have caret context", obj]
+            tokens = ["WEB: Allowing sizeless object to contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
         else:
-            tokens = ["WEB: ", obj, "can have caret context."]
+            tokens = ["WEB: ", obj, "can contain a reading position."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
 
-        self._cache.set_caret_context_decision(obj, rv)
-        tokens = ["INFO: _can_have_caret_context took", round(time.time() - start_time, 4), "s"]
+        self._cache.set_reading_position_eligibility(obj, rv)
+        tokens = [
+            "INFO: _can_contain_reading_position took",
+            round(time.time() - start_time, 4),
+            "s",
+        ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return rv
 
@@ -2966,9 +2972,9 @@ class Utilities(script_utilities.Utilities):
     def first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
         """Returns the first viable/valid caret context given obj and offset."""
 
-        self._cache.clear_caret_context_decisions("web first context")
+        self._cache.clear_reading_position_eligibility("web first context")
         rv = self._first_context(obj, offset)
-        self._cache.clear_caret_context_decisions("web first context")
+        self._cache.clear_reading_position_eligibility("web first context")
         return rv
 
     def _first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
@@ -3094,8 +3100,15 @@ class Utilities(script_utilities.Utilities):
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return next_obj, next_offset
 
-        if not self._can_have_caret_context(child):
-            tokens = ["WEB: Child", child, "cannot be context. Returning", obj, ", ", offset]
+        if not self._can_contain_reading_position(child):
+            tokens = [
+                "WEB: Child",
+                child,
+                "cannot contain a reading position. Returning",
+                obj,
+                ", ",
+                offset,
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return obj, offset
 

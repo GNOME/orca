@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests which web elements can and cannot hold a browse-mode caret context."""
+"""Tests how caret navigation and Say All present a page with empty and hidden content."""
 
 from __future__ import annotations
 
@@ -41,44 +41,44 @@ def _down(session: BrowserSession) -> tuple[list[str], list[helpers.BrailleLine]
 
 @pytest.mark.native_app
 def test_caret_navigation_skips_empty_and_hidden_content(
-    web_caret_context: BrowserSession,
+    web_hidden_content: BrowserSession,
 ) -> None:
     """Tests that caret navigation presents real paragraphs and skips empty/hidden ones."""
 
-    helpers.reset_web_state(web_caret_context)
+    helpers.reset_web_state(web_hidden_content)
 
-    # The empty paragraph (rejected by _can_have_caret_context), the aria-hidden
+    # The empty paragraph (rejected by _can_contain_reading_position), the aria-hidden
     # paragraph and span (pruned by Chromium), and the unfocused focusable span
     # (also pruned until focused) all sit between paragraphs one and three.
-    assert _down(web_caret_context) == (
+    assert _down(web_hidden_content) == (
         ["Paragraph one."],
         [helpers.BrailleLine(1, "Paragraph one.", "Paragraph one.", "\x00" * 14)],
     )
-    assert _down(web_caret_context) == (
+    assert _down(web_hidden_content) == (
         ["Paragraph three."],
         [helpers.BrailleLine(1, "Paragraph three.", "Paragraph three.", "\x00" * 16)],
     )
-    assert _down(web_caret_context) == (
+    assert _down(web_hidden_content) == (
         ["Paragraph four."],
         [helpers.BrailleLine(1, "Paragraph four.", "Paragraph four.", "\x00" * 15)],
     )
     # The off-screen label is skipped; the next line is the input it names.
-    assert _down(web_caret_context) == (
+    assert _down(web_hidden_content) == (
         ["Off-screen label", "entry"],
         [helpers.BrailleLine(18, "Off-screen label  $l", "Off-screen label  $l", None)],
     )
 
 
 @pytest.mark.native_app
-def test_hidden_content_never_reaches_speech(web_caret_context: BrowserSession) -> None:
+def test_hidden_content_never_reaches_speech(web_hidden_content: BrowserSession) -> None:
     """Tests that the hidden paragraph and span are never spoken during caret navigation."""
 
-    helpers.reset_web_state(web_caret_context)
+    helpers.reset_web_state(web_hidden_content)
 
     spoken: list[str] = []
     for _ in range(4):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        utterances, _braille = helpers.capture(web_caret_context)
+        utterances, _braille = helpers.capture(web_hidden_content)
         spoken.extend(utterances)
 
     # "Off-screen label" appears only as the input's name, not as hidden content.
@@ -95,19 +95,19 @@ def test_hidden_content_never_reaches_speech(web_caret_context: BrowserSession) 
 
 @pytest.mark.native_app
 def test_offscreen_label_is_skipped_during_caret_navigation(
-    web_caret_context: BrowserSession,
+    web_hidden_content: BrowserSession,
 ) -> None:
     """Tests that an off-screen label naming a control is skipped during caret navigation."""
 
-    helpers.reset_web_state(web_caret_context)
+    helpers.reset_web_state(web_hidden_content)
 
     for _ in range(3):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    speech, braille = helpers.capture(web_caret_context)
+    speech, braille = helpers.capture(web_hidden_content)
     assert speech == ["Paragraph four."]
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    speech, braille = helpers.capture(web_caret_context)
+    speech, braille = helpers.capture(web_hidden_content)
     assert speech == ["Off-screen label", "entry"]
     assert braille == [
         helpers.BrailleLine(18, "Off-screen label  $l", "Off-screen label  $l", None)
@@ -115,13 +115,13 @@ def test_offscreen_label_is_skipped_during_caret_navigation(
 
 
 @pytest.mark.native_app
-def test_say_all_skips_empty_and_hidden_content(web_caret_context: BrowserSession) -> None:
+def test_say_all_skips_empty_and_hidden_content(web_hidden_content: BrowserSession) -> None:
     """Tests that Say All reads the real paragraphs and skips the empty and hidden content."""
 
-    helpers.reset_web_state(web_caret_context)
+    helpers.reset_web_state(web_hidden_content)
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    assert helpers.speech(web_caret_context) == [
-        "Caret context",
+    assert helpers.speech(web_hidden_content) == [
+        "Hidden content",
         "Paragraph one.",
         "Paragraph three.",
         "Paragraph four.",
@@ -129,12 +129,12 @@ def test_say_all_skips_empty_and_hidden_content(web_caret_context: BrowserSessio
 
 
 @pytest.mark.native_app
-def test_character_navigation_left_to_right(web_caret_context: BrowserSession) -> None:
+def test_character_navigation_left_to_right(web_hidden_content: BrowserSession) -> None:
     """Tests Right-arrow character navigation across paragraphs, skipping aria-hidden content."""
 
-    session = web_caret_context
+    session = web_hidden_content
     helpers.reset_web_state(session)
-    stream = "aret contextParagraph one.Paragraph three.Paragraph four."
+    stream = "idden contentParagraph one.Paragraph three.Paragraph four."
     for char in stream:
         keyboard.tap_key(keyboard.KEYSYM_RIGHT)
         assert helpers.speech(session) == [char]
@@ -143,30 +143,30 @@ def test_character_navigation_left_to_right(web_caret_context: BrowserSession) -
 
 
 @pytest.mark.native_app
-def test_character_navigation_right_to_left(web_caret_context: BrowserSession) -> None:
+def test_character_navigation_right_to_left(web_hidden_content: BrowserSession) -> None:
     """Tests Left-arrow character navigation back across paragraphs from the end."""
 
-    session = web_caret_context
+    session = web_hidden_content
     helpers.reset_web_state(session)
     for _ in range(70):
         keyboard.tap_key(keyboard.KEYSYM_RIGHT)
         helpers.speech(session)
-    stream = ".ruof hpargaraP.eerht hpargaraP.eno hpargaraPtxetnoc teraC"
+    stream = ".ruof hpargaraP.eerht hpargaraP.eno hpargaraPtnetnoc neddiH"
     for char in stream:
         keyboard.tap_key(keyboard.KEYSYM_LEFT)
         assert helpers.speech(session) == [char]
 
 
 @pytest.mark.native_app
-def test_word_navigation_left_to_right(web_caret_context: BrowserSession) -> None:
+def test_word_navigation_left_to_right(web_hidden_content: BrowserSession) -> None:
     """Tests Ctrl+Right word navigation across paragraphs, skipping aria-hidden content."""
 
-    session = web_caret_context
+    session = web_hidden_content
     helpers.reset_web_state(session)
 
     expected = [
-        ["Caret "],
-        ["context"],
+        ["Hidden "],
+        ["content"],
         ["Paragraph "],
         ["one"],
         ["."],
@@ -182,8 +182,8 @@ def test_word_navigation_left_to_right(web_caret_context: BrowserSession) -> Non
         session,
         expected,
         firefox=[
-            ["Caret "],
-            ["context"],
+            ["Hidden "],
+            ["content"],
             ["Paragraph "],
             ["one."],
             ["Paragraph "],
@@ -200,10 +200,10 @@ def test_word_navigation_left_to_right(web_caret_context: BrowserSession) -> Non
 
 
 @pytest.mark.native_app
-def test_word_navigation_right_to_left(web_caret_context: BrowserSession) -> None:
+def test_word_navigation_right_to_left(web_hidden_content: BrowserSession) -> None:
     """Tests Ctrl+Left word navigation back across paragraphs from the end."""
 
-    session = web_caret_context
+    session = web_hidden_content
     helpers.reset_web_state(session)
     helpers.move_to_bottom(session)
 
@@ -217,8 +217,8 @@ def test_word_navigation_right_to_left(web_caret_context: BrowserSession) -> Non
         ["."],
         ["one"],
         ["Paragraph "],
-        ["context"],
-        ["Caret "],
+        ["content"],
+        ["Hidden "],
     ]
     # Firefox includes punctuation in the AT-SPI word ranges.
     expected = helpers.expected_for_browser(
@@ -231,8 +231,8 @@ def test_word_navigation_right_to_left(web_caret_context: BrowserSession) -> Non
             ["Paragraph "],
             ["one."],
             ["Paragraph "],
-            ["context"],
-            ["Caret "],
+            ["content"],
+            ["Hidden "],
         ],
     )
     result = []
@@ -242,8 +242,8 @@ def test_word_navigation_right_to_left(web_caret_context: BrowserSession) -> Non
     assert result == expected
 
 
-# Keep this test last: focusing the span dirties caret context in a way reset_web_state
-# does not fully clear, which would break a later top-of-document test.
+# Keep this test last because resetting after focusing the span can leave the
+# reading position away from the top of the document.
 @pytest.mark.native_app
 @pytest.mark.xfail(
     browser.selected_browser() == "firefox",
@@ -253,17 +253,17 @@ def test_word_navigation_right_to_left(web_caret_context: BrowserSession) -> Non
     strict=True,
 )
 def test_focusable_aria_hidden_span_is_exposed_on_focus(
-    web_caret_context: BrowserSession,
+    web_hidden_content: BrowserSession,
 ) -> None:
     """Tests that focusing the aria-hidden span makes Chromium expose it, so Orca presents it."""
 
-    helpers.reset_web_state(web_caret_context)
+    helpers.reset_web_state(web_hidden_content)
 
     # A focusable element cannot be hidden: on Tab, Chromium drops the aria-hidden
     # and adds the span to the tree (children-changed:add), so it is announced even
     # though browse-mode caret navigation above never reaches it.
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.capture(web_caret_context) == (
+    assert helpers.capture(web_hidden_content) == (
         ["Focusable hidden span."],
         [helpers.BrailleLine(0, "Focusable hidden span.", "Focusable hidden span.", "\x00" * 22)],
     )

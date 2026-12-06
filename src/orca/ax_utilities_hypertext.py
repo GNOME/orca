@@ -48,7 +48,7 @@ ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 class CaretPolicy:
     """The per-script decisions the caret-order walker delegates to."""
 
-    can_have_caret_context: Callable[[Atspi.Accessible], bool]
+    can_contain_reading_position: Callable[[Atspi.Accessible], bool]
     treat_as_text_object: Callable[[Atspi.Accessible], bool]
     treat_as_whole: Callable[[Atspi.Accessible, int | None], bool]
     in_document_content: Callable[[Atspi.Accessible], bool]
@@ -507,7 +507,7 @@ class AXUtilitiesHypertext:
         # qualifies. An object-replacement-char offset is not a valid position: the caret
         # belongs in the child there, which is the signal to descend.
         if not policy.treat_as_text_object(obj):
-            return policy.can_have_caret_context(obj)
+            return policy.can_contain_reading_position(obj)
         text = AXText.get_all_text(obj)
         if 0 <= offset < len(text) and text[offset] != OBJECT_REPLACEMENT_CHARACTER:
             return True
@@ -669,7 +669,7 @@ class AXUtilitiesHypertext:
     ) -> tuple[Atspi.Accessible | None, int] | None:
         """Returns a caret position contained in obj, or None to walk up the tree instead."""
 
-        if not policy.can_have_caret_context(obj):
+        if not policy.can_contain_reading_position(obj):
             return None
 
         all_text = AXText.get_all_text(obj) if policy.treat_as_text_object(obj) else ""
@@ -713,7 +713,7 @@ class AXUtilitiesHypertext:
             if char == OBJECT_REPLACEMENT_CHARACTER
             else None
         )
-        if policy.can_have_caret_context(child):
+        if policy.can_contain_reading_position(child):
             if policy.treat_as_whole(child, -1):
                 return child, 0
             return AXUtilitiesHypertext._find_context(child, -1, policy, previous)

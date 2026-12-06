@@ -316,7 +316,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_flex_header.py',
     'integration_tests/web/test_web_click_actions.py',
     'integration_tests/web/test_web_colored_blocks.py',
-    'integration_tests/web/test_web_caret_context.py',
+    'integration_tests/web/test_web_hidden_content.py',
     'integration_tests/web/test_web_document_switch.py',
     'integration_tests/web/test_web_pain_slider.py',
     'integration_tests/web/test_web_pain_slider_no_valuenow.py',

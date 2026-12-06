@@ -121,7 +121,7 @@ class TestWebUtilitiesCache:
 
         assert registered_namespaces == set(cache.OBJECT_DECISION_NAMESPACES) | set(
             cache.CONTENT_NAMESPACES
-        ) | set(cache.TEMPORARY_CONTEXT_NAMESPACES) | {
+        ) | set(cache.TEMPORARY_NAMESPACES) | {
             cache.FIND_CONTAINER,
         }
         for call in register.call_args_list:
@@ -197,21 +197,19 @@ class TestWebUtilitiesCache:
 
         assert cache.get_content(cache.LINE_CONTENTS) == contents
 
-    def test_clear_caret_context_decisions_clears_context_namespace(
-        self, test_context: OrcaTestContext
-    ) -> None:
-        """Test direct web clearing removes caret-context decisions."""
+    def test_clear_reading_position_eligibility(self, test_context: OrcaTestContext) -> None:
+        """Test clearing cached reading position eligibility."""
 
         self._setup_dependencies(test_context)
 
         web_utilities_cache = self._load_script_utilities_module()._WebUtilitiesCache
         cache = web_utilities_cache()
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        cache.set_caret_context_decision(mock_obj, False)
+        cache.set_reading_position_eligibility(mock_obj, False)
 
-        cache.clear_caret_context_decisions("test reason")
+        cache.clear_reading_position_eligibility("test reason")
 
-        assert cache.get_caret_context_decision(mock_obj) is None
+        assert cache.get_reading_position_eligibility(mock_obj) is None
 
     def test_find_container_is_manager_backed(self, test_context: OrcaTestContext) -> None:
         """Test find-in-page container storage uses the manager."""
