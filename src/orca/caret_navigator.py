@@ -385,7 +385,12 @@ class CaretNavigator(Extension):
             string = messages.CARET_CONTROL_ORCA
         else:
             string = messages.CARET_CONTROL_APP
-            script.utilities.clear_caret_context()
+            script.utilities.clear_content_cache()
+            manager = focus_manager.get_manager()
+            if not script.utilities.should_clear_caret_position_by_document():
+                manager.clear_caret_position(script)
+            elif (document := script.utilities.active_document()) is not None:
+                manager.clear_caret_position(script, document)
 
         if notify_user:
             presentation_manager.get_manager().present_message(string)

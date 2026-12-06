@@ -478,13 +478,13 @@ class Utilities:
 
         return hash(root)
 
-    def clear_caret_context(
-        self,
-        root: Atspi.Accessible | None = None,
-    ) -> None:
-        """Clears the caret context."""
+    def should_clear_caret_position_by_document(self) -> bool:
+        """Returns True if handing caret control back clears only the active document's position."""
 
-        focus_manager.get_manager().clear_caret_position(self._script, root)
+        return False
+
+    def clear_content_cache(self) -> None:
+        """Clears cached text content, if any."""
 
     def set_caret_context(
         self,
@@ -500,7 +500,7 @@ class Utilities:
                 if root is None:
                     return
             elif obj is None:
-                self.clear_caret_context()
+                focus_manager.get_manager().clear_caret_position(self._script)
                 return
         focus_manager.get_manager().set_caret_position(self._script, obj, offset, root=root)
 

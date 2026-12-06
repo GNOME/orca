@@ -716,7 +716,9 @@ class Script(default.Script):
 
         obj, offset = self.utilities.get_caret_context()
         if not AXObject.is_valid(obj):
-            self.utilities.clear_caret_context()
+            self.utilities.clear_content_cache()
+            if active_document is not None:
+                focus_manager.get_manager().clear_caret_position(self, active_document)
 
         should_present = True
         mgr = speech_presenter.get_presenter()
@@ -1376,7 +1378,8 @@ class Script(default.Script):
         if not AXObject.is_valid(obj) or prev_document != document:
             tokens = ["WEB: Clearing context - obj", obj, "is not valid or document changed"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            self.utilities.clear_caret_context(document)
+            self.utilities.clear_content_cache()
+            focus_manager.get_manager().clear_caret_position(self, document)
 
             obj, offset = AXUtilities.search_for_caret_context(
                 event.source, self.utilities.caret_policy, self.utilities.is_document

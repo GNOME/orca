@@ -300,6 +300,11 @@ class Utilities(script_utilities.Utilities):
 
         return hash(AXObject.get_parent(root))
 
+    def should_clear_caret_position_by_document(self) -> bool:
+        """Returns True if handing caret control back clears only the active document's position."""
+
+        return True
+
     def dump_cache(
         self,
         document: Atspi.Accessible | None = None,
@@ -317,12 +322,12 @@ class Utilities(script_utilities.Utilities):
             preserve_context,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        self.clear_content_cache()
         preserve_key = None
         if preserve_context:
             preserve_key = self.get_caret_root_key(document)
-            self.clear_content_cache()
-        else:
-            self.clear_caret_context(document)
+        elif document is not None:
+            focus_manager.get_manager().clear_caret_position(self._script, document)
         self.clear_cached_objects(preserve_key=preserve_key)
 
     def clear_cached_objects(self, *, preserve_key: int | None = None) -> None:
@@ -338,7 +343,7 @@ class Utilities(script_utilities.Utilities):
         )
 
     def clear_content_cache(self) -> None:
-        """Clears the cached line, word, object, character contents."""
+        """Clears cached text content, if any."""
 
         self._cache.clear_content("web clear content cache")
 
@@ -446,14 +451,16 @@ class Utilities(script_utilities.Utilities):
         grab_focus = not avoid_expansion and self.grab_focus_when_setting_caret(obj, state_set)
 
         obj, offset = self.first_context(obj, offset)
-        if root is not None and not self.is_document(root):
-            root = None
-        self.set_caret_context(obj, offset, root)
+        manager = focus_manager.get_manager()
+        if root is None or not self.is_document(root):
+            root = self.active_document()
+        if root is not None:
+            manager.set_caret_position(self._script, obj, offset, root=root)
 
-        old_focus = focus_manager.get_manager().get_locus_of_focus()
+        old_focus = manager.get_locus_of_focus()
         if not reason.is_text_selection():
             AXUtilities.clear_all_selected_text(old_focus)
-        focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
+        manager.set_locus_of_focus(None, obj, notify_script=False)
         if grab_focus:
             AXObject.grab_focus(obj)
 
@@ -2838,21 +2845,11 @@ class Utilities(script_utilities.Utilities):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return rv
 
-    def clear_caret_context(self, root: Atspi.Accessible | None = None) -> None:
-        """Clears the caret context."""
-
-        # TODO - JD: All the clearing stuff should be unified.
-        self.clear_content_cache()
-        root = root or self.active_document()
-        if not root:
-            return
-
-        super().clear_caret_context(root)
-
     def handle_event_for_removed_child(self, event):
         """Attempts to recover when the current object has been removed from the document."""
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
+        manager = focus_manager.get_manager()
+        focus = manager.get_locus_of_focus()
         if event.any_data == focus:
             msg = "WEB: Removed child is locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -2882,7 +2879,7 @@ class Utilities(script_utilities.Utilities):
                 and input_event_manager.get_manager().last_event_was_caret_navigation()
                 and AXUtilities.is_editable(obj)
             )
-            focus_manager.get_manager().set_locus_of_focus(event, obj, notify)
+            manager.set_locus_of_focus(event, obj, notify)
             return True
 
         if event.detail1 == -1:
@@ -2956,8 +2953,10 @@ class Utilities(script_utilities.Utilities):
 
         if obj:
             msg = f"WEB: Setting locusOfFocus and context to: {obj}, {offset}"
-            focus_manager.get_manager().set_locus_of_focus(event, obj, notify)
-            self.set_caret_context(obj, offset)
+            manager.set_locus_of_focus(event, obj, notify)
+            root = self.active_document()
+            if root is not None:
+                manager.set_caret_position(self._script, obj, offset, root=root)
             return True
 
         tokens = ["WEB: Unable to find context for child removed from", event.source]

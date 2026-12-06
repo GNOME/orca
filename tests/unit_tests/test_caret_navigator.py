@@ -1023,17 +1023,18 @@ class TestCaretNavigator:
         presenter.interrupt_presentation.assert_not_called()
         presenter.present_contents.assert_not_called()
 
-    def test_toggle_disabled_clears_caret_context(
+    def test_toggle_disabled_clears_caret_position(
         self,
         test_context: OrcaTestContext,
     ) -> None:
-        """Test returning caret control to the application clears Orca's context."""
+        """Test returning caret control to the application clears the saved caret position."""
 
         essential_modules = self._setup_dependencies(test_context)
         from orca.caret_navigator import CaretNavigator
 
         navigator = CaretNavigator()
         mock_script = test_context.Mock()
+        mock_script.utilities.should_clear_caret_position_by_document.return_value = False
         mock_cmd_mgr = test_context.Mock()
         mock_cmd_mgr.is_group_enabled.return_value = True
         essential_modules["orca.command_manager"].get_manager.return_value = mock_cmd_mgr
@@ -1044,7 +1045,8 @@ class TestCaretNavigator:
         )
 
         assert navigator.toggle_enabled(mock_script, notify_user=False) is True
-        mock_script.utilities.clear_caret_context.assert_called_once_with()
+        manager = essential_modules["orca.focus_manager"].get_manager.return_value
+        manager.clear_caret_position.assert_called_once_with(mock_script)
         set_is_enabled.assert_called_once_with(False)
 
     @pytest.mark.parametrize(
