@@ -282,18 +282,21 @@ class Script(default.Script):
             prior_reason = "object in table"
 
         if prior_reason:
-            prior_context = self.utilities.get_prior_context()
+            document = self.utilities.active_document()
+            position = focus_manager.get_manager().get_caret_position(self, document, prior=True)
+            prior_obj = position.obj if position else None
             tokens: list[Any] = [
-                "WEB: Using prior context for presentation:",
+                "WEB: Using prior position for presentation:",
                 prior_reason,
-                ". Prior context:",
-                prior_context,
+                ". Object:",
+                prior_obj,
+                "offset:",
+                position.offset if position else -1,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            if prior_context is not None:
-                prior_obj, _prior_offset = prior_context
             if prior_obj is None:
                 prior_obj, prior_offset = self.utilities.get_caret_context(
+                    document,
                     search_if_needed=False,
                 )
                 tokens = ["WEB: Using:", prior_obj, prior_offset, "as prior context."]

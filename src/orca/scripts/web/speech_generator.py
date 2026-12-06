@@ -42,6 +42,7 @@ from gi.repository import Atspi
 from orca import (
     caret_navigator,
     debug,
+    focus_manager,
     input_event_manager,
     messages,
     object_properties,
@@ -706,6 +707,17 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         return result
 
+    def _get_prior_object_in_document(self, obj: Atspi.Accessible) -> Atspi.Accessible | None:
+        """Returns the object at the previous reading position in obj's document."""
+
+        document = self._script.utilities.get_top_level_document_for_object(obj)
+        if not AXObject.is_valid(document):
+            document = self._script.utilities.active_document()
+        position = focus_manager.get_manager().get_caret_position(
+            self._script, document, prior=True
+        )
+        return position.obj if position else None
+
     def generate_speech(
         self,
         obj: Atspi.Accessible,
@@ -731,10 +743,8 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             role = Atspi.Role.SECTION
 
         if context.prior_obj is None:
-            document = self._script.utilities.get_top_level_document_for_object(obj)
-            prior_context = self._script.utilities.get_prior_context(document)
-            if prior_context:
-                context = replace(context, prior_obj=prior_context[0])
+            if (prior_obj := self._get_prior_object_in_document(obj)) is not None:
+                context = replace(context, prior_obj=prior_obj)
 
         item = self._get_content_item(obj)
         start = item.start_offset if item is not None else 0
@@ -902,9 +912,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if AXUtilities.is_editable(obj) and "\ufffc" not in line:
             return super().generate_line(obj, start_offset, end_offset, line, context)
 
-        document = self._script.utilities.get_top_level_document_for_object(obj)
-        prior_context = self._script.utilities.get_prior_context(root=document)
-        prior_obj = prior_context[0] if prior_context else None
+        prior_obj = self._get_prior_object_in_document(obj)
 
         contents = self._script.utilities.get_line_contents_at_offset(
             obj,

@@ -478,16 +478,6 @@ class Utilities:
 
         return hash(root)
 
-    def get_prior_context(
-        self, root: Atspi.Accessible | None = None
-    ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the previous reading position in root, if available."""
-
-        if not AXObject.is_valid(root):
-            root = self.active_document()
-        position = focus_manager.get_manager().get_caret_position(self._script, root, prior=True)
-        return (position.obj, position.offset) if position else (None, -1)
-
     def clear_caret_context(
         self,
         root: Atspi.Accessible | None = None,
