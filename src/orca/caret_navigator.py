@@ -557,19 +557,13 @@ class CaretNavigator(Extension):
 
         return False
 
-    def _get_embedded_document_frame(self, script: default.Script) -> Atspi.Accessible | None:
-        """Returns the embedded document frame that confines file-boundary navigation, if any."""
-
-        obj, _offset = script.utilities.get_caret_context()
-        if obj is None:
-            return None
-        return AXUtilities.get_embedded_document_frame_for_object(obj)
-
-    def _get_start_of_file(self, script: default.Script) -> tuple[Atspi.Accessible | None, int]:
+    def _get_start_of_file(
+        self, script: default.Script, obj: Atspi.Accessible | None
+    ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the start of the file as (obj, offset)."""
 
-        frame = self._get_embedded_document_frame(script)
-        root = frame if frame is not None else self._get_root_object(script)
+        frame = AXUtilities.get_embedded_document_frame_for_object(obj) if obj is not None else None
+        root = frame if frame is not None else self._get_root_object(script, obj)
         obj, offset = script.utilities.first_context(root, 0)
         if obj is None:
             return None, -1
@@ -585,11 +579,13 @@ class CaretNavigator(Extension):
 
         return obj, offset
 
-    def _get_end_of_file(self, script: default.Script) -> tuple[Atspi.Accessible | None, int]:
+    def _get_end_of_file(
+        self, script: default.Script, obj: Atspi.Accessible | None
+    ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the end of the file as (obj, offset)."""
 
-        frame = self._get_embedded_document_frame(script)
-        root = frame if frame is not None else self._get_root_object(script)
+        frame = AXUtilities.get_embedded_document_frame_for_object(obj) if obj is not None else None
+        root = frame if frame is not None else self._get_root_object(script, obj)
         if root is None:
             return None, -1
 
@@ -658,7 +654,7 @@ class CaretNavigator(Extension):
 
         obj, offset = script.utilities.get_caret_context()
         if forward:
-            next_obj, next_offset = script.utilities.next_context()
+            next_obj, next_offset = script.utilities.next_context(obj, offset)
             if next_obj == obj:
                 return next_obj, next_offset
 
@@ -696,7 +692,7 @@ class CaretNavigator(Extension):
                     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                     return next_obj, end
             return next_obj, next_offset
-        return script.utilities.previous_context()
+        return script.utilities.previous_context(obj, offset)
 
     def _move_text_selection_endpoint_by_character(
         self,
@@ -1062,13 +1058,13 @@ class CaretNavigator(Extension):
         if selection_boundary is not None:
             contents = script.utilities.get_next_line_contents(*selection_boundary)
         else:
-            contents = script.utilities.get_next_line_contents()
+            contents = script.utilities.get_next_line_contents(obj, offset)
         if caret_set_reason == CaretSetReason.TEXT_SELECTION_BY_LINE and contents:
             candidate = contents[-1] if line == contents or move_to_line_end else contents[0]
             if not self._is_navigable_object(script, candidate[0]):
                 contents = []
         if not contents:
-            last_obj, last_offset = self._get_end_of_file(script)
+            last_obj, last_offset = self._get_end_of_file(script, obj)
             boundary_line = (
                 script.utilities.get_line_contents_at_offset(*selection_boundary)
                 if selection_boundary is not None
@@ -1193,7 +1189,7 @@ class CaretNavigator(Extension):
         elif contents is None:
             contents = script.utilities.get_previous_line_contents(obj, offset)
         if not contents:
-            first_obj, first_offset = self._get_start_of_file(script)
+            first_obj, first_offset = self._get_start_of_file(script, obj)
             boundary_line = (
                 script.utilities.get_line_contents_at_offset(*selection_boundary)
                 if selection_boundary is not None
@@ -1375,7 +1371,7 @@ class CaretNavigator(Extension):
         """Moves to the start of the file."""
 
         prior_obj, _prior_offset = script.utilities.get_caret_context()
-        obj, start = self._get_start_of_file(script)
+        obj, start = self._get_start_of_file(script, prior_obj)
         if obj is None:
             return False
 
@@ -1436,7 +1432,7 @@ class CaretNavigator(Extension):
         """Moves to the end of the file."""
 
         prior_obj, _prior_offset = script.utilities.get_caret_context()
-        target_obj, target_offset = self._get_end_of_file(script)
+        target_obj, target_offset = self._get_end_of_file(script, prior_obj)
         if target_obj is None:
             return False
 

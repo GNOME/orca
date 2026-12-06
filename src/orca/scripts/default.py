@@ -511,11 +511,13 @@ class Script(script.Script):
 
         offset = AXText.get_caret_offset(event.source)
 
-        # TODO - JD: These need to be harmonized / unified / simplified.
         # Preserve the previous position if the focus event already saved this one.
-        if offset != previous_offset or obj != event.source:
-            manager.set_last_cursor_position(event.source, offset)
-        self.utilities.set_caret_context(event.source, offset)
+        manager.set_caret_position(
+            self,
+            event.source,
+            offset,
+            update_cursor_history=offset != previous_offset or obj != event.source,
+        )
 
         # The text-changed and text-selection-changed handlers already refreshed braille
         # and presented speech for these reasons. Letting caret-moved also run would

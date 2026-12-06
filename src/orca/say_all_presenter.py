@@ -628,19 +628,20 @@ class SayAllPresenter(Extension):
             tokens = ["SAY ALL PROGRESS CALLBACK: Completed", context]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        focus_manager.get_manager().set_locus_of_focus(None, context.obj, notify_script=False)
+        focus_mgr = focus_manager.get_manager()
+        focus_mgr.set_locus_of_focus(None, context.obj, notify_script=False)
         mode = (
             ActivePresentationMode.SAY_ALL
             if self._say_all_is_running
             else ActivePresentationMode.FOCUS_TRACKING
         )
-        focus_manager.get_manager().emit_region_changed(
+        focus_mgr.emit_region_changed(
             context.obj,
             context.current_offset,
             None,
             mode,
         )
-        self._script.utilities.set_caret_context(context.obj, context.current_offset)
+        focus_mgr.set_caret_position(self._script, context.obj, context.current_offset)
 
     @gsettings_registry.get_registry().gsetting(
         key=SayAllSettings.KEY_ANNOUNCE_ARTICLE,

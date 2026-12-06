@@ -486,24 +486,6 @@ class Utilities:
     def clear_content_cache(self) -> None:
         """Clears cached text content, if any."""
 
-    def set_caret_context(
-        self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
-        root: Atspi.Accessible | None = None,
-    ) -> None:
-        """Sets the caret context in root to (obj, offset)."""
-
-        if root is None:
-            if self.caret_policy is not None:
-                root = self.active_document()
-                if root is None:
-                    return
-            elif obj is None:
-                focus_manager.get_manager().clear_caret_position(self._script)
-                return
-        focus_manager.get_manager().set_caret_position(self._script, obj, offset, root=root)
-
     def get_caret_context(
         self,
         root: Atspi.Accessible | None = None,

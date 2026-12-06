@@ -829,7 +829,7 @@ class TestSayAllPresenter:
             "SAY ALL PRESENTER: Stopped Say All.",
         )
         focus_instance.emit_region_changed.assert_not_called()
-        mock_script.utilities.set_caret_context.assert_not_called()
+        focus_instance.set_caret_position.assert_not_called()
 
     @pytest.mark.parametrize(
         "caret_navigation, structural_navigation",

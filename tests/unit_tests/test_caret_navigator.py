@@ -426,7 +426,7 @@ class TestCaretNavigator:
         test_context.patch_object(navigator, "_is_navigable_object", return_value=True)
 
         assert navigator.select_next_character(mock_script, mock_event) is True
-        mock_script.utilities.next_context.assert_called_once_with()
+        mock_script.utilities.next_context.assert_called_once_with(mock_obj, 1)
         mock_script.utilities.set_caret_position.assert_called_once_with(
             mock_obj,
             2,
@@ -503,7 +503,7 @@ class TestCaretNavigator:
         )
 
         assert result == (text_obj, 9)
-        mock_script.utilities.next_context.assert_called_once_with()
+        mock_script.utilities.next_context.assert_called_once_with(text_obj, 8)
         get_character.assert_called_once_with(
             text_obj,
             8,
@@ -897,7 +897,9 @@ class TestCaretNavigator:
         navigator = CaretNavigator()
         mock_script = test_context.Mock()
         mock_script.utilities.in_document_content.return_value = False
-        test_context.patch_object(navigator, "_get_embedded_document_frame", return_value=None)
+        test_context.patch_object(
+            AXUtilities, "get_embedded_document_frame_for_object", return_value=None
+        )
         test_context.patch_object(navigator, "_get_root_object", return_value="text")
         test_context.patch_object(AXObject, "supports_text", return_value=True)
         find_deepest = test_context.patch_object(
@@ -914,7 +916,7 @@ class TestCaretNavigator:
         get_parent = test_context.patch_object(AXObject, "get_parent", return_value="scroll pane")
         test_context.patch_object(AXText, "get_character_count", return_value=34)
 
-        assert navigator._get_end_of_file(mock_script) == ("text", 34)
+        assert navigator._get_end_of_file(mock_script, "text") == ("text", 34)
         find_deepest.assert_not_called()
         mock_script.utilities.in_document_content.assert_called_once_with("text")
         get_parent.assert_not_called()
@@ -932,7 +934,9 @@ class TestCaretNavigator:
         mock_script = test_context.Mock()
         mock_script.utilities.in_document_content.return_value = True
         mock_script.utilities.next_context.return_value = (None, -1)
-        test_context.patch_object(navigator, "_get_embedded_document_frame", return_value=None)
+        test_context.patch_object(
+            AXUtilities, "get_embedded_document_frame_for_object", return_value=None
+        )
         test_context.patch_object(navigator, "_get_root_object", return_value="document")
         test_context.patch_object(
             AXUtilities,
@@ -948,7 +952,7 @@ class TestCaretNavigator:
         test_context.patch_object(AXUtilities, "is_presentational_child", return_value=False)
         test_context.patch_object(AXText, "get_character_count", return_value=10)
 
-        assert navigator._get_end_of_file(mock_script) == ("paragraph", 9)
+        assert navigator._get_end_of_file(mock_script, "paragraph") == ("paragraph", 9)
         get_parent.assert_called_once_with("static text")
         mock_script.utilities.next_context.assert_called_once_with(
             "paragraph",
@@ -969,7 +973,9 @@ class TestCaretNavigator:
         mock_script = test_context.Mock()
         mock_script.utilities.in_document_content.return_value = True
         mock_script.utilities.next_context.side_effect = [("page 2", 51), (None, -1)]
-        test_context.patch_object(navigator, "_get_embedded_document_frame", return_value=None)
+        test_context.patch_object(
+            AXUtilities, "get_embedded_document_frame_for_object", return_value=None
+        )
         test_context.patch_object(navigator, "_get_root_object", return_value="document")
         test_context.patch_object(
             AXUtilities,
@@ -986,7 +992,7 @@ class TestCaretNavigator:
         test_context.patch_object(AXUtilities, "is_presentational_child", return_value=False)
         test_context.patch_object(AXText, "get_character_count", return_value=51)
 
-        assert navigator._get_end_of_file(mock_script) == ("page 2", 51)
+        assert navigator._get_end_of_file(mock_script, "page 2") == ("page 2", 51)
         get_parent.assert_called_once_with("page 2")
         assert mock_script.utilities.next_context.call_args_list == [
             call("page 2", 50, restrict_to="document"),
