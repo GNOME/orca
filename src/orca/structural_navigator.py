@@ -478,7 +478,7 @@ class StructuralNavigator(Extension):
     ) -> Atspi.Accessible:
         # If an author put an ARIA heading inside a native heading (or vice versa), obj
         # could be the inner heading. If we treat the outer heading as as the previous heading
-        # and then set the caret context to the first position inside the outer heading, i.e.
+        # and then move to the first reading position inside the outer heading, i.e.
         # the inner heading, we'll get stuck. Thanks authors.
         if nav_type is NavigationType.HEADING:
             if ancestor := AXUtilities.find_ancestor(obj, AXUtilities.is_heading):
@@ -844,7 +844,7 @@ class StructuralNavigator(Extension):
                 presentation_manager.get_manager().present_message(dialog_title)
             return
 
-        current_object = script.utilities.get_caret_context()[0]
+        current_object = focus_manager.get_manager().resolve_caret_position(script).obj
         index = 0
         for i, row in enumerate(rows):
             if row[0] == current_object:

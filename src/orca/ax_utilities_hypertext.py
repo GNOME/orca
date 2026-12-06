@@ -611,14 +611,14 @@ class AXUtilitiesHypertext:
         return rv
 
     @staticmethod
-    def search_for_caret_context(
+    def find_reading_position(
         obj: Atspi.Accessible,
         policy: CaretPolicy,
         is_document: Callable[[Atspi.Accessible], bool],
     ) -> tuple[Atspi.Accessible, int]:
-        """Returns the caret context found by descending into obj at its caret offset."""
+        """Returns the reading position found by following the caret through embedded objects."""
 
-        tokens = ["AXUtilitiesHypertext: Searching for caret context in", obj]
+        tokens = ["AXUtilitiesHypertext: Searching for reading position in", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         container = obj

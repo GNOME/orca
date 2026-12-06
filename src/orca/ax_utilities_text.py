@@ -361,13 +361,13 @@ class AXUtilitiesText:
         return elements
 
     @staticmethod
-    def get_text_selection_endpoint_for_caret_context(
+    def get_text_selection_endpoint_for_reading_position(
         obj: Atspi.Accessible,
         offset: int,
         *,
         after_embedded_object: bool,
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the text-selection endpoint for the caret context."""
+        """Returns the text-selection endpoint for the reading position."""
 
         if AXObject.supports_text(obj):
             if offset > 0 and AXText.get_substring(obj, offset - 1, offset) == "\ufffc":
@@ -385,7 +385,7 @@ class AXUtilitiesText:
                         obj,
                     ]
                     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                    return AXUtilitiesText.get_text_selection_endpoint_for_caret_context(
+                    return AXUtilitiesText.get_text_selection_endpoint_for_reading_position(
                         child,
                         child_offset,
                         after_embedded_object=after_embedded_object,
@@ -415,13 +415,13 @@ class AXUtilitiesText:
         return None, -1
 
     @staticmethod
-    def get_caret_context_for_text_selection_endpoint(
+    def get_reading_position_for_text_selection_endpoint(
         obj: Atspi.Accessible,
         offset: int,
         *,
         endpoint_is_start: bool,
     ) -> tuple[Atspi.Accessible, int]:
-        """Returns the caret context represented by a text-selection endpoint."""
+        """Returns the reading position represented by a text-selection endpoint."""
 
         embedded_offset = offset if endpoint_is_start else offset - 1
         if embedded_offset < 0:
@@ -445,7 +445,7 @@ class AXUtilitiesText:
             obj,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        return AXUtilitiesText.get_caret_context_for_text_selection_endpoint(
+        return AXUtilitiesText.get_reading_position_for_text_selection_endpoint(
             child,
             child_offset,
             endpoint_is_start=endpoint_is_start,

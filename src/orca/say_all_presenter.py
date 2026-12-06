@@ -467,7 +467,7 @@ class SayAllPresenter(Extension):
         say_all_by_sentence = self.get_style() == "sentence"
 
         if offset is None:
-            offset = self._script.utilities.get_caret_context()[-1] or 0
+            offset = focus_manager.get_manager().resolve_caret_position(self._script).offset
 
         restrict_to = AXUtilities.get_embedded_document_frame_for_object(obj)
         if restrict_to is None and (AXUtilities.is_text(obj) or AXUtilities.is_terminal(obj)):

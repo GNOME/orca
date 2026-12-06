@@ -295,7 +295,8 @@ class Script(default.Script):
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             if prior_obj is None:
-                prior_obj, prior_offset = self.utilities.get_caret_context(
+                _root, prior_obj, prior_offset = focus_manager.get_manager().resolve_caret_position(
+                    self,
                     document,
                     search_if_needed=False,
                 )
@@ -428,12 +429,12 @@ class Script(default.Script):
         tokens = ["WEB: updating braille via line contents:", handled_reason, obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        # TODO - JD: Getting the caret context can, by side effect, update it. This in turn
+        # TODO - JD: Resolving the reading position also updates its history. This in turn
         # can prevent us from presenting table column headers when braille is enabled because
         # we think they are not "new." Commit bd877203f0 addressed that, but we need to stop
         # such side effects from happening in the first place.
         if offset is None:
-            obj, offset = self.utilities.get_caret_context(document)
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self, document)
         if offset > 0 and is_content_editable and self.utilities.treat_as_text_object(obj):
             offset = min(offset, AXText.get_character_count(obj))
 
@@ -521,7 +522,9 @@ class Script(default.Script):
             self.utilities.is_document(new_focus)
             and old_focus == focus_manager.get_manager().get_active_window()
         ):
-            context_obj, context_offset = self.utilities.get_caret_context(document)
+            _root, context_obj, context_offset = focus_manager.get_manager().resolve_caret_position(
+                self, document
+            )
             if context_obj and AXObject.is_valid(context_obj):
                 new_focus, caret_offset = context_obj, context_offset
 
@@ -714,7 +717,9 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        obj, offset = self.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(
+            self, active_document
+        )
         if not AXObject.is_valid(obj):
             self.utilities.clear_content_cache()
             if active_document is not None:
@@ -786,12 +791,12 @@ class Script(default.Script):
             if summary:
                 presentation_manager.get_manager().present_message(summary)
 
-        obj, offset = self.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self)
         if not AXUtilities.is_busy(event.source):
             document_presenter.get_presenter().update_mode_if_needed(self, focus, obj)
 
         if not obj:
-            msg = "WEB: Could not get caret context"
+            msg = "WEB: Could not resolve reading position"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
@@ -906,7 +911,9 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        obj, offset = self.utilities.get_caret_context(document, search_if_needed=False)
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(
+            self, document, search_if_needed=False
+        )
         tokens = ["WEB: Context: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
@@ -935,7 +942,7 @@ class Script(default.Script):
 
         if reason == TextEventReason.MOUSE_PRIMARY_BUTTON:
             if (event.source, event.detail1) == (obj, offset):
-                msg = "WEB: Event is for current caret context."
+                msg = "WEB: Event is for the current reading position."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 
@@ -1087,15 +1094,15 @@ class Script(default.Script):
         if event.source == focus:
             msg = "WEB: Dumping cache: source is focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.utilities.dump_cache(document, preserve_context=True)
+            self.utilities.dump_cache(document, preserve_position=True)
         elif focus_manager.get_manager().focus_is_dead():
             msg = "WEB: Dumping cache: dead focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.utilities.dump_cache(document, preserve_context=True)
+            self.utilities.dump_cache(document, preserve_position=True)
         elif AXUtilities.find_ancestor(focus, lambda x: x == event.source):
             msg = "WEB: Dumping cache: source is ancestor of focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.utilities.dump_cache(document, preserve_context=True)
+            self.utilities.dump_cache(document, preserve_position=True)
         else:
             msg = "WEB: Not dumping full cache"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1125,7 +1132,7 @@ class Script(default.Script):
             focused = AXUtilities.get_focused_object(event.any_data)
             if focused:
                 notify = not self.utilities.treat_as_text_object(focused)
-                tokens = ["WEB: Setting locusOfFocus and caret context to", focused]
+                tokens = ["WEB: Setting locus of focus and reading position to", focused]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 focus_manager.get_manager().set_locus_of_focus(event, focused, notify)
                 focus_manager.get_manager().set_caret_position(self, focused, 0, root=document)
@@ -1163,15 +1170,15 @@ class Script(default.Script):
             if event.source == focus:
                 msg = "WEB: Dumping cache: source is focus"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.dump_cache(document, preserve_context=True)
+                self.utilities.dump_cache(document, preserve_position=True)
             elif focus_manager.get_manager().focus_is_dead():
                 msg = "WEB: Dumping cache: dead focus"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.dump_cache(document, preserve_context=True)
+                self.utilities.dump_cache(document, preserve_position=True)
             elif AXUtilities.find_ancestor(focus, lambda x: x == event.source):
                 msg = "WEB: Dumping cache: source is ancestor of focus"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
-                self.utilities.dump_cache(document, preserve_context=True)
+                self.utilities.dump_cache(document, preserve_position=True)
             else:
                 msg = "WEB: Not dumping full cache"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1371,8 +1378,8 @@ class Script(default.Script):
                 focus_manager.get_manager().set_locus_of_focus(event, event.source)
             return True
 
-        obj, offset = self.utilities.get_caret_context(document)
-        tokens = ["WEB: Caret context is", obj, ", ", offset]
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self, document)
+        tokens = ["WEB: Reading position is", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if not AXObject.is_valid(obj) or prev_document != document:
@@ -1381,7 +1388,7 @@ class Script(default.Script):
             self.utilities.clear_content_cache()
             focus_manager.get_manager().clear_caret_position(self, document)
 
-            obj, offset = AXUtilities.search_for_caret_context(
+            obj, offset = AXUtilities.find_reading_position(
                 event.source, self.utilities.caret_policy, self.utilities.is_document
             )
             if obj:
@@ -1390,7 +1397,7 @@ class Script(default.Script):
                 focus_manager.get_manager().set_locus_of_focus(event, obj)
                 focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
             else:
-                msg = "WEB: Search for caret context failed"
+                msg = "WEB: Search for reading position failed"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
 
         if not (AXUtilities.is_focusable(event.source) and AXUtilities.is_focused(event.source)):
@@ -1549,7 +1556,7 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        obj, _offset = self.utilities.get_caret_context()
+        obj = focus_manager.get_manager().resolve_caret_position(self).obj
         ancestor = AXUtilities.get_common_ancestor(obj, event.source)
         if ancestor and self.utilities.is_text_block_element(ancestor):
             msg = "WEB: Ignoring: Common ancestor of context and event source is text block"
@@ -1631,7 +1638,7 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        obj, _offset = self.utilities.get_caret_context()
+        obj = focus_manager.get_manager().resolve_caret_position(self).obj
         if (
             obj
             and obj != event.source
@@ -1647,7 +1654,7 @@ class Script(default.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 
-            obj, _offset = self.utilities.get_caret_context()
+            obj = focus_manager.get_manager().resolve_caret_position(self).obj
             if obj:
                 focus_manager.get_manager().set_locus_of_focus(event, obj, notify_script=False)
 
@@ -1719,7 +1726,7 @@ class Script(default.Script):
         if focus_manager.get_manager().focus_is_dead():
             msg = "WEB: Dumping cache: dead focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            self.utilities.dump_cache(document, preserve_context=True)
+            self.utilities.dump_cache(document, preserve_position=True)
 
             if AXUtilities.is_focused(event.source):
                 msg = "WEB: Event handled: Setting locusOfFocus to event source"

@@ -36,6 +36,7 @@ from gi.repository import Atspi
 from . import (
     braille,
     debug,
+    focus_manager,
     generator,
     math_presenter,
     messages,
@@ -214,7 +215,7 @@ class BrailleGenerator(generator.Generator):
         result = []
         last_region = None
         focused_region = None
-        obj, offset = self._script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
         original_context = self._context
         for i, content in enumerate(contents):
             acc, start, end, string = content

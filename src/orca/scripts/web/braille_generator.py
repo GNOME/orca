@@ -33,7 +33,7 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from orca import braille, braille_generator, debug, messages, object_properties
+from orca import braille, braille_generator, debug, focus_manager, messages, object_properties
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 from orca.generator_context import ContentItem, ContentPosition
@@ -303,7 +303,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         result = []
         contents = self._script.utilities.filter_contents_for_presentation(contents, True)
 
-        obj, offset = self._script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
         index = self._script.utilities.find_object_in_contents(obj, offset, contents)
 
         last_region = None

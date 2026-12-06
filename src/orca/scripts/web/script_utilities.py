@@ -308,9 +308,9 @@ class Utilities(script_utilities.Utilities):
     def dump_cache(
         self,
         document: Atspi.Accessible | None = None,
-        preserve_context: bool = False,
+        preserve_position: bool = False,
     ) -> None:
-        """Dumps all cached information about objects, and by default the caret context."""
+        """Clears cached object data and, by default, the document's reading position."""
 
         if not AXObject.is_valid(document):
             document = self.active_document()
@@ -318,13 +318,13 @@ class Utilities(script_utilities.Utilities):
         tokens = [
             "WEB: Clearing cached info for",
             document,
-            "Preserving context:",
-            preserve_context,
+            "Preserving reading position:",
+            preserve_position,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         self.clear_content_cache()
         preserve_key = None
-        if preserve_context:
+        if preserve_position:
             preserve_key = self.get_caret_root_key(document)
         elif document is not None:
             focus_manager.get_manager().clear_caret_position(self._script, document)
@@ -333,7 +333,7 @@ class Utilities(script_utilities.Utilities):
     def clear_cached_objects(self, *, preserve_key: int | None = None) -> None:
         """Clears cached object details."""
 
-        # TODO - JD: Should callers instead call dump_cache with preserve_context=True?
+        # TODO - JD: Should callers instead call dump_cache with preserve_position=True?
 
         debug.print_message(debug.LEVEL_INFO, "WEB: cleaning up cached objects", True)
         self._cache.clear_object_decisions("web clear cached objects")
@@ -547,10 +547,10 @@ class Utilities(script_utilities.Utilities):
         *,
         include_current: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the next viable/valid caret context given obj and offset."""
+        """Returns the next reading position given obj and offset."""
 
         if obj is None:
-            obj, offset = self.get_caret_context()
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         if include_current and offset >= 0 and self.treat_as_text_object(obj):
             text = AXText.get_all_text(obj)
@@ -582,10 +582,10 @@ class Utilities(script_utilities.Utilities):
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the previous viable/valid caret context given obj and offset."""
+        """Returns the previous reading position given obj and offset."""
 
         if obj is None:
-            obj, offset = self.get_caret_context()
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         prev_obj, prev_offset = AXUtilities.find_previous_context(obj, offset, self.caret_policy)
         if skip_space:
@@ -606,7 +606,7 @@ class Utilities(script_utilities.Utilities):
         return prev_obj, prev_offset
 
     def last_context(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
-        """Returns the last viable/valid caret context in root."""
+        """Returns the last reading position in root."""
 
         offset = 0
         if self.treat_as_text_object(root):
@@ -1837,7 +1837,7 @@ class Utilities(script_utilities.Utilities):
         """Returns a list of (obj, start, end, string) tuples for the previous line."""
 
         if obj is None:
-            obj, offset = self.get_caret_context()
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         tokens = ["WEB: Current context is: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -1847,7 +1847,7 @@ class Utilities(script_utilities.Utilities):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self.clear_cached_objects()
 
-            obj, offset = self.get_caret_context()
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
             tokens = ["WEB: Now Current context is: ", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
@@ -1914,7 +1914,7 @@ class Utilities(script_utilities.Utilities):
         """Returns a list of (obj, start, end, string) tuples for the next line."""
 
         if obj is None:
-            obj, offset = self.get_caret_context()
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         tokens = ["WEB: Current context is: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -1924,7 +1924,7 @@ class Utilities(script_utilities.Utilities):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self.clear_cached_objects()
 
-            obj, offset = self.get_caret_context()
+            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
             tokens = ["WEB: Now Current context is: ", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
@@ -2947,7 +2947,7 @@ class Utilities(script_utilities.Utilities):
             # cache in _handleEventForRemovedSelectableChild. Also, if it is needed, should
             # it be recursive?
             AXObject.clear_cache(event.source, False, "Handling event for removed child.")
-            obj, offset = AXUtilities.search_for_caret_context(
+            obj, offset = AXUtilities.find_reading_position(
                 event.source, self.caret_policy, self.is_document
             )
             if obj is None:
@@ -2970,7 +2970,7 @@ class Utilities(script_utilities.Utilities):
         return False
 
     def first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
-        """Returns the first viable/valid caret context given obj and offset."""
+        """Returns the first reading position at or after obj and offset."""
 
         self._cache.clear_reading_position_eligibility("web first context")
         rv = self._first_context(obj, offset)
@@ -2978,9 +2978,9 @@ class Utilities(script_utilities.Utilities):
         return rv
 
     def _first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
-        """Returns the first viable caret context at or after obj, offset."""
+        """Returns the first reading position at or after obj, offset."""
 
-        tokens = ["WEB: Looking for first caret context for", obj, ", ", offset]
+        tokens = ["WEB: Looking for first reading position for", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         role = AXObject.get_role(obj)
@@ -2996,7 +2996,7 @@ class Utilities(script_utilities.Utilities):
             and not self.treat_as_div(obj, offset)
         ):
             first_child = AXObject.get_child(obj, 0)
-            tokens = ["WEB: Will look in child", first_child, "for first caret context"]
+            tokens = ["WEB: Will look in child", first_child, "for first reading position"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return self._first_context(first_child, 0)
 
@@ -3010,7 +3010,7 @@ class Utilities(script_utilities.Utilities):
         if AXUtilities.is_valid_position(obj, offset, self.caret_policy):
             if not treat_as_text:
                 offset = 0
-            tokens = ["WEB: First caret context is", obj, ", ", offset]
+            tokens = ["WEB: First reading position is", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return obj, offset
 
@@ -3024,7 +3024,7 @@ class Utilities(script_utilities.Utilities):
     def _first_context_at_text_end(
         self, obj: Atspi.Accessible, offset: int, length: int
     ) -> tuple[Atspi.Accessible, int]:
-        """Returns the first caret context when offset is at or past the end of obj's text."""
+        """Returns the first reading position when offset is at or past the end of obj's text."""
 
         if (
             self.is_content_editable_with_embedded_objects(obj)
@@ -3045,7 +3045,7 @@ class Utilities(script_utilities.Utilities):
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             else:
                 tokens = [
-                    "WEB: First caret context at end of contenteditable",
+                    "WEB: First reading position at end of contenteditable",
                     obj,
                     "is next context",
                     next_obj,
@@ -3056,7 +3056,7 @@ class Utilities(script_utilities.Utilities):
                 return next_obj, next_offset
 
         tokens = [
-            "WEB: First caret context at end of",
+            "WEB: First reading position at end of",
             obj,
             ", ",
             offset,
@@ -3071,7 +3071,7 @@ class Utilities(script_utilities.Utilities):
     def _first_context_in_child(
         self, obj: Atspi.Accessible, offset: int
     ) -> tuple[Atspi.Accessible, int]:
-        """Returns the first caret context found by descending into the child at offset."""
+        """Returns the first reading position found by descending into the child at offset."""
 
         child = AXUtilities.find_child_at_offset(obj, offset)
         if not child:
@@ -3090,7 +3090,7 @@ class Utilities(script_utilities.Utilities):
             next_obj, next_offset = self.next_context(obj, offset)
             if next_obj:
                 tokens = [
-                    "WEB: First caret context at end of empty anchor",
+                    "WEB: First reading position at end of empty anchor",
                     obj,
                     "is next context",
                     next_obj,
@@ -3112,6 +3112,13 @@ class Utilities(script_utilities.Utilities):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return obj, offset
 
-        tokens = ["WEB: Looking in child", child, "for first caret context for", obj, ", ", offset]
+        tokens = [
+            "WEB: Looking in child",
+            child,
+            "for first reading position for",
+            obj,
+            ", ",
+            offset,
+        ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return self._first_context(child, 0)

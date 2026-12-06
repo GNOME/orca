@@ -815,7 +815,7 @@ class TextSelectionManager:
         snapshot: _TextSelectionSnapshot,
         new_focus_object: Atspi.Accessible,
         new_focus_offset: int,
-        new_caret_context_object: Atspi.Accessible,
+        new_caret_object: Atspi.Accessible,
         *,
         selection_forward: bool,
         event: input_event.InputEvent | None,
@@ -834,19 +834,19 @@ class TextSelectionManager:
         result = self._apply_selection_with_document_interface(
             snapshot,
             new_focus,
-            new_caret_context_object,
+            new_caret_object,
         )
         if result is None and new_focus.accessible_object == snapshot.focus.accessible_object:
             result = self._apply_selection_within_text_object(
                 snapshot,
                 new_focus,
-                new_caret_context_object,
+                new_caret_object,
             )
         elif result is None:
             result = self._apply_selection_across_text_objects(
                 snapshot,
                 new_focus,
-                new_caret_context_object,
+                new_caret_object,
                 selection_forward,
             )
 
@@ -870,7 +870,7 @@ class TextSelectionManager:
     def _apply_selection_with_document_interface(
         snapshot: _TextSelectionSnapshot,
         new_focus: _TextSelectionEndpoint,
-        new_caret_context_object: Atspi.Accessible,
+        new_caret_object: Atspi.Accessible,
     ) -> _TextSelectionResult | None:
         """Applies selection through the document interface when available."""
 
@@ -902,7 +902,7 @@ class TextSelectionManager:
         )
         return _TextSelectionResult(
             True,
-            (new_caret_context_object,),
+            (new_caret_object,),
             snapshot.anchor if selection_exists else None,
             pending_change,
         )
@@ -911,7 +911,7 @@ class TextSelectionManager:
         self,
         snapshot: _TextSelectionSnapshot,
         new_focus: _TextSelectionEndpoint,
-        new_caret_context_object: Atspi.Accessible,
+        new_caret_object: Atspi.Accessible,
     ) -> _TextSelectionResult:
         """Applies selection within one object through AtspiText."""
 
@@ -947,7 +947,7 @@ class TextSelectionManager:
 
         return _TextSelectionResult(
             succeeded,
-            (new_caret_context_object,),
+            (new_caret_object,),
             snapshot.anchor if snapshot.anchor != new_focus else None,
         )
 
@@ -955,7 +955,7 @@ class TextSelectionManager:
         self,
         snapshot: _TextSelectionSnapshot,
         new_focus: _TextSelectionEndpoint,
-        new_caret_context_object: Atspi.Accessible,
+        new_caret_object: Atspi.Accessible,
         selection_forward: bool,
     ) -> _TextSelectionResult:
         """Applies a cross-object selection through the AtspiText fallback."""
@@ -1024,7 +1024,7 @@ class TextSelectionManager:
         selection_exists = snapshot.anchor != new_focus
         return _TextSelectionResult(
             True,
-            (source_object, new_caret_context_object),
+            (source_object, new_caret_object),
             snapshot.anchor if selection_exists else None,
         )
 

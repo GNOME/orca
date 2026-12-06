@@ -1687,7 +1687,9 @@ class BraillePresenter(Extension):
             ActivePresentationMode.STRUCTURAL_NAVIGATOR,
             ActivePresentationMode.TABLE_NAVIGATOR,
         ):
-            caret_obj, caret_offset = script.utilities.get_caret_context(search_if_needed=False)
+            _root, caret_obj, caret_offset = manager.resolve_caret_position(
+                script, search_if_needed=False
+            )
             if caret_obj is not None:
                 obj, offset = caret_obj, caret_offset
         elif mode == ActivePresentationMode.FOCUS_TRACKING or obj is None:

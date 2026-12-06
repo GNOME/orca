@@ -327,7 +327,7 @@ class DocumentPresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        obj, _offset = script.utilities.get_caret_context(document)
+        obj = focus_manager.get_manager().resolve_caret_position(script, document).obj
 
         if in_focus_mode and not use_focus_mode:
             parent = AXObject.get_parent(obj)
@@ -597,7 +597,7 @@ class DocumentPresenter(Extension):
             return True
 
         use_focus = not self.in_focus_mode(script.app)
-        obj, _offset = script.utilities.get_caret_context(document)
+        obj = focus_manager.get_manager().resolve_caret_position(script, document).obj
         if event is not None and use_focus:
             AXObject.grab_focus(obj)
 
@@ -1087,7 +1087,7 @@ class DocumentPresenter(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         offset = max(offset, start)
-        context = script.utilities.get_caret_context(document)
+        prior_position = focus_manager.get_manager().resolve_caret_position(script, document)
         focus_manager.get_manager().set_caret_position(script, obj, offset, root=document)
 
         focus = focus_manager.get_manager().get_locus_of_focus()
@@ -1104,15 +1104,14 @@ class DocumentPresenter(Extension):
             return False
 
         if self._made_find_announcement:
-            context_obj, context_offset = context
-            if context_obj == obj and context_offset == offset:
+            if prior_position.obj == obj and prior_position.offset == offset:
                 msg = "DOCUMENT PRESENTER: Find result location is unchanged. Not presenting."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
 
             if self.get_only_speak_changed_lines():
                 context_rect = AXText.get_range_rect(
-                    context_obj, context_offset, context_offset + 1
+                    prior_position.obj, prior_position.offset, prior_position.offset + 1
                 )
                 current_rect = AXText.get_range_rect(obj, offset, offset + 1)
                 if AXUtilities.rects_are_on_same_line(context_rect, current_rect):

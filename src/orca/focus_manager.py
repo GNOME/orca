@@ -305,6 +305,55 @@ class FocusManager:
                     positions.latest = saved
         return positions.latest
 
+    def resolve_caret_position(
+        self, script: Script, root: Atspi.Accessible | None = None, *, search_if_needed: bool = True
+    ) -> CaretPosition:
+        """Resolves the reading position using the saved position, document caret, or focus."""
+
+        utilities = script.utilities
+        policy = utilities.get_caret_policy()
+        if policy is not None and not AXObject.is_valid(root):
+            root = utilities.active_document()
+
+        position = None
+        if root is not None:
+            position = self.get_caret_position(script, root)
+        elif policy is None:
+            position = self.get_caret_position_for_focus(script)
+
+        if policy is not None and root is not None:
+            if position is None or not utilities.is_top_level_document(root):
+                if not search_if_needed:
+                    return CaretPosition(root, None, -1)
+                obj, offset = AXUtilities.find_reading_position(root, policy, utilities.is_document)
+            else:
+                obj, offset = position.obj, position.offset
+            # Hypertext presentation uses the preceding position, including on a cache hit.
+            position = self.set_caret_position(script, obj, offset, root=root)
+
+        if position is not None:
+            tokens = [
+                "FOCUS MANAGER: Returning reading position",
+                position.obj,
+                position.offset,
+                "in",
+                position.root,
+            ]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            return position
+
+        if (root is not None or policy is not None) and not search_if_needed:
+            return CaretPosition(root, None, -1)
+        obj = self.get_locus_of_focus()
+        if root is not None and not AXUtilities.is_ancestor(obj, root, inclusive=True):
+            return CaretPosition(root, None, -1)
+        offset = (
+            AXText.get_caret_offset(obj) if policy is None or AXObject.supports_text(obj) else 0
+        )
+        tokens = ["FOCUS MANAGER: Returning focus and caret offset", obj, offset]
+        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        return CaretPosition(root, obj, offset)
+
     def clear_caret_position(self, script: Script, root: Atspi.Accessible | None = None) -> None:
         """Clears the position in root, or the latest position if no root was supplied."""
 
@@ -330,8 +379,8 @@ class FocusManager:
         *,
         root: Atspi.Accessible | None = None,
         update_cursor_history: bool = False,
-    ) -> None:
-        """Saves the script's reading position and optionally records it in cursor history."""
+    ) -> CaretPosition:
+        """Saves and returns the reading position, optionally recording it in cursor history."""
 
         positions = self._caret_positions.get(script)
         if positions is None:
@@ -359,6 +408,7 @@ class FocusManager:
                 positions.prior[key] = previous
                 positions.documents[key] = position
         positions.latest = position
+        return position
 
     def prune_caret_positions(
         self, script: Script, *, clear_prior: bool = False, preserve_key: int | None = None

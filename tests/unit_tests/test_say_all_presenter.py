@@ -613,8 +613,6 @@ class TestSayAllPresenter:
 
         test_context.patch_object(speech_presenter.get_presenter(), "say_all", return_value=None)
 
-        mock_script.utilities.get_caret_context.return_value = ("obj", 10)
-
         result = presenter.say_all(mock_script, None)
         assert result is True
 

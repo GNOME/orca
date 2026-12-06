@@ -431,8 +431,8 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Extends a text selection by executing command."""
 
-        caret_obj, caret_offset = script.utilities.get_caret_context()
-        obj, offset = AXUtilities.get_text_selection_endpoint_for_caret_context(
+        _root, caret_obj, caret_offset = focus_manager.get_manager().resolve_caret_position(script)
+        obj, offset = AXUtilities.get_text_selection_endpoint_for_reading_position(
             caret_obj,
             caret_offset,
             after_embedded_object=not selection_forward,
@@ -447,8 +447,10 @@ class CaretNavigator(Extension):
         if not command(script, event, False):
             return False
 
-        new_caret_obj, new_caret_offset = script.utilities.get_caret_context()
-        new_obj, new_offset = AXUtilities.get_text_selection_endpoint_for_caret_context(
+        _root, new_caret_obj, new_caret_offset = focus_manager.get_manager().resolve_caret_position(
+            script
+        )
+        new_obj, new_offset = AXUtilities.get_text_selection_endpoint_for_reading_position(
             new_caret_obj,
             new_caret_offset,
             after_embedded_object=selection_forward,
@@ -480,7 +482,7 @@ class CaretNavigator(Extension):
         root = script.utilities.active_document()
         if root is None:
             if obj is None:
-                obj, _offset = script.utilities.get_caret_context()
+                obj = focus_manager.get_manager().resolve_caret_position(script).obj
             if AXObject.supports_text(obj):
                 root = obj
 
@@ -623,7 +625,7 @@ class CaretNavigator(Extension):
 
         return obj, offset
 
-    def _get_caret_context_for_collapsing_selection(
+    def _get_selection_boundary(
         self,
         selection_root: Atspi.Accessible | None,
         *,
@@ -639,7 +641,7 @@ class CaretNavigator(Extension):
         target_obj, target_offset = end if forward else start
         if target_obj is None:
             return None
-        return AXUtilities.get_caret_context_for_text_selection_endpoint(
+        return AXUtilities.get_reading_position_for_text_selection_endpoint(
             target_obj,
             target_offset,
             endpoint_is_start=not forward,
@@ -652,7 +654,7 @@ class CaretNavigator(Extension):
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the context for moving a text-selection endpoint by character."""
 
-        obj, offset = script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
         if forward:
             next_obj, next_offset = script.utilities.next_context(obj, offset)
             if next_obj == obj:
@@ -745,7 +747,7 @@ class CaretNavigator(Extension):
         """Moves to the next character."""
 
         selection_root = self._get_root_object(script)
-        context = self._get_caret_context_for_collapsing_selection(
+        context = self._get_selection_boundary(
             selection_root,
             forward=True,
         )
@@ -796,7 +798,7 @@ class CaretNavigator(Extension):
         """Moves to the previous character."""
 
         selection_root = self._get_root_object(script)
-        context = self._get_caret_context_for_collapsing_selection(
+        context = self._get_selection_boundary(
             selection_root,
             forward=False,
         )
@@ -867,7 +869,7 @@ class CaretNavigator(Extension):
         selection_boundary = None
         if not caret_set_reason.is_text_selection():
             selection_root = self._get_root_object(script)
-            selection_boundary = self._get_caret_context_for_collapsing_selection(
+            selection_boundary = self._get_selection_boundary(
                 selection_root,
                 forward=True,
             )
@@ -955,7 +957,7 @@ class CaretNavigator(Extension):
         selection_boundary = None
         if not caret_set_reason.is_text_selection():
             selection_root = self._get_root_object(script)
-            selection_boundary = self._get_caret_context_for_collapsing_selection(
+            selection_boundary = self._get_selection_boundary(
                 selection_root,
                 forward=False,
             )
@@ -1034,7 +1036,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg)
             return True
 
-        obj, offset = script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
         if obj is None:
             return False
 
@@ -1051,7 +1053,7 @@ class CaretNavigator(Extension):
         selection_root = None
         if not caret_set_reason.is_text_selection():
             selection_root = self._get_root_object(script, obj)
-            selection_boundary = self._get_caret_context_for_collapsing_selection(
+            selection_boundary = self._get_selection_boundary(
                 selection_root,
                 forward=True,
             )
@@ -1153,7 +1155,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg)
             return True
 
-        obj, offset = script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
         if obj is None:
             return False
 
@@ -1180,7 +1182,7 @@ class CaretNavigator(Extension):
         selection_root = None
         if not caret_set_reason.is_text_selection():
             selection_root = self._get_root_object(script, obj)
-            selection_boundary = self._get_caret_context_for_collapsing_selection(
+            selection_boundary = self._get_selection_boundary(
                 selection_root,
                 forward=False,
             )
@@ -1257,7 +1259,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the start of the line."""
 
-        obj, offset = script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
         line = script.utilities.get_line_contents_at_offset(obj, offset)
         if not (line and line[0]):
             return False
@@ -1312,7 +1314,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the end of the line."""
 
-        obj, offset = script.utilities.get_caret_context()
+        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
         line = script.utilities.get_line_contents_at_offset(obj, offset)
         if not (line and line[0]):
             return False
@@ -1370,7 +1372,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the start of the file."""
 
-        prior_obj, _prior_offset = script.utilities.get_caret_context()
+        prior_obj = focus_manager.get_manager().resolve_caret_position(script).obj
         obj, start = self._get_start_of_file(script, prior_obj)
         if obj is None:
             return False
@@ -1431,7 +1433,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the end of the file."""
 
-        prior_obj, _prior_offset = script.utilities.get_caret_context()
+        prior_obj = focus_manager.get_manager().resolve_caret_position(script).obj
         target_obj, target_offset = self._get_end_of_file(script, prior_obj)
         if target_obj is None:
             return False

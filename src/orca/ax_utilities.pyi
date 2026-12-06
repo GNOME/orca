@@ -305,7 +305,7 @@ class AXUtilities:
         obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
     ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod
-    def search_for_caret_context(
+    def find_reading_position(
         obj: Atspi.Accessible,
         policy: CaretPolicy,
         is_document: Callable[[Atspi.Accessible], bool],
@@ -1601,14 +1601,14 @@ class AXUtilities:
 
     # From ax_utilities_text.py
     @staticmethod
-    def get_text_selection_endpoint_for_caret_context(
+    def get_text_selection_endpoint_for_reading_position(
         obj: Atspi.Accessible,
         offset: int,
         *,
         after_embedded_object: bool,
     ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod
-    def get_caret_context_for_text_selection_endpoint(
+    def get_reading_position_for_text_selection_endpoint(
         obj: Atspi.Accessible,
         offset: int,
         *,

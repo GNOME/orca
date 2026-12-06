@@ -408,7 +408,9 @@ class TestDocumentPresenter:
         # Set up mock script
         mock_script = MagicMock()
         mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mock_script.utilities.get_caret_context.return_value = (None, 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=None, offset=0
+        )
         script_manager = mocks["orca.script_manager"]
         script_manager.get_manager.return_value.get_active_script.return_value = mock_script
 
@@ -438,7 +440,9 @@ class TestDocumentPresenter:
         # Set up mock script
         mock_script = MagicMock()
         mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mock_script.utilities.get_caret_context.return_value = (None, 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=None, offset=0
+        )
         script_manager = mocks["orca.script_manager"]
         script_manager.get_manager.return_value.get_active_script.return_value = mock_script
 
@@ -470,7 +474,9 @@ class TestDocumentPresenter:
         # Set up mock script
         mock_script = MagicMock()
         mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mock_script.utilities.get_caret_context.return_value = (None, 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=None, offset=0
+        )
         mock_script.utilities.get_line_contents_at_offset.return_value = ["test content"]
         mock_script.utilities.get_find_results_count.return_value = "1 of 5"
         script_manager = mocks["orca.script_manager"]
@@ -513,7 +519,9 @@ class TestDocumentPresenter:
         # Set up mock script
         mock_script = MagicMock()
         mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 5)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=5
+        )
         script_manager = mocks["orca.script_manager"]
         script_manager.get_manager.return_value.get_active_script.return_value = mock_script
 
@@ -1081,7 +1089,9 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=0
+        )
 
         struct_nav = mocks["orca.structural_navigator"]
         caret_nav = mocks["orca.caret_navigator"]
@@ -1111,7 +1121,9 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=0
+        )
 
         caret_nav = mocks["orca.caret_navigator"]
         nav_mock = caret_nav.get_navigator.return_value
@@ -1146,7 +1158,9 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=0
+        )
 
         caret_nav = mocks["orca.caret_navigator"]
         nav_mock = caret_nav.get_navigator.return_value
@@ -1276,7 +1290,9 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=0
+        )
 
         caret_nav = mocks["orca.caret_navigator"]
         nav_mock = caret_nav.get_navigator.return_value
@@ -1313,7 +1329,9 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=0
+        )
 
         for name in ("orca.caret_navigator", "orca.structural_navigator", "orca.table_navigator"):
             nav_mock = mocks[name].get_navigator.return_value
@@ -2302,7 +2320,9 @@ class TestDocumentPresenter:
         mock_doc = MagicMock()
         mock_script.utilities.get_top_level_document_for_object.return_value = mock_doc
         mock_script.utilities.in_document_content.return_value = True
-        mock_script.utilities.get_caret_context.return_value = (MagicMock(), 0)
+        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
+            obj=MagicMock(), offset=0
+        )
 
         caret_nav = mocks["orca.caret_navigator"]
         nav_mock = caret_nav.get_navigator.return_value
