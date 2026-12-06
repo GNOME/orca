@@ -510,7 +510,7 @@ class CaretNavigator(Extension):
         script.utilities.set_caret_position(
             obj,
             offset,
-            document=root,
+            root=root,
             reason=reason,
         )
 

@@ -54,12 +54,14 @@ from .ax_utilities import AXUtilities
 from .enums import TextUnit
 
 if TYPE_CHECKING:
+    from .ax_utilities_hypertext import CaretPolicy
     from .enums import CaretSetReason
 
 
 class Utilities:
     """Utilities for providing app/toolkit-specific information about objects and events."""
 
+    caret_policy: CaretPolicy | None = None
     ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
     def __init__(self, script):
@@ -471,44 +473,92 @@ class Utilities:
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return ""
 
+    def get_caret_root_key(self, root: Atspi.Accessible) -> int:
+        """Returns the key for remembering the reading position in root."""
+
+        return hash(root)
+
+    def get_prior_context(
+        self, root: Atspi.Accessible | None = None
+    ) -> tuple[Atspi.Accessible | None, int]:
+        """Returns the previous reading position in root, if available."""
+
+        if not AXObject.is_valid(root):
+            root = self.active_document()
+        position = focus_manager.get_manager().get_caret_position(self._script, root, prior=True)
+        return (position.obj, position.offset) if position else (None, -1)
+
     def clear_caret_context(
         self,
-        document: Atspi.Accessible | None = None,
+        root: Atspi.Accessible | None = None,
     ) -> None:
         """Clears the caret context."""
 
-        focus_manager.get_manager().set_caret_position(self._script, None, -1, root=document)
+        focus_manager.get_manager().clear_caret_position(self._script, root)
 
     def set_caret_context(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
-        document: Atspi.Accessible | None = None,
+        root: Atspi.Accessible | None = None,
     ) -> None:
-        """Sets the caret context in document to (obj, offset)."""
+        """Sets the caret context in root to (obj, offset)."""
 
-        focus_manager.get_manager().set_caret_position(self._script, obj, offset, root=document)
+        if root is None:
+            if self.caret_policy is not None:
+                root = self.active_document()
+                if root is None:
+                    return
+            elif obj is None:
+                self.clear_caret_context()
+                return
+        focus_manager.get_manager().set_caret_position(self._script, obj, offset, root=root)
 
     def get_caret_context(
         self,
-        document: Atspi.Accessible | None = None,
-        search_if_needed: bool = True,  # pylint: disable=unused-argument
+        root: Atspi.Accessible | None = None,
+        search_if_needed: bool = True,
     ) -> tuple[Atspi.Accessible, int]:
         """Returns an (obj, offset) tuple representing the current location."""
 
         manager = focus_manager.get_manager()
-        focus = manager.get_locus_of_focus()
-        position = manager.get_caret_position(self._script, document)
-        if position is not None and position.obj == focus:
-            tokens = ["SCRIPT UTILITIES: Returning cached caret context", focus, position.offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return focus, position.offset
+        policy = self.caret_policy
+        if policy is not None and not AXObject.is_valid(root):
+            root = self.active_document()
 
-        if position is not None:
-            self.clear_caret_context(document)
-        obj = focus
-        offset = AXText.get_caret_offset(obj)
-        tokens = ["SCRIPT UTILITIES: Returning focus + caret offset", obj, offset]
+        position = None
+        if root is not None:
+            position = manager.get_caret_position(self._script, root)
+        elif policy is None:
+            position = manager.get_caret_position_for_focus(self._script)
+
+        if (
+            policy is not None
+            and root is not None
+            and (position is None or not self.is_top_level_document(root))
+        ):
+            if not search_if_needed:
+                return None, -1
+            obj, offset = AXUtilities.search_for_caret_context(root, policy, self.is_document)
+        elif position is not None:
+            obj, offset = position.obj, position.offset
+        else:
+            obj = manager.get_locus_of_focus()
+            if (root is not None or policy is not None) and not search_if_needed:
+                return None, -1
+            if root is not None and not AXUtilities.is_ancestor(obj, root, inclusive=True):
+                return None, -1
+            offset = (
+                AXText.get_caret_offset(obj) if policy is None or AXObject.supports_text(obj) else 0
+            )
+            tokens = ["SCRIPT UTILITIES: Returning focus + caret offset", obj, offset]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            return obj, offset
+
+        if policy is not None:
+            # Hypertext presentation uses the preceding context, including on a cache hit.
+            self.set_caret_context(obj, offset, root)
+        tokens = ["SCRIPT UTILITIES: Returning caret context", obj, offset, "in", root]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return obj, offset
 
@@ -516,7 +566,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible,
         offset: int,
-        document: Atspi.Accessible | None = None,
+        root: Atspi.Accessible | None = None,
         *,
         reason: CaretSetReason,
     ) -> None:
@@ -534,8 +584,8 @@ class Utilities:
             AXUtilities.clear_all_selected_text(obj)
         self.set_caret_offset(obj, offset, reason=reason)
 
-        manager.set_last_cursor_position(obj, offset, root=document)
-        self.set_caret_context(obj, offset, document)
+        manager.set_last_cursor_position(obj, offset, root=root)
+        self.set_caret_context(obj, offset, root)
 
         scroll_to = max(0, min(offset, AXText.get_character_count(obj) - 1))
         ax_event_synthesizer.get_synthesizer().scroll_into_view(obj, scroll_to)

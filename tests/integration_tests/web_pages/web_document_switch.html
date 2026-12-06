@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca First Document ready</title>
+</head>
+<body>
+<h1>First document</h1>
+<p><a href="?second" target="_blank">Open second document</a></p>
+<p>First document ending.</p>
+<script>
+if (location.search === "?second") {
+    document.title = "Orca Second Document ready";
+    document.body.innerHTML = "<h1>Second document</h1><p>Second document ending.</p>";
+}
+</script>
+</body>
+</html>

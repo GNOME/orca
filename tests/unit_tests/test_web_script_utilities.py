@@ -122,8 +122,6 @@ class TestWebUtilitiesCache:
         assert registered_namespaces == set(cache.OBJECT_DECISION_NAMESPACES) | set(
             cache.CONTENT_NAMESPACES
         ) | set(cache.TEMPORARY_CONTEXT_NAMESPACES) | {
-            cache.CARET_CONTEXTS,
-            cache.PRIOR_CONTEXTS,
             cache.FIND_CONTAINER,
         }
         for call in register.call_args_list:
@@ -214,30 +212,6 @@ class TestWebUtilitiesCache:
         cache.clear_caret_context_decisions("test reason")
 
         assert cache.get_caret_context_decision(mock_obj) is None
-
-    def test_context_maps_store_and_remove_contexts(self, test_context: OrcaTestContext) -> None:
-        """Test web caret-context maps are manager backed."""
-
-        self._setup_dependencies(test_context)
-
-        web_utilities_cache = self._load_script_utilities_module()._WebUtilitiesCache
-        cache = web_utilities_cache()
-        parent = test_context.Mock(spec=Atspi.Accessible)
-        obj = test_context.Mock(spec=Atspi.Accessible)
-        context = (obj, 3)
-
-        cache.set_context_for_parent(cache.CARET_CONTEXTS, parent, context)
-        cache.set_context_for_parent(cache.PRIOR_CONTEXTS, parent, (obj, 2))
-
-        assert cache.get_context_for_parent(cache.CARET_CONTEXTS, parent) == context
-        assert cache.get_caret_contexts() == {hash(parent): context}
-        assert cache.get_context_for_parent(cache.PRIOR_CONTEXTS, parent) == (obj, 2)
-
-        cache.discard_context_for_parent(cache.CARET_CONTEXTS, parent)
-        cache.clear_prior_contexts("test reason")
-
-        assert cache.get_context_for_parent(cache.CARET_CONTEXTS, parent) is None
-        assert cache.get_context_for_parent(cache.PRIOR_CONTEXTS, parent) is None
 
     def test_find_container_is_manager_backed(self, test_context: OrcaTestContext) -> None:
         """Test find-in-page container storage uses the manager."""

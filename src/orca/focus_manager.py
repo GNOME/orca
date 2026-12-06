@@ -27,6 +27,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 from . import braille_presenter, debug, extension_loader, script_manager
@@ -56,6 +57,13 @@ class CaretPosition(NamedTuple):
     offset: int
 
 
+@dataclass
+class _ScriptCaretPositions:
+    latest: CaretPosition | None = None
+    documents: dict[int, CaretPosition] = field(default_factory=dict)
+    prior: dict[int, CaretPosition] = field(default_factory=dict)
+
+
 class FocusManager:
     """Manages the focused object, window, etc."""
 
@@ -65,7 +73,7 @@ class FocusManager:
         self._object_of_interest: Atspi.Accessible | None = None
         self._object_to_restore: Atspi.Accessible | None = None
         self._active_mode: ActivePresentationMode | None = None
-        self._caret_positions: dict[Script, CaretPosition] = {}
+        self._caret_positions: dict[Script, _ScriptCaretPositions] = {}
         self._last_cursor_position = CaretPosition(None, None, -1)
         self._penultimate_cursor_position = self._last_cursor_position
         self._preferences_window: Atspi.Accessible | None = None
@@ -260,14 +268,59 @@ class FocusManager:
         return self._active_mode, self._object_of_interest
 
     def get_caret_position(
-        self, script: Script, root: Atspi.Accessible | None = None
+        self, script: Script, root: Atspi.Accessible | None = None, *, prior: bool = False
     ) -> CaretPosition | None:
-        """Returns the script's reading position, optionally restricted to root."""
+        """Returns the current or previous reading position in root."""
 
-        position = self._caret_positions.get(script)
-        if position is not None and (root is None or position.root == root):
-            return position
+        positions = self._caret_positions.get(script)
+        if positions is None:
+            return None
+        if root is not None:
+            key = script.utilities.get_caret_root_key(root)
+            saved = (positions.prior if prior else positions.documents).get(key)
+            if saved is not None:
+                return saved
+        latest = positions.latest
+        if not prior and latest is not None and (root is None or latest.root == root):
+            return latest
         return None
+
+    def get_caret_position_for_focus(self, script: Script) -> CaretPosition | None:
+        """Returns the saved position if focus is on its object or its document."""
+
+        positions = self._caret_positions.get(script)
+        if positions is None:
+            return None
+        focus = self._focus
+        latest = positions.latest
+        if latest is not None and focus is not None and focus in (latest.obj, latest.root):
+            return latest
+
+        positions.latest = None
+        if positions.documents and focus is not None:
+            document = script.utilities.get_document_for_object(focus)
+            if document is not None:
+                saved = self.get_caret_position(script, document)
+                if saved is not None and focus in (saved.obj, document):
+                    positions.latest = saved
+        return positions.latest
+
+    def clear_caret_position(self, script: Script, root: Atspi.Accessible | None = None) -> None:
+        """Clears the position in root, or the latest position if no root was supplied."""
+
+        positions = self._caret_positions.get(script)
+        if positions is None:
+            return
+        latest = positions.latest
+        if root is None and latest is not None:
+            root = latest.root
+        removed = None
+        if root is not None:
+            key = script.utilities.get_caret_root_key(root)
+            removed = positions.documents.pop(key, None)
+            positions.prior.pop(key, None)
+        if latest is removed or (latest is not None and latest.root == root):
+            positions.latest = None
 
     def set_caret_position(
         self,
@@ -277,20 +330,49 @@ class FocusManager:
         *,
         root: Atspi.Accessible | None = None,
     ) -> None:
-        """Saves the reading position, or clears it when obj is None."""
+        """Saves the object, offset, and root (if known) as the script's reading position."""
 
-        previous = self._caret_positions.get(script)
-        if obj is None:
-            if previous is not None and (root is None or root == previous.root):
-                del self._caret_positions[script]
-            return
+        positions = self._caret_positions.get(script)
+        if positions is None:
+            positions = self._caret_positions[script] = _ScriptCaretPositions()
 
-        if root is None and previous is not None and previous.obj == obj:
-            root = previous.root
+        latest = positions.latest
+        if root is None:
+            if latest is not None and obj == latest.obj:
+                root = latest.root
+            elif obj is not None and positions.documents:
+                root = script.utilities.get_document_for_object(obj)
+        key = script.utilities.get_caret_root_key(root) if root is not None else None
         position = self._last_cursor_position
         if position.obj != obj or position.offset != offset or position.root != root:
             position = CaretPosition(root, obj, offset)
-        self._caret_positions[script] = position
+        if key is not None:
+            previous = positions.documents.get(key)
+            if previous is None and (latest is None or latest.root != root):
+                if script.utilities.is_document(root):
+                    self.prune_caret_positions(script)
+                    previous = position
+            if previous is not None:
+                positions.prior[key] = previous
+                positions.documents[key] = position
+        positions.latest = position
+
+    def prune_caret_positions(
+        self, script: Script, *, clear_prior: bool = False, preserve_key: int | None = None
+    ) -> None:
+        """Drops invalid reading positions and optionally clears the script's position history."""
+
+        positions = self._caret_positions.get(script)
+        if positions is None:
+            return
+        if clear_prior:
+            positions.prior.clear()
+        for key, position in list(positions.documents.items()):
+            if key != preserve_key and not AXObject.is_valid(position.obj):
+                del positions.documents[key]
+                positions.prior.pop(key, None)
+                if positions.latest is position:
+                    positions.latest = None
 
     def clear_caret_positions(self, app: Atspi.Accessible | None = None) -> None:
         """Releases reading positions for a reclaimed application or for all scripts."""

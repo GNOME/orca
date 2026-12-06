@@ -903,7 +903,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return super().generate_line(obj, start_offset, end_offset, line, context)
 
         document = self._script.utilities.get_top_level_document_for_object(obj)
-        prior_context = self._script.utilities.get_prior_context(document=document)
+        prior_context = self._script.utilities.get_prior_context(root=document)
         prior_obj = prior_context[0] if prior_context else None
 
         contents = self._script.utilities.get_line_contents_at_offset(

@@ -61,7 +61,7 @@ from orca.ax_utilities_hypertext import CaretPolicy
 from orca.enums import CaretSetReason
 
 if TYPE_CHECKING:
-    from collections.abc import Hashable, Iterator
+    from collections.abc import Iterator
 
     from .script import Script
 
@@ -102,8 +102,6 @@ class _WebUtilitiesCache:
     WORD_CONTENTS = "WebUtilities.word-contents"
     CHARACTER_CONTENTS = "WebUtilities.character-contents"
     CAN_HAVE_CARET_CONTEXT = "WebUtilities.can-have-caret-context"
-    CARET_CONTEXTS = "WebUtilities.caret-contexts"
-    PRIOR_CONTEXTS = "WebUtilities.prior-contexts"
     FIND_CONTAINER = "WebUtilities.find-container"
 
     OBJECT_DECISION_NAMESPACES = (
@@ -143,7 +141,6 @@ class _WebUtilitiesCache:
     TEMPORARY_CONTEXT_NAMESPACES = (CAN_HAVE_CARET_CONTEXT,)
 
     _CONTENT_KEY = "contents"
-    _CONTEXTS_KEY = "contexts"
     _FIND_CONTAINER_KEY = "container"
 
     def __init__(self) -> None:
@@ -152,11 +149,7 @@ class _WebUtilitiesCache:
             self.OBJECT_DECISION_NAMESPACES
             + self.CONTENT_NAMESPACES
             + self.TEMPORARY_CONTEXT_NAMESPACES
-            + (
-                self.CARET_CONTEXTS,
-                self.PRIOR_CONTEXTS,
-                self.FIND_CONTAINER,
-            )
+            + (self.FIND_CONTAINER,)
         ):
             self._manager.register_cache(
                 self,
@@ -171,11 +164,7 @@ class _WebUtilitiesCache:
                 self.OBJECT_DECISION_NAMESPACES
                 + self.CONTENT_NAMESPACES
                 + self.TEMPORARY_CONTEXT_NAMESPACES
-                + (
-                    self.CARET_CONTEXTS,
-                    self.PRIOR_CONTEXTS,
-                    self.FIND_CONTAINER,
-                )
+                + (self.FIND_CONTAINER,)
             )
         }
 
@@ -271,73 +260,6 @@ class _WebUtilitiesCache:
         if cache is not None:
             cache.invalidate(reason)
 
-    def _get_contexts(self, namespace: str) -> dict[Hashable, tuple[Atspi.Accessible | None, int]]:
-        """Returns a copy of the cached context map."""
-
-        cache = self._caches.get(namespace)
-        if cache is None:
-            return {}
-
-        return dict(cache.get(self._CONTEXTS_KEY, {}))
-
-    def get_context_for_parent(
-        self,
-        namespace: str,
-        parent: Atspi.Accessible | None,
-    ) -> tuple[Atspi.Accessible | None, int] | None:
-        """Returns the cached context for parent."""
-
-        return self._get_contexts(namespace).get(ax_cache_manager.get_object_key(parent))
-
-    def set_context_for_parent(
-        self,
-        namespace: str,
-        parent: Atspi.Accessible | None,
-        context: tuple[Atspi.Accessible | None, int],
-    ) -> None:
-        """Stores the context for parent."""
-
-        contexts = self._get_contexts(namespace)
-        contexts[ax_cache_manager.get_object_key(parent)] = context
-        cache = self._caches.get(namespace)
-        if cache is not None:
-            cache.put(self._CONTEXTS_KEY, contexts)
-
-    def discard_context_for_parent(
-        self,
-        namespace: str,
-        parent: Atspi.Accessible | None,
-    ) -> None:
-        """Removes the cached context for parent."""
-
-        contexts = self._get_contexts(namespace)
-        contexts.pop(ax_cache_manager.get_object_key(parent), None)
-        cache = self._caches.get(namespace)
-        if cache is not None:
-            cache.put(self._CONTEXTS_KEY, contexts)
-
-    def get_caret_contexts(self) -> dict[Hashable, tuple[Atspi.Accessible | None, int]]:
-        """Returns cached caret contexts."""
-
-        return self._get_contexts(self.CARET_CONTEXTS)
-
-    def replace_caret_contexts(
-        self,
-        contexts: dict[Hashable, tuple[Atspi.Accessible | None, int]],
-    ) -> None:
-        """Replaces cached caret contexts."""
-
-        cache = self._caches.get(self.CARET_CONTEXTS)
-        if cache is not None:
-            cache.put(self._CONTEXTS_KEY, contexts)
-
-    def clear_prior_contexts(self, reason: str = "") -> None:
-        """Clears cached prior caret contexts."""
-
-        cache = self._caches.get(self.PRIOR_CONTEXTS)
-        if cache is not None:
-            cache.invalidate(reason)
-
     def get_find_container(self) -> Atspi.Accessible | None:
         """Returns the cached find-in-page container."""
 
@@ -361,7 +283,7 @@ class Utilities(script_utilities.Utilities):
     def __init__(self, script: Script) -> None:
         super().__init__(script)
         self._cache = _WebUtilitiesCache()
-        self.caret_policy = CaretPolicy(
+        self.caret_policy: CaretPolicy = CaretPolicy(
             can_have_caret_context=self._can_have_caret_context,
             treat_as_text_object=self.treat_as_text_object,
             treat_as_whole=self._treat_object_as_whole,
@@ -373,12 +295,10 @@ class Utilities(script_utilities.Utilities):
             Atspi.Role.LIST: [Atspi.Role.LIST_ITEM],
         }
 
-    def _cleanup_contexts(self) -> None:
-        contexts = self._cache.get_caret_contexts()
-        contexts = {
-            key: context for key, context in contexts.items() if AXObject.is_valid(context[0])
-        }
-        self._cache.replace_caret_contexts(contexts)
+    def get_caret_root_key(self, root: Atspi.Accessible) -> int:
+        """Uses the document parent so a replacement document can recover the position."""
+
+        return hash(AXObject.get_parent(root))
 
     def dump_cache(
         self,
@@ -390,34 +310,22 @@ class Utilities(script_utilities.Utilities):
         if not AXObject.is_valid(document):
             document = self.active_document()
 
-        document_parent = AXObject.get_parent(document)
-        context = self._cache.get_context_for_parent(
-            self._cache.CARET_CONTEXTS,
-            document_parent,
-        )
         tokens = [
-            "WEB: Clearing all cached info for",
+            "WEB: Clearing cached info for",
             document,
             "Preserving context:",
             preserve_context,
-            "Context:",
-            context,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        preserve_key = None
+        if preserve_context:
+            preserve_key = self.get_caret_root_key(document)
+            self.clear_content_cache()
+        else:
+            self.clear_caret_context(document)
+        self.clear_cached_objects(preserve_key=preserve_key)
 
-        self.clear_caret_context(document)
-        self.clear_cached_objects()
-
-        if preserve_context and context:
-            tokens = ["WEB: Preserving context of", context[0], ",", context[1]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            self._cache.set_context_for_parent(
-                self._cache.CARET_CONTEXTS,
-                document_parent,
-                context,
-            )
-
-    def clear_cached_objects(self) -> None:
+    def clear_cached_objects(self, *, preserve_key: int | None = None) -> None:
         """Clears cached object details."""
 
         # TODO - JD: Should callers instead call dump_cache with preserve_context=True?
@@ -425,8 +333,9 @@ class Utilities(script_utilities.Utilities):
         debug.print_message(debug.LEVEL_INFO, "WEB: cleaning up cached objects", True)
         self._cache.clear_object_decisions("web clear cached objects")
         self._cache.clear_caret_context_decisions("web clear cached objects")
-        self._cleanup_contexts()
-        self._cache.clear_prior_contexts("web clear cached objects")
+        focus_manager.get_manager().prune_caret_positions(
+            self._script, clear_prior=True, preserve_key=preserve_key
+        )
 
     def clear_content_cache(self) -> None:
         """Clears the cached line, word, object, character contents."""
@@ -523,7 +432,7 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
-        document: Atspi.Accessible | None = None,
+        root: Atspi.Accessible | None = None,
         *,
         reason: CaretSetReason,
     ) -> None:
@@ -537,9 +446,9 @@ class Utilities(script_utilities.Utilities):
         grab_focus = not avoid_expansion and self.grab_focus_when_setting_caret(obj, state_set)
 
         obj, offset = self.first_context(obj, offset)
-        if document is not None and not self.is_document(document):
-            document = None
-        self.set_caret_context(obj, offset, document)
+        if root is not None and not self.is_document(root):
+            root = None
+        self.set_caret_context(obj, offset, root)
 
         old_focus = focus_manager.get_manager().get_locus_of_focus()
         if not reason.is_text_selection():
@@ -2929,78 +2838,16 @@ class Utilities(script_utilities.Utilities):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return rv
 
-    def get_caret_context(
-        self,
-        document: Atspi.Accessible | None = None,
-        search_if_needed: bool = True,
-    ) -> tuple[Atspi.Accessible, int]:
-        """Returns an (obj, offset) tuple representing the current location."""
-
-        tokens = ["WEB: Getting caret context for", document]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
-        if not AXObject.is_valid(document):
-            document = self.active_document()
-            tokens = ["WEB: Now getting caret context for", document]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
-        if not document:
-            if not search_if_needed:
-                msg = "WEB: Returning None, -1: No document and no search requested."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return None, -1
-
-            obj, offset = focus_manager.get_manager().get_locus_of_focus(), 0
-            if AXObject.supports_text(obj):
-                offset = AXText.get_caret_offset(obj)
-
-            tokens = ["WEB: Returning", obj, ", ", offset, "(from locusOfFocus)"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return obj, offset
-
-        context = self._cache.get_context_for_parent(
-            self._cache.CARET_CONTEXTS,
-            AXObject.get_parent(document),
-        )
-        if context is not None:
-            tokens = ["WEB: Cached context of", document, "is", context[0], ", ", context[1]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        else:
-            tokens = ["WEB: No cached context for", document, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            obj, offset = None, -1
-
-        if not context or not self.is_top_level_document(document):
-            if not search_if_needed:
-                msg = (
-                    "WEB: Returning None, -1: No top-level document with context "
-                    "and no search requested."
-                )
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return None, -1
-            obj, offset = AXUtilities.search_for_caret_context(
-                document, self.caret_policy, self.is_document
-            )
-        else:
-            obj, offset = context
-
-        tokens = ["WEB: Result context of", document, "is", obj, ", ", offset, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        self.set_caret_context(obj, offset, document)
-        return obj, offset
-
-    def clear_caret_context(self, document: Atspi.Accessible | None = None) -> None:
+    def clear_caret_context(self, root: Atspi.Accessible | None = None) -> None:
         """Clears the caret context."""
 
         # TODO - JD: All the clearing stuff should be unified.
         self.clear_content_cache()
-        document = document or self.active_document()
-        if not document:
+        root = root or self.active_document()
+        if not root:
             return
 
-        parent = AXObject.get_parent(document)
-        self._cache.discard_context_for_parent(self._cache.CARET_CONTEXTS, parent)
-        self._cache.discard_context_for_parent(self._cache.PRIOR_CONTEXTS, parent)
+        super().clear_caret_context(root)
 
     def handle_event_for_removed_child(self, event):
         """Attempts to recover when the current object has been removed from the document."""
@@ -3116,53 +2963,6 @@ class Utilities(script_utilities.Utilities):
         tokens = ["WEB: Unable to find context for child removed from", event.source]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return False
-
-    def get_prior_context(
-        self,
-        document: Atspi.Accessible | None = None,
-    ) -> tuple[Atspi.Accessible, int] | None:
-        """Returns the previously-stored caret context for the given document."""
-
-        if not AXObject.is_valid(document):
-            document = self.active_document()
-
-        if document:
-            context = self._cache.get_context_for_parent(
-                self._cache.PRIOR_CONTEXTS,
-                AXObject.get_parent(document),
-            )
-            if context:
-                return context
-
-        return None, -1
-
-    def set_caret_context(
-        self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
-        document: Atspi.Accessible | None = None,
-    ) -> None:
-        """Sets the caret context in document to (obj, offset)."""
-
-        document = document or self.active_document()
-        if not document:
-            return
-
-        parent = AXObject.get_parent(document)
-        old_obj, old_offset = self._cache.get_context_for_parent(
-            self._cache.CARET_CONTEXTS,
-            parent,
-        ) or (obj, offset)
-        self._cache.set_context_for_parent(
-            self._cache.PRIOR_CONTEXTS,
-            parent,
-            (old_obj, old_offset),
-        )
-        self._cache.set_context_for_parent(
-            self._cache.CARET_CONTEXTS,
-            parent,
-            (obj, offset),
-        )
 
     def first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
         """Returns the first viable/valid caret context given obj and offset."""
