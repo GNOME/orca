@@ -121,3 +121,35 @@ def test_opening_and_closing_menu_button_menus(web_menu_button: BrowserSession) 
     assert brailled[-1] == helpers.BrailleLine(
         1, "Sort by collapsed button", "Sort by collapsed button", "\x00" * 24
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "key, speech, line",
+    [
+        (keyboard.KEYSYM_DOWN, ["Tools", "menu"], "Tools menu"),
+        (keyboard.KEYSYM_UP, ["Menu Button", "heading 1"], "Menu Button h1"),
+    ],
+    ids=["down", "up"],
+)
+def test_browse_from_menu_item(
+    web_menu_button: BrowserSession, key: int, speech: list[str], line: str
+) -> None:
+    """After leaving focus mode on Duplicate, an arrow reads the menu or the preceding heading."""
+
+    session = web_menu_button
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    session.reader.drain(quiescence_timeout=0.5, overall_timeout=3.0)
+    helpers.reset_web_state(session)
+    helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.speech(session) == ["Tools", "menu", "Rename"]
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.speech(session) == ["Duplicate"]
+
+    session.orca.press_orca_key(keyboard.KEYSYM_A)
+    assert helpers.speech(session) == ["Browse mode"]
+    keyboard.tap_key(key)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == speech
+    assert brailled[-1] == helpers.BrailleLine(1, line, line, "\x00" * len(line))

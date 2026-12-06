@@ -331,10 +331,15 @@ class DocumentPresenter(Extension):
 
         if in_focus_mode and not use_focus_mode:
             parent = AXObject.get_parent(obj)
+            target = None
             if AXUtilities.is_list_box(parent):
-                script.utilities.set_caret_context(parent, -1)
+                target = parent
             elif AXUtilities.is_menu(parent):
-                script.utilities.set_caret_context(AXObject.get_parent(parent), -1)
+                target = AXObject.get_parent(parent)
+            if target is not None:
+                root = document or script.utilities.get_top_level_document_for_object(obj)
+                if root is not None:
+                    focus_manager.get_manager().set_caret_position(script, target, -1, root=root)
 
         if not in_focus_mode and use_focus_mode:
             if (

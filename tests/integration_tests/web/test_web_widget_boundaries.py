@@ -119,3 +119,30 @@ def test_reading_in_browse_mode_after_tree_item_toggles(
         if state == "collapsed":
             keyboard.tap_key(keyboard.KEYSYM_UP)
             assert helpers.speech(session) == ["Fruits", "collapsed"]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "key, line",
+    [(keyboard.KEYSYM_DOWN, "After colors."), (keyboard.KEYSYM_UP, "Before colors.")],
+    ids=["down", "up"],
+)
+def test_browse_from_list_box_option(
+    web_widget_boundaries: BrowserSession, key: int, line: str
+) -> None:
+    """After leaving focus mode on Green, the next arrow reads the line outside the list box."""
+
+    session = web_widget_boundaries
+    helpers.reset_web_state(session)
+    helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.speech(session) == ["Green"]
+
+    session.orca.press_orca_key(keyboard.KEYSYM_A)
+    assert helpers.speech(session) == ["Browse mode"]
+    keyboard.tap_key(key)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [line]
+    assert brailled[-1] == helpers.BrailleLine(1, line, line, "\x00" * len(line))
