@@ -916,8 +916,9 @@ class Script(script.Script):
             self.update_braille(event.source)
             self.say_line(event.source, presentation_offset)
             EventUtilities.save_terminal_line_navigation_repaint_line(event)
-            focus_manager.get_manager().set_last_cursor_position(event.source, offset)
-            self.utilities.set_caret_context(event.source, offset)
+            focus_manager.get_manager().set_caret_position(
+                self, event.source, offset, update_cursor_history=True
+            )
             return True
 
         if reason == TextEventReason.SPIN_BUTTON_VALUE_CHANGE:

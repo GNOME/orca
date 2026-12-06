@@ -204,7 +204,8 @@ class Script(default.Script):
             return True
 
         offset = AXText.get_caret_offset(event.source)
-        focus_manager.get_manager().set_last_cursor_position(event.source, offset)
-        self.utilities.set_caret_context(event.source, offset)
+        focus_manager.get_manager().set_caret_position(
+            self, event.source, offset, update_cursor_history=True
+        )
         AXUtilities.update_cached_selected_text(event.source)
         return True

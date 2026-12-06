@@ -329,8 +329,9 @@ class FocusManager:
         offset: int,
         *,
         root: Atspi.Accessible | None = None,
+        update_cursor_history: bool = False,
     ) -> None:
-        """Saves the object, offset, and root (if known) as the script's reading position."""
+        """Saves the script's reading position and optionally records it in cursor history."""
 
         positions = self._caret_positions.get(script)
         if positions is None:
@@ -343,6 +344,8 @@ class FocusManager:
             elif obj is not None and positions.documents:
                 root = script.utilities.get_document_for_object(obj)
         key = script.utilities.get_caret_root_key(root) if root is not None else None
+        if update_cursor_history:
+            self.set_last_cursor_position(obj, offset, root=root)
         position = self._last_cursor_position
         if position.obj != obj or position.offset != offset or position.root != root:
             position = CaretPosition(root, obj, offset)

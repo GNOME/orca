@@ -733,8 +733,7 @@ class TestFocusManager:
         second = test_context.Mock(spec=Atspi.Accessible)
         reader.utilities.get_caret_root_key.side_effect = hash
         reader.utilities.is_document.return_value = True
-        manager.set_last_cursor_position(first, 42, root=document)
-        manager.set_caret_position(reader, first, 42, root=document)
+        manager.set_caret_position(reader, first, 42, root=document, update_cursor_history=True)
         manager.set_last_cursor_position(second, 123, root=second)
         manager.set_caret_position(editor, second, 123)
 
