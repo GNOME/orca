@@ -532,7 +532,7 @@ class Script(default.Script):
             if 0 <= text_offset <= AXText.get_character_count(new_focus):
                 caret_offset = text_offset
 
-        self.utilities.set_caret_context(new_focus, caret_offset, document)
+        focus_manager.get_manager().set_caret_position(self, new_focus, caret_offset, root=document)
         self.update_braille(new_focus)
 
         contents = None
@@ -981,7 +981,9 @@ class Script(default.Script):
                 and (obj, offset) != (event.source, event.detail1)
                 and document_presenter.get_presenter().in_focus_mode(self.app)
             ):
-                self.utilities.set_caret_context(event.source, event.detail1, document)
+                focus_manager.get_manager().set_caret_position(
+                    self, event.source, event.detail1, root=document
+                )
             return True
 
         i_e_manager = input_event_manager.get_manager()
@@ -1047,7 +1049,7 @@ class Script(default.Script):
 
         tokens = ["WEB: Setting context and focus to: ", obj, ", ", offset, ", notify:", notify]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        self.utilities.set_caret_context(obj, offset, document)
+        focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
         focus_manager.get_manager().set_locus_of_focus(event, obj, notify, force)
         return handled
 

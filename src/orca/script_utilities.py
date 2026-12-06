@@ -557,7 +557,7 @@ class Utilities:
 
         if policy is not None:
             # Hypertext presentation uses the preceding context, including on a cache hit.
-            self.set_caret_context(obj, offset, root)
+            manager.set_caret_position(self._script, obj, offset, root=root)
         tokens = ["SCRIPT UTILITIES: Returning caret context", obj, offset, "in", root]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return obj, offset
@@ -584,8 +584,7 @@ class Utilities:
             AXUtilities.clear_all_selected_text(obj)
         self.set_caret_offset(obj, offset, reason=reason)
 
-        manager.set_last_cursor_position(obj, offset, root=root)
-        self.set_caret_context(obj, offset, root)
+        manager.set_caret_position(self._script, obj, offset, root=root, update_cursor_history=True)
 
         scroll_to = max(0, min(offset, AXText.get_character_count(obj) - 1))
         ax_event_synthesizer.get_synthesizer().scroll_into_view(obj, scroll_to)

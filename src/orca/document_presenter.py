@@ -1083,7 +1083,7 @@ class DocumentPresenter(Extension):
 
         offset = max(offset, start)
         context = script.utilities.get_caret_context(document)
-        script.utilities.set_caret_context(obj, offset, root=document)
+        focus_manager.get_manager().set_caret_position(script, obj, offset, root=document)
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         manager = input_event_manager.get_manager()
