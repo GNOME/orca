@@ -223,8 +223,13 @@ class Script(script.Script):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return cached_event
 
-    def locus_of_focus_changed(self, event, old_focus, new_focus):
-        """Called when the visual object with focus changes."""
+    def locus_of_focus_changed(
+        self,
+        event: Atspi.Event | None,
+        old_focus: Atspi.Accessible | None,
+        new_focus: Atspi.Accessible | None,
+    ) -> bool:
+        """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
         presentation_manager.get_manager().present_command_announcement()
 

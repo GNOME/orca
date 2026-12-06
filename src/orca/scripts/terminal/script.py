@@ -93,11 +93,11 @@ class Script(default.Script):
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
     ) -> bool:
-        """Updates the caret context when focus changes."""
+        """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
         if old_focus != new_focus:
             self._cancel_braille_update()
-            self.utilities.clear_caret_context()
+            focus_manager.get_manager().clear_caret_position(self)
         return super().locus_of_focus_changed(event, old_focus, new_focus)
 
     def _on_text_inserted(self, event: Atspi.Event) -> bool:
