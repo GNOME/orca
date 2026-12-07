@@ -50,15 +50,20 @@ class TestOrcaModifierManager:
     def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Returns dependencies for orca_modifier_manager module testing."""
 
-        additional_modules = ["orca.ax_device_manager", "orca.input_event_manager", "gi.repository"]
+        additional_modules = [
+            "orca.ax_device_manager",
+            "orca.input_event_manager",
+            "orca.keymap",
+            "gi.repository",
+        ]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
 
         debug_mock = essential_modules["orca.debug"]
         debug_mock.print_message = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
-        keybindings_mock = essential_modules["orca.keybindings"]
-        keybindings_mock.get_keycodes = test_context.Mock(return_value=(0, 0))
+        keymap_instance = essential_modules["orca.keymap"].get_keymap.return_value
+        keymap_instance.get_keycodes = test_context.Mock(return_value=(0, 0))
 
         ax_device_manager_mock = essential_modules["orca.ax_device_manager"]
         ax_device_mgr_instance = test_context.Mock()
@@ -477,12 +482,10 @@ class TestOrcaModifierManager:
             manager._grabbed_modifiers["Insert"] = 123
 
         if scenario != "existing":
-            mock_get_keycodes = test_context.Mock()
-            test_context.patch(
-                "orca.orca_modifier_manager.keybindings.get_keycodes",
-                new=mock_get_keycodes,
-            )
-            mock_get_keycodes.return_value = (65379, 110)
+            mock_get_keycodes = test_context.Mock(return_value=(65379, 110))
+            essential_modules[
+                "orca.keymap"
+            ].get_keymap.return_value.get_keycodes = mock_get_keycodes
             mock_device_mgr = test_context.Mock()
             mock_device_mgr.add_grab_for_modifier.return_value = grab_result
             test_context.patch(
@@ -495,7 +498,8 @@ class TestOrcaModifierManager:
         if expects_keycodes_call:
             mock_get_keycodes.assert_called_once_with("Insert")
         elif scenario == "existing":
-            essential_modules["orca.keybindings"].get_keycodes.assert_not_called()
+            keymap_instance = essential_modules["orca.keymap"].get_keymap.return_value
+            keymap_instance.get_keycodes.assert_not_called()
 
         if expects_grab_call:
             mock_device_mgr.add_grab_for_modifier.assert_called_once_with("Insert", 65379, 110)

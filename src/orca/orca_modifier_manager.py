@@ -43,7 +43,7 @@ from gi.repository import (
     GLib,
 )
 
-from . import ax_device_manager, debug, gsettings_registry, keybindings
+from . import ax_device_manager, debug, gsettings_registry, keymap
 from .command_manager_settings import KeybindingsSettings
 
 DESKTOP_MODIFIER_KEYS: list[str] = ["Insert", "KP_Insert"]
@@ -141,7 +141,7 @@ class OrcaModifierManager:
         if modifier in self._grabbed_modifiers:
             return
 
-        keyval, keycode = keybindings.get_keycodes(modifier)
+        keyval, keycode = keymap.get_keymap().get_keycodes(modifier)
         grab_id = ax_device_manager.get_manager().add_grab_for_modifier(modifier, keyval, keycode)
         if grab_id != 0:
             self._grabbed_modifiers[modifier] = grab_id

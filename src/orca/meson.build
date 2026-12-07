@@ -146,6 +146,7 @@ lib_sources = [
   'input_event.py',
   'input_event_manager.py',
   'keybindings.py',
+  'keymap.py',
   'keynames.py',
   'label_inference.py',
   'language_utilities.py',

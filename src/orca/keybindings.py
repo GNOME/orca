@@ -30,9 +30,7 @@ gi.require_version("Atspi", "2.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Atspi, Gdk
 
-from . import ax_device_manager, debug, keynames
-
-_keycode_cache: dict[str, tuple[int, int]] = {}
+from . import ax_device_manager, debug, keymap, keynames
 
 MODIFIER_ORCA = 8
 NO_MODIFIER_MASK = 0
@@ -65,66 +63,6 @@ NON_LOCKING_MODIFIER_MASK = (
     | 1 << MODIFIER_ORCA
 )
 DEFAULT_MODIFIER_MASK = NON_LOCKING_MODIFIER_MASK
-
-
-def get_keycodes(keysym: str) -> tuple[int, int]:
-    """Converts an XKeysym string (e.g., 'KP_Enter') to a keycode that
-    should match the event.hw_code for key events and to the corresponding
-    event.keysym for newer AT-SPI2.
-
-    This whole situation is caused by the fact that Solaris chooses
-    to give us different keycodes for the same key, and the keypad
-    is the primary place where this happens: if NumLock is not on,
-    there is no telling the difference between keypad keys and the
-    other navigation keys (e.g., arrows, page up/down, etc.).  One,
-    for example, would expect to get KP_End for the '1' key on the
-    keypad if NumLock were not on.  Instead, we get 'End' and the
-    keycode for it matches the keycode for the other 'End' key.  Odd.
-    If NumLock is on, we at least get KP_* keys.
-
-    So...when setting up keybindings, we say we're interested in
-    KeySyms, but those keysyms are carefully chosen so as to result
-    in a keycode that matches the actual key on the keyboard.  This
-    is why we use KP_1 instead of KP_End and so on in our keybindings.
-
-    Arguments:
-    - keysym: a string that is a valid representation of an XKeysym.
-
-    Returns an integer representing a key code that should match the
-    event.hw_code for key events.
-    """
-
-    # TODO - JD: According to the doc string above, one of the main motivators of the work here is
-    # Solaris. If the situation stated does not apply to Linux, do we need to do this work?
-
-    if not keysym:
-        return (0, 0)
-
-    if keysym not in _keycode_cache:
-        keymap = Gdk.Keymap.get_default()  # pylint: disable=no-value-for-parameter
-
-        # Find the numerical value of the keysym
-        #
-        keyval = Gdk.keyval_from_name(keysym)
-        if keyval == 0:
-            return (0, 0)
-
-        # Now find the keycodes for the keysym.   Since a keysym can
-        # be associated with more than one key, we'll shoot for the
-        # keysym that's in group 0, regardless of shift level (each
-        # entry is of the form [keycode, group, level]).
-        #
-        _keycode_cache[keysym] = (keyval, 0)
-        _success, entries = keymap.get_entries_for_keyval(keyval)
-
-        for entry in entries:
-            if entry.group == 0:
-                _keycode_cache[keysym] = (keyval, entry.keycode)
-                break
-            if _keycode_cache[keysym] == (0, 0):
-                _keycode_cache[keysym] = (keyval, entries[0].keycode)
-
-    return _keycode_cache[keysym]
 
 
 def get_modifier_names(mods: int) -> str:
@@ -190,9 +128,9 @@ class KeyBinding:
             other_modifiers = modifiers & ~ORCA_MODIFIER_MASK
             device_manager = ax_device_manager.get_manager()
             for key in orca_modifiers:
-                mod_keyval, mod_keycode = get_keycodes(key)
+                mod_keyval, mod_keycode = keymap.get_keymap().get_keycodes(key)
                 if mod_keycode == 0 and key == "Shift_Lock":
-                    mod_keyval, mod_keycode = get_keycodes("Caps_Lock")
+                    mod_keyval, mod_keycode = keymap.get_keymap().get_keycodes("Caps_Lock")
                 mod = device_manager.map_keysym_to_modifier(mod_keyval)
                 if mod:
                     modifier_list.append(mod | other_modifiers)
@@ -212,7 +150,7 @@ class KeyBinding:
         # (e.g., when the AT-SPI device isn't available), grabs may not be added
         # and keyval/keycode won't be populated via key_definitions().
         if not self.keycode:
-            self.keyval, self.keycode = get_keycodes(self.keysymstring)
+            self.keyval, self.keycode = keymap.get_keymap().get_keycodes(self.keysymstring)
 
         # Prefer keyval matching (layout-correct for QWERTZ, AZERTY, Dvorak, etc.).
         # Fall back to keycode when a modifier changes the keyval (Shift: 'h' vs
@@ -249,7 +187,7 @@ class KeyBinding:
 
         ret = []
         if not self.keycode:
-            self.keyval, self.keycode = get_keycodes(self.keysymstring)
+            self.keyval, self.keycode = keymap.get_keymap().get_keycodes(self.keysymstring)
         ret.extend(self._create_key_definitions(self.keyval, self.modifiers, orca_modifiers))
         # We need to bind the uppercase keysyms if requested, as well as the lowercase
         # ones, because keysyms represent characters, not key locations.

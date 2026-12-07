@@ -34,7 +34,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GObject, Gtk
 
-from . import debug, guilabels, orca_gui_helpers, script_manager
+from . import debug, guilabels, keymap, orca_gui_helpers, script_manager
 from .ax_event_synthesizer import AXEventSynthesizer
 from .ax_utilities import AXUtilities
 from .enums import CaretSetReason
@@ -134,12 +134,7 @@ class OrcaNavListGUI:
 
     def _on_key_release(self, _widget: Gtk.Widget, event: Gdk.EventKey) -> None:
         """Handle key release events in the tree view."""
-        keycode = event.hardware_keycode
-        keymap = Gdk.Keymap.get_default()  # pylint: disable=no-value-for-parameter
-        entries_for_keycode = keymap.get_entries_for_keycode(keycode)
-        entries = entries_for_keycode[-1]
-        event_string = Gdk.keyval_name(entries[0])
-        if event_string == "Return":
+        if keymap.get_keymap().get_key_name(event.hardware_keycode) == "Return":
             self._gui.activate_default()
 
     def _on_cancel_clicked(self, _widget: Gtk.Widget) -> None:

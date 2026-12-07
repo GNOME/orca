@@ -46,6 +46,7 @@ from . import (
     debug,
     gsettings_registry,
     keybindings,
+    keymap,
     messages,
     orca_modifier_manager,
 )
@@ -530,7 +531,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             return
 
         if not kb.keycode:
-            kb.keyval, kb.keycode = keybindings.get_keycodes(kb.keysymstring)
+            kb.keyval, kb.keycode = keymap.get_keymap().get_keycodes(kb.keysymstring)
 
         if kb.keyval not in self._commands_by_keyval:
             self._commands_by_keyval[kb.keyval] = []

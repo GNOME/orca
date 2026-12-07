@@ -43,6 +43,7 @@ from . import (
     gsettings_registry,
     guilabels,
     keybindings,
+    keymap,
     keynames,
     messages,
     orca_gui_helpers,
@@ -691,11 +692,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _process_key_captured(self, event: Gdk.EventKey) -> bool:
         """Process a captured key press event."""
 
-        keycode = event.hardware_keycode
-        keymap = Gdk.Keymap.get_default()  # pylint: disable=no-value-for-parameter
-        entries_for_keycode = keymap.get_entries_for_keycode(keycode)
-        entries = entries_for_keycode[-1]
-        event_string = Gdk.keyval_name(entries[0])
+        event_string = keymap.get_keymap().get_key_name(event.hardware_keycode)
         event_state = event.state
 
         orca_mods = orca_modifier_manager.get_manager().get_orca_modifier_keys()
