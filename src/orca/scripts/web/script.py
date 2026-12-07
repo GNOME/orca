@@ -179,7 +179,7 @@ class Script(default.Script):
             )
             presenter.speak_character(string, obj=obj, language=language, dialect=dialect)
         else:
-            presenter.speak_contents(contents)
+            presenter.speak_contents(contents, prior_obj=obj)
 
         AXUtilities.set_last_text_unit_spoken(TextUnit.CHAR)
 
@@ -281,7 +281,7 @@ class Script(default.Script):
         elif AXUtilities.get_table(obj):
             prior_reason = "object in table"
 
-        if prior_reason:
+        if prior_obj is None and prior_reason:
             document = self.utilities.active_document()
             position = focus_manager.get_manager().get_caret_position(self, document, prior=True)
             prior_obj = position.obj if position else None
@@ -429,10 +429,6 @@ class Script(default.Script):
         tokens = ["WEB: updating braille via line contents:", handled_reason, obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        # TODO - JD: Resolving the reading position also updates its history. This in turn
-        # can prevent us from presenting table column headers when braille is enabled because
-        # we think they are not "new." Commit bd877203f0 addressed that, but we need to stop
-        # such side effects from happening in the first place.
         if offset is None:
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self, document)
         if offset > 0 and is_content_editable and self.utilities.treat_as_text_object(obj):

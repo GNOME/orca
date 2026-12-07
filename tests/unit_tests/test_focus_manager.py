@@ -748,6 +748,8 @@ class TestFocusManager:
 
         manager.set_caret_position(reader, second, 8, root=second)
         manager.set_caret_position(reader, second, 9)
+        reader.utilities.is_top_level_document.return_value = True
+        assert manager.resolve_caret_position(reader, second) == (second, second, 9)
         assert manager.get_caret_position(reader, second, prior=True) == (second, second, 8)
         assert manager.get_caret_position(reader, document) == (document, first, 42)
         reader.utilities.get_document_for_object.return_value = document

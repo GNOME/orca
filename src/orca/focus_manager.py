@@ -326,10 +326,10 @@ class FocusManager:
                 if not search_if_needed:
                     return CaretPosition(root, None, -1)
                 obj, offset = AXUtilities.find_reading_position(root, policy, utilities.is_document)
-            else:
-                obj, offset = position.obj, position.offset
-            # Hypertext presentation uses the preceding position, including on a cache hit.
-            position = self.set_caret_position(script, obj, offset, root=root)
+                position = self.set_caret_position(script, obj, offset, root=root)
+            elif position.root != root:
+                # A replacement document can share the previous document's cache key.
+                position = self.set_caret_position(script, position.obj, position.offset, root=root)
 
         if position is not None:
             tokens = [

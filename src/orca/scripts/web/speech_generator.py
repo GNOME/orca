@@ -943,8 +943,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         ):
             return self.generate_phrase(text_obj, start_offset, end_offset, word, context)
 
-        prior_obj = text_obj if AXUtilities.is_text_input(text_obj) else None
         return self.generate_contents(
             word_contents,
-            replace(context, prior_obj=prior_obj),
+            replace(context, prior_obj=text_obj),
         )
