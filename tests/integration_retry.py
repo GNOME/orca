@@ -9,30 +9,30 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    import pytest
+import pytest
 
 
 class AttemptReport:
-    """Records retryable failures separately from other errors and expected failures."""
+    """Records skips, and retryable failures separately from other errors and expected failures."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
         self.failed: list[str] = []
         self.passed: list[str] = []
+        self.skipped: list[str] = []
         self.retryable: set[str] = set()
         self.blocked = False
 
     def pytest_runtest_makereport(self, item: pytest.Item, call: pytest.CallInfo) -> None:
-        """Identifies assertion and indexing failures in the test body."""
+        """Identifies skips, and assertion and indexing failures in the test body."""
 
-        if (
-            call.when == "call"
-            and call.excinfo is not None
-            and call.excinfo.errisinstance((AssertionError, IndexError))
-        ):
+        if call.excinfo is None:
+            return
+        if call.excinfo.errisinstance(pytest.skip.Exception):
+            self.skipped.append(f"{item.name}: {call.excinfo.value}")
+            return
+        if call.when == "call" and call.excinfo.errisinstance((AssertionError, IndexError)):
             self.retryable.add(item.nodeid)
 
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
@@ -58,6 +58,7 @@ class AttemptReport:
                 {
                     "failed": self.failed,
                     "passed": self.passed,
+                    "skipped": self.skipped,
                     "blocked": self.blocked,
                     "root": str(session.config.rootpath),
                 }
@@ -105,12 +106,17 @@ def _run(test_file: str, directory: Path, pytest_args: list[str]) -> int:
     first_log = directory / f"{name}.first.log"
     retry_log = directory / f"{name}.retry.log"
     summary = directory / f"{name}.summary"
+    skipped = directory / f"{name}.skipped"
     debug_archive = directory / f"{name}.orca-debug.tar.gz"
     summary.unlink(missing_ok=True)
+    skipped.unlink(missing_ok=True)
     retry_log.unlink(missing_ok=True)
     debug_archive.unlink(missing_ok=True)
     with tempfile.TemporaryDirectory(prefix="orca-retry-") as temporary:
         code, first = _attempt([test_file, *pytest_args], Path(temporary) / "first.json", first_log)
+        if tests := first.get("skipped"):
+            text = "".join(f"SKIPPED: {name}::{test}\n" for test in tests)
+            skipped.write_text(text, encoding="utf-8")
         if code == 0 and first:
             first_log.unlink()
             return 0
@@ -148,19 +154,27 @@ def _run(test_file: str, directory: Path, pytest_args: list[str]) -> int:
         return 0 if recovered else 1
 
 
+def _print_summary(directory: Path) -> None:
+    """Prints which tests were retried and which were skipped."""
+
+    summaries = sorted(directory.glob("*.summary"))
+    print("Integration test retries:" if summaries else "No integration tests were retried.")
+    for summary in summaries:
+        print(summary.read_text(encoding="utf-8"), end="")
+    skipped = sorted(directory.glob("*.skipped"))
+    print("Skipped integration tests:" if skipped else "No integration tests were skipped.")
+    for tests in skipped:
+        print(tests.read_text(encoding="utf-8"), end="")
+
+
 def main() -> int:
-    """Runs a file, a single attempt, or prints the CI retry summary."""
+    """Runs a file, a single attempt, or prints the CI summary of retries and skips."""
 
     args = sys.argv[1:]
     if args[0] == "--attempt":
-        import pytest
-
         return int(pytest.main([*args[2:], "-v"], plugins=[AttemptReport(Path(args[1]))]))
     if args[0] == "--summary":
-        summaries = sorted(Path(args[1]).glob("*.summary"))
-        print("Integration test retries:" if summaries else "No integration tests were retried.")
-        for summary in summaries:
-            print(summary.read_text(encoding="utf-8"), end="")
+        _print_summary(Path(args[1]))
         return 0
     directory = os.environ.get("ORCA_TEST_RETRY_DIR")
     if directory:
