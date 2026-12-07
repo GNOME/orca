@@ -721,6 +721,7 @@ class TestTextSelectionPresenter:
             script,
             image,
             generate_braille=False,
+            prior_obj=None,
         )
         script.present_object.assert_not_called()
         presentation_manager.get_manager.return_value.speak_message.assert_called_once_with(

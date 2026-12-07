@@ -28,6 +28,7 @@ from . import (
     ax_cache_manager,
     debug,
     document_presenter,
+    focus_manager,
     input_event_manager,
     messages,
     presentation_manager,
@@ -457,11 +458,15 @@ class TextSelectionPresenter:
             if any(not AXUtilities.is_image_or_canvas(obj) for obj in unexpanded_objects):
                 return False
             self._present_pending_page_change(selection_obj)
+            prior_obj = None
+            if old_start[0] is None:
+                prior_obj = focus_manager.get_manager().get_locus_of_focus()
             for image in unexpanded_objects:
                 presentation_manager.get_manager().present_object(
                     script,
                     image,
                     generate_braille=False,
+                    prior_obj=prior_obj,
                 )
                 if speak_message:
                     presentation_manager.get_manager().speak_message(message)

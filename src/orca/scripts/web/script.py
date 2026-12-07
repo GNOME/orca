@@ -272,7 +272,9 @@ class Script(default.Script):
             return
 
         prior_reason = None
-        if caret_navigator.get_navigator().last_input_event_was_navigation_command():
+        if is_where_am_i:
+            prior_obj = prior_obj or obj
+        elif caret_navigator.get_navigator().last_input_event_was_navigation_command():
             prior_reason = "caret navigation command"
         elif structural_navigator.get_navigator().last_input_event_was_navigation_command():
             prior_reason = "structural navigation command"

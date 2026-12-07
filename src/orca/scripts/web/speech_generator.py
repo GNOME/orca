@@ -945,5 +945,5 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         return self.generate_contents(
             word_contents,
-            replace(context, prior_obj=text_obj),
+            replace(context, prior_obj=obj),
         )
