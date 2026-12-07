@@ -49,7 +49,6 @@ if TYPE_CHECKING:
 
     from .enums import ActivePresentationMode
 
-_SCHEMA = "extensions"
 _USER_EXTENSION_PACKAGE = "orca_user_extension"
 
 
@@ -107,6 +106,7 @@ class UserExtensionInfo:
 class ExtensionLoader:  # pylint: disable=too-many-public-methods
     """Discovers, validates, and loads built-in and user extensions."""
 
+    _SCHEMA = "extensions"
     _SHUTDOWN_HOOK_TOTAL_TIMEOUT_SECONDS = 0.5
 
     def __init__(self) -> None:
@@ -130,7 +130,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         """Returns the list of disabled extension MODULE_NAMEs."""
 
         return gsettings_registry.get_registry().layered_lookup(
-            _SCHEMA,
+            self._SCHEMA,
             ExtensionLoaderSettings.KEY_DISABLED_EXTENSIONS,
             "as",
             default=[],
@@ -140,7 +140,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         """Sets the list of disabled extension class names."""
 
         return gsettings_registry.get_registry().set_strv(
-            _SCHEMA,
+            self._SCHEMA,
             ExtensionLoaderSettings.KEY_DISABLED_EXTENSIONS,
             value,
         )
@@ -156,7 +156,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         """Returns the dict of approved extensions (filename -> sha256)."""
 
         return gsettings_registry.get_registry().layered_lookup(
-            _SCHEMA,
+            self._SCHEMA,
             ExtensionLoaderSettings.KEY_APPROVED_USER_EXTENSIONS,
             "a{ss}",
             default={},
@@ -166,7 +166,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         """Sets the dict of approved extensions."""
 
         return gsettings_registry.get_registry().set_dict(
-            _SCHEMA,
+            self._SCHEMA,
             ExtensionLoaderSettings.KEY_APPROVED_USER_EXTENSIONS,
             "a{ss}",
             value,
@@ -183,7 +183,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         """Returns settings for the extensions root path."""
 
         return gsettings_registry.get_registry().layered_lookup(
-            _SCHEMA,
+            self._SCHEMA,
             ExtensionLoaderSettings.KEY_SETTINGS,
             "a{sv}",
             default={},

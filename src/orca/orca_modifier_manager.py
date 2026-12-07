@@ -48,7 +48,6 @@ from .command_manager_settings import KeybindingsSettings
 
 DESKTOP_MODIFIER_KEYS: list[str] = ["Insert", "KP_Insert"]
 LAPTOP_MODIFIER_KEYS: list[str] = ["Caps_Lock", "Shift_Lock"]
-_SCHEMA = "keybindings"
 
 if TYPE_CHECKING:
     from .input_event import KeyboardEvent
@@ -56,6 +55,8 @@ if TYPE_CHECKING:
 
 class OrcaModifierManager:
     """Manages the Orca modifier."""
+
+    _SCHEMA = "keybindings"
 
     def __init__(self) -> None:
         self._modifier_keys_override: list[str] | None = None
@@ -231,7 +232,7 @@ class OrcaModifierManager:
 
         registry = gsettings_registry.get_registry()
         layout = registry.layered_lookup(
-            _SCHEMA,
+            self._SCHEMA,
             KeybindingsSettings.KEY_KEYBOARD_LAYOUT,
             "",
             genum="org.gnome.Orca.KeyboardLayout",
@@ -239,13 +240,13 @@ class OrcaModifierManager:
         )
         if layout == "desktop":
             return registry.layered_lookup(
-                _SCHEMA,
+                self._SCHEMA,
                 KeybindingsSettings.KEY_DESKTOP_MODIFIER_KEYS,
                 "as",
                 default=DESKTOP_MODIFIER_KEYS,
             )
         return registry.layered_lookup(
-            _SCHEMA,
+            self._SCHEMA,
             KeybindingsSettings.KEY_LAPTOP_MODIFIER_KEYS,
             "as",
             default=LAPTOP_MODIFIER_KEYS,
