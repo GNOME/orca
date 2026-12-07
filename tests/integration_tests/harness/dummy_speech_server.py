@@ -83,6 +83,7 @@ class SpeechServer(speechserver.SpeechServer):
         self._say_all_source = 0
         self._hold_utterance: str | None = None
         self._report_interruption: Callable[[], None] | None = None
+        self._resuming_held_speech = False
         if dbus_service.get_testing_secret():
             dbus_service.get_remote_controller().register_decorated_module("TestSpeechServer", self)
 
@@ -172,7 +173,12 @@ class SpeechServer(speechserver.SpeechServer):
                 return GLib.SOURCE_REMOVE
             return GLib.SOURCE_CONTINUE
 
-        self._say_all_source = GLib.idle_add(advance, priority=GLib.PRIORITY_LOW)
+        if self._resuming_held_speech:
+            # Give the app time to report caret moves while the resumed speech is playing.
+            self._resuming_held_speech = False
+            self._say_all_source = GLib.timeout_add(100, advance, priority=GLib.PRIORITY_LOW)
+        else:
+            self._say_all_source = GLib.idle_add(advance, priority=GLib.PRIORITY_LOW)
 
     def stop(self) -> None:
         """Cancels pending test speech when presentation is interrupted."""
@@ -181,6 +187,7 @@ class SpeechServer(speechserver.SpeechServer):
             GLib.source_remove(self._say_all_source)
             self._say_all_source = 0
         if self._report_interruption is not None:
+            self._resuming_held_speech = True
             GLib.idle_add(self._report_interruption)
             self._report_interruption = None
 
