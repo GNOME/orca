@@ -199,13 +199,16 @@ class OutputReader:
             result.append(record)
         return result
 
-    def wait_for_speech(self, substring: str, timeout: float = 2.0) -> SpeechRecord:
-        """Drains records until a SpeechRecord containing substring arrives or timeout."""
+    def wait_for_speech(
+        self, substring: str, timeout: float = 2.0, *, consume: bool = True
+    ) -> SpeechRecord:
+        """Waits for matching speech, leaving it buffered when consume is False."""
 
         record = self._wait_for(
             lambda r: isinstance(r, SpeechRecord) and substring in r.text,
             timeout,
             f"speech containing {substring!r}",
+            consume=consume,
         )
         return cast("SpeechRecord", record)
 
@@ -230,13 +233,13 @@ class OutputReader:
             pass
 
     def _wait_for(
-        self, predicate, timeout: float, description: str
+        self, predicate, timeout: float, description: str, *, consume: bool = True
     ) -> SpeechRecord | BrailleRecord | InterruptRecord:
         """Returns the first record matching predicate; non-matching records are buffered."""
 
         for index, record in enumerate(self._pending):
             if predicate(record):
-                return self._pending.pop(index)
+                return self._pending.pop(index) if consume else record
 
         deadline = time.monotonic() + timeout
         while True:
@@ -248,6 +251,8 @@ class OutputReader:
             except queue.Empty:
                 raise TimeoutError(f"No {description} arrived within {timeout}s") from None
             if predicate(record):
+                if not consume:
+                    self._pending.append(record)
                 return record
             self._pending.append(record)
 

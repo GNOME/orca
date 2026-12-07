@@ -50,6 +50,7 @@ def test_say_all_over_form_fields(web_form_fields: BrowserSession) -> None:
     helpers.reset_web_state(session)
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+    session.reader.wait_for_speech("switch", timeout=30.0, consume=False)
     assert helpers.speech(session) == [
         "Form fields",
         "Name",
