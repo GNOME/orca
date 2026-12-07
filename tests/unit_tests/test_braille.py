@@ -89,7 +89,7 @@ class TestBrailleLineRanges:
         self._setup_dependencies(test_context)
         from orca import braille
 
-        ranges = braille._compute_ranges("Hello world", -1, 10)
+        ranges = braille.Line._compute_ranges("Hello world", -1, 10)
         assert ranges == [[0, 6], [6, 11]]
 
     def test_compute_ranges_long_word(self, test_context: OrcaTestContext) -> None:
@@ -98,7 +98,7 @@ class TestBrailleLineRanges:
         self._setup_dependencies(test_context)
         from orca import braille
 
-        ranges = braille._compute_ranges("abcdefghijk", -1, 4)
+        ranges = braille.Line._compute_ranges("abcdefghijk", -1, 4)
         assert ranges == [[0, 4], [4, 8], [8, 11]]
 
     def test_compute_ranges_splits_on_focus_offset(self, test_context: OrcaTestContext) -> None:
@@ -107,7 +107,7 @@ class TestBrailleLineRanges:
         self._setup_dependencies(test_context)
         from orca import braille
 
-        ranges = braille._compute_ranges("abc def", 4, 10)
+        ranges = braille.Line._compute_ranges("abc def", 4, 10)
         assert ranges == [[0, 4], [4, 7]]
 
     def test_compute_ranges_indentation_precedes_long_word(
@@ -119,7 +119,7 @@ class TestBrailleLineRanges:
         self._setup_dependencies(test_context)
         from orca import braille
 
-        ranges = braille._compute_ranges("    " + "a" * 139, -1, 40)
+        ranges = braille.Line._compute_ranges("    " + "a" * 139, -1, 40)
         assert ranges == [[0, 40], [40, 80], [80, 120], [120, 143]]
 
     def test_compute_ranges_leading_words_precede_long_word(
@@ -131,7 +131,7 @@ class TestBrailleLineRanges:
         self._setup_dependencies(test_context)
         from orca import braille
 
-        ranges = braille._compute_ranges("ab cd " + "e" * 50, -1, 20)
+        ranges = braille.Line._compute_ranges("ab cd " + "e" * 50, -1, 20)
         assert ranges == [[0, 20], [20, 40], [40, 56]]
 
     def test_compute_ranges_indentation_kept_when_line_fits(
@@ -143,7 +143,7 @@ class TestBrailleLineRanges:
         self._setup_dependencies(test_context)
         from orca import braille
 
-        ranges = braille._compute_ranges("    hello", -1, 40)
+        ranges = braille.Line._compute_ranges("    hello", -1, 40)
         assert ranges == [[0, 9]]
 
     def test_update_viewport_keeps_indentation_on_display(

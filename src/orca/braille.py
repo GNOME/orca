@@ -1739,7 +1739,7 @@ class Line:
             mask = region.get_attribute_mask()
             attribute_mask += mask
 
-        ranges = _compute_ranges(string, focus_offset, _STATE.display_size[0])
+        ranges = Line._compute_ranges(string, focus_offset, _STATE.display_size[0])
         info = _LineInfo(string, focus_offset, attribute_mask, ranges)
         self._info_cache = info
         return info
@@ -1779,58 +1779,58 @@ class Line:
             region.set_contracted_braille(contracted)
         self.invalidate_cache_internal()
 
+    @staticmethod
+    def _compute_ranges(string: str, focus_offset: int, display_width: int) -> list[list[int]]:
+        """Compute word-wrap ranges for a line given display width."""
 
-def _compute_ranges(string: str, focus_offset: int, display_width: int) -> list[list[int]]:
-    """Compute word-wrap ranges for a line given display width."""
+        # TODO: The way words are being combined here can result in incorrect range groupings.
+        # For instance, if we generate the full ancestry of a multiline text object and the
+        # line begins with whitespace, we'll wind up with a single range that contains the
+        # last word of the ancestor followed by the whitespace and the first word, e.g.
+        # "frame      Hello". We probably should not be creating a single string which we then
+        # split into words.
 
-    # TODO: The way words are being combined here can result in incorrect range groupings.
-    # For instance, if we generate the full ancestry of a multiline text object and the
-    # line begins with whitespace, we'll wind up with a single range that contains the
-    # last word of the ancestor followed by the whitespace and the first word, e.g.
-    # "frame      Hello". We probably should not be creating a single string which we then
-    # split into words.
-
-    words = [word.span() for word in re.finditer(r"(^\s+|\S+\s*)", string)]
-    ranges: list[list[int]] = []
-    span: list[int] = []
-    for start, end in words:
-        word_start = start
-        if span and end - span[0] > display_width:
-            if end - word_start > display_width:
-                # This word gets split regardless, so ending the span here preserves no word
-                # boundary. Fill it with as much of the word as fits.
-                word_start = span[0] + display_width
-                span[1] = word_start
-            ranges.append(span)
-            span = []
-        if not span:
-            # Subdivide long words that exceed the display width.
-            word_length = end - word_start
-            if word_length > display_width:
-                display_widths = word_length // display_width
-                if display_widths:
-                    ranges.extend(
-                        [
-                            word_start + i * display_width,
-                            word_start + (i + 1) * display_width,
-                        ]
-                        for i in range(display_widths)
-                    )
-                    if word_length % display_width:
-                        span = [word_start + display_widths * display_width, end]
-                    else:
-                        continue
+        words = [word.span() for word in re.finditer(r"(^\s+|\S+\s*)", string)]
+        ranges: list[list[int]] = []
+        span: list[int] = []
+        for start, end in words:
+            word_start = start
+            if span and end - span[0] > display_width:
+                if end - word_start > display_width:
+                    # This word gets split regardless, so ending the span here preserves no word
+                    # boundary. Fill it with as much of the word as fits.
+                    word_start = span[0] + display_width
+                    span[1] = word_start
+                ranges.append(span)
+                span = []
+            if not span:
+                # Subdivide long words that exceed the display width.
+                word_length = end - word_start
+                if word_length > display_width:
+                    display_widths = word_length // display_width
+                    if display_widths:
+                        ranges.extend(
+                            [
+                                word_start + i * display_width,
+                                word_start + (i + 1) * display_width,
+                            ]
+                            for i in range(display_widths)
+                        )
+                        if word_length % display_width:
+                            span = [word_start + display_widths * display_width, end]
+                        else:
+                            continue
+                else:
+                    span = [word_start, end]
             else:
-                span = [word_start, end]
-        else:
-            span[1] = end
-        if end == focus_offset:
+                span[1] = end
+            if end == focus_offset:
+                ranges.append(span)
+                span = []
+        if span:
             ranges.append(span)
-            span = []
-    if span:
-        ranges.append(span)
 
-    return ranges
+        return ranges
 
 
 def get_region_at_cell(cell: int) -> _RegionAtCell:
