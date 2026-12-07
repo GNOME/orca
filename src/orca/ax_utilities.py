@@ -60,8 +60,6 @@ from .ax_utilities_text import AXUtilitiesText
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-_MAX_CHILDREN_FOR_SENSITIVITY_COUNT = 50
-
 
 class _AXUtilitiesCache:
     """Provides utility-specific access to manager-backed cached values."""
@@ -1306,11 +1304,11 @@ class AXUtilities:
         return filtered
 
     @staticmethod
-    def get_sensitive_child_count(obj: Atspi.Accessible) -> int:
+    def get_sensitive_child_count(obj: Atspi.Accessible, max_children_to_check: int = 50) -> int:
         """Returns the number of sensitive children, assuming large sets are all sensitive."""
 
         child_count = AXObject.get_child_count(obj)
-        if child_count > _MAX_CHILDREN_FOR_SENSITIVITY_COUNT:
+        if child_count > max_children_to_check:
             return child_count
 
         return sum(AXUtilitiesState.is_sensitive(child) for child in AXObject.iter_children(obj))
