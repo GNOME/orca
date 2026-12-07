@@ -449,7 +449,7 @@ class SpeechManager(Extension):
         if gs is None:
             return []
 
-        entries = gsettings_registry.GSettingsRegistry.dconf_list(
+        entries = gsettings_registry.get_registry().dconf_list(
             f"{gsettings_registry.GSETTINGS_PATH_PREFIX}"
             f"{gsettings_registry.GSettingsRegistry.sanitize_gsettings_path(profile)}/voice-sets/"
         )

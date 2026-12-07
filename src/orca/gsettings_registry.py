@@ -44,7 +44,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 GSETTINGS_PATH_PREFIX = "/org/gnome/orca/"
-_DCONF_LIST_CACHE: dict[str, tuple[str, ...]] = {}
 PRIMARY_VOICE_SET = "primary"
 VOICE_TYPES: list[str] = ["default", "uppercase", "hyperlink", "system"]
 _NOT_SET = object()
@@ -130,28 +129,6 @@ class SettingValue:
         return repr(self.value)
 
 
-def _log_registry(schema: str, key: str, reason: str, value: Any) -> None:
-    if debug.debugLevel > debug.LEVEL_INFO:
-        return
-    tokens = ["GSETTINGS REGISTRY:", SettingPath(schema, key), reason, SettingValue(value)]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
-
-def _log_schema_handle(
-    suffix: str, key: str, value: Any, app: str, profile: str, checked: tuple[str, ...]
-) -> None:
-    if debug.debugLevel > debug.LEVEL_INFO:
-        return
-    tokens = [
-        "GSETTINGS SCHEMA HANDLE:",
-        SettingPath(suffix, key),
-        "= ",
-        SettingValue(value),
-        SettingSource(app, profile, checked),
-    ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
-
 class _GSettingsRegistryCache:
     """Provides GSettings-registry access to manager-backed cached values."""
 
@@ -212,13 +189,21 @@ class GSettingsRegistry:
         self._runtime_values: dict[tuple[str, str, str | None, str], Any] = {}
         self._ignore_runtime: bool = False
         self._cache = _GSettingsRegistryCache()
+        self._dconf_listings: dict[str, tuple[str, ...]] = {}
         self._profile_change_observers: list[Callable[[str], None]] = []
+
+    @staticmethod
+    def _log_registry(schema: str, key: str, reason: str, value: Any) -> None:
+        if debug.debugLevel > debug.LEVEL_INFO:
+            return
+        tokens = ["GSETTINGS REGISTRY:", SettingPath(schema, key), reason, SettingValue(value)]
+        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
     def clear_value_cache(self) -> None:
         """Clears the cached GSettings lookup values and dconf listings."""
 
         self._cache.clear()
-        _DCONF_LIST_CACHE.clear()
+        self._dconf_listings.clear()
 
     def set_ignore_runtime(self, ignore: bool) -> None:
         """Sets whether layered_lookup should skip runtime overrides."""
@@ -319,7 +304,7 @@ class GSettingsRegistry:
         if not self._ignore_runtime:
             runtime = self._runtime_values.get((schema, key, voice_type, PRIMARY_VOICE_SET))
             if runtime is not None:
-                _log_registry(schema, key, "runtime override = ", runtime)
+                self._log_registry(schema, key, "runtime override = ", runtime)
                 self._cache.set_value(cache_key, runtime)
                 return runtime
 
@@ -356,7 +341,7 @@ class GSettingsRegistry:
 
         if default is _NOT_SET:
             return None
-        _log_registry(schema, key, "using default value = ", default)
+        GSettingsRegistry._log_registry(schema, key, "using default value = ", default)
         return default
 
     @staticmethod
@@ -674,11 +659,10 @@ class GSettingsRegistry:
             return self._mappings[schema_name]
         return self._build_mappings_from_descriptors(schema_name)
 
-    @staticmethod
-    def dconf_list(path: str) -> list[str]:
+    def dconf_list(self, path: str) -> list[str]:
         """Returns directory entries under a dconf path, stripped of trailing slashes."""
 
-        if (cached := _DCONF_LIST_CACHE.get(path)) is not None:
+        if (cached := self._dconf_listings.get(path)) is not None:
             return list(cached)
         # The dconf tool does not see this process's pending GSettings writes.
         Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
@@ -693,7 +677,7 @@ class GSettingsRegistry:
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
             return []
         entries = [e.strip("/") for e in result.stdout.strip().splitlines() if e.strip("/")]
-        _DCONF_LIST_CACHE[path] = tuple(entries)
+        self._dconf_listings[path] = tuple(entries)
         return entries
 
     def get_schema_names(self) -> list[str]:
@@ -954,6 +938,21 @@ class GSettingsSchemaHandle:
         path = self._build_app_path(app_name, profile, sub_path)
         return self._get_for_path(path)
 
+    @staticmethod
+    def _log_schema_handle(
+        suffix: str, key: str, value: Any, app: str, profile: str, checked: tuple[str, ...]
+    ) -> None:
+        if debug.debugLevel > debug.LEVEL_INFO:
+            return
+        tokens = [
+            "GSETTINGS SCHEMA HANDLE:",
+            SettingPath(suffix, key),
+            "= ",
+            SettingValue(value),
+            SettingSource(app, profile, checked),
+        ]
+        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+
     def _layered_get(
         self,
         key: str,
@@ -979,7 +978,7 @@ class GSettingsSchemaHandle:
             gs = self.get_for_app(app_name, profile, sub_path)
             if gs is not None and gs.get_user_value(key) is not None:
                 value = extractor(gs, key)
-                _log_schema_handle(suffix, key, value, app_name, profile, ())
+                self._log_schema_handle(suffix, key, value, app_name, profile, ())
                 return value
             checked.append(f"app:{app_name}")
 
@@ -987,7 +986,7 @@ class GSettingsSchemaHandle:
         gs = self.get_for_profile(profile, sub_path)
         if gs is not None and gs.get_user_value(key) is not None:
             value = extractor(gs, key)
-            _log_schema_handle(suffix, key, value, "", profile, tuple(checked))
+            self._log_schema_handle(suffix, key, value, "", profile, tuple(checked))
             return value
         checked.append(f"profile:{profile}")
 
@@ -996,7 +995,7 @@ class GSettingsSchemaHandle:
             gs = self.get_for_profile("default", sub_path)
             if gs is not None and gs.get_user_value(key) is not None:
                 value = extractor(gs, key)
-                _log_schema_handle(suffix, key, value, "", "default fallback", tuple(checked))
+                self._log_schema_handle(suffix, key, value, "", "default fallback", tuple(checked))
                 return value
             checked.append("profile:default")
 
