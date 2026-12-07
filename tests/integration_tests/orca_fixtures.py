@@ -86,6 +86,7 @@ from .apps import (
 )
 from .harness import keyboard, sandbox
 from .harness.orca_session import OrcaSession
+from .harness.sandboxed_dconf import SandboxedDconf
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -554,6 +555,69 @@ def _notification_daemon(tmp_path_factory: pytest.TempPathFactory) -> Iterator[N
             process.wait()
 
 
+_VOICE_SETS = """
+[default/voice-sets/it/default]
+established=true
+family-name='Test Italian voice'
+family-lang='it'
+family-dialect='IT'
+rate=30
+"""
+
+
+@pytest.fixture(scope="function", name="gtk_text_view_with_voice_sets")
+def _gtk_text_view_with_voice_sets(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[NativeAppSession]:
+    """Runs the text view under an Orca whose settings, with an Italian voice set, are in dconf."""
+
+    if not SandboxedDconf.is_available():
+        pytest.skip("dconf is not installed")
+    if gtk.is_gtk4() and not version_helpers.has_typelib("Gtk", "4.0"):
+        pytest.skip("GTK 4.0 typelib is not available")
+    if not _font_is_installed(gtk3_text_view.FONT_FAMILY):
+        pytest.skip(f"Font not installed: {gtk3_text_view.FONT_FAMILY}")
+    # A dconf service that is already running stores settings outside the sandbox.
+    if _bus_name_has_owner(SandboxedDconf.get_service_name()):
+        pytest.fail("A dconf service is already running on this session bus")
+
+    sandbox_dir = tmp_path_factory.mktemp("orca-dconf")
+    env = sandbox.build_sandbox_env(sandbox_dir, use_dconf=True)
+    dconf = SandboxedDconf(env)
+    try:
+        _wait_for_bus_name(dconf.start(), SandboxedDconf.get_service_name())
+        dconf.load("/org/gnome/orca/", _VOICE_SETS)
+        content_file = sandbox_dir / "app-content.txt"
+        content_file.write_text("\n".join(_TEXT_VIEW_LINES), encoding="utf-8")
+        app_module = gtk.app_module("text_view") if gtk.is_gtk4() else gtk3_text_view.__name__
+        yield from _run_app_with_orca(
+            sandbox_dir,
+            argv=[sys.executable, "-m", app_module, str(content_file)],
+            ready_predicate=_name_equals(gtk3_text_view.APP_TITLE),
+            env=env,
+        )
+    finally:
+        dconf.stop()
+
+
+def _bus_name_has_owner(name: str) -> bool:
+    """Returns True if name is owned on the session bus."""
+
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    reply = bus.call_sync(
+        "org.freedesktop.DBus",
+        "/org/freedesktop/DBus",
+        "org.freedesktop.DBus",
+        "NameHasOwner",
+        GLib.Variant("(s)", (name,)),
+        GLib.VariantType("(b)"),
+        Gio.DBusCallFlags.NONE,
+        -1,
+        None,
+    )
+    return reply.unpack()[0]
+
+
 def _wait_for_bus_name(
     process: subprocess.Popen,
     name: str,
@@ -562,23 +626,11 @@ def _wait_for_bus_name(
 ) -> None:
     """Waits until process owns name on the session bus."""
 
-    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if (returncode := process.poll()) is not None:
             raise RuntimeError(f"{process.args!r} exited early with code {returncode}")
-        reply = bus.call_sync(
-            "org.freedesktop.DBus",
-            "/org/freedesktop/DBus",
-            "org.freedesktop.DBus",
-            "NameHasOwner",
-            GLib.Variant("(s)", (name,)),
-            GLib.VariantType("(b)"),
-            Gio.DBusCallFlags.NONE,
-            -1,
-            None,
-        )
-        if reply.unpack()[0]:
+        if _bus_name_has_owner(name):
             return
         time.sleep(poll_interval)
     raise TimeoutError(f"{name} was not owned within {timeout}s")
@@ -756,12 +808,13 @@ def _run_app_with_orca(
     argv: list[str],
     ready_predicate: Callable[[Atspi.Accessible], bool] | None = None,
     prepare_window: Callable[[int], None] | None = None,
+    env: dict[str, str] | None = None,
 ) -> Iterator[NativeAppSession]:
     """Runs argv with Orca attached, yielding a NativeAppSession until teardown."""
 
     speech_log = sandbox_dir / "speech.jsonl"
     braille_log = sandbox_dir / "braille.jsonl"
-    env = sandbox.build_sandbox_env(sandbox_dir)
+    env = env or sandbox.build_sandbox_env(sandbox_dir)
 
     with _launch_subprocess(argv, env) as (_process, _app_accessible):
         if ready_predicate is not None:

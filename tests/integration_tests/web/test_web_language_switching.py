@@ -136,3 +136,179 @@ def test_word_navigation_switches_voice_language(web_languages: BrowserSession) 
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
     record = session.reader.wait_for_speech("Português", timeout=3.0)
     assert record.language == "pt", f"expected 'pt', got {record.language!r}"
+
+
+_SEVERAL_LANGUAGES_LINE = [
+    ("Say ", "en", "", "Test American voice"),
+    ("buongiorno", "it", "", "Test Italian voice"),
+    (" or ", "en", "", "Test American voice"),
+    ("bonjour", "fr", "", ""),
+    (" today.", "en", "", "Test American voice"),
+]
+
+_LANGUAGE_PER_CHARACTER_LINE = [
+    ("a", "en", "", "Test American voice"),
+    ("b", "it", "", "Test Italian voice"),
+    ("c", "fr", "", ""),
+    ("d", "de", "", ""),
+]
+
+
+def _spoken(session: BrowserSession, **kwargs: float) -> list[tuple[str, str, str, str]]:
+    """Returns the text, language, dialect, and voice name of each thing spoken."""
+
+    return [
+        (record.text, record.language, record.dialect, record.voice_name)
+        for record in helpers.speech_records(session, **kwargs)
+    ]
+
+
+def _down_from_top(session: BrowserSession, count: int) -> list[tuple[str, str, str, str]]:
+    """Returns what is spoken for the last of count presses of Down from the top of the page."""
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_HOME)
+    for _ in range(count - 1):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    return _spoken(session)
+
+
+@pytest.mark.native_app
+def test_line_with_several_languages(web_languages: BrowserSession) -> None:
+    """Tests a line with several languages."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    assert _down_from_top(session, 9) == [("leaving list.", "", "", ""), *_SEVERAL_LANGUAGES_LINE]
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert _spoken(session) == _LANGUAGE_PER_CHARACTER_LINE
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    assert _spoken(session) == _SEVERAL_LANGUAGES_LINE
+
+
+@pytest.mark.native_app
+def test_line_with_several_languages_when_disabled(web_languages: BrowserSession) -> None:
+    """Tests a line with several languages when language switching is disabled."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", False)
+    try:
+        assert _down_from_top(session, 9) == [
+            ("leaving list.", "", "", ""),
+            *[(text, "", "", "") for text, _language, _dialect, _voice in _SEVERAL_LANGUAGES_LINE],
+        ]
+    finally:
+        session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+
+
+@pytest.mark.native_app
+def test_words_in_several_languages(web_languages: BrowserSession) -> None:
+    """Tests moving by word through several languages."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    _down_from_top(session, 9)
+    spoken = []
+    for _ in range(4):
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+        spoken.append(_spoken(session))
+    assert spoken == [
+        [("Say ", "en", "", "Test American voice")],
+        [("buongiorno", "it", "", "Test Italian voice")],
+        [("or ", "en", "", "Test American voice")],
+        [("bonjour", "fr", "", "")],
+    ]
+
+
+@pytest.mark.native_app
+def test_characters_each_in_a_different_language(web_languages: BrowserSession) -> None:
+    """Tests moving by character when each character is in a different language."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    assert _down_from_top(session, 10) == _LANGUAGE_PER_CHARACTER_LINE
+    spoken = []
+    for key in (keyboard.KEYSYM_RIGHT,) * 3 + (keyboard.KEYSYM_LEFT,) * 3:
+        keyboard.tap_key(key)
+        spoken.append(_spoken(session))
+    assert spoken == [
+        [_LANGUAGE_PER_CHARACTER_LINE[1]],
+        [_LANGUAGE_PER_CHARACTER_LINE[2]],
+        [_LANGUAGE_PER_CHARACTER_LINE[3]],
+        [_LANGUAGE_PER_CHARACTER_LINE[2]],
+        [_LANGUAGE_PER_CHARACTER_LINE[1]],
+        [_LANGUAGE_PER_CHARACTER_LINE[0]],
+    ]
+
+
+@pytest.mark.native_app
+def test_line_with_a_dialect(web_languages: BrowserSession) -> None:
+    """Tests a line with a dialect."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    assert _down_from_top(session, 11) == [("Colour", "en", "GB", "Test British voice")]
+
+
+@pytest.mark.native_app
+def test_say_all_through_several_languages(web_languages: BrowserSession) -> None:
+    """Tests Say All through several languages."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_HOME)
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+    assert _spoken(session, quiescence=0.5, overall=10.0, wait_async=True) == [
+        ("Language list", "en", "", "Test American voice"),
+        ("List with 8 items", "", "", ""),
+        ("• English", "en", "", "Test American voice"),
+        ("• Español", "es", "", ""),
+        ("• Français", "fr", "", ""),
+        ("• Deutsch", "de", "", ""),
+        ("• Italiano", "it", "", "Test Italian voice"),
+        ("• Português", "pt", "", ""),
+        ("• Nederlands", "nl", "", ""),
+        ("• Svenska", "sv", "", ""),
+        ("leaving list.", "", "", ""),
+        *_SEVERAL_LANGUAGES_LINE,
+        *_LANGUAGE_PER_CHARACTER_LINE,
+        ("Colour", "en", "GB", "Test British voice"),
+    ]
+
+
+@pytest.mark.native_app
+def test_setting_voice_in_the_language_of_the_text(web_languages: BrowserSession) -> None:
+    """Tests setting a voice in the language of the text."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    try:
+        session.orca.set("SpeechManager", "CurrentVoice", "Test second Italian voice")
+        assert _down_from_top(session, 5) == [
+            ("• Italiano", "it", "IT", "Test second Italian voice")
+        ]
+        session.orca.set("SpeechManager", "CurrentVoice", "Test Italian voice")
+        assert _down_from_top(session, 5) == [("• Italiano", "it", "IT", "Test Italian voice")]
+    finally:
+        session.orca.set("ProfileManager", "ActiveProfile", "default")
+
+
+@pytest.mark.native_app
+def test_setting_voice_in_another_dialect_of_the_text(web_languages: BrowserSession) -> None:
+    """Tests setting a voice in another dialect of the language of the text."""
+
+    session = web_languages
+    session.orca.set("SpeechManager", "AutoLanguageSwitching", True)
+    try:
+        session.orca.set("SpeechManager", "CurrentVoice", "Test British voice")
+        assert _down_from_top(session, 1) == [
+            ("List with 8 items", "en", "GB", "Test British voice"),
+            ("• English", "en", "GB", "Test British voice"),
+        ]
+        assert _down_from_top(session, 5) == [("• Italiano", "it", "", "Test Italian voice")]
+    finally:
+        session.orca.set("ProfileManager", "ActiveProfile", "default")

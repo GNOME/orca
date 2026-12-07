@@ -38,6 +38,38 @@ if TYPE_CHECKING:
 class SpeechServer(speechserver.SpeechServer):
     """A speech server that produces no audio, for integration tests."""
 
+    _VOICE_FAMILIES = (
+        speechserver.VoiceFamily({speechserver.VoiceFamily.NAME: "Test voice"}),
+        speechserver.VoiceFamily(
+            {
+                speechserver.VoiceFamily.NAME: "Test American voice",
+                speechserver.VoiceFamily.LANG: "en",
+                speechserver.VoiceFamily.DIALECT: "US",
+            }
+        ),
+        speechserver.VoiceFamily(
+            {
+                speechserver.VoiceFamily.NAME: "Test British voice",
+                speechserver.VoiceFamily.LANG: "en",
+                speechserver.VoiceFamily.DIALECT: "GB",
+            }
+        ),
+        speechserver.VoiceFamily(
+            {
+                speechserver.VoiceFamily.NAME: "Test Italian voice",
+                speechserver.VoiceFamily.LANG: "it",
+                speechserver.VoiceFamily.DIALECT: "IT",
+            }
+        ),
+        speechserver.VoiceFamily(
+            {
+                speechserver.VoiceFamily.NAME: "Test second Italian voice",
+                speechserver.VoiceFamily.LANG: "it",
+                speechserver.VoiceFamily.DIALECT: "IT",
+            }
+        ),
+    )
+
     @staticmethod
     def get_factory_name() -> str:
         """Returns a name describing this factory."""
@@ -47,6 +79,7 @@ class SpeechServer(speechserver.SpeechServer):
     def __init__(self, server_id: str = speechserver.SpeechServer.DEFAULT_SERVER_ID) -> None:
         super().__init__(server_id)
         speechserver.SpeechServer._active_servers[server_id] = self
+        self._voice_family = self._VOICE_FAMILIES[0]
         self._say_all_source = 0
         self._hold_utterance: str | None = None
         self._report_interruption: Callable[[], None] | None = None
@@ -63,14 +96,43 @@ class SpeechServer(speechserver.SpeechServer):
         return True
 
     def get_voice_family(self) -> speechserver.VoiceFamily:
-        """Returns the test voice."""
+        """Returns the current test voice."""
 
-        return speechserver.VoiceFamily({speechserver.VoiceFamily.NAME: "Test voice"})
+        return self._voice_family
+
+    def set_voice_family(self, family: speechserver.VoiceFamily) -> None:
+        """Sets the current test voice."""
+
+        self._voice_family = family
 
     def get_voice_families(self) -> list[speechserver.VoiceFamily]:
         """Returns the available test voices."""
 
-        return [self.get_voice_family()]
+        return list(self._VOICE_FAMILIES)
+
+    def get_voice_families_for_language(
+        self,
+        language: str,
+        dialect: str = "",
+        variant: str | None = None,
+        maximum: int | None = None,
+    ) -> list[tuple[str, str, str | None]]:
+        """Returns the test voices for language."""
+
+        voices: list[tuple[str, str, str | None]] = [
+            (
+                family[speechserver.VoiceFamily.NAME],
+                f"{language_code}-{family[speechserver.VoiceFamily.DIALECT]}",
+                "",
+            )
+            for family in self._VOICE_FAMILIES
+            if (language_code := family.get(speechserver.VoiceFamily.LANG))
+        ]
+        target_language, target_dialect = self._normalized_language_and_dialect(language, dialect)
+        candidates, fallbacks = self._filter_voices_for_language(
+            voices, target_language, target_dialect, variant, maximum
+        )
+        return candidates or fallbacks
 
     def say_all(
         self,
@@ -126,4 +188,5 @@ class SpeechServer(speechserver.SpeechServer):
         """Cancels speech when the test switches profiles or closes Orca."""
 
         self._report_interruption = None
+        self._voice_family = self._VOICE_FAMILIES[0]
         self.stop()

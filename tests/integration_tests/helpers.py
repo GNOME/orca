@@ -161,6 +161,19 @@ def speech(
     return [r.text for r in records if isinstance(r, SpeechRecord)]
 
 
+def speech_records(
+    session: NativeAppSession,
+    *,
+    quiescence: float | None = None,
+    overall: float = 2.0,
+    wait_async: bool = False,
+) -> list[SpeechRecord]:
+    """Returns the speech records captured until the output stream goes quiet."""
+
+    records = _drain(session, quiescence, overall, wait_async)
+    return [r for r in records if isinstance(r, SpeechRecord)]
+
+
 def capture(
     session: NativeAppSession,
     *,

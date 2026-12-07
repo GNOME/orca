@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def build_sandbox_env(sandbox: Path) -> dict[str, str]:
+def build_sandbox_env(sandbox: Path, *, use_dconf: bool = False) -> dict[str, str]:
     """Builds an isolated environment for Orca; points Orca's XDG dirs into the sandbox."""
 
     env = os.environ.copy()
@@ -46,7 +46,8 @@ def build_sandbox_env(sandbox: Path) -> dict[str, str]:
         env[key] = str(path)
 
     env["HOME"] = str(sandbox)
-    env["GSETTINGS_BACKEND"] = "memory"
+    # The dconf database is in XDG_CONFIG_HOME, so with dconf the settings stay in the sandbox.
+    env["GSETTINGS_BACKEND"] = "dconf" if use_dconf else "memory"
     env["LANG"] = "en_US.UTF-8"
     env["LC_ALL"] = "en_US.UTF-8"
     env["GDK_BACKEND"] = "x11"

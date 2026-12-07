@@ -49,6 +49,11 @@ class SpeechRecord:
     dialect: str = ""
     voice_type: str = ""
     punctuation: str = ""
+    voice_name: str = ""
+    rate: int | None = None
+    pitch: float | None = None
+    pitch_range: float | None = None
+    volume: float | None = None
 
 
 @dataclass
@@ -299,6 +304,11 @@ class OutputReader:
             dialect=data.get("dialect", ""),
             voice_type=data.get("voice_type", ""),
             punctuation=data.get("punctuation", ""),
+            voice_name=data.get("voice_name", ""),
+            rate=data.get("rate"),
+            pitch=data.get("pitch"),
+            pitch_range=data.get("pitch_range"),
+            volume=data.get("volume"),
         )
 
     @staticmethod

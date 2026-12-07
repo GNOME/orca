@@ -59,6 +59,7 @@ from .orca_fixtures import (  # noqa: F401
     _gtk_text_view_emoji,
     _gtk_text_view_repeated_symbols,
     _gtk_text_view_selection,
+    _gtk_text_view_with_voice_sets,
     _gtk_text_view_word_boundaries,
     _gtk_toolbar,
     _gtk_tree_view,

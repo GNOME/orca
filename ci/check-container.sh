@@ -6,7 +6,7 @@ source ci/env.sh
 
 echo "Container dependency versions"
 for binary in Xvfb atril caja dolphin konsole nautilus chromium firefox bash less nano vim seq gdbus dbus-run-session \
-    dbus-update-activation-environment pgrep flock fusermount glib-compile-schemas notify-send; do
+    dbus-update-activation-environment pgrep flock fusermount glib-compile-schemas notify-send dconf; do
     printf '%s: ' "$binary"
     rpm -qf --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' "$(command -v "$binary")"
 done
@@ -14,6 +14,10 @@ rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' dejavu-fonts liblouis-dat
     terminfo-base typelib-1_0-Gtk-3_0 typelib-1_0-Gtk-4_0 typelib-1_0-Pango-1_0 \
     typelib-1_0-Vte-2_91 typelib-1_0-Vte-3_91
 test -x /usr/libexec/notification-daemon
+dconf_service=$(sed -n 's/^Exec=//p' /usr/share/dbus-1/services/ca.desrt.dconf.service)
+test -x "$dconf_service"
+# Without the dconf backend, GSettings quietly stores settings in memory.
+test "$(GSETTINGS_BACKEND=dconf python3 -c 'from gi.repository import Gio; print(Gio.SettingsBackend.get_default().__gtype__.name)')" = DConfSettingsBackend
 chromium --version
 firefox --version
 python3 --version

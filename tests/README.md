@@ -30,6 +30,8 @@ build of the version being tested.
 * Document viewers and editors: Atril, LibreOffice Writer, and Papers.
 * File managers: Caja, Dolphin, and Nautilus.
 * Notifications: `notification-daemon` and `notify-send` (from libnotify).
+* Voice sets: dconf, including its `dconf` tool, D-Bus service, and GSettings backend
+  (`gsettings-backend-dconf` on openSUSE; all part of `dconf` on Fedora).
 
 ## Running Tests
 

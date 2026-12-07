@@ -1885,6 +1885,11 @@ class SpeechPresenter(Extension):
             dialect=family.get(VoiceFamily.DIALECT, "") or "",
             voice_type=voice.get(ACSS.VOICE_TYPE) or "",
             punctuation=voice.get(ACSS.PUNCTUATIONS) or "",
+            voice_name=family.get(VoiceFamily.NAME, "") or "",
+            rate=voice.get(ACSS.RATE),
+            pitch=voice.get(ACSS.AVERAGE_PITCH),
+            pitch_range=voice.get(ACSS.PITCH_RANGE),
+            volume=voice.get(ACSS.GAIN),
         )
 
     def write_to_monitor(self, text: str) -> None:
