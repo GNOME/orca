@@ -40,15 +40,12 @@ import orca
 from . import (
     ax_device_manager,
     command_manager,
-    dbus_service,
     debug,
     focus_manager,
     input_event,
     script_manager,
 )
 from .ax_utilities import AXUtilities
-
-_DOUBLE_CLICK_TIMEOUT: float = 0.05 if dbus_service.get_testing_secret() else 0.5
 
 
 class InputEventManager:
@@ -210,7 +207,7 @@ class InputEventManager:
 
         assert isinstance(last_event, input_event.KeyboardEvent)
         if (
-            (event.time - last_event.time > _DOUBLE_CLICK_TIMEOUT)
+            not event.is_within_double_click_time_of(last_event)
             or (event.keyval_name != last_event.keyval_name)
             or (event.get_object() != last_event.get_object())
         ):
@@ -247,7 +244,7 @@ class InputEventManager:
             return self._last_input_event.get_click_count()
         if self._last_input_event.button != event.button:
             return 1
-        if event.time - self._last_input_event.time > _DOUBLE_CLICK_TIMEOUT:
+        if not event.is_within_double_click_time_of(self._last_input_event):
             return 1
 
         return self._last_input_event.get_click_count() + 1

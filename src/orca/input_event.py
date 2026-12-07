@@ -45,6 +45,7 @@ import orca
 
 from . import (
     command_manager,
+    dbus_service,
     debug,
     focus_manager,
     keybindings,
@@ -88,6 +89,12 @@ class InputEvent:
         """Updates the count of the number of clicks a user has made."""
 
         self._click_count = count
+
+    def is_within_double_click_time_of(self, earlier_event: InputEvent) -> bool:
+        """Returns True if this event came soon enough after earlier_event to add to its clicks."""
+
+        timeout = 0.05 if dbus_service.get_testing_secret() else 0.5
+        return self.time - earlier_event.time <= timeout
 
     def as_single_line_string(self) -> str:
         """Returns a single-line string representation of this event."""
