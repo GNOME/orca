@@ -193,6 +193,10 @@ def test_selection_retains_anchor_at_paragraph_start(
     assert brailled == helpers.BrailleLine(6, _PARAGRAPH, _PARAGRAPH, "\xc0" * 5 + "\x00" * 11)
     assert helpers.say_selection(session) == ["Selected text is:  Structural navigation Intro"]
 
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    assert helpers.say_selection(session) == ["No selected text."]
+
 
 @version_helpers.requires_browser_version("chromium", 153)
 @pytest.mark.native_app

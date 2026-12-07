@@ -56,8 +56,17 @@ def test_flat_review_updates(terminal_updates: NativeAppSession, navigate: bool)
 
     start = time.monotonic()
     spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.4, overall=6.0)
-    elapsed = time.monotonic() - start
     if not navigate:
+        while not brailled or brailled[-1].full != "value 100 $l":
+            remaining = start + 10.0 - time.monotonic()
+            if remaining <= 0:
+                break
+            speech, lines = helpers.capture(
+                session, wait_async=True, quiescence=0.4, overall=remaining
+            )
+            spoken.extend(speech)
+            brailled.extend(lines)
+        elapsed = time.monotonic() - start
         assert spoken == []
         # Allow scheduling slack, but reject refreshing on every output event.
         assert 2 <= len(brailled) <= int(elapsed / 0.2) + 4
