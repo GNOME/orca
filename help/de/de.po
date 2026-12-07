@@ -22,12 +22,13 @@
 # Sascha Manns <Sascha.Manns@mailbox.org>, 2017.
 # Tim Sabsch <tim@sabsch.com>, 2018-2020.
 # Jürgen Benvenuti <gastornis@posteo.org>, 2023, 2024.
+# Emanuel Helms <emanuel@helmsaccess.de>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: orca help master\n"
-"POT-Creation-Date: 2026-09-29 17:31+0000\n"
-"PO-Revision-Date: 2026-06-23 22:42+0200\n"
-"Last-Translator: Christian Kirbach <christian.kirbach@gmail.com>\n"
+"POT-Creation-Date: 2026-11-21 15:19+0000\n"
+"PO-Revision-Date: 2026-11-23 12:00+0100\n"
+"Last-Translator: Emanuel Helms <emanuel@helmsaccess.de>\n"
 "Language-Team: German <gnome-de@gnome.org>\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
@@ -132,24 +133,24 @@ msgid ""
 "The following commands allow you to control <app>Orca</app> from your "
 "refreshable braille display rather than your keyboard:"
 msgstr ""
-"Führen Sie folgende Befehle zur Steuerung von <app>Orca</app> besser über "
-"die Braillezeile anstatt über die Tastatur aus:"
+"Mit den folgenden Befehlen können Sie <app>Orca</app> über die Braillezeile "
+"statt über die Tastatur steuern:"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:25
 msgid "Pan braille display to the left: Line Left"
-msgstr "Braillezeille nach links schwenken: Zeile links"
+msgstr "Braillezeile nach links verschieben: Zeile links"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:26
 msgid "Pan braille display to the right: Line Right"
-msgstr "Braillezeile nach rechts schwenken: Zeile rechts"
+msgstr "Braillezeile nach rechts verschieben: Zeile rechts"
 
 # flat review = Übersicht [in bestehenden Übersetzungen]
 #. (itstool) path: item/p
 #: C/commands_braille.page:27
 msgid "Toggle flat review mode: Freeze"
-msgstr "Übersichtsmodus ein/ausschalten: Einfrieren"
+msgstr "Übersichtsmodus ein-/ausschalten: Einfrieren"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:28
@@ -164,12 +165,12 @@ msgstr "Wort darunter vorlesen: Zeile runter"
 #. (itstool) path: item/p
 #: C/commands_braille.page:30
 msgid "Review bottom left: Bottom Right"
-msgstr "Linkes Ende vorlesen: Ende rechts"
+msgstr "Unten links vorlesen: Unten rechts"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:31
 msgid "Review the home position: Top Left"
-msgstr "Heimposition vorlesen: Oben links"
+msgstr "Ausgangsposition vorlesen: Oben links"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:32
@@ -179,22 +180,22 @@ msgstr "Braille-Kurzschrift: Sechs Punkte"
 #. (itstool) path: item/p
 #: C/commands_braille.page:33
 msgid "Marks the beginning of a text selection: Cut Begin"
-msgstr "Markiert den Beginn einer Textauswahl: Beginn ausschneiden"
+msgstr "Markiert den Beginn einer Textauswahl: Auswahl beginnen"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:34
 msgid "Marks the end of a text selection: Cut Line"
-msgstr "Markiert das Ende einer Textauswahl: Zeile ausschneiden"
+msgstr "Markiert das Ende einer Textauswahl: Text kopieren"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:35
 msgid "Processes a cursor routing key: Cursor Routing"
-msgstr "Verarbeitet eine Cursorrouting-Taste: Cursorrouting"
+msgstr "Verarbeitet eine Cursor-Routing-Taste: Cursor-Routing"
 
 #. (itstool) path: item/p
 #: C/commands_braille.page:36
 msgid "Returns to object with keyboard focus: Cursor Position"
-msgstr "Kehrt den Tastaturfokus zum Objekt zurück: Cursorposition"
+msgstr "Kehrt zum Objekt mit dem Tastaturfokus zurück: Cursorposition"
 
 #. (itstool) path: info/title
 #: C/commands_chat.page:6
@@ -211,7 +212,7 @@ msgstr "Chat"
 #. (itstool) path: info/desc
 #: C/commands_chat.page:8
 msgid "Commands for use with IM and IRC clients"
-msgstr "Befehle zur Nutzung von Sofortnachrichten und IRC"
+msgstr "Befehle für Sofortnachrichten- und IRC-Programme"
 
 #. (itstool) path: page/title
 #: C/commands_chat.page:19
@@ -227,13 +228,11 @@ msgid ""
 "xref=\"howto_key_bindings\">Modifying Keybindings</link> for information on "
 "how to bind these commands to keystrokes."
 msgstr ""
-"Folgende Befehle können zum Erhalt von Informationen über den "
-"Sofortnachrichtendienst und IRC unterstützt durch <app>Orca</app> verwendet "
-"werden. Sie werden feststellen, dass es sich bei vielen dieser Befehle um "
-"nicht zugewiesene Befehle handelt. Bitte klicken Sie auf <link "
-"xref=\"howto_key_bindings\">Tastenkombinationen verändern</link>, um "
-"Informationen darüber zu erhalten, wie Sie diesen Befehlen "
-"Tastenkombinationen zuweisen."
+"Mit den folgenden Befehlen können Sie auf Informationen in den von "
+"<app>Orca</app> unterstützten Sofortnachrichten- und IRC-Programmen "
+"zugreifen. Sie werden feststellen, dass einige dieser Befehle »nicht "
+"zugewiesen« sind. Unter <link xref=\"howto_key_bindings\">Tastenkürzel "
+"anpassen</link> erfahren Sie, wie Sie diesen Befehlen Tastenkürzel zuweisen."
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:30
@@ -249,24 +248,23 @@ msgstr "Die nächste Chatraum-Nachricht vorlesen: (Nicht zugewiesen)"
 #: C/commands_chat.page:40
 msgid "Enable/disable announcement of room name with messages: (Unbound)"
 msgstr ""
-"Anzeige des Raumnamens mit Nachrichten ermöglichen/blockieren: (Nicht "
-"zugewiesen)"
+"Ansage des Raumnamens bei Nachrichten ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:45
 msgid "Toggle chat room specific message histories: (unbound)"
-msgstr "Nachrichtenverläufe je Chatraum ein/ausschalten: (Nicht zugewiesen)"
+msgstr "Nachrichtenverläufe je Chatraum ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:50
 msgid "Enable/disable announcement of buddy typing status: (Unbound)"
 msgstr ""
-"Einschalten/Ausschalten des Schreibstatus des Kontakts: (Nicht zugewiesen)"
+"Ansage des Schreibstatus von Kontakten ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:53
 msgid "Toggle room name presentation: (Unbound)"
-msgstr "Ansage des Raumnamens ein/ausschalten: (Nicht zugewiesen)"
+msgstr "Ansage des Raumnamens ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: info/title
 #: C/commands_controlling_orca.page:5
@@ -314,8 +312,8 @@ msgid ""
 "<keyseq><key>Super</key><key>Alt</key><key>S</key></keyseq>."
 msgstr ""
 "Um <app>Orca</app> in unterstützten Arbeitsumgebungen ein- und "
-"auszuschalten, drücken Sie "
-"<keyseq><key>Super-Taste</key><key>Alt</key><key>S</key></keyseq>."
+"auszuschalten, drücken Sie <keyseq><key>Super</key><key>Alt</key><key>S</"
+"key></keyseq>."
 
 #. (itstool) path: note/p
 #: C/commands_controlling_orca.page:34
@@ -328,11 +326,10 @@ msgid ""
 msgstr ""
 "Falls Sie <app>Orca</app> in einer anderen Arbeitsumgebung verwenden, in der "
 "es keinen Befehl zum Ein- oder Ausschalten von <app>Orca</app> gibt, könnten "
-"Sie den Befehl zum Schließen von <app>Orca</app> hilfreich finden. Dieser "
-"Befehl ist standardmäßig nicht zugewiesen. Bitte klicken Sie auf <link "
-"xref=\"howto_key_bindings\">Tastenkombinationen verändern</link>, um "
-"Informationen darüber zu erhalten, wie Sie nicht zugewiesenen Befehlen "
-"Tastenkombinationen zuweisen."
+"Sie den Befehl zum Beenden von <app>Orca</app> hilfreich finden. Dieser "
+"Befehl ist standardmäßig nicht zugewiesen. Unter <link "
+"xref=\"howto_key_bindings\">Tastenkürzel anpassen</link> erfahren Sie, wie "
+"Sie nicht zugewiesenen Befehlen Tastenkürzel zuweisen."
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:44
@@ -340,7 +337,7 @@ msgid ""
 "<link xref=\"preferences\">Orca Preferences</link> dialog: <keyseq><key>Orca "
 "Modifier</key><key>Space</key></keyseq>."
 msgstr ""
-"Orcas <link xref=\"preferences\">Einstellungen</link>-Dialog: "
+"Dialog <link xref=\"preferences\">Orca-Einstellungen</link>: "
 "<keyseq><key>Orca-Zusatztaste</key><key>Leertaste</key></keyseq>."
 
 #. (itstool) path: item/p
@@ -349,7 +346,7 @@ msgid ""
 "Orca's Preferences dialog for the focused application: <keyseq><key>Ctrl</"
 "key><key>Orca Modifier</key><key>Space</key></keyseq>."
 msgstr ""
-"Orcas Einstellungen-Dialog für die fokussierte Anwendung: <keyseq><key>Strg</"
+"Orca-Einstellungsdialog für die fokussierte Anwendung: <keyseq><key>Strg</"
 "key><key>Orca-Zusatztaste</key><key>Leertaste</key></keyseq>."
 
 #. (itstool) path: item/p
@@ -358,8 +355,8 @@ msgid ""
 "Toggle all Orca command keys: <keyseq><key>Alt&gt;</key><key>BackSpace</"
 "key></keyseq>"
 msgstr ""
-"Alle Orca-Befehlstasten ein/ausschalten: "
-"<keyseq><key>Alt&gt;</key><key>Rücktaste</key></keyseq>"
+"Alle Orca-Befehlstasten ein-/ausschalten: <keyseq><key>Alt&gt;</"
+"key><key>Rücktaste</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:62
@@ -382,23 +379,23 @@ msgid ""
 "The following commands can be used to control and customize Orca's braille "
 "output."
 msgstr ""
-"Mit den folgenden Befehlen können Sie die Braille-Ausgabe von Orca "
-"steuern und anpassen."
+"Mit den folgenden Befehlen können Sie die Braille-Ausgabe von Orca steuern "
+"und anpassen."
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:77
 msgid "Pan the braille display to the left: (Unbound)"
-msgstr "Braillezeile nach links schwenken: (Nicht zugewiesen)"
+msgstr "Braillezeile nach links verschieben: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:80
 msgid "Pan the braille display to the right: (Unbound)"
-msgstr "Braillezeile nach rechts schwenken: (Nicht zugewiesen)"
+msgstr "Braillezeile nach rechts verschieben: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:83
 msgid "Turn contracted braille on and off: (Unbound)"
-msgstr "Braille-Kurzschrift ein/ausschalten: (Nicht zugewiesen)"
+msgstr "Braille-Kurzschrift ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: section/title
 #: C/commands_controlling_orca.page:88
@@ -415,10 +412,10 @@ msgid ""
 "to. In this mode, you can also get a list of shortcuts containing all the "
 "<app>Orca</app> commands you can use."
 msgstr ""
-"Im Lernmodus wird <app>Orca</app> jedes gedrückten Tastenkürzel zusammen mit "
-"dem dazugehörigen zugewiesenen <app>Orca</app>-Befehl ankündigen. In diesem "
-"Modus können Sie ebenfalls eine Liste mit den Tastenkürzeln aller "
-"verwendbaren <app>Orca</app>-Befehle erhalten."
+"Im Lernmodus sagt <app>Orca</app> jeden Tastendruck zusammen mit dem "
+"<app>Orca</app>-Befehl an, dem dieser Tastendruck zugewiesen ist. In diesem "
+"Modus können Sie außerdem eine Liste der Tastenkürzel aller verfügbaren "
+"<app>Orca</app>-Befehle abrufen."
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:97
@@ -462,11 +459,11 @@ msgid ""
 "it, please see <link xref=\"howto_key_bindings\">Modifying Keybindings</"
 "link>."
 msgstr ""
-"Sie werden von den Entwicklern gefragt, ob Sie einige Fehlerinformationen "
-"senden möchten, damit sie die Ursache Ihres Problems finden können. Der "
-"folgende Befehl ist keinem Tastaturkürzel zugewiesen. Falls Sie es "
-"benötigen, lesen Sie bitte <link xref=\"howto_key_bindings\">Tastenkürzel "
-"bearbeiten</link>."
+"Möglicherweise bitten die Entwickler Sie um Informationen zur "
+"Fehlerdiagnose, damit sie die Ursache Ihres Problems finden können. Der "
+"folgende Befehl ist keinem Tastenkürzel zugewiesen. Wenn Sie ihm eines "
+"zuweisen möchten, lesen Sie bitte <link "
+"xref=\"howto_key_bindings\">Tastenkürzel anpassen</link>."
 
 #. (itstool) path: item/p
 #: C/commands_debugging.page:26
@@ -476,8 +473,7 @@ msgstr "Momentaufnahme zur Fehlerdiagnose erstellen: (Nicht zugewiesen)"
 #. (itstool) path: item/p
 #: C/commands_debugging.page:29
 msgid "Cycle to the next debug level: (Unbound)"
-msgstr ""
-"Zur nächsthöheren Stufe der Fehlerdiagnose wechseln: (Nicht zugewiesen)"
+msgstr "Zur nächsten Stufe der Fehlerdiagnose wechseln: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_debugging.page:32
@@ -540,7 +536,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_find.page:38
 msgid "Move flat review to the next instance of a string:"
-msgstr "Die Übersicht zur nächsten Instanz einer Zeichenkette bewegen:"
+msgstr "Die Übersicht zum nächsten Vorkommen einer Zeichenkette bewegen:"
 
 #. (itstool) path: item/p
 #: C/commands_find.page:41
@@ -559,7 +555,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_find.page:55
 msgid "Move flat review to the previous instance of a string:"
-msgstr "Die Übersicht zur vorigen Instanz einer Zeichenkette bewegen:"
+msgstr "Die Übersicht zum vorigen Vorkommen einer Zeichenkette bewegen:"
 
 #. (itstool) path: item/p
 #: C/commands_find.page:58
@@ -567,8 +563,8 @@ msgid ""
 "Desktop: <keyseq> <key>Orca Modifier</key><key>Shift</key><key>KP Delete</"
 "key> </keyseq>"
 msgstr ""
-"Desktop: <keyseq><key>Orca-Zusatztaste</key><key>Umschalt</"
-"key><key>Minustaste (Nummernblock)</key></keyseq>"
+"Desktop: <keyseq><key>Orca-Zusatztaste</key><key>Umschalt</key><key>Entf "
+"(Nmblck)</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_find.page:66
@@ -611,14 +607,13 @@ msgid ""
 "to keystrokes. Please see <link xref=\"howto_key_bindings\">Modifying "
 "Keybindings</link> for information on how to bind unbound commands."
 msgstr ""
-"Orcas <link xref=\"howto_flat_review\">Übersichts</link>-Befehle wurden "
-"entworfen, um auf dem Bildschirm dargestellte Elemente räumlich vorzulesen. "
-"Sie bieten außerdem die Möglichkeit zum Lesen der aktuellen Zeile, des "
-"aktuellen Worts und Zeichens beim Steuern durch den Text in einem Dokument. "
-"Den meisten dieser Befehle sind Tastenkombinationen zugewiesen. Bitte "
-"klicken Sie auf <link xref=\"howto_key_bindings\">Tastenkombinationen "
-"verändern</link>, um Informationen darüber zu erhalten, wie Sie nicht "
-"zugewiesenen Befehlen Tastenkombinationen zuweisen."
+"Die <link xref=\"howto_flat_review\">Übersichts</link>-Befehle von Orca "
+"dienen dazu, auf dem Bildschirm dargestellte Elemente räumlich zu erkunden. "
+"Sie ermöglichen außerdem das Lesen der aktuellen Zeile, des aktuellen Worts "
+"und des aktuellen Zeichens beim Navigieren im Text eines Dokuments. Den "
+"meisten dieser Befehle sind Tastenkürzel zugewiesen. Unter <link "
+"xref=\"howto_key_bindings\">Tastenkürzel anpassen</link> erfahren Sie, wie "
+"Sie nicht zugewiesenen Befehlen Tastenkürzel zuweisen."
 
 #. (itstool) path: section/title
 #: C/commands_flat_review.page:29
@@ -628,7 +623,7 @@ msgstr "Befehle für zeilenweises Vorlesen"
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:32
 msgid "First line (The \"home\" position):"
-msgstr "Erste Zeile (die Heimposition):"
+msgstr "Erste Zeile (die Ausgangsposition):"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:34
@@ -701,7 +696,7 @@ msgstr "Die aktuelle Zeile phonetisch buchstabieren:"
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:60
 msgid "Desktop: <keyseq><key>KP 8</key></keyseq> (triple-clicked)"
-msgstr "Desktop: <keyseq><key>6 (Nmblck)</key></keyseq> (Dreifach-Klick)"
+msgstr "Desktop: <keyseq><key>8 (Nmblck)</key></keyseq> (Dreifachklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:61
@@ -709,8 +704,8 @@ msgid ""
 "Laptop: <keyseq><key>Orca Modifier</key><key>I</key></keyseq> (triple-"
 "clicked)"
 msgstr ""
-"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>I</key></keyseq> (Dreifach-"
-"Klick)"
+"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>I</key></keyseq> "
+"(Dreifachklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:64
@@ -827,7 +822,7 @@ msgstr "Das aktuelle Wort phonetisch buchstabieren:"
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:107 C/commands_reading.page:95
 msgid "Desktop: <keyseq><key>KP 5</key></keyseq> (triple-clicked)"
-msgstr "Desktop: <keyseq><key>5 (Nmblck)</key></keyseq> (Dreifach-Klick)"
+msgstr "Desktop: <keyseq><key>5 (Nmblck)</key></keyseq> (Dreifachklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:108 C/commands_reading.page:100
@@ -835,8 +830,8 @@ msgid ""
 "Laptop: <keyseq><key>Orca Modifier</key><key>K</key></keyseq> (triple-"
 "clicked)"
 msgstr ""
-"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>K</key></keyseq> (Dreifach-"
-"Klick)"
+"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>K</key></keyseq> "
+"(Dreifachklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:111
@@ -905,7 +900,7 @@ msgstr "Desktop: <keyseq><key>2 (Nmblck)</key></keyseq>"
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:137 C/commands_reading.page:116
 msgid "Laptop: <keyseq><key>Orca Modifier</key><key>Comma</key></keyseq>"
-msgstr "Laptop: <keyseq><key>Orca-Zusatztaste</key><key>,</key></keyseq>"
+msgstr "Laptop: <keyseq><key>Orca-Zusatztaste</key><key>Komma</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:140
@@ -923,7 +918,7 @@ msgid ""
 "Laptop: <keyseq><key>Orca Modifier</key><key>Comma</key></keyseq> (double-"
 "clicked)"
 msgstr ""
-"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>,</key></keyseq> "
+"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>Komma</key></keyseq> "
 "(Doppelklick)"
 
 #. (itstool) path: item/p
@@ -934,7 +929,7 @@ msgstr "Den Unicode-Wert des aktuellen Zeichens vorlesen:"
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:148 C/commands_reading.page:142
 msgid "Desktop: <keyseq><key>KP 2</key></keyseq> (triple-clicked)"
-msgstr "Desktop: <keyseq><key>2 (Nmblck)</key></keyseq> (Dreifach-Klick)"
+msgstr "Desktop: <keyseq><key>2 (Nmblck)</key></keyseq> (Dreifachklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:149 C/commands_reading.page:147
@@ -942,8 +937,8 @@ msgid ""
 "Laptop: <keyseq><key>Orca Modifier</key><key>Comma</key></keyseq> (triple-"
 "clicked)"
 msgstr ""
-"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>,</key></keyseq> (Dreifach-"
-"Klick)"
+"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>Komma</key></keyseq> "
+"(Dreifachklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:152
@@ -987,7 +982,7 @@ msgstr "Zusätzliche Befehle"
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:169
 msgid "Toggle flat review (refreshes the flat review context):"
-msgstr "Übersicht ein/ausschalten (aktualisiert den Kontext der Übersicht):"
+msgstr "Übersicht ein-/ausschalten (aktualisiert den Kontext der Übersicht):"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:171
@@ -1025,12 +1020,13 @@ msgstr ""
 #: C/commands_flat_review.page:181
 msgid "Use Say All to review the current dialog or window:"
 msgstr ""
-"»Alles vorlesen« verwenden, um den aktuellen Dialog/Fenster vorzulesen:"
+"»Alles vorlesen« verwenden, um den aktuellen Dialog oder das aktuelle "
+"Fenster vorzulesen:"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:183
 msgid "Desktop: <key>KP Plus</key> (double-clicked)"
-msgstr "Desktop: <key>Plustaste (Nummernblock)</key> (Doppelklick)"
+msgstr "Desktop: <key>+ (Nmblck)</key> (Doppelklick)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:184
@@ -1069,8 +1065,8 @@ msgstr "Inhalt der Übersicht anzeigen: (Nicht zugewiesen)"
 #: C/commands_flat_review.page:199
 msgid "Toggle restricting flat review to the current object: (Unbound)"
 msgstr ""
-"Beschränkung der Übersicht auf das aktuelle Objekt ein/ausschalten: "
-"(Nicht zugewiesen)"
+"Beschränkung der Übersicht auf das aktuelle Objekt ein-/ausschalten: (Nicht "
+"zugewiesen)"
 
 #. (itstool) path: info/title
 #: C/commands_live_regions.page:6
@@ -1087,12 +1083,12 @@ msgstr "Dynamische Bereiche"
 #. (itstool) path: info/desc
 #: C/commands_live_regions.page:8
 msgid "Commands for accessing web live regions"
-msgstr "Befehle zum Zugriff auf dynamische Bereiche im Internet"
+msgstr "Befehle zum Zugriff auf dynamische Bereiche in Webseiten"
 
 #. (itstool) path: page/title
 #: C/commands_live_regions.page:20
 msgid "Live Region Commands"
-msgstr "Befehle für den dynamischen Bereich"
+msgstr "Befehle für dynamische Bereiche"
 
 #. (itstool) path: page/p
 #: C/commands_live_regions.page:21
@@ -1100,9 +1096,8 @@ msgid ""
 "The following commands can be used to access dynamically-updated content on "
 "web pages which have been made accessible through ARIA."
 msgstr ""
-"Die folgenden Befehle können benutzt werden, um einen Zugriff auf dynamisch-"
-"aktualisierten Inhalt auf Webseiten zu ermöglichen, die durch ARIA verfügbar "
-"gemacht wurden."
+"Mit den folgenden Befehlen können Sie auf dynamisch aktualisierte Inhalte "
+"von Webseiten zugreifen, die mit ARIA barrierefrei gestaltet wurden."
 
 #. (itstool) path: item/p
 #: C/commands_live_regions.page:27
@@ -1110,8 +1105,8 @@ msgid ""
 "Monitor live regions: <keyseq><key>Orca Modifier</key><key>Backslash</key></"
 "keyseq>"
 msgstr ""
-"Dynamische Bereiche überwachen: "
-"<keyseq><key>Orca-Zusatztaste</key><key>Rückwärtsschrägstrich</key></keyseq>"
+"Dynamische Bereiche überwachen: <keyseq><key>Orca-Zusatztaste</"
+"key><key>Rückwärtsschrägstrich</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_live_regions.page:33
@@ -1132,8 +1127,8 @@ msgid ""
 "<keyseq><key>D</key></keyseq>/<keyseq><key>Shift</key><key>D</key></keyseq>"
 msgstr ""
 "Zum nächsten/vorherigen dynamischen Bereich in der Lesereihenfolge des "
-"Dokuments springen: "
-"<keyseq><key>D</key></keyseq>/<keyseq><key>Umschalt</key><key>D</key></keyseq>"
+"Dokuments springen: <keyseq><key>D</key></keyseq>/<keyseq><key>Umschalt</"
+"key><key>D</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_live_regions.page:45
@@ -1155,7 +1150,7 @@ msgstr ""
 #: C/commands_mouse.page:5
 msgctxt "sort"
 msgid "3. Mouse/Pointer-Related"
-msgstr "Maus- und Zeigegerät"
+msgstr "3. Maus- und Zeigegerät"
 
 #. (itstool) path: info/title
 #: C/commands_mouse.page:6
@@ -1182,12 +1177,12 @@ msgid ""
 "Please see <link xref=\"howto_key_bindings\">Modifying Keybindings</link> "
 "for information on how to bind this command to a keystroke."
 msgstr ""
-"<app>Orca</app> unterstützt verschiedene Befehle, die zur Manipulation des "
-"Mauszeigers dienen und die Inhalte unter ihm ausgeben können. Allen Befehlen "
-"sind Tastenkürzel zugewiesen, jedoch mit einer Ausnahme: Ein- und "
-"Ausschalten der Maus-Sprachauswertung. Lesen Sie dazu <link "
-"xref=\"howto_key_bindings\">Tastaturkürzel anpassen</link> um "
-"herauszufinden, wie dieser Befehl einem Tastenkürzel zugewiesen werden kann."
+"<app>Orca</app> bietet mehrere Befehle, mit denen Sie den Mauszeiger steuern "
+"und den Inhalt unter ihm lesen können. Allen Befehlen sind Tastenkürzel "
+"zugewiesen, mit einer Ausnahme: Ein- und Ausschalten der Maus-"
+"Sprachauswertung. Unter <link xref=\"howto_key_bindings\">Tastenkürzel "
+"anpassen</link> erfahren Sie, wie Sie diesem Befehl ein Tastenkürzel "
+"zuweisen."
 
 #. (itstool) path: note/p
 #: C/commands_mouse.page:29 C/commands_reading.page:28
@@ -1199,11 +1194,12 @@ msgid ""
 "layout or its Laptop keyboard layout. For additional information, please see "
 "the <link xref=\"howto_keyboard_layout\">Keyboard Layout</link> topic."
 msgstr ""
-"Nachfolgend sehen Sie verschiedene Bezüge zum Nummernblock. Alle diese "
-"Tasten befinden sich auf dem numerischen Tastenfeld. Sie werden ebenfalls "
-"bemerken, dass sich die Tastenkürzel je nach Endgerät (PC oder Laptop) "
-"unterscheiden, genauer gesagt, welche Tastaturbelegung Sie für <app>Orca</"
-"app> verwenden. Für weitere Informationen lesen Sie bitte <link "
+"Nachfolgend finden Sie mehrfach den Zusatz »Nmblck«. Alle so "
+"gekennzeichneten Tasten befinden sich auf dem Nummernblock. Sie werden "
+"ebenfalls bemerken, dass sich die Tastenkürzel je nach Endgerät (PC oder "
+"Laptop) unterscheiden, genauer gesagt, je nachdem, ob Sie die "
+"Tastaturbelegung »Desktop« oder »Laptop« von <app>Orca</app> verwenden. Für "
+"weitere Informationen lesen Sie bitte <link "
 "xref=\"howto_keyboard_layout\">Tastaturbelegung</link>."
 
 #. (itstool) path: item/p
@@ -1255,7 +1251,9 @@ msgstr "Laptop: <keyseq><key>Orca-Zusatztaste</key><key>9</key></keyseq>"
 #. (itstool) path: item/p
 #: C/commands_mouse.page:62
 msgid "Move focus into or away from the current mouse over (web only):"
-msgstr "Fokus auf die aktuelle Minihilfe legen/nicht legen (nur im Internet):"
+msgstr ""
+"Den Fokus in das aktuelle Mouseover-Element hinein- oder aus ihm "
+"herausbewegen (nur Web):"
 
 #. (itstool) path: item/p
 #: C/commands_mouse.page:64
@@ -1272,7 +1270,7 @@ msgstr "Laptop: <keyseq><key>Orca-Zusatztaste</key><key>0</key></keyseq>"
 #. (itstool) path: item/p
 #: C/commands_mouse.page:69
 msgid "Enable/disable mouse review mode: (Unbound)"
-msgstr "Maus-Sprachauswertung ein/ausschalten: (Nicht zugewiesen)"
+msgstr "Maus-Sprachauswertung ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: info/title
 #: C/commands.page:5
@@ -1309,7 +1307,7 @@ msgstr "So lesen Sie Webseiten und andere Dokumente"
 #. (itstool) path: section/title
 #: C/commands.page:26 C/index.page:41
 msgid "Reviewing and Interacting with Screen Contents"
-msgstr "Vorlesen von und Interaktion mit Bildschirminhalten"
+msgstr "Bildschirminhalte erkunden und bedienen"
 
 #. (itstool) path: section/title
 #: C/commands.page:29
@@ -1319,7 +1317,7 @@ msgstr "Zugriff auf dynamische Informationen"
 #. (itstool) path: section/title
 #: C/commands.page:32
 msgid "Troubleshooting"
-msgstr "Fehlerbehandlung"
+msgstr "Fehlerbehebung"
 
 #. (itstool) path: info/title
 #: C/commands_profiles.page:6
@@ -1349,8 +1347,8 @@ msgid ""
 "Profiles allow you to save and load multiple configurations so that you can "
 "quickly access the settings you need."
 msgstr ""
-"Profile ermöglichen das Laden und Speichern verschiedener Konfigurationen. "
-"Dadurch können Sie jede benötigte Einstellung schnell einrichten."
+"Mit Profilen können Sie mehrere Konfigurationen speichern und laden, um "
+"schnell auf die benötigten Einstellungen zuzugreifen."
 
 #. (itstool) path: page/p
 #: C/commands_profiles.page:24
@@ -1359,9 +1357,9 @@ msgid ""
 "bind it, please see <link xref=\"howto_key_bindings\">Modifying Keybindings</"
 "link>."
 msgstr ""
-"Der folgende Befehl ist keinem Tastenkürzel zugewiesen. Möchten Sie es "
-"zuweisen, lesen Sie <link xref=\"howto_key_bindings\">Tastaturkürzel "
-"bearbeiten</link>."
+"Der folgende Befehl ist keinem Tastenkürzel zugewiesen. Wenn Sie ihm eines "
+"zuweisen möchten, lesen Sie <link xref=\"howto_key_bindings\">Tastenkürzel "
+"anpassen</link>."
 
 #. (itstool) path: item/p
 #: C/commands_profiles.page:30
@@ -1416,9 +1414,8 @@ msgid ""
 "The following <app>Orca</app> <link xref=\"commands_flat_review\">Flat "
 "Review Commands</link> can be used to read your current location:"
 msgstr ""
-"Die folgenden <app>Orca</app> <link "
-"xref=\"commands_flat_review\">Übersichtsbefehle</link> können zum Lesen der "
-"aktuellen Position benutzt werden:"
+"Die folgenden <link xref=\"commands_flat_review\">Übersichtsbefehle</link> "
+"von <app>Orca</app> können zum Lesen der aktuellen Position verwendet werden:"
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:46
@@ -1477,7 +1474,8 @@ msgstr "Desktop: <key>+ (Nmblck)</key>"
 #. (itstool) path: item/p
 #: C/commands_reading.page:167
 msgid "Laptop: <keyseq><key>Orca Modifier</key><key>Semicolon</key></keyseq>"
-msgstr "Laptop: <keyseq><key>Orca-Zusatztaste</key><key>;</key></keyseq>"
+msgstr ""
+"Laptop: <keyseq><key>Orca-Zusatztaste</key><key>Semikolon</key></keyseq>"
 
 #. (itstool) path: section/title
 #: C/commands_reading.page:174
@@ -1494,11 +1492,12 @@ msgid ""
 "to speak the current selection will also perform this function in a text "
 "object."
 msgstr ""
-"<app>Orca</app> hat einen speziellen Befehl, um sich die Eigenschaften des "
-"Textes unter dem Textcursor zu beschaffen. Falls Sie <app>Orcas</app> »Wo "
-"bin ich«-Befehl mit einem ausgewählten Text benutzen, wird <app>Orca</app> "
-"den ausgewählten Text ausgeben. Der <app>Orca</app>-Befehl zum Vorlesen der "
-"aktuellen Auswahl hat in einem Textobjekt dieselbe Funktionalität."
+"<app>Orca</app> hat einen eigenen Befehl, um die Attribute des Textes an der "
+"Cursorposition abzufragen. Wenn Sie die »Wo bin ich«-Befehle von <app>Orca</"
+"app> in einem Textobjekt verwenden, in dem Text ausgewählt ist, sagt "
+"<app>Orca</app> außerdem den ausgewählten Text an. Der <app>Orca</app>-"
+"Befehl zum Vorlesen der aktuellen Auswahl hat in einem Textobjekt dieselbe "
+"Funktion."
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:185
@@ -1512,7 +1511,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_reading.page:191 C/commands_where_am_i.page:31
 msgid "Perform basic Where Am I:"
-msgstr "Die einfache »Wo bin ich«-Funktion ausführen:"
+msgstr "Einfache »Wo bin ich«-Abfrage ausführen:"
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:194 C/commands_where_am_i.page:34
@@ -1528,7 +1527,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_reading.page:206 C/commands_where_am_i.page:42
 msgid "Perform detailed Where Am I:"
-msgstr "Die detaillierte »Wo bin ich«-Funktion ausführen:"
+msgstr "Ausführliche »Wo bin ich«-Abfrage ausführen:"
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:209 C/commands_where_am_i.page:45
@@ -1550,7 +1549,7 @@ msgid ""
 "Speak current selection: <keyseq><key>Orca Modifier</key><key>Shift</"
 "key><key>Up</key></keyseq>"
 msgstr ""
-"Aktuelle Auswahl vorlesen: <keyseq><key>Orca-Zusatztaste</key><key>Strg</"
+"Aktuelle Auswahl vorlesen: <keyseq><key>Orca-Zusatztaste</key><key>Umschalt</"
 "key><key>Hoch</key></keyseq>"
 
 #. (itstool) path: section/title
@@ -1575,19 +1574,19 @@ msgstr ""
 "Seitenbeschreibung oder die Dateigröße. Falls Sie hierfür lieber einen dafür "
 "vorgesehenen Befehl verwenden möchten, können Sie <app>Orca</app>s Befehl "
 "»Details zum Link vorlesen« einer Tastenkombination zuweisen. Lesen Sie "
-"<link xref=\"howto_key_bindings\">Tastaturkürzel anpassen</link>, um mehr "
-"über die Zuweisung von Tastenkürzeln zu erfahren."
+"<link xref=\"howto_key_bindings\">Tastenkürzel anpassen</link>, um mehr über "
+"die Zuweisung von Tastenkürzeln zu erfahren."
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:241
 msgid "Speak the link details: (Unbound)"
-msgstr "Details zum Link vorlesen. (Nicht zugewiesen)"
+msgstr "Details zum Link vorlesen: (Nicht zugewiesen)"
 
 # Für browse Mode müssen wir uns noch eine gute Übersetzung überlegen
 #. (itstool) path: section/title
 #: C/commands_reading.page:246
 msgid "Browse and Focus Modes"
-msgstr "Stöbern-und-Fokussieren-Modus"
+msgstr "Stöbern- und Fokussieren-Modi"
 
 #. (itstool) path: section/p
 #: C/commands_reading.page:247
@@ -1643,7 +1642,7 @@ msgstr ""
 "das Layout des sichtbaren Inhalts berücksichtigen und die ganze Zeile, "
 "einschließlich jeglicher Links oder Formularfelder in dieser Zeile vorlesen. "
 "Ist der Layout-Modus ausgeschaltet, wird <app>Orca</app> Objekte wie Links "
-"und Formularfelder beim Vorlesen und Navigieren so behandeln, als wären Sie "
+"und Formularfelder beim Vorlesen und Navigieren so behandeln, als wären sie "
 "auf eigenen Zeilen."
 
 #. (itstool) path: section/p
@@ -1656,9 +1655,8 @@ msgid ""
 msgstr ""
 "<app>Orca</app> stellt einen Befehl zur Verfügung, um zwischen Layout- und "
 "Objektmodus umzuschalten. Dieser Befehl ist standardmäßig nicht zugewiesen. "
-"Bitte klicken Sie auf <link xref=\"howto_key_bindings\">Tastenkombinationen "
-"verändern</link>, um Informationen darüber zu erhalten, wie Sie nicht "
-"zugewiesenen Befehlen Tastenkombinationen zuweisen."
+"Unter <link xref=\"howto_key_bindings\">Tastenkürzel anpassen</link> "
+"erfahren Sie, wie Sie nicht zugewiesenen Befehlen Tastenkürzel zuweisen."
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:288
@@ -1699,7 +1697,7 @@ msgstr ""
 "Die folgenden Befehle können zur Anpassung von <app>Orcas</app> "
 "Sprachausgabe verwendet werden. Sie werden bemerken, dass einige Befehle "
 "nicht zugewiesen sind. Lesen Sie <link "
-"xref=\"howto_key_bindings\">Tastaturkürzel anpassen</link>, um mehr über die "
+"xref=\"howto_key_bindings\">Tastenkürzel anpassen</link>, um mehr über die "
 "Zuweisung von Tastenkürzeln zu erfahren."
 
 #. (itstool) path: item/p
@@ -1732,8 +1730,7 @@ msgstr ""
 #: C/commands_speech_settings.page:46
 msgid "Enable/disable speaking of indentation and justification: (Unbound)"
 msgstr ""
-"Sprachausgabe der Einrückungen und Textausrichtungen ein/ausschalten: (Nicht "
-"zugewiesen)"
+"Ansage von Einrückung und Ausrichtung ein-/ausschalten: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_speech_settings.page:51
@@ -1755,7 +1752,7 @@ msgstr "Zum nächsten Großschreibungsstil wechseln: (Nicht zugewiesen)"
 #. (itstool) path: item/p
 #: C/commands_speech_settings.page:63
 msgid "Decrease the rate: (Unbound)"
-msgstr "Sprechtempo verlangsamen: (Nicht zugewiesen)"
+msgstr "Sprechtempo verringern: (Nicht zugewiesen)"
 
 #. (itstool) path: item/p
 #: C/commands_speech_settings.page:66
@@ -1791,13 +1788,13 @@ msgstr "Zum nächsten Sprachsynthesizer wechseln: (Nicht zugewiesen)"
 #: C/commands_structural_navigation.page:6
 msgctxt "sort"
 msgid "2. Structural Navigation"
-msgstr "2. Strukturennavigation"
+msgstr "2. Strukturnavigation"
 
 #. (itstool) path: info/title
 #: C/commands_structural_navigation.page:7
 msgctxt "link"
 msgid "Structural Navigation"
-msgstr "Strukturennavigation"
+msgstr "Strukturnavigation"
 
 #. (itstool) path: info/desc
 #: C/commands_structural_navigation.page:8
@@ -1807,7 +1804,7 @@ msgstr "Befehle für elementweises Navigieren"
 #. (itstool) path: page/title
 #: C/commands_structural_navigation.page:19
 msgid "Structural Navigation Commands"
-msgstr "Befehle der Strukturennavigation"
+msgstr "Befehle der Strukturnavigation"
 
 # Ich erinnere mich, dass Simon Bienlein einmal schrieb, dass Link aus diversen Gründen besser wäre als »Verweis«. Er ist sehbehindert, nutzt Orca und wir sollten seinem Urteil vertrauen.
 #. (itstool) path: page/p
@@ -1817,9 +1814,9 @@ msgid ""
 "elements found in applications for which <app>Orca</app> provides structural "
 "navigation support."
 msgstr ""
-"Die folgenden Befehle können zur Navigation nach Überschriften, "
-"Internetlinks und anderen Elementen verwendet werden, die in <app>Orcas</"
-"app> struktureller Navigation unterstützt werden."
+"Mit den folgenden Befehlen können Sie nach Überschriften, Links und anderen "
+"Elementen in Anwendungen navigieren, für die <app>Orca</app> die "
+"Strukturnavigation unterstützt."
 
 #. (itstool) path: item/p
 #: C/commands_structural_navigation.page:27
@@ -1827,7 +1824,7 @@ msgid ""
 "Enable/disable Structural Navigation keys: <keyseq><key>Orca Modifier</"
 "key><key>Z</key></keyseq>"
 msgstr ""
-"Strukturelle Navigationstasten ein/ausschalten: <keyseq><key>Orca-"
+"Tasten der Strukturnavigation ein-/ausschalten: <keyseq><key>Orca-"
 "Zusatztaste</key><key>Z</key></keyseq>"
 
 #. (itstool) path: section/title
@@ -1859,7 +1856,7 @@ msgid ""
 "Next and previous heading at level 1: <keyseq><key>1</key></keyseq> and "
 "<keyseq><key>Shift</key><key>1</key></keyseq>"
 msgstr ""
-"Nächste und vorhergehende Überschrift oberster Ebene: <keyseq><key>1</key></"
+"Nächste und vorhergehende Überschrift erster Ebene: <keyseq><key>1</key></"
 "keyseq> und <keyseq><key>Umschalt</key><key>1</key></keyseq>"
 
 #. (itstool) path: item/p
@@ -2026,7 +2023,7 @@ msgid ""
 "Next and previous entry: <keyseq><key>E</key></keyseq> and "
 "<keyseq><key>Shift</key><key>E</key></keyseq>"
 msgstr ""
-"Nächster und vorhergehender Eintrag: <keyseq><key>E</key></keyseq> und "
+"Nächstes und vorhergehendes Eingabefeld: <keyseq><key>E</key></keyseq> und "
 "<keyseq><key>Umschalt</key><key>E</key></keyseq>"
 
 #. (itstool) path: item/p
@@ -2035,7 +2032,7 @@ msgid ""
 "Display a list of entries: <keyseq><key>Alt</key><key>Shift</key><key>E</"
 "key></keyseq>"
 msgstr ""
-"Eine Liste der Einträge anzeigen: <keyseq><key>Alt</key><key>Umschalt</"
+"Eine Liste der Eingabefelder anzeigen: <keyseq><key>Alt</key><key>Umschalt</"
 "key><key>E</key></keyseq>"
 
 #. (itstool) path: item/p
@@ -2173,7 +2170,7 @@ msgid ""
 "Display a list of list items: <keyseq><key>Alt</key><key>Shift</key><key>I</"
 "key></keyseq>"
 msgstr ""
-"Eine Liste der Listenelemente anzeigen: <keyseq><key>Alt</key><key>Umschalt</"
+"Eine Liste der Listeneinträge anzeigen: <keyseq><key>Alt</key><key>Umschalt</"
 "key><key>I</key></keyseq>"
 
 #. (itstool) path: section/title
@@ -2205,7 +2202,7 @@ msgstr ""
 msgid ""
 "Cell on left: <keyseq><key>Alt</key><key>Shift</key><key>Left</key></keyseq>"
 msgstr ""
-"Zelle zur linken: <keyseq><key>Alt</key><key>Umschalt</key><key>Links</key></"
+"Zelle links: <keyseq><key>Alt</key><key>Umschalt</key><key>Links</key></"
 "keyseq>"
 
 #. (itstool) path: item/p
@@ -2214,8 +2211,8 @@ msgid ""
 "Cell on right: <keyseq><key>Alt</key><key>Shift</key><key>Right</key></"
 "keyseq>"
 msgstr ""
-"Zelle zur rechten: <keyseq><key>Alt</key><key>Umschalt</key><key>Rechts</"
-"key></keyseq>"
+"Zelle rechts: <keyseq><key>Alt</key><key>Umschalt</key><key>Rechts</key></"
+"keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_structural_navigation.page:316
@@ -2299,7 +2296,7 @@ msgid ""
 "Next and previous \"large object\": <keyseq><key>O</key></keyseq> and "
 "<keyseq><key>Shift</key><key>O</key></keyseq>"
 msgstr ""
-"Nächstes und vorhergehendes »großes Objekt«: <keyseq><key>O</key></keyseq> "
+"Nächstes und vorhergehendes »größeres Objekt«: <keyseq><key>O</key></keyseq> "
 "und <keyseq><key>Umschalt</key><key>O</key></keyseq>"
 
 #. (itstool) path: item/p
@@ -2308,7 +2305,7 @@ msgid ""
 "Display a list of \"large objects\": <keyseq><key>Alt</key><key>Shift</"
 "key><key>O</key></keyseq>"
 msgstr ""
-"Eine Liste der »großen Objekte« anzeigen: <keyseq><key>Alt</"
+"Eine Liste der »größeren Objekte« anzeigen: <keyseq><key>Alt</"
 "key><key>Umschalt</key><key>O</key></keyseq>"
 
 #. (itstool) path: section/title
@@ -2349,7 +2346,7 @@ msgid ""
 "Next and previous \"clickable\": <keyseq><key>A</key></keyseq> and "
 "<keyseq><key>Shift</key><key>A</key></keyseq>"
 msgstr ""
-"Nächstes und vorhergehendes »anklickbares Objekt«: <keyseq><key>A</key></"
+"Nächstes und vorhergehendes »klickbares Element«: <keyseq><key>A</key></"
 "keyseq> und <keyseq><key>Umschalt</key><key>A</key></keyseq>"
 
 #. (itstool) path: item/p
@@ -2358,7 +2355,7 @@ msgid ""
 "Display a list of \"clickables\": <keyseq><key>Alt</key><key>Shift</"
 "key><key>A</key></keyseq>"
 msgstr ""
-"Eine Liste der »anklickbaren Objekte« anzeigen: <keyseq><key>Alt</"
+"Eine Liste der »klickbaren Elemente« anzeigen: <keyseq><key>Alt</"
 "key><key>Umschalt</key><key>A</key></keyseq>"
 
 #. (itstool) path: item/p
@@ -2417,9 +2414,9 @@ msgid ""
 "xref=\"commands_structural_navigation#tables\">Structural Navigation "
 "commands</link>. In addition you can:"
 msgstr ""
-"Orcas Unterstützung zur Navigation anhand von Tabellenzellen ist ein Teil "
-"seiner <link xref=\"commands_structural_navigation#tables\">Strukturellen "
-"Navigationsbefehle</link>. Sie können zusätzlich:"
+"Die Navigation nach Tabellenzellen ist in Orca Teil der <link "
+"xref=\"commands_structural_navigation#tables\">Befehle der "
+"Strukturnavigation</link>. Zusätzlich können Sie:"
 
 #. (itstool) path: item/p
 #: C/commands_table.page:27
@@ -2445,8 +2442,8 @@ msgid ""
 "Clear dynamic row headers: <keyseq><key>Orca Modifier</key><key>C</key></"
 "keyseq> (double-clicked)"
 msgstr ""
-"Dynamische Zeilenüberschriften leeren: <keyseq><key>Orca-Zusatztasten</"
-"key><key>R</key></keyseq> (Doppelklick)"
+"Dynamische Zeilenüberschriften leeren: <keyseq><key>Orca-Zusatztaste</"
+"key><key>C</key></keyseq> (Doppelklick)"
 
 #. (itstool) path: item/p
 #: C/commands_table.page:45
@@ -2529,9 +2526,9 @@ msgid ""
 "how to bind these commands to keystrokes."
 msgstr ""
 "Orca hat drei nicht zugewiesene Befehle zum Zugriff auf zuvor angezeigte "
-"<link xref=\"howto_notifications\">Nachrichten</link>. Lesen Sie bitte <link "
-"xref=\"howto_key_bindings\">Tastaturkürzel ändern</link> für weiterführende "
-"Informationen, wie Sie diese Befehlen zuweisen können."
+"<link xref=\"howto_notifications\">Benachrichtigungen</link>. Wie Sie diesen "
+"Befehlen Tastenkürzel zuweisen, erfahren Sie unter <link "
+"xref=\"howto_key_bindings\">Tastenkürzel anpassen</link>."
 
 #. (itstool) path: item/p
 #: C/commands_time_date_notifications.page:50
@@ -2596,7 +2593,7 @@ msgstr ""
 #. (itstool) path: page/p
 #: C/commands_where_am_i.page:28
 msgid "<app>Orca</app> provides the following Where Am I commands:"
-msgstr "<app>Orca</app> unterstützt die folgenden Wo bin ich Befehle:"
+msgstr "<app>Orca</app> bietet die folgenden »Wo bin ich«-Befehle:"
 
 #. (itstool) path: page/p
 #: C/commands_where_am_i.page:56
@@ -2680,10 +2677,11 @@ msgid ""
 "app> will present your new location. As a result, you are likely already "
 "familiar with how to read a document using <app>Orca</app>. For instance:"
 msgstr ""
-"Um die Inhalte eines Dokuments zu lesen, benutzen Sie den eingebauten Caret-"
-"Navigationsmodus. Navigieren Sie zu einem Text des Dokuments, wird "
-"<app>Orca</app> den neuen Ort anzeigen. Infolgedessen sind Sie bereits "
-"vertraut mit dem Lesen eines Dokumentes mit <app>Orca</app>. Zum Beispiel:"
+"Um den Inhalt eines Dokuments zu lesen, verwenden Sie den eingebauten Caret-"
+"Navigationsmodus der Anwendung. Während Sie sich im Text des Dokuments "
+"bewegen, gibt <app>Orca</app> die neue Position aus. Daher wissen Sie "
+"wahrscheinlich bereits, wie Sie mit <app>Orca</app> ein Dokument lesen. Zum "
+"Beispiel:"
 
 #. (itstool) path: item/p
 #: C/howto_documents.page:26
@@ -2715,8 +2713,8 @@ msgid ""
 "Use <key>Shift</key> in combination with the above commands to select and "
 "unselect text."
 msgstr ""
-"Verwenden Sie die <key>Umschalt</key> in Kombination mit den obigen "
-"Befehlen, um Text aus- und abzuwählen."
+"Verwenden Sie <key>Umschalt</key> in Kombination mit den obigen Befehlen, um "
+"Text auszuwählen oder die Auswahl aufzuheben."
 
 #. (itstool) path: note/title
 #: C/howto_documents.page:49
@@ -2742,10 +2740,10 @@ msgid ""
 "You can do these things through <app>Orca</app>'s <link "
 "xref=\"howto_flat_review\">Flat Review feature</link>."
 msgstr ""
-"Zusätzlich zum Lesen eines Dokumentes mittels Caret-Navigation könnten Sie "
-"es nützlich finden, den Unicode-Wert im aktuellen Text zu lesen und "
-"auszugeben. Sie können dies durch <app>Orca</app>'s <link "
-"xref=\"howto_flat_review\">Übersicht</link> tun."
+"Zusätzlich zum Lesen eines Dokuments mittels Caret-Navigation kann es "
+"hilfreich sein, den aktuellen Text vorzulesen, zu buchstabieren und seinen "
+"Unicode-Wert zu ermitteln. Das ist mit der <link "
+"xref=\"howto_flat_review\">Übersicht</link> von <app>Orca</app> möglich."
 
 #. (itstool) path: page/p
 #: C/howto_documents.page:61
@@ -2757,9 +2755,10 @@ msgid ""
 "guide."
 msgstr ""
 "Abschließend verwenden Sie den Befehl »Alles vorlesen«, damit <app>Orca</"
-"app> das gesamte aktuelle Dokument vorliest. Eine vollständigere Liste der "
-"<app>Orca</app>-Befehle zum Zugriff auf den Dokumententext finden Sie in den "
-"<link xref=\"commands_reading\">Lesebefehlen</link>."
+"app> das Dokument ab der aktuellen Position bis zum Ende vorliest. Eine "
+"vollständigere Liste der <app>Orca</app>-Befehle zum Zugriff auf den "
+"Dokumententext finden Sie in den <link "
+"xref=\"commands_reading\">Lesebefehlen</link>."
 
 #. (itstool) path: info/title
 #: C/howto_flat_review.page:5
@@ -2805,8 +2804,8 @@ msgstr ""
 "Die »abgeflachten« Inhalte, auch als Übersichtskontext bekannt, können nach "
 "Zeile, Wort, Buchstabe oder Objekt <link "
 "xref=\"commands_flat_review\">angesteuert</link> werden. Zusätzlich können "
-"Sie einen Links- oder Rechtsklick auf dem Objekt ausführen, um es "
-"vorzulesen. Schließlich können Sie auch den <link "
+"Sie auf dem gerade betrachteten Objekt einen Links- oder Rechtsklick "
+"ausführen. Schließlich können Sie auch den <link "
 "xref=\"howto_orca_find\">Orca-Suchdialog</link> verwenden, eine "
 "übersichtsbasierte Funktion zum Durchsuchen der Inhalte des aktiven Fensters."
 
@@ -2823,12 +2822,12 @@ msgid ""
 msgstr ""
 "Da der Übersichtskontext eine räumliche Darstellung der Inhalte des aktiven "
 "Fensters ist, wird er beim erstmaligen Betreten der Übersicht erstellt und "
-"enthält die sichtbaren Objekte. Daher können Sie die Übersicht nicht "
+"enthält nur die sichtbaren Objekte. Daher können Sie die Übersicht nicht "
 "verwenden, um auf Objekte zuzugreifen, die sich im Fenster befinden, aber "
-"derzeit nicht sichtbar sind. Falls sich die Inhalte des Fensters des "
-"Weiteren selbstständig ändern, wird der Übersichtskontext nicht automatisch "
-"aktualisiert. Sie können einen neuen Kontext erzeugen, indem Sie die "
-"Übersicht aus- und wieder anschalten."
+"derzeit nicht sichtbar sind. Außerdem wird der Übersichtskontext nicht "
+"automatisch aktualisiert, falls sich die Inhalte des Fensters von selbst "
+"ändern. Sie können einen neuen Kontext erzeugen, indem Sie die Übersicht "
+"aus- und wieder einschalten."
 
 #. (itstool) path: page/p
 #: C/howto_flat_review.page:40
@@ -2869,9 +2868,9 @@ msgid ""
 "reading and filling out forms."
 msgstr ""
 "Wenn Sie mit Webseiten und anderen Dokumenten mittels <app>Orca</app> "
-"interagieren, interagieren Sie mit dem Dokument selbst; keiner gepufferten "
-"Kopie davon. <app>Orca</app>s Stöbern- und Fokussieren-Modi lassen Sie "
-"zwischen dem Lesen und Ausfüllen von Dokumenten wechseln."
+"interagieren, interagieren Sie mit dem Dokument selbst, nicht mit einer "
+"gepufferten Kopie davon. <app>Orca</app>s Stöbern- und Fokussieren-Modi "
+"lassen Sie zwischen dem Lesen und Ausfüllen von Formularen wechseln."
 
 #. (itstool) path: section/title
 #: C/howto_forms.page:25
@@ -2902,7 +2901,7 @@ msgid ""
 "structural navigation commands for forms</link>."
 msgstr ""
 "Verwenden Sie <app>Orca</app>s <link "
-"xref=\"commands_structural_navigation#forms\">Strukturennavigation-Befehle "
+"xref=\"commands_structural_navigation#forms\">Befehle der Strukturnavigation "
 "für Formulare</link>."
 
 #. (itstool) path: item/p
@@ -2922,7 +2921,7 @@ msgid ""
 "in focus mode, you can switch to browse mode by pressing <keyseq><key>Orca "
 "Modifier</key><key>A</key></keyseq>."
 msgstr ""
-"Damit Sie <app>Orca</app>-Befehle für die Caret- oder Strukturennavigation "
+"Damit Sie <app>Orca</app>-Befehle für die Caret- oder Strukturnavigation "
 "verwenden können, um ein Formularfeld anzusteuern, müssen Sie sich im "
 "Stöbern-Modus befinden. Falls Sie sich im Fokussieren-Modus befinden, können "
 "Sie in den Stöbern-Modus wechseln, indem Sie <keyseq><key>Orca-Zusatztaste</"
@@ -2936,7 +2935,7 @@ msgstr "So verlassen Sie Formularfelder"
 #. (itstool) path: section/p
 #: C/howto_forms.page:60
 msgid "To exit a form field, you have several options:"
-msgstr "Sie haben mehrere Möglichkeiten ein Eingabefeld zu verlassen:"
+msgstr "Sie haben mehrere Möglichkeiten, ein Formularfeld zu verlassen:"
 
 #. (itstool) path: item/p
 #: C/howto_forms.page:65
@@ -2946,9 +2945,9 @@ msgid ""
 "focusable object, regardless of type."
 msgstr ""
 "Verwenden Sie <key>Tabulatortaste</key>/<keyseq><key>Umschalt</"
-"key><key>Tabulator</key></keyseq>, um das derzeit fokussierte Eingabefeld zu "
-"verlassen und zum nächsten/vorhergehenden fokussierbaren Objekt beliebigen "
-"Typs zu navigieren."
+"key><key>Tabulator</key></keyseq>, um das derzeit fokussierte Formularfeld "
+"zu verlassen und zum nächsten/vorhergehenden fokussierbaren Objekt "
+"beliebigen Typs zu navigieren."
 
 #. (itstool) path: item/p
 #: C/howto_forms.page:72
@@ -2958,7 +2957,7 @@ msgid ""
 "previous form field."
 msgstr ""
 "Verwenden Sie <app>Orca</app>s <link "
-"xref=\"commands_structural_navigation#forms\">Strukturennavigation-Befehle "
+"xref=\"commands_structural_navigation#forms\">Befehle der Strukturnavigation "
 "für Formulare</link>, um sich zum nächsten oder vorhergehenden Formularfeld "
 "zu bewegen."
 
@@ -2979,7 +2978,7 @@ msgid ""
 "focus mode, you can switch to browse mode by pressing <keyseq><key>Orca "
 "Modifier</key><key>A</key></keyseq>."
 msgstr ""
-"Damit Sie <app>Orca</app>-Befehle für die Caret- oder Strukturennavigation "
+"Damit Sie <app>Orca</app>-Befehle für die Caret- oder Strukturnavigation "
 "verwenden können, um ein Formularfeld zu verlassen, müssen Sie sich im "
 "Stöbern-Modus befinden. Falls Sie sich im Fokussieren-Modus befinden, können "
 "Sie in den Stöbern-Modus wechseln, indem Sie <keyseq><key>Orca-Zusatztaste</"
@@ -3009,10 +3008,9 @@ msgid ""
 "which are unbound. You can bind, rebind, and unbind <app>Orca</app>'s "
 "commands by following the steps below."
 msgstr ""
-"Bei <app>Orca</app> gibt es viele Befehle, von denen einige mit "
-"Tastenkombinationen ausgelöst werden können, während andere unbelegt sind. "
-"Sie können <app>Orca</app>-Befehle auf folgende Weise zuweisen, verändern "
-"und löschen."
+"Orca hat viele Befehle, von denen einige einer Tastenkombination zugewiesen "
+"sind und andere nicht. Sie können <app>Orca</app>-Befehle mit den folgenden "
+"Schritten zuweisen, ändern und ihre Zuweisung aufheben."
 
 #. (itstool) path: steps/title
 #: C/howto_key_bindings.page:21
@@ -3036,7 +3034,7 @@ msgstr ""
 #: C/howto_key_bindings.page:98 C/howto_key_bindings.page:119
 #: C/howto_the_orca_modifier.page:59
 msgid "Move to the <gui>Key Bindings</gui> page."
-msgstr "Wechseln Sie nun zum Reiter <gui>Tastenbelegung</gui>."
+msgstr "Wechseln Sie nun zum Reiter <gui>Tastenkombinationen</gui>."
 
 #. (itstool) path: item/p
 #: C/howto_key_bindings.page:32
@@ -3102,8 +3100,7 @@ msgstr "Originale Tastenkürzel wiederherstellen"
 #. (itstool) path: item/p
 #: C/howto_key_bindings.page:101
 msgid "Arrow to the modified column associated with the key binding."
-msgstr ""
-"Gehen Sie zur geänderten Spalte, die mit der Tastenbelegung verbunden ist."
+msgstr "Gehen Sie in der Zeile der Tastenkombination zur Spalte »Geändert«."
 
 #. (itstool) path: item/p
 #: C/howto_key_bindings.page:104
@@ -3145,7 +3142,7 @@ msgstr "Drücken Sie zur Bestätigung die <key>Eingabetaste</key>."
 #: C/howto_keyboard_layout.page:5
 msgctxt "sort"
 msgid "6. Keyboard Layout"
-msgstr "6. Tastaturbelegung"
+msgstr "6. Tastaturlayout"
 
 #. (itstool) path: info/desc
 #: C/howto_keyboard_layout.page:6
@@ -3156,7 +3153,7 @@ msgstr "Auswahl des Desktop- oder Laptop-Tastaturlayouts"
 #. (itstool) path: section/title
 #: C/howto_keyboard_layout.page:15 C/preferences_general.page:26
 msgid "Keyboard Layout"
-msgstr "Tastaturbelegung"
+msgstr "Tastaturlayout"
 
 #. (itstool) path: page/p
 #: C/howto_keyboard_layout.page:16
@@ -3203,7 +3200,7 @@ msgstr ""
 #. (itstool) path: steps/title
 #: C/howto_keyboard_layout.page:41
 msgid "Changing Your Keyboard Layout"
-msgstr "Ändern Ihres Tastaturtyps"
+msgstr "Das Tastaturlayout ändern"
 
 #. (itstool) path: item/p
 #: C/howto_keyboard_layout.page:51
@@ -3220,7 +3217,7 @@ msgstr "Bewegen Sie sich zum gewünschten Layout."
 #: C/howto_learn_modes.page:5
 msgctxt "sort"
 msgid "5. Learn Mode"
-msgstr "5. Lern-Modus"
+msgstr "5. Lernmodus"
 
 #. (itstool) path: info/desc
 #: C/howto_learn_modes.page:6
@@ -3230,7 +3227,7 @@ msgstr "<app>Orca</app>-Befehle entdecken"
 #. (itstool) path: page/title
 #: C/howto_learn_modes.page:17
 msgid "Learn Mode"
-msgstr "Lern-Modus"
+msgstr "Lernmodus"
 
 #. (itstool) path: steps/title
 #: C/howto_learn_modes.page:25
@@ -3319,10 +3316,10 @@ msgstr ""
 "Ein dynamischer Bereich ist ein dynamisch aktualisierter Teil einer "
 "Webseite, zum Beispiel eine Tabelle mit Spielergebnissen aus dem Sport, eine "
 "Liste aktueller Börsenkurse, ein Chat-Protokoll oder Benachrichtigungen "
-"einer Seite, die Sie gerade lesen. Während dynamische Bereiche recht häufig "
-"aktualisiert werden, sind vollständig erfassbare Webseiten mit dynamischen "
-"Bereichen eher selten anzutreffen. Dieses Problem wird aktiv von einer Reihe "
-"von Organisationen diskutiert."
+"einer Seite, die Sie gerade lesen. Dynamische Bereiche kommen recht häufig "
+"vor, vollständig barrierefreie Webseiten mit dynamischen Bereichen sind "
+"jedoch seltener anzutreffen. Dieses Problem wird von einer Reihe von "
+"Organisationen aktiv angegangen."
 
 #. (itstool) path: section/title
 #: C/howto_live_regions.page:27
@@ -3339,11 +3336,11 @@ msgid ""
 "\""
 msgstr ""
 "Dynamische Bereiche verfügen über eine zugeordnete Stufe der Höflichkeit "
-"(„politeness“), die vom Autor festgelegt wird, um die Wichtigkeit der "
+"(»politeness«), die vom Autor festgelegt wird, um die Wichtigkeit der "
 "Informationen zu vermitteln und zu empfehlen, wann Benutzer von ihrer "
 "assistierenden Technologie über Aktualisierungen innerhalb dieses Bereichs "
-"informiert werden sollten. Dynamische Bereiche  können „aus“ (off), "
-"„höflich“ (polite) oder „bestimmend“ (assertive) sein"
+"informiert werden sollten. Dynamische Bereiche können »aus« (off), »höflich« "
+"(polite) oder »bestimmend« (assertive) sein."
 
 #. (itstool) path: section/title
 #: C/howto_live_regions.page:37
@@ -3383,7 +3380,8 @@ msgstr "Zum letzten dynamischen Bereich springen, der eine Ankündigung ausgab"
 #. (itstool) path: item/p
 #: C/howto_live_regions.page:56
 msgid "Review the last nine live region messages which were presented"
-msgstr "Die letzten neun vorgelesenen dynamischen Bereiche vorlesen"
+msgstr ""
+"Die letzten neun ausgegebenen Meldungen dynamischer Bereiche erneut anhören"
 
 #. (itstool) path: info/title
 #: C/howto_mouse_review.page:5
@@ -3413,15 +3411,14 @@ msgid ""
 "with information to present, <app>Orca</app> will present that object and "
 "its information to you."
 msgstr ""
-"<app>Orca</app>s Maus-Sprachauswertung-Funktion lässt <app>Orca</app> die "
-"Objekte unterhalb des Mauszeigers vorlesen. Im Gegensatz zu <app>Orca</app>s "
-"<link xref=\"howto_flat_review\">Übersicht</link>s-Funktion ist die Maus-"
-"Sprachauswertung nicht auf das fokussierte Fenster beschränkt; stattdessen "
-"versucht <app>Orca</app> zu identifizieren, welches zugängliche Objekt sich "
-"bei einer Mausbewegung visuell unter dem Zeiger befindet. Wenn Sie den "
-"Zeiger über ein zugängliches Objekt bewegt haben, das Informationen zum "
-"vorlesen enthält, liest Ihnen <app>Orca</app> dieses Objekt und dessen "
-"Informationen vor."
+"Die Maus-Sprachauswertung von <app>Orca</app> bewirkt, dass <app>Orca</app> "
+"das Objekt unter dem Mauszeiger vorliest. Im Gegensatz zur <link "
+"xref=\"howto_flat_review\">Übersicht</link> von <app>Orca</app> ist die Maus-"
+"Sprachauswertung nicht auf das aktive Fenster beschränkt; stattdessen "
+"versucht <app>Orca</app> zu erkennen, welches zugängliche Objekt sich beim "
+"Bewegen der Maus gerade unter dem Zeiger befindet. Wenn Sie den Zeiger über "
+"ein zugängliches Objekt mit ausgebbaren Informationen bewegt haben, liest "
+"<app>Orca</app> Ihnen dieses Objekt und seine Informationen vor."
 
 #. (itstool) path: page/p
 #: C/howto_mouse_review.page:26
@@ -3442,13 +3439,14 @@ msgstr ""
 "app> alle Veränderungen der Position des Mauszeigers verfolgt und "
 "verarbeitet, ist diese Funktion standardmäßig deaktiviert. Um sie immer zu "
 "aktivieren, aktivieren Sie das Ankreuzfeld <gui>Objekt unter Maus vorlesen</"
-"gui> im Dialog <link xref=\"preferences_general\">Allgemeine <app>Orca</app>-"
-"Einstellungen</link>. Zusätzlich finden Sie einen nicht zugewiesenen Befehl "
-"namens <gui>Maus-Sprachausgabe ein-/ausschalten</gui> auf der <link "
-"xref=\"preferences_key_bindings\">Tastenkombinationen-Seite</link> im selben "
-"Dialogfeld. Wie unter <link xref=\"howto_key_bindings\">Einführung in "
-"Tastenkombinationen</link> beschrieben, können Sie bei Zuweisung dieses "
-"Befehls die Maus-Sprachausgabe nach Bedarf ein- und ausschalten."
+"gui> auf der <link xref=\"preferences_general\">Seite »Allgemein« im "
+"Einstellungsdialog von <app>Orca</app></link>. Zusätzlich finden Sie auf der "
+"<link xref=\"preferences_key_bindings\">Seite »Tastenkombinationen«</link> "
+"desselben Dialogs einen nicht zugewiesenen Befehl namens <gui>Maus-"
+"Sprachauswertung ein- oder ausschalten</gui>. Wenn Sie diesem Befehl wie in "
+"der <link xref=\"howto_key_bindings\">Einführung in Tastenkombinationen</"
+"link> beschrieben eine Tastenkombination zuweisen, können Sie die Maus-"
+"Sprachauswertung nach Bedarf ein- und ausschalten."
 
 #. (itstool) path: note/title
 #: C/howto_mouse_review.page:40
@@ -3464,12 +3462,11 @@ msgid ""
 "mode</gui> command. It is not necessary to enable it in order to toggle it "
 "because settings and keybindings are independent of one another."
 msgstr ""
-"Beachten Sie, dass die Maus-Sprachausgabe immer aktiviert oder deaktiviert "
-"sein kann, und dennoch ein- und ausgeschaltet werden kann, indem der Befehl "
-"<gui>Maus-Sprachausgabe ein-/ausschalten</gui> zugewiesen und verwendet "
-"wird. Es ist nicht notwendig, die Maus-Sprachausgabe zu aktiveren, um sie "
-"ein-/ausschalten zu können, da Einstellungen und Tastenkombinationen "
-"unabhängig voneinander sind."
+"Beachten Sie, dass Sie die Maus-Sprachauswertung dauerhaft aktivieren oder "
+"deaktivieren und sie trotzdem mit dem zugewiesenen Befehl <gui>Maus-"
+"Sprachauswertung ein- oder ausschalten</gui> ein- und ausschalten können. "
+"Sie müssen sie nicht aktivieren, um sie umschalten zu können, da "
+"Einstellungen und Tastenkombinationen voneinander unabhängig sind."
 
 #. (itstool) path: info/title
 #: C/howto_notifications.page:4
@@ -3498,9 +3495,9 @@ msgid ""
 msgstr ""
 "Die GNOME-Arbeitsumgebung beinhaltet einen »Benachrichtigungsbereich«, der "
 "verwendet werden kann, um dem Benutzer Informationen zu präsentieren. "
-"Beispiele an Benachrichtigungen sind Chat-Nachrichten, Details zum Lied, das "
-"Ihr Mediaplayer anfängt zu spielen, sowie Warnungen zum Ladezustand des "
-"Akkus."
+"Beispiele für Benachrichtigungen sind eingehende Chat-Nachrichten, Details "
+"zum Lied, dessen Wiedergabe Ihr Mediaplayer gerade startet, sowie Warnungen "
+"bei niedrigem Akkustand."
 
 #. (itstool) path: page/p
 #: C/howto_notifications.page:22
@@ -3555,8 +3552,8 @@ msgid ""
 "When you enter the list of notification messages, you will be told the size "
 "of the list and prompted with the following choices:"
 msgstr ""
-"Wenn Sie die Liste an Benachrichtigungen betreten, werden Ihnen die Größe "
-"der Liste genannt und folgende Auswahlmöglichkeiten gegeben:"
+"Wenn Sie die Liste der Benachrichtigungen öffnen, wird Ihnen die Anzahl der "
+"Einträge genannt, und Sie erhalten folgende Auswahlmöglichkeiten:"
 
 #. (itstool) path: item/p
 #: C/howto_notifications.page:53
@@ -3572,14 +3569,14 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/howto_notifications.page:55
 msgid "Press Escape to exit."
-msgstr "Drücken Sie zum Verlassen die <key>Esc</key>-Taste."
+msgstr "Drücken Sie zum Verlassen Escape."
 
 #. (itstool) path: item/p
 #: C/howto_notifications.page:56
 msgid "Press Space to repeat the last message read."
 msgstr ""
-"Drücken Sie die <key>Eingabetaste</key>, um die zuletzt vorgelesene "
-"Nachricht zu wiederholen."
+"Drücken Sie die Leertaste, um die zuletzt vorgelesene Nachricht zu "
+"wiederholen."
 
 #. (itstool) path: item/p
 #: C/howto_notifications.page:57
@@ -3645,9 +3642,9 @@ msgid ""
 "To open the Orca <gui>Find</gui> dialog, use the following command based on "
 "your chosen <link xref=\"howto_keyboard_layout\">keyboard layout</link>:"
 msgstr ""
-"Um den Orca-<gui>Suchdialog</gui> zu öffnen, verwenden Sie, basierend auf "
-"Ihrem ausgewählten <link xref=\"howto_keyboard_layout\">Tastaturlayout</"
-"link>, den folgenden Befehl:"
+"Um den Orca-Dialog <gui>Suchen</gui> zu öffnen, verwenden Sie je nach "
+"gewähltem <link xref=\"howto_keyboard_layout\">Tastaturlayout</link> den "
+"folgenden Befehl:"
 
 #. (itstool) path: note/p
 #: C/howto_orca_find.page:38
@@ -3655,14 +3652,14 @@ msgid ""
 "For a list of additional tasks you can perform, see the <link "
 "xref=\"commands_find\">Orca Find commands</link>"
 msgstr ""
-"Für eine zusätzliche Liste an verfügbaren durchführbaren Aufgaben lesen Sie "
-"<link xref=\"commands_find\">Orca-Suchbefehle</link>"
+"Weitere Aktionen finden Sie unter <link xref=\"commands_find\">Orca-"
+"Suchbefehle</link>."
 
 #. (itstool) path: page/p
 #: C/howto_orca_find.page:43
 msgid "When you activate Orca Find, you will be placed in a dialog box."
 msgstr ""
-"Wenn Sie den Orca-Suchdialog aktivieren, werden Sie in eine Dialogbox bewegt."
+"Wenn Sie den Orca-Suchdialog aktivieren, öffnet sich ein Dialogfenster."
 
 #. (itstool) path: page/p
 #: C/howto_orca_find.page:46
@@ -3680,13 +3677,13 @@ msgid ""
 "The location from which to begin the search, which can either be the current "
 "location or the top of the window"
 msgstr ""
-"Den Ort, an dem mit der Suche begonnen werden soll, wahlweise der aktuelle "
-"Ort oder die Oberseite des Fensters"
+"Den Ort, an dem die Suche beginnt: entweder die aktuelle Position oder der "
+"Anfang des Fensters"
 
 #. (itstool) path: item/p
 #: C/howto_orca_find.page:58
 msgid "Default value of <gui>Start from</gui>: <gui>Current location</gui>"
-msgstr "Vorgabewert für <gui>Starte von</gui>: <gui>Aktueller Ort</gui>"
+msgstr "Vorgabewert für <gui>Beginnen bei</gui>: <gui>Aktuelle Position</gui>"
 
 #. (itstool) path: item/p
 #: C/howto_orca_find.page:63
@@ -3724,8 +3721,8 @@ msgid ""
 "Whether Find should look down and/or to the right for the next match or up "
 "and/or to the left."
 msgstr ""
-"Ob die Suchfunktion unten und/oder rechts nach weiteren Überstimmungen "
-"suchen soll, oder oben und/oder links."
+"Ob die Suche nach unten und/oder rechts oder nach oben und/oder links nach "
+"der nächsten Übereinstimmung suchen soll."
 
 #. (itstool) path: item/p
 #: C/howto_orca_find.page:85
@@ -3767,12 +3764,12 @@ msgid ""
 "repositioned. If you need to accomplish either, please see <link "
 "xref=\"commands_mouse\">Orca's Mouse/Pointer-Related Commands</link>."
 msgstr ""
-"Da es eine <link xref=\"howto_flat_review\">Übersicht</link>s-Funktion ist, "
-"wenn eine Übereinstimmung gefunden wurde, wird die Übersicht automatisch "
-"aktiviert und das übereinstimmende Objekt wird zur aktuellen Ansicht. "
-"Beachten Sie, dass der Fokus innerhalb der Anwendung nicht verändert oder "
-"der Textcursor neu positioniert wird. Wollen Sie dies durchführen, lesen Sie "
-"bitte <link xref=\"commands_mouse\">Orcas Maus- und Zeigegerät-Befehle</"
+"Da es sich um eine Funktion der <link xref=\"howto_flat_review\">Übersicht</"
+"link> handelt, wird bei einem Treffer automatisch die Übersicht aktiviert, "
+"und das gefundene Objekt oder der gefundene Text wird zum aktuellen "
+"Übersichtselement. Beachten Sie, dass dabei weder der Fokus in der Anwendung "
+"geändert noch der Textcursor verschoben wird. Wenn Sie dies benötigen, lesen "
+"Sie bitte <link xref=\"commands_mouse\">Orcas Maus- und Zeigegerät-Befehle</"
 "link>."
 
 #. (itstool) path: info/title
@@ -3824,7 +3821,7 @@ msgstr "Ändern Sie die Einstellungen nach Belieben."
 #: C/howto_profiles.page:31
 msgid "On the <gui>General</gui> page, press the <gui>Save As</gui> button."
 msgstr ""
-"Klicken Sie auf der Seite <gui>Allgemein</gui> den Knopf <gui>Speichern "
+"Klicken Sie auf der Seite <gui>Allgemein</gui> auf den Knopf <gui>Speichern "
 "unter</gui>."
 
 #. (itstool) path: item/p
@@ -3841,8 +3838,8 @@ msgstr ""
 msgid ""
 "Press the <gui>OK</gui> button in the <gui>Save Profile As</gui> dialog box."
 msgstr ""
-"Klicken Sie den <gui>OK</gui>-Knopf in der Dialogbox <gui>Profil speichern "
-"unter</gui>."
+"Klicken Sie im Dialog <gui>Profil speichern unter</gui> auf den Knopf "
+"<gui>OK</gui>."
 
 #. (itstool) path: steps/title
 #: C/howto_profiles.page:49
@@ -3901,7 +3898,7 @@ msgid ""
 "profile. When you press the <gui>OK</gui> button, you will be told there is "
 "a name conflict."
 msgstr ""
-"Wenn Sie nach dem neuen Profilnamen gefragt werden, tippen Sie den denselben "
+"Wenn Sie nach dem neuen Profilnamen gefragt werden, tippen Sie denselben "
 "Namen wie das aktuelle Profil ein. Wenn Sie auf <gui>OK</gui> klicken, wird "
 "Ihnen gesagt, dass ein Namenskonflikt herrscht."
 
@@ -3917,7 +3914,7 @@ msgstr ""
 #. (itstool) path: steps/title
 #: C/howto_profiles.page:98
 msgid "Changing the <gui>Start-up Profile</gui>"
-msgstr "Ändern des <gui>Start-Profils</gui>"
+msgstr "Das <gui>Profil beim Start</gui> ändern"
 
 #. (itstool) path: item/p
 #: C/howto_profiles.page:105
@@ -3981,7 +3978,7 @@ msgstr ""
 #: C/howto_structural_navigation.page:7
 msgctxt "sort"
 msgid "3. Structural Navigation"
-msgstr "3. Strukturennavigation"
+msgstr "3. Strukturnavigation"
 
 #. (itstool) path: info/desc
 #: C/howto_structural_navigation.page:8
@@ -3992,7 +3989,7 @@ msgstr "Navigieren nach Überschriften und anderen Elementen"
 #. (itstool) path: section/title
 #: C/howto_structural_navigation.page:19 C/howto_tables.page:57
 msgid "Structural Navigation"
-msgstr "Strukturennavigation"
+msgstr "Strukturnavigation"
 
 #. (itstool) path: page/p
 #: C/howto_structural_navigation.page:20
@@ -4001,9 +3998,8 @@ msgid ""
 "amongst elements in a document. The types of elements by which you can "
 "navigate include:"
 msgstr ""
-"<app>Orca</app>s Strukturennavigation-Funktion erlaubt Ihnen, zwischen "
-"Elementen in einem Dokument zu navigieren. Die Arten an Elementen, in denen "
-"navigiert werden kann, beinhalten:"
+"Mit der Strukturnavigation von <app>Orca</app> können Sie zwischen Elementen "
+"eines Dokuments navigieren. Folgende Elementarten werden unterstützt:"
 
 #. (itstool) path: item/p
 #: C/howto_structural_navigation.page:26
@@ -4037,9 +4033,9 @@ msgid ""
 "found in <link xref=\"commands_structural_navigation\">Structural Navigation "
 "Commands</link>."
 msgstr ""
-"Eine vollständige Liste der einzelnen Elemente und ihren zugewiesenen "
+"Eine vollständige Liste der einzelnen Elemente und ihrer zugewiesenen "
 "Tastenkombinationen finden Sie unter <link "
-"xref=\"commands_structural_navigation\">Befehle zur Strukturennavigation</"
+"xref=\"commands_structural_navigation\">Befehle der Strukturnavigation</"
 "link>."
 
 #. (itstool) path: section/title
@@ -4059,19 +4055,19 @@ msgid ""
 "Structural Navigation features within <app>Evince</app> will require a "
 "similar effort on the part of its developers."
 msgstr ""
-"Die Strukturennavigation ist derzeit vollständig für Webinhalte "
-"implementiert, einschließlich der Hilfeseiten, die Sie gerade lesen. "
-"Ebenfalls unterstützt <app>Orca</app> die Strukturennavigation von "
-"Tabellenzellen in <app>OpenOffice Writer</app> und <app>LibreOffice Writer</"
-"app>. Die Implementation der verbleibenden Strukturennavigation-Objekte für "
-"diese Office-Pakete erfordert Änderungen durch deren Entwickler. Auch die "
-"Implementation von Strukturennavigation-Funktionen in <app>Evince</app> "
-"erfordert einen ähnlichen Aufwand durch deren Entwickler."
+"Die Strukturnavigation ist derzeit vollständig für Webinhalte implementiert, "
+"einschließlich der Hilfeseiten, die Sie gerade lesen. Ebenfalls unterstützt "
+"<app>Orca</app> die Strukturnavigation von Tabellenzellen in <app>OpenOffice "
+"Writer</app> und <app>LibreOffice Writer</app>. Die Implementierung der "
+"verbleibenden Objekte der Strukturnavigation für diese Office-Pakete "
+"erfordert Änderungen durch deren Entwickler. Auch die Implementierung von "
+"Funktionen der Strukturnavigation in <app>Evince</app> erfordert einen "
+"ähnlichen Aufwand durch dessen Entwickler."
 
 #. (itstool) path: note/title
 #: C/howto_structural_navigation.page:52 C/howto_tables.page:79
 msgid "Don't Forget To Toggle Structural Navigation On!"
-msgstr "Vergessen Sie nicht, die Strukturennavigation einzuschalten!"
+msgstr "Vergessen Sie nicht, die Strukturnavigation einzuschalten!"
 
 #. (itstool) path: note/p
 #: C/howto_structural_navigation.page:53
@@ -4080,12 +4076,12 @@ msgid ""
 "Structural Navigation on before you can use it."
 msgstr ""
 "Abhängig davon, wo Sie sich befinden, könnte es notwendig sein, die "
-"Strukturennavigation ausdrücklich einzuschalten, bevor Sie sie nutzen können."
+"Strukturnavigation ausdrücklich einzuschalten, bevor Sie sie nutzen können."
 
 #. (itstool) path: section/title
 #: C/howto_structural_navigation.page:59
 msgid "When Toggling Structural Navigation On Is Required"
-msgstr "Wann es nötig ist, die Strukturennavigation einzuschalten"
+msgstr "Wann es nötig ist, die Strukturnavigation einzuschalten"
 
 #. (itstool) path: section/p
 #: C/howto_structural_navigation.page:60
@@ -4095,7 +4091,7 @@ msgid ""
 "reading its content. Thus there is no question as to whether the 'H' you "
 "just pressed was meant to be a writing command or a navigation command."
 msgstr ""
-"Auf Webseiten ist es im Allgemeinen nicht nötig, die Strukturennavigation "
+"Auf Webseiten ist es im Allgemeinen nicht nötig, die Strukturnavigation "
 "ausdrücklich einzuschalten, da Ihre Interaktion mit dem Dokument "
 "hauptsächlich aus dem Vorlesen seiner Inhalte besteht. Es stellt sich daher "
 "nicht die Frage, ob das von Ihnen gedrückte »H« als Schreib- oder "
@@ -4117,13 +4113,13 @@ msgstr ""
 "Auf der anderen Seite ist es in editierbaren Dokumenten wie denen in "
 "<app>OpenOffice</app> und <app>LibreOffice</app> viel schwieriger für "
 "<app>Orca</app> vorherzusagen, was Sie durch das Drücken von »H« als "
-"Ergebnis erwarten. Bevor Sie daher jeglichen Befehl der Strukturennavigation "
+"Ergebnis erwarten. Bevor Sie daher jeglichen Befehl der Strukturnavigation "
 "in einem editierbaren Dokument verwenden können, müssen Sie zunächst die "
-"Strukturennavigation einschalten, indem Sie <keyseq><key>Orca-Zusatztaste</"
+"Strukturnavigation einschalten, indem Sie <keyseq><key>Orca-Zusatztaste</"
 "key><key>Z</key></keyseq> drücken. Wenn Sie die Navigation abgeschlossen "
 "haben und bereit sind, weiterzuschreiben, drücken Sie erneut "
 "<keyseq><key>Orca-Zusatztaste</key><key>Z</key></keyseq>, um die "
-"Strukturennavigation auszuschalten."
+"Strukturnavigation auszuschalten."
 
 #. (itstool) path: section/title
 #: C/howto_structural_navigation.page:82
@@ -4139,12 +4135,12 @@ msgid ""
 msgstr ""
 "Zusätzlich zu den oben erwähnten Befehlen hat <app>Orca</app> eine Reihe an "
 "Einstellungen, die speziell für Anwendungen verfügbar sind, die die "
-"Strukturennavigation unterstützen."
+"Strukturnavigation unterstützen."
 
 #. (itstool) path: steps/title
 #: C/howto_structural_navigation.page:89
 msgid "Configuring Structural Navigation"
-msgstr "Einstellen der Strukturennavigation"
+msgstr "Einstellen der Strukturnavigation"
 
 #. (itstool) path: item/p
 #: C/howto_structural_navigation.page:91
@@ -4153,7 +4149,7 @@ msgid ""
 "Navigation support."
 msgstr ""
 "Fokussieren Sie die Anwendung, für die <app>Orca</app> die "
-"Strukturennavigation unterstützt."
+"Strukturnavigation unterstützt."
 
 #. (itstool) path: item/p
 #: C/howto_structural_navigation.page:97
@@ -4202,8 +4198,8 @@ msgid ""
 msgstr ""
 "<app>Orca</app> bietet mehrere Funktionen, die speziell entwickelt wurden, "
 "um den Zugriff auf Tabellen in Webseiten und anderen Dokumenten zu "
-"verbessern: Konfigurierbares Lesen von Zellen versus Zeilen, <link "
-"xref=\"howto_structural_navigation\">Strukturennavigation</link> und "
+"verbessern: konfigurierbares Lesen von Zellen versus Zeilen, <link "
+"xref=\"howto_structural_navigation\">Strukturnavigation</link> und "
 "dynamische Überschriften."
 
 #. (itstool) path: section/title
@@ -4254,12 +4250,11 @@ msgid ""
 "preferences dialogs</link>. The settings can be found on the <link "
 "xref=\"preferences_speech\"> <gui>Speech</gui> page</link>."
 msgstr ""
-"Sie können alle Einstellungen zum Vorlesen von Tabellen <app>Orca</app>-weit "
-"sowieso anwendungsbezogen vornehmen. Dies ist in der Anleitung zu <link "
-"xref=\"preferences\"><app>Orca</app>s Einstellungen-Dialog</link> "
-"beschrieben. Die Einstellungen finden Sie auf der <link "
-"xref=\"preferences_speech\">Seite <gui>Einstellungen für Sprache</gui></"
-"link>."
+"Sie können jede Einstellung von <app>Orca</app> zum Vorlesen von Tabellen "
+"<app>Orca</app>-weit sowie anwendungsbezogen festlegen. Wie das geht, ist in "
+"der Anleitung zu den <link xref=\"preferences\">Einstellungsdialogen von "
+"<app>Orca</app></link> beschrieben. Die Einstellungen finden Sie auf der "
+"<link xref=\"preferences_speech\">Seite <gui>Sprache</gui></link>."
 
 #. (itstool) path: section/p
 #: C/howto_tables.page:50
@@ -4283,7 +4278,7 @@ msgid ""
 msgstr ""
 "<app>Orca</app>s <link "
 "xref=\"commands_structural_navigation#tables\">Befehle zur "
-"Strukturennavigation in Tabellen</link> erlauben Ihnen, schnell Tabellen zu "
+"Strukturnavigation in Tabellen</link> erlauben Ihnen, schnell Tabellen zu "
 "finden, zur ersten/letzten Zelle einer Tabelle zu springen und sich zur "
 "nächsten Zelle in jeder Richtung zu bewegen."
 
@@ -4295,7 +4290,7 @@ msgid ""
 "position, such as the dimensions of the table you just entered and the fact "
 "that you have reached the edge of the table in the direction you are moving."
 msgstr ""
-"Während Sie sich mit der Strukturennavigation zwischen und in Tabellen "
+"Während Sie sich mit der Strukturnavigation zwischen und in Tabellen "
 "bewegen, bietet Ihnen <app>Orca</app> zur Orientierung zusätzliche Details "
 "an. Dazu gehören die Ausmaße der betretenen Tabelle oder die Tatsache, dass "
 "Sie das Ende der Tabelle in der Richtung erreicht haben, in der Sie sich "
@@ -4312,9 +4307,9 @@ msgid ""
 msgstr ""
 "Zusätzlich bietet <app>Orca</app> <link "
 "xref=\"preferences_table_navigation\">Einstellungen zur Tabellennavigation</"
-"link>, die in Verbindung mit der Strukturennavigation stehen und Ihnen die "
-"Kontrolle darüber erlauben, ob Zellenkoordinaten vorgelesen, auf "
-"Zellenausdehnungen hingewiesen und Zellenüberschriften genannt werden sollen."
+"link>, die mit der Strukturnavigation zusammenwirken und Ihnen die Kontrolle "
+"darüber erlauben, ob Zellenkoordinaten vorgelesen, auf Zellenausdehnungen "
+"hingewiesen und Zellenüberschriften genannt werden sollen."
 
 #. (itstool) path: note/p
 #: C/howto_tables.page:80
@@ -4325,10 +4320,10 @@ msgid ""
 "Structural Navigation on is required.</link>"
 msgstr ""
 "Abhängig davon, wo Sie sich befinden, könnte es notwendig sein, die "
-"Strukturennavigation ausdrücklich einzuschalten, bevor Sie sie nutzen "
-"können. Um mehr zu erfahren, lesen Sie, <link "
+"Strukturnavigation ausdrücklich einzuschalten, bevor Sie sie nutzen können. "
+"Um mehr zu erfahren, lesen Sie, <link "
 "xref=\"howto_structural_navigation#toggling_required\">wann es nötig ist, "
-"die Strukturennavigation einzuschalten</link>."
+"die Strukturnavigation einzuschalten</link>."
 
 #. (itstool) path: section/title
 #: C/howto_tables.page:89
@@ -4360,13 +4355,12 @@ msgstr ""
 #. (itstool) path: steps/title
 #: C/howto_tables.page:101
 msgid "Setting Column Headers"
-msgstr "Festlegen des Spaltenüberschriften"
+msgstr "Festlegen der Spaltenüberschriften"
 
 #. (itstool) path: item/p
 #: C/howto_tables.page:103
 msgid "Move to the row which contains all of the column headers."
-msgstr ""
-"Navigieren Sie in die Zeile, welche alle Spaltenbeschriftungen enthält."
+msgstr "Navigieren Sie in die Zeile, die alle Spaltenüberschriften enthält."
 
 #. (itstool) path: item/p
 #: C/howto_tables.page:108
@@ -4386,8 +4380,7 @@ msgstr "Festlegen der Zeilenüberschriften"
 #. (itstool) path: item/p
 #: C/howto_tables.page:117
 msgid "Move to the column which contains all of the row headers."
-msgstr ""
-"Navigieren Sie in die Spalte, welche alle Zeilenbeschriftungen enthält."
+msgstr "Navigieren Sie in die Spalte, die alle Zeilenüberschriften enthält."
 
 #. (itstool) path: item/p
 #: C/howto_tables.page:122
@@ -4462,9 +4455,8 @@ msgid ""
 "and other formatting associated with a given character or series of "
 "characters."
 msgstr ""
-"Der Begriff »Textattribute« bezieht sich auf alle Formatierungen von "
-"Schrift, Stil, Anordnung und andere im Bezug auf einen Buchstaben oder eine "
-"Gruppe von Buchstaben."
+"Der Begriff »Textattribute« bezeichnet alle Schrift-, Stil-, Ausrichtungs- "
+"und sonstigen Formatierungen eines Zeichens oder einer Zeichenfolge."
 
 #. (itstool) path: section/title
 #: C/howto_text_attributes.page:24
@@ -4482,7 +4474,7 @@ msgstr ""
 "Wenn Sie <keyseq><key>Orca-Zusatztaste</key><key>F</key></keyseq> drücken, "
 "liest <app>Orca</app> bekannte Textattribut-Informationen zu einem Objekt "
 "vor. Zusätzlich deutet <app>Orca</app> optional auf Textattribute in Braille "
-"hin, indem es sie »understreicht«, während Sie durch ein Dokument navigieren."
+"hin, indem es sie »unterstreicht«, während Sie durch ein Dokument navigieren."
 
 #. (itstool) path: section/p
 #: C/howto_text_attributes.page:32
@@ -4509,10 +4501,9 @@ msgid ""
 "text attribute presentation on an as-needed basis for each application you "
 "use."
 msgstr ""
-"Da die Seite <link xref=\"preferences_text_attributes\">Einstellungen für "
-"Textattribute</link> auch Teil der anwendungsbezogenen Einstellungen ist, "
-"können Sie Präsentation von Textattributen für jede Anwendung wie gewünscht "
-"anpassen."
+"Da die Seite <link xref=\"preferences_text_attributes\">Textattribute</link> "
+"auch Teil der anwendungsbezogenen Einstellungen ist, können Sie die Ausgabe "
+"von Textattributen für jede Anwendung nach Bedarf anpassen."
 
 #. (itstool) path: section/title
 #: C/howto_text_attributes.page:48
@@ -4548,7 +4539,7 @@ msgid ""
 "correct the error."
 msgstr ""
 "Zusätzlich zum Auslesen vorhandener Rechtschreibfehler durch ein "
-"Textattribut wird <app>Orca</app>, falls Sie Tastatur- und/oder Wortecho "
+"Textattribut wird <app>Orca</app>, falls Sie Tastenecho und/oder Wortecho "
 "aktiviert und ein Wort falsch geschrieben haben, »falsch geschrieben« "
 "vorlesen, damit Sie unmittelbar zurückgehen und den Fehler korrigieren "
 "können."
@@ -4591,10 +4582,10 @@ msgid ""
 "<app>Orca</app> commands and doing so without introducing conflicts with the "
 "commands of the applications you are accessing."
 msgstr ""
-"Orca hat eine spezielle Zusatztaste, welche ähnlich funktioniert wie "
-"<key>Umschalt</key>, <key>Strg</key> und <key>Alt</key>. Die dient dazu "
-"einen bestimmten <app>Orca</app>-Befehl auszuführen, ohne dabei im Konflikt "
-"mit den Tastenkombinationen einer Anwendung zu stehen."
+"Orca hat eine spezielle Zusatztaste, die ähnlich funktioniert wie "
+"<key>Umschalt</key>, <key>Strg</key> und <key>Alt</key>. Sie dient eigens "
+"dazu, <app>Orca</app>-Befehle auszuführen, ohne mit den Tastenkombinationen "
+"der verwendeten Anwendungen in Konflikt zu geraten."
 
 #. (itstool) path: page/p
 #: C/howto_the_orca_modifier.page:26
@@ -4603,8 +4594,8 @@ msgid ""
 "whether you are using <app>Orca</app>'s Laptop keyboard layout or its "
 "Desktop keyboard layout:"
 msgstr ""
-"Welche Taste der »Orca-Zusatztaste« in der Voreinstellung zugewiesen ist, "
-"hängt davon ab, ob Sie <app>Orca</app>s Laptop- oder Desktop-Tastaturlayout "
+"Welche Taste standardmäßig als »Orca-Zusatztaste« dient, hängt davon ab, ob "
+"Sie das Laptop- oder das Desktop-Tastaturlayout von <app>Orca</app> "
 "verwenden:"
 
 #. (itstool) path: page/p
@@ -4614,8 +4605,8 @@ msgid ""
 "modifier key, you can do so by performing the following steps:"
 msgstr ""
 "Falls Sie Ihr aktuelles Tastaturlayout behalten, aber eine andere "
-"Modifikationstaste auswählen wollen, können Sie dies über die folgenden "
-"Schritte erreichen:"
+"Zusatztaste auswählen wollen, können Sie dies über die folgenden Schritte "
+"erreichen:"
 
 #. (itstool) path: steps/title
 #: C/howto_the_orca_modifier.page:51
@@ -4646,17 +4637,19 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/howto_the_orca_modifier.page:65
 msgid "Arrow to the desired modifier. The available options are:"
-msgstr "Wählen Sie den gewünschten Modifikator. Vorhandene Optionen sind:"
+msgstr ""
+"Wählen Sie mit den Pfeiltasten die gewünschte Zusatztaste. Verfügbare "
+"Optionen sind:"
 
 #. (itstool) path: item/p
 #: C/howto_the_orca_modifier.page:67
 msgid "Insert, KP_Insert"
-msgstr "Einfügen,Einf (Nummernblock)"
+msgstr "Einfügen, Einfg auf dem Ziffernblock"
 
 #. (itstool) path: item/p
 #: C/howto_the_orca_modifier.page:68
 msgid "KP_Insert"
-msgstr "Einf (Nummernblock)"
+msgstr "Einfg auf dem Ziffernblock"
 
 #. (itstool) path: item/p
 #: C/howto_the_orca_modifier.page:69
@@ -4677,7 +4670,8 @@ msgstr "7. Die Feststelltaste im Laptop-Layout"
 #. (itstool) path: info/desc
 #: C/howto_toggling_caps_lock.page:6
 msgid "Toggling it when it is the <key>Orca Modifier</key>"
-msgstr "Ein-/ausschalten, wenn es die <key>Orca-Zusatztaste</key> ist"
+msgstr ""
+"Die Feststelltaste umschalten, wenn sie die <key>Orca-Zusatztaste</key> ist"
 
 #. (itstool) path: page/title
 #: C/howto_toggling_caps_lock.page:15
@@ -4723,14 +4717,14 @@ msgstr ""
 #: C/howto_toggling_caps_lock.page:34
 msgid "Press <key>CapsLock</key> to toggle its locked state."
 msgstr ""
-"Drücken Sie die <key>Feststelltaste</key>, um seinen Status ein- oder "
+"Drücken Sie die <key>Feststelltaste</key>, um ihren Status ein- oder "
 "auszuschalten."
 
 #. (itstool) path: info/title
 #: C/howto_whereami.page:5
 msgctxt "sort"
 msgid "1. Where Am I"
-msgstr "3. Wo bin ich"
+msgstr "1. Wo bin ich"
 
 #. (itstool) path: info/desc
 #: C/howto_whereami.page:6
@@ -4848,10 +4842,10 @@ msgid ""
 "which are selected. In a detailed Where Am I, you will also be told which "
 "items are selected."
 msgstr ""
-"Falls das Widget ein Symbol innerhalb einer Symbolgruppe ist, wird in einem "
-"einfachen »Wo bin ich« das Objekt miteinbezogen, in und auf dem Sie sich "
-"befinden, sowie die Anzahl der ausgewählten Objekte. In einem detaillierten "
-"»Wo bin ich« wird Ihnen auch vorgelesen, welche Objekte ausgewählt sind."
+"Falls das Widget ein Symbol innerhalb einer Symbolgruppe ist, nennt ein "
+"einfaches »Wo bin ich« das Objekt, in dem Sie sich befinden, das Element, "
+"auf dem Sie stehen, und die Anzahl der ausgewählten Elemente. Ein "
+"detailliertes »Wo bin ich« nennt zusätzlich, welche Elemente ausgewählt sind."
 
 #. (itstool) path: item/p
 #: C/howto_whereami.page:83
@@ -4904,19 +4898,19 @@ msgstr ""
 #: C/index.page:6
 msgctxt "text"
 msgid "<app>Orca</app> Screen Reader"
-msgstr "<app>Orca</app> Bildschirmleser"
+msgstr "Bildschirmleser <app>Orca</app>"
 
 #. (itstool) path: info/title
 #: C/index.page:7
 msgctxt "link:trail"
 msgid "<app>Orca</app> Screen Reader"
-msgstr "<app>Orca</app> Bildschirmleser"
+msgstr "Bildschirmleser <app>Orca</app>"
 
 #. (itstool) path: info/title
 #: C/index.page:8
 msgctxt "link"
 msgid "<app>Orca</app> Screen Reader"
-msgstr "<app>Orca</app> Bildschirmleser"
+msgstr "Bildschirmleser <app>Orca</app>"
 
 #. (itstool) path: info/desc
 #: C/index.page:17
@@ -4931,7 +4925,7 @@ msgstr ""
 #. (itstool) path: page/title
 #: C/index.page:22
 msgid "<_:media-1/> <app>Orca</app> Screen Reader"
-msgstr "<_:media-1/> <app>Orca</app> Bildschirmleser"
+msgstr "<_:media-1/> Bildschirmleser <app>Orca</app>"
 
 #. (itstool) path: note/title
 #: C/index.page:27
@@ -4966,7 +4960,7 @@ msgstr "1. Willkommen bei Orca"
 #. (itstool) path: info/desc
 #: C/introduction.page:6
 msgid "Introducing the <app>Orca</app> screen reader"
-msgstr "Einführung in den <app>Orca</app> Bildschirmleser"
+msgstr "Einführung in den Bildschirmleser <app>Orca</app>"
 
 #. (itstool) path: page/title
 #: C/introduction.page:17
@@ -5077,7 +5071,7 @@ msgid ""
 "<cmd>-u</cmd>, <cmd>--user-prefs=<em>dirname</em></cmd>: Use <em>dirname</"
 "em> as the alternate directory for user preferences"
 msgstr ""
-"<cmd>-u</cmd>, <cmd>--user-prefs-dir=<em>Ordnername</em></cmd>: Verwendet "
+"<cmd>-u</cmd>, <cmd>--user-prefs=<em>Ordnername</em></cmd>: Verwendet "
 "<em>Ordnername</em> als alternativen Ordner für die Benutzereinstellungen"
 
 #. (itstool) path: item/p
@@ -5185,8 +5179,8 @@ msgid ""
 "gracefully and will not communicate with the braille display."
 msgstr ""
 "Dieses Ankreuzfeld legt fest, ob <app>Orca</app> die Braillezeile verwendet "
-"oder nicht. Falls BrlTTY nicht läuft, wird <app>Orca</app> wiederhergestellt "
-"und nicht mit der Braillezeile kommunizieren."
+"oder nicht. Falls BrlTTY nicht läuft, fängt <app>Orca</app> dies ohne Fehler "
+"ab und kommuniziert nicht mit der Braillezeile."
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:27 C/preferences_braille.page:45
@@ -5279,11 +5273,11 @@ msgid ""
 "abbreviated role names is not checked; if it were checked, \"sldr\" would be "
 "displayed instead."
 msgstr ""
-"Dieses Ankreuzfeld legt die Art fest, in der Rollennamen angezeigt werden "
-"und dabei helfen können, Platz auf der Braillezeile zu sparen. Befindet sich "
-"zum Beispiel ein Slider (Schieberegler) im Fokus und werden keine "
-"abgekürzten Rollennamen verwendet, wird das Word »slider« angezeigt werden; "
-"werden abgekürzte Rollennamen verwendet, wird »sldr« angezeigt werden."
+"Dieses Ankreuzfeld legt fest, wie Rollennamen angezeigt werden, und kann "
+"helfen, Platz auf der Braillezeile zu sparen. Hat zum Beispiel ein "
+"Schieberegler den Fokus und ist das Ankreuzfeld nicht angekreuzt, wird der "
+"vollständige Rollenname angezeigt; ist es angekreuzt, wird stattdessen eine "
+"Abkürzung angezeigt (im Englischen »sldr« statt »slider«)."
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:80
@@ -5314,14 +5308,14 @@ msgid ""
 msgstr ""
 "Diese Gruppe Auswahlknöpfe legt fest, welche Informationen in verschiedenen "
 "Situationen auf der Braille-Zeile ausgegeben werden sollen. Zum Beispiel "
-"werden bei der Einstellung »Gesprächig« Tastenkombinationen und "
+"werden bei der Einstellung »Ausführlich« Tastenkombinationen und "
 "Rolleninformationen ausgegeben, während diese bei der Auswahl von »Kurz« "
 "nicht ausgegeben werden."
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:97 C/preferences_speech.page:39
 msgid "Default value: <gui>Verbose</gui>"
-msgstr "Vorgabewert: <gui>Gesprächig</gui>"
+msgstr "Vorgabewert: <gui>Ausführlich</gui>"
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:102
@@ -5340,11 +5334,11 @@ msgid ""
 msgstr ""
 "Die Auswahlknöpfe <gui>Auswahlindikator</gui> und <gui>Link-"
 "Braillemarkierung</gui> erlauben Ihnen, das Verhalten von <app>Orca</app> "
-"einzustellen, wenn ausgewählter Text und Links anzeigt werden. Standardmäßig "
-"wird <app>Orca</app> in diesen Fällen den Text auf der Braillezeile mit den "
-"Punkten 7 und 8 »unterstreichen«. Falls Sie es wünschen, können Sie den "
-"Indikator auf nur Punkt 7 oder nur Punkt 8 setzen, oder insgesamt "
-"deaktivieren."
+"einzustellen, wenn ausgewählter Text und Links angezeigt werden. "
+"Standardmäßig wird <app>Orca</app> in diesen Fällen den Text auf der "
+"Braillezeile mit den Punkten 7 und 8 »unterstreichen«. Falls Sie es "
+"wünschen, können Sie den Indikator auf nur Punkt 7 oder nur Punkt 8 setzen, "
+"oder insgesamt deaktivieren."
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:112
@@ -5402,7 +5396,7 @@ msgid ""
 msgstr ""
 "Ist <gui>Meldungseinblendung aktivieren</gui> angekreuzt, wird <app>Orca</"
 "app> Ihnen Meldungen in Braille anzeigen. Sollten Sie bevorzugen, dass "
-"<app>orca</app> Meldungen nur vorliest, sollten Sie dieses Feld nicht "
+"<app>Orca</app> Meldungen nur vorliest, sollten Sie dieses Feld nicht "
 "ankreuzen."
 
 #. (itstool) path: section/p
@@ -5445,10 +5439,9 @@ msgid ""
 msgstr ""
 "Ist <gui>Meldungen sind detailliert</gui> angekreuzt, wird <app>Orca</app> "
 "Ihnen ausführliche Meldungen in Braille anzeigen. Falls Sie zum Beispiel den "
-"<app>Orca</app>-Befehl zur Änderung des Echos verwendet haben, wird "
-"<app>Orca</app> »Echo auf Taste gesetzt.« anzeigen. Sollten Sie kürzere "
-"Meldungen bevorzugen, wie zum Beispiel »Wort«, sollten Sie dieses Feld nicht "
-"ankreuzen."
+"<app>Orca</app>-Befehl zur Änderung des Echos verwenden, könnte <app>Orca</"
+"app> »Echo gesetzt auf Wort.« anzeigen. Sollten Sie kürzere Meldungen "
+"bevorzugen, wie zum Beispiel »Wort«, sollten Sie dieses Feld nicht ankreuzen."
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:159
@@ -5537,7 +5530,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_chat.page:36
 msgid "Announce when your buddies are typing"
-msgstr "Anzeigen, wenn Ihre Kontakte etwas eintippen"
+msgstr "Ankündigen, wenn Ihre Kontakte etwas eingeben"
 
 #. (itstool) path: section/p
 #: C/preferences_chat.page:37
@@ -5553,7 +5546,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_chat.page:47
 msgid "Provide chat room specific message histories"
-msgstr "Nachrichtenverläufe je Chatraum bereitstellen"
+msgstr "Chatraum-bezogene Nachrichtenverläufe bereitstellen"
 
 #. (itstool) path: section/p
 #: C/preferences_chat.page:48
@@ -5571,7 +5564,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_chat.page:59
 msgid "Speak messages from"
-msgstr "Nachrichten vorlesen von"
+msgstr "Nachrichten vorlesen aus"
 
 #. (itstool) path: section/p
 #: C/preferences_chat.page:60
@@ -5643,11 +5636,11 @@ msgid ""
 "Modifier</key> as well as a number of keyboard shortcuts for performing "
 "<app>Orca</app> commands."
 msgstr ""
-"Die Auswahlknopf-Gruppe <gui>Tastaturlayout</gui> erlaubt Ihnen zu "
-"anzugeben, ob Sie an einer Desktop- (sprich, mit Nummernblock) oder "
-"Laptoptastatur arbeiten. Die Wahl des Layouts bestimmt die <key>Orca-"
-"Zusatztaste</key> sowie eine Anzahl an Tastenkürzeln zum Ausführen von "
-"<app>Orca</app>-Befehlen."
+"Die Auswahlknopf-Gruppe <gui>Tastaturlayout</gui> erlaubt Ihnen anzugeben, "
+"ob Sie an einer Desktop- (sprich, mit Nummernblock) oder Laptoptastatur "
+"arbeiten. Die Wahl des Layouts bestimmt die <key>Orca-Zusatztaste</key> "
+"sowie eine Anzahl an Tastenkürzeln zum Ausführen von <app>Orca</app>-"
+"Befehlen."
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:33
@@ -5666,7 +5659,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_general.page:44
 msgid "Present Tooltips"
-msgstr "Minihilfe anzeigen"
+msgstr "Minihilfe ausgeben"
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:45
@@ -5681,7 +5674,7 @@ msgstr ""
 "ausgeben, wenn diese durch Mausbewegungen ausgelöst werden. Unabhängig von "
 "dieser Einstellung werden Minihilfen immer angezeigt, wenn deren Anzeige "
 "durch spezielle Aktionen wie <keyseq><key>Strg</key><key>F1</key></keyseq> "
-"bei fokussiertem Objekt erzwungen werden."
+"bei fokussiertem Objekt erzwungen wird."
 
 #. (itstool) path: info/desc
 #: C/preferences_general.page:58
@@ -5737,8 +5730,7 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/preferences_general.page:87
 msgid "Default value: use the system locale's format for each"
-msgstr ""
-"Vorgabewert: Formate der System-Standorteinstellungen für beide verwenden"
+msgstr "Vorgabewert: jeweils das Format des System-Gebietsschemas verwenden"
 
 #. (itstool) path: info/desc
 #: C/preferences_general.page:93
@@ -5747,7 +5739,7 @@ msgid ""
 "structural navigation during Say All."
 msgstr ""
 "Optionen des Einstellungsdialoges zum Aktivieren von schnellem Zurück- und "
-"Vorspulen sowie Strukturennavigation in »Alles vorlesen«."
+"Vorspulen sowie Strukturnavigation in »Alles vorlesen«."
 
 #. (itstool) path: section/title
 #: C/preferences_general.page:98
@@ -5770,9 +5762,10 @@ msgstr ""
 "unterbricht jeder Tastendruck die Ausgabe von »Alles vorlesen«. Haben Sie "
 "allerdings das Ankreuzfeld <gui>Schnelles Zurück- und Vorspulen in »Alles "
 "vorlesen« aktivieren</gui> angekreuzt, können die Tasten <key>Hoch</key> und "
-"<key>Runter</key> verwendet werden, um sich während »Alles vorlesen« etwas "
-"erneut anhören oder uninteressanten Text überspringen zu können, ohne »Alles "
-"vorlesen« neu starten zu müssen."
+"<key>Runter</key> verwendet werden, um sich während »Alles vorlesen« schnell "
+"im Dokument zu bewegen, etwa um gerade Gelesenes erneut zu hören oder "
+"uninteressanten Text zu überspringen, ohne »Alles vorlesen« neu starten zu "
+"müssen."
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:108
@@ -5787,14 +5780,14 @@ msgid ""
 "<key>T</key></keyseq> continues reading from the next/previous table, and so "
 "on."
 msgstr ""
-"Falls Sie ein Dokument in einer Anwendung lesen, die Strukturennavigation "
+"Falls Sie ein Dokument in einer Anwendung lesen, die Strukturnavigation "
 "unterstützt, und Sie das Ankreuzfeld <gui>Strukturierte Navigation bei "
 "»Alles vorlesen« verwenden</gui> angekreuzt haben, können Sie die "
-"unterstützten Befehle zur Strukturennavigation auf ähnliche Weise verwenden: "
+"unterstützten Befehle zur Strukturnavigation auf ähnliche Weise verwenden: "
 "<key>H</key>/<keyseq><key>Umschalt</key> <key>H</key></keyseq> setzt das "
 "Vorlesen bei der nächsten/vorherigen Überschrift fort, <key>P</key>/"
 "<keyseq><key>Umschalt</key><key>P</key></keyseq> setzt das Vorlesen beim "
-"nächsten/vorherigen Abschnitt fort, <key>T</key>/<keyseq><key>Umschalt</key> "
+"nächsten/vorherigen Absatz fort, <key>T</key>/<keyseq><key>Umschalt</key> "
 "<key>T</key></keyseq> setzt das Vorlesen bei der nächsten/vorherigen Tabelle "
 "fort, und so weiter."
 
@@ -5873,7 +5866,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_general.page:159
 msgid "Say All By"
-msgstr "Pause beim Vorlesen"
+msgstr "Alles vorlesen nach"
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:160
@@ -5895,7 +5888,7 @@ msgstr "Vorgabewert: <gui>Satz</gui>"
 #: C/preferences_general.page:171
 msgid "Preferences dialog box options for managing settings profiles."
 msgstr ""
-"Optionen des Einstellungsdialoges zum Verwalten von Profileinstellungen."
+"Optionen des Einstellungsdialoges zum Verwalten von Einstellungsprofilen."
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:176
@@ -5904,7 +5897,7 @@ msgid ""
 "<gui>General</gui> page, make it possible for you to maintain and use "
 "multiple configurations."
 msgstr ""
-"Die Befehle unter <gui>Profile</gui>, die sich am Ende der Seite "
+"Die Bedienelemente der Gruppe <gui>Profile</gui>, die sich am Ende der Seite "
 "<gui>Allgemein</gui> befinden, erlauben Ihnen die Verwaltung und Nutzung von "
 "mehreren Konfigurationen."
 
@@ -5982,7 +5975,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_general.page:233
 msgid "Beep updates"
-msgstr "Klingel-Aktualisierungen"
+msgstr "Piepton bei Aktualisierungen"
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:234
@@ -5992,8 +5985,8 @@ msgid ""
 "bar increases."
 msgstr ""
 "Ist das Feld <gui>Klingel-Aktualisierungen</gui> angekreuzt, wird <app>Orca</"
-"app> regelmäßig den Status von Fortschrittsanzeigen durch einen Klingelton "
-"angeben, dessen Tonhöhe mit fortschreitendem Ladestatus ansteigt."
+"app> regelmäßig den Status von Fortschrittsanzeigen durch einen Signalton "
+"angeben, dessen Tonhöhe mit dem Wert der Fortschrittsanzeige ansteigt."
 
 #. (itstool) path: section/title
 #: C/preferences_general.page:244
@@ -6105,8 +6098,8 @@ msgid ""
 "then set the echo for Pidgin to be none. Having done so, <app>Orca</app> "
 "would always echo each word that you typed, unless you were in Pidgin."
 msgstr ""
-"Beachten Sie. dass Orca-Einstellungen von Anwendung zu Anwendung angepasst "
-"werden können. Beispielweise können Sie den Vorgabewert für das Echo auf "
+"Beachten Sie, dass Orca-Einstellungen von Anwendung zu Anwendung angepasst "
+"werden können. Beispielsweise können Sie den Vorgabewert für das Echo auf "
 "wortweises Echo setzen, und in Pidgin auf »kein« setzen. In diesem Fall "
 "würde <app>Orca</app> jedes eingetippte Wort vorlesen, außer, Sie befänden "
 "sich in Pidgin."
@@ -6114,7 +6107,7 @@ msgstr ""
 #. (itstool) path: note/title
 #: C/preferences_introduction.page:30
 msgid "Keyboard Shortcuts for Getting Into the Preferences Dialogs"
-msgstr "Tastaturkürzel zum Gelangen in den Orca-Einstellungen-Dialog"
+msgstr "Tastenkürzel zum Öffnen der Einstellungsdialoge"
 
 #. (itstool) path: item/p
 #: C/preferences_introduction.page:33
@@ -6153,9 +6146,9 @@ msgstr ""
 "Im Gegensatz zu den Orca-Einstellungen gibt es auch anwendungsspezifische "
 "Einstellungen. Diese erlauben Ihnen, Funktionen in <app>Orca</app> "
 "anzupassen, die nur in bestimmten Umgebungen, wie etwa Webseiten oder Chat-"
-"Anwendungen gelten. Daher finden Sie diese Optionen im "
-"anwendungsspezifischen Einstellungen-Dialog in denjenigen Anwendungen, in "
-"den diese Optionen gelten."
+"Anwendungen gelten. Daher finden Sie diese Optionen nur in den "
+"anwendungsspezifischen Einstellungsdialogen und nur für die Anwendungen, in "
+"denen diese Optionen gelten."
 
 #. (itstool) path: info/title
 #: C/preferences_key_bindings.page:6
@@ -6182,7 +6175,7 @@ msgstr "Einstellungen für Tastenkürzel"
 #. (itstool) path: section/title
 #: C/preferences_key_bindings.page:21
 msgid "Orca Modifier Keys"
-msgstr "Orca Modustasten"
+msgstr "Orca-Zusatztasten"
 
 #. (itstool) path: section/p
 #: C/preferences_key_bindings.page:22
@@ -6190,7 +6183,7 @@ msgid ""
 "The <gui>Screen Reader Modifier Key(s)</gui> combo box allows you to select "
 "which key or keys will serve as the Orca Modifier. The available options are:"
 msgstr ""
-"Das Auswahlfeld <gui>Bildschirmleser-Modustasten</gui> erlaubt Ihnen "
+"Das Auswahlfeld <gui>Bildschirmleser-Zusatztasten</gui> erlaubt Ihnen "
 "einzustellen, welche Taste/Tasten als Orca-Zusatztaste verwendet wird/"
 "werden. Die verfügbaren Optionen sind:"
 
@@ -6199,18 +6192,18 @@ msgstr ""
 msgid ""
 "<gui>KP_Insert</gui> (the same key as the <key>0</key> on the numeric keypad)"
 msgstr ""
-"<gui>Einf (Nmblck)</gui> (dieselbe Taste wie die <key>0</key> auf dem "
-"Nummernblock)"
+"<gui>Einfg auf dem Ziffernblock</gui> (dieselbe Taste wie die <key>0</key> "
+"auf dem Nummernblock)"
 
 #. (itstool) path: item/p
 #: C/preferences_key_bindings.page:32
 msgid "<gui>Insert</gui>"
-msgstr "<gui>Einfg</gui>"
+msgstr "<gui>Einfügen</gui>"
 
 #. (itstool) path: item/p
 #: C/preferences_key_bindings.page:33
 msgid "<gui>Insert, KP_Insert</gui>"
-msgstr "<gui>Einfügen, Einf (Nmblck)</gui>"
+msgstr "<gui>Einfügen, Einfg auf dem Ziffernblock</gui>"
 
 #. (itstool) path: item/p
 #: C/preferences_key_bindings.page:34
@@ -6248,10 +6241,10 @@ msgid ""
 "column by pressing <key>Return</key>, pressing the keys for the new binding, "
 "and pressing <key>Return</key> again."
 msgstr ""
-"Die Spalte <gui>Tastenkombination</gui> enthält die derzeit zu <app>Orca</"
-"app>-Befehlen zugewiesenen Tastenkürzel. Sie können den Wert dieser Spalte "
-"bearbeiten, indem Sie <key>Eingabetaste</key> drücken, die Tasten der neuen "
-"Kombination drücken, und erneut <key>Eingabetaste</key> drücken."
+"Die Spalte <gui>Tastenkombination</gui> enthält das dem <app>Orca</app>-"
+"Befehl derzeit zugewiesene Tastenkürzel. Sie können den Wert dieser Spalte "
+"bearbeiten, indem Sie die <key>Eingabetaste</key> drücken, die Tasten der "
+"neuen Kombination drücken, und erneut die <key>Eingabetaste</key> drücken."
 
 #. (itstool) path: item/p
 #: C/preferences_key_bindings.page:59
@@ -6316,9 +6309,9 @@ msgid ""
 "additional checkboxes to become available through which you can choose "
 "exactly which keys should and should not be echoed to best suit your needs."
 msgstr ""
-"Orcas Einstellung zum Tastaturecho beeinflusst, was passiert, wenn Sie eine "
-"Taste drücken. Um das Tastaturecho zu aktivieren, kreuzen Sie die Box "
-"»Tastaturecho aktivieren« an. Hierbei werden weitere Ankreuzfelder zur "
+"Orcas Einstellung zum Tastenecho beeinflusst, was passiert, wenn Sie eine "
+"Taste drücken. Um das Tastenecho zu aktivieren, kreuzen Sie das Ankreuzfeld "
+"»Tastenecho aktivieren« an. Hierbei werden weitere Ankreuzfelder zur "
 "Verfügung gestellt, mit denen Sie genau auswählen können, welche Tasten beim "
 "Drücken vorgelesen oder nicht vorgelesen werden sollen."
 
@@ -6333,8 +6326,8 @@ msgid ""
 "This option controls whether or not keys like <key>a</key>, <key>b</key>, "
 "and <key>c</key> should be spoken when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob Tasten wie <key>a</key>, <key>b</key> und "
-"<key>c</key> vorgelesen werden sollen, wenn sie gedrückt werden."
+"Diese Option legt fest, ob Tasten wie <key>a</key>, <key>b</key> und <key>c</"
+"key> vorgelesen werden sollen, wenn sie gedrückt werden."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:42
@@ -6347,13 +6340,13 @@ msgid ""
 "This option controls whether or not keys like <key>1</key>, <key>2</key>, "
 "and <key>3</key> should be spoken when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob Tasten wie <key>1</key>, <key>2</key> und "
-"<key>3</key> vorgelesen werden sollen, wenn sie gedrückt werden."
+"Diese Option legt fest, ob Tasten wie <key>1</key>, <key>2</key> und <key>3</"
+"key> vorgelesen werden sollen, wenn sie gedrückt werden."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:52
 msgid "Enable punctuation keys"
-msgstr "Interpunktionstasten aktivieren"
+msgstr "Satzzeichentasten aktivieren"
 
 #. (itstool) path: section/p
 #: C/preferences_key_echo.page:53
@@ -6361,8 +6354,8 @@ msgid ""
 "This option controls whether or not keys like <key>%</key>, <key>;</key>, "
 "and <key>?</key> should be spoken when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob Tasten wie <key>%</key>, <key>;</key> und "
-"<key>?</key> vorgelesen werden sollen, wenn sie gedrückt werden."
+"Diese Option legt fest, ob Tasten wie <key>%</key>, <key>;</key> und <key>?</"
+"key> vorgelesen werden sollen, wenn sie gedrückt werden."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:62
@@ -6375,7 +6368,7 @@ msgid ""
 "This option controls whether or not <key>Space</key> should be spoken when "
 "pressed."
 msgstr ""
-"Diese Option kontrolliert, ob <key>Leertaste</key> vorgelesen werden soll, "
+"Diese Option legt fest, ob die <key>Leertaste</key> vorgelesen werden soll, "
 "wenn sie gedrückt wird."
 
 #. (itstool) path: section/title
@@ -6389,9 +6382,8 @@ msgid ""
 "This option controls whether or not <key>Shift</key>, <key>Ctrl</key>, "
 "<key>Alt</key> and <key>Meta</key> should be spoken when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob <key>Umschalt</key>, <key>Strg</key>, "
-"<key>Alt</key> und <key>Meta</key> vorgelesen werden sollen, wenn sie "
-"gedrückt werden."
+"Diese Option legt fest, ob <key>Umschalt</key>, <key>Strg</key>, <key>Alt</"
+"key> und <key>Meta</key> vorgelesen werden sollen, wenn sie gedrückt werden."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:82
@@ -6404,7 +6396,7 @@ msgid ""
 "This option controls whether or not <key>F1</key> through <key>F12</key> "
 "should be spoken when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob <key>F1</key> bis <key>F12</key> vorgelesen "
+"Diese Option legt fest, ob <key>F1</key> bis <key>F12</key> vorgelesen "
 "werden sollen, wenn sie gedrückt werden."
 
 #. (itstool) path: section/title
@@ -6420,7 +6412,7 @@ msgid ""
 "<key>Page Down</key>, <key>Home</key>, and <key>End</key> should be spoken "
 "when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob <key>Rücktaste</key>, <key>Entfernen</key>, "
+"Diese Option legt fest, ob <key>Rücktaste</key>, <key>Entfernen</key>, "
 "<key>Eingabetaste</key>, <key>Escape</key>, <key>Tabulator</key>, <key>Bild "
 "auf</key>, <key>Bild ab</key>, <key>Pos1</key> und <key>Ende</key> "
 "vorgelesen werden sollen, wenn sie gedrückt werden."
@@ -6439,11 +6431,11 @@ msgid ""
 "option also applies to any key combination in which <key>Orca Modifier</key> "
 "is being held down, for instance when flat review is being used."
 msgstr ""
-"Diese Option kontrolliert, ob <key>Links</key>, <key>Rechts</key>, "
-"<key>Hoch</key> und <key>Runter</key> vorgelesen werden sollen, wenn sie "
-"gedrückt werden. Diese Option gilt auch für jegliche Tastenkombination, in "
-"der <key>Orca-Zusatztaste</key> gedrückt gehalten wird, etwa, wenn die "
-"Übersicht verwendet wird."
+"Diese Option legt fest, ob <key>Links</key>, <key>Rechts</key>, <key>Hoch</"
+"key> und <key>Runter</key> vorgelesen werden sollen, wenn sie gedrückt "
+"werden. Diese Option gilt auch für jegliche Tastenkombination, in der die "
+"<key>Orca-Zusatztaste</key> gedrückt gehalten wird, etwa, wenn die Übersicht "
+"verwendet wird."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:117
@@ -6456,8 +6448,8 @@ msgid ""
 "This option controls whether or not \"dead keys\" used to generate accented "
 "letters should be spoken when pressed."
 msgstr ""
-"Diese Option kontrolliert, ob Akzenttasten zur Generierung von akzentuierten "
-"Buchstaben vorgelesen werden sollen, wenn sie gedrückt werden."
+"Diese Option legt fest, ob »Tottasten« zur Eingabe von Buchstaben mit Akzent "
+"vorgelesen werden sollen, wenn sie gedrückt werden."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:128
@@ -6468,8 +6460,8 @@ msgstr "Zeichenweises Echo aktivieren"
 #: C/preferences_key_echo.page:129
 msgid "Enabling this option causes Orca to echo the character you just typed."
 msgstr ""
-"Das Aktivieren dieser Option bewirkt, dass Orca den soeben eingetippten "
-"Buchstaben vorlesen wird."
+"Das Aktivieren dieser Option bewirkt, dass Orca das soeben eingegebene "
+"Zeichen vorliest."
 
 #. (itstool) path: section/p
 #: C/preferences_key_echo.page:133
@@ -6479,10 +6471,10 @@ msgid ""
 "with respect to accented letters and other symbols for which there is no "
 "dedicated key:"
 msgstr ""
-"Auch wenn das zeichenweise Echo dem Tastaturecho von alphabetischen, "
-"numerischen und Interpunktionstasten ähnlich zu sein scheint, gibt es "
-"wichtige Unterschiede, insbesondere in Hinblick auf akzentuierte Buchstaben "
-"und andere Symbole, für die es keine zugewiesene Taste gibt:"
+"Auch wenn das zeichenweise Echo dem Tastenecho von alphabetischen, "
+"numerischen und Satzzeichentasten ähnlich zu sein scheint, gibt es wichtige "
+"Unterschiede, insbesondere in Hinblick auf akzentuierte Buchstaben und "
+"andere Symbole, für die es keine eigene Taste gibt:"
 
 #. (itstool) path: item/p
 #: C/preferences_key_echo.page:141
@@ -6533,7 +6525,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:172
 msgid "Enable echo by word and Enable echo by sentence"
-msgstr "Wort- und Satzweises Echo aktivieren"
+msgstr "Wort- und satzweises Echo aktivieren"
 
 #. (itstool) path: section/p
 #: C/preferences_key_echo.page:173
@@ -6545,7 +6537,7 @@ msgid ""
 msgstr ""
 "Das Ankreuzen des Feldes <gui>Wortweises Echo aktivieren</gui> bewirkt, dass "
 "<app>Orca</app> Ihnen das soeben eingetippte Wort vorliest. Ähnlich dazu "
-"führt das Ankreuzen des Feldes <gui>Satzweises Echo aktiveren</gui> dazu, "
+"führt das Ankreuzen des Feldes <gui>Satzweises Echo aktivieren</gui> dazu, "
 "dass <app>Orca</app> Ihnen den soeben eingetippten Satz vorliest."
 
 #. (itstool) path: info/title
@@ -6627,7 +6619,7 @@ msgid ""
 "Press the <gui>New Entry</gui> button (<keyseq><key>Alt</key><key>N</key></"
 "keyseq>)"
 msgstr ""
-"Klicken Sie den Knopf <gui>Neuer Eintrag</gui> (<keyseq><key>Alt</"
+"Klicken Sie auf den Knopf <gui>Neuer Eintrag</gui> (<keyseq><key>Alt</"
 "key><key>N</key></keyseq>)"
 
 #. (itstool) path: item/p
@@ -6636,8 +6628,8 @@ msgid ""
 "Type the text of the new entry and press <key>Return</key> to finish editing "
 "the actual string."
 msgstr ""
-"Geben Sie Text des neuen Eintrags ein und beenden Sie Ihre Eingabe mit der "
-"<key>Eingabetaste</key>."
+"Geben Sie den Text des neuen Eintrags ein und beenden Sie Ihre Eingabe mit "
+"der <key>Eingabetaste</key>."
 
 #. (itstool) path: item/p
 #: C/preferences_pronunciation.page:50
@@ -6686,7 +6678,7 @@ msgstr "Löschen eines vorhandenen Eintrags aus dem Wörterbuch"
 #. (itstool) path: item/p
 #: C/preferences_pronunciation.page:79
 msgid "Move to the entry you wish to delete."
-msgstr "Verschieben Sie den Eintrag, den Sie löschen möchten."
+msgstr "Gehen Sie zu dem Eintrag, den Sie löschen möchten."
 
 #. (itstool) path: item/p
 #: C/preferences_pronunciation.page:82
@@ -6739,17 +6731,17 @@ msgid ""
 "that the word is misspelled. When the level is set to brief, this "
 "announcement will not be made."
 msgstr ""
-"Die <gui>Ausführlichkeit</gui>s-Einstellung bestimmt die Menge an "
+"Die Einstellung <gui>Ausführlichkeit</gui> bestimmt die Menge an "
 "Informationen, die in verschiedenen Situationen vorgelesen wird. Ist sie "
-"beispielsweise auf gesprächig gestellt, und Sie bewegen sich auf ein falsch "
-"geschriebenes Wort, wird <app>Orca</app> Ihnen melden, dass das Wort falsch "
-"geschrieben wurde. Ist die Einstellung hingegen auf kurz gestellt, wird "
-"Ihnen diese Meldung nicht gegeben."
+"beispielsweise auf »Ausführlich« gestellt, und Sie bewegen sich auf ein "
+"falsch geschriebenes Wort, wird <app>Orca</app> Ihnen melden, dass das Wort "
+"falsch geschrieben wurde. Ist die Einstellung hingegen auf »Kurz« gestellt, "
+"wird Ihnen diese Meldung nicht gegeben."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:44
 msgid "Punctuation Level"
-msgstr "Sonderzeichen ansagen"
+msgstr "Stufe der Sonderzeichenansage"
 
 #. (itstool) path: section/p
 #: C/preferences_speech.page:45
@@ -6758,10 +6750,10 @@ msgid ""
 "amount of punctuation spoken by the synthesizer. The available levels are "
 "<gui>None</gui>, <gui>Some</gui>, <gui>Most</gui>, and <gui>All</gui>."
 msgstr ""
-"Die Auswahlknopf-Gruppe <gui>Sonderzeichen ansagen</gui> wird verwendet, um "
-"die Menge an Sonderzeichenansagen durch den Sprachsynthesizer anzupassen. "
-"Die verfügbaren Stufen sind <gui>Keine</gui>, <gui>Einige</gui>, <gui>Die "
-"meisten</gui> und <gui>Alle</gui>."
+"Die Auswahlknopf-Gruppe <gui>Stufe der Sonderzeichenansage</gui> wird "
+"verwendet, um die Menge an Sonderzeichenansagen durch den Sprachsynthesizer "
+"anzupassen. Die verfügbaren Stufen sind <gui>Keine</gui>, <gui>Einige</gui>, "
+"<gui>Die meisten</gui> und <gui>Alle</gui>."
 
 #. (itstool) path: section/p
 #: C/preferences_speech.page:51
@@ -6919,7 +6911,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_speech.page:140
 msgid "Speak misspelled-word indicator"
-msgstr "Anzeiger für falsch geschriebenes Wort vorlesen"
+msgstr "Kennzeichnung falsch geschriebener Wörter vorlesen"
 
 #. (itstool) path: section/p
 #: C/preferences_speech.page:141
@@ -6930,12 +6922,13 @@ msgid ""
 "with this indicator, or type a word incorrectly causing this indicator to "
 "appear, <app>Orca</app> will speak \"misspelled.\""
 msgstr ""
-"Der Anzeiger für ein falsch geschriebenes Wort ist die rote Schlängellinie, "
-"die in bearbeitbaren Textfeldern unter dem falsch geschriebenen Wort "
-"auftaucht. Ist das Feld <gui>Anzeiger für falsch geschriebenes Wort "
-"vorlesen</gui> angekreuzt, wird <app>Orca</app> »falsch geschrieben« "
-"sprechen, wenn Sie in ein Wort mit diesem Anzeiger navigieren oder ein Wort "
-"falsch schreiben, woraufhin der Anzeiger auftaucht."
+"Die Kennzeichnung für falsch geschriebene Wörter ist die rote "
+"Schlängellinie, die in bearbeitbaren Textfeldern unter dem falsch "
+"geschriebenen Wort auftaucht. Ist das Feld <gui>Kennzeichnung falsch "
+"geschriebener Wörter vorlesen</gui> angekreuzt, wird <app>Orca</app> »falsch "
+"geschrieben« sprechen, wenn Sie in ein Wort mit dieser Kennzeichnung "
+"navigieren oder ein Wort falsch schreiben, woraufhin die Kennzeichnung "
+"erscheint."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:153
@@ -6950,7 +6943,7 @@ msgid ""
 "as <keyseq><key>Alt</key><key>O</key> </keyseq> for an <gui>OK</gui> button)."
 msgstr ""
 "Ist das Feld <gui>Menükürzelbuchstaben eines Objektes vorlesen</gui> "
-"angekreuzt, wird <app>Orca</app> den zum fokussierten Objekt zugewiesenen "
+"angekreuzt, wird <app>Orca</app> den dem fokussierten Objekt zugewiesenen "
 "Menükürzelbuchstaben vorlesen (zum Beispiel <keyseq><key>Alt</key><key>O</"
 "key></keyseq> für einen <gui>OK</gui>-Knopf)."
 
@@ -7021,11 +7014,11 @@ msgid ""
 "\" you should uncheck this checkbox."
 msgstr ""
 "Ist das Feld <gui>Systemmeldungen sind detailliert</gui> angekreuzt, wird "
-"<app>Orca</app> Ihnen detaillierte Nachrichten vorlesen. Falls Sie "
+"<app>Orca</app> Ihnen detaillierte Meldungen vorlesen. Falls Sie "
 "beispielsweise <app>Orca</app>s Befehl für das Echo verwenden, könnte "
 "<app>Orca</app> »Echo gesetzt auf Wort.« vorlesen. Falls Sie kürzere "
-"Nachrichten bevorzugen, wie zum Beispiel »Wort«, sollten Sie dieses Feld "
-"nicht ankreuzen."
+"Meldungen bevorzugen, wie zum Beispiel »Wort«, sollten Sie dieses Feld nicht "
+"ankreuzen."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:213
@@ -7287,7 +7280,7 @@ msgstr ""
 #: C/preferences_spellcheck.page:25
 msgid "You can have both brief and verbose spell check information"
 msgstr ""
-"Sie können sowohl wenig als auch ausführliche Informationen zur "
+"Sie können sowohl knappe als auch ausführliche Informationen zur "
 "Rechtschreibprüfung erhalten"
 
 #. (itstool) path: note/p
@@ -7338,7 +7331,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_spellcheck.page:56
 msgid "Present context of error"
-msgstr "Fehlerkontext darstellen"
+msgstr "Fehlerkontext ausgeben"
 
 #. (itstool) path: section/p
 #: C/preferences_spellcheck.page:57
@@ -7347,7 +7340,7 @@ msgid ""
 "from the document in which the error is found."
 msgstr ""
 "Ist dieses Feld angekreuzt, wird <app>Orca</app> den Satz oder die Zeile des "
-"Dokumentes vorlesen, in dem der Fehler gefunden wurde."
+"Dokuments vorlesen, in der sich der Fehler befindet."
 
 #. (itstool) path: info/title
 #: C/preferences_table_navigation.page:8
@@ -7374,10 +7367,10 @@ msgid ""
 "xref=\"howto_structural_navigation\">Structural-Navigation</link>-enabled "
 "applications."
 msgstr ""
-"Die folgende Option erlaubt Ihnen anzupassen, wie sich <app>Orca</app> bei "
-"der Navigation in einer Tabelle in <link "
-"xref=\"howto_structural_navigation\">Strukturennavigation</link>-aktivierten "
-"Anwendungen verhalten soll."
+"Die folgenden Optionen erlauben Ihnen anzupassen, wie sich <app>Orca</app> "
+"bei der Navigation in einer Tabelle in Anwendungen mit <link "
+"xref=\"howto_structural_navigation\">Strukturnavigation</link> verhalten "
+"soll."
 
 #. (itstool) path: section/title
 #: C/preferences_table_navigation.page:29
@@ -7435,7 +7428,7 @@ msgid ""
 "the table."
 msgstr ""
 "Ist dieses Feld angekreuzt, wird <app>Orca</app> leere Zellen überspringen, "
-"wenn Sie <app>Orca</app>s Befehle zur Tabellen-Strukturennavigation "
+"wenn Sie <app>Orca</app>s Befehle zur Strukturnavigation in Tabellen "
 "verwenden, um auf die Tabelle zuzugreifen."
 
 #. (itstool) path: info/title
@@ -7470,12 +7463,12 @@ msgid ""
 "along with the order in which they should be presented, and which ones "
 "<app>Orca</app> will indicate in braille."
 msgstr ""
-"Der Begriff »Textattribute« bezieht sich auf alle Formatierungen von "
-"Schrift, Stil, Anordnung und anderen im Bezug auf einen Buchstaben oder eine "
-"Gruppe von Buchstaben. Die Seite <gui>Textattribute</gui> von <app>Orca</"
-"app> ermöglicht es einzustellen, welche Textattribute <app>Orca</app> "
-"vorlesen soll, in welcher Reihenfolge vorgelesen werden soll, und welche "
-"<app>Orca</app> als Braille ausgeben soll."
+"Der Begriff »Textattribute« bezieht sich auf Schriftart, Stil, Ausrichtung "
+"und alle anderen Formatierungen eines Zeichens oder einer Zeichenfolge. Die "
+"Seite <gui>Textattribute</gui> von <app>Orca</app> ermöglicht Ihnen "
+"einzustellen, welche Textattribute <app>Orca</app> vorlesen soll, in welcher "
+"Reihenfolge sie vorgelesen werden, und welche <app>Orca</app> in Braille "
+"kennzeichnen soll."
 
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:30
@@ -7537,13 +7530,13 @@ msgid ""
 "<gui>Present unless</gui> column should be empty for underline. In addition, "
 "you should be sure that the <gui>Speak</gui> column for underline is checked."
 msgstr ""
-"Zum Beispiel hat das Textattribut »Unterstreichen» die Voreinstellung "
+"Zum Beispiel hat das Textattribut »Unterstreichen« die Voreinstellung "
 "»keiner«. Demnach informiert <app>Orca</app> über unterstrichenen Text, wenn "
 "dieser tatsächlich unterstrichen ist. Wenn das Attribut stets vorgelesen "
 "werden soll, unabhängig davon, ob der Text unterstrichen ist, so muss die "
-"Spalte <gui>Darstellen außer</gui> für »Unterstreichen« abgewählt sein. "
-"Zusätzlich sollten Sie sicher sein, dass die Spalte <gui>Vorlesen</gui> für "
-"»Unterstreichen« ausgewählt ist."
+"Spalte <gui>Darstellen außer</gui> für »Unterstreichen« leer sein. "
+"Zusätzlich sollten Sie sicherstellen, dass die Spalte <gui>Vorlesen</gui> "
+"für »Unterstreichen« ausgewählt ist."
 
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:74
@@ -7558,9 +7551,8 @@ msgid ""
 "of the table to what they were when the dialog was first displayed."
 msgstr ""
 "Unter der Liste der Textattribute gibt es einen <gui>Zurücksetzen</gui>-"
-"Knopf (<keyseq><key>Alt</key><key>R</key></keyseq>), welcher die Werte in "
-"der Tabelle auf die ursprünglichen zurücksetzt, als der Dialog zuerst "
-"angezeigt wurde."
+"Knopf (<keyseq><key>Alt</key><key>R</key></keyseq>), der die Werte der "
+"Tabelle auf den Stand beim ersten Anzeigen des Dialogs zurücksetzt."
 
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:83
@@ -7586,7 +7578,7 @@ msgid ""
 "<gui>Move to top</gui> (<keyseq><key>Alt</key><key>T</key></keyseq>): moves "
 "the selected attribute to the top of the list."
 msgstr ""
-"<gui>An den Anfang verschieben</gui> (<keyseq><key>Alt</key><key>T</key></"
+"<gui>Ganz nach oben verschieben</gui> (<keyseq><key>Alt</key><key>T</key></"
 "keyseq>): Das ausgewählte Attribut an den Anfang der Liste verschieben."
 
 #. (itstool) path: item/p
@@ -7595,8 +7587,9 @@ msgid ""
 "<gui>Move up</gui> (<keyseq><key>Alt</key><key>U</key></keyseq>): moves the "
 "selected attribute up one row."
 msgstr ""
-"<gui>Nach oben verschieben</gui> (<keyseq><key>Alt</key><key>U</key></"
-"keyseq>): Das ausgewählte Attribut eine Zeile nach oben verschieben."
+"<gui>Eine Position nach oben verschieben</gui> (<keyseq><key>Alt</"
+"key><key>U</key></keyseq>): Das ausgewählte Attribut eine Zeile nach oben "
+"verschieben."
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:104
@@ -7604,8 +7597,9 @@ msgid ""
 "<gui>Move down</gui> (<keyseq><key>Alt</key><key>D</key></keyseq>): moves "
 "the selected attribute down one row."
 msgstr ""
-"<gui>Nach unten verschieben</gui> (<keyseq><key>Alt</key><key>D</key></"
-"keyseq>): Das ausgewählte Attribut eine Zeile nach unten verschieben."
+"<gui>Eine Position nach unten verschieben</gui> (<keyseq><key>Alt</"
+"key><key>D</key></keyseq>): Das ausgewählte Attribut eine Zeile nach unten "
+"verschieben."
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:110
@@ -7613,7 +7607,7 @@ msgid ""
 "<gui>Move to bottom</gui> (<keyseq><key>Alt</key><key>B</key></keyseq>): "
 "moves the selected attribute to the bottom of the list."
 msgstr ""
-"<gui>Ans Ende verschieben</gui> (<keyseq><key>Alt</key><key>T</key></"
+"<gui>Ganz nach unten verschieben</gui> (<keyseq><key>Alt</key><key>B</key></"
 "keyseq>): Das ausgewählte Attribut ans Ende der Liste verschieben."
 
 #. (itstool) path: section/title
@@ -7639,7 +7633,7 @@ msgstr ""
 msgid ""
 "<gui>None</gui>: Do not underline text attributes in braille (the default)"
 msgstr ""
-"<gui>Keine</gui>: Keine Textattribute im Braille unterstreichen "
+"<gui>Keine</gui>: Keine Textattribute in Braille unterstreichen "
 "(Voreinstellung)"
 
 #. (itstool) path: item/p
@@ -7686,7 +7680,7 @@ msgstr "Stimmeneinstellungen"
 #. (itstool) path: section/title
 #: C/preferences_voice.page:20
 msgid "Voice Type Settings"
-msgstr "Typ der Sprachausgabe"
+msgstr "Einstellungen für Stimmtypen"
 
 #. (itstool) path: section/title
 #: C/preferences_voice.page:22
@@ -7792,7 +7786,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/preferences_voice.page:71
 msgid "<gui>Icon</gui>: Plays a tone"
-msgstr "<gui>Symbol</gui>: Spielt einen Ton ab"
+msgstr "<gui>Ton</gui>: Spielt einen Ton ab"
 
 #. (itstool) path: item/p
 #: C/preferences_voice.page:72
@@ -7862,10 +7856,10 @@ msgid ""
 msgstr ""
 "Abhängig von den eingeschalteten Spracheigenschaften kann <app>Orca</app> "
 "einiges zu einem bestimmten Objekt sagen, wie etwa seinen Namen, seine "
-"Rolle, seinen Zustand, seine Tastaturkürzel, seine informative Botschaft und "
-"so weiter. Das Ankreuzfeld <gui>Sprache zwischen Pausen in einzelne Blöcke "
-"aufteilen</gui> veranlasst <app>Orca</app>, kurze Pausen zwischen diese "
-"Informationshäppchen einzufügen."
+"Rolle, seinen Zustand, seinen Menükürzelbuchstaben, seinen Benutzungshinweis "
+"und so weiter. Das Ankreuzfeld <gui>Sprache zwischen Pausen in einzelne "
+"Blöcke aufteilen</gui> veranlasst <app>Orca</app>, kurze Pausen zwischen "
+"diese Informationshäppchen einzufügen."
 
 #. (itstool) path: section/title
 #: C/preferences_voice.page:112
@@ -7971,13 +7965,13 @@ msgid ""
 msgstr ""
 "Ist dieses Feld angekreuzt, wird <app>Orca</app> automatisch den Fokus-Modus "
 "einschalten, wenn Sie sich mittels Caret-Navigation in ein Formularfeld "
-"bewegen. Durch Drücken von <key>Runter</key> könnten Sie beispielsweise "
-"einen Eintrag betreten; sobald Sie dies aber getan hätten, würde Orca in den "
-"Fokus-Modus wechseln und nachfolgendes Drücken von <key>↓</key> würde nicht "
-"mehr von Orca, sondern dem Internet-Browser kontrolliert werden. Ist dieses "
-"Feld nicht angekreuzt, würde <app>Orca</app> auch nach Drücken von "
-"<key>Runter</key> die Kontrolle behalten, wodurch es möglich ist, den "
-"Eintrag zu verlassen und weiterzulesen."
+"bewegen. Durch Drücken von <key>Runter</key> könnten Sie beispielsweise ein "
+"Eingabefeld betreten; sobald Sie dies aber getan hätten, würde Orca in den "
+"Fokus-Modus wechseln und nachfolgendes Drücken von <key>Runter</key> würde "
+"nicht mehr von Orca, sondern dem Internet-Browser kontrolliert werden. Ist "
+"dieses Feld nicht angekreuzt, würde <app>Orca</app> auch nach Drücken von "
+"<key>Runter</key> die Kontrolle behalten, wodurch es möglich ist, das "
+"Eingabefeld zu verlassen und weiterzulesen."
 
 #. (itstool) path: note/title
 #: C/preferences_web.page:62 C/preferences_web.page:104
@@ -8000,7 +7994,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_web.page:71
 msgid "Enable structural navigation"
-msgstr "Strukturierte Navigation verwenden"
+msgstr "Strukturnavigation aktivieren"
 
 #. (itstool) path: section/p
 #: C/preferences_web.page:72
@@ -8011,8 +8005,8 @@ msgid ""
 "headings, links, and form fields."
 msgstr ""
 "Dieses Ankreuzfeld schaltet <app>Orca</app>s <link "
-"xref=\"howto_structural_navigation\">Strukturennavigation</link> ein/aus. "
-"Strukturennavigation erlaubt Ihnen, sich durch Elemente wie Überschriften, "
+"xref=\"howto_structural_navigation\">Strukturnavigation</link> ein/aus. "
+"Strukturnavigation erlaubt Ihnen, sich durch Elemente wie Überschriften, "
 "Links und Formularfelder zu bewegen."
 
 #. (itstool) path: note/p
@@ -8041,13 +8035,14 @@ msgid ""
 "press of <key>E</key> would move you to the next entry on the page."
 msgstr ""
 "Ist dieses Feld angekreuzt, wird <app>Orca</app> automatisch den Fokus-Modus "
-"einschalten, wenn Sie sich mittels Strukturennavigation in ein Formularfeld "
-"bewegen. Durch Drücken von <key>E</key> könnten Sie beispielsweise einen "
-"Eintrag betreten und den Fokus dorthin bewegen; dadurch würden Sie in den "
-"Fokus-Modus wechseln, sodass nachfolgendes Drücken von <key>E</key> ein »e« "
-"in den Eintrag einfügen würde. Ist dieses Feld nicht angekreuzt, würde "
-"<app>Orca</app> Sie im Stöbern-Modus verbleiben lassen, und der nächste "
-"Druck von <key>E</key> würde Sie zum nächsten Eintrag führen."
+"einschalten, wenn Sie sich mittels Strukturnavigation in ein Formularfeld "
+"bewegen. Durch Drücken von <key>E</key> könnten Sie beispielsweise ein "
+"Eingabefeld betreten und den Fokus dorthin bewegen; dadurch würden Sie in "
+"den Fokus-Modus wechseln, sodass nachfolgendes Drücken von <key>E</key> ein "
+"»e« in das Eingabefeld eingeben würde. Ist dieses Feld nicht angekreuzt, "
+"würde <app>Orca</app> Sie im Stöbern-Modus verbleiben lassen, und der "
+"nächste Druck von <key>E</key> würde Sie zum nächsten Eingabefeld der Seite "
+"führen."
 
 #. (itstool) path: section/title
 #: C/preferences_web.page:113
@@ -8068,17 +8063,17 @@ msgstr ""
 "Ist dieses Feld angekreuzt, wird <app>Orca</app> automatisch den Fokus-Modus "
 "einschalten, wenn Sie sich mittels nativer Navigation des Browsers in ein "
 "Formularfeld bewegen. Durch Drücken der <key>Tabulatortaste</key> könnten "
-"Sie beispielsweise einen Eintrag betreten und den Fokus dorthin bewegen; "
+"Sie beispielsweise ein Eingabefeld betreten und den Fokus dorthin bewegen; "
 "dadurch würden Sie in den Fokus-Modus wechseln, sodass nachfolgendes Drücken "
-"von <key>E</key> ein »e« in den Eintrag einfügen würde. Ist dieses Feld "
+"von <key>E</key> ein »e« in das Eingabefeld eingeben würde. Ist dieses Feld "
 "nicht angekreuzt, würde <app>Orca</app> Sie im Stöbern-Modus verbleiben "
 "lassen, und der nächste Druck von <key>E</key> würde Sie zum nächsten "
-"Eintrag führen."
+"Eingabefeld der Seite führen."
 
 #. (itstool) path: section/title
 #: C/preferences_web.page:136
 msgid "Automatically start speaking a page when it is first loaded"
-msgstr "Seite automatisch beim ersten Laden vorlesen"
+msgstr "Vorlesen der Seite automatisch beim ersten Laden starten"
 
 #. (itstool) path: section/p
 #: C/preferences_web.page:137
@@ -8097,8 +8092,7 @@ msgstr "Vorgabewert: für Firefox angekreuzt; für Thunderbird nicht angekreuzt"
 #. (itstool) path: section/title
 #: C/preferences_web.page:146
 msgid "Present summary of a page when it is first loaded"
-msgstr ""
-"Eine Zusammenfassung einer Seite automatisch beim ersten Laden vorlesen"
+msgstr "Zusammenfassung einer Seite beim ersten Laden ausgeben"
 
 #. (itstool) path: section/p
 #: C/preferences_web.page:147
@@ -8129,8 +8123,8 @@ msgstr ""
 "Layout des sichtbaren Inhalts berücksichtigen und die ganze Zeile, "
 "einschließlich jeglicher Links oder Formularfelder in dieser Zeile vorlesen. "
 "Ist dieses Feld nicht angekreuzt, wird <app>Orca</app> Objekte wie Links und "
-"Formularfelder beim Vorlesen und Navigieren so behandeln, als wären Sie auf "
-"eigenen Zeilen."
+"Formularfelder beim Vorlesen und Navigieren so behandeln, als stünden sie "
+"auf eigenen Zeilen."
 
 #. (itstool) path: section/title
 #: C/preferences_web.page:171
@@ -8161,8 +8155,9 @@ msgid ""
 "customize how <app>Orca</app> presents the results of a search conducted "
 "using the application's built-in search functionality."
 msgstr ""
-"Die Befehle unter <gui>Suchoptionen</gui> erlauben Ihnen anzupassen, wie "
-"<app>Orca</app> Suchergebnisse der integrierten Suchfunktion vorliest."
+"Die Bedienelemente der Gruppe <gui>Suchoptionen</gui> erlauben Ihnen "
+"anzupassen, wie <app>Orca</app> Suchergebnisse der integrierten Suchfunktion "
+"vorliest."
 
 #. (itstool) path: section/title
 #: C/preferences_web.page:188
@@ -8181,7 +8176,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_web.page:198
 msgid "Only speak changed lines during find"
-msgstr "Nur veränderte Zeilen während der Suche vorlesen"
+msgstr "Nur unterschiedliche Zeilen während der Suche vorlesen"
 
 #. (itstool) path: section/p
 #: C/preferences_web.page:199
@@ -8210,9 +8205,9 @@ msgid ""
 "when you first begin typing the string for which you are searching."
 msgstr ""
 "Über diesen Einstellknopf können Sie die Anzahl an übereinstimmenden Zeichen "
-"einstellen, bevor <app>Orca</app> eine Zeile als Übereinstimmung darstellt. "
-"Diese Option ist dafür gedacht, um »nervige« Wiederholungen zu vermeiden, da "
-"es beim Tippen ihrer Suchanfrage anfangs viele Übereinstimmungen geben wird."
+"einstellen, bevor <app>Orca</app> die passende Zeile ansagt. Diese Option "
+"soll ebenfalls »nervige« Wiederholungen vermeiden, da es beim Eingeben Ihrer "
+"Suchanfrage anfangs viele Übereinstimmungen geben wird."
 
 #. (itstool) path: section/p
 #: C/preferences_web.page:218
@@ -8464,4 +8459,3 @@ msgstr "Vorgabewert: 4"
 
 #~ msgid "Restrict to"
 #~ msgstr "Beschränken auf"
-
