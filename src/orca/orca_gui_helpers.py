@@ -170,68 +170,63 @@ _STATUS_SHAPES_CSS = b"""
     }
 """
 
-_appearance_refs: list[tuple] = []
 
+class Appearance:
+    """Keeps the appearance of Orca's windows in sync with the desktop's settings."""
 
-def _style_provider_priority() -> int | None:
-    """Return GTK's application CSS priority, if available."""
+    def __init__(self) -> None:
+        self._refs: tuple | None = None
 
-    priority = Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
-    if isinstance(priority, int):
-        return priority
-    return None
+    @staticmethod
+    def _style_provider_priority() -> int | None:
+        """Return GTK's application CSS priority, if available."""
 
-
-def sync_appearance() -> tuple | None:
-    """Bridge GNOME color-scheme and high-contrast gsettings to GTK3."""
-
-    if _appearance_refs:
-        return _appearance_refs[0]
-
-    gtk_settings = Gtk.Settings.get_default()  # pylint: disable=no-value-for-parameter
-    screen = Gdk.Screen.get_default()  # pylint: disable=no-value-for-parameter
-    if gtk_settings is None or screen is None:
+        priority = Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        if isinstance(priority, int):
+            return priority
         return None
 
-    priority = _style_provider_priority()
-    if priority is None:
-        return None
+    def sync(self) -> tuple | None:
+        """Bridge GNOME color-scheme and high-contrast gsettings to GTK3."""
 
-    base_provider = Gtk.CssProvider()
-    base_provider.load_from_data(_BASE_CSS)
-    Gtk.StyleContext.add_provider_for_screen(
-        screen,
-        base_provider,
-        priority,
-    )
+        if self._refs is not None:
+            return self._refs
 
-    providers = AppearanceProviders(
-        hc=Gtk.CssProvider(),
-        dark=Gtk.CssProvider(),
-    )
-    providers.hc.load_from_data(_HIGH_CONTRAST_CSS)
-    dark_css = _DARK_MODE_CSS
-    if "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
-        dark_css += _GNOME_DARK_CSS
-    providers.dark.load_from_data(dark_css)
+        gtk_settings = Gtk.Settings.get_default()  # pylint: disable=no-value-for-parameter
+        screen = Gdk.Screen.get_default()  # pylint: disable=no-value-for-parameter
+        if gtk_settings is None or screen is None:
+            return None
 
-    try:
-        interface_settings = Gio.Settings(schema_id="org.gnome.desktop.interface")
-        a11y_settings = Gio.Settings(schema_id="org.gnome.desktop.a11y.interface")
-        if "show-status-shapes" in a11y_settings.list_keys():
-            shapes_provider = Gtk.CssProvider()
-            shapes_provider.load_from_data(_STATUS_SHAPES_CSS)
-            providers.shapes = shapes_provider
-        apply_appearance(
-            interface_settings,
-            a11y_settings,
-            gtk_settings,
+        priority = self._style_provider_priority()
+        if priority is None:
+            return None
+
+        base_provider = Gtk.CssProvider()
+        base_provider.load_from_data(_BASE_CSS)
+        Gtk.StyleContext.add_provider_for_screen(
             screen,
-            providers,
+            base_provider,
+            priority,
         )
 
-        def on_setting_changed(*_args):
-            apply_appearance(
+        providers = AppearanceProviders(
+            hc=Gtk.CssProvider(),
+            dark=Gtk.CssProvider(),
+        )
+        providers.hc.load_from_data(_HIGH_CONTRAST_CSS)
+        dark_css = _DARK_MODE_CSS
+        if "GNOME" in os.environ.get("XDG_CURRENT_DESKTOP", ""):
+            dark_css += _GNOME_DARK_CSS
+        providers.dark.load_from_data(dark_css)
+
+        try:
+            interface_settings = Gio.Settings(schema_id="org.gnome.desktop.interface")
+            a11y_settings = Gio.Settings(schema_id="org.gnome.desktop.a11y.interface")
+            if "show-status-shapes" in a11y_settings.list_keys():
+                shapes_provider = Gtk.CssProvider()
+                shapes_provider.load_from_data(_STATUS_SHAPES_CSS)
+                providers.shapes = shapes_provider
+            self.apply_appearance(
                 interface_settings,
                 a11y_settings,
                 gtk_settings,
@@ -239,17 +234,63 @@ def sync_appearance() -> tuple | None:
                 providers,
             )
 
-        interface_settings.connect("changed::color-scheme", on_setting_changed)
-        a11y_settings.connect("changed::high-contrast", on_setting_changed)
+            def on_setting_changed(*_args):
+                self.apply_appearance(
+                    interface_settings,
+                    a11y_settings,
+                    gtk_settings,
+                    screen,
+                    providers,
+                )
+
+            interface_settings.connect("changed::color-scheme", on_setting_changed)
+            a11y_settings.connect("changed::high-contrast", on_setting_changed)
+            if providers.shapes is not None:
+                a11y_settings.connect("changed::show-status-shapes", on_setting_changed)
+            gtk_settings.connect("notify::gtk-theme-name", on_setting_changed)
+            self._refs = (interface_settings, a11y_settings, base_provider, providers)
+            return self._refs
+        except GLib.Error as error:
+            tokens = ["ORCA GUI: Exception syncing appearance:", error]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        return None
+
+    @staticmethod
+    def apply_appearance(
+        interface_settings: Gio.Settings,
+        a11y_settings: Gio.Settings,
+        gtk_settings: Gtk.Settings,
+        screen: Gdk.Screen,
+        providers: AppearanceProviders,
+    ) -> None:
+        """Apply color-scheme, high-contrast, and status-shapes settings."""
+
+        prefer_dark = interface_settings.get_string("color-scheme") == "prefer-dark"
+        gtk_settings.set_property("gtk-application-prefer-dark-theme", prefer_dark)
+
+        theme = gtk_settings.get_property("gtk-theme-name")
+        if prefer_dark and theme == "HighContrast":
+            gtk_settings.set_property("gtk-theme-name", "HighContrastInverse")
+        elif not prefer_dark and theme == "HighContrastInverse":
+            gtk_settings.set_property("gtk-theme-name", "HighContrast")
+
+        priority = Appearance._style_provider_priority()
+        if priority is None:
+            return
+        priority += 1
+        conditional_providers: list[tuple[Gtk.CssProvider, bool]] = [
+            (providers.hc, a11y_settings.get_boolean("high-contrast")),
+            (providers.dark, prefer_dark),
+        ]
         if providers.shapes is not None:
-            a11y_settings.connect("changed::show-status-shapes", on_setting_changed)
-        gtk_settings.connect("notify::gtk-theme-name", on_setting_changed)
-        _appearance_refs.append((interface_settings, a11y_settings, base_provider, providers))
-        return _appearance_refs[0]
-    except GLib.Error as error:
-        tokens = ["ORCA GUI: Exception syncing appearance:", error]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-    return None
+            conditional_providers.append(
+                (providers.shapes, a11y_settings.get_boolean("show-status-shapes")),
+            )
+        for provider, enabled in conditional_providers:
+            if enabled:
+                Gtk.StyleContext.add_provider_for_screen(screen, provider, priority)
+            else:
+                Gtk.StyleContext.remove_provider_for_screen(screen, provider)
 
 
 def create_headerbar(title: str) -> Gtk.HeaderBar:
@@ -383,7 +424,7 @@ def create_dialog(
 ) -> Gtk.Dialog:
     """Return an Orca-styled dialog."""
 
-    sync_appearance()
+    get_appearance().sync()
     dialog = Gtk.Dialog(title=title, modal=modal)
     dialog.get_style_context().add_class("orca-dialog")
     dialog.set_titlebar(create_headerbar(title))
@@ -422,7 +463,7 @@ def create_header_bar_dialog(
 ) -> tuple[Gtk.Dialog, Gtk.Button]:
     """Return a header-bar dialog with Cancel and suggested OK-style actions."""
 
-    sync_appearance()
+    get_appearance().sync()
     parent = transient_for if isinstance(transient_for, Gtk.Window) else None
     dialog = Gtk.Dialog(
         title=title,
@@ -1314,38 +1355,10 @@ def add_tree_view_columns(
             column.set_sort_column_id(model_column)
 
 
-def apply_appearance(
-    interface_settings: Gio.Settings,
-    a11y_settings: Gio.Settings,
-    gtk_settings: Gtk.Settings,
-    screen: Gdk.Screen,
-    providers: AppearanceProviders,
-) -> None:
-    """Apply color-scheme, high-contrast, and status-shapes settings."""
+_appearance: Appearance = Appearance()
 
-    prefer_dark = interface_settings.get_string("color-scheme") == "prefer-dark"
-    gtk_settings.set_property("gtk-application-prefer-dark-theme", prefer_dark)
 
-    theme = gtk_settings.get_property("gtk-theme-name")
-    if prefer_dark and theme == "HighContrast":
-        gtk_settings.set_property("gtk-theme-name", "HighContrastInverse")
-    elif not prefer_dark and theme == "HighContrastInverse":
-        gtk_settings.set_property("gtk-theme-name", "HighContrast")
+def get_appearance() -> Appearance:
+    """Returns the appearance singleton."""
 
-    priority = _style_provider_priority()
-    if priority is None:
-        return
-    priority += 1
-    conditional_providers: list[tuple[Gtk.CssProvider, bool]] = [
-        (providers.hc, a11y_settings.get_boolean("high-contrast")),
-        (providers.dark, prefer_dark),
-    ]
-    if providers.shapes is not None:
-        conditional_providers.append(
-            (providers.shapes, a11y_settings.get_boolean("show-status-shapes")),
-        )
-    for provider, enabled in conditional_providers:
-        if enabled:
-            Gtk.StyleContext.add_provider_for_screen(screen, provider, priority)
-        else:
-            Gtk.StyleContext.remove_provider_for_screen(screen, provider)
+    return _appearance

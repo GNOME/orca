@@ -131,7 +131,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         msg = "PREFERENCES: Initializing UI"
         debug.print_message(debug.LEVEL_ALL, msg, True)
 
-        appearance_refs = orca_gui_helpers.sync_appearance()
+        appearance_refs = orca_gui_helpers.get_appearance().sync()
         super().__init__(title=guilabels.DIALOG_SCREEN_READER_PREFERENCES)
         self._appearance_refs = appearance_refs
 
