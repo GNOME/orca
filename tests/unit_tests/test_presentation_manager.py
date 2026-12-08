@@ -213,6 +213,7 @@ class TestPresentationManager:
             script,
             obj,
             generate_sound=True,
+            offset=3,
             reason=PresentationReason.FOCUS_CHANGE,
         )
 
@@ -227,6 +228,7 @@ class TestPresentationManager:
         braille.present_generated_braille.assert_called_once_with(
             script,
             obj,
+            offset=3,
             prior_obj=None,
             reason=PresentationReason.FOCUS_CHANGE,
         )

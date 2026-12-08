@@ -479,6 +479,7 @@ class PresentationManager:
         *,
         generate_speech: bool = True,
         generate_braille: bool = True,
+        offset: int | None = None,
         generate_sound: bool = False,
         prior_obj: Atspi.Accessible | None = None,
         reason: PresentationReason | None = None,
@@ -540,6 +541,7 @@ class PresentationManager:
                 braille_presenter.get_presenter().present_generated_braille(
                     script,
                     obj,
+                    offset=offset,
                     prior_obj=prior_obj,
                     reason=reason,
                 )

@@ -1431,6 +1431,7 @@ class Script(script.Script):
             obj,
             generate_speech=generate_speech,
             generate_braille=generate_braille,
+            offset=offset,
             prior_obj=prior_obj,
             reason=reason,
         )
