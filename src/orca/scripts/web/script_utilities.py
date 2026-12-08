@@ -1321,14 +1321,13 @@ class Utilities(script_utilities.Utilities):
 
         granularity = Atspi.TextGranularity.WORD
         objects = self._get_contents_for_obj(obj, offset, granularity)
-        rect = self._get_extents(obj, offset, offset + 1)
 
         if AXUtilities.is_table_cell_or_header(obj):
             obj_cell = obj
         else:
             obj_cell = AXUtilities.find_ancestor(obj, AXUtilities.is_table_cell_or_header)
 
-        def _include(x):
+        def _include(x, *, before):
             if x in objects:
                 return False
 
@@ -1345,8 +1344,14 @@ class Utilities(script_utilities.Utilities):
                 if obj_cell is not None and not AXUtilities.is_ancestor(x_obj, obj_cell, True):
                     return False
 
-            x_rect = self._get_extents(x_obj, x_start, x_start + 1)
-            return AXUtilities.rects_are_on_same_line(rect, x_rect)
+            # CSS padding can leave a gap between characters without adding a space.
+            left, right = (x, objects[0]) if before else (objects[-1], x)
+            left_rect = self._get_extents(left[0], left[2] - 1, left[2])
+            right_rect = self._get_extents(right[0], right[1], right[1] + 1)
+            gap = max(left_rect.x, right_rect.x) - min(
+                left_rect.x + left_rect.width, right_rect.x + right_rect.width
+            )
+            return gap <= 1 and AXUtilities.rects_are_on_same_line(left_rect, right_rect)
 
         # Check for things in the same word to the left of this object.
         first_obj, first_start, _first_end, first_string = objects[0]
@@ -1359,7 +1364,7 @@ class Utilities(script_utilities.Utilities):
                 break
 
             on_left = self._get_contents_for_obj(prev_obj, prev_offset, granularity)
-            on_left = list(filter(_include, on_left))
+            on_left = [item for item in on_left if _include(item, before=True)]
             if not on_left:
                 break
 
@@ -1379,7 +1384,7 @@ class Utilities(script_utilities.Utilities):
                 break
 
             on_right = self._get_contents_for_obj(next_obj, next_offset, granularity)
-            on_right = list(filter(_include, on_right))
+            on_right = [item for item in on_right if _include(item, before=False)]
             if not on_right:
                 break
 

@@ -159,6 +159,51 @@ def test_floated_text_blocks(web_block_context: BrowserSession, direction: int) 
 
 
 @pytest.mark.native_app
+def test_word_navigation_in_floated_row(web_block_context: BrowserSession) -> None:
+    """Ctrl+Right and Ctrl+Left stop separately on a floated label and its value."""
+
+    session = web_block_context
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    for _ in range(2):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_H)
+        helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+
+    words = helpers.expected_for_browser(
+        session, [["Status"], [":"], ["open"]], firefox=[["Status:"], ["open"]]
+    )
+    for key, expected_words in (
+        (keyboard.KEYSYM_RIGHT, words),
+        (keyboard.KEYSYM_LEFT, reversed(words)),
+    ):
+        for expected in expected_words:
+            keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
+            assert helpers.speech(session) == expected
+
+
+@pytest.mark.native_app
+def test_word_navigation_across_inline_link(web_block_context: BrowserSession) -> None:
+    """Ctrl+Left and Ctrl+Right read sunflower in one step when flower is a link."""
+
+    session = web_block_context
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    for _ in range(2):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_H)
+        helpers.capture(session)
+    for key, expected in (
+        (keyboard.KEYSYM_LEFT, ["today"]),
+        (keyboard.KEYSYM_LEFT, ["sun", "flower", "link"]),
+        (keyboard.KEYSYM_RIGHT, ["sun", "flower", "link"]),
+        (keyboard.KEYSYM_RIGHT, ["today"]),
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
+        assert helpers.speech(session) == expected
+
+
+@pytest.mark.native_app
 def test_heading_and_editor_stay_on_separate_lines(web_block_context: BrowserSession) -> None:
     """Up and Down read a heading and an editor separately from text alongside them."""
 

@@ -427,8 +427,7 @@ def test_word_navigation_into_text_input(web_form_fields: BrowserSession) -> Non
     session = web_form_fields
     helpers.reset_web_state(session)
 
-    # Firefox exposes the Name label separately before the input text.
-    for _ in range(helpers.expected_for_browser(session, 3, firefox=4)):
+    for _ in range(4):
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
         session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
         session.reader.reset()
@@ -626,6 +625,7 @@ def test_word_navigation_left_to_right(web_form_fields: BrowserSession) -> None:
     expected = [
         ["Form "],
         ["fields"],
+        ["Name"],
         ["Jane "],
         ["Doe"],
         ["Bio"],
@@ -660,13 +660,14 @@ def test_word_navigation_left_to_right(web_form_fields: BrowserSession) -> None:
         ["Aisle", "not selected radio button"],
         ["Middle", "not selected radio button"],
         ["Window", "not selected radio button"],
+        ["Quantity"],
         ["3"],
         ["Submit", "button"],
         ["Mute", "toggle button not pressed"],
         ["Wi-Fi", "off switch"],
     ]
 
-    # We present Name, Quantity, and checkbox/radio labels separately in Firefox.
+    # We present checkbox/radio labels separately in Firefox.
     # Firefox's word ranges include the periods in "bio." and "here.".
     expected = helpers.expected_for_browser(
         session,
@@ -742,8 +743,7 @@ def test_word_navigation_right_to_left(web_form_fields: BrowserSession) -> None:
         ["Mute", "toggle button not pressed"],
         ["Submit", "button"],
         ["3"],
-        # Caret at the label start auto-focuses the spin button in Chromium.
-        ["Quantity", "spin button", "3"],
+        ["Quantity"],
         ["Window", "not selected radio button"],
         ["Middle", "not selected radio button"],
         ["Aisle", "not selected radio button"],
@@ -778,12 +778,12 @@ def test_word_navigation_right_to_left(web_form_fields: BrowserSession) -> None:
         ["Bio"],
         ["Doe"],
         ["Jane "],
-        ["Name Jane "],
+        ["Name"],
         ["fields"],
         ["Form "],
     ]
 
-    # We present Name, Quantity, and checkbox/radio labels separately in Firefox.
+    # We present checkbox/radio labels separately in Firefox.
     # Firefox's word ranges include the periods in "bio." and "here.".
     expected = helpers.expected_for_browser(
         session,
