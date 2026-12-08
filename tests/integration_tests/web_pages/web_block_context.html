@@ -11,6 +11,13 @@
   .clipped-rect .expand { clip: rect(0, 0, 0, 0); }
   .clipped-path .expand { clip-path: inset(50%); }
   .hbar a { margin-right: 2em; }
+  .status-row { display: flow-root; }
+  .status-row > * { float: left; margin: 0; }
+  .status-row > :first-child { padding-right: .5em; font-weight: bold; }
+  .status-row > :last-child { width: 60%; }
+  .status-row.wrapped > :last-child { width: 100%; }
+  .status-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .status-grid > * { margin: 0; }
   ul, pre { margin: 0; }
 </style>
 </head>
@@ -50,6 +57,14 @@ Code two</pre>
   <li><a href="#c">Collectibles</a><button class="expand">Expand: Collectibles</button></li>
 </ul>
 <p>After clip-path buttons.</p>
+<div class="status-row"><h3>Options</h3><a href="#options">Edit options</a></div>
+<div class="status-row"><p>Comment:</p><div contenteditable="true">Draft text</div></div>
+<h2>Status rows</h2>
+<fieldset class="status-row"><label>Status:</label><p>open</p></fieldset>
+<div class="status-row"><label>Owner:</label><p>Robin</p></div>
+<div class="status-row"><p>Stage:</p><div>draft</div></div>
+<fieldset class="status-row wrapped"><label>Priority:</label><p>high</p></fieldset>
+<div class="status-grid"><label>Region:</label><p>West</p></div>
 <h2>Banner controls</h2>
 <header><a href="#first">First</a>&nbsp;<button>Next</button></header>
 <p>After banner.</p>

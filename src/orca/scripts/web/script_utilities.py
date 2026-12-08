@@ -34,6 +34,7 @@ from __future__ import annotations
 import re
 import time
 from contextlib import contextmanager
+from functools import cache
 from typing import TYPE_CHECKING, Any
 
 import gi
@@ -671,7 +672,7 @@ class Utilities(script_utilities.Utilities):
         # when it is taller.
         offset = AXHypertext.get_character_offset_in_parent(obj)
         if offset >= 0:
-            rect = AXText.get_range_rect(parent, offset, offset + 1)
+            rect = AXText.get_character_rect(parent, offset)
             if rect.width and rect.height:
                 if AXUtilities.is_image_or_canvas(obj):
                     component = AXComponent.get_rect(obj)
@@ -1648,7 +1649,19 @@ class Utilities(script_utilities.Utilities):
         else:
             rect = self._get_extents(obj, offset, offset + 1)
 
-        def _include(x):
+        @cache
+        def _edge_rect(item, at_start):
+            # A range can span several lines. To check whether two text runs share a line,
+            # compare the last non-whitespace character of the earlier run with the first
+            # character of the later run.
+            acc, start, end, string = item
+            text = string.rstrip()
+            if text and end > start and self.treat_as_text_object(acc):
+                offset = start if at_start else min(end, start + len(text)) - 1
+                return AXText.get_character_rect(acc, offset)
+            return get_extents(acc, start, end)
+
+        def _include(x, on_left):
             if x in seen:
                 return False
 
@@ -1656,7 +1669,7 @@ class Utilities(script_utilities.Utilities):
 
             if (label := AXUtilities.get_label_covering_object(x_obj)) is not None:
                 return any(
-                    item in seen or _include(item)
+                    item in seen or _include(item, on_left)
                     for item in self._get_contents_for_obj(label, 0, Atspi.TextGranularity.LINE)
                 )
 
@@ -1671,13 +1684,7 @@ class Utilities(script_utilities.Utilities):
             ):
                 return True
 
-            # Trailing whitespace at a line break can report extents which extend into the
-            # next line, so measure the candidate's range without it.
-            stripped = _x_string.rstrip()
-            if stripped and len(stripped) < len(_x_string):
-                x_rect = self._get_extents(x_obj, x_start, x_start + len(stripped))
-            else:
-                x_rect = self._get_extents(x_obj, x_start, x_end)
+            x_rect = _edge_rect(x, at_start=not on_left)
 
             if x_obj == obj:
                 # Preserve explicit line breaks even when their bounds overlap the next line.
@@ -1707,27 +1714,28 @@ class Utilities(script_utilities.Utilities):
                     return True
 
             if obj_block == x_obj_block:
-                if abs(rect.x - x_rect.x) <= 1 and abs(rect.y - x_rect.y) <= 1:
-                    # Coinciding position is stacked (skip links) unless one contains the other.
-                    return AXUtilities.get_common_ancestor(obj, x_obj) in (obj, x_obj)
                 if not same_line:
                     return False
+                # Coinciding starts are stacked (skip links) unless one contains the other.
+                start_rect = _edge_rect(x, at_start=True) if on_left else x_rect
+                if abs(rect.x - start_rect.x) <= 1 and abs(rect.y - start_rect.y) <= 1:
+                    return AXUtilities.get_common_ancestor(obj, x_obj) in (obj, x_obj)
                 # A tall image can vertically overlap text on the line below it; a text run joins
                 # this line only if it also shares the line with text already on it, not merely
                 # with the image (e.g. an icon beside a name must not pull in the description).
                 if _x_string.strip():
-                    for e_obj, e_start, e_end, e_string in objects:
-                        if e_string.strip():
-                            e_rect = self._get_extents(e_obj, e_start, e_end)
+                    for item in objects:
+                        if item[3].strip():
+                            e_rect = _edge_rect(item, at_start=on_left)
                             return AXUtilities.rects_are_on_same_line(
                                 e_rect, x_rect, inline_flow=True
                             )
                 return True
 
             reason = None
-            if obj_row is None:
+            if (obj_row := get_table_row(obj_block)) is None:
                 reason = "different block ancestor"
-            elif obj_row != AXUtilities.get_nearest_table_row(x_obj_block):
+            elif obj_row != get_table_row(x_obj_block):
                 reason = "different table row"
 
             if reason:
@@ -1757,7 +1765,8 @@ class Utilities(script_utilities.Utilities):
             return []
 
         obj_block = AXUtilities.get_nearest_block_ancestor(obj)
-        obj_row = AXUtilities.get_nearest_table_row(obj_block)
+        get_extents = cache(self._get_extents)
+        get_table_row = cache(AXUtilities.get_nearest_table_row)
         seen = set(objects)
 
         first_obj, first_start, first_end, _first_string = objects[0]
@@ -1780,7 +1789,7 @@ class Utilities(script_utilities.Utilities):
         # Check for things on the same line to the left of this object.
         while prev_obj and self.get_document_for_object(prev_obj) == document:
             on_left = self._get_contents_for_obj(prev_obj, prev_offset, granularity)
-            on_left = list(filter(_include, on_left))
+            on_left = [item for item in on_left if _include(item, on_left=True)]
             if not on_left:
                 break
 
@@ -1794,7 +1803,7 @@ class Utilities(script_utilities.Utilities):
         # Check for things on the same line to the right of this object.
         while next_obj and self.get_document_for_object(next_obj) == document:
             on_right = self._get_contents_for_obj(next_obj, next_offset, granularity)
-            on_right = list(filter(_include, on_right))
+            on_right = [item for item in on_right if _include(item, on_left=False)]
             if not on_right:
                 break
 

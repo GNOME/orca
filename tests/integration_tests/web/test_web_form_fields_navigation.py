@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
-from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -197,12 +196,6 @@ def test_caret_navigation_in_text_entry(
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Firefox's embedded-character range bounds include the next checkbox or radio button",
-    raises=AssertionError,
-    strict=True,
-)
 def test_browse_mode_line_navigation(web_form_fields: BrowserSession) -> None:
     """Tests Down-arrow line navigation in browse mode across every field type."""
 

@@ -992,11 +992,12 @@ class AXUtilities:
             inline = AXUtilitiesRole.is_inline_element(obj, role)
         if not inline and AXUtilitiesRole.is_widget(obj, role):
             inline = AXUtilitiesRole.children_are_presentational(obj, role)
-        if not inline and AXUtilitiesRole.is_section(obj, role):
+        if not inline and role in (Atspi.Role.LABEL, Atspi.Role.PARAGRAPH, Atspi.Role.SECTION):
             inline = (
                 "grid" not in AXObject.get_attribute(obj, "display")
                 and "grid" not in AXObject.get_attribute(parent, "display")
                 and not AXUtilitiesState.is_editable(obj)
+                and not AXUtilitiesRole.is_code(obj)
             )
 
         if inline:

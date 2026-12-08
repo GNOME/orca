@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers, version_helpers
-from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -42,12 +41,6 @@ _FRACTION = "the fraction with numerator; x plus 1; and denominator y minus 2"
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Firefox's embedded MathML range bounds include the following line of text",
-    raises=AssertionError,
-    strict=True,
-)
 def test_line_navigation_over_inline_and_standalone_math(web_math: BrowserSession) -> None:
     """Tests inline and standalone math are presented correctly."""
 

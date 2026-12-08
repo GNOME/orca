@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
-from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -67,12 +66,6 @@ _DOWN_LINES = [
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Firefox's embedded-character range bounds include the next stacked button",
-    raises=AssertionError,
-    strict=True,
-)
 def test_line_down_groups_flex_row_but_reflows_stacked_flex(
     web_flex_header: BrowserSession,
 ) -> None:

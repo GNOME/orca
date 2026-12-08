@@ -133,6 +133,62 @@ def test_clipped_buttons_share_line_with_links(
 @pytest.mark.parametrize(
     "direction", [keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN], ids=["up", "down"]
 )
+def test_floated_text_blocks(web_block_context: BrowserSession, direction: int) -> None:
+    """Up and Down read a label and its value together unless the value wraps to the next line."""
+
+    session = web_block_context
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    for _ in range(2 if direction == keyboard.KEYSYM_DOWN else 1):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_H)
+        helpers.capture(session)
+
+    lines = [
+        ["Status:", "open"],
+        ["Owner:", "Robin"],
+        ["Stage:", "draft"],
+        ["Priority:"],
+        ["high"],
+        ["Region:", "West"],
+    ]
+    for line in reversed(lines) if direction == keyboard.KEYSYM_UP else lines:
+        keyboard.tap_key(direction)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == line
+        assert brailled[-1].full == " ".join(line)
+
+
+@pytest.mark.native_app
+def test_heading_and_editor_stay_on_separate_lines(web_block_context: BrowserSession) -> None:
+    """Up and Down read a heading and an editor separately from text alongside them."""
+
+    session = web_block_context
+    helpers.reset_web_state(session)
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_3)
+    helpers.capture(session)
+
+    lines = [
+        (["Options", "heading 3"], "Options h3"),
+        (["Edit options", "link"], "Edit options"),
+        (["Comment:"], "Comment:"),
+        (["Draft text"], "Draft text $l"),
+    ]
+    for key, expected in (
+        (keyboard.KEYSYM_DOWN, lines[1:]),
+        (keyboard.KEYSYM_UP, reversed(lines[:-1])),
+    ):
+        for speech, braille in expected:
+            keyboard.tap_key(key)
+            spoken, brailled = helpers.capture(session)
+            assert spoken == speech
+            assert brailled[-1].full == braille
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "direction", [keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN], ids=["up", "down"]
+)
 def test_landmark_whitespace_does_not_add_role(
     web_block_context: BrowserSession, direction: int
 ) -> None:
