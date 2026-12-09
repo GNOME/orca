@@ -112,6 +112,7 @@ class ScriptManager:
             return None
 
         app_names = {
+            "cinnamon": "gnome-shell",
             "gtk-window-decorator": "switcher",
             "marco": "switcher",
             "mate-notification-daemon": "notification-daemon",
