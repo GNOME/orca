@@ -2910,6 +2910,13 @@ class Utilities(script_utilities.Utilities):
         obj, offset = None, -1
         notify = True
         child_count = AXObject.get_child_count(event.source)
+        if 0 <= event.detail1 < child_count:
+            # The replacement can already have received focus before we handle the removal.
+            replacement = AXObject.get_child(event.source, event.detail1, child_count)
+            if replacement is not None and AXUtilities.is_focused(replacement):
+                manager.set_locus_of_focus(event, replacement)
+                return True
+
         if input_event_manager.get_manager().last_event_was_up():
             if event.detail1 >= child_count:
                 msg = "WEB: Last child removed. Getting new location from end of parent."
