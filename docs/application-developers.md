@@ -99,7 +99,7 @@ There are a couple of instances in which Orca will also include the descendants 
 component in the presentation of that component:
 
 1. Status bars. Because status bars are normally not focusable, Orca provides a
-["Where Am I?" command](https://gnome.pages.gitlab.gnome.org/orca/help/commands_where_am_i.html)
+["Where Am I?" command](https://gnome.pages.gitlab.gnome.org/orca/help/features_where_am_i.html#window-and-dialog-information)
 to speak the contents of the status bar.
 2. Focusable list items. GTK `ListItem`s containing multiple descendants are becoming increasingly
 common in applications. Some application developers have stated that Orca should automatically present
