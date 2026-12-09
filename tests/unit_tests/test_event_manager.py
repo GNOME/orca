@@ -124,7 +124,6 @@ class TestEventManager:
         script_mgr_instance = test_context.Mock()
         script_instance = test_context.Mock()
         script_instance.app = test_context.Mock()
-        script_instance.record_queued_event = test_context.Mock()
         script_instance.get_event_callbacks.return_value = {}
         script_instance.is_activatable_event = test_context.Mock(return_value=True)
         script_instance.force_script_activation = test_context.Mock(return_value=False)
@@ -1362,7 +1361,7 @@ class TestEventManager:
             ),
         )
 
-        queue_data = [(4, 1, sibling_event)]
+        queue_data = [(4, 1, sibling_event, None)]
         with manager._event_queue.mutex:
             manager._event_queue.queue = queue_data
 
@@ -1386,7 +1385,7 @@ class TestEventManager:
         existing_event.type = "window:deactivate"
         existing_event.source = mock_source
 
-        queue_data = [(4, 1, existing_event)]
+        queue_data = [(4, 1, existing_event, None)]
         with manager._event_queue.mutex:
             manager._event_queue.queue = queue_data
 
@@ -2028,7 +2027,7 @@ class TestEventManager:
         """Test EventManager._enqueue_object_event with comprehensive GLib idle management."""
 
         self._setup_dependencies(test_context)
-        from orca.event_manager import EventManager
+        from orca.event_manager import EventManager, EventPriority
 
         manager = EventManager()
         manager._active = True
@@ -2039,7 +2038,6 @@ class TestEventManager:
         mock_event.source = test_context.Mock()
         mock_app = test_context.Mock()
         mock_script = test_context.Mock()
-        mock_script.record_queued_event = test_context.Mock()
 
         mock_ignore = test_context.Mock(return_value=False)
         test_context.patch_object(manager, "_ignore", new=mock_ignore)
@@ -2055,7 +2053,7 @@ class TestEventManager:
         manager._enqueue_object_event(mock_event)
 
         assert not manager._event_queue.empty()
-        mock_script.record_queued_event.assert_called_once_with(mock_event)
+        assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
         mock_idle_add.assert_called_once_with(manager._dequeue_object_event)
         assert manager._gidle_id == 456
 
@@ -2066,3 +2064,22 @@ class TestEventManager:
 
         mock_idle_add.assert_not_called()
         assert manager._gidle_id == 456
+
+        # A newer event of the same type can have higher priority and leave the queue first.
+        newer = test_context.Mock(spec=Atspi.Event)
+        newer.type = mock_event.type
+        test_context.patch_object(manager, "_get_priority", return_value=EventPriority.HIGHEST)
+        manager._enqueue_object_event(newer)
+        assert manager.get_queued_event(mock_script, mock_event.type) is newer
+
+        test_context.patch_object(manager, "_process_object_event")
+        manager._dequeue_object_event()
+        assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
+        manager._dequeue_object_event()
+        assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
+        manager._dequeue_object_event()
+        assert manager.get_queued_event(mock_script, mock_event.type) is None
+
+        manager._enqueue_object_event(mock_event)
+        manager.pause_queuing(clear_queue=True)
+        assert manager.get_queued_event(mock_script, mock_event.type) is None

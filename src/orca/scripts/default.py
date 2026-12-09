@@ -176,6 +176,11 @@ class Script(script.Script):
 
         event_manager.get_manager().deregister_script_event_types(self)
 
+    def get_queued_event(self, event_type: str) -> Atspi.Event | None:
+        """Returns the most recently queued event of this type still pending for this script."""
+
+        return event_manager.get_manager().get_queued_event(self, event_type)
+
     def _get_queued_event(
         self,
         event_type: str,

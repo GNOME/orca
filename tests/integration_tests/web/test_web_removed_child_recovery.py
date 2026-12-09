@@ -95,3 +95,32 @@ def test_navigation_recovers_focused_replacement(
             assert brailled[-1] == helpers.BrailleLine(
                 1, "Replacement image image", "Replacement image image", "\x00" * 23
             )
+
+
+@pytest.mark.native_app
+def test_arrow_up_after_earlier_focus_event(
+    web_removed_child_recovery: BrowserSession,
+) -> None:
+    """Up reads the heading when the preceding paragraph disappears, and Left reads its o."""
+
+    session = web_removed_child_recovery
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    for expected in (
+        ["Replacement image", "image"],
+        ["Last paragraph here."],
+        ["After the doomed one."],
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_UP)
+        spoken, _brailled = helpers.capture(session, wait_async=True)
+        assert spoken == expected
+
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Go.", "heading 1"]
+    assert brailled[-1].visible == "Go. h1"
+
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["o"]
+    assert (brailled[-1].visible, brailled[-1].cursor_cell) == ("Go. h1", 2)

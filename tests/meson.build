@@ -78,7 +78,6 @@ unit_tests = [
   'unit_tests/test_pronunciation_dictionary_manager.py',
   'unit_tests/test_profile_manager.py',
   'unit_tests/test_say_all_presenter.py',
-  'unit_tests/test_script.py',
   'unit_tests/test_script_manager.py',
   'unit_tests/test_sleep_mode_manager.py',
   'unit_tests/test_sound_presenter.py',

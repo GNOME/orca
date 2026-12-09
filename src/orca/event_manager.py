@@ -109,9 +109,10 @@ class EventManager:
         self._active: bool = False
         self._paused: bool = False
         self._counter = itertools.count()
-        self._event_queue: queue.PriorityQueue[tuple[EventPriority, int, Atspi.Event]] = (
-            queue.PriorityQueue(0)
-        )
+        self._event_queue: queue.PriorityQueue[
+            tuple[EventPriority, int, Atspi.Event, default.Script]
+        ] = queue.PriorityQueue(0)
+        self._pending_events: dict[tuple[default.Script, str], dict[int, Atspi.Event]] = {}
         self._gidle_id: int = 0
         self._gidle_lock = threading.Lock()
         self._listener: Atspi.EventListener = Atspi.EventListener.new(self._enqueue_object_event)
@@ -162,6 +163,7 @@ class EventManager:
         self._active = False
         with self._gidle_lock:
             self._event_queue = queue.PriorityQueue(0)
+            self._pending_events.clear()
             self._latest_event = {}
         self._script_event_type_counts = {}
         for callback, app in tuple(self._event_observers):
@@ -189,6 +191,7 @@ class EventManager:
         if clear_queue:
             with self._gidle_lock:
                 self._event_queue = queue.PriorityQueue(0)
+                self._pending_events.clear()
                 self._latest_event = {}
         input_event_manager.get_manager().pause_key_watcher(pause, reason)
 
@@ -319,7 +322,7 @@ class EventManager:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 events = []
 
-        for _priority, _counter, e in events:
+        for _priority, _counter, e, _script in events:
             if e == event:
                 return None
             if is_same(e):
@@ -768,18 +771,28 @@ class EventManager:
             return
 
         script = script_manager.get_manager().get_script(app, e.source)
-        script.record_queued_event(e)
 
         priority = self._get_priority(e)
         with self._gidle_lock:
             counter = next(self._counter)
-            self._event_queue.put((priority, counter, e))
+            self._event_queue.put((priority, counter, e, script))
+            key = (script, e.type)
+            if key not in self._pending_events:
+                self._pending_events[key] = {}
+            self._pending_events[key][counter] = e
             if e.type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
                 self._latest_event[(e.type, hash(e.source))] = counter
             if not self._gidle_id:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
         tokens = ["EVENT MANAGER: Queued", e, "priority:", priority.name, ", counter:", counter]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+
+    def get_queued_event(self, script: default.Script, event_type: str) -> Atspi.Event | None:
+        """Returns the most recently queued event of this type still pending for script."""
+
+        with self._gidle_lock:
+            pending = self._pending_events.get((script, event_type))
+            return next(reversed(pending.values())) if pending else None
 
     def _on_no_focus(self) -> bool:
         if not focus_manager.get_manager().focus_and_window_are_unknown():
@@ -797,7 +810,13 @@ class EventManager:
 
         rerun = True
         try:
-            priority, counter, event = self._event_queue.get_nowait()
+            with self._gidle_lock:
+                priority, counter, event, script = self._event_queue.get_nowait()
+                key = (script, event.type)
+                pending = self._pending_events[key]
+                del pending[counter]
+                if not pending:
+                    del self._pending_events[key]
             self._queue_println(event, is_enqueue=False)
             tokens = [
                 "EVENT MANAGER: Dequeued",
