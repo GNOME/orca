@@ -58,7 +58,7 @@ class ToolkitBridge(web.Script):
         return wrapper
 
     @bridge
-    def locus_of_focus_changed(self, event, old_focus, new_focus):
+    def locus_of_focus_changed(self, event, old_focus, new_focus, *, caret_offset=None):
         """Handles changes of focus of interest."""
         return None
 

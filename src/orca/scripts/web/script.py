@@ -470,6 +470,8 @@ class Script(default.Script):
         event: Atspi.Event | None,
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
+        *,
+        caret_offset: int | None = None,
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
@@ -515,29 +517,33 @@ class Script(default.Script):
             document_presenter.get_presenter().suspend_navigators(self, True, reason)
             return False
 
-        caret_offset = 0
-        if self.utilities.in_find_container(old_focus) or (
-            self.utilities.is_document(new_focus)
-            and old_focus == focus_manager.get_manager().get_active_window()
-        ):
-            _root, context_obj, context_offset = focus_manager.get_manager().resolve_caret_position(
-                self, document
+        supplied_offset = caret_offset
+        if caret_offset is None:
+            caret_offset = 0
+            if self.utilities.in_find_container(old_focus) or (
+                self.utilities.is_document(new_focus)
+                and old_focus == focus_manager.get_manager().get_active_window()
+            ):
+                _root, context_obj, context_offset = (
+                    focus_manager.get_manager().resolve_caret_position(self, document)
+                )
+                if context_obj and AXObject.is_valid(context_obj):
+                    new_focus, caret_offset = context_obj, context_offset
+
+            if AXUtilities.is_unknown_or_redundant(new_focus):
+                msg = "WEB: Event source has bogus role. Likely browser bug."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                new_focus, _offset = self.utilities.first_context(new_focus, 0)
+
+            if self.utilities.treat_as_text_object(new_focus):
+                text_offset = AXText.get_caret_offset(new_focus)
+                if 0 <= text_offset <= AXText.get_character_count(new_focus):
+                    caret_offset = text_offset
+
+            focus_manager.get_manager().set_caret_position(
+                self, new_focus, caret_offset, root=document
             )
-            if context_obj and AXObject.is_valid(context_obj):
-                new_focus, caret_offset = context_obj, context_offset
-
-        if AXUtilities.is_unknown_or_redundant(new_focus):
-            msg = "WEB: Event source has bogus role. Likely browser bug."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            new_focus, _offset = self.utilities.first_context(new_focus, 0)
-
-        if self.utilities.treat_as_text_object(new_focus):
-            text_offset = AXText.get_caret_offset(new_focus)
-            if 0 <= text_offset <= AXText.get_character_count(new_focus):
-                caret_offset = text_offset
-
-        focus_manager.get_manager().set_caret_position(self, new_focus, caret_offset, root=document)
-        self.update_braille(new_focus)
+        self.update_braille(new_focus, offset=supplied_offset)
 
         contents = None
         last_command_was_caret_nav = (

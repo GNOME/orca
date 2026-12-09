@@ -2987,11 +2987,13 @@ class Utilities(script_utilities.Utilities):
                 notify = True
 
         if obj:
-            msg = f"WEB: Setting locusOfFocus and context to: {obj}, {offset}"
-            manager.set_locus_of_focus(event, obj, notify)
-            root = self.active_document()
-            if root is not None:
-                manager.set_caret_position(self._script, obj, offset, root=root)
+            root = self.get_top_level_document_for_object(event.source)
+            if root is not None and offset >= 0:
+                manager.set_locus_of_focus(event, obj, notify, caret_offset=offset, root=root)
+            else:
+                manager.set_locus_of_focus(event, obj, notify)
+                if root is not None:
+                    manager.set_caret_position(self._script, obj, offset, root=root)
             return True
 
         tokens = ["WEB: Unable to find context for child removed from", event.source]

@@ -500,6 +500,9 @@ class FocusManager:
         obj: Atspi.Accessible | None,
         notify_script: bool = True,
         force: bool = False,
+        *,
+        caret_offset: int | None = None,
+        root: Atspi.Accessible | None = None,
     ) -> None:
         """Sets the locus of focus (i.e., the object with visual focus)."""
 
@@ -511,7 +514,7 @@ class FocusManager:
         # to handle bugs like https://gitlab.gnome.org/GNOME/nautilus/-/issues/3253.
         recursive = AXUtilities.is_table_cell(obj)
         AXObject.clear_cache(obj, recursive, "Setting locus of focus.")
-        if not force and obj == self._focus:
+        if not force and obj == self._focus and caret_offset is None:
             msg = "FOCUS MANAGER: Setting locus of focus to existing locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return
@@ -545,6 +548,11 @@ class FocusManager:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return
 
+        if caret_offset is not None and script is not None:
+            self.set_caret_position(script, obj, caret_offset, root=root)
+            if not force and obj == self._focus:
+                return
+
         tokens = [
             "FOCUS MANAGER: Changing locus of focus from",
             old_focus,
@@ -558,7 +566,12 @@ class FocusManager:
 
         if notify_script and script is not None:
             self.emit_region_changed(self._focus, mode=ActivePresentationMode.FOCUS_TRACKING)
-            script.locus_of_focus_changed(event, old_focus, self._focus)
+            if caret_offset is None:
+                script.locus_of_focus_changed(event, old_focus, self._focus)
+            else:
+                script.locus_of_focus_changed(
+                    event, old_focus, self._focus, caret_offset=caret_offset
+                )
 
         self._save_object_details(self._focus)
 

@@ -233,6 +233,8 @@ class Script(script.Script):
         event: Atspi.Event | None,
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
+        *,
+        caret_offset: int | None = None,
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
@@ -292,7 +294,7 @@ class Script(script.Script):
                     or handled
                 )
             if handled:
-                self.update_braille(new_focus)
+                self.update_braille(new_focus, offset=caret_offset)
                 return True
 
         # A name change on the focused object usually means only its value changed (e.g.
@@ -302,7 +304,7 @@ class Script(script.Script):
         prior = old_focus
         if is_name_change and old_focus == new_focus and AXUtilities.is_table_row(new_focus):
             prior = None
-        manager.present_object(self, new_focus, prior_obj=prior)
+        manager.present_object(self, new_focus, prior_obj=prior, offset=caret_offset)
         return True
 
     def activate(self) -> None:

@@ -73,6 +73,8 @@ class Script(script.Script):
         event: Atspi.Event | None,
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
+        *,
+        caret_offset: int | None = None,
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 

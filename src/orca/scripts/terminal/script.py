@@ -92,13 +92,18 @@ class Script(default.Script):
         event: Atspi.Event | None,
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
+        *,
+        caret_offset: int | None = None,
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
         if old_focus != new_focus:
             self._cancel_braille_update()
-            focus_manager.get_manager().clear_caret_position(self)
-        return super().locus_of_focus_changed(event, old_focus, new_focus)
+            if caret_offset is None:
+                focus_manager.get_manager().clear_caret_position(self)
+        return super().locus_of_focus_changed(
+            event, old_focus, new_focus, caret_offset=caret_offset
+        )
 
     def _on_text_inserted(self, event: Atspi.Event) -> bool:
         """Callback for object:text-changed:insert accessibility events."""

@@ -53,6 +53,8 @@ class Script(default.Script):
         event: Atspi.Event | None,
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
+        *,
+        caret_offset: int | None = None,
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
@@ -69,7 +71,9 @@ class Script(default.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 
-        return super().locus_of_focus_changed(event, old_focus, new_focus)
+        return super().locus_of_focus_changed(
+            event, old_focus, new_focus, caret_offset=caret_offset
+        )
 
     def _on_focused_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:focused accessibility events."""

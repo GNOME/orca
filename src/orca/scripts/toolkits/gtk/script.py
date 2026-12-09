@@ -45,19 +45,25 @@ class Script(default.Script):
         event: Atspi.Event | None,
         old_focus: Atspi.Accessible | None,
         new_focus: Atspi.Accessible | None,
+        *,
+        caret_offset: int | None = None,
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
         manager = focus_manager.get_manager()
         if AXUtilities.is_toggle_button(new_focus):
-            new_focus = AXUtilities.find_ancestor(new_focus, AXUtilities.is_combo_box) or new_focus
+            combo_box = AXUtilities.find_ancestor(new_focus, AXUtilities.is_combo_box)
+            if combo_box is not None:
+                new_focus, caret_offset = combo_box, None
             manager.set_locus_of_focus(event, new_focus, False)
         elif AXUtilities.find_ancestor(new_focus, AXUtilities.is_menu_bar):
             window = self.utilities.top_level_object(new_focus)
             if window and manager.get_active_window() != window:
                 manager.set_active_window(window)
 
-        return super().locus_of_focus_changed(event, old_focus, new_focus)
+        return super().locus_of_focus_changed(
+            event, old_focus, new_focus, caret_offset=caret_offset
+        )
 
     def _on_active_descendant_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:active-descendant-changed accessibility events."""

@@ -118,7 +118,7 @@ def test_arrow_up_after_earlier_focus_event(
     keyboard.tap_key(keyboard.KEYSYM_UP)
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken == ["Go.", "heading 1"]
-    assert brailled[-1].visible == "Go. h1"
+    assert (brailled[-1].visible, brailled[-1].cursor_cell) == ("Go. h1", 3)
 
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(session, wait_async=True)
