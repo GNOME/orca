@@ -984,9 +984,6 @@ class Script(default.Script):
         ):
             tokens = ["WEB: Event handled: Updating position due to", reason]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            focus_manager.get_manager().set_last_cursor_position(
-                event.source, event.detail1, root=document
-            )
             if (
                 event.source == focus
                 and event.detail1 >= 0
@@ -994,7 +991,11 @@ class Script(default.Script):
                 and document_presenter.get_presenter().in_focus_mode(self.app)
             ):
                 focus_manager.get_manager().set_caret_position(
-                    self, event.source, event.detail1, root=document
+                    self, event.source, event.detail1, root=document, update_cursor_history=True
+                )
+            else:
+                focus_manager.get_manager().set_last_cursor_position(
+                    event.source, event.detail1, root=document
                 )
             return True
 
