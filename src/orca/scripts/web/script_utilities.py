@@ -2881,6 +2881,8 @@ class Utilities(script_utilities.Utilities):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
+        obj = None
+        notify = True
         focused_event = self._script.get_queued_event("object:state-changed:focused")
         if (
             focused_event
@@ -2891,14 +2893,21 @@ class Utilities(script_utilities.Utilities):
             == self.get_top_level_document_for_object(event.source)
         ):
             obj = focused_event.source
-            tokens = ["WEB: Recovering removed focus using focused object", obj]
+
+        if (
+            obj in (None, event.source)
+            and input_event_manager.get_manager().last_event_was_caret_navigation()
+        ):
+            state_set = AXObject.get_state_set(event.source)
+            if AXUtilities.is_editable(event.source, state_set) and AXUtilities.is_focused(
+                event.source, state_set
+            ):
+                obj = event.source
+                notify = False
+
+        if obj is not None:
+            tokens = ["WEB: Recovering removed focus using focused object", obj, "notify:", notify]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            # Native caret navigation presents the replacement through its caret event.
-            notify = not (
-                obj == event.source
-                and input_event_manager.get_manager().last_event_was_caret_navigation()
-                and AXUtilities.is_editable(obj)
-            )
             manager.set_locus_of_focus(event, obj, notify)
             return True
 
@@ -2907,8 +2916,7 @@ class Utilities(script_utilities.Utilities):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        obj, offset = None, -1
-        notify = True
+        offset = -1
         child_count = AXObject.get_child_count(event.source)
         if 0 <= event.detail1 < child_count:
             # The replacement can already have received focus before we handle the removal.
