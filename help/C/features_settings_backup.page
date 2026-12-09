@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_settings_backup">
   <info>
     <link type="guide" xref="index#getting_started" />
-    <title type="sort">07. Backing up, restoring, and resetting settings</title>
+    <title type="sort" its:translate="no">07. Backing up, restoring, and resetting settings</title>
     <title type="link">Backing up, restoring, and resetting settings</title>
     <desc>
       Save a backup, transfer settings to another machine, or start fresh.

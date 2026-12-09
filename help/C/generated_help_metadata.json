@@ -4,6 +4,8 @@
     "description": "Orca is a free, open source, flexible, and extensible screen reader that provides access to the graphical desktop through customizable combinations of speech and braille. Orca works with applications and toolkits that support the Assistive Technology Service Provider Interface (AT-SPI). While Orca is part of the GNOME Project, it can be used in any accessible desktop environment.",
     "note_title": "Before you begin",
     "note": "If you are not yet familiar with the navigation commands provided by your desktop environment, read that documentation first.",
+    "commands_note_title": "Command reference",
+    "commands_note": "For every Orca command and its default shortcut on a single page, see [[keyboard-commands.reference]].",
     "sections": [
       {"id": "getting_started", "title": "Getting started"},
       {"id": "output", "title": "Output and presentation"},
@@ -63,7 +65,8 @@
     "features_notifications",
     "features_system_information",
     "features_user_extensions",
-    "features_debugging"
+    "features_debugging",
+    "keyboard_commands"
   ],
   "preference_order": [
     "profiles",

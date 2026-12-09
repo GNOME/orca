@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_keyboard_layout">
   <info>
     <link type="guide" xref="index#getting_started" />
-    <title type="sort">05. Keyboard layout and Orca Modifier</title>
+    <title type="sort" its:translate="no">05. Keyboard layout and Orca Modifier</title>
     <title type="link">Keyboard layout and Orca Modifier</title>
     <desc>
       Choose shortcuts and modifier keys for Orca commands.

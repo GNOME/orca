@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_chat">
   <info>
     <link type="guide" xref="index#interaction" />
-    <title type="sort">45. Chat</title>
+    <title type="sort" its:translate="no">45. Chat</title>
     <title type="link">Chat</title>
     <desc>
       Follow incoming chat messages and review recent messages.

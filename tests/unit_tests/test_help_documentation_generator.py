@@ -328,11 +328,14 @@ def topic_commands_fixture(generator: dict[str, Any]) -> dict[str, Any]:
         groups,
         associations,
         preferences,
+        metadata["index"]["sections"],
     )
     all_rendered = dict(rendered)
-    all_rendered["index.page"] = generator["_serialize"](
-        generator["_build_help_index_page"](metadata["index"])
+    index_page = generator["_build_help_index_page"](metadata["index"])
+    generator["_resolve_prose_topic_links"](
+        index_page.getroot(), targets, link_text, quote_titles=False
     )
+    all_rendered["index.page"] = generator["_serialize"](index_page)
     return {
         "groups": groups,
         "pages": pages,
@@ -340,6 +343,7 @@ def topic_commands_fixture(generator: dict[str, Any]) -> dict[str, Any]:
         "targets": targets,
         "link_text": link_text,
         "feature_order": metadata["feature_order"],
+        "index_sections": metadata["index"]["sections"],
         "preferences": preferences,
         "associations": associations,
         "rendered": rendered,
@@ -385,6 +389,7 @@ def test_topic_order_follows_metadata(
         order,
         topic_commands["groups"],
         preference_pages=topic_commands["preferences"],
+        index_sections=topic_commands["index_sections"],
     )
     for index, page_id in enumerate(order, start=1):
         filename = f"{page_id}.page"

@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="guide" id="features_speech_and_voices_guide">
   <info>
     <link type="guide" xref="index#output" />
-    <title type="sort">23. Speech and voices</title>
+    <title type="sort" its:translate="no">23. Speech and voices</title>
     <title type="link">Speech and voices</title>
     <desc>
       Spoken presentation of on-screen content and Orca messages.

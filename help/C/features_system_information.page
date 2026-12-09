@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_system_information">
   <info>
     <link type="guide" xref="index#interaction" />
-    <title type="sort">48. System information</title>
+    <title type="sort" its:translate="no">48. System information</title>
     <title type="link">System information</title>
     <desc>
       Check the time, date, battery, and resource usage.

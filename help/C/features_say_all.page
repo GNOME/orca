@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_say_all">
   <info>
     <link type="guide" xref="index#reading" />
-    <title type="sort">08. Say All</title>
+    <title type="sort" its:translate="no">08. Say All</title>
     <title type="link">Say All</title>
     <desc>
       Read document content continuously from your current location.

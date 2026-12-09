@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_where_am_i">
   <info>
     <link type="guide" xref="index#getting_started" />
-    <title type="sort">03. Where Am I</title>
+    <title type="sort" its:translate="no">03. Where Am I</title>
     <title type="link">Where Am I</title>
     <desc>
       Learn about your current location.

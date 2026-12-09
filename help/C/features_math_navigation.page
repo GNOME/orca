@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_math_navigation">
   <info>
     <link type="guide" xref="index#reading" />
-    <title type="sort">15. Math navigation</title>
+    <title type="sort" its:translate="no">15. Math navigation</title>
     <title type="link">Math navigation</title>
     <desc>
       Explore mathematical expressions using MathCAT.

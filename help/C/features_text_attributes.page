@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_text_attributes">
   <info>
     <link type="guide" xref="index#reading" />
-    <title type="sort">09. Text attributes</title>
+    <title type="sort" its:translate="no">09. Text attributes</title>
     <title type="link">Text attributes</title>
     <desc>
       Examine text formatting in speech and braille.

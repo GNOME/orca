@@ -259,6 +259,25 @@ class PreferenceCommandLinks:
 
 
 @dataclass
+class KeyboardCommandTopic:
+    """The keyboard commands one topic documents, for the list of all keyboard commands."""
+
+    xref: str
+    title: str
+    guide_xref: str
+    commands: list[CollectedCommandDoc] = field(default_factory=list)
+
+
+@dataclass
+class KeyboardCommandCategory:
+    """The topics of one help index section, for the list of all keyboard commands."""
+
+    section_id: str
+    title: str
+    topics: list[KeyboardCommandTopic] = field(default_factory=list)
+
+
+@dataclass
 class FeatureCommandContext:
     """Command content and explicit placements shared while rendering feature topics."""
 
@@ -269,6 +288,7 @@ class FeatureCommandContext:
     preference_panels: dict[str, tuple[PageDoc, PanelDoc]] = field(default_factory=dict)
     placed_preference_controls: set[str] = field(default_factory=set)
     shared_command_location: bool = False
+    keyboard_command_categories: list[KeyboardCommandCategory] = field(default_factory=list)
 
 
 @dataclass
@@ -1516,6 +1536,15 @@ def _append_child(parent: ET.Element, tag: str, text: str = "") -> ET.Element:
     return child
 
 
+def _add_sort_title(info: ET.Element, sort_index: int, title: str) -> None:
+    """Adds the title which orders this page among its guide's links."""
+
+    # Sort titles are never displayed, and a translated number would change the order.
+    sort_title = _append_child(info, "title", f"{sort_index:02d}. {title}")
+    sort_title.set("type", "sort")
+    sort_title.set(f"{{{ITS_NS}}}translate", "no")
+
+
 def _add_credit(info: ET.Element) -> None:
     credit = _append_child(info, "credit")
     credit.set("type", "author")
@@ -1964,6 +1993,10 @@ def _build_help_index_page(metadata: dict[str, Any]) -> ET.ElementTree:
     note.set("style", "important")
     _append_child(note, "title", metadata["note_title"])
     _append_child(note, "p", metadata["note"])
+    commands_note = _append_child(page, "note")
+    commands_note.set("style", "tip")
+    _append_child(commands_note, "title", metadata["commands_note_title"])
+    _append_child(commands_note, "p", metadata["commands_note"])
 
     for section_doc in metadata["sections"]:
         section = _append_child(page, "section")
@@ -2174,6 +2207,117 @@ def _add_command_item(parent: ET.Element, command: CollectedCommandDoc) -> ET.El
     if command.details:
         _add_text_paragraphs(item, command.details)
     return item
+
+
+def _add_keyboard_command_cell(row: ET.Element, binding: KeyBindingDoc | None) -> None:
+    """Adds a table cell showing binding to row."""
+
+    p = _append_child(_append_child(row, "td"), "p")
+    if binding is None:
+        p.text = "Unbound"
+        return
+
+    # Translating each named key on its own lets every cell reuse the same few key names.
+    p.set(f"{{{ITS_NS}}}translate", "no")
+    keyseq = _append_child(p, "keyseq")
+    for label in _keybinding_parts(binding):
+        key = _append_child(keyseq, "key", label)
+        if len(label) > 1:
+            key.set(f"{{{ITS_NS}}}translate", "yes")
+    if click_count_text := _click_count_text(binding.click_count).strip():
+        keyseq.tail = " "
+        _append_child(p, "span", click_count_text).set(f"{{{ITS_NS}}}translate", "yes")
+
+
+def _add_keyboard_command_table(parent: ET.Element, commands: list[CollectedCommandDoc]) -> None:
+    """Adds a table of commands and their keybindings to parent."""
+
+    layouts_differ = any(
+        not _keybindings_equal(command.desktop_keybinding, command.laptop_keybinding)
+        for command in commands
+    )
+    table = _append_child(parent, "table")
+    table.set("frame", "all")
+    table.set("rules", "all")
+    table.set("shade", "rows")
+    header = _append_child(_append_child(table, "thead"), "tr")
+    for column in ("Command", "Desktop", "Laptop") if layouts_differ else ("Command", "Shortcut"):
+        _append_child(_append_child(header, "th"), "p", column)
+    body = _append_child(table, "tbody")
+    for command in commands:
+        row = _append_child(body, "tr")
+        _append_child(_append_child(row, "th"), "p", command.label)
+        _add_keyboard_command_cell(row, command.desktop_keybinding)
+        if layouts_differ:
+            _add_keyboard_command_cell(row, command.laptop_keybinding)
+
+
+def _add_keyboard_command_categories(
+    parent: ET.Element, categories: list[KeyboardCommandCategory]
+) -> None:
+    """Adds one section per category, with a table of keyboard commands for each of its topics."""
+
+    for category in categories:
+        section = _append_child(parent, "section")
+        section.set("id", category.section_id)
+        _append_child(section, "title", category.title)
+        for topic in category.topics:
+            subsection = _append_child(section, "section")
+            subsection.set("id", topic.xref)
+            link = _append_child(_append_child(subsection, "title"), "link", topic.title)
+            link.set("xref", topic.xref)
+            _add_keyboard_command_table(subsection, topic.commands)
+
+
+def _keyboard_command_categories(
+    page_docs: list[FeaturePageDoc],
+    resolved_sections: dict[str, tuple[FeatureSectionDoc, ...]],
+    feature_order: list[str],
+    index_sections: list[dict[str, str]],
+    commands_by_name: dict[str, CollectedCommandDoc],
+    command_context: FeatureCommandContext,
+) -> list[KeyboardCommandCategory]:
+    """Returns the keyboard commands of every topic, arranged as the help index arranges topics."""
+
+    topics: dict[str, KeyboardCommandTopic] = {}
+    for page in page_docs:
+        for section in resolved_sections[page.page_id]:
+            xref, title, guide_xref = page.page_id, page.title, page.guide_xref
+            if page.sections_as_pages and not page.generate_guide:
+                xref, title = _feature_section_page_id(page, section), section.title
+                guide_xref = page.topics_guide_xref
+            topic = topics.setdefault(xref, KeyboardCommandTopic(xref, title, guide_xref))
+            topic.commands.extend(commands_by_name[name] for name in section.command_names)
+            for reference in section.command_groups:
+                group = command_context.contents[reference]
+                commands = [
+                    command
+                    for command in group.commands
+                    if command.command_type == "keyboard"
+                    and command.name not in command_context.explicit_names
+                ]
+                if not group.sections:
+                    topic.commands.extend(commands)
+                    continue
+                for subsection in group.sections:
+                    topic.commands.extend(
+                        sorted(
+                            (c for c in commands if _command_matches_section(c, subsection)),
+                            key=partial(_command_section_sort_key, section=subsection),
+                        )
+                    )
+
+    categories = {
+        f"index#{section['id']}": KeyboardCommandCategory(section["id"], section["title"])
+        for section in index_sections
+    }
+    for topic in sorted(topics.values(), key=lambda topic: feature_order.index(topic.xref)):
+        if not topic.commands:
+            continue
+        if topic.guide_xref not in categories:
+            raise ValueError(f"Commands of {topic.xref} are not in a section of the help index")
+        categories[topic.guide_xref].topics.append(topic)
+    return [category for category in categories.values() if category.topics]
 
 
 def _command_matches_section(command: CollectedCommandDoc, section: CommandSectionDoc) -> bool:
@@ -3139,8 +3283,7 @@ def _build_feature_section_page(
     guide_link = _append_child(info, "link")
     guide_link.set("type", "guide")
     guide_link.set("xref", page_doc.topics_guide_xref or page_doc.page_id)
-    sort_title = _append_child(info, "title", f"{sort_index:02d}. {section_doc.title}")
-    sort_title.set("type", "sort")
+    _add_sort_title(info, sort_index, section_doc.title)
     link_title = _append_child(info, "title", section_doc.title)
     link_title.set("type", "link")
     _append_child(info, "desc", _first_sentence(section_doc.intro or section_doc.details))
@@ -3255,8 +3398,7 @@ def _build_feature_page(
         guide_link = _append_child(info, "link")
         guide_link.set("type", "guide")
         guide_link.set("xref", page_doc.guide_xref)
-    sort_title = _append_child(info, "title", f"{sort_index:02d}. {page_doc.title}")
-    sort_title.set("type", "sort")
+    _add_sort_title(info, sort_index, page_doc.title)
     link_title = _append_child(info, "title", page_doc.link_title)
     link_title.set("type", "link")
     _append_child(info, "desc", page_doc.description)
@@ -3269,6 +3411,9 @@ def _build_feature_page(
         _add_text_paragraphs(page, page_doc.intro)
     if page_doc.details:
         _add_text_paragraphs(page, page_doc.details)
+    if page_doc.lists_all_keyboard_commands:
+        _add_keyboard_command_categories(page, command_context.keyboard_command_categories)
+        return ET.ElementTree(page)
     if page_doc.preference_panels:
         _add_feature_preferences(
             page,
@@ -3319,6 +3464,7 @@ def build_feature_pages(
     command_groups: list[tuple[str, CollectedCommandGroupDoc]] | None = None,
     preference_links: PreferenceCommandLinks | None = None,
     preference_pages: list[PageDoc] | None = None,
+    index_sections: list[dict[str, str]] | None = None,
 ) -> dict[str, str]:
     """Generates Mallard pages for feature and task documentation."""
 
@@ -3372,6 +3518,15 @@ def build_feature_pages(
             target for section in explicit_sections for target in section.preference_controls
         },
     )
+    if any(page.lists_all_keyboard_commands for page in page_docs):
+        command_context.keyboard_command_categories = _keyboard_command_categories(
+            page_docs,
+            resolved_sections,
+            feature_order,
+            index_sections or [],
+            commands_by_name,
+            command_context,
+        )
     pages: dict[str, ET.ElementTree] = {}
     for page_doc in page_docs:
         if page_doc.sections_as_pages and not page_doc.generate_guide:
@@ -3413,9 +3568,11 @@ def _resolve_prose_topic_links(
     root: ET.Element,
     targets: dict[str, str],
     link_text: dict[str, LinkTextDoc],
+    quote_titles: bool = True,
 ) -> None:
     """Links prose topic references and removes duplicate related-topic entries."""
 
+    quote = '"' if quote_titles else ""
     destinations: set[str] = set()
     related_lists: list[tuple[ET.Element | None, ET.Element, ET.Element, ET.Element]] = []
 
@@ -3437,15 +3594,15 @@ def _resolve_prose_topic_links(
             target, tail = parts[index : index + 2]
             label = title(target)
             if not linkify:
-                prefix += f'"{label}"{tail}'
+                prefix += f"{quote}{label}{quote}{tail}"
                 continue
             if links:
-                links[-1].tail = (links[-1].tail or "") + '"'
+                links[-1].tail = (links[-1].tail or "") + quote
             else:
-                prefix += '"'
+                prefix += quote
             link = ET.Element(f"{{{MALLARD_NS}}}link", xref=targets[target])
             link.text = label
-            link.tail = f'"{tail}'
+            link.tail = f"{quote}{tail}"
             links.append(link)
             destinations.add(targets[target].split("#", 1)[0])
         setattr(element, attribute, prefix)
@@ -3835,7 +3992,9 @@ def main() -> int:
         preference_links = _preference_command_links(
             preference_page_docs, command_page_groups, targets, link_text
         )
-        generated_pages = {"index.page": _serialize(_build_help_index_page(metadata["index"]))}
+        index_page = _build_help_index_page(metadata["index"])
+        _resolve_prose_topic_links(index_page.getroot(), targets, link_text, quote_titles=False)
+        generated_pages = {"index.page": _serialize(index_page)}
         generated_pages.update(
             build_feature_pages(
                 feature_page_docs,
@@ -3846,6 +4005,7 @@ def main() -> int:
                 command_page_groups,
                 preference_links,
                 preference_page_docs,
+                metadata["index"]["sections"],
             )
         )
         validate_generated_pages(generated_pages)

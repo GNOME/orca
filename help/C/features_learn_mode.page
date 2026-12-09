@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_learn_mode">
   <info>
     <link type="guide" xref="index#getting_started" />
-    <title type="sort">02. Learn mode</title>
+    <title type="sort" its:translate="no">02. Learn mode</title>
     <title type="link">Learn mode</title>
     <desc>
       Explore Orca shortcuts without performing their commands.

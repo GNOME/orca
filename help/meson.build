@@ -50,6 +50,7 @@ gnome.yelp(meson.project_name(),
     'features_where_am_i.page',
     'index.page',
     'introduction.page',
+    'keyboard_commands.page',
     'preferences_guide.page',
   ],
   media: [

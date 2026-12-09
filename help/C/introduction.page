@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="introduction">
   <info>
     <link type="guide" xref="index#getting_started" />
-    <title type="sort">01. Starting and stopping Orca</title>
+    <title type="sort" its:translate="no">01. Starting and stopping Orca</title>
     <title type="link">Starting and stopping Orca</title>
     <desc>
       Start and stop Orca using your desktop or the command line.

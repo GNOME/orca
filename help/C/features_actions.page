@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_actions">
   <info>
     <link type="guide" xref="index#reviewing" />
-    <title type="sort">22. Actions</title>
+    <title type="sort" its:translate="no">22. Actions</title>
     <title type="link">Actions</title>
     <desc>
       Use the accessible actions available for the current item.

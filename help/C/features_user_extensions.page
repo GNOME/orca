@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_user_extensions">
   <info>
     <link type="guide" xref="index#interaction" />
-    <title type="sort">49. User extensions</title>
+    <title type="sort" its:translate="no">49. User extensions</title>
     <title type="link">User extensions</title>
     <desc>
       Add and manage personal Orca features.

@@ -38,6 +38,13 @@
       environment, read that documentation first.
     </p>
   </note>
+  <note style="tip">
+    <title>Command reference</title>
+    <p>
+      For every Orca command and its default shortcut on a single page, see
+      <link xref="keyboard_commands">Keyboard commands</link>.
+    </p>
+  </note>
   <section id="getting_started">
     <title>Getting started</title>
     <links type="topic" style="2column" />

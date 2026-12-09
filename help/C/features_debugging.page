@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_debugging">
   <info>
     <link type="guide" xref="index#troubleshooting" />
-    <title type="sort">50. Troubleshooting and getting help</title>
+    <title type="sort" its:translate="no">50. Troubleshooting and getting help</title>
     <title type="link">Troubleshooting and getting help</title>
     <desc>
       Troubleshoot problems, get help, and report bugs or request features.

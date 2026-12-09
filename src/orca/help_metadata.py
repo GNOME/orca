@@ -137,6 +137,7 @@ class FeaturePageDoc:
     preference_category: str = ""
     preference_panels: tuple[str, ...] = field(default_factory=tuple)
     topics: tuple[str, ...] = field(default_factory=tuple)
+    lists_all_keyboard_commands: bool = False
     since: str = ""
 
 

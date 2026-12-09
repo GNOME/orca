@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_profiles">
   <info>
     <link type="guide" xref="index#getting_started" />
-    <title type="sort">06. Profiles</title>
+    <title type="sort" its:translate="no">06. Profiles</title>
     <title type="link">Profiles</title>
     <desc>
       Create collections of settings for different activities.

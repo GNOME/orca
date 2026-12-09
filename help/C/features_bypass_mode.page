@@ -2,7 +2,7 @@
 <page xmlns="http://projectmallard.org/1.0/" xmlns:its="http://www.w3.org/2005/11/its" type="topic" id="features_bypass_mode">
   <info>
     <link type="guide" xref="index#interaction" />
-    <title type="sort">43. Bypass mode</title>
+    <title type="sort" its:translate="no">43. Bypass mode</title>
     <title type="link">Bypass mode</title>
     <desc>
       Pass keys to applications without Orca handling commands.

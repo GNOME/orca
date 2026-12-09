@@ -18,14 +18,49 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA 02110-1301 USA.
 
-"""Feature documentation for Orca's keyboard layouts and modifier keys."""
+"""Documentation for Orca's keyboard layouts, modifier keys, and list of keyboard commands."""
 
 from __future__ import annotations
 
-from .help_metadata import FeatureLinkDoc, FeaturePageDoc, FeatureSectionDoc
+from .help_metadata import (
+    FeatureDocumentationDoc,
+    FeatureLinkDoc,
+    FeaturePageDoc,
+    FeatureSectionDoc,
+)
 
 
-def get_feature_documentation() -> FeaturePageDoc:
+def get_feature_documentation() -> FeatureDocumentationDoc:
+    """Returns documentation for keyboard layouts, modifier keys, and the keyboard commands list."""
+
+    return FeatureDocumentationDoc(
+        pages=(
+            _get_keyboard_layout_documentation(),
+            _get_keyboard_commands_documentation(),
+        )
+    )
+
+
+def _get_keyboard_commands_documentation() -> FeaturePageDoc:
+    """Returns documentation for the page listing all keyboard commands."""
+
+    return FeaturePageDoc(
+        page_id="keyboard_commands",
+        title="Keyboard commands",
+        link_title="Keyboard commands",
+        description="Find the default shortcut for every Orca command.",
+        guide_xref="",
+        target="keyboard-commands.reference",
+        intro=(
+            "This page lists every Orca command along with its default shortcut.\n\n"
+            "Commands shown as unbound have no default shortcut. To assign shortcuts or to "
+            "choose your layout and Orca Modifier, see [[keyboard-layout.feature]]."
+        ),
+        lists_all_keyboard_commands=True,
+    )
+
+
+def _get_keyboard_layout_documentation() -> FeaturePageDoc:
     """Returns feature documentation for keyboard layouts and modifier keys."""
 
     return FeaturePageDoc(

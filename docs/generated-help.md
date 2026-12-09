@@ -44,6 +44,12 @@ settings in their `PreferenceControlDoc` metadata. Refer to other topics rather
 than repeating their command or setting instructions. When removing a command or
 setting, remove its documentation metadata too.
 
+The "Keyboard commands" page lists every keyboard command, with one table per topic
+under the same sections as the help index. It is built from the same metadata, so
+there is nothing to edit for it; a new or changed command shows up there when you
+regenerate. The note on the index which links to it is in `index` in
+`help/C/generated_help_metadata.json`.
+
 Use `CommandDoc.summary` for a short description and `CommandDoc.details` for
 usage instructions. Put explanations of individual choices and list actions in
 `PreferenceValueDoc` and `PreferenceActionDoc`, respectively.
