@@ -1599,6 +1599,14 @@ class Text(_AccessibleTextRegion):
         script.utilities.set_caret_offset(
             self.accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )
+        if (
+            self is _STATE.region_with_focus
+            and self.has_selection_indicator()
+            and caret_offset == self.get_caret_offset(self.cursor_offset)
+        ):
+            # Routing to the existing caret can clear selection without a caret-moved event.
+            _STATE.lines[_STATE.viewport[1]].invalidate_cache_internal()
+            refresh(pan_to_cursor=False)
 
     def _contract_line(
         self,

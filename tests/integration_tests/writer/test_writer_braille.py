@@ -41,9 +41,6 @@ _FIRST = "Spring morning."
 _CONTRACTED = ",spr+ morn+4"
 _EXPANDED_FIRST = "_spring morn+4 $l"
 _EXPANDED_SECOND = ",spr+ morning. $l"
-_ROUTING_WITH_SELECTION = pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="Routing moves the selection endpoint in Writer."
-)
 
 
 def _start(
@@ -73,7 +70,7 @@ def _start(
         assert helpers.speech(writer) == ["Browse mode"]
 
 
-@pytest.mark.parametrize("selected", [False, pytest.param(True, marks=_ROUTING_WITH_SELECTION)])
+@pytest.mark.parametrize("selected", [False, True])
 @pytest.mark.parametrize("contracted", [False, True])
 def test_route_within_word(writer: NativeAppSession, contracted: bool, selected: bool) -> None:
     """Routing within Spring moves the cursor to the character and clears any selection."""

@@ -272,7 +272,6 @@ class BraillePresenter(Extension):
             return True
 
         presentation_manager.get_manager().interrupt_presentation()
-        AXUtilities.clear_all_selected_text(caret_context.accessible)
         if script is not None:
             script.utilities.set_caret_offset(
                 caret_context.accessible,
@@ -280,6 +279,7 @@ class BraillePresenter(Extension):
                 reason=CaretSetReason.BRAILLE_CUT,
             )
         else:
+            AXUtilities.clear_all_selected_text(caret_context.accessible)
             AXUtilities.set_caret_offset_with_reason(
                 caret_context.accessible,
                 caret_context.offset,

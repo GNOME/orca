@@ -363,11 +363,6 @@ def test_route_within_first_line(
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Routing at the selection endpoint leaves its braille underline on the display.",
-)
 def test_route_to_selection_endpoint(gtk_braille_text_view: NativeAppSession) -> None:
     """Routing to the existing caret clears the selection underline."""
 

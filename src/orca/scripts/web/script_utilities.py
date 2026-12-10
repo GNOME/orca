@@ -459,7 +459,7 @@ class Utilities(script_utilities.Utilities):
             manager.set_caret_position(self._script, obj, offset, root=root)
 
         old_focus = manager.get_locus_of_focus()
-        if not reason.is_text_selection():
+        if not reason.is_text_selection() and (old_focus != obj or avoid_expansion):
             AXUtilities.clear_all_selected_text(old_focus)
         manager.set_locus_of_focus(None, obj, notify_script=False)
         if grab_focus:

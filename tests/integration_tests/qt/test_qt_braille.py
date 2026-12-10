@@ -232,11 +232,6 @@ def test_pan_with_selection(qt_braille_text_view: NativeAppSession, wrap: bool) 
     assert brailled[-1].visible == (",l9e two has a4i;nal ~ws 6make " if wrap else " $l")
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Routing at the selection endpoint leaves its braille underline on the display.",
-)
 def test_route_to_selection_endpoint(qt_braille_text_view: NativeAppSession) -> None:
     """Routing to the existing caret clears the selection underline."""
 

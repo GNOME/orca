@@ -506,11 +506,6 @@ class Utilities:
         if self.grab_focus_when_setting_caret(obj):
             AXObject.grab_focus(obj)
 
-        if not reason.is_text_selection():
-            # We cannot count on implementations clearing the selection for us when we set the
-            # caret offset. Also, we should clear the selected text first.
-            # https://bugs.documentfoundation.org/show_bug.cgi?id=167930
-            AXUtilities.clear_all_selected_text(obj)
         self.set_caret_offset(obj, offset, reason=reason)
 
         manager.set_caret_position(self._script, obj, offset, root=root, update_cursor_history=True)
@@ -528,6 +523,11 @@ class Utilities:
                 obj, offset, after_embedded_object=False
             )
         if obj is not None:
+            if not reason.is_text_selection():
+                # We cannot count on implementations clearing the selection for us when we set the
+                # caret offset. Also, we should clear the selected text first.
+                # https://bugs.documentfoundation.org/show_bug.cgi?id=167930
+                AXUtilities.clear_all_selected_text(obj)
             AXUtilities.set_caret_offset_with_reason(obj, offset, reason)
 
     def split_substring_by_language(
