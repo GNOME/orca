@@ -315,6 +315,7 @@ class _BrlapiTask:
     brlapi: Any
     on_success: Callable[[], None] | None = None
     on_failure: Callable[[BaseException], None] | None = None
+    waits_for_reply: bool = True
 
 
 @dataclass
@@ -574,7 +575,7 @@ def _note_brlapi_task_started(token: int, action: str) -> bool:
     return False
 
 
-def _note_brlapi_task_finished(token: int) -> bool:
+def _note_brlapi_task_finished(token: int, waits_for_reply: bool) -> bool:
     """Clear inflight task tracking and cancel the timeout."""
 
     if token != _STATE.brlapi_token:
@@ -584,6 +585,10 @@ def _note_brlapi_task_finished(token: int) -> bool:
     if _STATE.brlapi_inflight_timer_id:
         GLib.source_remove(_STATE.brlapi_inflight_timer_id)
         _STATE.brlapi_inflight_timer_id = 0
+    if waits_for_reply:
+        # BrlAPI may have already read and saved a keypress while waiting for BRLTTY's reply.
+        # If the socket is now empty, our socket watch won't tell us to check for that key.
+        _brlapi_key_reader()
     return False
 
 
@@ -612,14 +617,14 @@ def _brlapi_worker_loop(token: int, task_queue: queue.Queue[_BrlapiTask | None])
         try:
             task.func(task.brlapi)
         except BRLAPI_ERRORS as error:
-            GLib.idle_add(_note_brlapi_task_finished, token)
+            GLib.idle_add(_note_brlapi_task_finished, token, task.waits_for_reply)
             callback = task.on_failure
             if callback is None:
                 GLib.idle_add(_handle_brlapi_failure, token, task.action, error)
             else:
                 GLib.idle_add(_run_brlapi_callback, token, callback, error)
         else:
-            GLib.idle_add(_note_brlapi_task_finished, token)
+            GLib.idle_add(_note_brlapi_task_finished, token, task.waits_for_reply)
             if task.on_success is not None:
                 GLib.idle_add(_run_brlapi_callback, token, task.on_success)
 
@@ -629,6 +634,8 @@ def _enqueue_brlapi_task(
     func: Callable[[Any], None],
     on_success: Callable[[], None] | None = None,
     on_failure: Callable[[BaseException], None] | None = None,
+    *,
+    waits_for_reply: bool = True,
 ) -> bool:
     """Queue a BrlAPI task if the connection/worker is ready."""
 
@@ -650,7 +657,9 @@ def _enqueue_brlapi_task(
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         _mark_brlapi_dead("worker not running")
         return False
-    _STATE.brlapi_queue.put(_BrlapiTask(action, func, brlapi, on_success, on_failure))
+    _STATE.brlapi_queue.put(
+        _BrlapiTask(action, func, brlapi, on_success, on_failure, waits_for_reply)
+    )
     return True
 
 
@@ -933,6 +942,7 @@ def _finish_brlapi_connection(
     msg = "BRAILLE: Initialized"
     debug.print_message(debug.LEVEL_INFO, msg, True)
     systemd.get_manager().set_status("Braille", "connected")
+    _brlapi_key_reader()
     return False
 
 
@@ -2022,7 +2032,9 @@ def _clear_braille() -> None:
         init(_STATE.callback)
 
     if _STATE.brlapi_running:
-        if not _enqueue_brlapi_task("clear braille", lambda brlapi: brlapi.writeText("", 0)):
+        if not _enqueue_brlapi_task(
+            "clear braille", lambda brlapi: brlapi.writeText("", 0), waits_for_reply=False
+        ):
             msg = "BRAILLE: Cannot clear braille: BrlAPI connection unavailable."
             debug.print_message(debug.LEVEL_WARNING, msg, True)
             _mark_brlapi_dead("connection unavailable")
@@ -2375,7 +2387,7 @@ def _paint_display(line_info: _LineInfo, start_position: int, end_position: int)
                 write_struct.attrOr = submask
             brlapi.write(write_struct)
 
-        if not _enqueue_brlapi_task("write braille", _write_braille):
+        if not _enqueue_brlapi_task("write braille", _write_braille, waits_for_reply=False):
             msg = "BRAILLE: Cannot write: BrlAPI connection unavailable."
             debug.print_message(debug.LEVEL_WARNING, msg, True)
             return False
@@ -2766,8 +2778,19 @@ def _process_braille_event(event: Any) -> None:
             debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
 
 
-def _brlapi_key_reader(_source: Any, _condition: Any) -> bool:
-    """Method to read a key from the BrlAPI bindings."""
+def press_routing_key_for_testing(cell: int) -> bool:
+    """Presses the routing key at the given one-based display cell."""
+
+    if not 1 <= cell <= _STATE.display_size[0] or _STATE.callback is None:
+        return False
+    if BRLAPI_KEY_CMD_ROUTE is None:
+        return False
+    _process_braille_event({"command": BRLAPI_KEY_CMD_ROUTE, "argument": cell - 1})
+    return True
+
+
+def _brlapi_key_reader(_source: Any = None, _condition: Any = None) -> bool:
+    """Dispatches pending BrlAPI keys on the main thread."""
 
     brlapi = _STATE.brlapi
     if brlapi is None:
@@ -2775,14 +2798,16 @@ def _brlapi_key_reader(_source: Any, _condition: Any) -> bool:
         debug.print_message(debug.LEVEL_WARNING, msg, True)
         _mark_brlapi_dead("connection unavailable")
         return False
-    try:
-        key = brlapi.readKey(False)
-    except BRLAPI_ERRORS as error:
-        tokens = ["WARNING: Could not read BrlApi key:", error]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
-        _mark_brlapi_dead(f"key read failed: {error}")
-        return False
-    if key:
+    while _STATE.brlapi is brlapi:
+        try:
+            key = brlapi.readKey(False)
+        except BRLAPI_ERRORS as error:
+            tokens = ["WARNING: Could not read BrlApi key:", error]
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            _mark_brlapi_dead(f"key read failed: {error}")
+            return False
+        if not key:
+            break
         _process_braille_event(brlapi.expandKeyCode(key))
     return _STATE.brlapi_running
 

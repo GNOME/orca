@@ -46,6 +46,7 @@ from .orca_fixtures import (  # noqa: F401
     _dolphin,
     _garden_pdf,
     _gtk_announcement,
+    _gtk_braille_text_view,
     _gtk_buttons,
     _gtk_combo_box,
     _gtk_drop_down,

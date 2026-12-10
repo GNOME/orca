@@ -121,6 +121,7 @@ test(
 
 orca_integration_tests = {
   'core': [
+    'integration_tests/core/test_brlapi_routing.py',
     'integration_tests/core/test_browser_accessibility.py',
     'integration_tests/core/test_dbus_with_orca.py',
     'integration_tests/core/test_gsettings.py',
@@ -160,7 +161,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_clipboard.py',
     'integration_tests/gtk/test_gtk_text_view_clipboard.py',
     'integration_tests/gtk/test_gtk_announcement.py',
-    'integration_tests/gtk/test_gtk_braille_selection.py',
+    'integration_tests/gtk/test_gtk_braille.py',
     'integration_tests/gtk/test_gtk_entry_caret_navigation.py',
     'integration_tests/gtk/test_gtk_flat_review_text_view.py',
     'integration_tests/gtk/test_gtk_flat_review_focus_tracking.py',

@@ -424,6 +424,19 @@ _gtk_text_view_selection = _make_native_app_fixture(
     lines=_TEXT_VIEW_LINES,
     required_font=gtk3_text_view.FONT_FAMILY,
 )
+_gtk_braille_text_view = _make_native_app_fixture(
+    gtk3_text_view,
+    name="gtk_braille_text_view",
+    lines=(
+        "Line one.",
+        "ac" * 15 + "b",
+        _TEXT_VIEW_LINES[1],
+        "Line one.",
+        "a" * 31 + "b",
+        "Line three.",
+    ),
+    required_font=gtk3_text_view.FONT_FAMILY,
+)
 _gtk_text_view_blank_line = _make_native_app_fixture(
     gtk3_text_view,
     name="gtk_text_view_blank_line",

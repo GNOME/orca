@@ -141,6 +141,12 @@ class OrcaSession:
         modifiers = [self._orca_modifier_keysym, *(extra_modifiers or [])]
         keyboard.press_chord(modifiers, keysym)
 
+    def press_routing_key(self, cell: int) -> None:
+        """Presses the routing key above the given one-based braille cell."""
+
+        if not self.call("BraillePresenter", "PressRoutingKeyForTesting", self._rpc_secret, cell):
+            raise RuntimeError(f"Could not press the routing key for cell {cell}")
+
     def is_idle(self) -> bool:
         """Returns True if Orca has finished processing the current input (test-only RPC)."""
 

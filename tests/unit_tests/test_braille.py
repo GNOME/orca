@@ -289,6 +289,25 @@ class TestBrailleLineRanges:
             braille.BRLAPI_KEY_TYPE_CMD = original_key_type
             braille.BRLAPI_KEY_CMD_ROUTE = original_key_route
 
+    def test_dispatch_keys_buffered_during_brlapi_reply(
+        self, test_context: OrcaTestContext
+    ) -> None:
+        """Dispatch all buffered keys in order when the request finishes."""
+
+        self._setup_dependencies(test_context)
+        from orca import braille
+
+        api = test_context.Mock()
+        api.readKey.side_effect = [39, 40, None]
+        api.expandKeyCode.side_effect = lambda key: {"argument": key - 1}
+        events = []
+        test_context.patch_object(braille._STATE, "brlapi", new=api)
+        test_context.patch_object(braille._STATE, "callback", new=events.append)
+
+        braille._note_brlapi_task_finished(braille._STATE.brlapi_token, waits_for_reply=True)
+
+        assert events == [{"argument": 38}, {"argument": 39}]
+
     def test_prepare_refresh_disabled_shuts_down(self, test_context: OrcaTestContext) -> None:
         """_prepare_refresh should shut down and reset state when braille is disabled."""
 
