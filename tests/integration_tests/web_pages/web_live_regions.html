@@ -50,7 +50,8 @@ function insertEmptyRegionThenFill(containerId) {
   var wrapper = document.createElement('div');
   wrapper.appendChild(region);
   container.appendChild(wrapper);
-  setTimeout(function () { region.textContent = 'Message read'; }, 100);
+  // Allow more than the event manager's 100 ms spam-filter interval between updates.
+  setTimeout(function () { region.textContent = 'Message read'; }, 250);
 }
 function finalizeWhileBusy(id) {
   var region = document.getElementById(id);
