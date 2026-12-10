@@ -168,7 +168,7 @@ def test_list_headings_at_level(web_headings: BrowserSession) -> None:
     helpers.move_to_top(session)
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_2)
-    helpers.focus_window("Headings at Level 2: ")
+    helpers.focus_dialog("Headings at Level 2: ")
     try:
         assert helpers.speech(session) == [
             "Headings at Level 2: 2 items found dialog",
