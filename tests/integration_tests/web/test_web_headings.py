@@ -158,3 +158,24 @@ def test_heading_navigation_after_unrelated_page_change(
 
     assert _next(session, keyboard.KEYSYM_H) == ["h", "Section One", "heading 2"]
     assert _next(session, keyboard.KEYSYM_H) == ["h", "Sub A", "heading 3"]
+
+
+@pytest.mark.native_app
+def test_list_headings_at_level(web_headings: BrowserSession) -> None:
+    """Tests that Alt+Shift plus a level number lists only the headings of that level."""
+
+    session = web_headings
+    helpers.move_to_top(session)
+
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_2)
+    helpers.focus_window("Headings at Level 2: ")
+    try:
+        assert helpers.speech(session) == [
+            "Headings at Level 2: 2 items found dialog",
+            "table with 2 rows 1 column",
+            "Section One",
+        ]
+        assert _next(session, keyboard.KEYSYM_DOWN) == ["Section Two"]
+        assert _next(session, keyboard.KEYSYM_DOWN) == []
+    finally:
+        _next(session, keyboard.KEYSYM_ESCAPE)

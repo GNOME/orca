@@ -1384,7 +1384,7 @@ class StructuralNavigator(Extension):
 
         self._present_object_list(
             script,
-            self._get_all_headings(script),
+            self._get_all_headings(script, 1),
             guilabels.SN_TITLE_HEADING_AT_LEVEL % 1,
             [guilabels.SN_HEADER_HEADING],
             lambda obj: [self._get_item_string(script, obj)],
@@ -1420,7 +1420,7 @@ class StructuralNavigator(Extension):
 
         self._present_object_list(
             script,
-            self._get_all_headings(script),
+            self._get_all_headings(script, 2),
             guilabels.SN_TITLE_HEADING_AT_LEVEL % 2,
             [guilabels.SN_HEADER_HEADING],
             lambda obj: [self._get_item_string(script, obj)],
@@ -1456,7 +1456,7 @@ class StructuralNavigator(Extension):
 
         self._present_object_list(
             script,
-            self._get_all_headings(script),
+            self._get_all_headings(script, 3),
             guilabels.SN_TITLE_HEADING_AT_LEVEL % 3,
             [guilabels.SN_HEADER_HEADING],
             lambda obj: [self._get_item_string(script, obj)],
@@ -1492,7 +1492,7 @@ class StructuralNavigator(Extension):
 
         self._present_object_list(
             script,
-            self._get_all_headings(script),
+            self._get_all_headings(script, 4),
             guilabels.SN_TITLE_HEADING_AT_LEVEL % 4,
             [guilabels.SN_HEADER_HEADING],
             lambda obj: [self._get_item_string(script, obj)],
@@ -1528,7 +1528,7 @@ class StructuralNavigator(Extension):
 
         self._present_object_list(
             script,
-            self._get_all_headings(script),
+            self._get_all_headings(script, 5),
             guilabels.SN_TITLE_HEADING_AT_LEVEL % 5,
             [guilabels.SN_HEADER_HEADING],
             lambda obj: [self._get_item_string(script, obj)],
@@ -1564,7 +1564,7 @@ class StructuralNavigator(Extension):
 
         self._present_object_list(
             script,
-            self._get_all_headings(script),
+            self._get_all_headings(script, 6),
             guilabels.SN_TITLE_HEADING_AT_LEVEL % 6,
             [guilabels.SN_HEADER_HEADING],
             lambda obj: [self._get_item_string(script, obj)],
