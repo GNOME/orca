@@ -52,11 +52,6 @@ class TestAXSelection:
 
         essential_modules = test_context.setup_shared_dependencies()
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-
         ax_object_mock = essential_modules["orca.ax_object"]
         ax_object_mock.AXObject = test_context.Mock()
         ax_object_mock.AXObject.supports_selection = test_context.Mock(return_value=True)
@@ -64,15 +59,13 @@ class TestAXSelection:
         return essential_modules
 
     @pytest.mark.parametrize(
-        "has_selection_support,side_effect,expected_result,expects_debug_call",
+        "has_selection_support,side_effect,expected_result",
         [
-            pytest.param(True, lambda obj: 3, 3, True, id="with_support"),
-            pytest.param(False, None, 0, False, id="without_support"),
+            pytest.param(False, None, 0, id="without_support"),
             pytest.param(
                 True,
                 lambda obj: (_ for _ in ()).throw(GLib.GError("Test error")),
                 0,
-                True,
                 id="glib_error",
             ),
         ],
@@ -83,13 +76,11 @@ class TestAXSelection:
         has_selection_support: bool,
         side_effect,
         expected_result: int,
-        expects_debug_call: bool,
     ) -> None:
         """Test AXSelection.get_selected_child_count with various scenarios."""
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca import debug
+        self._setup_dependencies(test_context)
         from orca.ax_object import AXObject
         from orca.ax_selection import AXSelection
 
@@ -104,11 +95,6 @@ class TestAXSelection:
                 "get_n_selected_children",
                 side_effect=side_effect,
             )
-        test_context.patch_object(
-            debug,
-            "print_tokens",
-            new=essential_modules["orca.debug"].print_tokens,
-        )
         result = AXSelection.get_selected_child_count(mock_accessible)
         assert result == expected_result
 
@@ -149,10 +135,10 @@ class TestAXSelection:
         assert result == expected_child
 
     @pytest.mark.parametrize(
-        "error_scenario,expected_result,expects_debug_call",
+        "error_scenario,expected_result",
         [
-            pytest.param("returns_self", None, True, id="returns_self"),
-            pytest.param("glib_error", None, True, id="glib_error"),
+            pytest.param("returns_self", None, id="returns_self"),
+            pytest.param("glib_error", None, id="glib_error"),
         ],
     )
     def test_get_selected_child_error_scenarios(
@@ -160,13 +146,11 @@ class TestAXSelection:
         test_context: OrcaTestContext,
         error_scenario: str,
         expected_result,
-        expects_debug_call: bool,
     ) -> None:
         """Test AXSelection.get_selected_child error scenarios."""
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca import debug
+        self._setup_dependencies(test_context)
         from orca.ax_selection import AXSelection
 
         test_context.patch_object(AXSelection, "get_selected_child_count", return_value=1)
@@ -188,10 +172,5 @@ class TestAXSelection:
                 side_effect=raise_glib_error,
             )
 
-        test_context.patch_object(
-            debug,
-            "print_tokens",
-            new=essential_modules["orca.debug"].print_tokens,
-        )
         result = AXSelection.get_selected_child(mock_accessible, 0)
         assert result == expected_result

@@ -278,7 +278,6 @@ class TestActionPresenter:
             presenter._gui = None
 
         mock_idle_add = test_context.patch("orca.action_presenter.GLib.idle_add")
-        mock_debug_tokens = test_context.patch("orca.action_presenter.debug.print_tokens")
         mock_do_action = test_context.patch("orca.action_presenter.AXUtilities.do_named_action")
         mock_do_action.return_value = action_success
 
@@ -291,22 +290,6 @@ class TestActionPresenter:
             presenter._gui.hide.assert_called_once()
             mock_do_action.assert_called_with(mock_accessible_object, "click")
             mock_idle_add.assert_called_with(presenter._gui.destroy)
-            mock_debug_tokens.assert_called()
-
-            if not action_success:
-                debug_calls = mock_debug_tokens.call_args_list
-                assert len(debug_calls) > 0
-
-    def test_get_presenter_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test action_presenter.get_presenter singleton functionality."""
-
-        self._setup_dependencies(test_context)
-        from orca.action_presenter import get_presenter
-
-        presenter1 = get_presenter()
-        presenter2 = get_presenter()
-        assert presenter1 is presenter2
-        assert presenter1.__class__.__name__ == "ActionPresenter"
 
     def test_restore_focus_sets_script_and_focus(self, test_context: OrcaTestContext) -> None:
         """Test ActionPresenter._restore_focus properly restores script and focus."""

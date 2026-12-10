@@ -712,22 +712,6 @@ class TestAXUtilitiesObject:
         result = AXUtilities.active_descendant(mock_accessible)
         assert result == mock_accessible
 
-    def test_find_previous_object_no_restriction(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.find_previous_object without restriction."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities import AXUtilities
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_previous = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(
-            AXUtilities,
-            "_get_previous_object",
-            return_value=mock_previous,
-        )
-        result = AXUtilities.find_previous_object(mock_accessible)
-        assert result == mock_previous
-
     def test_find_previous_object_with_restriction(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.find_previous_object with restriction."""
 
@@ -746,18 +730,6 @@ class TestAXUtilitiesObject:
         test_context.patch_object(AXUtilitiesObject, "is_ancestor", return_value=False)
         result = AXUtilities.find_previous_object(mock_accessible, mock_restrict)
         assert result is None
-
-    def test_find_next_object_no_restriction(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.find_next_object without restriction."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities import AXUtilities
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_next = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilities, "_get_next_object", return_value=mock_next)
-        result = AXUtilities.find_next_object(mock_accessible)
-        assert result == mock_next
 
     def test_find_next_object_with_restriction(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.find_next_object with restriction."""

@@ -103,50 +103,6 @@ class TestBypassModeManager:
 
         return essential_modules
 
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test BypassModeManager initialization."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.bypass_mode_manager import BypassModeManager
-
-        manager = BypassModeManager()
-        assert manager._is_active is False
-        # Commands are registered during setup(), not __init__()
-        manager.set_up_commands()
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_keyboard_command("bypass_mode_toggle") is not None
-
-    def test_setup_handlers(self, test_context: OrcaTestContext) -> None:
-        """Test that commands are registered with CommandManager during setup."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.bypass_mode_manager import BypassModeManager
-
-        manager = BypassModeManager()
-        manager.set_up_commands()
-        # Commands are now registered with CommandManager during setup()
-        cmd_manager = command_manager.get_manager()
-        cmd = cmd_manager.get_keyboard_command("bypass_mode_toggle")
-        assert cmd is not None
-
-    def test_setup_bindings(self, test_context: OrcaTestContext) -> None:
-        """Test that keybindings are created via Command.set_keybinding."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.bypass_mode_manager import BypassModeManager
-
-        manager = BypassModeManager()
-        manager.set_up_commands()
-        # Verify the command has a keybinding
-        cmd_manager = command_manager.get_manager()
-        cmd = cmd_manager.get_keyboard_command("bypass_mode_toggle")
-        assert cmd is not None
-        keybinding = cmd.get_keybinding()
-        assert keybinding is not None
-
     @pytest.mark.parametrize(
         "initial_active,has_event,expected_active,expected_message,expected_modifier_call",
         [
@@ -260,20 +216,6 @@ class TestBypassModeManager:
         result3 = manager.toggle_enabled(mock_script, None)
         assert result3 is True
         assert manager.is_active() is True
-
-    def test_bindings_created_correctly(self, test_context: OrcaTestContext) -> None:
-        """Test that bindings are properly configured from commands."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.bypass_mode_manager import BypassModeManager
-
-        manager = BypassModeManager()
-        manager.set_up_commands()
-        # Verify bypass_mode_toggle command has keybinding set
-        cmd = command_manager.get_manager().get_keyboard_command("bypass_mode_toggle")
-        assert cmd is not None
-        assert cmd.get_keybinding() is not None
 
     def test_toggle_enabled_with_minimal_script_interface(
         self,

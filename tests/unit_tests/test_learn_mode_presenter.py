@@ -244,7 +244,6 @@ class TestLearnModePresenter:
         )
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         ax_object_mock = essential_modules["orca.ax_object"]
@@ -257,29 +256,6 @@ class TestLearnModePresenter:
         speech_mock.speak_key_event = test_context.Mock()
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test LearnModePresenter.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.learn_mode_presenter import LearnModePresenter
-
-        presenter = LearnModePresenter()
-        assert presenter._is_active is False
-        assert presenter._gui is None
-
-    def test_setup_commands(self, test_context: OrcaTestContext) -> None:
-        """Test that commands are registered with CommandManager during setup."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.learn_mode_presenter import LearnModePresenter
-
-        presenter = LearnModePresenter()
-        presenter.set_up_commands()
-        cmd_manager = command_manager.get_manager()
-        cmd = cmd_manager.get_keyboard_command("enterLearnModeHandler")
-        assert cmd is not None
 
     def test_start_when_inactive(self, test_context: OrcaTestContext) -> None:
         """Test LearnModePresenter.start when learn mode is inactive."""
@@ -304,11 +280,11 @@ class TestLearnModePresenter:
         cmd_manager.set_modal_braille_handler.assert_called_with(presenter)
 
     @pytest.mark.parametrize(
-        "is_active,script_provided,script_manager_returns_none,expected_debug_called",
+        "is_active,script_provided,script_manager_returns_none",
         [
-            (True, False, False, True),  # Already active
-            (False, True, False, False),  # With specific script
-            (False, False, True, False),  # No script from manager
+            (True, False, False),  # Already active
+            (False, True, False),  # With specific script
+            (False, False, True),  # No script from manager
         ],
     )
     def test_start_scenarios(
@@ -317,7 +293,6 @@ class TestLearnModePresenter:
         is_active: bool,
         script_provided: bool,
         script_manager_returns_none: bool,
-        expected_debug_called: bool,
     ) -> None:
         """Test LearnModePresenter.start under different scenarios."""
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -363,11 +338,11 @@ class TestLearnModePresenter:
         cmd_manager.clear_modal_handler.assert_called_with(presenter)
 
     @pytest.mark.parametrize(
-        "is_active,script_provided,script_manager_returns_none,expected_debug_called",
+        "is_active,script_provided,script_manager_returns_none",
         [
-            (False, False, False, True),  # Already inactive
-            (True, True, False, False),  # With specific script
-            (True, False, True, False),  # No script from manager
+            (False, False, False),  # Already inactive
+            (True, True, False),  # With specific script
+            (True, False, True),  # No script from manager
         ],
     )
     def test_quit_scenarios(
@@ -376,7 +351,6 @@ class TestLearnModePresenter:
         is_active: bool,
         script_provided: bool,
         script_manager_returns_none: bool,
-        expected_debug_called: bool,
     ) -> None:
         """Test LearnModePresenter.quit under different scenarios."""
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)

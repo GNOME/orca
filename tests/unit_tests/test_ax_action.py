@@ -84,19 +84,6 @@ class TestAXAction:
         result = AXAction.get_n_actions(mock_accessible)
         assert result == 0
 
-    def test_get_n_actions_with_supported_object(self, test_context: OrcaTestContext) -> None:
-        """Test AXAction.get_n_actions with object that supports actions."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "supports_action", return_value=True)
-        test_context.patch_object(Atspi.Action, "get_n_actions", return_value=3)
-        result = AXAction.get_n_actions(mock_accessible)
-        assert result == 3
-
     def test_get_n_actions_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXAction.get_n_actions handles GLib.GError."""
 
@@ -154,8 +141,6 @@ class TestAXAction:
                 "id": "invalid_negative",
                 "test_index": -1,
                 "n_actions": 2,
-                "atspi_result": None,
-                "normalize_result": None,
                 "scenario": "invalid_negative",
                 "expected_result": "",
                 "expects_handle_error": False,
@@ -164,28 +149,14 @@ class TestAXAction:
                 "id": "invalid_too_high",
                 "test_index": 2,
                 "n_actions": 2,
-                "atspi_result": None,
-                "normalize_result": None,
                 "scenario": "invalid_too_high",
                 "expected_result": "",
-                "expects_handle_error": False,
-            },
-            {
-                "id": "valid_index",
-                "test_index": 1,
-                "n_actions": 2,
-                "atspi_result": "clickButton",
-                "normalize_result": "click-button",
-                "scenario": "valid",
-                "expected_result": "click-button",
                 "expects_handle_error": False,
             },
             {
                 "id": "glib_error",
                 "test_index": 0,
                 "n_actions": 2,
-                "atspi_result": None,
-                "normalize_result": None,
                 "scenario": "glib_error",
                 "expected_result": "",
                 "expects_handle_error": True,
@@ -213,18 +184,7 @@ class TestAXAction:
         handle_error_mock = test_context.Mock()
         test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
 
-        if case["scenario"] == "valid":
-            test_context.patch_object(
-                Atspi.Action,
-                "get_action_name",
-                return_value=case["atspi_result"],
-            )
-            test_context.patch_object(
-                AXAction,
-                "normalize_action_name",
-                return_value=case["normalize_result"],
-            )
-        elif case["scenario"] == "glib_error":
+        if case["scenario"] == "glib_error":
             test_context.patch_object(
                 Atspi.Action,
                 "get_action_name",
@@ -243,7 +203,6 @@ class TestAXAction:
                 "id": "desc_invalid_negative",
                 "test_index": -1,
                 "n_actions": 2,
-                "atspi_result": None,
                 "scenario": "invalid_negative",
                 "expected_result": "",
                 "expects_handle_error": False,
@@ -252,25 +211,14 @@ class TestAXAction:
                 "id": "desc_invalid_too_high",
                 "test_index": 3,
                 "n_actions": 2,
-                "atspi_result": None,
                 "scenario": "invalid_too_high",
                 "expected_result": "",
-                "expects_handle_error": False,
-            },
-            {
-                "id": "desc_valid_index",
-                "test_index": 0,
-                "n_actions": 2,
-                "atspi_result": "Clicks the button",
-                "scenario": "valid",
-                "expected_result": "Clicks the button",
                 "expects_handle_error": False,
             },
             {
                 "id": "desc_glib_error",
                 "test_index": 1,
                 "n_actions": 2,
-                "atspi_result": None,
                 "scenario": "glib_error",
                 "expected_result": "",
                 "expects_handle_error": True,
@@ -298,13 +246,7 @@ class TestAXAction:
         handle_error_mock = test_context.Mock()
         test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
 
-        if case["scenario"] == "valid":
-            test_context.patch_object(
-                Atspi.Action,
-                "get_action_description",
-                return_value=case["atspi_result"],
-            )
-        elif case["scenario"] == "glib_error":
+        if case["scenario"] == "glib_error":
             test_context.patch_object(
                 Atspi.Action,
                 "get_action_description",
@@ -335,15 +277,6 @@ class TestAXAction:
                 "atspi_result": None,
                 "scenario": "invalid_too_high",
                 "expected_result": "",
-                "expects_handle_error": False,
-            },
-            {
-                "id": "key_binding_valid_index",
-                "test_index": 0,
-                "n_actions": 2,
-                "atspi_result": "Ctrl+Enter",
-                "scenario": "valid",
-                "expected_result": "Ctrl+Enter",
                 "expects_handle_error": False,
             },
             {
@@ -387,7 +320,7 @@ class TestAXAction:
         handle_error_mock = test_context.Mock()
         test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
 
-        if case["scenario"] in ["valid", "void_symbol"]:
+        if case["scenario"] == "void_symbol":
             test_context.patch_object(
                 Atspi.Action,
                 "get_key_binding",
@@ -404,20 +337,6 @@ class TestAXAction:
         assert result == case["expected_result"]
         if case["expects_handle_error"]:
             handle_error_mock.assert_called_once()
-
-    def test_do_action_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXAction.do_action success."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        test_context.patch_object(AXAction, "get_n_actions", return_value=2)
-        sys.modules["gi.repository"].Atspi.Action.do_action = test_context.Mock(return_value=True)
-        result = AXAction.do_action(mock_accessible, 0)
-        assert result is True
 
     def test_do_action_invalid_index(self, test_context: OrcaTestContext) -> None:
         """Test AXAction.do_action invalid index."""

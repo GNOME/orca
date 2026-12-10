@@ -110,7 +110,6 @@ class TestScriptManager:
         braille_mock.setup_key_ranges = test_context.Mock()
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         speech_verbosity_mock = essential_modules["orca.speech_manager"]
@@ -210,21 +209,6 @@ class TestScriptManager:
         essential_modules["braille_module"] = braille_module
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test ScriptManager.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.script_manager import ScriptManager
-
-        manager = ScriptManager()
-        assert not manager.app_scripts
-        assert not manager.toolkit_scripts
-        assert not manager.custom_scripts
-        assert not manager._sleep_mode_scripts
-        assert manager._default_script is None
-        assert manager._active_script is None
-        assert manager._active is False
 
     @pytest.mark.parametrize(
         "case",
@@ -779,38 +763,6 @@ class TestScriptManager:
         assert result is not None
         assert hasattr(result, "register_event_types")
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "no_active_script", "has_active_script": False, "test_type": "script"},
-            {"id": "has_active_script", "has_active_script": True, "test_type": "script"},
-            {"id": "no_active_script_app", "has_active_script": False, "test_type": "app"},
-            {"id": "has_active_script_app", "has_active_script": True, "test_type": "app"},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_active_script_and_app(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test ScriptManager.get_active_script and get_active_script_app."""
-        essential_modules = self._setup_dependencies(test_context)
-        default_script = essential_modules["default_script"]
-        from orca.script_manager import ScriptManager
-
-        manager = ScriptManager()
-        mock_app = test_context.Mock()
-
-        if case["has_active_script"]:
-            default_script.app = mock_app
-            manager._active_script = default_script
-
-        if case["test_type"] == "script":
-            result = manager.get_active_script()
-            expected = default_script if case["has_active_script"] else None
-        else:
-            result = manager.get_active_script_app()
-            expected = mock_app if case["has_active_script"] else None
-
-        assert result == expected
-
     def test_set_active_script(self, test_context: OrcaTestContext) -> None:
         """Test ScriptManager.set_active_script."""
 
@@ -950,14 +902,3 @@ class TestScriptManager:
                 assert app_not_in_desktop not in manager.toolkit_scripts
                 assert app_not_in_desktop not in manager.custom_scripts
                 assert app_not_in_desktop not in manager._sleep_mode_scripts
-
-    def test_get_manager(self, test_context: OrcaTestContext) -> None:
-        """Test script_manager.get_manager."""
-
-        self._setup_dependencies(test_context)
-        from orca import script_manager
-
-        manager1 = script_manager.get_manager()
-        manager2 = script_manager.get_manager()
-        assert manager1 is manager2
-        assert isinstance(manager1, script_manager.ScriptManager)

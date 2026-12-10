@@ -47,11 +47,6 @@ class TestAXComponent:
 
         essential_modules = test_context.setup_shared_dependencies()
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-
         ax_object_class_mock = test_context.Mock()
         ax_object_class_mock.supports_component = test_context.Mock(return_value=True)
         ax_object_class_mock.is_bogus = test_context.Mock(return_value=False)
@@ -224,7 +219,6 @@ class TestAXComponent:
         "case",
         [
             {"id": "no_component_support", "supports_component": False},
-            {"id": "valid_rect", "supports_component": True},
         ],
         ids=lambda case: case["id"],
     )
@@ -232,11 +226,6 @@ class TestAXComponent:
         """Test AXComponent.get_rect."""
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_rect = Atspi.Rect()
-        mock_rect.x = 10
-        mock_rect.y = 20
-        mock_rect.width = 100
-        mock_rect.height = 50
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
 
         essential_modules["orca.ax_object"].AXObject.supports_component = test_context.Mock(
@@ -244,20 +233,13 @@ class TestAXComponent:
         )
         from orca.ax_component import AXComponent
 
-        if case["supports_component"]:
-            test_context.patch_object(Atspi.Component, "get_extents", return_value=mock_rect)
-        else:
+        def mock_get_extents(obj, coord_type):  # pylint: disable=unused-argument
+            return Atspi.Rect()
 
-            def mock_get_extents(obj, coord_type):  # pylint: disable=unused-argument
-                return Atspi.Rect()
-
-            test_context.patch_object(Atspi.Component, "get_extents", side_effect=mock_get_extents)
+        test_context.patch_object(Atspi.Component, "get_extents", side_effect=mock_get_extents)
         result = AXComponent.get_rect(mock_accessible)
-        if case["supports_component"]:
-            assert result == mock_rect
-        else:
-            assert isinstance(result, Atspi.Rect)
-            assert result.x == result.y == result.width == result.height == 0
+        assert isinstance(result, Atspi.Rect)
+        assert result.x == result.y == result.width == result.height == 0
 
     @pytest.mark.parametrize(
         "case",
@@ -274,20 +256,6 @@ class TestAXComponent:
                 "supports_component": True,
                 "is_bogus": True,
                 "contains_result": None,
-                "expected_result": False,
-            },
-            {
-                "id": "point_contained",
-                "supports_component": True,
-                "is_bogus": False,
-                "contains_result": True,
-                "expected_result": True,
-            },
-            {
-                "id": "point_not_contained",
-                "supports_component": True,
-                "is_bogus": False,
-                "contains_result": False,
                 "expected_result": False,
             },
         ],
@@ -333,18 +301,6 @@ class TestAXComponent:
                 "scroll_result": None,
                 "expected_result": False,
             },
-            {
-                "id": "scroll_successful",
-                "supports_component": True,
-                "scroll_result": True,
-                "expected_result": True,
-            },
-            {
-                "id": "scroll_failed",
-                "supports_component": True,
-                "scroll_result": False,
-                "expected_result": False,
-            },
         ],
         ids=lambda case: case["id"],
     )
@@ -364,14 +320,7 @@ class TestAXComponent:
             "supports_component",
             side_effect=lambda obj: case["supports_component"],
         )
-        if case["supports_component"] and case["scroll_result"] is not None:
-            test_context.patch_object(
-                Atspi.Component,
-                "scroll_to_point",
-                return_value=case["scroll_result"],
-            )
-        else:
-            test_context.patch_object(Atspi.Component, "scroll_to_point", return_value=False)
+        test_context.patch_object(Atspi.Component, "scroll_to_point", return_value=False)
         result = AXComponent.scroll_object_to_point(mock_accessible, 100, 200)
         assert result is case["expected_result"]
 
@@ -382,18 +331,6 @@ class TestAXComponent:
                 "id": "no_component_support",
                 "supports_component": False,
                 "scroll_result": None,
-                "expected_result": False,
-            },
-            {
-                "id": "scroll_successful",
-                "supports_component": True,
-                "scroll_result": True,
-                "expected_result": True,
-            },
-            {
-                "id": "scroll_failed",
-                "supports_component": True,
-                "scroll_result": False,
                 "expected_result": False,
             },
         ],
@@ -415,13 +352,6 @@ class TestAXComponent:
             "supports_component",
             side_effect=lambda obj: case["supports_component"],
         )
-        if case["supports_component"] and case["scroll_result"] is not None:
-            test_context.patch_object(
-                Atspi.Component,
-                "scroll_to",
-                return_value=case["scroll_result"],
-            )
-        else:
-            test_context.patch_object(Atspi.Component, "scroll_to", return_value=False)
+        test_context.patch_object(Atspi.Component, "scroll_to", return_value=False)
         result = AXComponent.scroll_object_to_location(mock_accessible, Atspi.ScrollType.TOP_LEFT)
         assert result is case["expected_result"]

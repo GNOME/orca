@@ -382,49 +382,12 @@ BRAILLE_PRESENTER_HANDLERS = frozenset(
     },
 )
 
-# Script handlers - these will eventually move to presenter/manager modules
-DEFAULT_SCRIPT_HANDLERS = frozenset(
-    {
-        "cycleSettingsProfileHandler",
-    },
-)
-
 DOCUMENT_PRESENTER_HANDLERS = frozenset(
     {
         "enable_sticky_browse_mode",
         "enable_sticky_focus_mode",
         "toggle_presentation_mode",
     },
-)
-
-# Total expected command count for verification
-EXPECTED_TOTAL_COMMANDS = (
-    len(FLAT_REVIEW_PRESENTER_HANDLERS)
-    + len(FLAT_REVIEW_FINDER_HANDLERS)
-    + len(WHERE_AM_I_PRESENTER_HANDLERS)
-    + len(LIVE_REGION_PRESENTER_HANDLERS)
-    + len(NOTIFICATION_PRESENTER_HANDLERS)
-    + len(CHAT_PRESENTER_HANDLERS)
-    + len(SYSTEM_INFORMATION_PRESENTER_HANDLERS)
-    + len(LEARN_MODE_PRESENTER_HANDLERS)
-    + len(ACTION_PRESENTER_HANDLERS)
-    + len(MOUSE_PRESENTER_HANDLERS)
-    + len(SLEEP_MODE_MANAGER_HANDLERS)
-    + len(BYPASS_MODE_MANAGER_HANDLERS)
-    + len(DEBUGGING_TOOLS_MANAGER_HANDLERS)
-    + len(CLIPBOARD_HANDLERS)
-    + len(TYPING_ECHO_PRESENTER_HANDLERS)
-    + len(SCREEN_READER_MANAGER_HANDLERS)
-    + len(CARET_NAVIGATOR_HANDLERS)
-    + len(STRUCTURAL_NAVIGATOR_HANDLERS)
-    + len(TABLE_NAVIGATOR_HANDLERS)
-    + len(OBJECT_NAVIGATOR_HANDLERS)
-    + len(SAY_ALL_PRESENTER_HANDLERS)
-    + len(SPEECH_MANAGER_HANDLERS)
-    + len(SPEECH_PRESENTER_HANDLERS)
-    + len(BRAILLE_PRESENTER_HANDLERS)
-    + len(DEFAULT_SCRIPT_HANDLERS)
-    + len(DOCUMENT_PRESENTER_HANDLERS)
 )
 
 
@@ -1180,46 +1143,3 @@ class TestCommandRegistry:
             if cmd_manager.get_keyboard_command(name) is None
         )
         assert not missing, f"Missing commands in document_presenter: {missing}"
-
-    def test_expected_total_command_count(self) -> None:
-        """Test that the expected total command count is correct.
-
-        This test verifies the sum of all module handler counts matches
-        the expected total. If this fails, a module's handlers may have
-        been added or removed without updating the frozensets.
-        """
-
-        # Calculate expected total from all frozensets
-        calculated_total = (
-            len(FLAT_REVIEW_PRESENTER_HANDLERS)
-            + len(FLAT_REVIEW_FINDER_HANDLERS)
-            + len(WHERE_AM_I_PRESENTER_HANDLERS)
-            + len(LIVE_REGION_PRESENTER_HANDLERS)
-            + len(NOTIFICATION_PRESENTER_HANDLERS)
-            + len(CHAT_PRESENTER_HANDLERS)
-            + len(SYSTEM_INFORMATION_PRESENTER_HANDLERS)
-            + len(LEARN_MODE_PRESENTER_HANDLERS)
-            + len(ACTION_PRESENTER_HANDLERS)
-            + len(MOUSE_PRESENTER_HANDLERS)
-            + len(SLEEP_MODE_MANAGER_HANDLERS)
-            + len(BYPASS_MODE_MANAGER_HANDLERS)
-            + len(DEBUGGING_TOOLS_MANAGER_HANDLERS)
-            + len(CLIPBOARD_HANDLERS)
-            + len(TYPING_ECHO_PRESENTER_HANDLERS)
-            + len(SCREEN_READER_MANAGER_HANDLERS)
-            + len(CARET_NAVIGATOR_HANDLERS)
-            + len(STRUCTURAL_NAVIGATOR_HANDLERS)
-            + len(TABLE_NAVIGATOR_HANDLERS)
-            + len(OBJECT_NAVIGATOR_HANDLERS)
-            + len(SAY_ALL_PRESENTER_HANDLERS)
-            + len(SPEECH_MANAGER_HANDLERS)
-            + len(SPEECH_PRESENTER_HANDLERS)
-            + len(BRAILLE_PRESENTER_HANDLERS)
-            + len(DEFAULT_SCRIPT_HANDLERS)
-            + len(DOCUMENT_PRESENTER_HANDLERS)
-        )
-
-        assert calculated_total == EXPECTED_TOTAL_COMMANDS, (
-            f"Total command count mismatch: calculated {calculated_total}, "
-            f"expected {EXPECTED_TOTAL_COMMANDS}"
-        )

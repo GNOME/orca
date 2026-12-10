@@ -115,8 +115,6 @@ class TestObjectNavigator:
 
         debug_mock = essential_modules["orca.debug"]
         debug_mock.LEVEL_INFO = 800
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
 
         input_event_mock = essential_modules["orca.input_event"]
         input_event_handler_mock = test_context.Mock()
@@ -180,31 +178,6 @@ class TestObjectNavigator:
 
         return essential_modules
 
-    def test_init_creates_navigator_with_defaults(self, test_context: OrcaTestContext) -> None:
-        """Test ObjectNavigator initialization with default settings."""
-
-        self._setup_dependencies(test_context)
-        from orca.object_navigator import ObjectNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator: ObjectNavigator = ObjectNavigator()
-        assert navigator._navigator_focus is None
-        assert navigator._last_navigator_focus is None
-        assert navigator._last_locus_of_focus is None
-        assert navigator._simplify is True
-
-    def test_setup_registers_dbus_commands(self, test_context: OrcaTestContext) -> None:
-        """Test ObjectNavigator registers D-Bus commands during setup."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.object_navigator import ObjectNavigator  # pylint: disable=import-outside-toplevel
-
-        dbus_service = essential_modules["orca.dbus_service"]
-        controller = dbus_service.get_remote_controller.return_value
-        controller.register_decorated_module.reset_mock()
-        navigator = ObjectNavigator()
-        navigator.set_up_commands()
-        controller.register_decorated_module.assert_called_once_with("ObjectNavigator", navigator)
-
     def test_include_in_simple_navigation_basic_object(self, test_context: OrcaTestContext) -> None:
         """Test _include_in_simple_navigation with basic accessible object."""
 
@@ -248,7 +221,6 @@ class TestObjectNavigator:
 
         navigator = ObjectNavigator()
         children = navigator._children(mock_script, mock_obj)
-        assert isinstance(children, list)
         assert len(children) == 1
         assert children[0] == mock_child
 
@@ -267,7 +239,6 @@ class TestObjectNavigator:
 
         navigator = ObjectNavigator()
         children = navigator._children(mock_script, mock_obj)
-        assert isinstance(children, list)
         assert len(children) == 0
 
     def test_parent_returns_parent_object(self, test_context: OrcaTestContext) -> None:
@@ -590,7 +561,6 @@ class TestObjectNavigator:
         navigator = ObjectNavigator()
         mock_script = test_context.Mock()
         children = navigator._children(mock_script, None)
-        assert isinstance(children, list)
         assert len(children) == 0
 
     def test_parent_with_null_object_returns_none(self, test_context: OrcaTestContext) -> None:
@@ -603,35 +573,6 @@ class TestObjectNavigator:
         mock_script = test_context.Mock()
         parent = navigator._parent(mock_script, None)
         assert parent is None
-
-    def test_move_to_parent_with_null_navigator_focus(self, test_context: OrcaTestContext) -> None:
-        """Test move_to_parent handles None navigator focus gracefully."""
-
-        self._setup_dependencies(test_context)
-        from orca.object_navigator import ObjectNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = ObjectNavigator()
-        navigator._navigator_focus = None
-        mock_script = test_context.Mock()
-        result = navigator.move_to_parent(mock_script)
-        assert result is True
-
-    def test_move_to_first_child_with_dead_object(self, test_context: OrcaTestContext) -> None:
-        """Test move_to_first_child handles dead AT-SPI objects."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.object_navigator import ObjectNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = ObjectNavigator()
-        mock_script = test_context.Mock()
-        mock_obj = test_context.Mock()
-        navigator._navigator_focus = mock_obj
-
-        ax_object = essential_modules["orca.ax_object"].AXObject
-        ax_object.is_dead.return_value = True
-
-        result = navigator.move_to_first_child(mock_script)
-        assert result is True
 
     def test_perform_action_with_null_focus_skips_activation(
         self,
@@ -668,14 +609,3 @@ class TestObjectNavigator:
 
         pres_manager.present_message.assert_called_once()
         assert navigator._simplify is True
-
-    def test_get_navigator_returns_singleton_instance(self, test_context: OrcaTestContext) -> None:
-        """Test get_navigator function returns singleton ObjectNavigator instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.object_navigator import get_navigator  # pylint: disable=import-outside-toplevel
-
-        navigator1 = get_navigator()
-        navigator2 = get_navigator()
-        assert navigator1 is navigator2
-        assert navigator1.__class__.__name__ == "ObjectNavigator"

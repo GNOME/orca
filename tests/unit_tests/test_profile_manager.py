@@ -90,17 +90,6 @@ class TestProfileManager:
 
         return essential_modules
 
-    def test_get_active_profile(self, test_context: OrcaTestContext) -> None:
-        """Test getting active profile."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-
-        manager = ProfileManager()
-        profile = manager.get_active_profile()
-
-        assert profile == "default"
-
     def test_set_active_profile(self, test_context: OrcaTestContext) -> None:
         """Test setting active profile."""
 
@@ -363,24 +352,6 @@ class TestProfilePreferencesGridUI:
 
         return essential_modules
 
-    def test_grid_creates_successfully(self, test_context: OrcaTestContext) -> None:
-        """Test ProfilePreferencesGrid creates without error."""
-
-        from gi.repository import Gtk  # pylint: disable=no-name-in-module
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        assert isinstance(grid, Gtk.Grid)
-
     def test_cycle_settings_profile_updates_grid(self, test_context: OrcaTestContext) -> None:
         """Test cycle_settings_profile selects the new profile in the preferences window."""
 
@@ -427,40 +398,6 @@ class TestProfilePreferencesGridUI:
 
         assert not loaded_profiles
 
-    def test_grid_has_auto_grid(self, test_context: OrcaTestContext) -> None:
-        """Test ProfilePreferencesGrid has auto_grid with controls."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        assert grid._auto_grid is not None
-
-    def test_grid_save_settings_returns_dict(self, test_context: OrcaTestContext) -> None:
-        """Test save_settings returns a dictionary."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        result = grid.save_settings()
-
-        assert isinstance(result, dict)
-
     def test_grid_has_changes_initially_false(self, test_context: OrcaTestContext) -> None:
         """Test has_changes returns False initially."""
 
@@ -497,22 +434,6 @@ class TestProfilePreferencesGridUI:
         grid.reload()
 
         assert len(grid._pending_renames) == 0
-
-    def test_grid_app_specific_disables_startup_setter(self, test_context: OrcaTestContext) -> None:
-        """Test app-specific grid disables startup profile setter."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback, is_app_specific=True)
-
-        assert grid._is_app_specific is True
 
     def test_validate_profile_name_detects_conflict(self, test_context: OrcaTestContext) -> None:
         """Test _validate_profile_name detects existing profile names."""

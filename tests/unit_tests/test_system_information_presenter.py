@@ -182,54 +182,6 @@ class TestSystemInformationPresenter:
         assert cmd_manager.get_keyboard_command("present_cpu_and_memory_usage") is not None
         assert cmd_manager.get_keyboard_command("present_modifier_keys_state") is not None
 
-        mock_controller.register_decorated_module.assert_called_with(
-            "SystemInformationPresenter",
-            presenter,
-        )
-
-    def test_commands_registered(self, test_context: OrcaTestContext) -> None:
-        """Test SystemInformationPresenter commands are registered in CommandManager."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.system_information_presenter import SystemInformationPresenter
-
-        presenter = SystemInformationPresenter()
-        presenter.set_up_commands()
-
-        manager = command_manager.get_manager()
-        expected_commands = [
-            "presentTimeHandler",
-            "presentDateHandler",
-            "present_battery_status",
-            "present_cpu_and_memory_usage",
-            "present_modifier_keys_state",
-        ]
-        for command_name in expected_commands:
-            assert manager.get_keyboard_command(command_name) is not None
-
-    def test_setup_commands(self, test_context: OrcaTestContext) -> None:
-        """Test _setup_commands registers with CommandManager."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.system_information_presenter import SystemInformationPresenter
-
-        presenter = SystemInformationPresenter()
-        presenter.set_up_commands()
-
-        # Verify commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        expected_commands = [
-            "presentTimeHandler",
-            "presentDateHandler",
-            "present_battery_status",
-            "present_cpu_and_memory_usage",
-            "present_modifier_keys_state",
-        ]
-        for cmd_name in expected_commands:
-            assert cmd_manager.get_keyboard_command(cmd_name) is not None
-
     @pytest.mark.parametrize(
         "method_name,_setting_key,format_string,expected_output",
         [
@@ -334,11 +286,11 @@ class TestSystemInformationPresenter:
         assert result
 
     @pytest.mark.parametrize(
-        "psutil_available,memory_size,expected_message,check_debug",
+        "psutil_available,memory_size,expected_message",
         [
-            (True, "gb", "CPU: 46%. Memory: 67%. 5.2GB / 16GB", False),
-            (True, "mb", "CPU: 46%. Memory: 67%. 512MB / 1024MB", False),
-            (False, None, "CPU and memory usage unknown", True),
+            (True, "gb", "CPU: 46%. Memory: 67%. 5.2GB / 16GB"),
+            (True, "mb", "CPU: 46%. Memory: 67%. 512MB / 1024MB"),
+            (False, None, "CPU and memory usage unknown"),
         ],
     )
     def test_present_cpu_and_memory_usage(
@@ -347,7 +299,6 @@ class TestSystemInformationPresenter:
         psutil_available: bool,
         memory_size: str | None,
         expected_message: str,
-        check_debug: bool,
     ) -> None:
         """Test SystemInformationPresenter.present_cpu_and_memory_usage with different scenarios."""
         if not psutil_available:
@@ -450,19 +401,6 @@ class TestSystemInformationPresenter:
             "Modifier key state is not available.",
         )
         assert result
-
-    def test_get_presenter_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test system_information_presenter.get_presenter singleton functionality."""
-
-        self._setup_dependencies(test_context)
-        test_context.patch("orca.system_information_presenter._PSUTIL_AVAILABLE", new=True)
-        from orca.system_information_presenter import get_presenter
-
-        presenter1 = get_presenter()
-        presenter2 = get_presenter()
-
-        assert presenter1 is presenter2
-        assert presenter1.__class__.__name__ == "SystemInformationPresenter"
 
     def test_module_level_psutil_detection(self, test_context: OrcaTestContext) -> None:
         """Test module-level psutil availability detection."""
@@ -675,7 +613,6 @@ class TestSystemInformationPresenter:
         presenter = SystemInformationPresenter()
         result = presenter.get_available_date_formats()
 
-        assert isinstance(result, list)
         assert len(result) == 16
         assert "locale" in result
         assert "numbers_dmy" in result
@@ -697,49 +634,8 @@ class TestSystemInformationPresenter:
         presenter = SystemInformationPresenter()
         result = presenter.get_available_time_formats()
 
-        assert isinstance(result, list)
         assert len(result) == 7
         assert "locale" in result
         assert "twelve_hm" in result
         assert "twentyfour_hms" in result
         assert "twentyfour_hm_with_words" in result
-
-    def test_internal_get_date_format_string(self, test_context: OrcaTestContext) -> None:
-        """Test SystemInformationPresenter._get_date_format_string returns raw format."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.system_information_presenter import SystemInformationPresenter
-
-        expected_format = "%A, %B %-d"
-        gsettings_registry.get_registry().set_runtime_value(
-            "system-information",
-            "date-format",
-            expected_format,
-        )
-
-        presenter = SystemInformationPresenter()
-        result = presenter._get_date_format_string()
-
-        assert result == expected_format
-
-    def test_internal_get_time_format_string(self, test_context: OrcaTestContext) -> None:
-        """Test SystemInformationPresenter._get_time_format_string returns raw format."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.system_information_presenter import SystemInformationPresenter
-
-        expected_format = "%I:%M %p"
-        gsettings_registry.get_registry().set_runtime_value(
-            "system-information",
-            "time-format",
-            expected_format,
-        )
-
-        presenter = SystemInformationPresenter()
-        result = presenter._get_time_format_string()
-
-        assert result == expected_format

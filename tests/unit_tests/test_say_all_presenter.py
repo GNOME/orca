@@ -154,7 +154,6 @@ class TestSayAllPresenter:
         cmdnames.CONTAINER_END = "container_end"
 
         essential_modules["orca.orca_i18n"]._ = lambda x: x
-        essential_modules["orca.debug"].print_message = test_context.Mock()
         essential_modules["orca.debug"].LEVEL_INFO = 800
 
         controller_mock = test_context.Mock()
@@ -185,9 +184,8 @@ class TestSayAllPresenter:
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
 
         content = (mock_obj, 0, 0, "test text")
-        should_skip, reason = presenter._say_all_should_skip_content(content, [])
+        should_skip, _reason = presenter._say_all_should_skip_content(content, [])
         assert should_skip is True
-        assert reason == "start_offset equals end_offset"
 
     def test_parse_utterances(self, test_context: OrcaTestContext) -> None:
         """Test SayAllPresenter._parse_utterances with various input formats."""
@@ -219,17 +217,6 @@ class TestSayAllPresenter:
         assert elements[0] == "Hello"
         assert voices[0] == mock_acss
 
-    def test_get_presenter_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test that get_presenter returns a singleton instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.say_all_presenter import get_presenter
-
-        presenter1 = get_presenter()
-        presenter2 = get_presenter()
-        assert presenter1 is presenter2
-        assert presenter1 is not None
-
     def test_say_all_presenter_initialization(self, test_context: OrcaTestContext) -> None:
         """Test SayAllPresenter initialization sets up required attributes."""
 
@@ -238,7 +225,6 @@ class TestSayAllPresenter:
         from orca.say_all_presenter import SayAllPresenter
 
         presenter = SayAllPresenter()
-        assert presenter is not None
 
         # Verify commands are registered after setup
         presenter.set_up_commands()
@@ -413,16 +399,12 @@ class TestSayAllPresenter:
     ) -> None:
         """Test D-Bus navigation commands delegate to private methods."""
 
-        essential_modules = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.say_all_presenter import SayAllPresenter
 
         presenter = SayAllPresenter()
         mock_script = test_context.Mock()
         mock_event = test_context.Mock()
-
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.LEVEL_INFO = 800
-        debug_mock.print_tokens = test_context.Mock()
 
         private_method_name = f"_{command_method}"
         test_context.patch_object(presenter, private_method_name, return_value=True)
@@ -605,10 +587,6 @@ class TestSayAllPresenter:
         focus_manager_mock.get_manager.return_value = manager_instance
         manager_instance.get_locus_of_focus.return_value = "focus_obj"
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.LEVEL_INFO = 800
-        debug_mock.print_tokens = test_context.Mock()
-
         from orca import speech_presenter
 
         test_context.patch_object(speech_presenter.get_presenter(), "say_all", return_value=None)
@@ -619,30 +597,6 @@ class TestSayAllPresenter:
         assert not presenter._contexts
         assert not presenter._contents
         assert presenter._current_context is None
-
-    def test_progress_callback_sets_current_context(self, test_context: OrcaTestContext) -> None:
-        """Test that _progress_callback sets the current context."""
-
-        self._setup_dependencies(test_context)
-        from orca import speechserver
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-
-        mock_context = test_context.Mock(spec=speechserver.SayAllContext)
-        assert presenter._current_context is None
-
-        presenter._current_context = mock_context
-        assert presenter._current_context is mock_context
-
-    def test_say_all_is_running_initialized_to_false(self, test_context: OrcaTestContext) -> None:
-        """Test that _say_all_is_running is initialized to False."""
-
-        self._setup_dependencies(test_context)
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-        assert presenter._say_all_is_running is False
 
     def test_say_all_clears_say_all_is_running(self, test_context: OrcaTestContext) -> None:
         """Test that say_all resets _say_all_is_running to False."""

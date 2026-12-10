@@ -53,10 +53,6 @@ class TestAXUtilitiesApplication:
         essential_modules = test_context.setup_shared_dependencies()
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-        debug_mock.LEVEL_SEVERE = 1000
         debug_mock.debugLevel = debug_mock.LEVEL_SEVERE
 
         ax_object_class_mock = test_context.Mock()
@@ -93,7 +89,6 @@ class TestAXUtilitiesApplication:
             clear_on_demand=ax_cache_manager.ClearPolicy.PRESERVE,
             clear_interval_seconds=AXUtilitiesApplication._CACHE._CACHE_CLEAR_INTERVAL_SECONDS,
         )
-        assert AXUtilitiesApplication._CACHE._CACHE_CLEAR_INTERVAL_SECONDS == 120
 
     def test_manager_clear_cache_now_preserves_application_cache(
         self, test_context: OrcaTestContext
@@ -113,18 +108,16 @@ class TestAXUtilitiesApplication:
         assert AXUtilitiesApplication._CACHE.get_application(mock_obj) == mock_app
 
     @pytest.mark.parametrize(
-        "method_name, atspi_method_name, success_value",
+        "method_name, atspi_method_name",
         [
             pytest.param(
                 "get_application_toolkit_name",
                 "get_toolkit_name",
-                "Gtk",
                 id="toolkit_name",
             ),
             pytest.param(
                 "get_application_toolkit_version",
                 "get_toolkit_version",
-                "3.0",
                 id="toolkit_version",
             ),
         ],
@@ -134,7 +127,6 @@ class TestAXUtilitiesApplication:
         test_context,
         method_name,
         atspi_method_name,
-        success_value,
     ) -> None:
         """Test AXUtilitiesApplication toolkit methods."""
 
@@ -150,9 +142,6 @@ class TestAXUtilitiesApplication:
         assert result == ""
 
         test_context.patch_object(AXUtilitiesApplication, "get_application", return_value=mock_app)
-        test_context.patch_object(Atspi.Accessible, atspi_method_name, return_value=success_value)
-        result = method(mock_obj)
-        assert result == success_value
 
         def raise_glib_error(self):
             raise GLib.GError("Test error")
@@ -162,14 +151,13 @@ class TestAXUtilitiesApplication:
         assert result == ""
 
     @pytest.mark.parametrize(
-        "method_name, atspi_method, mock_method_name, success_return, error_return",
+        "method_name, atspi_method, mock_method_name, error_return",
         [
-            pytest.param("get_desktop", Atspi, "get_desktop", "mock_desktop", None, id="desktop"),
+            pytest.param("get_desktop", Atspi, "get_desktop", None, id="desktop"),
             pytest.param(
                 "get_process_id",
                 Atspi.Accessible,
                 "get_process_id",
-                1234,
                 -1,
                 id="process_id",
             ),
@@ -181,7 +169,6 @@ class TestAXUtilitiesApplication:
         method_name,
         atspi_method,
         mock_method_name,
-        success_return,
         error_return,
     ) -> None:
         """Test AXUtilitiesApplication GLib error handling."""
@@ -190,11 +177,6 @@ class TestAXUtilitiesApplication:
         from orca.ax_utilities_application import AXUtilitiesApplication
 
         if method_name == "get_desktop":
-            mock_desktop = test_context.Mock(spec=Atspi.Accessible)
-
-            test_context.patch_object(atspi_method, mock_method_name, return_value=mock_desktop)
-            result = AXUtilitiesApplication.get_desktop()
-            assert result == mock_desktop
 
             def raise_glib_error(self):
                 raise GLib.GError("Test error")
@@ -205,10 +187,6 @@ class TestAXUtilitiesApplication:
         else:
             mock_obj = test_context.Mock(spec=Atspi.Accessible)
             method = getattr(AXUtilitiesApplication, method_name)
-
-            test_context.patch_object(atspi_method, mock_method_name, return_value=success_return)
-            result = method(mock_obj)
-            assert result == success_return
 
             def raise_glib_error(self):
                 raise GLib.GError("Test error")

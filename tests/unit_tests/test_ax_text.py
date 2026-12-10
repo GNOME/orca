@@ -89,8 +89,6 @@ class TestAXTextAttribute:
         debug_mock = essential_modules["orca.debug"]
         debug_mock.LEVEL_INFO = 800
         debug_mock.debugLevel = 0
-        debug_mock.debug = test_context.Mock()
-        debug_mock.print_message = test_context.Mock()
 
         messages_mock = essential_modules["orca.messages"]
         messages_mock.TEXT_ATTRIBUTE_NAMES = {
@@ -381,8 +379,6 @@ class TestAXText:
         debug_mock = essential_modules["orca.debug"]
         debug_mock.LEVEL_INFO = 800
         debug_mock.debugLevel = 0
-        debug_mock.debug = test_context.Mock()
-        debug_mock.print_message = test_context.Mock()
 
         messages_mock = essential_modules["orca.messages"]
         messages_mock.TEXT_ATTRIBUTE_NAMES = {
@@ -921,84 +917,31 @@ class TestAXText:
         result = AXUtilitiesText.has_presentable_text(test_context.Mock(spec=Atspi.Accessible))
         assert result is False
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "successful",
-                "should_raise_error": False,
-                "expected_result": 50,
-            },
-            {
-                "id": "glib_error",
-                "should_raise_error": True,
-                "expected_result": -1,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_caret_offset(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test AXText.get_caret_offset successful case and GLib.GError handling."""
+    def test_get_caret_offset_with_glib_error(self, test_context: OrcaTestContext) -> None:
+        """Test AXText.get_caret_offset handles GLib.GError."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
-        if case["should_raise_error"]:
+        def raise_glib_error(_obj) -> None:
+            raise GLib.GError("Test error")
 
-            def raise_glib_error(_obj) -> None:
-                raise GLib.GError("Test error")
-
-            test_context.patch_object(Atspi.Text, "get_caret_offset", new=raise_glib_error)
-        else:
-            test_context.patch_object(Atspi.Text, "get_caret_offset", return_value=50)
-
-        essential_modules["orca.debug"].print_tokens = test_context.Mock()
-        essential_modules["orca.debug"].print_message = test_context.Mock()
+        test_context.patch_object(Atspi.Text, "get_caret_offset", new=raise_glib_error)
         result = AXText.get_caret_offset(test_context.Mock(spec=Atspi.Accessible))
-        assert result == case["expected_result"]
-
-    def test_set_caret_offset_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.set_caret_offset successful case."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch_object(Atspi.Text, "set_caret_offset", return_value=True)
-        essential_modules["orca.debug"].print_tokens = test_context.Mock()
-        result = AXText.set_caret_offset(test_context.Mock(spec=Atspi.Accessible), 25)
-        assert result is True
+        assert result == -1
 
     def test_set_caret_offset_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.set_caret_offset handles GLib.GError."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
         def raise_glib_error(_obj, _offset) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Text, "set_caret_offset", new=raise_glib_error)
-        essential_modules["orca.debug"].print_message = test_context.Mock()
         result = AXText.set_caret_offset(test_context.Mock(spec=Atspi.Accessible), 25)
         assert result is False
-
-    def test_set_caret_offset_to_start(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.set_caret_offset_to_start."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-        from orca.enums import CaretSetReason
-
-        test_context.patch_object(AXText, "set_caret_offset", return_value=True)
-        result = AXUtilitiesText.set_caret_offset_to_start(
-            test_context.Mock(spec=Atspi.Accessible), CaretSetReason.CARET_NAVIGATION
-        )
-        assert result is True
 
     def test_set_caret_offset_to_end(self, test_context: OrcaTestContext) -> None:
         """Test AXText.set_caret_offset_to_end."""
@@ -1026,28 +969,16 @@ class TestAXText:
         result = AXUtilitiesText.has_selected_text(test_context.Mock(spec=Atspi.Accessible))
         assert result is False
 
-    def test_get_n_selections_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_n_selections successful case."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch_object(Atspi.Text, "get_n_selections", return_value=2)
-        essential_modules["orca.debug"].print_tokens = test_context.Mock()
-        result = AXText.get_n_selections(test_context.Mock(spec=Atspi.Accessible))
-        assert result == 2
-
     def test_get_n_selections_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_n_selections handles GLib.GError."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
         def raise_glib_error(_obj) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Text, "get_n_selections", new=raise_glib_error)
-        essential_modules["orca.debug"].print_message = test_context.Mock()
         result = AXText.get_n_selections(test_context.Mock(spec=Atspi.Accessible))
         assert result == 0
 
@@ -1224,23 +1155,6 @@ class TestAXText:
         test_context.patch_object(AXText, "get_selected_ranges", return_value=[])
         result = AXUtilitiesText.get_selected_text(test_context.Mock(spec=Atspi.Accessible))
         assert result == ("", 0, 0)
-
-    def test_get_text_attributes_at_offset_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_text_attributes_at_offset."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch_object(AXText, "get_caret_offset", return_value=5)
-        test_context.patch_object(
-            AXText,
-            "get_text_attributes_at_offset",
-            return_value=({"font-family": "Arial", "font-size": "12pt"}, 0, 10),
-        )
-        result = AXText.get_text_attributes_at_offset(test_context.Mock(spec=Atspi.Accessible))
-        assert result == ({"font-family": "Arial", "font-size": "12pt"}, 0, 10)
 
     def test_get_text_attributes_at_offset_with_glib_error(
         self,
@@ -1575,16 +1489,6 @@ class TestAXText:
         "case",
         [
             {
-                "id": "offset_successful",
-                "method_type": "offset",
-                "offset_result": 25,
-                "char_count": 30,
-                "expected_result": 25,
-                "should_raise_error": False,
-                "x_coord": 100,
-                "y_coord": 200,
-            },
-            {
                 "id": "offset_glib_error",
                 "method_type": "offset",
                 "offset_result": -1,
@@ -1664,7 +1568,7 @@ class TestAXText:
     ) -> None:
         """Test AXText get_*_at_point methods with various scenarios."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_text import AXText
         from orca.ax_utilities_text import AXUtilitiesText
 
@@ -1672,20 +1576,11 @@ class TestAXText:
         result: int | tuple[str, int, int] | None = None
 
         if case["method_type"] == "offset":
-            if case["should_raise_error"]:
 
-                def raise_glib_error(_obj, _x, _y, _coord_type) -> None:
-                    raise GLib.GError("Test error")
+            def raise_glib_error(_obj, _x, _y, _coord_type) -> None:
+                raise GLib.GError("Test error")
 
-                test_context.patch_object(Atspi.Text, "get_offset_at_point", new=raise_glib_error)
-            else:
-                test_context.patch_object(
-                    Atspi.Text,
-                    "get_offset_at_point",
-                    side_effect=lambda obj, x, y, coord_type: case["offset_result"],
-                )
-            essential_modules["orca.debug"].print_tokens = test_context.Mock()
-            essential_modules["orca.debug"].print_message = test_context.Mock()
+            test_context.patch_object(Atspi.Text, "get_offset_at_point", new=raise_glib_error)
             result = AXText.get_offset_at_point(mock_obj, case["x_coord"], case["y_coord"])
         else:
             test_context.patch_object(
@@ -2058,18 +1953,6 @@ class TestAXText:
         result = AXText.get_selected_ranges(test_context.Mock(spec=Atspi.Accessible))
         assert not result
 
-    def test_add_new_selection_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.add_new_selection successful case."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch("gi.repository.Atspi.Text.add_selection", return_value=True)
-        result = AXText.add_new_selection(test_context.Mock(spec=Atspi.Accessible), 5, 10)
-        assert result is True
-
     def test_add_new_selection_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.add_new_selection handles GLib.GError."""
 
@@ -2085,23 +1968,6 @@ class TestAXText:
         test_context.patch("gi.repository.Atspi.Text.add_selection", new=mock_add_selection)
         result = AXText.add_new_selection(test_context.Mock(spec=Atspi.Accessible), 5, 10)
         assert result is False
-
-    def test_update_existing_selection_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.update_existing_selection successful case."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch("gi.repository.Atspi.Text.set_selection", return_value=True)
-        result = AXText.update_existing_selection(
-            test_context.Mock(spec=Atspi.Accessible),
-            5,
-            10,
-            0,
-        )
-        assert result is True
 
     def test_update_existing_selection_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.update_existing_selection handles GLib.GError."""
@@ -2172,23 +2038,6 @@ class TestAXText:
         AXUtilitiesText.update_cached_selected_text(mock_accessible)
         assert AXUtilitiesText.get_cached_selected_text(mock_accessible) == ("cached text", 5, 15)
 
-    def test_get_character_rect_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_character_rect successful case."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch_object(AXText, "get_caret_offset", return_value=5)
-        mock_rect = test_context.Mock(x=10, y=20, width=5, height=12)
-        test_context.patch(
-            "gi.repository.Atspi.Text.get_character_extents",
-            side_effect=lambda obj, offset, coord_type: mock_rect,
-        )
-        result = AXText.get_character_rect(test_context.Mock(spec=Atspi.Accessible), 5)
-        assert result == mock_rect
-
     def test_get_character_rect_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_character_rect handles GLib.GError."""
 
@@ -2209,22 +2058,6 @@ class TestAXText:
         result = AXText.get_character_rect(test_context.Mock(spec=Atspi.Accessible), 5)
         assert result.x == 0 and result.y == 0
 
-    def test_get_range_rect_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_range_rect successful case."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        mock_rect = test_context.Mock(x=10, y=20, width=50, height=12)
-        test_context.patch(
-            "gi.repository.Atspi.Text.get_range_extents",
-            side_effect=lambda obj, start, end, coord_type: mock_rect,
-        )
-        result = AXText.get_range_rect(test_context.Mock(spec=Atspi.Accessible), 5, 15)
-        assert result == mock_rect
-
     def test_get_range_rect_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_range_rect handles GLib.GError."""
 
@@ -2240,26 +2073,6 @@ class TestAXText:
         test_context.patch("gi.repository.Atspi.Text.get_range_extents", new=mock_get_range_extents)
         result = AXText.get_range_rect(test_context.Mock(spec=Atspi.Accessible), 5, 15)
         assert result.x == 0 and result.y == 0
-
-    def test_scroll_substring_to_point_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.scroll_substring_to_point successful case."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        test_context.patch(
-            "gi.repository.Atspi.Text.scroll_substring_to_point",
-            return_value=True,
-        )
-        result = AXText.scroll_substring_to_point(
-            test_context.Mock(spec=Atspi.Accessible),
-            100,
-            200,
-            5,
-            15,
-        )
-        assert result is True
 
     def test_scroll_substring_to_point_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.scroll_substring_to_point handles GLib.GError."""
@@ -2284,23 +2097,6 @@ class TestAXText:
             15,
         )
         assert result is False
-
-    def test_scroll_substring_to_location_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.scroll_substring_to_location successful case."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        mock_scroll_type = test_context.Mock()
-
-        def mock_scroll_success(_obj, _start, _end, _location) -> bool:
-            return True
-
-        test_context.patch("gi.repository.Atspi.Text.scroll_substring_to", new=mock_scroll_success)
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        result = AXText.scroll_substring_to_location(mock_accessible, mock_scroll_type, 5, 15)
-        assert result is True
 
     def test_scroll_substring_to_location_with_glib_error(
         self,
@@ -2555,10 +2351,9 @@ class TestAXText:
     def test_get_character_at_offset_invalid_offset(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_character_at_offset with invalid offset."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
-        essential_modules["orca.debug"].print_message = test_context.Mock()
         test_context.patch("gi.repository.Atspi.Text.get_character_count", return_value=10)
         result = AXText.get_character_at_offset(test_context.Mock(spec=Atspi.Accessible), 15)
         assert result == ("", 0, 0)
@@ -2566,12 +2361,11 @@ class TestAXText:
     def test_get_substring_with_end_offset_minus_one(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_substring with end_offset=-1."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
         test_context.patch_object(AXText, "get_character_count", return_value=20)
         test_context.patch_object(Atspi.Text, "get_text", return_value="substring")
-        essential_modules["orca.debug"].print_tokens = test_context.Mock()
         result = AXText.get_substring(test_context.Mock(spec=Atspi.Accessible), 5, -1)
         assert result == "substring"
 

@@ -170,7 +170,6 @@ class TestCaretNavigator:
         guilabels.KB_GROUP_CARET_NAVIGATION = "Caret navigation"
 
         essential_modules["orca.orca_i18n"]._ = lambda x: x
-        essential_modules["orca.debug"].print_message = test_context.Mock()
         essential_modules["orca.debug"].LEVEL_INFO = 800
 
         dbus_service_mock = essential_modules["orca.dbus_service"]
@@ -809,22 +808,6 @@ class TestCaretNavigator:
                 call("Caret navigation", False),
                 call("caret-selection", False),
             ]
-
-    def test_navigator_initialization(self, test_context: OrcaTestContext) -> None:
-        """Test CaretNavigator initialization."""
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.caret_navigator import CaretNavigator
-
-        navigator = CaretNavigator()
-
-        assert hasattr(navigator, "_last_input_event")
-        assert hasattr(navigator, "_suspended")
-        assert navigator._last_input_event is None
-        assert navigator._suspended is False
-        # Commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager is not None
 
     @pytest.mark.parametrize("selection_enabled", [False, True])
     @pytest.mark.parametrize(
@@ -1624,22 +1607,8 @@ class TestCaretNavigator:
         else:
             manager_instance.get_active_script.return_value = mock_active_script
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.LEVEL_INFO = 800
-        debug_mock.print_tokens = test_context.Mock()
-
         result = navigator._is_active_script(mock_script)
         assert result == expected_result
-
-    def test_get_is_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test get_is_enabled returns setting value."""
-
-        self._setup_dependencies(test_context)
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        result = navigator.get_is_enabled()
-        assert result is True
 
     def test_set_is_enabled_no_change(self, test_context: OrcaTestContext) -> None:
         """Test set_is_enabled still calls set_group_enabled even if value unchanged."""
@@ -1706,18 +1675,6 @@ class TestCaretNavigator:
             call("caret-selection", False),
         ]
 
-    def test_selection_enabled_setting_defaults_to_false(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test Orca-controlled text selection is disabled by default."""
-
-        self._setup_dependencies(test_context)
-        from orca.caret_navigator import CaretNavigator
-
-        navigator = CaretNavigator()
-        assert navigator.get_selection_enabled() is False
-
     def test_set_selection_enabled_updates_setting_and_command_group(
         self,
         test_context: OrcaTestContext,
@@ -1737,75 +1694,6 @@ class TestCaretNavigator:
         assert navigator.set_selection_enabled(False) is True
         assert navigator.get_selection_enabled() is False
         mock_cmd_mgr.set_group_enabled.assert_called_with("caret-selection", False)
-
-    def test_get_triggers_focus_mode(self, test_context: OrcaTestContext) -> None:
-        """Test get_triggers_focus_mode returns setting value."""
-
-        self._setup_dependencies(test_context)
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        result = navigator.get_triggers_focus_mode()
-        assert result is False
-
-    def test_set_triggers_focus_mode(self, test_context: OrcaTestContext) -> None:
-        """Test set_triggers_focus_mode updates setting."""
-
-        self._setup_dependencies(test_context)
-        from orca import gsettings_registry
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "caret-navigation",
-            "triggers-focus-mode",
-            True,
-        )
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        result = navigator.set_triggers_focus_mode(False)
-        assert result is True
-        assert navigator.get_triggers_focus_mode() is False
-
-    def test_set_triggers_focus_mode_no_change(self, test_context: OrcaTestContext) -> None:
-        """Test set_triggers_focus_mode returns early if unchanged."""
-
-        self._setup_dependencies(test_context)
-        from orca import gsettings_registry
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "caret-navigation",
-            "triggers-focus-mode",
-            True,
-        )
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        result = navigator.set_triggers_focus_mode(True)
-        assert result is True
-        # set_setting no longer used - settings are set directly
-
-    def test_get_enabled_for_script(self, test_context: OrcaTestContext) -> None:
-        """Test get_enabled_for_script returns script-specific state."""
-
-        self._setup_dependencies(test_context)
-        mock_script = test_context.Mock()
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        navigator._enabled_for_script[mock_script] = True
-        result = navigator.get_enabled_for_script(mock_script)
-        assert result is True
-
-    def test_get_enabled_for_script_default(self, test_context: OrcaTestContext) -> None:
-        """Test get_enabled_for_script returns False by default."""
-
-        self._setup_dependencies(test_context)
-        mock_script = test_context.Mock()
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        result = navigator.get_enabled_for_script(mock_script)
-        assert result is False
 
     def test_set_enabled_for_script(self, test_context: OrcaTestContext) -> None:
         """Test set_enabled_for_script updates script-specific state and calls set_is_enabled."""

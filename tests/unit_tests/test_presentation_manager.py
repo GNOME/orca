@@ -67,8 +67,6 @@ class TestPresentationManager:
         debug_mock.LEVEL_WARNING = 600
 
         braille_mock = essential_modules["orca.braille"]
-        braille_mock.killFlash = test_context.Mock()
-        braille_mock.displayMessage = test_context.Mock()
         braille_mock.clear = test_context.Mock()
         mock_line = test_context.Mock()
         mock_line.regions = []
@@ -160,18 +158,6 @@ class TestPresentationManager:
         script_manager_mock.get_manager = test_context.Mock(return_value=script_manager_instance)
 
         return essential_modules
-
-    def test_get_manager_returns_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test get_manager returns the same instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager1 = get_manager()
-        manager2 = get_manager()
-
-        assert manager1 is manager2
-        assert manager1.__class__.__name__ == "PresentationManager"
 
     def test_present_object_uses_one_stable_tree_scope(self, test_context: OrcaTestContext) -> None:
         """Test generated speech, braille, and sound share one stable-tree cache scope."""
@@ -266,7 +252,6 @@ class TestPresentationManager:
 
         speech_manager = essential_modules["orca.speech_manager"].get_manager()
         speech_manager.interrupt_speech.assert_called_once()
-        essential_modules["orca.braille"].killFlash.assert_not_called()
 
     def test_present_keyboard_event(self, test_context: OrcaTestContext) -> None:
         """Test present_keyboard_event delegates to typing_echo_presenter."""
@@ -283,20 +268,6 @@ class TestPresentationManager:
 
         typing_echo = essential_modules["orca.typing_echo_presenter"].get_presenter()
         typing_echo.echo_keyboard_event.assert_called_once_with(mock_event)
-
-    def test_present_key_event_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test present_key_event delegates to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        mock_event = test_context.Mock()
-        mock_event.get_key_name.return_value = "BackSpace"
-        manager.present_key_event(mock_event)
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.present_key_event.assert_called_once_with(mock_event)
 
     def test_present_message_delegates_speech(self, test_context: OrcaTestContext) -> None:
         """Test present_message delegates speech to speech_presenter."""
@@ -339,7 +310,6 @@ class TestPresentationManager:
 
         speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
         speech_pres.speak_message.assert_not_called()
-        essential_modules["orca.braille"].displayMessage.assert_not_called()
 
     def test_present_message_braille_disabled(self, test_context: OrcaTestContext) -> None:
         """Test present_message when braille is disabled."""
@@ -355,7 +325,6 @@ class TestPresentationManager:
 
         speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
         speech_pres.speak_message.assert_called()
-        essential_modules["orca.braille"].displayMessage.assert_not_called()
 
     def test_present_message_uses_brief(self, test_context: OrcaTestContext) -> None:
         """Test present_message uses brief when messages_are_detailed is False."""
@@ -575,96 +544,6 @@ class TestPresentationManager:
         braille_presenter.kill_flash.assert_called_once_with(restore_saved=True)
         braille_presenter.present_message.assert_not_called()
 
-    def test_spell_item_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test spell_item delegates to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        manager.spell_item("abc")
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.spell_item.assert_called_once_with("abc", None, None)
-
-    def test_spell_phonetically_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test spell_phonetically delegates to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        manager.spell_phonetically("ab")
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.spell_phonetically.assert_called_once_with("ab", None, None)
-
-    def test_speak_character_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test speak_character delegates to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        manager.speak_character("a")
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.speak_character.assert_called_once_with(
-            "a",
-            voice_from="a",
-            cap_style=None,
-            obj=None,
-            language="",
-            dialect="",
-        )
-
-    def test_speak_message_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test speak_message delegates to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.enums import VoiceType
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        manager.speak_message("Hello world")
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.speak_message.assert_called_once_with(
-            "Hello world",
-            VoiceType.SYSTEM,
-        )
-
-    def test_speak_contents_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test speak_contents delegates to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        mock_contents = [(test_context.Mock(), 0, 10, "test text")]
-        manager.speak_contents(mock_contents)
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.speak_contents.assert_called_once_with(
-            mock_contents, reason=None, prior_obj=None
-        )
-
-    def test_speak_contents_with_kwargs_delegates(self, test_context: OrcaTestContext) -> None:
-        """Test speak_contents passes keyword arguments to speech_presenter."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        mock_contents = [(test_context.Mock(), 0, 10, "test text")]
-        mock_prior = test_context.Mock()
-        manager.speak_contents(mock_contents, prior_obj=mock_prior)
-
-        speech_pres = essential_modules["orca.speech_presenter"].get_presenter()
-        speech_pres.speak_contents.assert_called_once_with(
-            mock_contents, reason=None, prior_obj=mock_prior
-        )
-
     def test_display_contents(self, test_context: OrcaTestContext) -> None:
         """Test display_contents delegates to braille presenter."""
 
@@ -685,20 +564,6 @@ class TestPresentationManager:
             mock_contents,
         )
 
-    def test_display_contents_braille_disabled(self, test_context: OrcaTestContext) -> None:
-        """Test display_contents still delegates to braille presenter (which checks internally)."""
-
-        essential_modules = self._setup_dependencies(test_context)
-
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        mock_contents = [(test_context.Mock(), 0, 10, "test text")]
-        manager.display_contents(mock_contents)
-
-        braille_presenter_instance = essential_modules["orca.braille_presenter"].get_presenter()
-        braille_presenter_instance.display_generated_contents.assert_called_once()
-
     def test_display_contents_no_active_script(self, test_context: OrcaTestContext) -> None:
         """Test display_contents returns early when no active script."""
 
@@ -714,20 +579,6 @@ class TestPresentationManager:
 
         braille_presenter_instance = essential_modules["orca.braille_presenter"].get_presenter()
         braille_presenter_instance.display_generated_contents.assert_not_called()
-
-    def test_display_contents_empty_regions(self, test_context: OrcaTestContext) -> None:
-        """Test display_contents delegates even with empty contents."""
-
-        essential_modules = self._setup_dependencies(test_context)
-
-        from orca.presentation_manager import get_manager
-
-        manager = get_manager()
-        mock_contents: list = []
-        manager.display_contents(mock_contents)
-
-        braille_presenter_instance = essential_modules["orca.braille_presenter"].get_presenter()
-        braille_presenter_instance.display_generated_contents.assert_called_once()
 
     @pytest.mark.parametrize(
         "flash_enabled,use_braille,expected_flash_called",

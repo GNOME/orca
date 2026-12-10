@@ -201,17 +201,32 @@ suites and requirements.
 Integration tests are preferred. Add unit tests only for behavior that
 cannot be adequately tested through integration tests.
 
-### 1. Create Test File
+### 1. Decide Whether the Test Is Worth Writing
+
+A unit test is worth writing if it would fail when Orca's behavior breaks. Good
+candidates are code with real decisions in it:
+
+* Error handling, such as returning a safe value when AT-SPI raises an error.
+* Rejecting or correcting invalid values.
+* Calculations and conversions.
+* Choosing between several results based on roles, states, or settings.
+
+### 2. Create Test File
 
 Follow naming convention: `test_[module_name].py`
 
 Add each new file to the `unit_tests` list in `tests/meson.build`.
 
-### 2. Test File Structure
+### 3. Test File Structure
 
 ```python
 from typing import TYPE_CHECKING
+
+import gi
 import pytest
+
+gi.require_version("Atspi", "2.0")
+from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
     from .orca_test_context import OrcaTestContext
@@ -219,38 +234,47 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.unit
-class TestMyModule:
-    """Test MyModule class methods."""
+class TestAXText:
+    """Test AXText class methods."""
 
     def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
-        """Set up mocks for my_module dependencies."""
+        """Set up mocks for ax_text dependencies."""
 
         # Use setup_shared_dependencies for common modules
-        additional_modules = ["orca.module_specific_to_my_module"]
+        additional_modules = ["orca.colornames"]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
 
         # Configure module-specific behavior
-        my_mock = essential_modules["orca.module_specific_to_my_module"]
-        my_mock.some_method.return_value = "expected_value"
+        ax_object_mock = essential_modules["orca.ax_object"].AXObject
+        ax_object_mock.supports_text = test_context.Mock(return_value=True)
 
         return essential_modules
 
-    def test_my_function(self, test_context: OrcaTestContext) -> None:
-        """Test MyModule.my_function behavior."""
+    def test_set_caret_offset_with_glib_error(self, test_context: OrcaTestContext) -> None:
+        """Test AXText.set_caret_offset handles GLib.GError."""
 
         # Set up mocks BEFORE importing the module under test.
-        # Python's import system caches modules - if MyModule imports its
+        # Python's import system caches modules - if AXText imports its
         # dependencies before we mock them, it gets the real modules.
         self._setup_dependencies(test_context)
 
-        # Import AFTER mocks are set up so MyModule gets our mocked dependencies.
-        from orca.my_module import MyModule
+        # Import AFTER mocks are set up so AXText gets our mocked dependencies.
+        from orca.ax_text import AXText
 
-        result = MyModule.my_function()
-        assert result == "expected_value"
+        def raise_glib_error(_obj, _offset) -> None:
+            raise GLib.GError("Test error")
+
+        test_context.patch_object(Atspi.Text, "set_caret_offset", new=raise_glib_error)
+        result = AXText.set_caret_offset(test_context.Mock(spec=Atspi.Accessible), 25)
+        assert result is False
 ```
 
-### 3. Mocking and Patching
+This test is useful because the application can raise an error at any time, and Orca
+must report failure instead of crashing. A test that had `Atspi.Text.set_caret_offset`
+return `True` and then checked that `AXText.set_caret_offset` returned `True` would
+only prove that the mock works.
+
+### 4. Mocking and Patching
 
 The `test_context` fixture provides testing utilities using pytest-mock patterns:
 
@@ -278,7 +302,6 @@ mock_state_set = test_context.Mock()  # StateSet class was replaced, can't use s
 mock_state_set_class.return_value = mock_state_set
 
 # Don't use spec for method/function replacements
-debug_mock.print_message = test_context.Mock()
 mock_function = test_context.Mock()
 test_context.patch("module.function", side_effect=mock_function)
 
@@ -289,19 +312,23 @@ test_config.enabled = True
 
 #### `test_context.patch()` and `test_context.patch_object()`
 
-* Returns mock objects for assertions
+* Use them to put Orca in the situation being tested, then check what Orca does
 * Use `patch()` for string-based patching of deep module paths
 * Use `patch_object()` for patching attributes on existing objects
+* Both return the mock, which can be used to check that Orca did, or did not, call
+  something as the result of a decision
 
 ```python
-mock_clear_cache = test_context.patch("gi.repository.Atspi.Accessible.clear_cache")
-AXObject.clear_cache(mock_accessible, recursive=True)
-mock_clear_cache.assert_called_once_with(mock_accessible)
-
-mock_present_line = test_context.patch_object(presenter, "present_line")
-presenter.go_previous_line(script_mock, event_mock)
-mock_present_line.assert_called_once_with(script_mock, event_mock)
+# The object does not support text, so Orca must not ask it to move the caret.
+test_context.patch_object(AXObject, "supports_text", return_value=False)
+mock_set_caret = test_context.patch("gi.repository.Atspi.Text.set_caret_offset")
+assert AXText.set_caret_offset(mock_accessible, 25) is False
+mock_set_caret.assert_not_called()
 ```
+
+Checking that a mock was called is only useful when Orca had to decide whether, or
+how, to call it. If the function under test does nothing but pass its arguments along,
+the check proves nothing.
 
 #### `test_context.patch_module()` and `test_context.patch_modules()`
 
@@ -334,7 +361,7 @@ test_context.patch_env(
 Most tests should use `test_context.setup_shared_dependencies()` which provides
 common modules.
 
-### 4. Parameterized Tests
+### 5. Parameterized Tests
 
 Use pytest's parameterize decorator for testing multiple inputs efficiently.
 

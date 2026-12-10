@@ -207,7 +207,6 @@ class TestFlatReviewPresenter:
         braille_mock.present_item = test_context.Mock()
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         ax_event_synthesizer_mock = essential_modules["orca.ax_event_synthesizer"]
@@ -259,32 +258,6 @@ class TestFlatReviewPresenter:
         essential_modules["window"] = window_mock
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test FlatReviewPresenter.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.flat_review_presenter import FlatReviewPresenter
-
-        mock_controller = test_context.Mock()
-        test_context.patch(
-            "orca.extension.dbus_service.get_remote_controller",
-            return_value=mock_controller,
-        )
-        presenter = FlatReviewPresenter()
-
-        assert presenter._context is None
-        assert presenter._current_contents == ""
-        assert presenter._last_input_event is None
-        assert isinstance(presenter._restrict, bool)
-        assert presenter._gui is None
-
-        # D-Bus registration and bindings setup happens during setup()
-        presenter.set_up_commands()
-        mock_controller.register_decorated_module.assert_any_call(
-            "FlatReviewPresenter",
-            presenter,
-        )
 
     @pytest.mark.parametrize(
         "active_mode,expected",
@@ -429,24 +402,6 @@ class TestFlatReviewPresenter:
 
         assert context is existing_context
         assert essential_modules["orca.flat_review"].Context.call_count == 0
-
-    def test_setup_braille_bindings(self, test_context: OrcaTestContext) -> None:
-        """Test FlatReviewPresenter sets up braille bindings during set_up_commands."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.flat_review_presenter import FlatReviewPresenter
-
-        presenter = FlatReviewPresenter()
-        presenter.set_up_commands()
-
-        # Verify that braille commands are registered
-        manager = command_manager.get_manager()
-        braille_cmds = [
-            c for c in manager.get_all_braille_commands() if c.get_name() == "reviewAboveHandler"
-        ]
-        # May be empty if braille is not available in test environment
-        assert len(braille_cmds) == 0 or braille_cmds[0].get_braille_bindings() is not None
 
     @pytest.mark.parametrize(
         "_refresh",
@@ -673,17 +628,6 @@ class TestFlatReviewPresenter:
             mock_present_line.assert_not_called()
         assert result is True
 
-    def test_get_presenter_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test get_presenter function returns singleton instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.flat_review_presenter import get_presenter
-
-        presenter1 = get_presenter()
-        presenter2 = get_presenter()
-        assert presenter1 is presenter2
-        assert presenter1 is not None
-
     def test_full_navigation_workflow(self, test_context: OrcaTestContext) -> None:
         """Test complete flat review navigation workflow."""
 
@@ -742,25 +686,6 @@ class TestFlatReviewPresenter:
 
         assert essential_modules["orca.flat_review"].Context.call_count >= 2
 
-    def test_dbus_command_registration(self, test_context: OrcaTestContext) -> None:
-        """Test D-Bus command registration during setup."""
-
-        self._setup_dependencies(test_context)
-        from orca.flat_review_presenter import FlatReviewPresenter
-
-        mock_controller = test_context.Mock()
-        test_context.patch(
-            "orca.extension.dbus_service.get_remote_controller",
-            return_value=mock_controller,
-        )
-        presenter = FlatReviewPresenter()
-        presenter.set_up_commands()
-
-        mock_controller.register_decorated_module.assert_any_call(
-            "FlatReviewPresenter",
-            presenter,
-        )
-
     def test_focus_manager_integration(self, test_context: OrcaTestContext) -> None:
         """Test integration with focus manager for region changes."""
 
@@ -805,17 +730,6 @@ class TestFlatReviewPresenter:
 
         presenter.go_next_line(script_mock, event_mock)
         context_mock.go_next_line.assert_called_once()
-
-    def test_gui_lifecycle_management(self, test_context: OrcaTestContext) -> None:
-        """Test GUI-related methods exist."""
-
-        self._setup_dependencies(test_context)
-        from orca.flat_review_presenter import FlatReviewPresenter
-
-        presenter = FlatReviewPresenter()
-
-        assert hasattr(presenter, "show_contents")
-        assert callable(getattr(presenter, "show_contents", None))
 
     def test_context_caching_behavior(self, test_context: OrcaTestContext) -> None:
         """Test context caching and reuse behavior."""

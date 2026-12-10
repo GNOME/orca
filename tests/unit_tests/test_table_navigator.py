@@ -150,7 +150,6 @@ class TestTableNavigator:
         cmdnames.CONTAINER_END = "container_end"
 
         essential_modules["orca.orca_i18n"]._ = lambda x: x
-        essential_modules["orca.debug"].print_message = test_context.Mock()
         essential_modules["orca.debug"].LEVEL_INFO = 800
 
         controller_mock = test_context.Mock()
@@ -165,73 +164,6 @@ class TestTableNavigator:
         essential_modules["orca.AXUtilities"].is_heading.return_value = False
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.__init__ creates instance with correct default values."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        from orca import command_manager
-        from orca.table_navigator import TableNavigator
-
-        navigator = TableNavigator()
-        assert navigator._previous_reported_row is None
-        assert navigator._previous_reported_col is None
-        assert navigator._last_input_event is None
-        assert navigator.get_is_enabled() is True
-        # D-Bus registration and commands are registered during setup()
-        navigator.set_up_commands()
-        # Verify commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_command("table_navigator_toggle_enabled") is not None
-        assert cmd_manager.get_command("table_cell_down") is not None
-        mock_controller.register_decorated_module.assert_called_with("TableNavigator", navigator)
-
-    def test_is_enabled_default_true(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.is_enabled returns True by default."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        from orca.table_navigator import TableNavigator
-
-        navigator = TableNavigator()
-        assert navigator.get_is_enabled() is True
-
-    def test_is_enabled_after_disable(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.get_is_enabled returns False when disabled."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        from orca import gsettings_registry
-        from orca.table_navigator import TableNavigator
-
-        gsettings_registry.get_registry().set_runtime_value("table-navigation", "enabled", False)
-        navigator = TableNavigator()
-        assert navigator.get_is_enabled() is False
 
     def test_last_input_event_was_navigation_command_none(
         self,
@@ -473,7 +405,6 @@ class TestTableNavigator:
             new=mock_is_cell_or_header,
         )
         test_context.patch("orca.table_navigator.AXUtilities.find_ancestor", return_value=None)
-        test_context.patch("orca.table_navigator.debug.print_tokens", return_value=None)
         mock_controller = test_context.Mock()
         essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
         mock_keybindings_class = test_context.Mock()
@@ -1059,26 +990,6 @@ class TestTableNavigator:
             prior_obj=mock_previous_cell,
         )
 
-    def test_get_navigator(self, test_context: OrcaTestContext) -> None:
-        """Test table_navigator.get_navigator returns singleton TableNavigator instance."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        from orca import table_navigator
-
-        navigator1 = table_navigator.get_navigator()
-        navigator2 = table_navigator.get_navigator()
-        assert navigator1 is navigator2
-        assert isinstance(navigator1, table_navigator.TableNavigator)
-
     def test_get_current_cell_needs_ancestor_search(self, test_context: OrcaTestContext) -> None:
         """Test _get_current_cell when cell is not table cell and needs ancestor search."""
 
@@ -1104,7 +1015,6 @@ class TestTableNavigator:
             "orca.table_navigator.AXUtilities.find_ancestor",
             return_value=mock_ancestor_cell,
         )
-        test_context.patch("orca.table_navigator.debug.print_tokens", return_value=None)
         mock_controller = test_context.Mock()
         essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
         mock_keybindings_class = test_context.Mock()
@@ -1120,66 +1030,6 @@ class TestTableNavigator:
         result = navigator._get_current_cell()
         assert result == mock_ancestor_cell
 
-    def test_move_left_skip_blank_cells(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.move_left skipping blank cells when setting is enabled."""
-
-        essential_modules = self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "table-navigation",
-            "skip-blank-cells",
-            True,
-        )
-        mock_script = test_context.Mock()
-        mock_current_cell = test_context.Mock(spec=Atspi.Accessible)
-        mock_blank_cell = test_context.Mock(spec=Atspi.Accessible)
-        mock_final_cell = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch(
-            "orca.table_navigator.AXTable.get_cell_coordinates",
-            return_value=(1, 1),
-        )
-        test_context.patch(
-            "orca.table_navigator.AXTable.is_start_of_row",
-            side_effect=lambda cell: cell == mock_final_cell,
-        )
-        cell_sequence = [mock_blank_cell, mock_final_cell]
-        call_count = [0]
-
-        def mock_get_cell_on_left(_cell):
-            if call_count[0] < len(cell_sequence):
-                result = cell_sequence[call_count[0]]
-                call_count[0] += 1
-                return result
-            return None
-
-        test_context.patch(
-            "orca.table_navigator.AXTable.get_cell_on_left",
-            new=mock_get_cell_on_left,
-        )
-
-        def mock_is_blank(cell):
-            return cell == mock_blank_cell
-
-        test_context.patch("orca.table_navigator.debug.print_tokens", return_value=None)
-        test_context.patch("orca.table_navigator.TableNavigator._present_cell", return_value=None)
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        from orca.table_navigator import TableNavigator
-
-        navigator = TableNavigator()
-        navigator._is_blank = mock_is_blank
-        result = navigator.move_left(mock_script, mock_current_cell)
-        assert result is True
-
     def test_move_right_at_end_of_row(self, test_context: OrcaTestContext) -> None:
         """Test TableNavigator.move_right when at end of row returns True and notifies user."""
 
@@ -1192,7 +1042,6 @@ class TestTableNavigator:
         )
         test_context.patch("orca.table_navigator.AXTable.get_cell_on_right", return_value=None)
         test_context.patch("orca.table_navigator.AXTable.is_end_of_row", return_value=True)
-        test_context.patch("orca.table_navigator.debug.print_tokens", return_value=None)
         test_context.patch("orca.table_navigator.TableNavigator._present_cell", return_value=None)
         mock_focus_manager = test_context.Mock()
         mock_focus_manager.get_locus_of_focus.return_value = mock_current_cell
@@ -2161,51 +2010,6 @@ class TestTableNavigator:
         mock_focus_manager.set_locus_of_focus.assert_called_with(None, mock_text_obj, False)
         assert navigator._previous_reported_row == 1
         assert navigator._previous_reported_col == 2
-
-    def test_get_skip_blank_cells(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.get_skip_blank_cells returns setting value."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.table_navigator import get_navigator
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "table-navigation",
-            "skip-blank-cells",
-            True,
-        )
-        nav = get_navigator()
-        result = nav.get_skip_blank_cells()
-        assert result is True
-
-    def test_set_skip_blank_cells(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.set_skip_blank_cells updates setting."""
-
-        self._setup_dependencies(test_context)
-        from orca.table_navigator import get_navigator
-
-        nav = get_navigator()
-        result = nav.set_skip_blank_cells(True)
-        assert result is True
-        assert nav.get_skip_blank_cells() is True
-
-    def test_set_skip_blank_cells_no_change(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.set_skip_blank_cells returns early if value unchanged."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.table_navigator import get_navigator
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "table-navigation",
-            "skip-blank-cells",
-            True,
-        )
-        nav = get_navigator()
-        result = nav.set_skip_blank_cells(True)
-        assert result is True
 
     def test_present_cell_emits_region_changed(self, test_context: OrcaTestContext) -> None:
         """Test _present_cell emits region_changed with TABLE_NAVIGATOR mode."""

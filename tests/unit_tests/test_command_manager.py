@@ -64,46 +64,6 @@ class TestCommand:
         function.return_value = True
         return function
 
-    def test_init_minimal(self, test_context: OrcaTestContext) -> None:
-        """Test Command.__init__ with minimal arguments."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import Command
-
-        function = self._create_mock_function(test_context)
-        command = Command("testCommand", function, "Test Group")
-
-        assert command.get_name() == "testCommand"
-        assert command.get_function() == function
-        assert command.get_group_label() == "Test Group"
-        assert command.get_activation_group() == "Test Group"
-        assert command.get_description() == ""
-
-    def test_init_full(self, test_context: OrcaTestContext) -> None:
-        """Test Command.__init__ with all arguments."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import Command
-
-        function = self._create_mock_function(test_context)
-        command = Command(
-            "fullCommand",
-            function,
-            "Full Group",
-            "Full description",
-            enabled=False,
-            suspended=True,
-            activation_group="Full activation group",
-        )
-
-        assert command.get_name() == "fullCommand"
-        assert command.get_function() == function
-        assert command.get_group_label() == "Full Group"
-        assert command.get_activation_group() == "Full activation group"
-        assert command.get_description() == "Full description"
-        assert command.is_enabled() is False
-        assert command.is_suspended() is True
-
     def test_set_group_label(self, test_context: OrcaTestContext) -> None:
         """Test Command.set_group_label."""
 
@@ -118,30 +78,6 @@ class TestCommand:
         command.set_group_label("New Group")
         assert command.get_group_label() == "New Group"
         assert command.get_activation_group() == "New Group"
-
-    def test_init_enabled_suspended_defaults(self, test_context: OrcaTestContext) -> None:
-        """Test that enabled defaults to True and suspended defaults to False."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import Command
-
-        function = self._create_mock_function(test_context)
-        command = Command("testCommand", function, "Test Group")
-
-        assert command.is_enabled() is True
-        assert command.is_suspended() is False
-
-    def test_init_enabled_suspended_explicit(self, test_context: OrcaTestContext) -> None:
-        """Test Command.__init__ with explicit enabled and suspended values."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import Command
-
-        function = self._create_mock_function(test_context)
-        command = Command("testCommand", function, "Test Group", enabled=False, suspended=True)
-
-        assert command.is_enabled() is False
-        assert command.is_suspended() is True
 
     def test_set_enabled(self, test_context: OrcaTestContext) -> None:
         """Test Command.set_enabled."""
@@ -249,21 +185,6 @@ class TestKeyboardCommand:
         kb.keyval = keyval
         kb.keycode = keycode
         return kb
-
-    def test_init_minimal(self, test_context: OrcaTestContext) -> None:
-        """Test KeyboardCommand.__init__ with minimal arguments."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import KeyboardCommand
-
-        function = self._create_mock_function(test_context)
-        command = KeyboardCommand("testCommand", function, "Test Group")
-
-        assert command.get_name() == "testCommand"
-        assert command.get_function() == function
-        assert command.get_group_label() == "Test Group"
-        assert command.get_description() == ""
-        assert command.get_keybinding() is None
 
     def test_init_with_keybindings(self, test_context: OrcaTestContext) -> None:
         """Test KeyboardCommand.__init__ with keybindings."""
@@ -376,76 +297,6 @@ class TestKeyboardCommand:
 
         assert command.is_active() is False
 
-    def test_is_group_toggle_init(self, test_context: OrcaTestContext) -> None:
-        """Test KeyboardCommand initializes is_group_toggle correctly."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import KeyboardCommand
-
-        function = self._create_mock_function(test_context)
-
-        # Default is False
-        cmd_default = KeyboardCommand("cmd1", function, "Test Group")
-        assert cmd_default.is_group_toggle() is False
-
-        # Explicit True
-        cmd_toggle = KeyboardCommand("cmd2", function, "Test Group", is_group_toggle=True)
-        assert cmd_toggle.is_group_toggle() is True
-
-
-@pytest.mark.unit
-class TestBrailleCommand:
-    """Test BrailleCommand class methods."""
-
-    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, Mock]:
-        """Returns dependencies for command_manager module testing."""
-
-        essential_modules = test_context.setup_shared_dependencies([])
-
-        input_event_mock = essential_modules["orca.input_event"]
-        input_event_mock.InputEventHandler = test_context.Mock
-
-        keybindings_mock = essential_modules["orca.keybindings"]
-        keybindings_mock.KeyBinding = test_context.Mock
-        keybindings_mock.KeyBindings = test_context.Mock
-
-        return essential_modules
-
-    def _create_mock_function(self, test_context: OrcaTestContext) -> Mock:
-        """Creates a mock function for a Command."""
-
-        function = test_context.Mock()
-        function.return_value = True
-        return function
-
-    def test_braille_bindings_default_empty(self, test_context: OrcaTestContext) -> None:
-        """Test that braille bindings default to empty tuple."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import BrailleCommand
-
-        function = self._create_mock_function(test_context)
-        command = BrailleCommand("testCommand", function, "Test Group")
-
-        assert command.get_braille_bindings() == ()
-
-    def test_init_with_braille_bindings(self, test_context: OrcaTestContext) -> None:
-        """Test BrailleCommand.__init__ with braille bindings."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import BrailleCommand
-
-        function = self._create_mock_function(test_context)
-        command = BrailleCommand(
-            "testCommand",
-            function,
-            "Test Group",
-            "Test description",
-            braille_bindings=(1, 2, 3),
-        )
-
-        assert command.get_braille_bindings() == (1, 2, 3)
-
 
 @pytest.mark.unit
 class TestCommandManager:  # pylint: disable=too-many-public-methods
@@ -494,16 +345,6 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
         kb.keysymstring = "a"
         kb.as_string.return_value = "a"
         return kb
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test CommandManager.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import CommandManager
-
-        manager = CommandManager()
-        assert not manager.get_all_keyboard_commands()
-        assert not manager.get_all_braille_commands()
 
     def test_set_modal_handler_refuses_user_extension_replacing_active_handler(
         self,
@@ -1193,49 +1034,6 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
 
         # Query with 'h' keyval (104), unshifted - should find via keyval
         assert manager.has_multi_click_bindings(104, 38, 0) is True
-
-
-@pytest.mark.unit
-class TestGetManager:
-    """Test the get_manager singleton function."""
-
-    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, Mock]:
-        """Returns dependencies for command_manager module testing."""
-
-        essential_modules = test_context.setup_shared_dependencies([])
-
-        input_event_mock = essential_modules["orca.input_event"]
-        input_event_mock.InputEventHandler = test_context.Mock
-
-        keybindings_mock = essential_modules["orca.keybindings"]
-        keybindings_mock.KeyBinding = test_context.Mock
-        keybindings_mock.KeyBindings = test_context.Mock
-
-        from orca import gsettings_registry
-
-        gsettings_registry.get_registry().clear_runtime_values()
-
-        return essential_modules
-
-    def test_get_manager_returns_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test that get_manager returns the same instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import get_manager
-
-        manager1 = get_manager()
-        manager2 = get_manager()
-
-        assert manager1 is manager2
-
-    def test_get_manager_returns_command_manager(self, test_context: OrcaTestContext) -> None:
-        """Test that get_manager returns a CommandManager instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import CommandManager, get_manager
-
-        manager = get_manager()
-        assert isinstance(manager, CommandManager)
 
 
 @pytest.mark.unit

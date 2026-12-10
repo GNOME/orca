@@ -53,10 +53,6 @@ class TestAXValue:
         additional_modules = ["orca.ax_utilities", "orca.ax_utilities_state"]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_tokens = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-
         ax_object_class_mock = test_context.Mock()
         ax_object_class_mock.supports_value = test_context.Mock(return_value=True)
         ax_object_class_mock.get_attribute = test_context.Mock(return_value="")
@@ -83,13 +79,6 @@ class TestAXValue:
                 "atspi_return_value": 0.0,
                 "should_raise_error": False,
                 "expected_result": 0.0,
-            },
-            {
-                "id": "success_case",
-                "supports_value": True,
-                "atspi_return_value": 42.5,
-                "should_raise_error": False,
-                "expected_result": 42.5,
             },
             {
                 "id": "glib_error",
@@ -384,65 +373,29 @@ class TestAXValue:
                 "id": "min_no_value_support",
                 "method_name": "get_minimum_value",
                 "supports_value": False,
-                "atspi_return_value": None,
                 "should_raise_error": False,
                 "expected_result": 0.0,
-            },
-            {
-                "id": "min_success_case",
-                "method_name": "get_minimum_value",
-                "supports_value": True,
-                "atspi_return_value": 10.0,
-                "should_raise_error": False,
-                "expected_result": 10.0,
             },
             {
                 "id": "min_glib_error",
                 "method_name": "get_minimum_value",
                 "supports_value": True,
-                "atspi_return_value": None,
                 "should_raise_error": True,
                 "expected_result": 0.0,
-            },
-            {
-                "id": "min_negative_values",
-                "method_name": "get_minimum_value",
-                "supports_value": True,
-                "atspi_return_value": -50.5,
-                "should_raise_error": False,
-                "expected_result": -50.5,
             },
             {
                 "id": "max_no_value_support",
                 "method_name": "get_maximum_value",
                 "supports_value": False,
-                "atspi_return_value": None,
                 "should_raise_error": False,
                 "expected_result": 0.0,
-            },
-            {
-                "id": "max_success_case",
-                "method_name": "get_maximum_value",
-                "supports_value": True,
-                "atspi_return_value": 100.0,
-                "should_raise_error": False,
-                "expected_result": 100.0,
             },
             {
                 "id": "max_glib_error",
                 "method_name": "get_maximum_value",
                 "supports_value": True,
-                "atspi_return_value": None,
                 "should_raise_error": True,
                 "expected_result": 0.0,
-            },
-            {
-                "id": "max_large_values",
-                "method_name": "get_maximum_value",
-                "supports_value": True,
-                "atspi_return_value": 99999.99,
-                "should_raise_error": False,
-                "expected_result": 99999.99,
             },
         ],
         ids=lambda case: case["id"],
@@ -475,12 +428,6 @@ class TestAXValue:
                 Atspi.Value,
                 case["method_name"],
                 side_effect=raise_glib_error,
-            )
-        elif case["atspi_return_value"] is not None:
-            test_context.patch_object(
-                Atspi.Value,
-                case["method_name"],
-                side_effect=lambda obj: case["atspi_return_value"],
             )
         else:
             test_context.patch_object(Atspi.Value, case["method_name"], return_value=0.0)

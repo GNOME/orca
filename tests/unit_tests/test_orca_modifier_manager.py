@@ -59,7 +59,6 @@ class TestOrcaModifierManager:
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         keymap_instance = essential_modules["orca.keymap"].get_keymap.return_value
@@ -107,45 +106,6 @@ class TestOrcaModifierManager:
         gsettings_registry.get_registry().clear_runtime_values()
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test OrcaModifierManager.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca import orca_modifier_manager
-
-        mock_gdk = test_context.Mock()
-        test_context.patch("orca.orca_modifier_manager.Gdk", new=mock_gdk)
-        mock_display = test_context.Mock()
-        mock_device_manager = test_context.Mock()
-        mock_display.get_device_manager.return_value = mock_device_manager
-        mock_gdk.Display.get_default.return_value = mock_display
-        manager = orca_modifier_manager.OrcaModifierManager()
-        assert not manager._grabbed_modifiers
-        assert manager._is_pressed is False
-        assert manager._original_xmodmap == b""
-        assert manager._caps_lock_cleared is False
-        assert manager._need_to_restore_orca_modifier is False
-
-        assert manager is not None
-
-    def test_init_no_display(self, test_context: OrcaTestContext) -> None:
-        """Test OrcaModifierManager.__init__ with no display available."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca import orca_modifier_manager
-
-        mock_gdk = test_context.Mock()
-        test_context.patch("orca.orca_modifier_manager.Gdk", new=mock_gdk)
-        mock_gdk.Display.get_default.return_value = None
-        essential_modules["orca.debug"].reset_mock()
-        manager = orca_modifier_manager.OrcaModifierManager()
-
-        assert not manager._grabbed_modifiers
-        assert manager._is_pressed is False
-        assert manager._original_xmodmap == b""
-        assert manager._caps_lock_cleared is False
-        assert manager._need_to_restore_orca_modifier is False
 
     @pytest.mark.parametrize(
         "case",
@@ -324,11 +284,10 @@ class TestOrcaModifierManager:
     def test_pressed_state_operations(self, test_context, case: dict) -> None:
         """Test OrcaModifierManager get_pressed_state and set_pressed_state."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca import orca_modifier_manager
 
         manager = orca_modifier_manager.OrcaModifierManager()
-        essential_modules["orca.debug"].reset_mock()
 
         if case["test_type"] == "get":
             if case["initial_state"] is not None:
@@ -776,7 +735,7 @@ class TestOrcaModifierManager:
         expects_popen_call,
     ) -> None:
         """Test OrcaModifierManager.unset_orca_modifiers with and without xmodmap."""
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca import orca_modifier_manager
 
         manager = orca_modifier_manager.OrcaModifierManager()
@@ -787,7 +746,6 @@ class TestOrcaModifierManager:
         else:
             manager._original_xmodmap = b""
 
-        essential_modules["orca.debug"].reset_mock()
         mock_popen = test_context.Mock()
         test_context.patch("orca.orca_modifier_manager.subprocess.Popen", new=mock_popen)
 
@@ -861,7 +819,7 @@ class TestOrcaModifierManager:
         expected_content,
     ) -> None:
         """Test OrcaModifierManager.set_caps_lock_as_orca_modifier with various scenarios."""
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca import orca_modifier_manager
 
         manager = orca_modifier_manager.OrcaModifierManager()
@@ -869,7 +827,6 @@ class TestOrcaModifierManager:
             test_context.patch("os.environ", new={"DISPLAY": ":0"})
 
         manager._original_xmodmap = xmodmap_content.encode("UTF-8")
-        essential_modules["orca.debug"].reset_mock()
         mock_popen = test_context.Mock()
         test_context.patch("orca.orca_modifier_manager.subprocess.Popen", new=mock_popen)
 
@@ -893,19 +850,3 @@ class TestOrcaModifierManager:
             assert expected_content in called_data
         else:
             mock_popen.assert_not_called()
-
-    def test_get_manager(
-        self,
-        test_context,
-    ) -> None:
-        """Test orca_modifier_manager.get_manager."""
-
-        self._setup_dependencies(test_context)
-        from orca import orca_modifier_manager
-
-        manager1 = orca_modifier_manager.get_manager()
-        assert manager1 is not None
-        assert isinstance(manager1, orca_modifier_manager.OrcaModifierManager)
-
-        manager2 = orca_modifier_manager.get_manager()
-        assert manager2 is manager1

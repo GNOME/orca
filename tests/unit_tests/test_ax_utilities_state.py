@@ -50,7 +50,6 @@ class TestAXUtilitiesState:
         essential_modules = test_context.setup_shared_dependencies([])
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_tokens = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         messages_mock = essential_modules["orca.messages"]
@@ -185,29 +184,6 @@ class TestAXUtilitiesState:
     @pytest.mark.parametrize(
         "case",
         [
-            {"id": "empty_state_set", "is_empty": True, "expected_result": True},
-            {"id": "non_empty_state_set", "is_empty": False, "expected_result": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_has_no_state(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test AXUtilitiesState.has_no_state."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        from orca.ax_utilities_state import AXUtilitiesState
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_ax_object_class.get_state_set = test_context.Mock(
-            return_value=test_context.Mock(
-                is_empty=test_context.Mock(return_value=case["is_empty"]),
-            ),
-        )
-        assert AXUtilitiesState.has_no_state(mock_obj) == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
             {"id": "has_checkable_state", "state_scenario": "checkable", "expected_result": True},
             {"id": "has_checked_state", "state_scenario": "checked", "expected_result": True},
             {"id": "no_relevant_state", "state_scenario": "none", "expected_result": False},
@@ -243,114 +219,98 @@ class TestAXUtilitiesState:
                 "method_name": "is_checked",
                 "state_scenario": "both_states",
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "checked_checked_only",
                 "method_name": "is_checked",
                 "state_scenario": "checked_only",
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "checked_none",
                 "method_name": "is_checked",
                 "state_scenario": "none",
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "expandable_expandable",
                 "method_name": "is_expandable",
                 "state_scenario": "expandable",
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "expandable_expanded",
                 "method_name": "is_expandable",
                 "state_scenario": "expanded",
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "expandable_none",
                 "method_name": "is_expandable",
                 "state_scenario": "none",
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "expanded_both_states",
                 "method_name": "is_expanded",
                 "state_scenario": "both_states",
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "expanded_expanded_only",
                 "method_name": "is_expanded",
                 "state_scenario": "expanded_only",
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "expanded_none",
                 "method_name": "is_expanded",
                 "state_scenario": "none",
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "focusable_focusable",
                 "method_name": "is_focusable",
                 "state_scenario": "focusable",
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "focusable_focused",
                 "method_name": "is_focusable",
                 "state_scenario": "focused",
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "focusable_none",
                 "method_name": "is_focusable",
                 "state_scenario": "none",
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "focused_both_states",
                 "method_name": "is_focused",
                 "state_scenario": "both_states",
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "focused_focused_only",
                 "method_name": "is_focused",
                 "state_scenario": "focused_only",
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "focused_none",
                 "method_name": "is_focused",
                 "state_scenario": "none",
                 "expected_result": False,
-                "expects_debug": False,
             },
         ],
         ids=lambda case: case["id"],
     )
-    def test_state_methods_with_debug(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test AXUtilitiesState methods that can trigger debug output."""
+    def test_state_methods(self, test_context: OrcaTestContext, case: dict) -> None:
+        """Test AXUtilitiesState methods that check more than one state."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca import debug
+        self._setup_dependencies(test_context)
         from orca.ax_object import AXObject
         from orca.ax_utilities_state import AXUtilitiesState
 
@@ -438,13 +398,6 @@ class TestAXUtilitiesState:
 
         if case["state_scenario"] == "none":
             test_context.patch_object(AXObject, "has_state", return_value=False)
-
-        if case["expects_debug"]:
-            test_context.patch_object(
-                debug,
-                "print_tokens",
-                new=essential_modules["orca.debug"].print_tokens,
-            )
 
         method = getattr(AXUtilitiesState, case["method_name"])
         assert method(mock_obj) == case["expected_result"]

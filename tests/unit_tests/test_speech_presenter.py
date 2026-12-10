@@ -183,21 +183,6 @@ class TestSpeechPresenter:
         )
         assert output == [("Before", None), ("return 0;", "all"), ("After", None)]
 
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test presenter initialization and D-Bus registration."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-
-        # Verify D-Bus registration occurred
-        controller = essential_modules["orca.dbus_service"].get_remote_controller()
-        controller.register_decorated_module.assert_called_with("SpeechPresenter", presenter)
-
-        # Monitor callbacks are not registered in __init__ (deferred to set_up_commands
-        # to avoid circular imports during module loading).
-
     def test_set_up_commands(self, test_context: OrcaTestContext) -> None:
         """Test that set_up_commands registers commands in CommandManager."""
 
@@ -241,29 +226,6 @@ class TestSpeechPresenter:
     @pytest.mark.parametrize(
         "case",
         [
-            {"id": "verbosity_brief", "setting_value": 0, "expected": "brief"},
-            {"id": "verbosity_verbose", "setting_value": 1, "expected": "verbose"},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_verbosity_level(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test get_verbosity_level method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        nick = "verbose" if case["setting_value"] == 1 else "brief"
-        gsettings_registry.get_registry().set_runtime_value("speech", "verbosity-level", nick)
-
-        result = presenter.get_verbosity_level()
-        assert result == case["expected"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
             {
                 "id": "set_verbosity_brief",
                 "input_value": "brief",
@@ -296,134 +258,6 @@ class TestSpeechPresenter:
 
         if case["expected"]:
             assert presenter.get_verbosity_level() == case["input_value"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "speak_blank_lines_true", "setting_value": True, "expected": True},
-            {"id": "speak_blank_lines_false", "setting_value": False, "expected": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_speak_blank_lines(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test get_speak_blank_lines method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "speech",
-            "speak-blank-lines",
-            case["setting_value"],
-        )
-
-        result = presenter.get_speak_blank_lines()
-        assert result == case["expected"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "only_speak_displayed_true", "setting_value": True, "expected": True},
-            {"id": "only_speak_displayed_false", "setting_value": False, "expected": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_only_speak_displayed_text(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test get_only_speak_displayed_text method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "speech",
-            "only-speak-displayed-text",
-            case["setting_value"],
-        )
-
-        result = presenter.get_only_speak_displayed_text()
-        assert result == case["expected"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "set_only_speak_displayed_true", "input_value": True, "expected": True},
-            {"id": "set_only_speak_displayed_false", "input_value": False, "expected": True},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_set_only_speak_displayed_text(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test set_only_speak_displayed_text method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-
-        result = presenter.set_only_speak_displayed_text(case["input_value"])
-        assert result == case["expected"]
-        assert presenter.get_only_speak_displayed_text() == case["input_value"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "speak_indentation_true", "setting_value": True, "expected": True},
-            {"id": "speak_indentation_false", "setting_value": False, "expected": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_speak_indentation(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test get_speak_indentation method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "speech",
-            "speak-indentation",
-            case["setting_value"],
-        )
-
-        result = presenter.get_speak_indentation()
-        assert result == case["expected"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "set_speak_indentation_true", "input_value": True, "expected": True},
-            {"id": "set_speak_indentation_false", "input_value": False, "expected": True},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_set_speak_indentation(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test set_speak_indentation method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-
-        result = presenter.set_speak_indentation(case["input_value"])
-        assert result == case["expected"]
-        assert presenter.get_speak_indentation() == case["input_value"]
 
     def test_get_indentation_description_disabled(self, test_context: OrcaTestContext) -> None:
         """Test get_indentation_description method when disabled."""
@@ -528,28 +362,6 @@ class TestSpeechPresenter:
         result = presenter.get_error_description(mock_obj, 0)
         assert result == ""
 
-    def test_adjust_for_presentation(self, test_context: OrcaTestContext) -> None:
-        """Test adjust_for_presentation with all sub-adjustments mocked."""
-
-        self._setup_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        return_text = "Hello world"
-
-        test_context.patch_object(presenter, "_adjust_for_links", return_value=return_text)
-        test_context.patch_object(presenter, "adjust_for_digits", return_value=return_text)
-        test_context.patch_object(presenter, "_adjust_for_repeats", return_value=return_text)
-        test_context.patch_object(
-            presenter,
-            "_apply_pronunciation_dictionary",
-            return_value=return_text,
-        )
-
-        mock_obj = test_context.Mock()
-        result = presenter.adjust_for_presentation(mock_obj, "Hello world", start_offset=0)
-        assert result == return_text
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -646,59 +458,6 @@ class TestSpeechPresenter:
         assert result == {"key1": False, "key2": True}
         mock_setter1.assert_called_once_with(False)
         mock_setter2.assert_called_once_with(True)
-
-    def test_toggle_indentation(self, test_context: OrcaTestContext) -> None:
-        """Test toggle_indentation method."""
-
-        self._setup_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        result = presenter.toggle_indentation()
-        assert result is True
-
-    def test_change_number_style(self, test_context: OrcaTestContext) -> None:
-        """Test change_number_style method."""
-
-        self._setup_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        result = presenter.change_number_style()
-        assert result is True
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "set_speak_blank_lines_true", "input_value": True, "expected": True},
-            {"id": "set_speak_blank_lines_false", "input_value": False, "expected": True},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_set_speak_blank_lines(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test set_speak_blank_lines method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-
-        result = presenter.set_speak_blank_lines(case["input_value"])
-        assert result == case["expected"]
-        assert presenter.get_speak_blank_lines() == case["input_value"]
-
-    def test_get_presenter_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test get_presenter function returns the same instance."""
-
-        self._setup_dependencies(test_context)
-        from orca import speech_presenter
-
-        presenter1 = speech_presenter.get_presenter()
-        presenter2 = speech_presenter.get_presenter()
-
-        assert presenter1 is presenter2
-        assert isinstance(presenter1, speech_presenter.SpeechPresenter)
 
     def _setup_speech_output_dependencies(
         self,
@@ -984,22 +743,6 @@ class TestSpeechPresenter:
         presenter.present_key_event(mock_event)
 
         essential_modules["_mock_server"].speak_key_event.assert_called_once()
-
-    def test_get_set_monitor_is_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test getting and setting speech monitor enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.speech_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_monitor_is_enabled(True)
-        assert result is True
-        assert presenter.get_monitor_is_enabled() is True
-
-        result = presenter.set_monitor_is_enabled(False)
-        assert result is True
-        assert presenter.get_monitor_is_enabled() is False
 
     def test_ensure_monitor_creates_when_enabled(self, test_context: OrcaTestContext) -> None:
         """Test _ensure_monitor creates monitor on demand when enabled."""

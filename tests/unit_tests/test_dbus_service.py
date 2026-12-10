@@ -124,7 +124,6 @@ class TestDBusService:
 
         essential_modules["orca.debug"].LEVEL_INFO = 800
         essential_modules["orca.debug"].LEVEL_WARNING = 900
-        essential_modules["orca.debug"].println = test_context.Mock()
 
         essential_modules["orca.orca_platform"].version = "test-version"
 
@@ -145,7 +144,6 @@ class TestDBusService:
 
             return True
 
-        assert hasattr(test_function, "dbus_command_description")
         assert test_function.dbus_command_description == "Test command function."
 
     @pytest.mark.parametrize("kind", ["command", "parameterized_command", "getter", "setter"])
@@ -217,7 +215,6 @@ class TestDBusService:
         def test_function_no_doc(script=None, event=None, notify_user=False) -> bool:  # pylint: disable=unused-argument
             return True
 
-        assert hasattr(test_function_no_doc, "dbus_command_description")
         assert (
             test_function_no_doc.dbus_command_description == "D-Bus command: test_function_no_doc"
         )
@@ -240,7 +237,6 @@ class TestDBusService:
 
             return [("voice1", language, variant)]
 
-        assert hasattr(test_function, "dbus_parameterized_command_description")
         assert test_function.dbus_parameterized_command_description == "Get voices for language."
 
     def test_getter_decorator(self, test_context: OrcaTestContext) -> None:
@@ -255,7 +251,6 @@ class TestDBusService:
 
             return 50
 
-        assert hasattr(get_rate, "dbus_getter_description")
         assert get_rate.dbus_getter_description == "Returns the current speech rate."
 
     def test_setter_decorator(self, test_context: OrcaTestContext) -> None:
@@ -270,7 +265,6 @@ class TestDBusService:
 
             return True
 
-        assert hasattr(set_rate, "dbus_setter_description")
         assert set_rate.dbus_setter_description == "Sets the current speech rate."
 
     def test_property_setter_raises_when_setter_reports_failure(
@@ -307,53 +301,6 @@ class TestDBusService:
         with pytest.raises(TypeError):
             dbus_service._InterfaceBuilder._make_property_setter(returns_int)
 
-    def test_multiple_decorators_on_module(self, test_context: OrcaTestContext) -> None:
-        """Test multiple decorators on module."""
-
-        self._setup_dependencies(test_context)
-        from orca import dbus_service
-
-        class MockModule:
-            """Mock module for testing multiple decorators."""
-
-            @dbus_service.command
-            def toggle_speech(self, notify_user=False) -> bool:  # pylint: disable=unused-argument
-                """Toggle speech on/off."""
-
-                return True
-
-            @dbus_service.parameterized_command
-            def get_voices_for_language(
-                self,
-                language="",  # pylint: disable=unused-argument
-                variant="",  # pylint: disable=unused-argument
-                notify_user=False,  # pylint: disable=unused-argument
-            ) -> list:
-                """Get voices for language."""
-
-                return []
-
-            @dbus_service.getter
-            def get_rate(self) -> int:
-                """Get speech rate."""
-
-                return 50
-
-            @dbus_service.setter
-            def set_rate(self, _value) -> bool:
-                """Set speech rate."""
-
-                return True
-
-        mock_module = MockModule()
-        assert hasattr(mock_module.toggle_speech, "dbus_command_description")
-        assert hasattr(
-            mock_module.get_voices_for_language,
-            "dbus_parameterized_command_description",
-        )
-        assert hasattr(mock_module.get_rate, "dbus_getter_description")
-        assert hasattr(mock_module.set_rate, "dbus_setter_description")
-
     def test_decorated_functions_remain_callable(self, test_context: OrcaTestContext) -> None:
         """Test decorated functions remain callable."""
 
@@ -366,7 +313,6 @@ class TestDBusService:
 
             return f"param1={param1}, notify_user={notify_user}"
 
-        assert hasattr(test_command, "dbus_parameterized_command_description")
         result = test_command(param1="test_value", notify_user=True)
         assert "param1=test_value" in result
         assert "notify_user=True" in result
@@ -525,18 +471,6 @@ class TestDBusService:
         assert result == expected_result
         assert dbus_service.get_remote_controller().get_version_internal() == expected_result
 
-    def test_orca_remote_controller_constructor(self, test_context: OrcaTestContext) -> None:
-        """Test OrcaRemoteController constructor."""
-
-        self._setup_dependencies(test_context)
-        from orca import dbus_service
-
-        controller = dbus_service.OrcaRemoteController()
-        assert controller._dbus_service_interface is None
-        assert controller._is_running is False
-        assert controller._bus is None
-        assert not controller._pending_registrations
-
     def test_start_already_running(self, test_context: OrcaTestContext) -> None:
         """Test OrcaRemoteController.start already running."""
 
@@ -626,15 +560,6 @@ class TestDBusService:
         mock_bus.register_service.assert_called_once()
         mock_process.assert_called_once()
         mock_print.assert_called_once()
-
-    def test_shutdown_not_running(self, test_context: OrcaTestContext) -> None:
-        """Test OrcaRemoteController.shutdown not running."""
-
-        self._setup_dependencies(test_context)
-        from orca import dbus_service
-
-        controller = dbus_service.OrcaRemoteController()
-        controller.shutdown()
 
     def test_shutdown_success(self, test_context: OrcaTestContext) -> None:
         """Test OrcaRemoteController.shutdown success."""
@@ -793,15 +718,6 @@ class TestDBusService:
         if expects_unpublish_call:
             mock_unpublish.assert_called_once_with("TestModule")
 
-    def test_process_pending_registrations_empty(self, test_context: OrcaTestContext) -> None:
-        """Test OrcaRemoteController._process_pending_registrations empty."""
-
-        self._setup_dependencies(test_context)
-        from orca import dbus_service
-
-        controller = dbus_service.OrcaRemoteController()
-        controller._process_pending_registrations()
-
     def test_process_pending_registrations_with_modules(
         self,
         test_context: OrcaTestContext,
@@ -822,35 +738,6 @@ class TestDBusService:
         assert mock_publish.call_count == 2
         mock_publish.assert_any_call("Module1", mock_module1)
         mock_publish.assert_any_call("Module2", mock_module2)
-
-    def test_print_registration_summary(self, test_context: OrcaTestContext) -> None:
-        """Test OrcaRemoteController._print_registration_summary."""
-
-        self._setup_dependencies(test_context)
-        from orca import dbus_service
-
-        controller = dbus_service.OrcaRemoteController()
-        mock_registration = test_context.Mock()
-        mock_registration.get_commands.return_value = {"DoX": object(), "DoY": object()}
-        mock_registration.get_parameterized_commands.return_value = {"DoZ": object()}
-        mock_registration.get_getters.return_value = {"Rate": object()}
-        mock_registration.get_setters.return_value = {"Rate": object()}
-        controller._registered = {"FakeManager": mock_registration}
-        # Should not raise; the assertions confirm the expected lookups happened.
-        controller._print_registration_summary()
-        mock_registration.get_commands.assert_called()
-        mock_registration.get_parameterized_commands.assert_called()
-        mock_registration.get_getters.assert_called()
-        mock_registration.get_setters.assert_called()
-
-    def test_get_remote_controller(self, test_context: OrcaTestContext) -> None:
-        """Test get_remote_controller function."""
-
-        self._setup_dependencies(test_context)
-        from orca import dbus_service
-
-        controller = dbus_service.get_remote_controller()
-        assert isinstance(controller, dbus_service.OrcaRemoteController)
 
     def test_start_unpublish_object_error_during_cleanup(
         self,

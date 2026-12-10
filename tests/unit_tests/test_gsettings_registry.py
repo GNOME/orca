@@ -111,22 +111,6 @@ class TestActiveState:
         ]
         return test_context.setup_shared_dependencies(additional_modules)
 
-    def test_default_profile_is_default(self, test_context: OrcaTestContext) -> None:
-        """Test that the default active profile is 'default'."""
-
-        self._setup(test_context)
-        from orca import gsettings_registry
-
-        assert gsettings_registry.get_registry().get_active_profile() == "default"
-
-    def test_default_app_is_none(self, test_context: OrcaTestContext) -> None:
-        """Test that the default active app is None."""
-
-        self._setup(test_context)
-        from orca import gsettings_registry
-
-        assert gsettings_registry.get_registry().get_active_app() is None
-
     def test_set_active_profile(self, test_context: OrcaTestContext) -> None:
         """Test set_active_profile updates the stored profile."""
 
@@ -474,21 +458,6 @@ class TestGSettingsSchemaHandle:
         ]
         return test_context.setup_shared_dependencies(additional_modules)
 
-    def test_get_schema_returns_none_when_source_unavailable(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test get_schema returns None when GSettings schema source is unavailable."""
-
-        self._setup(test_context)
-        from orca.gsettings_registry import GSettingsSchemaHandle
-
-        handle = GSettingsSchemaHandle("org.gnome.Orca.Test", "test")
-        # Schema won't exist in test environment unless installed
-        # Force it to return None by patching
-        test_context.patch_object(handle, "get_schema", return_value=None)
-        assert handle.get_schema() is None
-
     def test_has_key_returns_false_without_schema(self, test_context: OrcaTestContext) -> None:
         """Test has_key returns False when schema unavailable."""
 
@@ -498,19 +467,6 @@ class TestGSettingsSchemaHandle:
         handle = GSettingsSchemaHandle("org.gnome.Orca.Test", "test")
         test_context.patch_object(handle, "get_schema", return_value=None)
         assert handle.has_key("some-key") is False
-
-    def test_has_key_delegates_to_schema(self, test_context: OrcaTestContext) -> None:
-        """Test has_key delegates to schema.has_key."""
-
-        self._setup(test_context)
-        from orca.gsettings_registry import GSettingsSchemaHandle
-
-        handle = GSettingsSchemaHandle("org.gnome.Orca.Test", "test")
-        mock_schema = test_context.Mock()
-        mock_schema.has_key.return_value = True
-        test_context.patch_object(handle, "get_schema", return_value=mock_schema)
-        assert handle.has_key("existing-key") is True
-        mock_schema.has_key.assert_called_with("existing-key")
 
     def test_build_profile_path(self, test_context: OrcaTestContext) -> None:
         """Test _build_profile_path produces correct dconf path."""

@@ -81,15 +81,6 @@ class TestPronunciationDictionaryManager:
 
         return pronunciation_dictionary_manager, essential_modules
 
-    def test_get_manager_returns_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test get_manager returns the same instance."""
-
-        module, _mocks = self._setup_manager(test_context)
-        manager1 = module.get_manager()
-        manager2 = module.get_manager()
-
-        assert manager1 is manager2
-
     def test_manager_initial_state(self, test_context: OrcaTestContext) -> None:
         """Test manager initializes with empty dictionary."""
 

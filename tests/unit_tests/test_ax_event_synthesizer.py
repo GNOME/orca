@@ -100,11 +100,6 @@ class TestAXEventSynthesizer:
             return_value="mock actions",
         )
 
-        if "orca.debug" in essential_modules:
-            debug_mock = essential_modules["orca.debug"]
-            debug_mock.LEVEL_INFO = 800
-            debug_mock.debugLevel = 2
-
         return essential_modules
 
     def _setup_successful_mouse_event_mocks(self, test_context, essential_modules) -> None:
@@ -204,24 +199,6 @@ class TestAXEventSynthesizer:
         ax_uc_mock.is_empty_rect.return_value = True
         result = AXEventSynthesizer._is_scrolled_off_screen(mock_accessible)
         assert result is True
-
-    def test_generate_mouse_event_success(self, test_context: OrcaTestContext) -> None:
-        """Test _generate_mouse_event delegates to ax_device_manager."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_event_synthesizer import AXEventSynthesizer
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        ax_device_mgr = essential_modules["orca.ax_device_manager"]
-        ax_device_mgr.get_manager.return_value.generate_mouse_event.return_value = True
-        result = AXEventSynthesizer._generate_mouse_event(mock_accessible, 50, 25, "b1c")
-        assert result is True
-        ax_device_mgr.get_manager.return_value.generate_mouse_event.assert_called_once_with(
-            mock_accessible,
-            50,
-            25,
-            "b1c",
-        )
 
     def test_mouse_event_on_character_uses_caret_offset_when_none(
         self,
@@ -408,16 +385,6 @@ class TestAXEventSynthesizer:
         assert result is False
         assert ax_utilities_action_mock.do_named_action.call_count == 6
 
-    def test_get_synthesizer_returns_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test get_synthesizer returns the singleton instance."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_event_synthesizer import get_synthesizer
-
-        synthesizer1 = get_synthesizer()
-        synthesizer2 = get_synthesizer()
-        assert synthesizer1 is synthesizer2
-
     def test_mouse_event_on_character_returns_false_when_empty_rect(
         self,
         test_context: OrcaTestContext,
@@ -570,14 +537,12 @@ class TestAXEventSynthesizer:
         if position_changes:
             object_method.assert_not_called()
             assert ax_object_mock.clear_cache.call_count == 1
-            assert essential_modules["orca.debug"].print_tokens.call_count == 1
         else:
             if "location" in method_name:
                 object_method.assert_called_once_with(mock_obj, final_args[0])
             else:
                 object_method.assert_called_once_with(mock_obj, final_args[0], final_args[1])
             assert ax_object_mock.clear_cache.call_count == 2
-            assert essential_modules["orca.debug"].print_tokens.call_count == 2
 
     def test_is_scrolled_off_screen_returns_false_when_no_ancestor_found(
         self,

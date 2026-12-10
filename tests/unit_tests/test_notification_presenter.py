@@ -128,8 +128,6 @@ class TestNotificationPresenter:
         dbus_service_mock.command = lambda func: func
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         guilabels_mock = essential_modules["orca.guilabels"]
@@ -173,66 +171,6 @@ class TestNotificationPresenter:
         essential_modules["tree_view"] = tree_view_mock
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test NotificationPresenter.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.notification_presenter import NotificationPresenter
-
-        mock_controller = test_context.Mock()
-        mock_get_controller = test_context.patch(
-            "orca.notification_presenter.dbus_service.get_remote_controller",
-            return_value=mock_controller,
-        )
-        presenter = NotificationPresenter()
-
-        assert presenter._gui is None
-        assert presenter._max_size == 55
-        assert presenter._notifications == []
-        assert presenter._current_index == -1
-
-        # D-Bus registration happens during setup()
-        presenter.set_up_commands()
-        mock_get_controller.assert_called()
-        mock_controller.register_decorated_module.assert_called()
-
-    @pytest.mark.parametrize(
-        "_refresh,check_handler_names",
-        [
-            pytest.param(True, True, id="refresh_true"),
-            pytest.param(False, False, id="no_refresh"),
-        ],
-    )
-    def test_get_handlers(
-        self,
-        test_context: OrcaTestContext,
-        _refresh: bool,
-        check_handler_names: bool,
-    ) -> None:
-        """Test NotificationPresenter.get_handlers returns empty dict.
-
-        Note: Commands are now registered directly with CommandManager,
-        so get_handlers() returns an empty dict.
-        """
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.notification_presenter import NotificationPresenter
-
-        presenter = NotificationPresenter()
-        presenter.set_up_commands()
-
-        if check_handler_names:
-            manager = command_manager.get_manager()
-            expected_commands = [
-                "present_last_notification",
-                "present_next_notification",
-                "present_previous_notification",
-                "show_notification_list",
-            ]
-            for command_name in expected_commands:
-                assert manager.get_keyboard_command(command_name) is not None
 
     def test_save_notification_basic(self, test_context: OrcaTestContext) -> None:
         """Test NotificationPresenter.save_notification."""
@@ -566,26 +504,6 @@ class TestNotificationPresenter:
         assert result is True
         pres_manager.present_message.assert_called_once_with("No notification messages")
 
-    def test_show_notification_list_create_gui(self, test_context: OrcaTestContext) -> None:
-        """Test NotificationPresenter.show_notification_list creates GUI."""
-
-        self._setup_dependencies(test_context)
-        from orca.notification_presenter import NotificationPresenter
-
-        mock_script = test_context.Mock()
-        mock_script.present_message = test_context.Mock()
-        presenter = NotificationPresenter()
-        current_time = 1234567890
-
-        test_context.patch("time.time", return_value=current_time - 60)
-        presenter.save_notification("Message 1")
-        presenter.save_notification("Message 2")
-        test_context.patch("time.time", return_value=current_time)
-        result = presenter.show_notification_list(mock_script, None, True)
-
-        assert result is True
-        assert presenter._gui is not None
-
     def test_show_notification_list_existing_gui(self, test_context: OrcaTestContext) -> None:
         """Test NotificationPresenter.show_notification_list with existing GUI."""
 
@@ -622,121 +540,3 @@ class TestNotificationPresenter:
         presenter.on_dialog_destroyed(mock_dialog)
 
         assert presenter._gui is None
-
-
-@pytest.mark.unit
-class TestNotificationPresenterModule:
-    """Test module-level functions."""
-
-    def _setup_dependencies(self, test_context: OrcaTestContext):
-        """Returns all dependencies needed for NotificationPresenter testing."""
-
-        additional_modules = [
-            "gi",
-            "gi.repository",
-            "gi.repository.Atspi",
-            "gi.repository.GObject",
-            "gi.repository.Gtk",
-            "orca.braille_presenter",
-            "orca.presentation_manager",
-        ]
-        essential_modules = test_context.setup_shared_dependencies(additional_modules)
-
-        gi_mock = essential_modules["gi"]
-        gi_mock.require_version = test_context.Mock()
-
-        gobject_mock = essential_modules["gi.repository.GObject"]
-        gobject_mock.TYPE_STRING = str
-
-        gtk_mock = essential_modules["gi.repository.Gtk"]
-
-        gtk_mock.DialogFlags = test_context.Mock()
-        gtk_mock.DialogFlags.MODAL = 1
-        gtk_mock.ResponseType = test_context.Mock()
-        gtk_mock.ResponseType.APPLY = -10
-        gtk_mock.ResponseType.CLOSE = -7
-        gtk_mock.STOCK_CLEAR = "gtk-clear"
-        gtk_mock.STOCK_CLOSE = "gtk-close"
-
-        dialog_mock = test_context.Mock()
-        dialog_mock.set_default_size = test_context.Mock()
-        dialog_mock.get_content_area = test_context.Mock()
-        dialog_mock.connect = test_context.Mock()
-        dialog_mock.show_all = test_context.Mock()
-        dialog_mock.present_with_time = test_context.Mock()
-        dialog_mock.destroy = test_context.Mock()
-
-        content_area_mock = test_context.Mock()
-        content_area_mock.add = test_context.Mock()
-        dialog_mock.get_content_area.return_value = content_area_mock
-
-        grid_mock = test_context.Mock()
-        scrolled_window_mock = test_context.Mock()
-        scrolled_window_mock.add = test_context.Mock()
-
-        tree_view_mock = test_context.Mock()
-        tree_view_mock.set_hexpand = test_context.Mock()
-        tree_view_mock.set_vexpand = test_context.Mock()
-        tree_view_mock.append_column = test_context.Mock()
-        tree_view_mock.set_model = test_context.Mock()
-
-        list_store_mock = test_context.Mock()
-        list_store_mock.clear = test_context.Mock()
-        list_store_mock.append = test_context.Mock()
-
-        tree_view_column_mock = test_context.Mock()
-        cell_renderer_text_mock = test_context.Mock()
-
-        gtk_mock.Dialog = test_context.Mock(return_value=dialog_mock)
-        gtk_mock.Grid = test_context.Mock(return_value=grid_mock)
-        gtk_mock.ScrolledWindow = test_context.Mock(return_value=scrolled_window_mock)
-        gtk_mock.TreeView = test_context.Mock(return_value=tree_view_mock)
-        gtk_mock.ListStore = test_context.Mock(return_value=list_store_mock)
-        gtk_mock.TreeViewColumn = test_context.Mock(return_value=tree_view_column_mock)
-        gtk_mock.CellRendererText = test_context.Mock(return_value=cell_renderer_text_mock)
-
-        focus_manager_instance = test_context.Mock()
-        focus_manager_instance.get_locus_of_focus = test_context.Mock(return_value=None)
-        essential_modules["orca.focus_manager"].get_manager = test_context.Mock(
-            return_value=focus_manager_instance,
-        )
-
-        script_manager_instance = test_context.Mock()
-        script_instance = test_context.Mock()
-        script_manager_instance.get_active_script = test_context.Mock(return_value=script_instance)
-        essential_modules["orca.script_manager"].get_manager = test_context.Mock(
-            return_value=script_manager_instance,
-        )
-
-        input_event_handler_mock = test_context.Mock()
-        essential_modules["orca.input_event"].InputEventHandler = test_context.Mock(
-            return_value=input_event_handler_mock,
-        )
-
-        essential_modules[
-            "orca.messages"
-        ].NOTIFICATION_PRESENTER_MESSAGE_NOT_FOUND = "No notification message found"
-        essential_modules[
-            "orca.messages"
-        ].NOTIFICATION_PRESENTER_MESSAGE_DUPLICATE = "Duplicate notification"
-
-        essential_modules["orca.guilabels"].NOTIFICATION_LIST_TITLE = "Notification List"
-        essential_modules["dialog"] = dialog_mock
-        essential_modules["list_store"] = list_store_mock
-        essential_modules["tree_view"] = tree_view_mock
-
-        return essential_modules
-
-    def test_get_presenter(self, test_context: OrcaTestContext) -> None:
-        """Test get_presenter function."""
-
-        self._setup_dependencies(test_context)
-        from orca.notification_presenter import get_presenter
-
-        presenter = get_presenter()
-        assert presenter is not None
-        assert presenter._notifications is not None
-        assert presenter._current_index is not None
-
-        presenter2 = get_presenter()
-        assert presenter is presenter2

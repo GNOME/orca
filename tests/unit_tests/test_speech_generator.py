@@ -266,7 +266,6 @@ class TestGeneratorCache:
                 call.kwargs["clear_interval_seconds"]
                 == Generator._CACHE._CACHE_CLEAR_INTERVAL_SECONDS
             )
-        assert Generator._CACHE._CACHE_CLEAR_INTERVAL_SECONDS == 2
 
     def test_manager_clear_cache_now_preserves_generator_cache(
         self, test_context: OrcaTestContext

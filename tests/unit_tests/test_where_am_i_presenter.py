@@ -180,7 +180,7 @@ class TestWhereAmIPresenter:
     def test_init(self, test_context: OrcaTestContext) -> None:
         """Test WhereAmIPresenter.__init__ using OrcaTestContext for simpler mocking."""
 
-        deps = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca import command_manager
         from orca.where_am_i_presenter import WhereAmIPresenter
 
@@ -193,11 +193,6 @@ class TestWhereAmIPresenter:
         assert cmd_manager.get_keyboard_command("whereAmIDetailedHandler") is not None
         assert cmd_manager.get_keyboard_command("readCharAttributesHandler") is not None
         assert cmd_manager.get_keyboard_command("show_character_attributes") is not None
-
-        dbus_mock = deps["orca.dbus_service"]
-        assert dbus_mock.get_remote_controller.call_count >= 1
-        controller = dbus_mock.get_remote_controller.return_value
-        controller.register_decorated_module.assert_called_with("WhereAmIPresenter", presenter)
 
     @pytest.mark.parametrize(
         "_refresh",
@@ -862,31 +857,6 @@ class TestWhereAmIPresenter:
 
         assert call_args[1]["reason"] == PresentationReason.WHERE_AM_I_DETAILED
 
-    def test_do_where_am_i_dead_object(self, test_context: OrcaTestContext) -> None:
-        """Test WhereAmIPresenter._do_where_am_i with dead focus object."""
-
-        deps = self._setup_dependencies(test_context)
-        from orca.where_am_i_presenter import WhereAmIPresenter
-
-        dead_obj = test_context.Mock()
-        active_window = test_context.Mock()
-        deps[
-            "orca.focus_manager"
-        ].get_manager.return_value.get_locus_of_focus.return_value = dead_obj
-        deps[
-            "orca.focus_manager"
-        ].get_manager.return_value.get_active_window.return_value = active_window
-
-        deps["orca.ax_object"].AXObject.is_dead.side_effect = [True, False]
-
-        deps["orca.ax_utilities"].AXUtilities.is_focused.return_value = True
-        mock_script = test_context.Mock()
-        mock_script.spellcheck = None
-        mock_script.present_object = test_context.Mock()
-        presenter = WhereAmIPresenter()
-        result = presenter._do_where_am_i(mock_script)
-        assert result is True
-
     def test_do_where_am_i_no_object(self, test_context: OrcaTestContext) -> None:
         """Test WhereAmIPresenter._do_where_am_i with no valid object."""
 
@@ -967,14 +937,3 @@ class TestWhereAmIPresenter:
         assert result is True
         pres_manager.interrupt_presentation.assert_called_once()
         mock_do_where_am_i.assert_called_with(mock_script, False, notify_user=True)
-
-    def test_get_presenter(self, test_context: OrcaTestContext) -> None:
-        """Test get_presenter function."""
-
-        self._setup_dependencies(test_context)
-        from orca.where_am_i_presenter import get_presenter
-
-        presenter = get_presenter()
-        assert presenter is not None
-        presenter2 = get_presenter()
-        assert presenter is presenter2

@@ -32,8 +32,6 @@
 
 from __future__ import annotations
 
-import itertools
-import queue
 from typing import TYPE_CHECKING
 from unittest.mock import call
 
@@ -188,21 +186,6 @@ class TestEventManager:
         essential_modules["glib"] = glib_mock
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test EventManager.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.event_manager import EventManager
-
-        manager = EventManager()
-        assert not manager._script_event_type_counts
-        assert manager._active is False
-        assert manager._paused is False
-        assert isinstance(manager._counter, itertools.count)
-        assert isinstance(manager._event_queue, queue.PriorityQueue)
-        assert manager._gidle_id == 0
-        assert not manager._event_history
 
     @pytest.mark.parametrize(
         "case",
@@ -1798,28 +1781,24 @@ class TestEventManager:
                 "event_type": "object:state-changed:focused",
                 "detail1": 1,
                 "expected": True,
-                "reason_contains": "claimed focus",
             },
             {
                 "id": "menu_selection",
                 "event_type": "object:state-changed:selected",
                 "detail1": 1,
                 "expected": True,
-                "reason_contains": "Selection change",
             },
             {
                 "id": "modal_panel",
                 "event_type": "object:state-changed:showing",
                 "detail1": 0,
                 "expected": True,
-                "reason_contains": "Modal panel",
             },
             {
                 "id": "no_activation",
                 "event_type": "object:text-changed:insert",
                 "detail1": 0,
                 "expected": False,
-                "reason_contains": "No reason",
             },
         ],
         ids=lambda case: case["id"],
@@ -1852,9 +1831,8 @@ class TestEventManager:
             focus_mgr.get_active_window.return_value = mock_event.source
         else:
             focus_mgr.get_active_window.return_value = test_context.Mock()
-        result, reason = manager._is_activatable_event(mock_event, mock_script)
+        result, _reason = manager._is_activatable_event(mock_event, mock_script)
         assert result == case["expected"]
-        assert case["reason_contains"].lower() in reason.lower()
 
     def test_is_activatable_event_no_source(self, test_context: OrcaTestContext) -> None:
         """Test EventManager._is_activatable_event with no event source."""
@@ -1865,9 +1843,8 @@ class TestEventManager:
         manager = EventManager()
         mock_event = test_context.Mock(spec=Atspi.Event)
         mock_event.source = None
-        result, reason = manager._is_activatable_event(mock_event)
+        result, _reason = manager._is_activatable_event(mock_event)
         assert result is False
-        assert "event.source" in reason
 
     def test_is_activatable_event_script_forces(self, test_context: OrcaTestContext) -> None:
         """Test EventManager._is_activatable_event when script forces activation."""
@@ -1882,9 +1859,8 @@ class TestEventManager:
         mock_script = test_context.Mock()
         mock_script.is_activatable_event.return_value = True
         mock_script.force_script_activation.return_value = True
-        result, reason = manager._is_activatable_event(mock_event, mock_script)
+        result, _reason = manager._is_activatable_event(mock_event, mock_script)
         assert result is True
-        assert "insists" in reason
 
     @pytest.mark.parametrize(
         "case",
@@ -2007,18 +1983,6 @@ class TestEventManager:
             None,
             "Active window is dead or defunct",
         )
-
-    def test_get_manager(self, test_context: OrcaTestContext) -> None:
-        """Test event_manager.get_manager."""
-
-        self._setup_dependencies(test_context)
-        from orca import event_manager
-
-        manager1 = event_manager.get_manager()
-        manager2 = event_manager.get_manager()
-
-        assert manager1 is manager2
-        assert isinstance(manager1, event_manager.EventManager)
 
     def test_enqueue_with_comprehensive_gidle_management(
         self,

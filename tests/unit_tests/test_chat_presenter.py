@@ -57,25 +57,7 @@ class TestConversation:
             ],
         )
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test Conversation.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.chat_presenter import Conversation
-
-        mock_log = test_context.Mock(spec=Atspi.Accessible)
-        conversation = Conversation("TestRoom", mock_log)
-
-        assert conversation.get_name() == "TestRoom"
-        assert conversation._log == mock_log
-        assert not conversation.has_messages()
-        assert conversation.get_message_count() == 0
 
     def test_get_name(self, test_context: OrcaTestContext) -> None:
         """Test Conversation.get_name returns the conversation name."""
@@ -209,17 +191,6 @@ class TestConversationList:
 
         return essential_modules
 
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test ConversationList.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.chat_presenter import ConversationList
-
-        conv_list = ConversationList()
-
-        assert not conv_list.has_messages()
-        assert conv_list.get_message_count() == 0
-
     def test_add_message_without_conversation(self, test_context: OrcaTestContext) -> None:
         """Test ConversationList.add_message with no conversation."""
 
@@ -339,10 +310,6 @@ class TestChat:
             ],
         )
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-
         cmdnames_mock = essential_modules["orca.cmdnames"]
         cmdnames_mock.CHAT_TOGGLE_ROOM_NAME_PREFIX = "Toggle room name prefix"
         cmdnames_mock.CHAT_TOGGLE_BUDDY_TYPING = "Toggle buddy typing"
@@ -377,17 +344,6 @@ class TestChat:
         registry.clear_runtime_values()
 
         return essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test Chat.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.chat_presenter import Chat
-
-        mock_script = test_context.Mock()
-        chat = Chat(mock_script)
-
-        assert chat._script == mock_script
 
     def test_get_conversation_for_object_name_mismatch(self, test_context: OrcaTestContext) -> None:
         """Test get_conversation_for_object when name doesn't match log's room."""
@@ -425,10 +381,6 @@ class TestChatPresenter:
                 "orca.presentation_manager",
             ],
         )
-
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
 
         cmdnames_mock = essential_modules["orca.cmdnames"]
         cmdnames_mock.CHAT_TOGGLE_ROOM_NAME_PREFIX = "Toggle room name prefix"

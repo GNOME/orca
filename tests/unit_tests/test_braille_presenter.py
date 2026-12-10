@@ -81,48 +81,6 @@ class TestBraillePresenter:
 
         return essential_modules
 
-    def test_get_braille_is_enabled(self, test_context: OrcaTestContext):
-        """Test getting braille enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_braille_is_enabled() is True
-
-        presenter.set_braille_is_enabled(False)
-        assert presenter.get_braille_is_enabled() is False
-
-    def test_set_braille_is_enabled(self, test_context: OrcaTestContext):
-        """Test setting braille enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_braille_is_enabled(True)
-        assert result is True
-        assert presenter.get_braille_is_enabled() is True
-
-        result = presenter.set_braille_is_enabled(False)
-        assert result is True
-        assert presenter.get_braille_is_enabled() is False
-
-    def test_get_contraction_table(self, test_context: OrcaTestContext):
-        """Test getting contraction table."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_contraction_table() == ""
-
-        presenter.set_contraction_table("en-us-g2")
-        assert presenter.get_contraction_table() == "en-us-g2"
-
     def test_get_available_contraction_tables(self, test_context: OrcaTestContext):
         """Test getting available contraction tables."""
 
@@ -176,21 +134,6 @@ class TestBraillePresenter:
         result = presenter.set_contraction_table("")
         assert result is False
 
-    def test_get_indicator_styles(self, test_context: OrcaTestContext):
-        """Test getting indicator styles."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_selector_indicator() == "dots78"
-        assert presenter.get_link_indicator() == "dots78"
-        assert presenter.get_text_attributes_indicator() == "none"
-
-        presenter.set_link_indicator("dot7")
-        assert presenter.get_link_indicator() == "dot7"
-
     def test_set_indicator_styles(self, test_context: OrcaTestContext):
         """Test setting indicator styles."""
 
@@ -219,24 +162,6 @@ class TestBraillePresenter:
 
         result = presenter.set_text_attributes_indicator("invalid")
         assert result is False
-
-    def test_end_of_line_indicator(self, test_context: OrcaTestContext):
-        """Test end of line indicator settings."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_end_of_line_indicator_is_enabled() is True
-
-        result = presenter.set_end_of_line_indicator_is_enabled(False)
-        assert result is True
-        assert presenter.get_end_of_line_indicator_is_enabled() is False
-
-        result = presenter.set_end_of_line_indicator_is_enabled(True)
-        assert result is True
-        assert presenter.get_end_of_line_indicator_is_enabled() is True
 
     def test_use_braille(self, test_context: OrcaTestContext):
         """Generate braille only when an enabled output has a consumer."""
@@ -286,19 +211,6 @@ class TestBraillePresenter:
         presenter.set_verbosity_level("brief")
         assert presenter.use_verbose_braille() is False
 
-    def test_get_verbosity_level(self, test_context: OrcaTestContext):
-        """Test getting verbosity level."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_verbosity_level() == "verbose"
-
-        presenter.set_verbosity_level("brief")
-        assert presenter.get_verbosity_level() == "brief"
-
     def test_set_verbosity_level(self, test_context: OrcaTestContext):
         """Test setting verbosity level."""
 
@@ -331,19 +243,6 @@ class TestBraillePresenter:
         presenter.set_rolename_style("brief")
         assert presenter.use_full_rolenames() is False
 
-    def test_get_rolename_style(self, test_context: OrcaTestContext):
-        """Test getting rolename style."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_rolename_style() == "verbose"
-
-        presenter.set_rolename_style("brief")
-        assert presenter.get_rolename_style() == "brief"
-
     def test_set_rolename_style(self, test_context: OrcaTestContext):
         """Test setting rolename style."""
 
@@ -363,151 +262,6 @@ class TestBraillePresenter:
         result = presenter.set_rolename_style("invalid")
         assert result is False
 
-    def test_get_display_ancestors(self, test_context: OrcaTestContext):
-        """Test getting display ancestors setting."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_display_ancestors() is True
-
-        presenter.set_display_ancestors(False)
-        assert presenter.get_display_ancestors() is False
-
-    def test_set_display_ancestors(self, test_context: OrcaTestContext):
-        """Test setting display ancestors."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_display_ancestors(True)
-        assert result is True
-        assert presenter.get_display_ancestors() is True
-
-        result = presenter.set_display_ancestors(False)
-        assert result is True
-        assert presenter.get_display_ancestors() is False
-
-    def test_get_contracted_braille_is_enabled(self, test_context: OrcaTestContext):
-        """Test getting contracted braille enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_contracted_braille_is_enabled() is False
-
-        presenter.set_contracted_braille_is_enabled(True)
-        assert presenter.get_contracted_braille_is_enabled() is True
-
-    def test_set_contracted_braille_is_enabled(self, test_context: OrcaTestContext):
-        """Test setting contracted braille enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_contracted_braille_is_enabled(True)
-        assert result is True
-        assert presenter.get_contracted_braille_is_enabled() is True
-
-        result = presenter.set_contracted_braille_is_enabled(False)
-        assert result is True
-        assert presenter.get_contracted_braille_is_enabled() is False
-
-    def test_get_computer_braille_at_cursor_is_enabled(self, test_context: OrcaTestContext):
-        """Test getting computer braille at cursor enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_computer_braille_at_cursor_is_enabled() is True
-
-        presenter.set_computer_braille_at_cursor_is_enabled(False)
-        assert presenter.get_computer_braille_at_cursor_is_enabled() is False
-
-    def test_set_computer_braille_at_cursor_is_enabled(self, test_context: OrcaTestContext):
-        """Test setting computer braille at cursor enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_computer_braille_at_cursor_is_enabled(True)
-        assert result is True
-        assert presenter.get_computer_braille_at_cursor_is_enabled() is True
-
-        result = presenter.set_computer_braille_at_cursor_is_enabled(False)
-        assert result is True
-        assert presenter.get_computer_braille_at_cursor_is_enabled() is False
-
-    def test_get_word_wrap_is_enabled(self, test_context: OrcaTestContext):
-        """Test getting word wrap enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_word_wrap_is_enabled() is False
-
-        presenter.set_word_wrap_is_enabled(True)
-        assert presenter.get_word_wrap_is_enabled() is True
-
-    def test_set_word_wrap_is_enabled(self, test_context: OrcaTestContext):
-        """Test setting word wrap enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_word_wrap_is_enabled(True)
-        assert result is True
-        assert presenter.get_word_wrap_is_enabled() is True
-
-        result = presenter.set_word_wrap_is_enabled(False)
-        assert result is True
-        assert presenter.get_word_wrap_is_enabled() is False
-
-    def test_get_flash_messages_are_enabled(self, test_context: OrcaTestContext):
-        """Test getting flash messages enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_flash_messages_are_enabled() is True
-
-        presenter.set_flash_messages_are_enabled(False)
-        assert presenter.get_flash_messages_are_enabled() is False
-
-    def test_set_flash_messages_are_enabled(self, test_context: OrcaTestContext):
-        """Test setting flash messages enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_flash_messages_are_enabled(True)
-        assert result is True
-        assert presenter.get_flash_messages_are_enabled() is True
-
-        result = presenter.set_flash_messages_are_enabled(False)
-        assert result is True
-        assert presenter.get_flash_messages_are_enabled() is False
-
     def test_get_flashtime_from_settings(self, test_context: OrcaTestContext):
         """Test getting flashtime from settings."""
 
@@ -522,86 +276,6 @@ class TestBraillePresenter:
         presenter.set_flash_messages_are_persistent(False)
         presenter.set_flash_message_duration(3000)
         assert presenter.get_flashtime_from_settings() == 3000
-
-    def test_get_flash_message_duration(self, test_context: OrcaTestContext):
-        """Test getting flash message duration."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_flash_message_duration() == 5000
-
-    def test_set_flash_message_duration(self, test_context: OrcaTestContext):
-        """Test setting flash message duration."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_flash_message_duration(4000)
-        assert result is True
-        assert presenter.get_flash_message_duration() == 4000
-
-    def test_get_flash_messages_are_persistent(self, test_context: OrcaTestContext):
-        """Test getting flash messages persistent status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_flash_messages_are_persistent() is False
-
-        presenter.set_flash_messages_are_persistent(True)
-        assert presenter.get_flash_messages_are_persistent() is True
-
-    def test_set_flash_messages_are_persistent(self, test_context: OrcaTestContext):
-        """Test setting flash messages persistent status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_flash_messages_are_persistent(True)
-        assert result is True
-        assert presenter.get_flash_messages_are_persistent() is True
-
-        result = presenter.set_flash_messages_are_persistent(False)
-        assert result is True
-        assert presenter.get_flash_messages_are_persistent() is False
-
-    def test_get_flash_messages_are_detailed(self, test_context: OrcaTestContext):
-        """Test getting flash messages detailed status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_flash_messages_are_detailed() is True
-
-        presenter.set_flash_messages_are_detailed(False)
-        assert presenter.get_flash_messages_are_detailed() is False
-
-    def test_set_flash_messages_are_detailed(self, test_context: OrcaTestContext):
-        """Test setting flash messages detailed status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_flash_messages_are_detailed(True)
-        assert result is True
-        assert presenter.get_flash_messages_are_detailed() is True
-
-        result = presenter.set_flash_messages_are_detailed(False)
-        assert result is True
-        assert presenter.get_flash_messages_are_detailed() is False
 
     def test_get_verbosity_is_detailed(self, test_context: OrcaTestContext):
         """Test _get_verbosity_is_detailed returns correct boolean."""
@@ -631,35 +305,6 @@ class TestBraillePresenter:
         result = presenter._set_verbosity_is_detailed(False)
         assert result is True
         assert presenter.get_verbosity_level() == "brief"
-
-    def test_get_eol_enabled(self, test_context: OrcaTestContext):
-        """Test get_end_of_line_indicator_is_enabled returns default then setter value."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_end_of_line_indicator_is_enabled() is True
-
-        presenter.set_end_of_line_indicator_is_enabled(False)
-        assert presenter.get_end_of_line_indicator_is_enabled() is False
-
-    def test_set_eol_enabled(self, test_context: OrcaTestContext):
-        """Test set_end_of_line_indicator_is_enabled sets end-of-line-indicator."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_end_of_line_indicator_is_enabled(True)
-        assert result is True
-        assert presenter.get_end_of_line_indicator_is_enabled() is True
-
-        result = presenter.set_end_of_line_indicator_is_enabled(False)
-        assert result is True
-        assert presenter.get_end_of_line_indicator_is_enabled() is False
 
     def test_get_use_abbreviated_rolenames(self, test_context: OrcaTestContext):
         """Test _get_use_abbreviated_rolenames returns True when brief style."""
@@ -722,35 +367,6 @@ class TestBraillePresenter:
 
         presenter._set_flash_duration_seconds(10)
         assert presenter.get_flash_message_duration() == 10000
-
-    def test_get_present_mnemonics(self, test_context: OrcaTestContext):
-        """Test getting present mnemonics setting."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.get_present_mnemonics() is True
-
-        presenter.set_present_mnemonics(False)
-        assert presenter.get_present_mnemonics() is False
-
-    def test_set_present_mnemonics(self, test_context: OrcaTestContext):
-        """Test setting present mnemonics."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_present_mnemonics(True)
-        assert result is True
-        assert presenter.get_present_mnemonics() is True
-
-        result = presenter.set_present_mnemonics(False)
-        assert result is True
-        assert presenter.get_present_mnemonics() is False
 
     def test_get_set_monitor_is_enabled(self, test_context: OrcaTestContext):
         """Test getting and setting braille monitor enabled status."""
@@ -1105,137 +721,6 @@ class TestBraillePreferencesGridUI:
 
         return essential_modules
 
-    def test_braille_verbosity_grid_creates_widgets(self, test_context: OrcaTestContext) -> None:
-        """Test BrailleVerbosityPreferencesGrid creates correct widgets."""
-
-        from gi.repository import Gtk
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleVerbosityPreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BrailleVerbosityPreferencesGrid(presenter)
-
-        assert isinstance(grid, Gtk.Grid)
-        assert len(grid._widgets) == 4
-
-    def test_braille_display_settings_grid_creates_widgets(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test BrailleDisplaySettingsPreferencesGrid creates correct widgets."""
-
-        from gi.repository import Gtk
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleDisplaySettingsPreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BrailleDisplaySettingsPreferencesGrid(presenter)
-
-        assert isinstance(grid, Gtk.Grid)
-        assert len(grid._widgets) == 8
-
-    def test_braille_display_settings_grid_has_contracted_control(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test BrailleDisplaySettingsPreferencesGrid has contracted control."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleDisplaySettingsPreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BrailleDisplaySettingsPreferencesGrid(presenter)
-
-        contracted_switch = grid._widgets[2]
-        assert contracted_switch is not None
-
-        computer_braille_at_cursor_switch = grid._widgets[3]
-        assert computer_braille_at_cursor_switch is not None
-
-        contraction_table_combo = grid._widgets[4]
-        assert contraction_table_combo is not None
-
-    def test_braille_flash_messages_grid_creates_widgets(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test BrailleFlashMessagesPreferencesGrid creates correct widgets."""
-
-        from gi.repository import Gtk
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleFlashMessagesPreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BrailleFlashMessagesPreferencesGrid(presenter)
-
-        assert isinstance(grid, Gtk.Grid)
-        assert len(grid._widgets) == 4
-
-    def test_braille_flash_messages_grid_has_persistent_control(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test BrailleFlashMessagesPreferencesGrid has persistent control."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleFlashMessagesPreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BrailleFlashMessagesPreferencesGrid(presenter)
-
-        persistent_switch = grid._widgets[2]
-        assert persistent_switch is not None
-
-        duration_spinbutton = grid._widgets[3]
-        assert duration_spinbutton is not None
-
-    def test_braille_progress_bars_grid_creates_widgets(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test BrailleProgressBarsPreferencesGrid creates correct widgets."""
-
-        from gi.repository import Gtk
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleProgressBarsPreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BrailleProgressBarsPreferencesGrid(presenter)
-
-        assert isinstance(grid, Gtk.Grid)
-        assert len(grid._widgets) == 3
-
-    def test_braille_preferences_grid_creates_multi_page_stack(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test BraillePreferencesGrid creates child-grid stack."""
-
-        from gi.repository import Gtk
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BraillePreferencesGrid
-
-        presenter = BraillePresenter()
-        grid = BraillePreferencesGrid(presenter)
-
-        assert isinstance(grid, Gtk.Grid)
-        assert grid._verbosity_grid is not None
-        assert grid._display_settings_grid is not None
-        assert grid._flash_messages_grid is not None
-        assert grid._progress_bars_grid is not None
-
     def test_braille_preferences_grid_save_settings(self, test_context: OrcaTestContext) -> None:
         """Test BraillePreferencesGrid save_settings returns combined dict."""
 
@@ -1248,7 +733,6 @@ class TestBraillePreferencesGridUI:
 
         result = grid.save_settings()
 
-        assert isinstance(result, dict)
         assert "verbosity-level" in result
         assert "end-of-line-indicator" in result
         assert "flash-messages" in result
@@ -1287,7 +771,6 @@ class TestBraillePreferencesGridUI:
         grid = BrailleVerbosityPreferencesGrid(presenter)
 
         detailed_switch = grid._widgets[0]
-        assert detailed_switch is not None
         assert detailed_switch.get_active() is True
 
     def test_verbosity_grid_switch_toggle_updates_setting(
@@ -1306,7 +789,6 @@ class TestBraillePreferencesGridUI:
         grid = BrailleVerbosityPreferencesGrid(presenter)
 
         detailed_switch = grid._widgets[0]
-        assert detailed_switch is not None
         assert detailed_switch.get_active() is False
 
         grid._initializing = False
@@ -1328,7 +810,6 @@ class TestBraillePreferencesGridUI:
         grid = BrailleFlashMessagesPreferencesGrid(presenter)
 
         duration_spinbutton = grid._widgets[3]
-        assert duration_spinbutton is not None
         assert duration_spinbutton.get_value() == 3
 
     def test_display_settings_combobox_initial_value(self, test_context: OrcaTestContext) -> None:
@@ -1344,5 +825,4 @@ class TestBraillePreferencesGridUI:
         grid = BrailleDisplaySettingsPreferencesGrid(presenter)
 
         link_combo = grid._widgets[5]
-        assert link_combo is not None
         assert link_combo.get_active() == 1

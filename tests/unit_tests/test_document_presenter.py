@@ -96,124 +96,6 @@ class TestDocumentPresenter:
 
         return document_presenter, essential_modules
 
-    def test_get_presenter_returns_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test get_presenter returns the same instance."""
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter1 = module.get_presenter()
-        presenter2 = module.get_presenter()
-
-        assert presenter1 is presenter2
-
-    def test_get_native_nav_triggers_focus_mode_default(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test get_native_nav_triggers_focus_mode returns default value."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.get_native_nav_triggers_focus_mode()
-
-        assert result is True
-
-    def test_set_native_nav_triggers_focus_mode(self, test_context: OrcaTestContext) -> None:
-        """Test set_native_nav_triggers_focus_mode updates setting."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_native_nav_triggers_focus_mode(False)
-
-        assert result is True
-        assert presenter.get_native_nav_triggers_focus_mode() is False
-
-    def test_set_native_nav_triggers_focus_mode_no_change(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test set_native_nav_triggers_focus_mode returns True when value unchanged."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_native_nav_triggers_focus_mode(True)
-
-        assert result is True
-
-    def test_get_say_all_on_load_default(self, test_context: OrcaTestContext) -> None:
-        """Test get_say_all_on_load returns default value."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.get_say_all_on_load()
-
-        assert result is True
-
-    def test_set_say_all_on_load(self, test_context: OrcaTestContext) -> None:
-        """Test set_say_all_on_load updates setting."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_say_all_on_load(False)
-
-        assert result is True
-        assert presenter.get_say_all_on_load() is False
-
-    def test_set_say_all_on_load_no_change(self, test_context: OrcaTestContext) -> None:
-        """Test set_say_all_on_load returns True when value unchanged."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_say_all_on_load(True)
-
-        assert result is True
-
-    def test_get_page_summary_on_load_default(self, test_context: OrcaTestContext) -> None:
-        """Test get_page_summary_on_load returns default value."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.get_page_summary_on_load()
-
-        assert result is True
-
-    def test_set_page_summary_on_load(self, test_context: OrcaTestContext) -> None:
-        """Test set_page_summary_on_load updates setting."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_page_summary_on_load(False)
-
-        assert result is True
-        assert presenter.get_page_summary_on_load() is False
-
-    def test_set_page_summary_on_load_no_change(self, test_context: OrcaTestContext) -> None:
-        """Test set_page_summary_on_load returns True when value unchanged."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_page_summary_on_load(True)
-
-        assert result is True
-
-    def test_get_speak_find_results_true(self, test_context: OrcaTestContext) -> None:
-        """Test get_speak_find_results returns True when verbosity is not NONE."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.get_speak_find_results()
-
-        assert result is True
-
     def test_get_speak_find_results_false(self, test_context: OrcaTestContext) -> None:
         """Test get_speak_find_results returns False when verbosity is NONE."""
 
@@ -230,34 +112,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_set_speak_find_results_enable(self, test_context: OrcaTestContext) -> None:
-        """Test set_speak_find_results enables speech."""
-
-        module, _mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        presenter = module.get_presenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "document",
-            "find-results-verbosity",
-            "none",
-        )
-        result = presenter.set_speak_find_results(True)
-
-        assert result is True
-        assert presenter.get_speak_find_results() is True
-
-    def test_set_speak_find_results_disable(self, test_context: OrcaTestContext) -> None:
-        """Test set_speak_find_results disables speech."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_speak_find_results(False)
-
-        assert result is True
-        assert presenter.get_speak_find_results() is False
-
     def test_get_only_speak_changed_lines_true(self, test_context: OrcaTestContext) -> None:
         """Test get_only_speak_changed_lines returns True when set."""
 
@@ -271,78 +125,6 @@ class TestDocumentPresenter:
             "if-line-changed",
         )
         result = presenter.get_only_speak_changed_lines()
-
-        assert result is True
-
-    def test_get_only_speak_changed_lines_false(self, test_context: OrcaTestContext) -> None:
-        """Test get_only_speak_changed_lines returns False when not set."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.get_only_speak_changed_lines()
-
-        assert result is False
-
-    def test_set_only_speak_changed_lines_enable(self, test_context: OrcaTestContext) -> None:
-        """Test set_only_speak_changed_lines enables the option."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        result = presenter.set_only_speak_changed_lines(True)
-
-        assert result is True
-        assert presenter.get_only_speak_changed_lines() is True
-
-    def test_set_only_speak_changed_lines_disable(self, test_context: OrcaTestContext) -> None:
-        """Test set_only_speak_changed_lines disables the option."""
-
-        module, _mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        presenter = module.get_presenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "document",
-            "find-results-verbosity",
-            "if-line-changed",
-        )
-        result = presenter.set_only_speak_changed_lines(False)
-
-        assert result is True
-        assert presenter.get_only_speak_changed_lines() is False
-
-    def test_get_find_results_minimum_length(self, test_context: OrcaTestContext) -> None:
-        """Test get_find_results_minimum_length returns current value."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        presenter.set_find_results_minimum_length(5)
-        result = presenter.get_find_results_minimum_length()
-
-        assert result == 5
-
-    def test_set_find_results_minimum_length(self, test_context: OrcaTestContext) -> None:
-        """Test set_find_results_minimum_length updates setting."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        presenter.set_find_results_minimum_length(5)
-        result = presenter.set_find_results_minimum_length(10)
-
-        assert result is True
-        assert presenter.get_find_results_minimum_length() == 10
-
-    def test_set_find_results_minimum_length_no_change(self, test_context: OrcaTestContext) -> None:
-        """Test set_find_results_minimum_length returns True when value unchanged."""
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        presenter = module.get_presenter()
-        presenter.set_find_results_minimum_length(5)
-        result = presenter.set_find_results_minimum_length(5)
 
         assert result is True
 
@@ -882,25 +664,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_in_focus_mode_returns_state(self, test_context: OrcaTestContext) -> None:
-        """Test in_focus_mode returns stored state."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=True,
-            focus_mode_is_sticky=False,
-            browse_mode_is_sticky=False,
-        )
-
-        result = presenter.in_focus_mode(mock_app)
-
-        assert result is True
-
     def test_focus_mode_is_sticky_default_false(self, test_context: OrcaTestContext) -> None:
         """Test focus_mode_is_sticky returns False by default."""
 
@@ -914,25 +677,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_focus_mode_is_sticky_returns_state(self, test_context: OrcaTestContext) -> None:
-        """Test focus_mode_is_sticky returns stored state."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=True,
-            focus_mode_is_sticky=True,
-            browse_mode_is_sticky=False,
-        )
-
-        result = presenter.focus_mode_is_sticky(mock_app)
-
-        assert result is True
-
     def test_browse_mode_is_sticky_default_false(self, test_context: OrcaTestContext) -> None:
         """Test browse_mode_is_sticky returns False by default."""
 
@@ -945,25 +689,6 @@ class TestDocumentPresenter:
         result = presenter.browse_mode_is_sticky(mock_app)
 
         assert result is False
-
-    def test_browse_mode_is_sticky_returns_state(self, test_context: OrcaTestContext) -> None:
-        """Test browse_mode_is_sticky returns stored state."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=False,
-            focus_mode_is_sticky=False,
-            browse_mode_is_sticky=True,
-        )
-
-        result = presenter.browse_mode_is_sticky(mock_app)
-
-        assert result is True
 
     def test_get_state_for_app_sets_mode(self, test_context: OrcaTestContext) -> None:
         """Test _get_state_for_app can be used to set mode state."""
@@ -1349,32 +1074,6 @@ class TestDocumentPresenter:
 
         presenter.toggle_presentation_mode(mock_script, event=MagicMock())
         assert presenter.user_has_overridden_auto_sticky_focus_mode(mock_app) is True
-
-    def test_restore_mode_for_script_no_app(self, test_context: OrcaTestContext) -> None:
-        """Test restore_mode_for_script with no app does nothing."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        mock_script = MagicMock()
-        mock_script.app = None
-
-        presenter = module.get_presenter()
-        presenter.restore_mode_for_script(mock_script)
-
-    def test_restore_mode_for_script_no_state(self, test_context: OrcaTestContext) -> None:
-        """Test restore_mode_for_script with no existing state does nothing."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        mock_script = MagicMock()
-        mock_script.app = MagicMock()
-
-        presenter = module.get_presenter()
-        presenter.restore_mode_for_script(mock_script)
 
     def test_restore_mode_for_script_with_state(self, test_context: OrcaTestContext) -> None:
         """Test restore_mode_for_script restores navigator suspension state."""

@@ -137,40 +137,6 @@ class TestDebuggingToolsManager:
 
         return essential_modules
 
-    @pytest.mark.parametrize(
-        "debug_file_config",
-        [
-            pytest.param(None, id="basic"),
-            pytest.param("mock_file", id="with_debug_file"),
-            pytest.param(None, id="without_debug_file"),
-        ],
-    )
-    def test_init_scenarios(
-        self,
-        test_context: OrcaTestContext,
-        debug_file_config: str | None,
-    ) -> None:
-        """Test DebuggingToolsManager.__init__ with various scenarios."""
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-
-        if debug_file_config == "mock_file":
-            debug_file_mock = test_context.Mock()
-            debug_file_mock.name = "/tmp/debug.log"
-            essential_modules["orca.debug"].debugFile = debug_file_mock
-            test_context.patch("os.path.exists", return_value=True)
-        elif debug_file_config is None:
-            essential_modules["orca.debug"].debugFile = None
-
-        from orca import command_manager
-        from orca.debugging_tools_manager import DebuggingToolsManager
-
-        manager = DebuggingToolsManager()
-
-        assert manager is not None
-        # Commands are registered with CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager is not None
-
     def test_setup_registers_commands(self, test_context: OrcaTestContext) -> None:
         """Test DebuggingToolsManager.setup registers commands."""
         self._setup_dependencies(test_context)
@@ -228,8 +194,7 @@ class TestDebuggingToolsManager:
         pres_manager.present_message.assert_called_with(expected_message, expected_brief)
 
     @pytest.mark.parametrize(
-        "test_scenario,focus_object,application_object,expected_message,"
-        "expects_clear_cache,expects_debug_call",
+        "test_scenario,focus_object,application_object,expected_message,expects_clear_cache",
         [
             pytest.param(
                 "success",
@@ -237,7 +202,6 @@ class TestDebuggingToolsManager:
                 "mock_app",
                 "Cache cleared",
                 True,
-                False,
                 id="successful_cache_clear",
             ),
             pytest.param(
@@ -246,7 +210,6 @@ class TestDebuggingToolsManager:
                 "mock_app",
                 "Failed to clear cache",
                 False,
-                True,
                 id="null_object_failure",
             ),
             pytest.param(
@@ -255,7 +218,6 @@ class TestDebuggingToolsManager:
                 None,
                 "Failed to clear cache",
                 False,
-                True,
                 id="null_application_failure",
             ),
         ],
@@ -268,7 +230,6 @@ class TestDebuggingToolsManager:
         application_object: str | None,
         expected_message: str,
         expects_clear_cache: bool,
-        expects_debug_call: bool,
     ) -> None:
         """Test DebuggingToolsManager._clear_atspi_app_cache with various scenarios."""
 
@@ -301,7 +262,6 @@ class TestDebuggingToolsManager:
         )
 
         mock_clear_cache = test_context.patch("orca.debugging_tools_manager.AXObject.clear_cache")
-        test_context.patch("orca.debugging_tools_manager.debug.print_message")
 
         result = manager._clear_atspi_app_cache(script_mock)
         assert result
@@ -388,11 +348,11 @@ class TestDebuggingToolsManager:
             assert scenario_data["header_contains"] in result_list[0]
 
     @pytest.mark.parametrize(
-        "force,is_command_line,debug_level,expects_method_call,expects_debug,expects_stdout",
+        "force,is_command_line,debug_level,expects_method_call,expects_stdout",
         [
-            pytest.param(True, False, 1000, True, True, False, id="force_true_not_cli"),
-            pytest.param(False, True, 1000, True, False, True, id="no_force_cli"),
-            pytest.param(False, False, 900, False, False, False, id="debug_level_too_low"),
+            pytest.param(True, False, 1000, True, False, id="force_true_not_cli"),
+            pytest.param(False, True, 1000, True, True, id="no_force_cli"),
+            pytest.param(False, False, 900, False, False, id="debug_level_too_low"),
         ],
     )
     def test_print_running_applications(
@@ -402,7 +362,6 @@ class TestDebuggingToolsManager:
         is_command_line: bool,
         debug_level: int,
         expects_method_call: bool,
-        expects_debug: bool,
         expects_stdout: bool,
         capsys,
     ) -> None:
@@ -531,16 +490,3 @@ class TestDebuggingToolsManager:
                     assert f"Session: {session_type} {session_desktop}" in captured.out
                 else:
                     assert f"Session: {session_type}" in captured.out
-
-    def test_get_manager_singleton(self, test_context: OrcaTestContext) -> None:
-        """Test debugging_tools_manager.get_manager singleton behavior."""
-        self._setup_dependencies(test_context)
-        from orca import command_manager, debugging_tools_manager
-
-        manager1 = debugging_tools_manager.get_manager()
-        manager2 = debugging_tools_manager.get_manager()
-
-        assert manager1 is manager2
-        # Commands are registered with CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager is not None

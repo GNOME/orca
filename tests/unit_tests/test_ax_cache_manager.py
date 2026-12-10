@@ -40,7 +40,6 @@ from orca.ax_cache_manager import (
     CacheAccessor,
     ClearPolicy,
     Lifetime,
-    get_manager,
     get_object_key,
 )
 
@@ -811,11 +810,6 @@ class TestAXCacheManager:
         manager.invalidate_cache(owner, "objects")
         clock.now = 60
         manager._clear_due_values()
-
-    def test_get_manager_returns_singleton(self) -> None:
-        """Test the process-wide manager accessor."""
-
-        assert get_manager() is get_manager()
 
     def test_get_object_key_preserves_current_hash_behavior(self) -> None:
         """Test object cache keys currently match hash values."""

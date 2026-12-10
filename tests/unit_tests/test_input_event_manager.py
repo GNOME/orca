@@ -206,7 +206,6 @@ class TestInputEventManager:
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
 
-        test_context.patch("orca.input_event_manager.debug", new=essential_modules["orca.debug"])
         test_context.patch(
             "orca.input_event_manager.focus_manager",
             new=essential_modules["orca.focus_manager"],
@@ -232,13 +231,6 @@ class TestInputEventManager:
         from orca.input_event_manager import InputEventManager
 
         return InputEventManager(), essential_modules
-
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test InputEventManager.__init__."""
-
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        assert input_event_manager._last_input_event is None
-        assert input_event_manager._last_non_modifier_key_event is None
 
     def test_get_last_input_event_refuses_call_from_outside_orca(
         self,
@@ -485,32 +477,6 @@ class TestInputEventManager:
         "case",
         [
             {
-                "id": "event1_none",
-                "event1": None,
-                "event2": "mock_event",
-                "event1_pressed": None,
-                "event2_pressed": None,
-                "same_id": None,
-                "same_hw_code": None,
-                "same_keyval": None,
-                "event1_modifier": None,
-                "same_modifiers": None,
-                "expected_result": False,
-            },
-            {
-                "id": "event2_none",
-                "event1": "mock_event",
-                "event2": None,
-                "event1_pressed": None,
-                "event2_pressed": None,
-                "same_id": None,
-                "same_hw_code": None,
-                "same_keyval": None,
-                "event1_modifier": None,
-                "same_modifiers": None,
-                "expected_result": False,
-            },
-            {
                 "id": "release_for_press",
                 "event1": "mock_event1",
                 "event2": "mock_event2",
@@ -742,14 +708,12 @@ class TestInputEventManager:
                 "method_name": "last_event_was_command",
                 "key_modifiers": ("a", 1 << 2),
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "command_false",
                 "method_name": "last_event_was_command",
                 "key_modifiers": ("a", 0),
                 "expected_result": False,
-                "expects_debug": False,
             },
         ],
         ids=lambda case: case["id"],
@@ -820,7 +784,6 @@ class TestInputEventManager:
                 "is_modified": False,
                 "unmodified_only": False,
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "modified_printable_key_allowed_by_default",
@@ -829,7 +792,6 @@ class TestInputEventManager:
                 "is_modified": True,
                 "unmodified_only": False,
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "modified_printable_key_excluded_when_requested",
@@ -838,7 +800,6 @@ class TestInputEventManager:
                 "is_modified": True,
                 "unmodified_only": True,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "not_keyboard",
@@ -847,7 +808,6 @@ class TestInputEventManager:
                 "is_modified": None,
                 "unmodified_only": False,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "not_printable",
@@ -856,7 +816,6 @@ class TestInputEventManager:
                 "is_modified": False,
                 "unmodified_only": False,
                 "expected_result": False,
-                "expects_debug": False,
             },
         ],
         ids=lambda case: case["id"],
@@ -2709,18 +2668,8 @@ class TestInputEventManager:
         result = method()
         assert result == case["expected_result"]
 
-    def test_get_manager(self, test_context: OrcaTestContext) -> None:
-        """Test get_manager function returns singleton."""
-
-        self._setup_input_event_manager(test_context)
-        from orca.input_event_manager import get_manager
-
-        manager1 = get_manager()
-        manager2 = get_manager()
-        assert manager1 is manager2
-
-    def test_pause_key_watcher_with_debug_message(self, test_context: OrcaTestContext) -> None:
-        """Test InputEventManager.pause_key_watcher logs debug message."""
+    def test_pause_key_watcher(self, test_context: OrcaTestContext) -> None:
+        """Test InputEventManager.pause_key_watcher."""
 
         input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
 

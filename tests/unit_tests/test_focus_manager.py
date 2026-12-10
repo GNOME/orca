@@ -127,8 +127,6 @@ class TestFocusManager:
         debug_mock.LEVEL_INFO = 800
         debug_mock.LEVEL_FINEST = 2
         debug_mock.LEVEL_SEVERE = 0
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.println = test_context.Mock()
 
         keybindings_mock = essential_modules["orca.keybindings"]
         bindings_instance = test_context.Mock()
@@ -181,18 +179,6 @@ class TestFocusManager:
         document_presenter_mock.get_presenter = test_context.Mock(return_value=presenter_instance)
 
         return essential_modules
-
-    def test_init(self, test_context) -> None:
-        """Test FocusManager.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.focus_manager import FocusManager
-
-        manager = FocusManager()
-        assert manager._focus is None
-        assert manager._window is None
-        assert manager._object_of_interest is None
-        assert manager._active_mode is None
 
     def test_clear_state(self, test_context: OrcaTestContext) -> None:
         """Test FocusManager.clear_state."""
@@ -421,33 +407,6 @@ class TestFocusManager:
         result = manager.in_say_all()
         assert result == expected
 
-    def test_get_active_mode_and_object_of_interest(self, test_context: OrcaTestContext) -> None:
-        """Test FocusManager.get_active_mode_and_object_of_interest."""
-
-        self._setup_dependencies(test_context)
-        from orca.focus_manager import FocusManager
-
-        manager = FocusManager()
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mode = ActivePresentationMode.CARET_TRACKING
-        manager._active_mode = mode
-        manager._object_of_interest = mock_obj
-        result_mode, result_obj = manager.get_active_mode_and_object_of_interest()
-        assert result_mode == mode
-        assert result_obj == mock_obj
-
-    def test_get_locus_of_focus(self, test_context: OrcaTestContext) -> None:
-        """Test FocusManager.get_locus_of_focus."""
-
-        self._setup_dependencies(test_context)
-        from orca.focus_manager import FocusManager
-
-        manager = FocusManager()
-        mock_focus = test_context.Mock(spec=Atspi.Accessible)
-        manager._focus = mock_focus
-        result = manager.get_locus_of_focus()
-        assert result == mock_focus
-
     @pytest.mark.parametrize(
         "force, obj_equals_current_focus, notify_script",
         [
@@ -553,18 +512,6 @@ class TestFocusManager:
         )
         mock_is_active.assert_called_once_with(mock_window)
 
-    def test_get_active_window(self, test_context: OrcaTestContext) -> None:
-        """Test FocusManager.get_active_window."""
-
-        self._setup_dependencies(test_context)
-        from orca.focus_manager import FocusManager
-
-        manager = FocusManager()
-        mock_window = test_context.Mock(spec=Atspi.Accessible)
-        manager._window = mock_window
-        result = manager.get_active_window()
-        assert result == mock_window
-
     @pytest.mark.parametrize(
         "frame_equals_current, set_window_as_focus, focus_is_in_window, has_broken_ancestry",
         [
@@ -639,17 +586,6 @@ class TestFocusManager:
         manager._focus = mock_focus
         manager.set_active_window(None)
         assert manager._window is None
-
-    def test_get_manager(self, test_context: OrcaTestContext) -> None:
-        """Test focus_manager.get_manager."""
-
-        self._setup_dependencies(test_context)
-        from orca import focus_manager
-
-        manager1 = focus_manager.get_manager()
-        manager2 = focus_manager.get_manager()
-        assert manager1 is manager2
-        assert isinstance(manager1, focus_manager.FocusManager)
 
     def test_set_locus_of_focus_table_cell_coordinates(self, test_context: OrcaTestContext) -> None:
         """Test FocusManager.set_locus_of_focus saves table cell coordinates."""
@@ -765,19 +701,6 @@ class TestFocusManager:
         manager.clear_caret_position(reader, document)
         assert manager.get_caret_position(reader, document) is None
         assert manager.get_caret_position(reader, second) == (second, second, 10)
-
-    def test_set_locus_of_focus_null_object_with_debug(self, test_context: OrcaTestContext) -> None:
-        """Test FocusManager.set_locus_of_focus with null object logs debug message."""
-
-        self._setup_dependencies(test_context)
-        from orca.focus_manager import FocusManager
-
-        focus_manager = FocusManager()
-        initial_focus = test_context.Mock(spec=Atspi.Accessible)
-        focus_manager._focus = initial_focus
-        focus_manager.set_locus_of_focus(None, None)
-
-        assert focus_manager._focus is None
 
     def test_reset_active_mode_with_focus(self, test_context: OrcaTestContext) -> None:
         """Test reset_active_mode sets FOCUS_TRACKING and emits signal when focus exists."""

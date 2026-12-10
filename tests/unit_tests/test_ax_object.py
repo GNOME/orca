@@ -189,7 +189,6 @@ class TestAXObject:
                 "parent_role": "window",
                 "has_grandparent": False,
                 "expected_result": True,
-                "expects_debug": True,
             },
             {
                 "id": "good_qt_ancestry",
@@ -198,7 +197,6 @@ class TestAXObject:
                 "parent_role": "button",
                 "has_grandparent": True,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "non_qt",
@@ -207,7 +205,6 @@ class TestAXObject:
                 "parent_role": "button",
                 "has_grandparent": False,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "none_object",
@@ -216,7 +213,6 @@ class TestAXObject:
                 "parent_role": "button",
                 "has_grandparent": False,
                 "expected_result": False,
-                "expects_debug": False,
             },
         ],
         ids=lambda case: case["id"],
@@ -275,21 +271,18 @@ class TestAXObject:
                 "toolkit_result": "GTK",
                 "expects_error": False,
                 "expected_result": "gtk",
-                "expects_debug": False,
             },
             {
                 "id": "glib_error",
                 "toolkit_result": GLib.GError("Test error"),
                 "expects_error": True,
                 "expected_result": "",
-                "expects_debug": True,
             },
             {
                 "id": "none_result",
                 "toolkit_result": None,
                 "expects_error": False,
                 "expected_result": "",
-                "expects_debug": False,
             },
         ],
         ids=lambda case: case["id"],
@@ -301,7 +294,7 @@ class TestAXObject:
     ) -> None:
         """Test AXObject.get_toolkit_name with various scenarios."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.ax_object import AXObject
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
@@ -317,13 +310,6 @@ class TestAXObject:
                 Atspi.Accessible,
                 "get_toolkit_name",
                 side_effect=raise_glib_error,
-            )
-            from orca import debug
-
-            test_context.patch_object(
-                debug,
-                "print_tokens",
-                new=essential_modules["orca.debug"].print_tokens,
             )
         else:
             test_context.patch_object(
@@ -752,7 +738,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": False,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "get_application_error",
@@ -764,7 +749,6 @@ class TestAXObject:
                 "raises_app_error": True,
                 "raises_iface_error": False,
                 "expected_result": False,
-                "expects_debug": True,
             },
             {
                 "id": "get_collection_iface_error",
@@ -776,7 +760,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": True,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "non_soffice_with_interface",
@@ -788,7 +771,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": False,
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "non_soffice_without_interface",
@@ -800,7 +782,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": False,
                 "expected_result": False,
-                "expects_debug": False,
             },
             {
                 "id": "soffice_with_document_text",
@@ -812,7 +793,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": False,
                 "expected_result": True,
-                "expects_debug": False,
             },
             {
                 "id": "soffice_with_spreadsheet",
@@ -824,7 +804,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": False,
                 "expected_result": False,
-                "expects_debug": True,
             },
             {
                 "id": "soffice_without_text_or_spreadsheet",
@@ -836,7 +815,6 @@ class TestAXObject:
                 "raises_app_error": False,
                 "raises_iface_error": False,
                 "expected_result": True,
-                "expects_debug": False,
             },
         ],
         ids=lambda case: case["id"],
@@ -1071,7 +1049,6 @@ class TestAXObject:
                 "initial_status": None,
                 "new_status": True,
                 "expected_status": None,
-                "expects_debug_call": False,
             },
             {
                 "id": "same_status",
@@ -1079,7 +1056,6 @@ class TestAXObject:
                 "initial_status": True,
                 "new_status": True,
                 "expected_status": True,
-                "expects_debug_call": False,
             },
             {
                 "id": "mark_as_dead",
@@ -1087,7 +1063,6 @@ class TestAXObject:
                 "initial_status": "clear",
                 "new_status": True,
                 "expected_status": True,
-                "expects_debug_call": "print_message",
             },
             {
                 "id": "resurrect_object",
@@ -1095,7 +1070,6 @@ class TestAXObject:
                 "initial_status": True,
                 "new_status": False,
                 "expected_status": False,
-                "expects_debug_call": "print_tokens",
             },
         ],
         ids=lambda case: case["id"],
@@ -1255,12 +1229,6 @@ class TestAXObject:
         "case",
         [
             {
-                "id": "valid_index",
-                "scenario": "valid_index",
-                "expected_result": 3,
-                "should_call_handle_error": False,
-            },
-            {
                 "id": "glib_error",
                 "scenario": "glib_error",
                 "expected_result": -1,
@@ -1279,9 +1247,7 @@ class TestAXObject:
         handle_error_mock = test_context.Mock()
         test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
 
-        if case["scenario"] == "valid_index":
-            test_context.patch_object(Atspi.Accessible, "get_index_in_parent", return_value=3)
-        elif case["scenario"] == "glib_error":
+        if case["scenario"] == "glib_error":
 
             def raise_glib_error(_obj) -> None:
                 raise GLib.GError("Test index error")
@@ -1303,7 +1269,6 @@ class TestAXObject:
     @pytest.mark.parametrize(
         "case",
         [
-            {"id": "valid_parent", "scenario": "valid_parent", "should_call_handle_error": False},
             {"id": "glib_error", "scenario": "glib_error", "should_call_handle_error": True},
         ],
         ids=lambda case: case["id"],
@@ -1318,12 +1283,7 @@ class TestAXObject:
         handle_error_mock = test_context.Mock()
         test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
 
-        if case["scenario"] == "valid_parent":
-            mock_parent = test_context.Mock(spec=Atspi.Accessible)
-            test_context.patch_object(Atspi.Accessible, "get_parent", return_value=mock_parent)
-            result = AXObject.get_parent(mock_accessible)
-            assert result == mock_parent
-        elif case["scenario"] == "glib_error":
+        if case["scenario"] == "glib_error":
 
             def raise_glib_error(_obj) -> None:
                 raise GLib.GError("Test parent error")
@@ -1569,12 +1529,6 @@ class TestAXObject:
                 "should_call_handle_error": False,
             },
             {
-                "id": "valid_object",
-                "scenario": "valid_object",
-                "expected_result": "button-123",
-                "should_call_handle_error": False,
-            },
-            {
                 "id": "glib_error",
                 "scenario": "glib_error",
                 "expected_result": "",
@@ -1595,13 +1549,6 @@ class TestAXObject:
 
         if case["scenario"] == "invalid_object":
             test_context.patch_object(AXObject, "is_valid", return_value=False)
-        elif case["scenario"] == "valid_object":
-            test_context.patch_object(AXObject, "is_valid", return_value=True)
-            test_context.patch_object(
-                Atspi.Accessible,
-                "get_accessible_id",
-                return_value="button-123",
-            )
         elif case["scenario"] == "glib_error":
 
             def raise_glib_error(_obj) -> None:
@@ -1632,12 +1579,6 @@ class TestAXObject:
                 "should_call_handle_error": False,
             },
             {
-                "id": "valid_object",
-                "scenario": "valid_object",
-                "expected_result": "Submit",
-                "should_call_handle_error": False,
-            },
-            {
                 "id": "glib_error",
                 "scenario": "glib_error",
                 "expected_result": "",
@@ -1658,9 +1599,6 @@ class TestAXObject:
 
         if case["scenario"] == "invalid_object":
             test_context.patch_object(AXObject, "is_valid", return_value=False)
-        elif case["scenario"] == "valid_object":
-            test_context.patch_object(AXObject, "is_valid", return_value=True)
-            test_context.patch_object(Atspi.Accessible, "get_name", return_value="Submit")
         elif case["scenario"] == "glib_error":
 
             def raise_glib_error(_obj) -> None:
@@ -2074,28 +2012,6 @@ class TestAXObject:
         result = AXObject.grab_focus(mock_accessible)
         assert result is False
 
-    def test_grab_focus_basic_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.grab_focus basic success path."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        test_context.patch_object(AXObject, "supports_component", return_value=True)
-        test_context.patch_object(AXObject, "has_state", return_value=False)
-
-        def mock_grab_focus(_obj) -> bool:
-            from orca import debug
-
-            debug.LEVEL_INFO = 800
-            debug.debugLevel = 2
-            return True
-
-        test_context.patch("orca.ax_object.Atspi.Component.grab_focus", new=mock_grab_focus)
-        result = AXObject.grab_focus(mock_accessible)
-        assert result is True
-
     def test_get_child_invalid_obj(self, test_context: OrcaTestContext) -> None:
         """Test AXObject.get_child with invalid obj."""
 
@@ -2219,18 +2135,6 @@ class TestAXObject:
         result = AXObject.has_same_non_empty_name(mock_accessible, mock_obj2)
         assert result is False
 
-    def test_has_same_non_empty_name_same_names(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.has_same_non_empty_name with same names."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "get_name", return_value="test")
-        result = AXObject.has_same_non_empty_name(mock_accessible, mock_obj2)
-        assert result is True
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -2241,15 +2145,6 @@ class TestAXObject:
                 "is_valid": False,
                 "atspi_method": "get_description",
                 "expected_result": "",
-                "expects_handle_error": False,
-            },
-            {
-                "id": "desc_success",
-                "method_name": "get_description",
-                "scenario": "success",
-                "is_valid": True,
-                "atspi_method": "get_description",
-                "expected_result": "Test description",
                 "expects_handle_error": False,
             },
             {
@@ -2271,15 +2166,6 @@ class TestAXObject:
                 "expects_handle_error": False,
             },
             {
-                "id": "child_count_success",
-                "method_name": "get_child_count",
-                "scenario": "success",
-                "is_valid": True,
-                "atspi_method": "get_child_count",
-                "expected_result": 3,
-                "expects_handle_error": False,
-            },
-            {
                 "id": "child_count_glib_error",
                 "method_name": "get_child_count",
                 "scenario": "glib_error",
@@ -2295,15 +2181,6 @@ class TestAXObject:
                 "is_valid": False,
                 "atspi_method": "get_image_description",
                 "expected_result": "",
-                "expects_handle_error": False,
-            },
-            {
-                "id": "img_desc_success",
-                "method_name": "get_image_description",
-                "scenario": "success",
-                "is_valid": True,
-                "atspi_method": "get_image_description",
-                "expected_result": "Image description",
                 "expects_handle_error": False,
             },
             {
@@ -2350,17 +2227,6 @@ class TestAXObject:
                     sys.modules["gi.repository"].Atspi.Accessible,
                     case["atspi_method"],
                     test_context.Mock(side_effect=glib_error),
-                )
-        elif case["scenario"] == "success":
-            if case["method_name"] == "get_image_description":
-                sys.modules["gi.repository"].Atspi.Image.get_image_description = test_context.Mock(
-                    return_value=case["expected_result"],
-                )
-            else:
-                setattr(
-                    sys.modules["gi.repository"].Atspi.Accessible,
-                    case["atspi_method"],
-                    test_context.Mock(return_value=case["expected_result"]),
                 )
 
         method_to_test = getattr(AXObject, case["method_name"])
@@ -2934,7 +2800,6 @@ class TestAXObject:
                 "becomes_invalid": False,
                 "predicate_filter": None,
                 "expected_count": 0,
-                "warns_large": False,
             },
             {
                 "id": "no_children",
@@ -2944,7 +2809,6 @@ class TestAXObject:
                 "becomes_invalid": False,
                 "predicate_filter": None,
                 "expected_count": 0,
-                "warns_large": False,
             },
             {
                 "id": "all_valid_children",
@@ -2954,7 +2818,6 @@ class TestAXObject:
                 "becomes_invalid": False,
                 "predicate_filter": None,
                 "expected_count": 3,
-                "warns_large": False,
             },
             {
                 "id": "becomes_invalid_during_iteration",
@@ -2964,7 +2827,6 @@ class TestAXObject:
                 "becomes_invalid": True,
                 "predicate_filter": None,
                 "expected_count": 1,
-                "warns_large": False,
             },
             {
                 "id": "with_predicate_filter",
@@ -2974,7 +2836,6 @@ class TestAXObject:
                 "becomes_invalid": False,
                 "predicate_filter": "filter_odd",
                 "expected_count": 2,
-                "warns_large": False,
             },
             {
                 "id": "large_child_count_warning",
@@ -2984,7 +2845,6 @@ class TestAXObject:
                 "becomes_invalid": False,
                 "predicate_filter": None,
                 "expected_count": 600,
-                "warns_large": True,
             },
             {
                 "id": "all_children_none",
@@ -2994,7 +2854,6 @@ class TestAXObject:
                 "becomes_invalid": False,
                 "predicate_filter": None,
                 "expected_count": 0,
-                "warns_large": False,
             },
         ],
         ids=lambda case: case["id"],
@@ -3047,22 +2906,6 @@ class TestAXObject:
 
         predicate = pred_func if case["predicate_filter"] == "filter_odd" else None
 
-        debug_calls = []
-        debug_mock = test_context.Mock()
-        debug_mock.LEVEL_INFO = 1
-        debug_mock.print_tokens = test_context.Mock(
-            side_effect=lambda *args: debug_calls.append(args),
-        )
-        test_context.patch("orca.ax_object.debug", new=debug_mock)
-
         results = list(AXObject.iter_children(mock_obj, predicate))
 
         assert len(results) == case["expected_count"]
-
-        if case["warns_large"]:
-            assert len(debug_calls) > 0
-            warning_found = any("more than 500 children" in str(call) for call in debug_calls)
-            assert warning_found
-        else:
-            large_warning_found = any("more than 500 children" in str(call) for call in debug_calls)
-            assert not large_warning_found

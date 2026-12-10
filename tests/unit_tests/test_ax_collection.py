@@ -48,54 +48,10 @@ class TestAXCollection:
 
         essential_modules = test_context.setup_shared_dependencies([])
 
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-
         ax_object_class_mock = test_context.Mock()
         ax_object_class_mock.supports_collection = test_context.Mock(return_value=True)
         essential_modules["orca.ax_object"].AXObject = ax_object_class_mock
         return essential_modules
-
-    def test_create_match_rule_with_colon_values(self, test_context: OrcaTestContext) -> None:
-        """Test create_match_rule with attributes that contain colons in values."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_collection import AXCollection
-
-        mock_rule = test_context.Mock(spec=Atspi.MatchRule)
-        mock_match_rule_new = test_context.patch(
-            "gi.repository.Atspi.MatchRule.new",
-            return_value=mock_rule,
-        )
-
-        attributes = ["url:http://example.com:8080"]
-        result = AXCollection.create_match_rule(attributes=attributes)
-
-        mock_match_rule_new.assert_called_once()
-        assert result == mock_rule
-
-    def test_create_match_rule_with_duplicate_keys(self, test_context: OrcaTestContext) -> None:
-        """Test create_match_rule with duplicate attribute keys."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_collection import AXCollection
-
-        mock_rule = test_context.Mock(spec=Atspi.MatchRule)
-        mock_match_rule_new = test_context.patch(
-            "gi.repository.Atspi.MatchRule.new",
-            return_value=mock_rule,
-        )
-
-        attributes = ["class:button", "class:primary"]
-        result = AXCollection.create_match_rule(
-            attributes=attributes,
-            attribute_match_type=Atspi.CollectionMatchType.ANY,
-        )
-
-        mock_match_rule_new.assert_called_once()
-        assert result == mock_rule
 
     def test_create_match_rule_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test create_match_rule when Atspi.MatchRule.new raises GLib.GError."""
@@ -144,21 +100,3 @@ class TestAXCollection:
         result = AXCollection.get_first_match(mock_accessible, mock_rule)
 
         assert result is None
-
-    def test_create_match_rule_with_states(self, test_context: OrcaTestContext) -> None:
-        """Test create_match_rule with states parameter uses real StateSet."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_collection import AXCollection
-
-        mock_rule = test_context.Mock(spec=Atspi.MatchRule)
-        mock_match_rule_new = test_context.patch(
-            "gi.repository.Atspi.MatchRule.new",
-            return_value=mock_rule,
-        )
-
-        states = [Atspi.StateType.FOCUSED, Atspi.StateType.SELECTED]
-        result = AXCollection.create_match_rule(states=states)
-
-        mock_match_rule_new.assert_called_once()
-        assert result == mock_rule

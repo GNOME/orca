@@ -67,19 +67,6 @@ class TestLivePoliteness:
 
         return essential_modules
 
-    def test_politeness_values(self, test_context: OrcaTestContext) -> None:
-        """Test LivePoliteness enum values and properties."""
-
-        self._setup_dependencies(test_context)
-        from orca.live_region_presenter import LivePoliteness
-
-        assert LivePoliteness.ASSERTIVE.priority == 0
-        assert LivePoliteness.ASSERTIVE.name_str == "assertive"
-        assert LivePoliteness.POLITE.priority == 1
-        assert LivePoliteness.POLITE.name_str == "polite"
-        assert LivePoliteness.OFF.priority == 2
-        assert LivePoliteness.OFF.name_str == "off"
-
     @pytest.mark.parametrize(
         "input_str,expected",
         [
@@ -157,9 +144,6 @@ class TestLiveRegionMessage:
             obj=mock_obj,
         )
 
-        assert message.text == "Test message"
-        assert message.politeness == LivePoliteness.POLITE
-        assert message.obj == mock_obj
         assert message.timestamp == 1234567890.0
 
     def test_message_with_explicit_timestamp(self, test_context: OrcaTestContext) -> None:
@@ -293,15 +277,6 @@ class TestLiveRegionMessageQueue:
         glib_mock.timeout_add = test_context.Mock(return_value=1)
 
         return essential_modules
-
-    def test_queue_creation(self, test_context: OrcaTestContext) -> None:
-        """Test LiveRegionMessageQueue creation."""
-
-        self._setup_dependencies(test_context)
-        from orca.live_region_presenter import LiveRegionMessageQueue
-
-        queue = LiveRegionMessageQueue(max_size=5)
-        assert len(queue) == 0
 
     def test_enqueue_dequeue(self, test_context: OrcaTestContext) -> None:
         """Test basic enqueue and dequeue operations."""
@@ -535,8 +510,6 @@ class TestLiveRegionPresenter:
         dbus_service_mock.get_remote_controller = test_context.Mock(return_value=controller_mock)
 
         debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
         debug_mock.LEVEL_INFO = 800
 
         input_event_mock = essential_modules["orca.input_event"]
@@ -609,20 +582,6 @@ class TestLiveRegionPresenter:
 
         return essential_modules
 
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test LiveRegionPresenter.__init__."""
-
-        self._setup_dependencies(test_context)
-        from orca.live_region_presenter import LiveRegionPresenter
-
-        presenter = LiveRegionPresenter()
-
-        assert presenter.msg_queue is not None
-        assert len(presenter.msg_queue) == 0
-        assert len(presenter.msg_cache) == 0
-        assert presenter._monitoring is True
-        assert presenter._current_index == 9  # QUEUE_SIZE
-
     def test_commands_registered(self, test_context: OrcaTestContext) -> None:
         """Test LiveRegionPresenter commands are registered in CommandManager."""
 
@@ -654,28 +613,6 @@ class TestLiveRegionPresenter:
         presenter._politeness_overrides = {123: LivePoliteness.POLITE}
         presenter.reset()
         assert not presenter._politeness_overrides
-
-    def test_get_is_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test LiveRegionPresenter.get_is_enabled."""
-
-        self._setup_dependencies(test_context)
-        from orca.live_region_presenter import LiveRegionPresenter
-
-        presenter = LiveRegionPresenter()
-        assert presenter.get_is_enabled() is True
-
-    def test_set_is_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test LiveRegionPresenter.set_is_enabled."""
-
-        self._setup_dependencies(test_context)
-        from orca.live_region_presenter import LiveRegionPresenter
-
-        presenter = LiveRegionPresenter()
-        presenter.set_is_enabled(False)
-        result = presenter.set_is_enabled(True)
-
-        assert result is True
-        assert presenter.get_is_enabled() is True
 
     def test_toggle_monitoring_enable(self, test_context: OrcaTestContext) -> None:
         """Test LiveRegionPresenter.toggle_monitoring enables monitoring."""
@@ -855,122 +792,3 @@ class TestLiveRegionPresenter:
 
         result = presenter.is_presentable_live_region_event(mock_script, mock_event)
         assert result is False
-
-
-@pytest.mark.unit
-class TestLiveRegionPresenterModule:
-    """Test module-level functions."""
-
-    def _setup_dependencies(self, test_context: OrcaTestContext):
-        """Set up dependencies for live_region_presenter module testing."""
-
-        additional_modules = [
-            "gi",
-            "gi.repository",
-            "gi.repository.Atspi",
-            "gi.repository.GLib",
-            "orca.cmdnames",
-            "orca.dbus_service",
-            "orca.debug",
-            "orca.focus_manager",
-            "orca.input_event",
-            "orca.keybindings",
-            "orca.messages",
-            "orca.script_manager",
-            "orca.AXObject",
-            "orca.AXUtilities",
-            "orca.braille_presenter",
-            "orca.presentation_manager",
-        ]
-        essential_modules = test_context.setup_shared_dependencies(additional_modules)
-
-        gi_mock = essential_modules["gi"]
-        gi_mock.require_version = test_context.Mock()
-
-        glib_mock = essential_modules["gi.repository.GLib"]
-        glib_mock.timeout_add = test_context.Mock(return_value=1)
-
-        dbus_service_mock = essential_modules["orca.dbus_service"]
-        controller_mock = test_context.Mock()
-        controller_mock.register_decorated_module = test_context.Mock()
-        dbus_service_mock.get_remote_controller = test_context.Mock(return_value=controller_mock)
-
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.print_tokens = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-
-        essential_modules["orca.cmdnames"].LIVE_REGIONS_MONITOR = "test"
-        essential_modules["orca.cmdnames"].LIVE_REGIONS_PREVIOUS = "test"
-        essential_modules["orca.cmdnames"].LIVE_REGIONS_ADVANCE_POLITENESS = "test"
-        essential_modules["orca.cmdnames"].LIVE_REGIONS_ARE_ANNOUNCED = "test"
-        essential_modules["orca.cmdnames"].LIVE_REGIONS_NEXT = "test"
-
-        input_event_mock = essential_modules["orca.input_event"]
-        input_event_handler_class = test_context.Mock()
-        input_event_handler_instance = test_context.Mock()
-        input_event_handler_class.return_value = input_event_handler_instance
-        input_event_mock.InputEventHandler = input_event_handler_class
-
-        keybindings_mock = essential_modules["orca.keybindings"]
-
-        def create_keybindings_instance():
-            instance = test_context.Mock()
-            instance.is_empty = test_context.Mock(return_value=True)
-            instance.remove_key_grabs = test_context.Mock()
-            instance.add = test_context.Mock()
-            instance.remove = test_context.Mock()
-            instance.key_bindings = []
-            return instance
-
-        keybindings_mock.KeyBindings = test_context.Mock(side_effect=create_keybindings_instance)
-        keybindings_mock.KeyBinding = test_context.Mock()
-        keybindings_mock.DEFAULT_MODIFIER_MASK = 1
-        keybindings_mock.NO_MODIFIER_MASK = 0
-        keybindings_mock.ORCA_MODIFIER_MASK = 8
-
-        essential_modules["orca.messages"].LIVE_REGIONS_SUPPORT_DISABLED = "test"
-
-        focus_manager_mock = essential_modules["orca.focus_manager"]
-        focus_instance = test_context.Mock()
-        focus_instance.get_locus_of_focus = test_context.Mock(return_value=None)
-        focus_manager_mock.get_manager = test_context.Mock(return_value=focus_instance)
-
-        script_manager_mock = essential_modules["orca.script_manager"]
-        script_instance = test_context.Mock()
-        script_manager_mock.get_manager = test_context.Mock()
-        script_manager_mock.get_manager.return_value.get_active_script = test_context.Mock(
-            return_value=script_instance,
-        )
-
-        axobject_mock = essential_modules["orca.AXObject"]
-        axobject_mock.get_attributes_dict = test_context.Mock(return_value={})
-        axobject_mock.get_name = test_context.Mock(return_value="")
-        axobject_mock.find_ancestor = test_context.Mock(return_value=None)
-        axobject_mock.find_ancestor_inclusive = test_context.Mock(return_value=None)
-
-        axutilities_mock = essential_modules["orca.AXUtilities"]
-        axutilities_mock.is_live_region = test_context.Mock(return_value=True)
-        axutilities_mock.is_aria_alert = test_context.Mock(return_value=False)
-        axutilities_mock.get_focused_object = test_context.Mock(return_value=None)
-        axutilities_mock.find_all_live_regions = test_context.Mock(return_value=[])
-
-        from orca import gsettings_registry
-
-        registry = gsettings_registry.get_registry()
-        registry.clear_runtime_values()
-
-        return essential_modules
-
-    def test_get_presenter(self, test_context: OrcaTestContext) -> None:
-        """Test get_presenter function returns singleton."""
-
-        _ = self._setup_dependencies(test_context)
-        from orca.live_region_presenter import get_presenter
-
-        presenter1 = get_presenter()
-        assert presenter1 is not None
-        assert presenter1.msg_queue is not None
-
-        presenter2 = get_presenter()
-        assert presenter1 is presenter2

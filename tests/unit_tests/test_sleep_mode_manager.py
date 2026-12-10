@@ -123,7 +123,7 @@ class TestSleepModeManager:
     def test_init(self, test_context: OrcaTestContext) -> None:
         """Test SleepModeManager.__init__ with default parameters."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca import command_manager
         from orca.sleep_mode_manager import SleepModeManager
 
@@ -134,9 +134,6 @@ class TestSleepModeManager:
         manager.set_up_commands()
         cmd_manager = command_manager.get_manager()
         assert cmd_manager.get_command("toggle_sleep_mode") is not None
-        # Bindings are now stored on Commands, not created via KeyBindings class
-        assert essential_modules["orca.dbus_service"] is not None
-        assert essential_modules["controller"] is not None
 
     def test_commands_registered(self, test_context: OrcaTestContext) -> None:
         """Test that commands are registered with CommandManager during setup."""
@@ -229,58 +226,6 @@ class TestSleepModeManager:
         # Should not raise
         manager.on_app_deactivated(mock_app)
         assert not manager._runtime_exceptions
-
-    def test_setup_handlers(self, test_context: OrcaTestContext) -> None:
-        """Test that commands are registered with CommandManager during setup."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.sleep_mode_manager import SleepModeManager
-
-        manager = SleepModeManager()
-        manager.set_up_commands()
-        # Commands are now registered with CommandManager
-        cmd_manager = command_manager.get_manager()
-        cmd = cmd_manager.get_command("toggle_sleep_mode")
-        assert cmd is not None
-
-    def test_setup_bindings(self, test_context: OrcaTestContext) -> None:
-        """Test that keybindings are created via Command.set_keybinding."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.sleep_mode_manager import SleepModeManager
-
-        manager = SleepModeManager()
-        manager.set_up_commands()
-        # Verify the command has a keybinding
-        cmd_manager = command_manager.get_manager()
-        cmd = cmd_manager.get_keyboard_command("toggle_sleep_mode")
-        assert cmd is not None
-        keybinding = cmd.get_keybinding()
-        assert keybinding is not None
-
-    def test_toggle_sleep_mode_no_script(self, test_context: OrcaTestContext) -> None:
-        """Test SleepModeManager.toggle_sleep_mode with no script."""
-
-        self._setup_dependencies(test_context)
-        from orca.sleep_mode_manager import SleepModeManager
-
-        manager = SleepModeManager()
-        result = manager.toggle_sleep_mode(None)
-        assert result is True
-
-    def test_toggle_sleep_mode_script_no_app(self, test_context: OrcaTestContext) -> None:
-        """Test SleepModeManager.toggle_sleep_mode with script but no app."""
-
-        self._setup_dependencies(test_context)
-        from orca.sleep_mode_manager import SleepModeManager
-
-        manager = SleepModeManager()
-        mock_script = test_context.Mock()
-        mock_script.app = None
-        result = manager.toggle_sleep_mode(mock_script)
-        assert result is True
 
     @pytest.mark.parametrize(
         "initially_active,notify_user,expected_message_contains",

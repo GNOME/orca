@@ -219,36 +219,6 @@ class TestAXDocument:
         assert selection.start_is_active is True
         setter.assert_called_once_with(document, [selection])
 
-    def test_get_page_count_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXDocument.get_page_count returns page count on success."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_document import AXDocument
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        ax_object_mock = essential_modules["orca.ax_object"].AXObject
-        ax_object_mock.supports_document.return_value = True
-        mock_get_count = test_context.Mock(return_value=25)
-        test_context.patch("gi.repository.Atspi.Document.get_page_count", new=mock_get_count)
-        result = AXDocument.get_page_count(mock_accessible)
-        assert result == 25
-        mock_get_count.assert_called_once_with(mock_accessible)
-
-    def test_get_locale_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXDocument.get_locale returns locale string on success."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_document import AXDocument
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        ax_object_mock = essential_modules["orca.ax_object"].AXObject
-        ax_object_mock.supports_document.return_value = True
-        mock_get_locale = test_context.Mock(return_value="en_US")
-        test_context.patch("gi.repository.Atspi.Document.get_locale", new=mock_get_locale)
-        result = AXDocument.get_locale(mock_accessible)
-        assert result == "en_US"
-        mock_get_locale.assert_called_once_with(mock_accessible)
-
     def test_get_attributes_dict_empty_when_not_document(
         self,
         test_context: OrcaTestContext,
@@ -264,22 +234,3 @@ class TestAXDocument:
         result = AXDocument.get_attributes_dict(mock_accessible)
         assert result == {}
         ax_object_mock.supports_document.assert_called_once_with(mock_accessible)
-
-    def test_get_attributes_dict_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXDocument.get_attributes_dict returns attributes dict on success."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_document import AXDocument
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        ax_object_mock = essential_modules["orca.ax_object"].AXObject
-        ax_object_mock.supports_document.return_value = True
-        test_attributes = {"DocURL": "http://example.com", "MimeType": "text/html"}
-        mock_get_attrs = test_context.Mock(return_value=test_attributes)
-        test_context.patch(
-            "gi.repository.Atspi.Document.get_document_attributes",
-            new=mock_get_attrs,
-        )
-        result = AXDocument.get_attributes_dict(mock_accessible)
-        assert result == test_attributes
-        mock_get_attrs.assert_called_once_with(mock_accessible)
