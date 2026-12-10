@@ -70,6 +70,12 @@ def get_known_language_codes() -> list[tuple[str, str]]:
     return result
 
 
+def has_language_display_names() -> bool:
+    """Returns True if language codes can be converted to human-readable display names."""
+
+    return _BabelLocale is not None
+
+
 def get_language_display_name(lang: str, dialect: str = "", in_own_language: bool = False) -> str:
     """Returns a human-readable display name for a language code."""
 

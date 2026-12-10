@@ -1128,6 +1128,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         existing.update(self._voices_grid.get_primary_language_codes())
 
+        has_display_names = language_utilities.has_language_display_names()
         languages: dict[str, str] = {}
         seen_display_names: set[str] = set()
         for lang, dialect in language_utilities.get_known_language_codes():
@@ -1135,7 +1136,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             if code in existing or code in languages:
                 continue
             display = language_utilities.get_language_display_name(lang, dialect)
-            if display == code:
+            if display == code and has_display_names:
                 continue
             if dialect and not language_utilities.is_standard_locale(lang, dialect):
                 continue
