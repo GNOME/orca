@@ -373,11 +373,6 @@ def test_route_to_selection_endpoint(gtk_braille_text_view: NativeAppSession) ->
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="With word wrap enabled the cursor stays off the display after Left from the end cell.",
-)
 def test_left_after_routing_to_end(gtk_braille_text_view: NativeAppSession) -> None:
     """Left after routing to the blank after b shows the cursor on b."""
 

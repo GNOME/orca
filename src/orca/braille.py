@@ -2610,7 +2610,8 @@ def _adjust_for_word_wrap(target_cursor_cell: int, ranges: Sequence[list[int]]) 
     if not _STATE.lines or not _STATE.enable_word_wrap:
         return start_position, end_position
 
-    ranges = list(filter(lambda x: x[0] <= start_position + target_cursor_cell < x[1], ranges))
+    offset = start_position + max(0, target_cursor_cell - 1)
+    ranges = list(filter(lambda x: x[0] <= offset < x[1], ranges))
     if ranges:
         tokens = ["BRAILLE: Adjusted range: (", ranges[0][0], ",", ranges[-1][1], ")"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
