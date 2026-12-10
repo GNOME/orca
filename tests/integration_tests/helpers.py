@@ -299,6 +299,53 @@ def bound_pan_keys(session: NativeAppSession) -> Iterator[tuple[str, str]]:
         session.orca.refresh_keybindings()
 
 
+def pan_to_end_of_line(session: NativeAppSession, *, show_eol: bool) -> None:
+    """Pans past the final b to the end-of-line cell."""
+
+    move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    capture(session)
+    with bound_pan_keys(session) as (_, right):
+        session.orca.press_bound_key(right)
+        suffix = " $l" if show_eol else " "
+        line = "a" * 31 + "b" + suffix
+        assert capture(session) == (
+            [],
+            [BrailleLine(0, line, suffix, "\x00" * len(line))],
+        )
+
+
+def check_cursor_after_routing_to_end(session: NativeAppSession) -> None:
+    """Moving left from the end of the line brings the b and its cursor back onto the display."""
+
+    pan_to_end_of_line(session, show_eol=False)
+    session.orca.press_routing_key(1)
+    capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = capture(session)
+    assert spoken == ["b"]
+    line = brailled[-1]
+    assert line.cursor_cell > 0
+    assert line.visible[line.cursor_cell - 1] == "b"
+
+
+def check_routing_to_selection_endpoint(session: NativeAppSession) -> None:
+    """Routing to the end of selected text removes its braille underline."""
+
+    for _ in "Line":
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
+        _, brailled = capture(session)
+    before = brailled[-1]
+    assert before.cursor_cell == 5
+    assert before.mask == "\xc0" * 4 + "\x00" * (len(before.full) - 4)
+    session.orca.press_routing_key(5)
+    _, brailled = capture(session, wait_async=True)
+    assert say_selection(session) == ["No selected text."]
+    assert brailled and brailled[-1] == before._replace(mask="\x00" * len(before.full))
+
+
 def reset_web_state(session: BrowserSession, *, web_app: bool = False) -> None:
     """Resets settings, focus mode, and caret position to give a web test a known baseline."""
 

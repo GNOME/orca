@@ -274,25 +274,13 @@ def test_route_to_end_of_line(
     _configure_braille(session, table="en-us-g2", word_wrap=word_wrap)
     session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", show_eol)
     try:
-        helpers.move_to_bottom(session)
-        keyboard.tap_key(keyboard.KEYSYM_UP)
+        helpers.pan_to_end_of_line(session, show_eol=show_eol)
+        session.orca.press_routing_key(1)
         helpers.capture(session)
-        keyboard.tap_key(keyboard.KEYSYM_HOME)
-        helpers.capture(session)
-        with helpers.bound_pan_keys(session) as (_left, right):
-            session.orca.press_bound_key(right)
-            suffix = " $l" if show_eol else " "
-            full_line = "a" * 31 + "b" + suffix
-            assert helpers.capture(session) == (
-                [],
-                [helpers.BrailleLine(0, full_line, suffix, _mask(full_line, 0))],
-            )
-            session.orca.press_routing_key(1)
-            helpers.capture(session)
-            keyboard.tap_key(keyboard.KEYSYM_LEFT)
-            spoken, brailled = helpers.capture(session)
-            assert spoken == ["b"]
-            assert brailled[-1].full == full_line
+        keyboard.tap_key(keyboard.KEYSYM_LEFT)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["b"]
+        assert brailled[-1].full == "a" * 31 + "b" + (" $l" if show_eol else " ")
     finally:
         session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", True)
 
@@ -352,5 +340,38 @@ def test_route_within_first_line(
         spoken, brailled = helpers.capture(session)
         assert spoken == ["n"]
         assert brailled[-1].cursor_cell == 3
+    finally:
+        session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", True)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Routing at the selection endpoint leaves its braille underline on the display.",
+)
+def test_route_to_selection_endpoint(gtk_braille_text_view: NativeAppSession) -> None:
+    """Routing to the existing caret clears the selection underline."""
+
+    session = gtk_braille_text_view
+    _configure_braille(session, table=None)
+    _move_to_wide_line(session)
+    helpers.check_routing_to_selection_endpoint(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="With word wrap enabled the cursor stays off the display after Left from the end cell.",
+)
+def test_left_after_routing_to_end(gtk_braille_text_view: NativeAppSession) -> None:
+    """Left after routing to the blank after b shows the cursor on b."""
+
+    session = gtk_braille_text_view
+    _configure_braille(session, table="en-us-g2", word_wrap=True)
+    session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", False)
+    try:
+        helpers.check_cursor_after_routing_to_end(session)
     finally:
         session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", True)

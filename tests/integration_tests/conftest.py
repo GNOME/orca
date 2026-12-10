@@ -73,6 +73,7 @@ from .orca_fixtures import (  # noqa: F401
     _notification_daemon,
     _orca,
     _pdf,
+    _qt_braille_text_view,
     _qt_combo_box,
     _qt_disclosure,
     _qt_entry_completion,

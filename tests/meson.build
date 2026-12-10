@@ -131,6 +131,7 @@ orca_integration_tests = {
   'dolphin': ['integration_tests/file_manager/test_dolphin.py'],
   'nautilus': ['integration_tests/file_manager/test_nautilus.py'],
   'writer': [
+    'integration_tests/writer/test_writer_braille.py',
     'integration_tests/writer/test_writer_caret_navigation.py',
     'integration_tests/writer/test_writer_inline_objects.py',
     'integration_tests/writer/test_writer_language_switching.py',
@@ -195,6 +196,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_drop_down.py',
   ],
   'qt': [
+    'integration_tests/qt/test_qt_braille.py',
     'integration_tests/qt/test_qt_braille_panning.py',
     'integration_tests/qt/test_qt_clipboard.py',
     'integration_tests/qt/test_qt_combo_box.py',
@@ -379,6 +381,7 @@ test_timeouts = {
   'test_caret_selection': 240,
   'test_native_navigation': 180,
   'test_native_selection': 180,
+  'test_writer_braille': 240,
   'test_writer_caret_navigation': 180,
   'test_writer_language_switching': 180,
   'test_writer_page_reading': 180,

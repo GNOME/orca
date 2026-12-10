@@ -48,16 +48,19 @@ _LINK_CONTRACTED = ',a ll k ab gd p &a "*4'
 _LINK_CONTRACTED_MASK = "\x00" * 6 + "\xc0" + "\x00" * (len(_LINK_CONTRACTED) - 7)
 
 
-def _configure(session: BrowserSession, *, table: str | None) -> None:
+def _configure(
+    session: BrowserSession, *, table: str | None, expand: bool = False, show_eol: bool = True
+) -> None:
     """Resets state and configures braille for the given table (None for computer braille)."""
 
     helpers.reset_web_state(session)
+    session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", show_eol)
     if table is None:
         session.orca.set("BraillePresenter", "ContractedBrailleIsEnabled", False)
     else:
         session.orca.set("BraillePresenter", "ContractedBrailleIsEnabled", True)
         session.orca.set("BraillePresenter", "ContractionTable", table)
-        session.orca.set("BraillePresenter", "ComputerBrailleAtCursorIsEnabled", False)
+        session.orca.set("BraillePresenter", "ComputerBrailleAtCursorIsEnabled", expand)
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
     session.reader.reset()
 
@@ -159,3 +162,76 @@ def test_contracted_braille_collapses_link_underline(
         _LINK_SPEECH,
         [helpers.BrailleLine(1, _LINK_CONTRACTED, _LINK_CONTRACTED, _LINK_CONTRACTED_MASK)],
     )
+
+
+def _focus_editor(session: BrowserSession) -> None:
+    helpers.tab_and_swallow_presentation(session)  # link
+    helpers.tab_and_swallow_presentation(session)  # editor
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "route",
+    [
+        pytest.param(
+            False,
+            id="keyboard",
+            marks=pytest.mark.xfail(
+                strict=True,
+                raises=AssertionError,
+                reason="The previous word stays expanded (Orca !301).",
+            ),
+        ),
+        pytest.param(True, id="routing"),
+    ],
+)
+def test_expanded_word_follows_caret(web_contracted_braille: BrowserSession, route: bool) -> None:
+    """Moving from knowledge to good and back expands only the word under the cursor."""
+
+    session = web_contracted_braille
+    _configure(session, table="en-us-g2", expand=True)
+    _focus_editor(session)
+    if route:
+        session.orca.press_routing_key(11)
+    else:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+        helpers.capture(session)
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    _, brailled = helpers.capture(session)
+    assert brailled[-1].full == _PLAIN_CONTRACTED.replace("gd", "good", 1) + " $l"
+    assert brailled[-1].cursor_cell == 3
+    if route:
+        session.orca.press_routing_key(1)
+    else:
+        keyboard.tap_key(keyboard.KEYSYM_HOME)
+    _, brailled = helpers.capture(session)
+    assert brailled[-1].full == "knowledge" + _PLAIN_CONTRACTED[1:] + " $l"
+    assert brailled[-1].cursor_cell == 1
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("show_eol", [False, True], ids=["blank", "eol-symbol"])
+def test_route_past_last_character(web_contracted_braille: BrowserSession, show_eol: bool) -> None:
+    """After panning and routing past the end of the editor, Left speaks the period."""
+
+    session = web_contracted_braille
+    _configure(session, table="en-us-g2", show_eol=show_eol)
+    _focus_editor(session)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    suffix = " $l" if show_eol else " "
+    with helpers.bound_pan_keys(session) as (_, right):
+        session.orca.press_bound_key(right)
+        spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert brailled[-1].full == _PLAIN_CONTRACTED + suffix
+    assert brailled[-1].visible == "9de$4" + suffix
+    session.orca.press_routing_key(6)
+    _, brailled = helpers.capture(session)
+    assert brailled[-1].cursor_cell == 6
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["."]
+    assert brailled[-1].cursor_cell == 5

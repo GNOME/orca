@@ -231,3 +231,27 @@ def test_editable_selection_midstring_extend_and_unselect(
         ),
     )
     assert helpers.say_selection(session) == ["No selected text."]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("table", [None, "en-us-g2"], ids=["uncontracted", "contracted"])
+def test_routing_clears_editable_selection(
+    web_contracted_braille: BrowserSession, table: str | None
+) -> None:
+    """Routing after selecting knowledge clears its underline and moves the caret to cell three."""
+
+    session = web_contracted_braille
+    _configure_and_focus_editable(session, table=table)
+    keyboard.press_chord(
+        [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT
+    )
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["knowledge", "selected"]
+    full = _FULL_CONTRACTED if table else _FULL_COMPUTER
+    assert brailled[-1].mask == _selection_mask(full, 1 if table else 9)
+    session.orca.press_routing_key(3)
+    _, brailled = helpers.capture(session)
+    assert brailled[-1] == helpers.BrailleLine(3, full, full[:32], _selection_mask(full, 0))
+    assert helpers.say_selection(session) == ["No selected text."]
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    assert helpers.speech(session) == [" " if table else "n"]
