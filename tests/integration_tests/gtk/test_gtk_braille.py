@@ -35,11 +35,6 @@ if TYPE_CHECKING:
 
 _LINE_COMPUTER = "Line two has additional words to make it long enough that  $l"
 _LINE_CONTRACTED = ",l9e two has a4i;nal ~ws 6make x l;g 5 t  $l"
-_MISSING_ROUTING_CELL = pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Moving the caret drops the final routing cell from the contracted text.",
-)
 
 
 def _mask(full: str, selected_cells: int) -> str:
@@ -269,11 +264,7 @@ def test_routing_expands_the_word_at_the_new_caret(gtk_braille_text_view: Native
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("word_wrap", [False, True], ids=["no-wrap", "wrap"])
-@pytest.mark.parametrize(
-    "show_eol",
-    [True, pytest.param(False, marks=_MISSING_ROUTING_CELL)],
-    ids=["eol-symbol", "blank"],
-)
+@pytest.mark.parametrize("show_eol", [True, False], ids=["eol-symbol", "blank"])
 def test_route_to_end_of_line(
     gtk_braille_text_view: NativeAppSession, show_eol: bool, word_wrap: bool
 ) -> None:
@@ -307,15 +298,8 @@ def test_route_to_end_of_line(
 
 
 @pytest.mark.native_app
-@pytest.mark.parametrize(
-    ("move_right", "show_eol"),
-    [
-        pytest.param(False, False, id="on-arrival-blank"),
-        pytest.param(False, True, id="on-arrival-eol-symbol"),
-        pytest.param(True, False, id="after-right-blank", marks=_MISSING_ROUTING_CELL),
-        pytest.param(True, True, id="after-right-eol-symbol"),
-    ],
-)
+@pytest.mark.parametrize("show_eol", [False, True], ids=["blank", "eol-symbol"])
+@pytest.mark.parametrize("move_right", [False, True], ids=["on-arrival", "after-right"])
 @pytest.mark.parametrize("word_wrap", [False, True], ids=["no-wrap", "wrap"])
 def test_route_to_rightmost_cell_after_b(
     gtk_braille_text_view: NativeAppSession, move_right: bool, show_eol: bool, word_wrap: bool

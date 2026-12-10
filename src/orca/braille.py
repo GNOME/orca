@@ -1487,7 +1487,8 @@ class Text(_AccessibleTextRegion):
 
         self._indicate_links = indicate_links
         self.accessible = accessible
-        self._eol = eol
+        # Keep a cell for routing past the last character when the EOL indicator is off.
+        self._eol = eol if _STATE.enable_eol else " "
         self._source_line = ""
         string = ""
         self.caret_offset = 0
@@ -1534,12 +1535,8 @@ class Text(_AccessibleTextRegion):
         cursor_offset += len(self._label)
         super().__init__(string, cursor_offset, True)
 
-        if not self._contracted and _STATE.enable_eol:
-            self.string += self._eol
-        elif not _STATE.enable_eol:
-            # Ensure there is a place to click on at the end of a line so the user can route the
-            # caret there.
-            self.string += " "
+        if not self._contracted:
+            self.string = self._raw_line + self._eol
 
     def __str__(self) -> str:
         return (
@@ -1630,7 +1627,7 @@ class Text(_AccessibleTextRegion):
         """Apply contracted mode and maintain EOL handling."""
         super().set_contracted_braille(contracted)
         if not contracted:
-            self.string += self._eol
+            self.string = self._raw_line + self._eol
 
 
 class ReviewComponent(Component):
