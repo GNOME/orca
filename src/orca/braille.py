@@ -1737,14 +1737,17 @@ class Line:
 
         string = ""
         focus_offset = -1
-        attribute_mask = ""
+        masks = []
         for region in self._regions:
             if region == _STATE.region_with_focus:
                 focus_offset = len(string)
             if region.string:
                 string += region.string
-            mask = region.get_attribute_mask()
-            attribute_mask += mask
+            masks.append((region.get_attribute_mask(), len(region.string)))
+
+        attribute_mask = ""
+        if any(mask for mask, _length in masks):
+            attribute_mask = "".join(mask.ljust(length, "\x00") for mask, length in masks)
 
         ranges = Line._compute_ranges(string, focus_offset, _STATE.display_size[0])
         info = _LineInfo(string, focus_offset, attribute_mask, ranges)

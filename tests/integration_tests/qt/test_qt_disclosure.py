@@ -77,7 +77,7 @@ def test_disclosure_navigation(qt_disclosure: NativeAppSession) -> None:
     label_line = f"{_SELECTABLE}  rdonly"
     agreement = f"{_AGREEMENT} check box not checked"
     agreement_line = f"< > {_AGREEMENT} check box"
-    _press(session, tab, [_SELECTABLE], label_line, cursor=26, mask="\x00" * 7)
+    _press(session, tab, [_SELECTABLE], label_line, cursor=26)
     _press(session, tab, ["read only text", "Terms of service"], "Terms of service rdonly")
     _press(session, tab, [agreement], agreement_line)
     _press(session, tab, ["Done button", "Enter"], "Done button Enter")
@@ -85,7 +85,7 @@ def test_disclosure_navigation(qt_disclosure: NativeAppSession) -> None:
     _press(
         session, tab, ["read only text", "Terms of service"], "Terms of service rdonly", shift=True
     )
-    _press(session, tab, [_SELECTABLE], label_line, shift=True, cursor=26, mask="\x00" * 7)
+    _press(session, tab, [_SELECTABLE], label_line, shift=True, cursor=26)
     _press(
         session, tab, ["Details check box checked", "Enter"], "<x> Details check box", shift=True
     )

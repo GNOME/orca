@@ -172,3 +172,19 @@ def test_mask_without_end_of_line_indicator(
         mask = "\x00" * 2 + _ATTR + "\x00" * 4 + _LINK + "\x00" * 4
     _, brailled = helpers.capture(session)
     assert brailled[-1] == helpers.BrailleLine(1, text, text, mask)
+
+
+@pytest.mark.native_app
+def test_mask_after_empty_entry(web_attribute_mask: BrowserSession) -> None:
+    """Tests that an empty entry earlier in the line does not shift the link indicator."""
+
+    session = web_attribute_mask
+    _setup(session, table=None)
+    session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", True)
+    _down(session, 5)
+
+    text = "Name Name  $l or people here"
+    mask = "\x00" * 17 + _LINK * 6 + "\x00" * 5
+    _, brailled = helpers.capture(session)
+    assert brailled[-1].full == text
+    assert brailled[-1].mask == mask

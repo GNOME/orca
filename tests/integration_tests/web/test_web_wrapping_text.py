@@ -257,7 +257,7 @@ def test_fill_in_the_blank_line_assembly(web_wrapping_text: BrowserSession) -> N
     # on a single visual line.
     assert _down_to_line(session, 30) == (
         ["leaving code.", "Fill in ", "answer", "entry", " to "],
-        [helpers.BrailleLine(1, "Fill in answer  $l to ", "Fill in answer  $l to ", "\x00" * 12)],
+        [helpers.BrailleLine(1, "Fill in answer  $l to ", "Fill in answer  $l to ", "\x00" * 22)],
     )
     assert _down_to_line(session, 1) == (
         ["continue."],
@@ -265,5 +265,5 @@ def test_fill_in_the_blank_line_assembly(web_wrapping_text: BrowserSession) -> N
     )
     assert _down_to_line(session, 1) == (
         ["Pick ", "choice", "entry", " now."],
-        [helpers.BrailleLine(1, "Pick choice  $l now.", "Pick choice  $l now.", "\x00" * 10)],
+        [helpers.BrailleLine(1, "Pick choice  $l now.", "Pick choice  $l now.", "\x00" * 20)],
     )
