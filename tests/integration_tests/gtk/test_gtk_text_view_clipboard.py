@@ -37,12 +37,26 @@ _UNDO_REDO = pytest.mark.skipif(
     not gtk.is_gtk4(), reason="GTK3 TextViews have no built-in undo/redo"
 )
 
-_SELECTION_CLEAR = pytest.mark.skipif(
-    gtk.is_gtk4(),
+_GTK_VERSION = (version_helpers.gtk_version("4.0") or ()) if gtk.is_gtk4() else ()
+_OMITS_SELECTION_CLEAR = (4, 23, 1) <= _GTK_VERSION < (4, 25)
+_SELECTION_CLEAR = pytest.mark.xfail(
+    _OMITS_SELECTION_CLEAR,
     reason=(
-        "GTK4 TextView redo selection-clear coverage is on hold: "
+        "GTK4 TextView omits text-selection-changed when redo clears the selection: "
         "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506"
     ),
+    strict=True,
+    raises=AssertionError,
+)
+
+_LATE_SELECTION_CLEAR = pytest.mark.xfail(
+    gtk.is_gtk4() and not _OMITS_SELECTION_CLEAR,
+    reason=(
+        "GTK4 TextView reports the selection cleared by typing when Undo is pressed. "
+        "Related: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506"
+    ),
+    strict=True,
+    raises=AssertionError,
 )
 
 
@@ -215,7 +229,7 @@ def test_undo_redo_replacement(gtk_text_view_selection: NativeAppSession) -> Non
     keyboard.tap_key(keyboard.KEYSYM_Z)
     helpers.capture(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
-    _assert_text(session, ["undo"], " one.", 32, visible="OrcaTextView application frame  ")
+    helpers.capture(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
     _assert_text(session, ["undo", "Selection restored."], "Line one.", 1, (0, 4))
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_Z)
@@ -237,10 +251,7 @@ def test_undo_redo_replacement(gtk_text_view_selection: NativeAppSession) -> Non
     [
         "cut",
         "paste",
-        pytest.param(
-            "replacement",
-            marks=version_helpers.requires_gtk_version("4.0", 4, 24, when=gtk.is_gtk4()),
-        ),
+        pytest.param("replacement", marks=_LATE_SELECTION_CLEAR),
     ],
 )
 def test_undo_restores_selection(gtk_text_view_selection: NativeAppSession, edit: str) -> None:

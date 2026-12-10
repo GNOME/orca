@@ -82,10 +82,9 @@ def _move_into_line_two(session: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.xfail(
-    gtk.is_gtk4()
-    and version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 23, 1),
+    gtk.is_gtk4() and (4, 23, 1) <= (version_helpers.gtk_version("4.0") or ()) < (4, 25),
     reason=(
-        "GTK 4.23.1 and later omit TextView text-selection-changed when the selection is cleared: "
+        "GTK4 TextView omits text-selection-changed when the selection is cleared: "
         "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506"
     ),
     strict=True,

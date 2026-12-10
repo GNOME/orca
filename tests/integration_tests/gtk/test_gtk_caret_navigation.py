@@ -293,9 +293,10 @@ def _move_to_line_three(session: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.xfail(
-    gtk.is_gtk4(),
+    gtk.is_gtk4()
+    and not version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 25),
     reason=(
-        "GTK4 TextView omits text-selection-changed when the selection is cleared: "
+        "Braille does not update when Shift+Up clears the selection in GTK4 TextView: "
         "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506"
     ),
     strict=True,
@@ -517,9 +518,12 @@ def test_say_selected_text_when_nothing_is_selected(gtk_text_view: NativeAppSess
 @pytest.mark.xfail(
     gtk.is_gtk4(),
     reason=(
-        "GTK4 TextView omits selection-changed when replacing selected text "
-        "(https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506). Caret-moved is also missing "
-        "(https://gitlab.gnome.org/GNOME/gtk/-/work_items/7461)."
+        "Typing over selected text in GTK4 TextView clears the selection without announcing it. "
+        "Related: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506 "
+        "and https://gitlab.gnome.org/GNOME/gtk/-/work_items/7461"
+        if gtk.is_gtk4()
+        and version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 23, 1)
+        else "Braille does not show the selected word: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8186"
     ),
     strict=True,
     raises=AssertionError,

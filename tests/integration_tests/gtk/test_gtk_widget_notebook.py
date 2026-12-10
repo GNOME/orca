@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.apps import gtk
 from tests.integration_tests.harness import keyboard
 
@@ -277,48 +277,57 @@ def test_tab_navigation_announces_each_widget_role(
 
 
 @pytest.mark.native_app
-@pytest.mark.skipif(
-    gtk.is_gtk4(),
-    reason="GTK4 popover menu does not restore keyboard focus after Escape",
+@pytest.mark.xfail(
+    gtk.is_gtk4()
+    and not version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 23, 4),
+    reason="F10 opens the first submenu: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8359",
+    strict=True,
+    raises=AssertionError,
 )
 def test_menu_bar_navigation(gtk_widget_notebook: NativeAppSession) -> None:
-    """Tests opening the menu bar and arrowing through its items, then closing it."""
+    """Tests opening the menu bar and arrowing into its submenu."""
 
     session = gtk_widget_notebook
     _prepare(session)
-
-    assert _press(session, keyboard.KEYSYM_F10) == (
-        ["File menu", "Alt+F"],
-        [helpers.BrailleLine(1, "File menu Alt+F", "File menu Alt+F", "\x00" * 15)],
+    expected = helpers.expected_for_gtk(
+        [
+            (["File menu", "Alt+F"], "File menu Alt+F"),
+            (["New", "N"], "New N"),
+            (["Open", "O"], "Open O"),
+            (["Recent menu", "R"], "Recent menu R"),
+            (["Report", "R"], "Report R"),
+            (["Summary", "S"], "Summary S"),
+        ],
+        gtk4=[
+            (["File", "Alt+F", "opens popup"], "File (Alt+F)"),
+            (["menu", "New", "N", "Alt+N"], "New N (Alt+N)"),
+            (["Open", "O", "Alt+O"], "Open O (Alt+O)"),
+            (["Recent collapsed", "R", "Alt+R", "opens popup"], "Recent collapsed R (Alt+R)"),
+            (["menu", "Report", "R", "Alt+R"], "Report R (Alt+R)"),
+            (["Summary", "S", "Alt+S"], "Summary S (Alt+S)"),
+        ],
     )
-    assert _press(session, keyboard.KEYSYM_DOWN) == (
-        ["New", "N"],
-        [helpers.BrailleLine(1, "New N", "New N", "\x00" * 5)],
+    keys = (
+        keyboard.KEYSYM_F10,
+        keyboard.KEYSYM_DOWN,
+        keyboard.KEYSYM_DOWN,
+        keyboard.KEYSYM_DOWN,
+        keyboard.KEYSYM_RIGHT,
+        keyboard.KEYSYM_DOWN,
     )
-    assert _press(session, keyboard.KEYSYM_DOWN) == (
-        ["Open", "O"],
-        [helpers.BrailleLine(1, "Open O", "Open O", "\x00" * 6)],
-    )
-    assert _press(session, keyboard.KEYSYM_DOWN) == (
-        ["Recent menu", "R"],
-        [helpers.BrailleLine(1, "Recent menu R", "Recent menu R", "\x00" * 13)],
-    )
-    assert _press(session, keyboard.KEYSYM_RIGHT) == (
-        ["Report", "R"],
-        [helpers.BrailleLine(1, "Report R", "Report R", "\x00" * 8)],
-    )
-    assert _press(session, keyboard.KEYSYM_DOWN) == (
-        ["Summary", "S"],
-        [helpers.BrailleLine(1, "Summary S", "Summary S", "\x00" * 9)],
-    )
-    assert _press(session, keyboard.KEYSYM_LEFT) == (
-        ["Recent menu", "R"],
-        [helpers.BrailleLine(1, "Recent menu R", "Recent menu R", "\x00" * 13)],
-    )
-    assert _press(session, keyboard.KEYSYM_ESCAPE) == (
-        ["Widgets page tab", "Save button"],
-        [helpers.BrailleLine(1, "Save button", "Save button", "\x00" * 11)],
-    )
+    try:
+        for key, (speech, text) in zip(keys, expected, strict=True):
+            spoken, brailled = _press(session, key)
+            if gtk.is_gtk4() and text == "New N (Alt+N)":
+                # The expanded event can arrive along with focus on the first item.
+                assert spoken in (speech, ["expanded", *speech])
+                brailled = brailled[-1:]
+            else:
+                assert spoken == speech
+            assert brailled == [helpers.BrailleLine(1, text, text, "\x00" * len(text))]
+    finally:
+        _press(session, keyboard.KEYSYM_ESCAPE)
+        _press(session, keyboard.KEYSYM_ESCAPE)
 
 
 @pytest.mark.native_app
@@ -883,3 +892,51 @@ def test_status_bar_presents_its_contents(gtk_widget_notebook: NativeAppSession)
     assert helpers.speech(session) == helpers.expected_for_gtk(
         ["Ready. 3 items. status bar"], gtk4=["status bar", "Ready. 3 items."]
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    gtk.is_gtk4(),
+    reason="Left closes the parent menu in GTK4: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8615",
+    strict=True,
+    raises=AssertionError,
+)
+def test_return_from_submenu(gtk_widget_notebook: NativeAppSession) -> None:
+    """Tests returning to the parent menu, moving to the next item, and closing the menu."""
+
+    # GTK4 leaves focus in a hidden menu, so run this last in the shared window.
+    session = gtk_widget_notebook
+    _prepare(session)
+    keyboard.tap_key(keyboard.KEYSYM_F10)
+    if not gtk.is_gtk4() or version_helpers.version_at_least(
+        version_helpers.gtk_version("4.0"), 4, 23, 4
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    for key in (
+        keyboard.KEYSYM_DOWN,
+        keyboard.KEYSYM_DOWN,
+        keyboard.KEYSYM_RIGHT,
+        keyboard.KEYSYM_DOWN,
+    ):
+        keyboard.tap_key(key)
+    helpers.capture(session)
+
+    try:
+        spoken, brailled = _press(session, keyboard.KEYSYM_LEFT)
+        assert spoken == helpers.expected_for_gtk(
+            ["Recent menu", "R"], gtk4=["Recent collapsed", "R", "Alt+R", "opens popup"]
+        )
+        text = helpers.expected_for_gtk("Recent menu R", gtk4="Recent collapsed R (Alt+R)")
+        assert brailled == [helpers.BrailleLine(1, text, text, "\x00" * len(text))]
+
+        spoken, brailled = _press(session, keyboard.KEYSYM_DOWN)
+        assert spoken == helpers.expected_for_gtk(["Quit", "Q"], gtk4=["Quit", "Q", "Alt+Q"])
+        text = helpers.expected_for_gtk("Quit Q", gtk4="Quit Q (Alt+Q)")
+        assert brailled == [helpers.BrailleLine(1, text, text, "\x00" * len(text))]
+    finally:
+        spoken, brailled = _press(session, keyboard.KEYSYM_ESCAPE)
+    assert spoken == helpers.expected_for_gtk(
+        ["Widgets page tab", "Save button"], gtk4=["File collapsed", "Alt+F", "opens popup"]
+    )
+    text = helpers.expected_for_gtk("Save button", gtk4="File collapsed (Alt+F)")
+    assert brailled == [helpers.BrailleLine(1, text, text, "\x00" * len(text))]
