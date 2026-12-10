@@ -78,6 +78,14 @@ class TestLanguageUtilities:
         assert language_utilities.get_language_display_name("en", "gb") == "en-gb"
         assert language_utilities.get_language_display_name("en-gb") == "en-gb"
 
+    def test_has_language_display_names_without_babel(self, test_context: OrcaTestContext) -> None:
+        """Test has_language_display_names reports that only codes are available."""
+
+        from orca import language_utilities
+
+        test_context.patch_object(language_utilities, "_BabelLocale", new=None)
+        assert language_utilities.has_language_display_names() is False
+
     def test_is_standard_locale_without_babel(self, test_context: OrcaTestContext) -> None:
         """Test is_standard_locale's dialect heuristic when babel is unavailable."""
 

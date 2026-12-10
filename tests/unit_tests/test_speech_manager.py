@@ -1499,3 +1499,26 @@ class TestVoiceTypesPreferencesGridMatching:
 
         result = VoiceTypesPreferencesGrid._families_for_language(grid_mock, code)
         assert [family["name"] for family in result] == expected
+
+    def test_addable_languages_without_babel(self, test_context: OrcaTestContext) -> None:
+        """Test that languages can be added as codes when babel is unavailable."""
+
+        self._setup_dependencies(test_context)
+        from orca import language_utilities
+        from orca.speech_manager_preferences_grid import VoiceTypesPreferencesGrid
+
+        test_context.patch_object(language_utilities, "_BabelLocale", new=None)
+        test_context.patch_object(
+            language_utilities,
+            "get_known_language_codes",
+            return_value=[("en", ""), ("en", "US"), ("fr", ""), ("it", "")],
+        )
+
+        grid_mock = test_context.Mock()
+        grid_mock._manager.get_voice_set_names.return_value = ["it"]
+        grid_mock._deleted_sets = set()
+        grid_mock._staged_configs = {}
+        grid_mock._voices_grid.get_primary_language_codes.return_value = ["en-US"]
+
+        result = VoiceTypesPreferencesGrid._get_addable_languages(grid_mock)
+        assert result == [("en", "en"), ("fr", "fr")]
