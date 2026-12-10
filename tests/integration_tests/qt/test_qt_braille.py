@@ -104,11 +104,6 @@ def test_route_within_word(
     assert helpers.speech(session) == [previous]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Routing to another word leaves the previous word expanded (Orca !301).",
-)
 def test_routing_expands_the_word_at_the_new_caret(qt_braille_text_view: NativeAppSession) -> None:
     """Routing from Line to additional and back expands the word under the braille cursor."""
 

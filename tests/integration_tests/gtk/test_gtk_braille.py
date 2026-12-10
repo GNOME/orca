@@ -240,11 +240,6 @@ def test_route_within_word(
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Routing to another word leaves the previous word expanded (Orca !301).",
-)
 def test_routing_expands_the_word_at_the_new_caret(gtk_braille_text_view: NativeAppSession) -> None:
     """Routing from Line to additional and back expands the word under the braille cursor."""
 
@@ -260,6 +255,29 @@ def test_routing_expands_the_word_at_the_new_caret(gtk_braille_text_view: Native
     _, brailled = helpers.capture(session)
     line = "_line two has a4i;nal ~ws 6make x l;g 5 t  $l"
     assert brailled[-1] == helpers.BrailleLine(1, line, line[:32], _mask(line, 0))
+
+
+@pytest.mark.native_app
+def test_caret_navigation_expands_the_word_at_the_new_caret(
+    gtk_braille_text_view: NativeAppSession,
+) -> None:
+    """Moving the caret from Line to additional expands the word under the braille cursor."""
+
+    session = gtk_braille_text_view
+    _configure_braille(session, table="en-us-g2", expand_at_cursor=True)
+    _move_to_wide_line(session)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+    _, brailled = helpers.capture(session)
+    line = _LINE_CONTRACTED
+    assert brailled[-1] == helpers.BrailleLine(5, line, line[:32], _mask(line, 0))
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    _, brailled = helpers.capture(session)
+    line = ",l9e two has additional ~ws 6make x l;g 5 t  $l"
+    assert brailled[-1] == helpers.BrailleLine(14, line, line[:32], _mask(line, 0))
 
 
 @pytest.mark.native_app

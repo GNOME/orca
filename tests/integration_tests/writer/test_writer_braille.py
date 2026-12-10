@@ -41,9 +41,6 @@ _FIRST = "Spring morning."
 _CONTRACTED = ",spr+ morn+4"
 _EXPANDED_FIRST = "_spring morn+4 $l"
 _EXPANDED_SECOND = ",spr+ morning. $l"
-_STALE_WORD = pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="The previous word stays expanded (Orca !301)."
-)
 _ROUTING_WITH_SELECTION = pytest.mark.xfail(
     strict=True, raises=AssertionError, reason="Routing moves the selection endpoint in Writer."
 )
@@ -103,10 +100,10 @@ def test_route_within_word(writer: NativeAppSession, contracted: bool, selected:
 @pytest.mark.parametrize(
     ("browse", "route"),
     [
-        pytest.param(False, False, id="focus-keyboard", marks=_STALE_WORD),
+        pytest.param(False, False, id="focus-keyboard"),
         pytest.param(True, False, id="browse-keyboard"),
-        pytest.param(False, True, id="focus-routing", marks=_STALE_WORD),
-        pytest.param(True, True, id="browse-routing", marks=_STALE_WORD),
+        pytest.param(False, True, id="focus-routing"),
+        pytest.param(True, True, id="browse-routing"),
     ],
 )
 def test_expanded_word_follows_caret(writer: NativeAppSession, browse: bool, route: bool) -> None:

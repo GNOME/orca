@@ -1913,8 +1913,9 @@ def try_reposition_cursor(accessible: Any) -> bool:
     line = _STATE.lines[_STATE.viewport[1]]
     for region in line.get_regions():
         if isinstance(region, Text) and region.accessible == accessible:
+            old_string = region.string
             if region.reposition_cursor():
-                if region.has_selection_indicator():
+                if region.string != old_string or region.has_selection_indicator():
                     line.invalidate_cache_internal()
                 refresh(True)
                 return True

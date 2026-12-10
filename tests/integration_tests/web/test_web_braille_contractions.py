@@ -175,15 +175,7 @@ def _focus_editor(session: BrowserSession) -> None:
 @pytest.mark.parametrize(
     "route",
     [
-        pytest.param(
-            False,
-            id="keyboard",
-            marks=pytest.mark.xfail(
-                strict=True,
-                raises=AssertionError,
-                reason="The previous word stays expanded (Orca !301).",
-            ),
-        ),
+        pytest.param(False, id="keyboard"),
         pytest.param(True, id="routing"),
     ],
 )
