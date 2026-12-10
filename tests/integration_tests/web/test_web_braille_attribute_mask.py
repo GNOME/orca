@@ -149,3 +149,26 @@ def test_underline_attribute_names(
     spoken, brailled = helpers.capture(session)
     assert spoken == _FORMAT_SPEECH
     assert brailled[-1] == helpers.BrailleLine(1, text, text, mask)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("table", [None, "en-us-g2"], ids=["uncontracted", "contracted"])
+def test_mask_without_end_of_line_indicator(
+    web_attribute_mask: BrowserSession, table: str | None
+) -> None:
+    """Tests that the routing cell added after text without an EOL indicator keeps later regions'
+    indicators aligned."""
+
+    session = web_attribute_mask
+    _setup(session, table=table, text_attrs=True)
+    session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", False)
+    _down(session, 3)
+
+    if table is None:
+        text = "a knowledge and  people here "
+        mask = "\x00" * 2 + _ATTR * 9 + "\x00" * 6 + _LINK * 6 + "\x00" * 6
+    else:
+        text = 'a k &  p "h '
+        mask = "\x00" * 2 + _ATTR + "\x00" * 4 + _LINK + "\x00" * 4
+    _, brailled = helpers.capture(session)
+    assert brailled[-1] == helpers.BrailleLine(1, text, text, mask)

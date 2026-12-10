@@ -1450,10 +1450,10 @@ class _AccessibleTextRegion(Region):
                     contracted_mask[cell] |= m
             region_mask = contracted_mask
 
-        # Add empty mask characters for the EOL character as well as for the label.
-        region_mask += [0] * len(self._eol)
+        # Add empty mask characters for the label and pad the mask to the length of the string.
         if self._label and not self._contracted:
             region_mask = [0] * len(self._label) + region_mask
+        region_mask += [0] * (len(self.string) - len(region_mask))
 
         return "".join(map(chr, region_mask))
 
