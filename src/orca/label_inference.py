@@ -288,7 +288,7 @@ class LabelInference:
         if rv is not None:
             return rv
 
-        is_widget = AXUtilities.is_widget(obj) or AXUtilities.is_menu_related(obj)
+        is_widget = AXUtilities.is_widget(obj)
         if not is_widget and AXUtilities.is_editable(obj):
             is_widget = True
 

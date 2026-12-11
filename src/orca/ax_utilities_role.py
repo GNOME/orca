@@ -42,6 +42,7 @@ class AXUtilitiesRole:
     """Utilities for accessible roles."""
 
     _TEXT_BLOCK_ROLES: frozenset[Atspi.Role] | None = None
+    _WIDGET_ROLES: frozenset[Atspi.Role] | None = None
 
     _MATH_TAGS = frozenset(
         (
@@ -412,24 +413,28 @@ class AXUtilitiesRole:
         return roles
 
     @staticmethod
-    def get_widget_roles() -> list[Atspi.Role]:
-        """Returns the list of roles we consider widgets"""
+    def get_widget_roles() -> frozenset[Atspi.Role]:
+        """Returns the set of roles we consider widgets."""
 
-        roles = [
-            Atspi.Role.BUTTON,
-            Atspi.Role.CHECK_BOX,
-            Atspi.Role.COMBO_BOX,
-            Atspi.Role.ENTRY,
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.PASSWORD_TEXT,
-            Atspi.Role.RADIO_BUTTON,
-            Atspi.Role.SLIDER,
-            Atspi.Role.SPIN_BUTTON,
-            Atspi.Role.SWITCH,
-            Atspi.Role.TEXT,  # predicate recommended to check it is editable
-            Atspi.Role.TOGGLE_BUTTON,
-        ]
-        return roles
+        if AXUtilitiesRole._WIDGET_ROLES is None:
+            AXUtilitiesRole._WIDGET_ROLES = frozenset(
+                (
+                    Atspi.Role.BUTTON,
+                    Atspi.Role.CHECK_BOX,
+                    Atspi.Role.COMBO_BOX,
+                    Atspi.Role.ENTRY,
+                    Atspi.Role.LIST_BOX,
+                    Atspi.Role.PASSWORD_TEXT,
+                    Atspi.Role.RADIO_BUTTON,
+                    Atspi.Role.SLIDER,
+                    Atspi.Role.SPIN_BUTTON,
+                    Atspi.Role.SWITCH,
+                    Atspi.Role.TEXT,  # predicate recommended to check it is editable
+                    Atspi.Role.TOGGLE_BUTTON,
+                    *AXUtilitiesRole.get_menu_related_roles(),
+                )
+            )
+        return AXUtilitiesRole._WIDGET_ROLES
 
     @staticmethod
     def _get_value_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:

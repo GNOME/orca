@@ -361,7 +361,7 @@ class AXUtilities:
     ) -> list[Atspi.Accessible]:
         """Returns all the descendants of obj with a widget role"""
 
-        roles = AXUtilitiesRole.get_widget_roles()
+        roles = list(AXUtilitiesRole.get_widget_roles())
         if exclude_push_button and Atspi.Role.BUTTON in roles:
             roles.remove(Atspi.Role.BUTTON)
 
