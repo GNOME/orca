@@ -58,7 +58,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
     @log_generator_output
     def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
-        if AXUtilities.is_spreadsheet_cell(obj):
+        if AXUtilities.is_table_cell_or_header(obj) and self._script.utilities.in_document_content(
+            obj
+        ):
             # Currently the coordinates of the cell are exposed as the name.
             return []
         return super()._generate_accessible_name(obj)
