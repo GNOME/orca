@@ -1596,6 +1596,23 @@ class Generator:
             return self._generate_text_content(rad)
         return [rv]
 
+    def _get_table_header_text(self, headers: list[Atspi.Accessible]) -> str:
+        """Returns the name or text of each header in order."""
+
+        tokens: list[str] = []
+        for header in headers:
+            name = self._generate_accessible_name(header)
+            if name and name[0].strip():
+                tokens.append(name[0])
+                continue
+
+            content = self._generate_text_content(header)
+            text = " ".join(part for part in content if isinstance(part, str))
+            if text.strip():
+                tokens.append(text)
+
+        return ". ".join(tokens)
+
     @log_generator_output
     def _generate_table_cell_column_header(self, obj: Atspi.Accessible) -> list[Any]:
         if self._reading_row and not self._get_is_nameless_toggle(obj):
@@ -1613,20 +1630,10 @@ class Generator:
         else:
             headers = AXUtilities.get_column_headers(obj)
 
-        tokens: list[Any] = []
-        for header in headers:
-            name = self._generate_accessible_name(header)
-            if name and name[0].strip():
-                tokens.append(name[0])
-            else:
-                text = self._generate_text_content(header)
-                if text and text[0].strip():
-                    tokens.append(text[0])
-
-        if not tokens:
+        text = self._get_table_header_text(headers)
+        if not text:
             return result
 
-        text = ". ".join(tokens)
         if not self._get_is_nameless_toggle(obj):
             role_string = self.get_localized_role_name(obj, role=Atspi.Role.COLUMN_HEADER)
             if self._mode is GeneratorMode.SPEECH:
@@ -1651,20 +1658,10 @@ class Generator:
         else:
             headers = AXUtilities.get_row_headers(obj)
 
-        tokens: list[Any] = []
-        for header in headers:
-            name = self._generate_accessible_name(header)
-            if name and name[0].strip():
-                tokens.append(name[0])
-            else:
-                text = self._generate_text_content(header)
-                if text and text[0].strip():
-                    tokens.append(text[0])
-
-        if not tokens:
+        text = self._get_table_header_text(headers)
+        if not text:
             return result
 
-        text = ". ".join(tokens)
         role_string = self.get_localized_role_name(obj, role=Atspi.Role.ROW_HEADER)
         if self._mode is GeneratorMode.SPEECH:
             if self._context.verbose and not self._is_where_am_i():
