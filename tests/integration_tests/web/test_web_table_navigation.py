@@ -361,6 +361,23 @@ def test_table_cell_detailed_where_am_i(web_tables: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_detailed_where_am_i_in_merged_cell(web_tables: BrowserSession) -> None:
+    """Reads each cell in the row and keeps the merged cell on the braille display."""
+
+    session = web_tables
+    helpers.move_to_top(session)
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_T)
+        helpers.capture(session)
+    _table_nav(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER, click_count=2)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Block", "One", "column 1 of 3 row 2 of 6"]
+    assert brailled[-1] == helpers.BrailleLine(1, "Block", "Block", "\x00" * 5)
+
+
+@pytest.mark.native_app
 def test_row_header_where_am_i(web_tables: BrowserSession) -> None:
     """Tests basic Where Am I on a row header."""
 

@@ -719,9 +719,11 @@ class AXUtilitiesTable:
         if start_index == end_index:
             return []
 
-        cells = []
+        cells: list[Atspi.Accessible] = []
         for i in range(start_index, end_index):
             cell = AXTable.get_cell_at(table, row, i)
+            if cells and cell == cells[-1]:
+                continue
             if AXUtilitiesState.is_showing(cell):
                 cells.append(cell)
 
