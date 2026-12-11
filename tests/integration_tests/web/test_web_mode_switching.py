@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -114,7 +114,11 @@ def test_where_am_i_preserves_browse_mode(
     expected = ["entry"]
     if key == keyboard.KEYSYM_C:
         expected = ["Fruit", "combo box", "Apple"]
-        if click_count == 2:
-            expected += helpers.expected_for_browser(session, ["1 of 2"], firefox=[])
+        # Starting with this Firefox build, collapsed native combo boxes omit position in set.
+        if click_count == 2 and (
+            session.browser != "firefox"
+            or version_helpers.firefox_is_older_than_build(162, 20261110053316)
+        ):
+            expected.append("1 of 2")
     assert helpers.speech(session) == expected
     assert _toggle_mode(session) == ["Focus mode"]
