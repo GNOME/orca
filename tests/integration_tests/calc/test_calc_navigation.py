@@ -1,0 +1,221 @@
+# Orca
+#
+# Copyright 2026 Igalia, S.L.
+# Author: Joanmarie Diggs <jdiggs@igalia.com>
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the
+# Free Software Foundation, Inc., Franklin Street, Fifth Floor,
+# Boston MA  02110-1301 USA.
+
+"""Tests navigation between cells and sheets in LibreOffice Calc."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.integration_tests import helpers
+from tests.integration_tests.harness import keyboard
+
+if TYPE_CHECKING:
+    from tests.integration_tests.orca_fixtures import NativeAppSession
+
+pytestmark = [
+    pytest.mark.native_app,
+    pytest.mark.parametrize("calc", ["harvest.fods"], indirect=True),
+]
+
+
+def _move(calc: NativeAppSession, key: int, *modifiers: int) -> tuple[list[str], str]:
+    keyboard.press_chord(list(modifiers), key)
+    spoken, brailled = helpers.capture(calc, wait_async=True)
+    return spoken, brailled[-1].full
+
+
+def _start(calc: NativeAppSession) -> None:
+    calc.orca.set("BraillePresenter", "DisplayAncestors", False)
+    helpers.move_to_top(calc)
+
+
+def test_cells_and_sheets(calc: NativeAppSession) -> None:
+    """Reads cell values and addresses, including the active cell when changing sheets."""
+
+    _start(calc)
+    ctrl = keyboard.KEYSYM_CONTROL_L
+    for key, modifiers, value, address in (
+        (keyboard.KEYSYM_RIGHT, (), "April", "B1"),
+        (keyboard.KEYSYM_DOWN, (), "12", "B2"),
+        (keyboard.KEYSYM_LEFT, (), "Beans", "A2"),
+        (keyboard.KEYSYM_UP, (), "Crop", "A1"),
+        (keyboard.KEYSYM_END, (ctrl,), "30", "C3"),
+        (keyboard.KEYSYM_HOME, (ctrl,), "Crop", "A1"),
+    ):
+        assert _move(calc, key, *modifiers) == (
+            [value, address],
+            f"{value} {address}",
+        )
+    assert _move(calc, keyboard.KEYSYM_PAGE_DOWN, ctrl) == (
+        ["Sheet Autumn", "Fruit", "A1"],
+        "Fruit A1",
+    )
+    assert _move(calc, keyboard.KEYSYM_RIGHT) == (["September", "B1"], "September B1")
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["42", "B2"], "42 B2")
+    assert _move(calc, keyboard.KEYSYM_PAGE_UP, ctrl) == (
+        ["Sheet Spring", "Crop", "A1"],
+        "Crop A1",
+    )
+    assert _move(calc, keyboard.KEYSYM_PAGE_DOWN, ctrl) == (
+        ["Sheet Autumn", "42", "B2"],
+        "42 B2",
+    )
+
+
+def _set_headers(calc: NativeAppSession) -> None:
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
+    helpers.check_dynamic_header_command(
+        calc, keyboard.KEYSYM_C, "Dynamic row header set for column A"
+    )
+    _move(calc, keyboard.KEYSYM_UP)
+    helpers.check_dynamic_header_command(
+        calc, keyboard.KEYSYM_R, "Dynamic column header set for row 1"
+    )
+
+
+@pytest.mark.parametrize("clear_column_first", [True, False], ids=["clear-column", "clear-row"])
+def test_clear_dynamic_headers(calc: NativeAppSession, clear_column_first: bool) -> None:
+    """Reads the remaining header after clearing one, then just the value and address."""
+
+    _start(calc)
+    _set_headers(calc)
+    column = (keyboard.KEYSYM_R, "Dynamic column header cleared.")
+    row = (keyboard.KEYSYM_C, "Dynamic row header cleared.")
+    first, second = (column, row) if clear_column_first else (row, column)
+    helpers.check_dynamic_header_command(calc, *first, clear=True)
+    right, down = keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_DOWN
+    approach, enter = (right, down) if clear_column_first else (down, right)
+    header = "Beans row header" if clear_column_first else "April column header"
+    _move(calc, approach)
+    spoken, line = _move(calc, enter)
+    assert (spoken, line.strip()) == ([header, "12", "B2"], f"{header} 12 B2")
+    helpers.check_dynamic_header_command(calc, *second, clear=True)
+    _move(calc, keyboard.KEYSYM_LEFT)
+    assert _move(calc, right) == (["12", "B2"], "12 B2")
+
+
+@pytest.mark.parametrize("announce_headers", [True, False], ids=["speak-headers", "cell-only"])
+def test_dynamic_header_text(calc: NativeAppSession, announce_headers: bool) -> None:
+    """Displays both headers and speaks the changed header when enabled."""
+
+    _start(calc)
+    _set_headers(calc)
+    calc.orca.set("SpeechPresenter", "AnnounceCellHeaders", announce_headers)
+    for approach, enter, header in (
+        (keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_DOWN, "Beans row header"),
+        (keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT, "April column header"),
+    ):
+        _move(calc, approach)
+        spoken, line = _move(calc, enter)
+        assert spoken == ([header, "12", "B2"] if announce_headers else ["12", "B2"])
+        assert line.strip() == "Beans row header April column header 12 B2"
+
+
+def test_headers_on_another_sheet(calc: NativeAppSession) -> None:
+    """Reads the values and addresses on the sheet with no dynamic headers."""
+
+    _start(calc)
+    _set_headers(calc)
+    _move(calc, keyboard.KEYSYM_PAGE_DOWN, keyboard.KEYSYM_CONTROL_L)
+    assert _move(calc, keyboard.KEYSYM_RIGHT) == (["September", "B1"], "September B1")
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["42", "B2"], "42 B2")
+
+
+@pytest.mark.xfail(
+    reason="Dynamic headers are lost when returning to a Calc sheet.",
+    raises=AssertionError,
+    strict=True,
+)
+@pytest.mark.parametrize("output", ["speech", "braille"])
+def test_dynamic_headers_after_switching_sheets(calc: NativeAppSession, output: str) -> None:
+    """Reads the configured headers after returning to their sheet."""
+
+    _start(calc)
+    _set_headers(calc)
+    _move(calc, keyboard.KEYSYM_PAGE_DOWN, keyboard.KEYSYM_CONTROL_L)
+    _move(calc, keyboard.KEYSYM_PAGE_UP, keyboard.KEYSYM_CONTROL_L)
+    _move(calc, keyboard.KEYSYM_DOWN)
+    column, column_line = _move(calc, keyboard.KEYSYM_RIGHT)
+    row, row_line = _move(calc, keyboard.KEYSYM_DOWN)
+    if output == "braille":
+        assert (column_line.strip(), row_line.strip()) == (
+            "Beans row header April column header 12 B2",
+            "Peas row header April column header 24 B3",
+        )
+    else:
+        assert (column, row) == (
+            ["April column header", "12", "B2"],
+            ["Peas row header", "24", "B3"],
+        )
+
+
+@pytest.mark.parametrize("full_row", [False, True], ids=["cell", "row"])
+@pytest.mark.parametrize("coordinates", [False, True], ids=["no-location", "location"])
+@pytest.mark.parametrize("spans", [False, True], ids=["no-span", "span"])
+def test_tab_and_arrow_between_cells(
+    calc: NativeAppSession, full_row: bool, coordinates: bool, spans: bool
+) -> None:
+    """Tabs between cells, arrows between rows, and reads across a row in browse mode."""
+
+    _start(calc)
+    calc.orca.set("SpeechPresenter", "SpeakRowInSpreadsheet", full_row)
+    calc.orca.set("SpeechPresenter", "AnnounceCellCoordinates", coordinates)
+    calc.orca.set("SpeechPresenter", "AnnounceCellSpan", spans)
+    for addresses in (False, True):
+        calc.orca.set("SpeechPresenter", "AnnounceSpreadsheetCellCoordinates", addresses)
+        for key, modifiers, cell, address in (
+            (keyboard.KEYSYM_TAB, (), "April", "B1"),
+            (keyboard.KEYSYM_TAB, (keyboard.KEYSYM_SHIFT_L,), "Crop", "A1"),
+        ):
+            assert _move(calc, key, *modifiers) == (
+                [cell, address] if addresses else [cell],
+                f"{cell} {address}",
+            )
+        for key, row, values in (
+            (keyboard.KEYSYM_DOWN, 2, ["Beans", "12", "18"]),
+            (keyboard.KEYSYM_UP, 1, ["Crop", "April", "May"]),
+        ):
+            first, second, third = values
+            if full_row:
+                speech = (
+                    [first, f"A{row} {second}", f"B{row} {third}", f"C{row} blank", f"D{row}"]
+                    if addresses
+                    else [*values, "blank"]
+                )
+                line = f"{first} A{row} {second} B{row} {third} C{row}  D{row}"
+            else:
+                speech = [first, f"A{row}"] if addresses else [first]
+                line = f"{first} A{row}"
+            assert _move(calc, key) == (speech, line)
+
+    calc.orca.press_orca_key(keyboard.KEYSYM_A)
+    assert helpers.capture(calc)[0] == ["Browse mode"]
+    for addresses in (False, True):
+        calc.orca.set("SpeechPresenter", "AnnounceSpreadsheetCellCoordinates", addresses)
+        for key, value in (
+            (keyboard.KEYSYM_DOWN, "April"),
+            (keyboard.KEYSYM_DOWN, "May"),
+            (keyboard.KEYSYM_UP, "April"),
+            (keyboard.KEYSYM_UP, "Crop"),
+        ):
+            assert _move(calc, key) == ([value], f"{value} $l")

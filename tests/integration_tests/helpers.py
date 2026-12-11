@@ -299,6 +299,28 @@ def bound_pan_keys(session: NativeAppSession) -> Iterator[tuple[str, str]]:
         session.orca.refresh_keybindings()
 
 
+def check_table_navigation(
+    session: NativeAppSession, key: int, speech: list[str], braille: list[str]
+) -> None:
+    """Moves by cell and checks the contents and any coordinate or span messages."""
+
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], key)
+    spoken, lines = capture(session, wait_async=True, quiescence=0.25)
+    assert spoken == speech
+    assert [line.full.strip() for line in lines[-len(braille) :]] == braille
+
+
+def check_dynamic_header_command(
+    session: NativeAppSession, key: int, message: str, *, clear: bool = False
+) -> None:
+    """Checks the confirmation for setting or clearing a dynamic table header."""
+
+    session.orca.press_orca_key(key, [keyboard.KEYSYM_SHIFT_L], click_count=2 if clear else 1)
+    spoken, brailled = capture(session, wait_async=True)
+    assert spoken[-1:] == [message], spoken
+    assert brailled[-1].full == message, brailled
+
+
 def pan_to_end_of_line(session: NativeAppSession, *, show_eol: bool) -> None:
     """Pans past the final b to the end-of-line cell."""
 

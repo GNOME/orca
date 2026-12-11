@@ -43,6 +43,7 @@ from .gsettings_fixtures import (  # noqa: F401
 )
 from .orca_fixtures import (  # noqa: F401
     _caja,
+    _calc,
     _dolphin,
     _garden_pdf,
     _gtk_announcement,

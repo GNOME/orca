@@ -255,14 +255,30 @@ def _dolphin(
 def _writer(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[NativeAppSession]:
     """Opens the document in Writer."""
 
+    yield from _run_libreoffice(tmp_path, "writer", getattr(request, "param", None))
+
+
+@pytest.fixture(name="calc")
+def _calc(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[NativeAppSession]:
+    """Opens the spreadsheet in Calc."""
+
+    yield from _run_libreoffice(tmp_path, "calc", request.param)
+
+
+def _run_libreoffice(
+    tmp_path: Path, component: str, name: str | None
+) -> Iterator[NativeAppSession]:
+    """Opens a test document in LibreOffice."""
+
     launcher = shutil.which("soffice")
     if launcher is None:
         pytest.skip("LibreOffice is not installed")
     binary = Path(launcher).resolve().with_name("soffice.bin")
-    if not binary.is_file() or not binary.with_name("libswlo.so").is_file():
-        pytest.skip("LibreOffice Writer is not installed")
+    library = {"writer": "libswlo.so", "calc": "libsclo.so"}[component]
+    if not binary.is_file() or not binary.with_name(library).is_file():
+        pytest.skip(f"LibreOffice {component.title()} is not installed")
 
-    if name := getattr(request, "param", None):
+    if name:
         document = tmp_path / name
         shutil.copyfile(Path(__file__).parent / "documents" / name, document)
     else:
@@ -294,7 +310,7 @@ def _writer(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[NativeAp
             profile,
             "--nologo",
             "--norestore",
-            "--writer",
+            f"--{component}",
             str(document),
         ],
         ready_predicate=document_showing,

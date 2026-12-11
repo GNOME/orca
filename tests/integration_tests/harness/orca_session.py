@@ -129,7 +129,9 @@ class OrcaSession:
             interface_name=self._PROPERTIES_INTERFACE,
         )
 
-    def press_orca_key(self, keysym: int, extra_modifiers: list[int] | None = None) -> None:
+    def press_orca_key(
+        self, keysym: int, extra_modifiers: list[int] | None = None, *, click_count: int = 1
+    ) -> None:
         """Presses keysym with Orca's modifier (and any extra_modifiers) held."""
 
         if self._orca_modifier_keysym is None:
@@ -139,7 +141,7 @@ class OrcaSession:
                 self.get("CommandManager", modifier_getter)[0]
             )
         modifiers = [self._orca_modifier_keysym, *(extra_modifiers or [])]
-        keyboard.press_chord(modifiers, keysym)
+        keyboard.press_chord(modifiers, keysym, click_count=click_count)
 
     def press_routing_key(self, cell: int) -> None:
         """Presses the routing key above the given one-based braille cell."""

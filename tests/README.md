@@ -27,7 +27,7 @@ build of the version being tested.
   and GTK4 (3.91) typelibs, plus Konsole.
 * Terminal applications: `bash`, `less`, `nano`, `vim`, and `seq` (from coreutils).
 * Web browsers: Chrome (beta preferred) or Chromium, and Firefox (Nightly preferred).
-* Document viewers and editors: Atril, LibreOffice Writer, and Papers.
+* Document viewers and editors: Atril, LibreOffice Calc, LibreOffice Writer, and Papers.
 * File managers: Caja, Dolphin, and Nautilus.
 * Notifications: `notification-daemon` and `notify-send` (from libnotify).
 * Voice sets: dconf, including its `dconf` tool, D-Bus service, and GSettings backend
@@ -55,7 +55,8 @@ Orca's tests are grouped into the following named suites:
     * "dolphin": Dolphin file-manager tests
     * "nautilus": Nautilus file-manager tests
     * "pdf": PDF tests in both the "atril" and "papers" suites
-    * "document": document viewers and editors (Atril, LibreOffice Writer, and Papers)
+    * "document": document viewers and editors (Atril, LibreOffice Calc, LibreOffice Writer, and Papers)
+    * "calc": LibreOffice Calc tests
     * "writer": LibreOffice Writer tests
     * "gtk": all non-terminal GTK tests (both GTK3 and GTK4)
     * "gtk3": non-terminal GTK3 UI tests
@@ -115,7 +116,7 @@ session, you can still run the tests by signing in as a second local user
 Most integration tests cover user interactions with applications and toolkits
 by simulating keystrokes, waiting for Orca's response, and checking the resulting
 speech and braille output. Running these tests therefore takes a fair amount of
-time. There are currently over 400 Meson test runs containing roughly 2,600 test
+time. There are currently over 450 Meson test runs containing roughly 3,000 test
 cases, many involving numerous simulated keystrokes. CI divides the suites into
 separate container jobs that can run in parallel. Local runs do not require
 containers, and application tests run sequentially by default. A full local run
@@ -151,6 +152,7 @@ Look for a related test in the appropriate directory under
 * `qt/`: widget tests shared between Qt5 and Qt6
 * `terminal/`: terminal tests for GTK3 VTE, GTK4 VTE, and Konsole
 * `pdf/`: shared PDF tests in Atril and Papers
+* `calc/`: LibreOffice Calc tests
 * `writer/`: LibreOffice Writer tests
 * `file_manager/`: file-manager tests for Caja, Nautilus, and Dolphin
 * `web/`: web-content tests shared between Chromium and Firefox
@@ -170,6 +172,8 @@ Simulate the user's key presses using the functions in
 `tests/integration_tests/harness/keyboard.py`, such as `tap_key()` and
 `press_chord()`, and check the resulting speech and braille. Existing
 tests provide plenty of examples of native navigation and Orca commands.
+Assert what the user should hear and read for each action. Comparing the
+expected output also catches unexpected announcements.
 
 Include relevant variations, such as navigating both forward and backward.
 For bug fixes, confirm that the test fails without the fix and passes

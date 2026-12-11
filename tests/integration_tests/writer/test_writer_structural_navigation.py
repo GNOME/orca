@@ -95,11 +95,18 @@ def test_next_heading_on_page_three(writer: NativeAppSession) -> None:
 
 
 def test_jump_to_table(writer: NativeAppSession) -> None:
-    """Announces the table and first row, then reads the next cell's paragraph with P."""
+    """Announces the table and first row with Find open, then reads the next paragraph with P."""
 
+    spoken, line = _move(writer, keyboard.KEYSYM_F, keyboard.KEYSYM_CONTROL_L)
+    assert spoken == [
+        "Find Values Please press enter to go into child control for more operations panel",
+        "editable combo box",
+    ]
+    assert line.endswith("Find Values panel combo box")
+    _move(writer, keyboard.KEYSYM_F6, keyboard.KEYSYM_CONTROL_L)
     _start(writer)
     spoken, line = _move(writer, ord("t"))
-    assert spoken[-5:] == ["Planting-1", "table with 2 rows 2 columns", "Beans", "A1 April", "B1"]
+    assert spoken == ["t", "Planting-1", "table with 2 rows 2 columns", "Beans", "A1 April", "B1"]
     assert line == "Beans $l April $l"
     spoken, line = _move(writer, ord("p"))
     assert spoken[-2:] == ["column 2", "April"]
@@ -116,6 +123,79 @@ def test_move_to_next_cell_after_table_jump(writer: NativeAppSession) -> None:
     assert _move(writer, ord("t"))[1] == "Beans $l April $l"
     result = _move(writer, keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
     assert result == (["April", "Row 1, column 2."], "Row 1, column 2.")
+
+
+@pytest.mark.parametrize("clear_column_first", [True, False], ids=["clear-column", "clear-row"])
+def test_clear_dynamic_headers(writer: NativeAppSession, clear_column_first: bool) -> None:
+    """Reads the remaining header after clearing one, then just the cell after clearing both."""
+
+    _start(writer)
+    writer.orca.set("SpeechPresenter", "AnnounceCellCoordinates", False)
+    _move(writer, ord("t"))
+    helpers.check_dynamic_header_command(
+        writer, keyboard.KEYSYM_R, "Dynamic column header set for row 1"
+    )
+    helpers.check_dynamic_header_command(
+        writer, keyboard.KEYSYM_C, "Dynamic row header set for column A"
+    )
+    column = (keyboard.KEYSYM_R, "Dynamic column header cleared.")
+    row = (keyboard.KEYSYM_C, "Dynamic row header cleared.")
+    first, second = (column, row) if clear_column_first else (row, column)
+    helpers.check_dynamic_header_command(writer, *first, clear=True)
+    modifiers = (keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
+    right, down = keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_DOWN
+    approach, enter = (right, down) if clear_column_first else (down, right)
+    header = "Peas row header" if clear_column_first else "April column header"
+    _move(writer, approach, *modifiers)
+    spoken, line = _move(writer, enter, *modifiers)
+    assert (spoken, line.strip()) == ([f"{header} March"], f"{header} March $l")
+    helpers.check_dynamic_header_command(writer, *second, clear=True)
+    _move(writer, keyboard.KEYSYM_LEFT, *modifiers)
+    assert _move(writer, right, *modifiers) == (["March"], "March $l")
+
+
+@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"])
+def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
+    """Reads the row and column header text when moving to March from above and from the left."""
+
+    if read_only:
+        _move(writer, ord("m"), keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+    _start(writer, browse=not read_only)
+    _move(writer, ord("t"))
+    helpers.check_dynamic_header_command(
+        writer, keyboard.KEYSYM_R, "Dynamic column header set for row 1"
+    )
+    helpers.check_dynamic_header_command(
+        writer, keyboard.KEYSYM_C, "Dynamic row header set for column A"
+    )
+    modifiers = [keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L]
+    for approach, enter, header in (
+        (keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_DOWN, "Peas row header"),
+        (keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT, "April column header"),
+    ):
+        _move(writer, approach, *modifiers)
+        keyboard.press_chord(modifiers, enter)
+        spoken, brailled = helpers.capture(writer, wait_async=True)
+        assert spoken == [f"{header} March", "Row 2, column 2."]
+        end = "" if read_only else " $l"
+        assert f"Peas row header April column header March{end}" in [
+            line.full.strip() for line in brailled
+        ]
+
+
+def test_read_only_cell(writer: NativeAppSession) -> None:
+    """Reads the cell text and coordinates when moving down in a read-only table."""
+
+    _move(writer, ord("m"), keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+    _start(writer, browse=False)
+    _move(writer, ord("t"))
+    modifiers = (keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
+    _move(writer, keyboard.KEYSYM_RIGHT, *modifiers)
+    keyboard.press_chord(list(modifiers), keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(writer, wait_async=True, quiescence=0.25)
+    location = "Row 2, column 2."
+    assert [line.full for line in brailled[-2:]] == ["March", location]
+    assert spoken == ["March", location]
 
 
 @pytest.mark.parametrize("browse", [False, True], ids=["focus", "browse"])
@@ -136,10 +216,7 @@ def test_move_between_cells(writer: NativeAppSession, browse: bool) -> None:
         (keyboard.KEYSYM_LEFT, "Peas", "Row 2, column 1."),
         (keyboard.KEYSYM_UP, "Beans", "Row 1, column 1."),
     ):
-        assert _move(writer, key, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L) == (
-            [cell, location],
-            location,
-        )
+        helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l", location])
 
 
 def test_arrow_through_table_in_focus_mode(writer: NativeAppSession) -> None:
@@ -175,10 +252,10 @@ def test_arrow_through_table_in_browse_mode(writer: NativeAppSession) -> None:
     ):
         for paragraph in paragraphs:
             spoken, line = _move(writer, key)
-            assert paragraph in spoken
+            assert spoken == [paragraph]
             assert line == f"{paragraph} $l"
     spoken, line = _move(writer, keyboard.KEYSYM_UP)
-    assert spoken[-2:] == ["Planting dates", "heading 2"]
+    assert spoken == ["Planting dates", "heading 2"]
     assert line == "Planting dates $l h2"
 
 

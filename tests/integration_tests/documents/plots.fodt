@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text"
+    xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+    xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0">
+  <office:body><office:text>
+    <text:p>Planting schedule.</text:p>
+    <table:table table:name="Plots">
+      <table:table-column table:number-columns-repeated="4"/>
+      <table:table-row>
+        <table:table-cell><text:p>Plot</text:p></table:table-cell>
+        <table:table-cell table:number-columns-spanned="2"><text:p>Spring</text:p></table:table-cell>
+        <table:covered-table-cell/>
+        <table:table-cell><text:p>Total</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell table:number-rows-spanned="2"><text:p>Dates</text:p></table:table-cell>
+        <table:table-cell><text:p>Early</text:p><text:p>season</text:p></table:table-cell>
+        <table:table-cell><text:p>Late</text:p></table:table-cell>
+        <table:table-cell><text:p>First</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:covered-table-cell/>
+        <table:table-cell><text:p>June</text:p></table:table-cell>
+        <table:table-cell><text:p>July</text:p></table:table-cell>
+        <table:table-cell><text:p>Last</text:p></table:table-cell>
+      </table:table-row>
+      <table:table-row>
+        <table:table-cell><text:p>Peas</text:p><text:p>and beans</text:p></table:table-cell>
+        <table:table-cell><text:p>March</text:p></table:table-cell>
+        <table:table-cell><text:p>April</text:p></table:table-cell>
+        <table:table-cell><text:p>May</text:p></table:table-cell>
+      </table:table-row>
+    </table:table>
+    <text:p>End of schedule.</text:p>
+  </office:text></office:body>
+</office:document>
