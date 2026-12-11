@@ -798,11 +798,12 @@ class Script(script.Script):
             return True
 
         if AXUtilities.is_notification(obj, role):
-            presentation_manager.get_manager().speak_message(
-                self.get_speech_generator().get_localized_role_name(obj),
-            )
             notification_content = self.utilities.get_notification_content(obj)
+            if not notification_content.strip():
+                return True
+
             presenter = presentation_manager.get_manager()
+            presenter.speak_message(self.get_speech_generator().get_localized_role_name(obj))
             presenter.speak_accessible_text(obj, notification_content)
             presenter.present_braille_message(notification_content)
             notification_presenter.get_presenter().save_notification(notification_content)
