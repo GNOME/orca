@@ -1328,18 +1328,18 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        if caret_navigator.get_navigator().last_input_event_was_navigation_command():
-            msg = "WEB: Event ignored: Last command was caret nav"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
-        if structural_navigator.get_navigator().last_input_event_was_navigation_command():
-            msg = "WEB: Event ignored: Last command was struct nav"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
-        if table_navigator.get_navigator().last_input_event_was_navigation_command():
-            msg = "WEB: Event ignored: Last command was table nav"
+        last_was_navigation = (
+            caret_navigator.get_navigator().last_input_event_was_navigation_command()
+            or structural_navigator.get_navigator().last_input_event_was_navigation_command()
+            or table_navigator.get_navigator().last_input_event_was_navigation_command()
+        )
+        if (
+            last_was_navigation
+            and focus is not None
+            and not self._get_queued_event("object:children-changed:remove", any_data=focus)
+            and not AXObject.is_dead(focus)
+        ):
+            msg = "WEB: Event ignored: Last command was navigation"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
@@ -1391,7 +1391,9 @@ class Script(default.Script):
             tokens = ["WEB: Clearing context - obj", obj, "is not valid or document changed"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self.utilities.clear_content_cache()
-            focus_manager.get_manager().clear_caret_position(self, document)
+            # Presenting the replacement needs the reading position from before the focus change.
+            if not last_was_navigation or AXUtilities.is_document(event.source):
+                focus_manager.get_manager().clear_caret_position(self, document)
 
             obj, offset = AXUtilities.find_reading_position(
                 event.source, self.utilities.caret_policy, self.utilities.is_document
