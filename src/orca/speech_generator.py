@@ -4007,9 +4007,6 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_state_invalid(obj)
         if result and not isinstance(result[-1], Pause):
             result += self._generate_pause(obj)
-        result += self._generate_state_sensitive(obj)
-        if result and not isinstance(result[-1], Pause):
-            result += self._generate_pause(obj)
         result += self._generate_tree_item_level(obj)
         if not self._reading_row:
             result += self._generate_state_unselected(obj)
