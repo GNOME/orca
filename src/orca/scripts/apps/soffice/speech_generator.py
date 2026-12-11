@@ -66,6 +66,18 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_accessible_name(obj)
 
     @log_generator_output
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+        result = super()._generate_text_content(obj)
+        if result or not AXUtilities.is_table_cell_or_header(obj) or AXUtilities.is_editable(obj):
+            return result
+
+        document = self._script.utilities.get_document_for_object(obj)
+        if document is not None and AXUtilities.is_document_text(document):
+            for child in AXObject.iter_children(obj, AXUtilities.is_paragraph):
+                result.extend(super()._generate_text_content(child))
+        return result
+
+    @log_generator_output
     def _generate_text_line(self, obj: Atspi.Accessible) -> list[Any]:
         if AXUtilities.is_combo_box(obj):
             if entry := AXUtilities.get_text_input(obj):
