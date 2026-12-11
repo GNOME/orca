@@ -118,6 +118,16 @@ ROLE_EDITABLE_COMBO_BOX = _("editable combo box")
 
 # Translators: This string should be treated as a role describing an object.
 # Examples of roles include "checkbox", "radio button", "paragraph", and "link."
+# This role describes an entry that can contain multiple lines of text.
+ROLE_MULTI_LINE_ENTRY = _("multi-line entry")
+
+# Translators: This string should be treated as a role describing an object.
+# Examples of roles include "checkbox", "radio button", "paragraph", and "link."
+# This role describes a text area that can contain multiple lines of text.
+ROLE_MULTI_LINE_TEXT = _("multi-line text")
+
+# Translators: This string should be treated as a role describing an object.
+# Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 # This role is to describe elements in web content which have the contenteditable
 # attribute set to true, indicating that the element can be edited by the user.
 ROLE_EDITABLE_CONTENT = _("editable content")

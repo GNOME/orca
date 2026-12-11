@@ -57,10 +57,14 @@ def _press(
 
 
 @pytest.mark.native_app
-def test_disclosure_navigation(qt_disclosure: NativeAppSession) -> None:
+@pytest.mark.parametrize(
+    ("verbosity", "role"), [("brief", "read only text"), ("verbose", "read only multi-line text")]
+)
+def test_disclosure_navigation(qt_disclosure: NativeAppSession, verbosity: str, role: str) -> None:
     """Tabs through the disclosed controls and skips them when the panel is closed."""
 
     session = qt_disclosure
+    session.orca.set("SpeechPresenter", "VerbosityLevel", verbosity)
     session.orca.set("BraillePresenter", "DisplayAncestors", False)
     tab = keyboard.KEYSYM_TAB
     space = keyboard.KEYSYM_SPACE
@@ -78,13 +82,11 @@ def test_disclosure_navigation(qt_disclosure: NativeAppSession) -> None:
     agreement = f"{_AGREEMENT} check box not checked"
     agreement_line = f"< > {_AGREEMENT} check box"
     _press(session, tab, [_SELECTABLE], label_line, cursor=26)
-    _press(session, tab, ["read only text", "Terms of service"], "Terms of service rdonly")
+    _press(session, tab, [role, "Terms of service"], "Terms of service rdonly")
     _press(session, tab, [agreement], agreement_line)
     _press(session, tab, ["Done button", "Enter"], "Done button Enter")
     _press(session, tab, [agreement], agreement_line, shift=True)
-    _press(
-        session, tab, ["read only text", "Terms of service"], "Terms of service rdonly", shift=True
-    )
+    _press(session, tab, [role, "Terms of service"], "Terms of service rdonly", shift=True)
     _press(session, tab, [_SELECTABLE], label_line, shift=True, cursor=26)
     _press(
         session, tab, ["Details check box checked", "Enter"], "<x> Details check box", shift=True

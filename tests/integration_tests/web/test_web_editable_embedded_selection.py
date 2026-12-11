@@ -42,7 +42,7 @@ def test_selected_text_separates_embedded_control(
     session = web_editable_embedded_selection
     helpers.reset_web_state(session)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == ["Editor", "entry", "Focus mode"]
+    assert helpers.speech(session) == ["Editor", "multi-line entry", "Focus mode"]
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_A)
     helpers.speech(session)
 

@@ -57,7 +57,7 @@ def test_say_all_over_form_fields(web_form_fields: BrowserSession) -> None:
         "entry",
         "Jane Doe",
         "Bio",
-        "entry",
+        "multi-line entry",
         "First line of bio. ",
         "Second sentence here.",
         "Search",
@@ -136,7 +136,7 @@ def test_structural_navigation_by_form_field(web_form_fields: BrowserSession) ->
 
     keyboard.tap_key(keyboard.KEYSYM_F)
     assert helpers.capture(session) == (
-        ["f", "Bio", "entry", "First line of bio. "],
+        ["f", "Bio", "multi-line entry", "First line of bio. "],
         [
             helpers.BrailleLine(
                 5, "Bio First line of bio.  $l", "Bio First line of bio.  $l", "\x00" * 26
@@ -336,7 +336,7 @@ def test_structural_navigation_by_entry(web_form_fields: BrowserSession) -> None
 
     keyboard.tap_key(keyboard.KEYSYM_E)
     assert helpers.capture(session) == (
-        ["e", "Bio", "entry", "First line of bio. "],
+        ["e", "Bio", "multi-line entry", "First line of bio. "],
         [
             helpers.BrailleLine(
                 5, "Bio First line of bio.  $l", "Bio First line of bio.  $l", "\x00" * 26

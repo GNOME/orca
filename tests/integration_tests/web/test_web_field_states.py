@@ -39,6 +39,37 @@ def _tab(session: BrowserSession) -> list[str]:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    ("verbosity", "role"), [("brief", "entry"), ("verbose", "multi-line entry")]
+)
+def test_text_field_roles(web_field_states: BrowserSession, verbosity: str, role: str) -> None:
+    """Tabs through native and ARIA text fields and hears which are read-only and multi-line."""
+
+    session = web_field_states
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "VerbosityLevel", verbosity)
+    for _ in range(5):
+        helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    text = helpers.expected_for_browser(session, "First line.\nSecond line.", firefox="First line.")
+    assert spoken == ["Notes", f"read only {role}", text, "Focus mode"]
+    assert [line.full for line in brailled[-2:]] == [f"Notes {text} rdonly", "Focus mode"]
+
+    for expected_speech, expected_braille in (
+        (["Code", "read only entry", "ABC", "selected"], "Code ABC rdonly"),
+        (["Alias", "entry", "Robin"], "Alias Robin $l"),
+        (["Comments", role, "A comment."], "Comments A comment. $l"),
+        (["Reference", "read only entry", "DEF"], "Reference DEF rdonly"),
+        (["History", f"read only {role}", "A note."], "History A note. rdonly"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected_speech
+        assert brailled[-1].full == expected_braille
+
+
+@pytest.mark.native_app
 def test_field_state_announcements_on_focus(web_field_states: BrowserSession) -> None:
     """Tests that required, invalid, and described states are announced as fields gain focus."""
 

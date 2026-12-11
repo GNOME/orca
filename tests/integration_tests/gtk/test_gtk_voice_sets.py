@@ -37,13 +37,13 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-_GLOBAL = [("text", "", "", None), ("Line one.", "Test American voice", "en", None)]
+_GLOBAL = [("multi-line text", "", "", None), ("Line one.", "Test American voice", "en", None)]
 
 
 def _italian(rate: int) -> list[tuple[str, str, str, int | None]]:
     """Returns what Where Am I speaks with the Italian voice set at rate."""
 
-    return [("text", "", "", None), ("Line one.", "Test Italian voice", "it", rate)]
+    return [("multi-line text", "", "", None), ("Line one.", "Test Italian voice", "it", rate)]
 
 
 def _where_am_i(session: NativeAppSession) -> list[tuple[str, str, str, int | None]]:

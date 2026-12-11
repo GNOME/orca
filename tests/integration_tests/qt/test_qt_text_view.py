@@ -49,6 +49,18 @@ def _assert(session: NativeAppSession, spoken, text, cursor=1, selected=0) -> No
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(("verbosity", "role"), [("brief", "text"), ("verbose", "multi-line text")])
+def test_where_am_i(qt_text_view_short: NativeAppSession, verbosity: str, role: str) -> None:
+    """Where Am I identifies the text field and reads the current line at both verbosity levels."""
+
+    session = qt_text_view_short
+    _prepare(session)
+    session.orca.set("SpeechPresenter", "VerbosityLevel", verbosity)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    _assert(session, [role, "First sentence."], "First sentence.")
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize("orca_controls", [False, True], ids=["native", "orca-controlled"])
 def test_character_and_line_navigation(qt_text_view_short: NativeAppSession, orca_controls) -> None:
     """Reads characters and crosses a blank line in both directions."""

@@ -232,13 +232,13 @@ def test_browse_mode_line_navigation(web_form_fields: BrowserSession) -> None:
     assert _capture_final(session) == helpers.expected_for_browser(
         session,
         (
-            ["Bio", "entry", "First line of bio. "],
+            ["Bio", "multi-line entry", "First line of bio. "],
             helpers.BrailleLine(
                 5, "Bio First line of bio.  $l", "Bio First line of bio.  $l", "\x00" * 26
             ),
         ),
         firefox=(
-            ["Bio", "entry", "First line of bio. "],
+            ["Bio", "multi-line entry", "First line of bio. "],
             helpers.BrailleLine(
                 1, " Bio First line of bio.  $l", " Bio First line of bio.  $l", "\x00" * 27
             ),

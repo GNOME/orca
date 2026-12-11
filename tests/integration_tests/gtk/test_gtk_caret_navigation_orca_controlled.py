@@ -274,7 +274,7 @@ def test_say_all_and_where_am_i(gtk_text_view: NativeAppSession) -> None:
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
     assert helpers.capture(session) == (
-        ["text", "Line two has additional words to make it long enough that "],
+        ["multi-line text", "Line two has additional words to make it long enough that "],
         [helpers.BrailleLine(1, _LINE_TWO, _LINE_TWO_VISIBLE, "\x00" * 61)],
     )
 

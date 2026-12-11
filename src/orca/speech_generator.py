@@ -180,8 +180,21 @@ class SpeechGenerator(generator.Generator):
         if AXUtilities.is_editable_combo_box_descendant(obj, inclusive=True):
             return object_properties.ROLE_EDITABLE_COMBO_BOX
 
-        if AXUtilities.is_link(obj, self._get_resolved_role(obj)) and AXUtilities.is_visited(obj):
+        resolved_role = self._get_resolved_role(obj)
+        if AXUtilities.is_link(obj, resolved_role) and AXUtilities.is_visited(obj):
             return object_properties.ROLE_VISITED_LINK
+
+        if role is None:
+            role = resolved_role
+        if (
+            role in (Atspi.Role.TEXT, Atspi.Role.ENTRY)
+            and self._context is not None
+            and self._context.verbose
+            and AXUtilities.is_multi_line(obj)
+        ):
+            if role == Atspi.Role.ENTRY:
+                return object_properties.ROLE_MULTI_LINE_ENTRY
+            return object_properties.ROLE_MULTI_LINE_TEXT
 
         return super().get_localized_role_name(obj, role=role)
 

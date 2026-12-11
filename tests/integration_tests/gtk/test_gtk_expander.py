@@ -108,18 +108,24 @@ def test_disclosed_text(gtk_expander: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-def test_tab_through_disclosed_controls(gtk_expander: NativeAppSession) -> None:
+@pytest.mark.parametrize(
+    ("verbosity", "role"), [("brief", "read only text"), ("verbose", "read only multi-line text")]
+)
+def test_tab_through_disclosed_controls(
+    gtk_expander: NativeAppSession, verbosity: str, role: str
+) -> None:
     """Tabs through the open panel in both directions and skips its controls after closing it."""
 
     session = gtk_expander
+    session.orca.set("SpeechPresenter", "VerbosityLevel", verbosity)
     _focus_expander(session)
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     helpers.capture(session)
-    label_speech = helpers.expected_for_gtk(
-        f"{_SELECTABLE} selected", gtk4=f"{_SELECTABLE} selected opens popup"
-    )
+    label_speech = f"{_SELECTABLE} selected"
+    if gtk.is_gtk4() and verbosity == "verbose":
+        label_speech += " opens popup"
     label = ([label_speech], _SELECTABLE, len(_SELECTABLE) + 1, len(_SELECTABLE))
-    terms = (["read only text", _TERMS[0]], f"{_TERMS[0]} rdonly", 1, 0)
+    terms = ([role, _TERMS[0]], f"{_TERMS[0]} rdonly", 1, 0)
     agreement = (f"{_AGREEMENT} check box not checked", f"< > {_AGREEMENT} check box")
     for shift, (expected, line, cursor, selected) in (
         (False, label),

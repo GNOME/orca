@@ -34,6 +34,28 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    ("verbosity", "role"), [("brief", "entry"), ("verbose", "multi-line entry")]
+)
+def test_tab_to_text_fields(web_form_fields: BrowserSession, verbosity: str, role: str) -> None:
+    """Tabs through a single-line input and a textarea at both verbosity levels."""
+
+    session = web_form_fields
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "VerbosityLevel", verbosity)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Name", "entry", "Jane Doe", "selected", "Focus mode"]
+    assert [line.full for line in brailled[-2:]] == ["Name Jane Doe $l", "Focus mode"]
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Bio", role, "First line of bio. "]
+    assert brailled[-1] == helpers.BrailleLine(
+        5, "Bio First line of bio.  $l", "Bio First line of bio.  $l", "\x00" * 26
+    )
+
+
+@pytest.mark.native_app
 @helpers.xfail_firefox_native_select()
 def test_tab_navigation_and_state_changes(web_form_fields: BrowserSession) -> None:
     """Tests Tab landings (incl. focus-mode entry/exit) and state changes per form control."""
@@ -61,7 +83,7 @@ def test_tab_navigation_and_state_changes(web_form_fields: BrowserSession) -> No
     # outcomes are correct. Assert the braille the display lands on.
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
-    assert spoken == ["Bio", "entry", "First line of bio. "]
+    assert spoken == ["Bio", "multi-line entry", "First line of bio. "]
     assert brailled[-1] == helpers.BrailleLine(
         5,
         "Bio First line of bio.  $l",

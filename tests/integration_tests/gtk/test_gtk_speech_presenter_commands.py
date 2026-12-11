@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
+from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
@@ -39,24 +40,21 @@ def _command(session: NativeAppSession, name: str) -> tuple[list[str], list[help
 
 @pytest.mark.native_app
 def test_toggle_verbosity(gtk_text_view: NativeAppSession) -> None:
-    """Tests that toggling speech verbosity announces the new level and restores it."""
+    """Toggles verbosity and asks Where Am I in a multi-line text field."""
 
     session = gtk_text_view
-    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
-    session.reader.reset()
-
-    assert _command(session, "ToggleVerbosity") == (
-        ["Verbosity level: brief"],
-        [helpers.BrailleLine(0, "Verbosity level: brief", "Verbosity level: brief", "\x00" * 22)],
-    )
-    assert _command(session, "ToggleVerbosity") == (
-        ["Verbosity level: verbose"],
-        [
-            helpers.BrailleLine(
-                0, "Verbosity level: verbose", "Verbosity level: verbose", "\x00" * 24
-            )
-        ],
-    )
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    helpers.move_to_top(session)
+    for level, role in (("brief", "text"), ("verbose", "multi-line text")):
+        message = f"Verbosity level: {level}"
+        assert _command(session, "ToggleVerbosity") == (
+            [message],
+            [helpers.BrailleLine(0, message, message, "\x00" * len(message))],
+        )
+        keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [role, "Line one."]
+        assert brailled[-1].full == "Line one. $l"
 
 
 @pytest.mark.native_app
