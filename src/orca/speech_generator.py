@@ -1876,7 +1876,7 @@ class SpeechGenerator(generator.Generator):
             return result
 
         if AXUtilities.is_table_cell_or_header(obj, role):
-            if not AXUtilities.is_focused(obj, state_set):
+            if not AXUtilities.is_focused(obj, state_set) or AXUtilities.is_spreadsheet_cell(obj):
                 return []
         elif AXUtilities.is_layered_pane(parent := AXObject.get_parent(obj)):
             if obj in AXUtilities.selected_children(parent):
