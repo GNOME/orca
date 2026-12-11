@@ -808,22 +808,27 @@ def test_description_technique_presents_static_text(
     not gtk.is_gtk4(), reason="The invalid field uses GTK4 accessibility properties"
 )
 def test_where_am_i_on_an_invalid_entry(gtk_widget_notebook: NativeAppSession) -> None:
-    """Where Am I reads the invalid entry and its error message."""
+    """Tab and Where Am I each present the invalid entry and its error message."""
 
     session = gtk_widget_notebook
     _prepare(session)
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
     keyboard.tap_key(keyboard.KEYSYM_RIGHT)
     helpers.capture(session)
-    _tab_to(session, 3)
-    spoken, brailled = _press(session, keyboard.KEYSYM_KP_ENTER)
-    assert spoken == [
+    _tab_to(session, 2)
+    field = [
         "Count text",
         "abc",
         "selected",
         "invalid entry: Enter a number.",
         "opens popup",
     ]
+    spoken, brailled = _press(session, keyboard.KEYSYM_TAB)
+    assert spoken == field
+    assert [line.full for line in brailled] == ["Count abc $l invalid: Enter a number."]
+
+    spoken, brailled = _press(session, keyboard.KEYSYM_KP_ENTER)
+    assert spoken == field
     assert brailled[-1].full == "Count abc $l invalid: Enter a number."
 
 

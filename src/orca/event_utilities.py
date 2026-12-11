@@ -425,6 +425,11 @@ class EventUtilities:
             obj,
             AXUtilitiesState.is_indeterminate(obj, state_set),
         )
+        EventUtilities._CACHE.set_state(
+            EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
+            obj,
+            AXUtilitiesState.is_invalid_entry(obj, state_set),
+        )
         if AXUtilitiesRole.is_check_box(obj):
             EventUtilities._CACHE.set_checked_state(obj, EventUtilities._get_checked_state(obj))
         EventUtilities._CACHE.set_state(
