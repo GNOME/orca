@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -53,15 +53,19 @@ def test_text_field_roles(web_field_states: BrowserSession, verbosity: str, role
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     text = helpers.expected_for_browser(session, "First line.\nSecond line.", firefox="First line.")
-    assert spoken == ["Notes", f"read only {role}", text, "Focus mode"]
-    assert [line.full for line in brailled[-2:]] == [f"Notes {text} rdonly", "Focus mode"]
+    # Firefox began exposing READ_ONLY in https://bugzilla.mozilla.org/show_bug.cgi?id=1356018
+    read_only, rdonly = "read only ", " rdonly"
+    if version_helpers.firefox_is_older_than_build(162, 20261110053316):
+        read_only, rdonly = "", ""
+    assert spoken == ["Notes", f"{read_only}{role}", text, "Focus mode"]
+    assert [line.full for line in brailled[-2:]] == [f"Notes {text}{rdonly}", "Focus mode"]
 
     for expected_speech, expected_braille in (
-        (["Code", "read only entry", "ABC", "selected"], "Code ABC rdonly"),
+        (["Code", f"{read_only}entry", "ABC", "selected"], f"Code ABC{rdonly}"),
         (["Alias", "entry", "Robin"], "Alias Robin $l"),
         (["Comments", role, "A comment."], "Comments A comment. $l"),
-        (["Reference", "read only entry", "DEF"], "Reference DEF rdonly"),
-        (["History", f"read only {role}", "A note."], "History A note. rdonly"),
+        (["Reference", f"{read_only}entry", "DEF"], f"Reference DEF{rdonly}"),
+        (["History", f"{read_only}{role}", "A note."], f"History A note.{rdonly}"),
     ):
         keyboard.tap_key(keyboard.KEYSYM_TAB)
         spoken, brailled = helpers.capture(session)
