@@ -70,8 +70,8 @@ def test_caret_navigation_skips_empty_and_hidden_content(
 
 
 @pytest.mark.native_app
-def test_hidden_content_never_reaches_speech(web_hidden_content: BrowserSession) -> None:
-    """Tests that the hidden paragraph and span are never spoken during caret navigation."""
+def test_read_paragraphs_and_entry(web_hidden_content: BrowserSession) -> None:
+    """Reads the visible paragraphs and the entry when moving down the page."""
 
     helpers.reset_web_state(web_hidden_content)
 
@@ -81,9 +81,6 @@ def test_hidden_content_never_reaches_speech(web_hidden_content: BrowserSession)
         utterances, _braille = helpers.capture(web_hidden_content)
         spoken.extend(utterances)
 
-    # "Off-screen label" appears only as the input's name, not as hidden content.
-    assert "Hidden paragraph." not in spoken
-    assert "Hidden span." not in spoken
     assert spoken == [
         "Paragraph one.",
         "Paragraph three.",

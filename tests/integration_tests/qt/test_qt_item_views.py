@@ -320,8 +320,7 @@ def test_tree_focus_after_navigation(qt_item_views: NativeAppSession) -> None:
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
         spoken, brailled = helpers.capture(session)
         assert spoken == ["Readme.txt"]
-        assert brailled and "Readme.txt" in brailled[-1].full
-        assert "Complete" not in brailled[-1].full
+        assert brailled[-1].full == " Name column header Readme.txt"
     finally:
         session.orca.call("SpeechPresenter", "ToggleTableCellReadingMode", True)
         helpers.capture(session)

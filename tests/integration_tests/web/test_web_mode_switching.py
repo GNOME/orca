@@ -105,14 +105,16 @@ def test_structural_navigation_stays_in_browse_mode(
 def test_where_am_i_preserves_browse_mode(
     web_structural_navigation: BrowserSession, key: int, click_count: int
 ) -> None:
-    """Tests that querying a control does not switch from browse mode to focus mode."""
+    """Presents the control with Where Am I and enters focus mode with Orca+A."""
 
     session = web_structural_navigation
     helpers.reset_web_state(session)
     _next(session, key)
-    assert not session.orca.get("DocumentPresenter", "InFocusMode")
-
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER, click_count=click_count)
-    spoken = helpers.speech(session)
-    assert not session.orca.get("DocumentPresenter", "InFocusMode")
-    assert "Focus mode" not in spoken
+    expected = ["entry"]
+    if key == keyboard.KEYSYM_C:
+        expected = ["Fruit", "combo box", "Apple"]
+        if click_count == 2:
+            expected += helpers.expected_for_browser(session, ["1 of 2"], firefox=[])
+    assert helpers.speech(session) == expected
+    assert _toggle_mode(session) == ["Focus mode"]

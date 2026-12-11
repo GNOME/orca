@@ -244,13 +244,7 @@ def test_description(qt_widget_notebook: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_RIGHT)
     helpers.capture(session)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    spoken, brailled = helpers.capture(session)
-    assert spoken == ["Filter text", "3 matches found"]
-    assert brailled
-    line = brailled[-1]
-    assert line.full == line.visible == "Filter  $l 3 matches found"
-    assert line.cursor_cell == 8
-    assert not any(ord(cell) for cell in line.mask or "")
+    _assert(session, ["Filter text", "3 matches found"], "Filter  $l 3 matches found", cursor=8)
 
 
 @pytest.mark.native_app
