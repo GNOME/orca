@@ -4164,6 +4164,7 @@ class SpeechGenerator(generator.Generator):
             obj,
         ) or self._generate_accessible_placeholder_text(obj)
         result += self._generate_text_selection(obj)
+        result += self._generate_state_required(obj)
         result += self._generate_pause(obj)
         result += self._generate_state_invalid(obj)
         result += self._generate_pause(obj)

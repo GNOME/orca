@@ -129,7 +129,9 @@ def _build_messages_page() -> Gtk.Box:
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
 
     filter_entry = Gtk.Entry()
-    filter_entry.update_property([Gtk.AccessibleProperty.LABEL], ["Filter"])
+    filter_entry.update_property(
+        [Gtk.AccessibleProperty.LABEL, Gtk.AccessibleProperty.REQUIRED], ["Filter", True]
+    )
     filter_entry.update_property([Gtk.AccessibleProperty.DESCRIPTION], ["3 matches found"])
     box.append(filter_entry)
 
@@ -139,6 +141,25 @@ def _build_messages_page() -> Gtk.Box:
     content.append(Gtk.CheckButton(label="Agree"))
     options.set_child(content)
     box.append(options)
+
+    builder = Gtk.Builder.new_from_string(
+        """<interface>
+          <object class="GtkLabel" id="error">
+            <property name="label">Enter a number.</property>
+          </object>
+          <object class="GtkEntry" id="count">
+            <property name="text">abc</property>
+            <accessibility>
+              <property name="label">Count</property>
+              <state name="invalid">true</state>
+              <relation name="error-message">error</relation>
+            </accessibility>
+          </object>
+        </interface>""",
+        -1,
+    )
+    box.append(builder.get_object("count"))
+    box.append(builder.get_object("error"))
 
     return box
 

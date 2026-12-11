@@ -782,16 +782,49 @@ def test_description_technique_presents_static_text(
         keyboard.tap_key(keyboard.KEYSYM_TAB)
     else:
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_PAGE_DOWN)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
-        ["Messages page tab", "Filter text", "3 matches found"],
-        gtk4=["Messages Page 2 panel", "Filter text", "3 matches found", "opens popup"],
+    page = helpers.expected_for_gtk("Messages page tab", gtk4="Messages Page 2 panel")
+    field = helpers.expected_for_gtk(
+        ["Filter text", "3 matches found"],
+        gtk4=["Filter text", "required", "3 matches found", "opens popup"],
     )
+    assert helpers.speech(session) == [page, *field]
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     assert helpers.speech(session) == helpers.expected_for_gtk(
         ["Options Review before saving panel", "Agree check box not checked"],
         gtk4=["Review before saving grouping", "Options grouping", "Agree check box not checked"],
     )
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == field
+    assert brailled[-1].full == helpers.expected_for_gtk(
+        "Filter  $l 3 matches found", gtk4="Filter  $l required 3 matches found"
+    )
+
+
+@pytest.mark.native_app
+@pytest.mark.skipif(
+    not gtk.is_gtk4(), reason="The invalid field uses GTK4 accessibility properties"
+)
+def test_where_am_i_on_an_invalid_entry(gtk_widget_notebook: NativeAppSession) -> None:
+    """Where Am I reads the invalid entry and its error message."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    _tab_to(session, 3)
+    spoken, brailled = _press(session, keyboard.KEYSYM_KP_ENTER)
+    assert spoken == [
+        "Count text",
+        "abc",
+        "selected",
+        "invalid entry: Enter a number.",
+        "opens popup",
+    ]
+    assert brailled[-1].full == "Count abc $l invalid: Enter a number."
 
 
 @pytest.mark.native_app
