@@ -65,6 +65,13 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_accessible_role(obj)
 
     @log_generator_output
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+        if AXUtilities.is_spreadsheet_cell(obj):
+            # Currently the coordinates of the cell are exposed as the name.
+            return []
+        return super()._generate_accessible_name(obj)
+
+    @log_generator_output
     def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_table_cell_contents(obj)
