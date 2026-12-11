@@ -74,6 +74,21 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_accessible_name(obj)
 
     @log_generator_output
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+        result = super()._generate_text_content(obj)
+        if result or not AXUtilities.is_table_cell_or_header(obj) or AXUtilities.is_editable(obj):
+            return result
+
+        document = self._script.utilities.get_document_for_object(obj)
+        if document is None or not AXUtilities.is_document_text(document):
+            return []
+
+        paragraphs = []
+        for child in AXObject.iter_children(obj, AXUtilities.is_paragraph):
+            paragraphs.extend(super()._generate_text_content(child))
+        return [" ".join(paragraphs)] if paragraphs else []
+
+    @log_generator_output
     def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_table_cell_contents(obj)
