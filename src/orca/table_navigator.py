@@ -449,14 +449,8 @@ class TableNavigator(Extension):
 
         table = AXUtilities.get_table(current)
         cell = AXTable.get_last_cell(table)
-        self._present_cell(
-            script,
-            cell,
-            AXTable.get_row_count(table),
-            AXTable.get_column_count(table),
-            current,
-            notify_user,
-        )
+        row, col = self._get_cell_coordinates(cell)
+        self._present_cell(script, cell, row, col, current, notify_user)
 
     @dbus_service.command
     @navigation_command

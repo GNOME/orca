@@ -141,6 +141,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
             if self._context.announce_cell_coordinates:
                 result.append(AXObject.get_name(obj))
+                result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             return result
 
         if (
@@ -151,6 +152,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 obj,
             ) or AXObject.get_name(obj)
             result.append(label)
+            result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         if self._script.utilities.should_read_full_row(obj, self._get_prior_obj()):
             if AXUtilities.cell_row_changed(obj):

@@ -1034,7 +1034,8 @@ class AXTable:
     def get_last_cell(table: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the last cell in table."""
 
-        row, col = AXTable.get_row_count(table) - 1, AXTable.get_column_count(table) - 1
+        row = AXTable.get_row_count(table, prefer_attribute=False) - 1
+        col = AXTable.get_column_count(table, prefer_attribute=False) - 1
         return AXTable.get_cell_at(table, row, col)
 
     @staticmethod

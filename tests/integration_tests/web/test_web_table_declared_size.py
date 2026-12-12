@@ -1,0 +1,65 @@
+# Orca
+#
+# Copyright 2026 Igalia, S.L.
+# Author: Joanmarie Diggs <jdiggs@igalia.com>
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the
+# Free Software Foundation, Inc., Franklin Street, Fifth Floor,
+# Boston MA  02110-1301 USA.
+
+"""Tests table navigation in a table which declares more rows than it contains."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.integration_tests import helpers
+from tests.integration_tests.harness import keyboard
+
+if TYPE_CHECKING:
+    from tests.integration_tests.orca_fixtures import BrowserSession
+
+
+@pytest.mark.native_app
+def test_first_and_last_cell(web_table_declared_size: BrowserSession) -> None:
+    """Tests jumping to the first and last cell of a table."""
+
+    session = web_table_declared_size
+    helpers.reset_web_state(session)
+    helpers.move_to_top(session)
+    modifiers = [keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L]
+
+    keyboard.tap_key(keyboard.KEYSYM_T)
+    helpers.capture(session)
+
+    keyboard.press_chord(modifiers, keyboard.KEYSYM_END)
+    assert helpers.capture(session) == (
+        ["Office column header Boston", "Row 3, column 3."],
+        [
+            helpers.BrailleLine(1, "Boston", "Boston", "\x00" * 6),
+            helpers.BrailleLine(0, "Row 3, column 3.", "Row 3, column 3.", "\x00" * 16),
+        ],
+    )
+
+    keyboard.press_chord(modifiers, keyboard.KEYSYM_HOME)
+    assert helpers.capture(session) == (
+        ["Name", "column header", "Row 1, column 1."],
+        [
+            helpers.BrailleLine(1, "Boston", "Boston", "\x00" * 6),
+            helpers.BrailleLine(1, "Name", "Name", "\x00" * 4),
+            helpers.BrailleLine(0, "Row 1, column 1.", "Row 1, column 1.", "\x00" * 16),
+        ],
+    )
