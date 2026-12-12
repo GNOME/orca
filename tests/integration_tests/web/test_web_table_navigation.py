@@ -581,11 +581,11 @@ def test_first_and_last_cell(web_tables: BrowserSession) -> None:
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_END)
     assert helpers.capture(session) == (
-        ["Grace row header Office column header", "Boston", "link", "Row 4, column 4."],
+        ["Grace row header Office column header", "Boston", "link", "Row 3, column 3."],
         [
             helpers.BrailleLine(1, "", "", None),
             helpers.BrailleLine(1, "Boston", "Boston", "\xc0" * 6),
-            helpers.BrailleLine(0, "Row 4, column 4.", "Row 4, column 4.", "\x00" * 16),
+            helpers.BrailleLine(0, "Row 3, column 3.", "Row 3, column 3.", "\x00" * 16),
         ],
     )
 

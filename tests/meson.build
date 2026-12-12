@@ -238,6 +238,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_language_switching.py',
     'integration_tests/web/test_web_table_navigation.py',
     'integration_tests/web/test_web_table_missing_cells.py',
+    'integration_tests/web/test_web_table_declared_size.py',
     'integration_tests/web/test_web_table_block_cells.py',
     'integration_tests/web/test_web_sortable_table.py',
     'integration_tests/web/test_web_form_fields.py',

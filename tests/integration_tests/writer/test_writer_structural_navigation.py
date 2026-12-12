@@ -219,6 +219,21 @@ def test_move_between_cells(writer: NativeAppSession, browse: bool) -> None:
         helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l", location])
 
 
+def test_first_and_last_cell(writer: NativeAppSession) -> None:
+    """Reads cell contents and coordinates when moving to the last and first cell."""
+
+    _start(writer, browse=False)
+    _move_to_heading_before_table(writer)
+    spoken, line = _move(writer, keyboard.KEYSYM_DOWN)
+    assert spoken[-1] == "Beans"
+    assert line == "Beans $l"
+    for key, cell, location in (
+        (keyboard.KEYSYM_END, "March", "Row 2, column 2."),
+        (keyboard.KEYSYM_HOME, "Beans", "Row 1, column 1."),
+    ):
+        helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l", location])
+
+
 def test_arrow_through_table_in_focus_mode(writer: NativeAppSession) -> None:
     """Reads down and back up a column and announces entering and leaving the table."""
 

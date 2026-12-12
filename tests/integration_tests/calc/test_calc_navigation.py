@@ -198,7 +198,7 @@ def test_tab_and_arrow_between_cells(
             first, second, third = values
             if full_row:
                 speech = (
-                    [first, f"A{row} {second}", f"B{row} {third}", f"C{row} blank", f"D{row}"]
+                    [first, f"A{row}", second, f"B{row}", third, f"C{row} blank", f"D{row}"]
                     if addresses
                     else [*values, "blank"]
                 )

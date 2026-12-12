@@ -1102,48 +1102,6 @@ class TestTableNavigator:
         )
         assert navigator._last_input_event == mock_event
 
-    def test_move_to_last_cell_successful(self, test_context: OrcaTestContext) -> None:
-        """Test TableNavigator.move_to_last_cell successfully moves to last cell and presents it."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        mock_current_cell = test_context.Mock(spec=Atspi.Accessible)
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_last_cell = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch("orca.table_navigator.AXUtilities.get_table", return_value=mock_table)
-        test_context.patch(
-            "orca.table_navigator.AXTable.get_last_cell",
-            return_value=mock_last_cell,
-        )
-        test_context.patch("orca.table_navigator.AXTable.get_row_count", return_value=5)
-        test_context.patch("orca.table_navigator.AXTable.get_column_count", return_value=3)
-        from orca.table_navigator import TableNavigator
-
-        navigator = TableNavigator()
-        navigator._get_current_cell = test_context.Mock(return_value=mock_current_cell)
-        mock_present_cell = test_context.Mock()
-        navigator._present_cell = mock_present_cell
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock()
-        result = navigator.move_to_last_cell(mock_script, mock_event)
-        assert result is True
-        mock_present_cell.assert_called_once_with(
-            mock_script,
-            mock_last_cell,
-            5,
-            3,
-            mock_current_cell,
-            True,
-        )
-
     def test_move_to_top_of_column_not_in_table(self, test_context: OrcaTestContext) -> None:
         """Test move_to_top_of_column presents not in table message when current cell is None."""
 
