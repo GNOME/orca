@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orca master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
-"POT-Creation-Date: 2026-11-21 15:15+0000\n"
-"PO-Revision-Date: 2026-11-22 22:11+0100\n"
+"POT-Creation-Date: 2026-12-11 16:43+0000\n"
+"PO-Revision-Date: 2026-12-12 10:13+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -13645,9 +13645,23 @@ msgstr "uredljiv pojavni meni"
 
 #. Translators: This string should be treated as a role describing an object.
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
+#. This role describes an entry that can contain multiple lines of text.
+#: src/orca/object_properties.py:122
+msgid "multi-line entry"
+msgstr "večvrstični vnos"
+
+#. Translators: This string should be treated as a role describing an object.
+#. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
+#. This role describes a text area that can contain multiple lines of text.
+#: src/orca/object_properties.py:127
+msgid "multi-line text"
+msgstr "večvrstično besedilo"
+
+#. Translators: This string should be treated as a role describing an object.
+#. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role is to describe elements in web content which have the contenteditable
 #. attribute set to true, indicating that the element can be edited by the user.
-#: src/orca/object_properties.py:123
+#: src/orca/object_properties.py:133
 msgid "editable content"
 msgstr "uredljiva vsebina"
 
@@ -13656,7 +13670,7 @@ msgstr "uredljiva vsebina"
 #. The feed role is a scrollable list of articles where scrolling may cause
 #. articles to be added to or removed from either end of the list.
 #. https://w3c.github.io/aria/#feed
-#: src/orca/object_properties.py:130
+#: src/orca/object_properties.py:140
 msgctxt "role"
 msgid "feed"
 msgstr "vir"
@@ -13666,7 +13680,7 @@ msgstr "vir"
 #. The figure role is a perceivable section of content that typically contains a
 #. graphical document, images, code snippets, or example text.
 #. https://w3c.github.io/aria/#figure
-#: src/orca/object_properties.py:137
+#: src/orca/object_properties.py:147
 msgctxt "role"
 msgid "figure"
 msgstr "shema"
@@ -13675,7 +13689,7 @@ msgstr "shema"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the abstract in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-abstract
-#: src/orca/object_properties.py:143
+#: src/orca/object_properties.py:153
 msgctxt "role"
 msgid "abstract"
 msgstr "povzetek"
@@ -13684,7 +13698,7 @@ msgstr "povzetek"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the acknowledgments in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-acknowledgments
-#: src/orca/object_properties.py:149
+#: src/orca/object_properties.py:159
 msgctxt "role"
 msgid "acknowledgments"
 msgstr "priznanje"
@@ -13693,7 +13707,7 @@ msgstr "priznanje"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the afterword in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-afterword
-#: src/orca/object_properties.py:155
+#: src/orca/object_properties.py:165
 msgctxt "role"
 msgid "afterword"
 msgstr "razlaga"
@@ -13702,7 +13716,7 @@ msgstr "razlaga"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the appendix in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-appendix
-#: src/orca/object_properties.py:161
+#: src/orca/object_properties.py:171
 msgctxt "role"
 msgid "appendix"
 msgstr "dodatek"
@@ -13711,7 +13725,7 @@ msgstr "dodatek"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a bibliography entry in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-biblioentry
-#: src/orca/object_properties.py:167
+#: src/orca/object_properties.py:177
 msgctxt "role"
 msgid "bibliography entry"
 msgstr "bibliografski vnos"
@@ -13720,7 +13734,7 @@ msgstr "bibliografski vnos"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the bibliography in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-bibliography
-#: src/orca/object_properties.py:173
+#: src/orca/object_properties.py:183
 msgctxt "role"
 msgid "bibliography"
 msgstr "bibliografija"
@@ -13729,7 +13743,7 @@ msgstr "bibliografija"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a chapter in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-chapter
-#: src/orca/object_properties.py:179
+#: src/orca/object_properties.py:189
 msgctxt "role"
 msgid "chapter"
 msgstr "poglavje"
@@ -13738,7 +13752,7 @@ msgstr "poglavje"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the colophon in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-colophon
-#: src/orca/object_properties.py:185
+#: src/orca/object_properties.py:195
 msgctxt "role"
 msgid "colophon"
 msgstr "kolofon"
@@ -13747,7 +13761,7 @@ msgstr "kolofon"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the conclusion in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-conclusion
-#: src/orca/object_properties.py:191
+#: src/orca/object_properties.py:201
 msgctxt "role"
 msgid "conclusion"
 msgstr "zaključek"
@@ -13756,7 +13770,7 @@ msgstr "zaključek"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the cover in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-cover
-#: src/orca/object_properties.py:197
+#: src/orca/object_properties.py:207
 msgctxt "role"
 msgid "cover"
 msgstr "naslovnica"
@@ -13765,7 +13779,7 @@ msgstr "naslovnica"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a single credit in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-credit
-#: src/orca/object_properties.py:203
+#: src/orca/object_properties.py:213
 msgctxt "role"
 msgid "credit"
 msgstr "zasluga"
@@ -13774,7 +13788,7 @@ msgstr "zasluga"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the credits in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-credits
-#: src/orca/object_properties.py:209
+#: src/orca/object_properties.py:219
 msgctxt "role"
 msgid "credits"
 msgstr "zasluge"
@@ -13783,7 +13797,7 @@ msgstr "zasluge"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the dedication in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-dedication
-#: src/orca/object_properties.py:215
+#: src/orca/object_properties.py:225
 msgctxt "role"
 msgid "dedication"
 msgstr "posvetilo"
@@ -13792,7 +13806,7 @@ msgstr "posvetilo"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a single endnote in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-endnote
-#: src/orca/object_properties.py:221
+#: src/orca/object_properties.py:231
 msgctxt "role"
 msgid "endnote"
 msgstr "končna opomba"
@@ -13801,7 +13815,7 @@ msgstr "končna opomba"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the endnotes in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-endnotes
-#: src/orca/object_properties.py:227
+#: src/orca/object_properties.py:237
 msgctxt "role"
 msgid "endnotes"
 msgstr "končne opombe"
@@ -13810,7 +13824,7 @@ msgstr "končne opombe"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the epigraph in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-epigraph
-#: src/orca/object_properties.py:233
+#: src/orca/object_properties.py:243
 msgctxt "role"
 msgid "epigraph"
 msgstr "epigraf"
@@ -13819,7 +13833,7 @@ msgstr "epigraf"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the epilogue in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-epilogue
-#: src/orca/object_properties.py:239
+#: src/orca/object_properties.py:249
 msgctxt "role"
 msgid "epilogue"
 msgstr "epilog"
@@ -13828,7 +13842,7 @@ msgstr "epilog"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the errata in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-errata
-#: src/orca/object_properties.py:245
+#: src/orca/object_properties.py:255
 msgctxt "role"
 msgid "errata"
 msgstr "seznam tiskarskih napak"
@@ -13837,7 +13851,7 @@ msgstr "seznam tiskarskih napak"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to an example in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-example
-#: src/orca/object_properties.py:251
+#: src/orca/object_properties.py:261
 msgctxt "role"
 msgid "example"
 msgstr "primer"
@@ -13846,7 +13860,7 @@ msgstr "primer"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the foreword in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-foreword
-#: src/orca/object_properties.py:257
+#: src/orca/object_properties.py:267
 msgctxt "role"
 msgid "foreword"
 msgstr "predgovor"
@@ -13855,7 +13869,7 @@ msgstr "predgovor"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the glossary in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-glossary
-#: src/orca/object_properties.py:263
+#: src/orca/object_properties.py:273
 msgctxt "role"
 msgid "glossary"
 msgstr "slovar"
@@ -13864,7 +13878,7 @@ msgstr "slovar"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the index in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-index
-#: src/orca/object_properties.py:269
+#: src/orca/object_properties.py:279
 msgctxt "role"
 msgid "index"
 msgstr "pojmovno kazalo"
@@ -13873,7 +13887,7 @@ msgstr "pojmovno kazalo"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the introduction in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-introduction
-#: src/orca/object_properties.py:275
+#: src/orca/object_properties.py:285
 msgctxt "role"
 msgid "introduction"
 msgstr "uvod"
@@ -13882,7 +13896,7 @@ msgstr "uvod"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a pagebreak in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-pagebreak
-#: src/orca/object_properties.py:281
+#: src/orca/object_properties.py:291
 msgctxt "role"
 msgid "page break"
 msgstr "prelom strani"
@@ -13891,7 +13905,7 @@ msgstr "prelom strani"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a page list in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-pagelist
-#: src/orca/object_properties.py:287
+#: src/orca/object_properties.py:297
 msgctxt "role"
 msgid "page list"
 msgstr "seznam strani"
@@ -13900,7 +13914,7 @@ msgstr "seznam strani"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a named part in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-part
-#: src/orca/object_properties.py:293
+#: src/orca/object_properties.py:303
 msgctxt "role"
 msgid "part"
 msgstr "del"
@@ -13909,7 +13923,7 @@ msgstr "del"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the preface in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-preface
-#: src/orca/object_properties.py:299
+#: src/orca/object_properties.py:309
 msgctxt "role"
 msgid "preface"
 msgstr "predgovor"
@@ -13918,7 +13932,7 @@ msgstr "predgovor"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the prologue in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-prologue
-#: src/orca/object_properties.py:305
+#: src/orca/object_properties.py:315
 msgctxt "role"
 msgid "prologue"
 msgstr "prolog"
@@ -13927,7 +13941,7 @@ msgstr "prolog"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to a pullquote in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-pullquote
-#: src/orca/object_properties.py:311
+#: src/orca/object_properties.py:321
 msgctxt "role"
 msgid "pullquote"
 msgstr "poudarjen navedek"
@@ -13939,7 +13953,7 @@ msgstr "poudarjen navedek"
 #. In English, "QNA" is generally recognized by native speakers. If your language
 #. lacks the equivalent, please prefer the shortest phrase which clearly conveys
 #. the meaning.
-#: src/orca/object_properties.py:320
+#: src/orca/object_properties.py:330
 msgctxt "role"
 msgid "QNA"
 msgstr "Vprašanja in odgovori"
@@ -13948,7 +13962,7 @@ msgstr "Vprašanja in odgovori"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the subtitle in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-subtitle
-#: src/orca/object_properties.py:326
+#: src/orca/object_properties.py:336
 msgctxt "role"
 msgid "subtitle"
 msgstr "podnapis"
@@ -13957,7 +13971,7 @@ msgstr "podnapis"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. This role refers to the table of contents in a digitally-published document.
 #. https://w3c.github.io/dpub-aria/#doc-toc
-#: src/orca/object_properties.py:332
+#: src/orca/object_properties.py:342
 msgctxt "role"
 msgid "table of contents"
 msgstr "kazalo"
@@ -13966,7 +13980,7 @@ msgstr "kazalo"
 #. content that you might find in something such as HTML content (e.g., <h1>).
 #. The translated form is meant to be a single character followed by a numeric
 #. heading level, where the single character is to indicate 'heading'.
-#: src/orca/object_properties.py:338
+#: src/orca/object_properties.py:348
 #, python-format
 msgid "h%d"
 msgstr "h%d"
@@ -13974,7 +13988,7 @@ msgstr "h%d"
 #. Translators: The %(level)d is in reference to a heading level in HTML (e.g.,
 #. For <h3>, the level is 3) and the %(role)s is in reference to a previously
 #. translated rolename for the heading.
-#: src/orca/object_properties.py:343
+#: src/orca/object_properties.py:353
 #, python-format
 msgid "%(role)s %(level)d"
 msgstr "%(role)s %(level)d"
@@ -13984,7 +13998,7 @@ msgstr "%(role)s %(level)d"
 #. The reason we include the orientation as part of the role is because in some
 #. applications and toolkits, it can dictate which keyboard keys should be used
 #. to modify the value of the widget.
-#: src/orca/object_properties.py:350
+#: src/orca/object_properties.py:360
 msgid "horizontal scroll bar"
 msgstr "vodoravni drsnik"
 
@@ -13993,7 +14007,7 @@ msgstr "vodoravni drsnik"
 #. The reason we include the orientation as part of the role is because in some
 #. applications and toolkits, it can dictate which keyboard keys should be used
 #. to modify the value of the widget.
-#: src/orca/object_properties.py:357
+#: src/orca/object_properties.py:367
 msgid "vertical scroll bar"
 msgstr "navpični drsnik"
 
@@ -14004,7 +14018,7 @@ msgstr "navpični drsnik"
 #. The reason we include the orientation as part of the role is because in some
 #. applications and toolkits, it can dictate which keyboard keys should be used
 #. to modify the value of the widget.
-#: src/orca/object_properties.py:366
+#: src/orca/object_properties.py:376
 msgid "horizontal slider"
 msgstr "vodoravni drsnik"
 
@@ -14015,7 +14029,7 @@ msgstr "vodoravni drsnik"
 #. The reason we include the orientation as part of the role is because in some
 #. applications and toolkits, it can dictate which keyboard keys should be used
 #. to modify the value of the widget.
-#: src/orca/object_properties.py:375
+#: src/orca/object_properties.py:385
 msgid "vertical slider"
 msgstr "navpični drsnik"
 
@@ -14029,7 +14043,7 @@ msgstr "navpični drsnik"
 #. resize these containers is the splitter. The reason we include the orientation
 #. as part of the role is because in some applications and toolkits, it can
 #. dictate which keyboard keys should be used to modify the value of the widget.
-#: src/orca/object_properties.py:387
+#: src/orca/object_properties.py:397
 msgid "horizontal splitter"
 msgstr "vodoravni razdelilnik"
 
@@ -14043,7 +14057,7 @@ msgstr "vodoravni razdelilnik"
 #. resize these containers is the splitter. The reason we include the orientation
 #. as part of the role is because in some applications and toolkits, it can
 #. dictate which keyboard keys should be used to modify the value of the widget.
-#: src/orca/object_properties.py:399
+#: src/orca/object_properties.py:409
 msgid "vertical splitter"
 msgstr "razdelilnik"
 
@@ -14051,14 +14065,14 @@ msgstr "razdelilnik"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. The "switch" role is a "light switch" style toggle, such as can be seen in
 #. https://docs.gtk.org/gtk4/class.Switch.html
-#: src/orca/object_properties.py:405
+#: src/orca/object_properties.py:415
 msgctxt "role"
 msgid "switch"
 msgstr "preklopna tipka"
 
 #. Translators: This is an alternative name for the parent object of a series
 #. of icons.
-#: src/orca/object_properties.py:409
+#: src/orca/object_properties.py:419
 msgid "Icon panel"
 msgstr "Pult ikon"
 
@@ -14067,7 +14081,7 @@ msgstr "Pult ikon"
 #. The "banner" role is defined in the ARIA specification as "A region that
 #. contains mostly site-oriented content, rather than page-specific content."
 #. See https://www.w3.org/TR/wai-aria-1.1/#banner
-#: src/orca/object_properties.py:416
+#: src/orca/object_properties.py:426
 msgctxt "role"
 msgid "banner"
 msgstr "pasica"
@@ -14078,7 +14092,7 @@ msgstr "pasica"
 #. section of the document, designed to be complementary to the main content at a
 #. similar level in the DOM hierarchy, but remains meaningful when separated from
 #. the main content." See https://www.w3.org/TR/wai-aria-1.1/#complementary
-#: src/orca/object_properties.py:424
+#: src/orca/object_properties.py:434
 msgctxt "role"
 msgid "complementary content"
 msgstr "dodatna vsebina"
@@ -14089,7 +14103,7 @@ msgstr "dodatna vsebina"
 #. perceivable region that contains information about the parent document.
 #. Examples of information included in this region of the page are copyrights and
 #. links to privacy statements." See https://www.w3.org/TR/wai-aria-1.1/#contentinfo
-#: src/orca/object_properties.py:432
+#: src/orca/object_properties.py:442
 msgctxt "role"
 msgid "information"
 msgstr "podrobnosti"
@@ -14098,7 +14112,7 @@ msgstr "podrobnosti"
 #. Examples of roles include "checkbox", "radio button", "paragraph", and "link."
 #. The "main" role is defined in the ARIA specification as "The main content of
 #. a document." See https://www.w3.org/TR/wai-aria-1.1/#main
-#: src/orca/object_properties.py:438
+#: src/orca/object_properties.py:448
 msgctxt "role"
 msgid "main content"
 msgstr "glavna vsebina"
@@ -14108,7 +14122,7 @@ msgstr "glavna vsebina"
 #. The "navigation" role is defined in the ARIA specification as "A collection of
 #. navigational elements (usually links) for navigating the document or related
 #. documents." See https://www.w3.org/TR/wai-aria-1.1/#navigation
-#: src/orca/object_properties.py:445
+#: src/orca/object_properties.py:455
 msgctxt "role"
 msgid "navigation"
 msgstr "krmarjenje"
@@ -14120,7 +14134,7 @@ msgstr "krmarjenje"
 #. purpose and sufficiently important that users will likely want to be able to
 #. navigate to the section easily and to have it listed in a summary of the page."
 #. See https://www.w3.org/TR/wai-aria-1.1/#region
-#: src/orca/object_properties.py:454
+#: src/orca/object_properties.py:464
 msgctxt "role"
 msgid "region"
 msgstr "območje"
@@ -14130,7 +14144,7 @@ msgstr "območje"
 #. The "search" role is defined in the ARIA specification as "A landmark region
 #. that contains a collection of items and objects that, as a whole, combine to
 #. create a search facility." See https://www.w3.org/TR/wai-aria-1.1/#search
-#: src/orca/object_properties.py:461
+#: src/orca/object_properties.py:471
 msgctxt "role"
 msgid "search"
 msgstr "iskanje"
@@ -14140,71 +14154,65 @@ msgstr "iskanje"
 #. The reason for including the visited state as part of the role is to make it
 #. possible for users to quickly identify if the link is associated with content
 #. already read.
-#: src/orca/object_properties.py:468
+#: src/orca/object_properties.py:478
 msgid "visited link"
 msgstr "obiskana povezava"
 
 #. Translators: This string refers to a row or column whose sort-order has been set
 #. to ascending.
-#: src/orca/object_properties.py:472
+#: src/orca/object_properties.py:482
 msgid "sorted ascending"
 msgstr "razvrščeno naraščajoče"
 
 #. Translators: This string refers to a row or column whose sort-order has been set
 #. to descending.
-#: src/orca/object_properties.py:476
+#: src/orca/object_properties.py:486
 msgid "sorted descending"
 msgstr "razvrščeno padajoče"
 
 #. Translators: This string refers to a row or column whose sort-order has been set,
 #. but the nature of the sort order is unknown or something other than ascending or
 #. descending.
-#: src/orca/object_properties.py:481
+#: src/orca/object_properties.py:491
 msgid "sorted"
 msgstr "razvrščeno"
 
 #. Translators: This is a state which applies to elements in document content
 #. which have an "onClick" action.
-#: src/orca/object_properties.py:485
+#: src/orca/object_properties.py:495
 msgid "clickable"
 msgstr "klikljivo"
 
 #. Translators: This is a state which applies to items which can be expanded
 #. or collapsed such as combo boxes and nodes/groups in a treeview. Collapsed
 #. means the item's children are not showing; expanded means they are.
-#: src/orca/object_properties.py:490
+#: src/orca/object_properties.py:500
 msgid "collapsed"
 msgstr "zloženo"
 
 #. Translators: This is a state which applies to items which can be expanded
 #. or collapsed such as combo boxes and nodes/groups in a treeview. Collapsed
 #. means the item's children are not showing; expanded means they are.
-#: src/orca/object_properties.py:495
+#: src/orca/object_properties.py:505
 msgid "expanded"
 msgstr "razširjeno"
 
-#. Translators: This is a state which applies to elements in document content
-#. which have a longdesc attribute. http://www.w3.org/TR/WCAG20-TECHS/H45.html
-#: src/orca/object_properties.py:499
-msgid "has long description"
-msgstr "ima dolg opis"
-
 #. Translators: This is a state which applies to the orientation of widgets
 #. such as sliders and scroll bars.
-#: src/orca/object_properties.py:503
+#: src/orca/object_properties.py:509
 msgid "horizontal"
 msgstr "vodoravno"
 
 #. Translators: This is a state which applies to the orientation of widgets
 #. such as sliders and scroll bars.
-#: src/orca/object_properties.py:507
+#: src/orca/object_properties.py:513
 msgid "vertical"
 msgstr "navpično"
 
 #. Translators: This is a state which applies to a check box.
 #. Please don't use the same translation as for "selected",
 #. or it will be impossible to differentiate a checkbox in a list-item.
-#: src/orca/object_properties.py:512
+#: src/orca/object_properties.py:518
 msgctxt "checkbox"
 msgid "checked"
 msgstr "označeno"
@@ -14212,83 +14220,83 @@ msgstr "označeno"
 #. Translators: This is a state which applies to a check box.
 #. Please don't use the same translation as for "not selected",
 #. or it will be impossible to differentiate a checkbox in a list-item.
-#: src/orca/object_properties.py:517
+#: src/orca/object_properties.py:523
 msgctxt "checkbox"
 msgid "not checked"
 msgstr "ni označeno"
 
 #. Translators: This is a state which applies to a switch. For an example of
 #. a switch, see https://docs.gtk.org/gtk4/class.Switch.html
-#: src/orca/object_properties.py:521
+#: src/orca/object_properties.py:527
 msgctxt "switch"
 msgid "on"
 msgstr "omogočeno"
 
 #. Translators: This is a state which applies to a switch. For an example of
 #. a switch, see https://docs.gtk.org/gtk4/class.Switch.html
-#: src/orca/object_properties.py:525
+#: src/orca/object_properties.py:531
 msgctxt "switch"
 msgid "off"
 msgstr "onemogočeno"
 
 #. Translators: This is a state which applies to a check box.
-#: src/orca/object_properties.py:528
+#: src/orca/object_properties.py:534
 msgctxt "checkbox"
 msgid "partially checked"
 msgstr "delno označeno"
 
 #. Translators: This is a state which applies to a toggle button.
-#: src/orca/object_properties.py:531
+#: src/orca/object_properties.py:537
 msgctxt "togglebutton"
 msgid "pressed"
 msgstr "pritisnjeno"
 
 #. Translators: This is a state which applies to a toggle button.
-#: src/orca/object_properties.py:534
+#: src/orca/object_properties.py:540
 msgctxt "togglebutton"
 msgid "not pressed"
 msgstr "ni pritisnjeno"
 
 #. Translators: This is a state which applies to an item or option
 #. in a selectable list.
-#: src/orca/object_properties.py:538
+#: src/orca/object_properties.py:544
 msgctxt "listitem"
 msgid "not selected"
 msgstr "ni izbrano"
 
 #. Translators: This is a state which applies to a radio button.
-#: src/orca/object_properties.py:541
+#: src/orca/object_properties.py:547
 msgctxt "radiobutton"
 msgid "selected"
 msgstr "izbrano"
 
 #. Translators: This is a state which applies to a radio button.
-#: src/orca/object_properties.py:544
+#: src/orca/object_properties.py:550
 msgctxt "radiobutton"
 msgid "not selected"
 msgstr "ni izbrano"
 
 #. Translators: This is a state which applies to a table cell.
-#: src/orca/object_properties.py:547
+#: src/orca/object_properties.py:553
 msgctxt "tablecell"
 msgid "not selected"
 msgstr "ni izbrano"
 
 #. Translators: This is a state which applies to a link.
-#: src/orca/object_properties.py:550
+#: src/orca/object_properties.py:556
 msgctxt "link state"
 msgid "visited"
 msgstr "obiskano"
 
 #. Translators: This is a state which applies to a link.
-#: src/orca/object_properties.py:553
+#: src/orca/object_properties.py:559
 msgctxt "link state"
 msgid "unvisited"
 msgstr "neobiskano"
 
 #. Translators: This state represents an item on the screen that has been set
 #. insensitive (or grayed out).
-#: src/orca/object_properties.py:557 src/orca/object_properties.py:561
+#: src/orca/object_properties.py:563 src/orca/object_properties.py:567
 msgid "grayed"
 msgstr "sivo"
 
@@ -14297,7 +14305,7 @@ msgstr "sivo"
 #. It is assumed that form fields will be editable; if they lack this state,
 #. we need to present that information to the user. This string is the spoken
 #. version.
-#: src/orca/object_properties.py:568
+#: src/orca/object_properties.py:574
 msgctxt "text"
 msgid "read only"
 msgstr "le za branje"
@@ -14307,27 +14315,27 @@ msgstr "le za branje"
 #. It is assumed that form fields will be editable; if they lack this state,
 #. we need to present that information to the user. This string is the braille
 #. version. (Because braille displays have limited real estate, we abbreviate.)
-#: src/orca/object_properties.py:575
+#: src/orca/object_properties.py:581
 msgctxt "text"
 msgid "rdonly"
 msgstr "samo za branje"
 
 #. Translators: Certain objects (such as form controls on web pages) can have
 #. STATE_REQUIRED set to inform the user that this field must be filled out.
-#: src/orca/object_properties.py:579 src/orca/object_properties.py:583
+#: src/orca/object_properties.py:585 src/orca/object_properties.py:589
 msgid "required"
 msgstr "zahtevano"
 
 #. Translators: "multi-select" refers to a web form list in which more than
 #. one item can be selected at a time.
-#: src/orca/object_properties.py:587
+#: src/orca/object_properties.py:593
 msgid "multi-select"
 msgstr "več izbir"
 
 #. Translators: STATE_INVALID_ENTRY indicates that the associated object, such
 #. as a form field, has an error. The following string is spoken when all we
 #. know is that an error has occurred, but not the type of error.
-#: src/orca/object_properties.py:592
+#: src/orca/object_properties.py:598
 msgctxt "error"
 msgid "invalid entry"
 msgstr "neveljaven vnos"
@@ -14337,7 +14345,7 @@ msgstr "neveljaven vnos"
 #. when all we know is that an error has occurred, but not the type of error.
 #. We prefer a smaller string than in speech because braille displays have a
 #. limited size.
-#: src/orca/object_properties.py:599
+#: src/orca/object_properties.py:605
 msgctxt "error"
 msgid "invalid"
 msgstr "neveljavno"
@@ -14345,7 +14353,7 @@ msgstr "neveljavno"
 #. Translators: STATE_INVALID_ENTRY indicates that the associated object, such
 #. as a form field, has an error. The following string is spoken when the error
 #. is related to spelling.
-#: src/orca/object_properties.py:604
+#: src/orca/object_properties.py:610
 msgctxt "error"
 msgid "invalid spelling"
 msgstr "neveljavno črkovanje"
@@ -14354,7 +14362,7 @@ msgstr "neveljavno črkovanje"
 #. as a form field, has an error. The following string is displayed in braille
 #. when the error is related to spelling. We prefer a smaller string than in
 #. speech because braille displays have a limited size.
-#: src/orca/object_properties.py:610
+#: src/orca/object_properties.py:616
 msgctxt "error"
 msgid "spelling"
 msgstr "črkovanje"
@@ -14362,7 +14370,7 @@ msgstr "črkovanje"
 #. Translators: STATE_INVALID_ENTRY indicates that the associated object, such
 #. as a form field, has an error. The following string is spoken when the error
 #. is related to grammar.
-#: src/orca/object_properties.py:615
+#: src/orca/object_properties.py:621
 msgctxt "error"
 msgid "invalid grammar"
 msgstr "neveljavna slovnica"
@@ -14371,7 +14379,7 @@ msgstr "neveljavna slovnica"
 #. as a form field, has an error. The following string is displayed in braille
 #. when the error is related to grammar. We prefer a smaller string than in
 #. speech because braille displays have a limited size.
-#: src/orca/object_properties.py:621
+#: src/orca/object_properties.py:627
 msgctxt "error"
 msgid "grammar"
 msgstr "slovnica"
