@@ -1,14 +1,16 @@
 <!--
 This template is recommended both for bug reports and feature requests.
 
-Providing the requested information in the specified format makes it easier
-for us to understand and address your report.
+Providing the requested information in the specified format makes it
+easier for us to understand and address your report.
 -->
 
 ## Orca Version
+<!--
 Note that versions prior to version 50.x are unsupported for non-critical
 issues. If you are reporting a non-critical issue for an unsupported version,
 your bug report may be closed for that reason.
+-->
 
 * Version of Orca (obtained via `orca -v`)
 * For bugs, is this a recent regression?
@@ -26,6 +28,7 @@ Briefly describe what you expect to happen.
 Briefly describe what actually happens.
 
 ## Notes (Optional)
+<!--
 Describe relevant details, if any. Please be concise. And please do not include
 lengthy analysis about possible causes.
 
@@ -38,10 +41,13 @@ Examples for bug reports:
 
 Example for feature requests:
 * Because this feature does not exist, it takes a long time to do x and y.
+-->
 
-## Providing Orca Debugging Output (Optional)
+## Orca Debugging Output (Optional)
+<!--
 Note: If your bug is straightforward and reproducible 100% of the time using
 a common distro package, this is not needed.
 
 Please consider capturing full/verbose debugging output as described in
 https://orca.gnome.org/debugging.html and attaching it to this issue.
+-->

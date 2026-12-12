@@ -7,13 +7,26 @@ support questions. If you need help or have questions about Orca, the
 [Orca mailing list](https://www.freelists.org/list/orca) is a great place to ask.
 Members of the community sometimes also report bugs or request features on the list.
 
+Please do NOT file bug reports in GitLab in the following circumstances:
+
+* The bug is a non-critical bug in a version of Orca that is no longer supported.
+  The default issue template states the cut-off point. If you are unable to run a
+  supported version yourself, please report the bug in the issue tracker of the
+  downstream provider of the version you are using.
+* The bug only occurs in a forked or otherwise modified version of Orca. If you are
+  unable to run an unmodified upstream or distro-provided version of Orca yourself,
+  please report the bug to the provider of that fork/modification.
+* The bug only occurs when using a User Extension. If disabling User Extensions
+  fixes the bug, please report the bug to the provider of the extension which causes
+  the bug.
+
 When reporting an issue on the list or in GitLab, please provide the following:
 
 * Version details:
    * Output of `orca -v`
    * For bugs, and if known, the version or commit of Orca where the bug is not present
 * Concrete and concise steps to reproduce the bug
-* Expected and actual results
+* Concrete and concise expected and actual results
 * If appropriate, a test page, document, or other reproducer
 * If appropriate, [a debug log](https://orca.gnome.org/debugging.html) captured showing
   the problem
@@ -21,8 +34,17 @@ When reporting an issue on the list or in GitLab, please provide the following:
 These details make it much easier for maintainers to understand and reproduce the
 issue you are reporting.
 
-It is not necessary to provide detailed analysis. The developers working on your
-issue will perform their own analysis regardless of whether you provide one or not.
+When reporting an issue on the list or in GitLab, please refrain from providing the
+following:
+
+* A wall of text. The developers working on your issue will likely ignore it, and
+  may miss a key piece of information as a result.
+* Claims that you have not fact-checked yourself. Information that seems plausible
+  but is inaccurate is at best a distraction that takes developer time that could
+  have instead been spent addressing your issue.
+* Detailed analysis. The developers working on your issue will perform their own
+  analysis regardless of whether you provide one or not. (Concise, accurate notes
+  are fine.)
 
 ## Writing a User Extension
 
@@ -32,14 +54,17 @@ to develop features and share them with others. For more information see
 
 ## Submitting Merge Requests
 
-For non-trivial bug fixes and feature contributions, please file an issue first.
-This helps the maintainers better understand your proposed change. Merge requests
-for non-trivial changes that are submitted without an issue may be ignored or closed
-by the maintainers.
+For non-trivial bug fixes and feature contributions, please file an issue first, as
+described above. This helps the maintainers better understand your proposed change.
+Merge requests for non-trivial changes that are submitted without an issue may be
+ignored or closed by the maintainers.
 
 Please keep in mind that while Orca is the screen reader of all desktop environments,
 it is part of the GNOME project. As such, merge requests for new features that do not
 work in Wayland will not be accepted.
+
+When writing the overview, please follow the guidelines described above regarding
+what NOT to provide when reporting an issue.
 
 Be prepared to explain your changes yourself. Do not submit changes that you do not
 fully understand. If you cannot be certain that your contribution complies with Orca's
@@ -66,9 +91,13 @@ Orca's tests.
 Be sure that the issue you are addressing is still reproducible in Orca's main branch.
 If you have identified a bug in an earlier version of Orca and have a proposed fix
 based on that version, there is a possibility that the issue has since been addressed
-through a different solution. The integration tests make that easy to detect, but if
-writing an integration test was not possible, you must manually verify that your change
-is still needed.
+through a different solution. The fact that the code you propose to modify is still
+present in the main branch does not prove the issue you're trying to fix is still
+present. An integration test which performs the steps to reproduce the bug, asserts
+the expected speech and braille, and fails because the expected speech and/or braille
+did not result, makes it easy to see that the bug is still present. But if writing an
+integration test was not possible, you must manually verify that your change is still
+needed by reproducing the bug yourself while running Orca from the main branch.
 
 Orca provides pre-commit hooks for formatting, linting, spelling, project-specific
 rules, and type checking. Most distros provide a `pre-commit` package. Otherwise you
