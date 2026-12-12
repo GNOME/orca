@@ -147,7 +147,7 @@ def test_move_across_merged_cells(
                     calc,
                     key,
                     [text, *([address] if addresses else []), *messages],
-                    [f"{text} {address}", *messages],
+                    [f"{text} {address}"],
                 )
 
 
@@ -190,7 +190,7 @@ def test_return_to_merged_cell(
         keyboard.tap_key(forward)
         helpers.capture(calc, wait_async=True)
     helpers.check_table_navigation(
-        calc, back, [text, address, location, span], [f"{text} {address}", location, span]
+        calc, back, [text, address, location, span], [f"{text} {address}"]
     )
 
 

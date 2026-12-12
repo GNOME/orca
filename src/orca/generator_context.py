@@ -103,6 +103,7 @@ class SpeechGeneratorContext(GeneratorContext):
     speak_indentation: bool
     announce_cell_headers: bool
     announce_cell_coordinates: bool
+    announce_cell_span: bool
     announce_spreadsheet_cell_coordinates: bool
     announce_article: bool
     announce_blockquote: bool

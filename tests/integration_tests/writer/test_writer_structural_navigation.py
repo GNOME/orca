@@ -122,7 +122,7 @@ def test_move_to_next_cell_after_table_jump(writer: NativeAppSession) -> None:
     _start(writer)
     assert _move(writer, ord("t"))[1] == "Beans $l April $l"
     result = _move(writer, keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
-    assert result == (["April", "Row 1, column 2."], "Row 1, column 2.")
+    assert result == (["April", "Row 1, column 2."], "April $l")
 
 
 @pytest.mark.parametrize("clear_column_first", [True, False], ids=["clear-column", "clear-row"])
@@ -193,9 +193,8 @@ def test_read_only_cell(writer: NativeAppSession) -> None:
     _move(writer, keyboard.KEYSYM_RIGHT, *modifiers)
     keyboard.press_chord(list(modifiers), keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(writer, wait_async=True, quiescence=0.25)
-    location = "Row 2, column 2."
-    assert [line.full for line in brailled[-2:]] == ["March", location]
-    assert spoken == ["March", location]
+    assert brailled[-1].full == "March"
+    assert spoken == ["March", "Row 2, column 2."]
 
 
 @pytest.mark.parametrize("browse", [False, True], ids=["focus", "browse"])
@@ -216,7 +215,7 @@ def test_move_between_cells(writer: NativeAppSession, browse: bool) -> None:
         (keyboard.KEYSYM_LEFT, "Peas", "Row 2, column 1."),
         (keyboard.KEYSYM_UP, "Beans", "Row 1, column 1."),
     ):
-        helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l", location])
+        helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l"])
 
 
 def test_first_and_last_cell(writer: NativeAppSession) -> None:
@@ -231,7 +230,7 @@ def test_first_and_last_cell(writer: NativeAppSession) -> None:
         (keyboard.KEYSYM_END, "March", "Row 2, column 2."),
         (keyboard.KEYSYM_HOME, "Beans", "Row 1, column 1."),
     ):
-        helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l", location])
+        helpers.check_table_navigation(writer, key, [cell, location], [f"{cell} $l"])
 
 
 def test_arrow_through_table_in_focus_mode(writer: NativeAppSession) -> None:

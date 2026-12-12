@@ -47,19 +47,12 @@ def test_first_and_last_cell(web_table_declared_size: BrowserSession) -> None:
 
     keyboard.press_chord(modifiers, keyboard.KEYSYM_END)
     assert helpers.capture(session) == (
-        ["Office column header Boston", "Row 3, column 3."],
-        [
-            helpers.BrailleLine(1, "Boston", "Boston", "\x00" * 6),
-            helpers.BrailleLine(0, "Row 3, column 3.", "Row 3, column 3.", "\x00" * 16),
-        ],
+        ["Office column header Boston", "Row 100, column 10."],
+        [helpers.BrailleLine(1, "Boston", "Boston", "\x00" * 6)],
     )
 
     keyboard.press_chord(modifiers, keyboard.KEYSYM_HOME)
     assert helpers.capture(session) == (
         ["Name", "column header", "Row 1, column 1."],
-        [
-            helpers.BrailleLine(1, "Boston", "Boston", "\x00" * 6),
-            helpers.BrailleLine(1, "Name", "Name", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 1, column 1.", "Row 1, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Name", "Name", "\x00" * 4)],
     )

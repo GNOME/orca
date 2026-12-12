@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
+from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -37,6 +38,16 @@ def _table_nav(key: int) -> None:
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], key)
 
 
+# https://crbug.com/40903310
+_CHROMIUM_COLUMN_INDEX = pytest.mark.xfail(
+    browser.selected_browser() == "chromium",
+    reason="Chromium reports the wrong column index for cells beside a cell that spans rows",
+    raises=AssertionError,
+    strict=True,
+)
+
+
+@_CHROMIUM_COLUMN_INDEX
 @pytest.mark.native_app
 def test_navigation_around_a_missing_cell(web_missing_cells: BrowserSession) -> None:
     """Tests cell navigation across a missing cell from each side."""
@@ -55,10 +66,7 @@ def test_navigation_around_a_missing_cell(web_missing_cells: BrowserSession) -> 
     _table_nav(keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["Type", "column header", "Row 1, column 2."],
-        [
-            helpers.BrailleLine(1, "Type", "Type", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 1, column 2.", "Row 1, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Type", "Type", "\x00" * 4)],
     )
 
     # Down from the "Type" header skips the missing cell to the body cell below it.
@@ -71,43 +79,26 @@ def test_navigation_around_a_missing_cell(web_missing_cells: BrowserSession) -> 
             ["Type column header Input", "Row 3, column 2."],
             firefox=["Input", "Row 3, column 2."],
         ),
-        [
-            helpers.BrailleLine(1, "Type", "Type", "\x00" * 4),
-            helpers.BrailleLine(1, "Input", "Input", "\x00" * 5),
-            helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Input", "Input", "\x00" * 5)],
     )
 
     # Up from "Input" skips the missing cell back to the header above it.
     _table_nav(keyboard.KEYSYM_UP)
     assert helpers.capture(session) == (
         ["Type", "column header", "Row 1, column 2."],
-        [
-            helpers.BrailleLine(1, "Input", "Input", "\x00" * 5),
-            helpers.BrailleLine(1, "Type", "Type", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 1, column 2.", "Row 1, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Type", "Type", "\x00" * 4)],
     )
 
     _table_nav(keyboard.KEYSYM_LEFT)
     assert helpers.capture(session) == (
         ["Model", "column header", "Row 1, column 1."],
-        [
-            helpers.BrailleLine(1, "Type", "Type", "\x00" * 4),
-            helpers.BrailleLine(1, "Model", "Model", "\x00" * 5),
-            helpers.BrailleLine(0, "Row 1, column 1.", "Row 1, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Model", "Model", "\x00" * 5)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Gemini Pro", "Row 2, column 1.", "Cell spans 3 rows"],
-        [
-            helpers.BrailleLine(1, "Model", "Model", "\x00" * 5),
-            helpers.BrailleLine(1, "Gemini Pro", "Gemini Pro", "\x00" * 10),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-            helpers.BrailleLine(0, "Cell spans 3 rows", "Cell spans 3 rows", "\x00" * 17),
-        ],
+        [helpers.BrailleLine(1, "Gemini Pro", "Gemini Pro", "\x00" * 10)],
     )
 
     # Right from "Gemini Pro" skips the missing cells in its own row to the first real cell
@@ -120,9 +111,5 @@ def test_navigation_around_a_missing_cell(web_missing_cells: BrowserSession) -> 
             ["Input", "Row 3, column 2."],
             firefox=["Type column header Input", "Row 3, column 2."],
         ),
-        [
-            helpers.BrailleLine(1, "Gemini Pro", "Gemini Pro", "\x00" * 10),
-            helpers.BrailleLine(1, "Input", "Input", "\x00" * 5),
-            helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Input", "Input", "\x00" * 5)],
     )

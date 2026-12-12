@@ -105,40 +105,25 @@ def test_table_navigation_by_column(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Ada", "row header", "Row 2, column 1."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3)],
     )
 
     _table_nav(keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["Role column header", "Engineer", "link", "Row 2, column 2."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8)],
     )
 
     _table_nav(keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["Office column header", "London", "link", "Row 2, column 3."],
-        [
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(1, "London", "London", "\xc0" * 6),
-            helpers.BrailleLine(0, "Row 2, column 3.", "Row 2, column 3.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "London", "London", "\xc0" * 6)],
     )
 
     _table_nav(keyboard.KEYSYM_LEFT)
     assert helpers.capture(session) == (
         ["Role column header", "Engineer", "link", "Row 2, column 2."],
-        [
-            helpers.BrailleLine(1, "London", "London", "\xc0" * 6),
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8)],
     )
 
 
@@ -158,40 +143,25 @@ def test_table_navigation_by_row(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Ada", "row header", "Row 2, column 1."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3)],
     )
 
     _table_nav(keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["Role column header", "Engineer", "link", "Row 2, column 2."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Grace row header Admiral", "Row 3, column 2."],
-        [
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(1, "Admiral", "Admiral", "\x00" * 7),
-            helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Admiral", "Admiral", "\x00" * 7)],
     )
 
     _table_nav(keyboard.KEYSYM_UP)
     assert helpers.capture(session) == (
         ["Ada row header", "Engineer", "link", "Row 2, column 2."],
-        [
-            helpers.BrailleLine(1, "Admiral", "Admiral", "\x00" * 7),
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8)],
     )
 
 
@@ -213,13 +183,7 @@ def test_table_navigation_across_spanned_cells(web_tables: BrowserSession) -> No
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Block", "Row 2, column 1.", "Cell spans 2 rows 2 columns"],
-        [
-            helpers.BrailleLine(1, "Block", "Block", "\x00" * 5),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-            helpers.BrailleLine(
-                0, "Cell spans 2 rows 2 columns", "Cell spans 2 rows 2 columns", "\x00" * 27
-            ),
-        ],
+        [helpers.BrailleLine(1, "Block", "Block", "\x00" * 5)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
@@ -227,12 +191,7 @@ def test_table_navigation_across_spanned_cells(web_tables: BrowserSession) -> No
     _table_nav(keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["Q column header Wide", "Row 4, column 2.", "Cell spans 2 columns"],
-        [
-            helpers.BrailleLine(1, "Three", "Three", "\x00" * 5),
-            helpers.BrailleLine(1, "Wide", "Wide", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 4, column 2.", "Row 4, column 2.", "\x00" * 16),
-            helpers.BrailleLine(0, "Cell spans 2 columns", "Cell spans 2 columns", "\x00" * 20),
-        ],
+        [helpers.BrailleLine(1, "Wide", "Wide", "\x00" * 4)],
     )
 
     _table_nav(keyboard.KEYSYM_LEFT)
@@ -240,12 +199,7 @@ def test_table_navigation_across_spanned_cells(web_tables: BrowserSession) -> No
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Tall", "Row 5, column 1.", "Cell spans 2 rows"],
-        [
-            helpers.BrailleLine(1, "Three", "Three", "\x00" * 5),
-            helpers.BrailleLine(1, "Tall", "Tall", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 5, column 1.", "Row 5, column 1.", "\x00" * 16),
-            helpers.BrailleLine(0, "Cell spans 2 rows", "Cell spans 2 rows", "\x00" * 17),
-        ],
+        [helpers.BrailleLine(1, "Tall", "Tall", "\x00" * 4)],
     )
 
 
@@ -572,21 +526,13 @@ def test_first_and_last_cell(web_tables: BrowserSession) -> None:
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
     assert helpers.capture(session) == (
         ["blank", "Row 1, column 1."],
-        [
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(1, "", "", None),
-            helpers.BrailleLine(0, "Row 1, column 1.", "Row 1, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "", "", None)],
     )
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_END)
     assert helpers.capture(session) == (
         ["Grace row header Office column header", "Boston", "link", "Row 3, column 3."],
-        [
-            helpers.BrailleLine(1, "", "", None),
-            helpers.BrailleLine(1, "Boston", "Boston", "\xc0" * 6),
-            helpers.BrailleLine(0, "Row 3, column 3.", "Row 3, column 3.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Boston", "Boston", "\xc0" * 6)],
     )
 
 
@@ -607,20 +553,13 @@ def test_row_and_column_extremes(web_tables: BrowserSession) -> None:
     _orca_table_nav(session, keyboard.KEYSYM_LEFT)
     assert helpers.capture(session) == (
         ["Ada", "row header", "Row 2, column 1."],
-        [
-            helpers.BrailleLine(1, "Engineer", "Engineer", "\xc0" * 8),
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3)],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_LEFT)
     assert helpers.capture(session) == (
         ["Beginning of row."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(0, "Beginning of row.", "Beginning of row.", "\x00" * 17),
-        ],
+        [helpers.BrailleLine(0, "Beginning of row.", "Beginning of row.", "\x00" * 17)],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_RIGHT)
@@ -629,17 +568,13 @@ def test_row_and_column_extremes(web_tables: BrowserSession) -> None:
         [
             helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
             helpers.BrailleLine(1, "London", "London", "\xc0" * 6),
-            helpers.BrailleLine(0, "Row 2, column 3.", "Row 2, column 3.", "\x00" * 16),
         ],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["End of row."],
-        [
-            helpers.BrailleLine(1, "London", "London", "\xc0" * 6),
-            helpers.BrailleLine(0, "End of row.", "End of row.", "\x00" * 11),
-        ],
+        [helpers.BrailleLine(0, "End of row.", "End of row.", "\x00" * 11)],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_UP)
@@ -648,17 +583,13 @@ def test_row_and_column_extremes(web_tables: BrowserSession) -> None:
         [
             helpers.BrailleLine(1, "London", "London", "\xc0" * 6),
             helpers.BrailleLine(1, "Office", "Office", "\x00" * 6),
-            helpers.BrailleLine(0, "Row 1, column 3.", "Row 1, column 3.", "\x00" * 16),
         ],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_UP)
     assert helpers.capture(session) == (
         ["Top of column."],
-        [
-            helpers.BrailleLine(1, "Office", "Office", "\x00" * 6),
-            helpers.BrailleLine(0, "Top of column.", "Top of column.", "\x00" * 14),
-        ],
+        [helpers.BrailleLine(0, "Top of column.", "Top of column.", "\x00" * 14)],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_DOWN)
@@ -667,17 +598,13 @@ def test_row_and_column_extremes(web_tables: BrowserSession) -> None:
         [
             helpers.BrailleLine(1, "Office", "Office", "\x00" * 6),
             helpers.BrailleLine(1, "Boston", "Boston", "\xc0" * 6),
-            helpers.BrailleLine(0, "Row 3, column 3.", "Row 3, column 3.", "\x00" * 16),
         ],
     )
 
     _orca_table_nav(session, keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Bottom of column."],
-        [
-            helpers.BrailleLine(1, "Boston", "Boston", "\xc0" * 6),
-            helpers.BrailleLine(0, "Bottom of column.", "Bottom of column.", "\x00" * 17),
-        ],
+        [helpers.BrailleLine(0, "Bottom of column.", "Bottom of column.", "\x00" * 17)],
     )
 
 
@@ -696,10 +623,7 @@ def test_navigation_boundary_messages(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_LEFT)
     assert helpers.capture(session) == (
         ["Beginning of row."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(0, "Beginning of row.", "Beginning of row.", "\x00" * 17),
-        ],
+        [helpers.BrailleLine(0, "Beginning of row.", "Beginning of row.", "\x00" * 17)],
     )
 
     _table_nav(keyboard.KEYSYM_RIGHT)
@@ -709,10 +633,7 @@ def test_navigation_boundary_messages(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["End of row."],
-        [
-            helpers.BrailleLine(1, "London", "London", "\xc0" * 6),
-            helpers.BrailleLine(0, "End of row.", "End of row.", "\x00" * 11),
-        ],
+        [helpers.BrailleLine(0, "End of row.", "End of row.", "\x00" * 11)],
     )
 
     _table_nav(keyboard.KEYSYM_UP)
@@ -720,10 +641,7 @@ def test_navigation_boundary_messages(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_UP)
     assert helpers.capture(session) == (
         ["Top of column."],
-        [
-            helpers.BrailleLine(1, "Office", "Office", "\x00" * 6),
-            helpers.BrailleLine(0, "Top of column.", "Top of column.", "\x00" * 14),
-        ],
+        [helpers.BrailleLine(0, "Top of column.", "Top of column.", "\x00" * 14)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
@@ -733,10 +651,7 @@ def test_navigation_boundary_messages(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Bottom of column."],
-        [
-            helpers.BrailleLine(1, "Boston", "Boston", "\xc0" * 6),
-            helpers.BrailleLine(0, "Bottom of column.", "Bottom of column.", "\x00" * 17),
-        ],
+        [helpers.BrailleLine(0, "Bottom of column.", "Bottom of column.", "\x00" * 17)],
     )
 
 
@@ -757,13 +672,12 @@ def test_toggle_table_navigation(web_tables: BrowserSession) -> None:
         assert helpers.capture(session) == (
             ["Table navigation disabled."],
             [
-                helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
                 helpers.BrailleLine(
                     0,
                     "Table navigation disabled.",
                     "Table navigation disabled.",
                     "\x00" * 26,
-                ),
+                )
             ],
         )
 
@@ -853,39 +767,25 @@ def test_nested_column_headers_into_body(web_tables: BrowserSession) -> None:
         [
             helpers.BrailleLine(1, "", "", None),
             helpers.BrailleLine(1, "Standard", "Standard", "\x00" * 8),
-            helpers.BrailleLine(0, "Row 1, column 2.", "Row 1, column 2.", "\x00" * 16),
-            helpers.BrailleLine(0, "Cell spans 2 columns", "Cell spans 2 columns", "\x00" * 20),
         ],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Input", "column header", "Row 2, column 2."],
-        [
-            helpers.BrailleLine(1, "Standard", "Standard", "\x00" * 8),
-            helpers.BrailleLine(1, "Input", "Input", "\x00" * 5),
-            helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Input", "Input", "\x00" * 5)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Gemini Pro row header 1.00", "Row 3, column 2."],
-        [
-            helpers.BrailleLine(1, "Input", "Input", "\x00" * 5),
-            helpers.BrailleLine(1, "1.00", "1.00", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "1.00", "1.00", "\x00" * 4)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Gemini Flash row header 0.10", "Row 4, column 2."],
-        [
-            helpers.BrailleLine(1, "1.00", "1.00", "\x00" * 4),
-            helpers.BrailleLine(1, "0.10", "0.10", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 4, column 2.", "Row 4, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "0.10", "0.10", "\x00" * 4)],
     )
 
 
@@ -906,31 +806,19 @@ def test_nested_header_corner_through_row_headers(web_tables: BrowserSession) ->
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["blank", "Row 2, column 1."],
-        [
-            helpers.BrailleLine(1, "", "", None),
-            helpers.BrailleLine(1, "", "", None),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "", "", None), helpers.BrailleLine(1, "", "", None)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Gemini Pro", "row header", "Row 3, column 1."],
-        [
-            helpers.BrailleLine(1, "", "", None),
-            helpers.BrailleLine(1, "Gemini Pro", "Gemini Pro", "\x00" * 10),
-            helpers.BrailleLine(0, "Row 3, column 1.", "Row 3, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Gemini Pro", "Gemini Pro", "\x00" * 10)],
     )
 
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Gemini Flash", "row header", "Row 4, column 1."],
-        [
-            helpers.BrailleLine(1, "Gemini Pro", "Gemini Pro", "\x00" * 10),
-            helpers.BrailleLine(1, "Gemini Flash", "Gemini Flash", "\x00" * 12),
-            helpers.BrailleLine(0, "Row 4, column 1.", "Row 4, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Gemini Flash", "Gemini Flash", "\x00" * 12)],
     )
 
 
@@ -960,11 +848,7 @@ def test_multi_level_header_order(web_tables: BrowserSession) -> None:
             ["Standard. Input column header 0.10", "Row 4, column 2."],
             firefox=["Input. Standard column header 0.10", "Row 4, column 2."],
         ),
-        [
-            helpers.BrailleLine(1, "Gemini Flash", "Gemini Flash", "\x00" * 12),
-            helpers.BrailleLine(1, "0.10", "0.10", "\x00" * 4),
-            helpers.BrailleLine(0, "Row 4, column 2.", "Row 4, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "0.10", "0.10", "\x00" * 4)],
     )
 
 
@@ -984,11 +868,7 @@ def test_dynamic_column_headers(web_tables: BrowserSession) -> None:
         _table_nav(keyboard.KEYSYM_RIGHT)
         assert helpers.capture(session) == (
             ["90", "Row 2, column 2."],
-            [
-                helpers.BrailleLine(1, "Liu", "Liu", "\x00" * 3),
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-                helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-            ],
+            [helpers.BrailleLine(1, "90", "90", "\x00" * 2)],
         )
 
         _table_nav(keyboard.KEYSYM_UP)
@@ -1000,13 +880,12 @@ def test_dynamic_column_headers(web_tables: BrowserSession) -> None:
         assert helpers.capture(session) == (
             ["Dynamic column header set for row 1"],
             [
-                helpers.BrailleLine(1, "Pupil", "Pupil", "\x00" * 5),
                 helpers.BrailleLine(
                     0,
                     "Dynamic column header set for row 1",
                     "Dynamic column header set for ro",
                     "\x00" * 35,
-                ),
+                )
             ],
         )
 
@@ -1016,35 +895,26 @@ def test_dynamic_column_headers(web_tables: BrowserSession) -> None:
         _table_nav(keyboard.KEYSYM_RIGHT)
         assert helpers.capture(session) == (
             ["Score column header 90", "Row 2, column 2."],
-            [
-                helpers.BrailleLine(1, "Liu", "Liu", "\x00" * 3),
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-                helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-            ],
+            [helpers.BrailleLine(1, "90", "90", "\x00" * 2)],
         )
 
         session.orca.call("TableNavigator", "ClearDynamicColumnHeadersRow", True)
         assert helpers.capture(session) == (
             ["Dynamic column header cleared."],
             [
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
                 helpers.BrailleLine(
                     0,
                     "Dynamic column header cleared.",
                     "Dynamic column header cleared.",
                     "\x00" * 30,
-                ),
+                )
             ],
         )
 
         _table_nav(keyboard.KEYSYM_DOWN)
         assert helpers.capture(session) == (
             ["blank", "Row 3, column 2."],
-            [
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-                helpers.BrailleLine(1, "", "", None),
-                helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-            ],
+            [helpers.BrailleLine(1, "90", "90", "\x00" * 2), helpers.BrailleLine(1, "", "", None)],
         )
     finally:
         session.orca.call("TableNavigator", "ClearDynamicColumnHeadersRow", False)
@@ -1080,35 +950,26 @@ def test_dynamic_row_headers(web_tables: BrowserSession) -> None:
         _table_nav(keyboard.KEYSYM_DOWN)
         assert helpers.capture(session) == (
             ["Liu row header 90", "Row 2, column 2."],
-            [
-                helpers.BrailleLine(1, "Score", "Score", "\x00" * 5),
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-                helpers.BrailleLine(0, "Row 2, column 2.", "Row 2, column 2.", "\x00" * 16),
-            ],
+            [helpers.BrailleLine(1, "90", "90", "\x00" * 2)],
         )
 
         session.orca.call("TableNavigator", "ClearDynamicRowHeadersColumn", True)
         assert helpers.capture(session) == (
             ["Dynamic row header cleared."],
             [
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
                 helpers.BrailleLine(
                     0,
                     "Dynamic row header cleared.",
                     "Dynamic row header cleared.",
                     "\x00" * 27,
-                ),
+                )
             ],
         )
 
         _table_nav(keyboard.KEYSYM_DOWN)
         assert helpers.capture(session) == (
             ["blank", "Row 3, column 2."],
-            [
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-                helpers.BrailleLine(1, "", "", None),
-                helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-            ],
+            [helpers.BrailleLine(1, "90", "90", "\x00" * 2), helpers.BrailleLine(1, "", "", None)],
         ), (
             "Late output after the failed capture: "
             f"{helpers.capture(session, wait_async=True, overall=3.0)!r}"
@@ -1134,11 +995,7 @@ def test_skip_blank_cells(web_tables: BrowserSession) -> None:
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["blank", "Row 3, column 2."],
-        [
-            helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-            helpers.BrailleLine(1, "", "", None),
-            helpers.BrailleLine(0, "Row 3, column 2.", "Row 3, column 2.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "", "", None)],
     )
 
     _table_nav(keyboard.KEYSYM_UP)
@@ -1149,11 +1006,7 @@ def test_skip_blank_cells(web_tables: BrowserSession) -> None:
         _table_nav(keyboard.KEYSYM_DOWN)
         assert helpers.capture(session) == (
             ["70", "Row 4, column 2."],
-            [
-                helpers.BrailleLine(1, "90", "90", "\x00" * 2),
-                helpers.BrailleLine(1, "70", "70", "\x00" * 2),
-                helpers.BrailleLine(0, "Row 4, column 2.", "Row 4, column 2.", "\x00" * 16),
-            ],
+            [helpers.BrailleLine(1, "70", "70", "\x00" * 2)],
         )
     finally:
         session.orca.set("TableNavigator", "SkipBlankCells", False)

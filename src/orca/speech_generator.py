@@ -2062,6 +2062,50 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
+    def _generate_table_cell_coordinates(self, obj: Atspi.Accessible) -> list[Any]:
+        if not self._context.announce_cell_coordinates:
+            return []
+
+        if not self._is_presenting_table_navigation():
+            return []
+
+        row, col = AXTable.get_cell_coordinates(obj, find_cell=True)
+        if row == -1 or col == -1:
+            return []
+
+        result = [messages.TABLE_CELL_COORDINATES % {"row": row + 1, "column": col + 1}]
+        result.extend(self.voice(SYSTEM, obj=obj))
+        return result
+
+    @log_generator_output
+    def _generate_table_cell_span(self, obj: Atspi.Accessible) -> list[Any]:
+        if not self._context.announce_cell_span:
+            return []
+
+        if not self._is_presenting_table_navigation():
+            return []
+
+        cell = AXUtilities.find_ancestor_inclusive(obj, AXUtilities.is_table_cell_or_header)
+        rowspan, colspan = AXTable.get_cell_spans(cell)
+        if rowspan <= 1 and colspan <= 1:
+            return []
+
+        result = [messages.cell_span(rowspan, colspan)]
+        result.extend(self.voice(SYSTEM, obj=obj))
+        return result
+
+    def _is_presenting_table_navigation(self) -> bool:
+        """Returns True if the presentation is the result of a table navigation command."""
+
+        if self._context.active_mode != ActivePresentationMode.TABLE_NAVIGATOR:
+            return False
+
+        if self._is_ancestor() or self._is_where_am_i():
+            return False
+
+        return self._context.content_item is None
+
+    @log_generator_output
     def _generate_table_cell_position(self, obj: Atspi.Accessible) -> list[Any]:
         if self._only_speak_displayed_text():
             return []
@@ -4068,6 +4112,14 @@ class SpeechGenerator(generator.Generator):
             return result
 
         result = self._combine_cell_results(obj)
+        if coordinates := self._generate_table_cell_coordinates(obj):
+            if result and not isinstance(result[-1], Pause):
+                result += self._generate_pause(obj)
+            result += coordinates
+        if span := self._generate_table_cell_span(obj):
+            if result and not isinstance(result[-1], Pause):
+                result += self._generate_pause(obj)
+            result += span
         return result
 
     def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[Any]:
@@ -4090,6 +4142,14 @@ class SpeechGenerator(generator.Generator):
         if result and not isinstance(result[-1], Pause):
             result += self._generate_pause(obj)
         result += self._generate_table_cell_column_index(obj)
+        if coordinates := self._generate_table_cell_coordinates(obj):
+            if result and not isinstance(result[-1], Pause):
+                result += self._generate_pause(obj)
+            result += coordinates
+        if span := self._generate_table_cell_span(obj):
+            if result and not isinstance(result[-1], Pause):
+                result += self._generate_pause(obj)
+            result += span
         result += self._generate_default_suffix(obj)
         return result
 
@@ -4130,6 +4190,14 @@ class SpeechGenerator(generator.Generator):
         if result and not isinstance(result[-1], Pause):
             result += self._generate_pause(obj)
         result += self._generate_table_cell_column_index(obj)
+        if coordinates := self._generate_table_cell_coordinates(obj):
+            if result and not isinstance(result[-1], Pause):
+                result += self._generate_pause(obj)
+            result += coordinates
+        if span := self._generate_table_cell_span(obj):
+            if result and not isinstance(result[-1], Pause):
+                result += self._generate_pause(obj)
+            result += span
         result += self._generate_default_suffix(obj)
         return result
 

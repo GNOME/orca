@@ -43,7 +43,6 @@ from . import (
     input_event_manager,
     messages,
     presentation_manager,
-    speech_presenter,
     table_navigator_command_definitions,
 )
 from .ax_object import AXObject
@@ -667,21 +666,6 @@ class TableNavigator(Extension):
 
         presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
         script.present_object(cell, offset=0, prior_obj=previous_cell)
-
-        manager = speech_presenter.get_presenter()
-        # TODO - JD: This should be part of the normal table cell presentation.
-        if manager.get_announce_cell_coordinates():
-            presentation_manager.get_manager().present_message(
-                messages.TABLE_CELL_COORDINATES % {"row": row + 1, "column": col + 1},
-            )
-
-        # TODO - JD: Ditto.
-        if manager.get_announce_cell_span():
-            rowspan, colspan = AXTable.get_cell_spans(cell)
-            if rowspan > 1 or colspan > 1:
-                presentation_manager.get_manager().present_message(
-                    messages.cell_span(rowspan, colspan),
-                )
 
     def create_preferences_grid(self) -> TableNavigationPreferencesGrid:
         """Returns the preferences grid for table navigation settings."""

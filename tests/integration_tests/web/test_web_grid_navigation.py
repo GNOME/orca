@@ -69,34 +69,26 @@ def test_table_navigation_across_grid_cells(web_grid_named_cells: BrowserSession
     _table_nav(keyboard.KEYSYM_RIGHT)
     spoken, brailled = helpers.capture(session)
     assert spoken == [_URL, "Row 1, column 2."]
-    assert brailled[-1] == helpers.BrailleLine(
-        0, "Row 1, column 2.", "Row 1, column 2.", "\x00" * 16
-    )
+    assert brailled[-1] == helpers.BrailleLine(1, _URL, _URL, "\x00" * len(_URL))
 
     _table_nav(keyboard.KEYSYM_RIGHT)
     spoken, brailled = helpers.capture(session)
     assert spoken == [_ACTIONS, "Row 1, column 3."]
-    assert brailled[-1] == helpers.BrailleLine(
-        0, "Row 1, column 3.", "Row 1, column 3.", "\x00" * 16
-    )
+    assert brailled[-1] == helpers.BrailleLine(1, _ACTIONS, _ACTIONS[:32], "\x00" * len(_ACTIONS))
 
     _table_nav(keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(session)
     assert spoken == [_URL, "Row 1, column 2."]
-    assert brailled[-1] == helpers.BrailleLine(
-        0, "Row 1, column 2.", "Row 1, column 2.", "\x00" * 16
-    )
+    assert brailled[-1] == helpers.BrailleLine(1, _URL, _URL, "\x00" * len(_URL))
 
     _table_nav(keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(session)
     assert spoken == [_TITLE, "Row 1, column 1."]
-    assert brailled[-1] == helpers.BrailleLine(
-        0, "Row 1, column 1.", "Row 1, column 1.", "\x00" * 16
-    )
+    assert brailled[-1] == helpers.BrailleLine(1, _TITLE, _TITLE, "\x00" * len(_TITLE))
 
     _table_nav(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["meeting-notes.pdf", "Row 2, column 1."]
     assert brailled[-1] == helpers.BrailleLine(
-        0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16
+        1, "meeting-notes.pdf", "meeting-notes.pdf", "\x00" * len("meeting-notes.pdf")
     )

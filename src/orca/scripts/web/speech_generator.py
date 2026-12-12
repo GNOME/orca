@@ -883,6 +883,13 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 self._context = replace(self._context, prior_obj=subject)
         self._context = original_context
 
+        if result:
+            cell = contents[0][0]
+            if coordinates := self._generate_table_cell_coordinates(cell):
+                result.append(coordinates)
+            if span := self._generate_table_cell_span(cell):
+                result.append(span)
+
         if not result:
             if self._is_say_all() or not self._context.speak_blank_lines or self._is_ancestor():
                 string = ""

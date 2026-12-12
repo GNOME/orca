@@ -1866,55 +1866,6 @@ class TestTableNavigator:
         result = navigator._get_cell_coordinates(mock_cell)
         assert result == (2, 3)
 
-    def test_present_cell_with_settings_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test _present_cell with speakCellCoordinates and speakCellSpan enabled."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        test_context.patch(
-            "orca.table_navigator.AXUtilities.is_table_cell_or_header",
-            return_value=True,
-        )
-        test_context.patch("orca.table_navigator.AXObject.grab_focus", return_value=None)
-        test_context.patch(
-            "orca.table_navigator.AXUtilities.get_descendant_supporting_text", return_value=None
-        )
-        test_context.patch("orca.table_navigator.AXObject.supports_text", return_value=False)
-        test_context.patch("orca.table_navigator.AXTable.get_cell_spans", return_value=(2, 3))
-        mock_focus_manager = test_context.Mock()
-        essential_modules["orca.focus_manager"].get_manager.return_value = mock_focus_manager
-        essential_modules["orca.messages"].TABLE_CELL_COORDINATES = "Row %(row)s, column %(column)s"
-        essential_modules["orca.messages"].cell_span.return_value = "spans 2 rows and 3 columns"
-        mock_controller = test_context.Mock()
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = mock_controller
-        mock_keybindings_class = test_context.Mock()
-        mock_keybindings_instance = test_context.Mock()
-        mock_keybindings_class.return_value = mock_keybindings_instance
-        test_context.patch(
-            "orca.table_navigator_command_definitions.keybindings.KeyBindings",
-            new=mock_keybindings_class,
-        )
-        from orca.table_navigator import TableNavigator
-
-        navigator = TableNavigator()
-        mock_script = test_context.Mock()
-        mock_script.utilities.grab_focus_when_setting_caret.return_value = False
-        test_context.patch("orca.table_navigator.AXUtilities.is_gui_cell", return_value=False)
-        mock_script.present_object = test_context.Mock()
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        mock_previous_cell = test_context.Mock(spec=Atspi.Accessible)
-        pres_manager = essential_modules["orca.presentation_manager"].get_manager()
-        pres_manager.present_message.reset_mock()
-        navigator._present_cell(mock_script, mock_cell, 1, 2, mock_previous_cell)
-        assert navigator._previous_reported_row == 1
-        assert navigator._previous_reported_col == 2
-        mock_focus_manager.set_locus_of_focus.assert_called()
-        mock_script.present_object.assert_called_once_with(
-            mock_cell,
-            offset=0,
-            prior_obj=mock_previous_cell,
-        )
-        assert pres_manager.present_message.call_count == 2
-
     def test_present_cell_with_text_descendant_and_gui_cell(
         self,
         test_context: OrcaTestContext,

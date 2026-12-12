@@ -88,7 +88,7 @@ def test_move_across_merged_cells(
         messages = [f"Row {row}, column {column}."] if coordinates else []
         if spans and span:
             messages.append(span)
-        helpers.check_table_navigation(writer, key, [text, *messages], [line, *messages])
+        helpers.check_table_navigation(writer, key, [text, *messages], [line])
 
 
 @pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"])

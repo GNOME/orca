@@ -2327,6 +2327,7 @@ class SpeechPresenter(Extension):
             speak_indentation=self.get_speak_indentation(),
             announce_cell_headers=self.get_announce_cell_headers(),
             announce_cell_coordinates=self.get_announce_cell_coordinates(),
+            announce_cell_span=self.get_announce_cell_span(),
             announce_spreadsheet_cell_coordinates=self.get_announce_spreadsheet_cell_coordinates(),
             announce_article=p.get_announce_article(),
             announce_blockquote=p.get_announce_blockquote(),

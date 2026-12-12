@@ -196,18 +196,12 @@ def test_table_container_start_and_end(web_structural_navigation: BrowserSession
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Ada", "Row 2, column 1."],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(0, "Row 2, column 1.", "Row 2, column 1.", "\x00" * 16),
-        ],
+        [helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3)],
     )
 
     assert _container_start(session) == (
         ["<", "Name", "column header", "Age", "column header", "column 2"],
-        [
-            helpers.BrailleLine(1, "Ada", "Ada", "\x00" * 3),
-            helpers.BrailleLine(1, "Name Age", "Name Age", "\x00" * 8),
-        ],
+        [helpers.BrailleLine(1, "Name Age", "Name Age", "\x00" * 8)],
     )
 
     assert _container_end(session) == (

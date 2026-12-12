@@ -95,14 +95,12 @@ def test_select_and_unselect_grid_cells(
             expected.append("not selected")
         if table_navigation:
             coordinates = f"Row {row}, column {column}."
-            line = helpers.BrailleLine(0, coordinates, coordinates, "\x00" * len(coordinates))
         else:
             coordinates = f"column {column}" if horizontal else f"row {row}"
-            full = f" {header} column header {text}"
-            line = helpers.BrailleLine(1, full, text, "\x00" * len(full))
         expected.append(coordinates)
+        full = f" {header} column header {text}"
         assert " ".join(spoken) == " ".join(expected)
-        assert brailled[-1] == line
+        assert brailled[-1] == helpers.BrailleLine(1, full, text, "\x00" * len(full))
 
     for key, text, header, column, expected in (
         (None, "Reading", "Morning", 1, "selected"),
@@ -113,16 +111,11 @@ def test_select_and_unselect_grid_cells(
         if key is not None:
             keyboard.press_chord(modifiers, key)
             spoken, brailled = helpers.capture(session)
-            if table_navigation:
-                coordinates = f"Row 2, column {column}."
-                line = helpers.BrailleLine(0, coordinates, coordinates, "\x00" * len(coordinates))
-            else:
-                coordinates = f"column {column}"
-                full = f" {header} column header {text}"
-                line = helpers.BrailleLine(1, full, text, "\x00" * len(full))
+            coordinates = f"Row 2, column {column}." if table_navigation else f"column {column}"
+            full = f" {header} column header {text}"
             state = "not selected " if expected == "selected" else ""
             assert " ".join(spoken) == f"{header} column header {text} {state}{coordinates}"
-            assert brailled[-1] == line
+            assert brailled[-1] == helpers.BrailleLine(1, full, text, "\x00" * len(full))
         keyboard.tap_key(keyboard.KEYSYM_SPACE)
         spoken, brailled = helpers.capture(session)
         assert spoken == [expected]
@@ -132,11 +125,6 @@ def test_select_and_unselect_grid_cells(
     spoken, brailled = helpers.capture(session)
     coordinates = "Row 2, column 1." if table_navigation else "column 1"
     assert " ".join(spoken) == f"Morning column header Reading not selected {coordinates}"
-    if table_navigation:
-        assert brailled[-1] == helpers.BrailleLine(
-            0, coordinates, coordinates, "\x00" * len(coordinates)
-        )
-    else:
-        assert brailled[-1] == helpers.BrailleLine(
-            1, " Morning column header Reading", "Reading", "\x00" * 30
-        )
+    assert brailled[-1] == helpers.BrailleLine(
+        1, " Morning column header Reading", "Reading", "\x00" * 30
+    )
