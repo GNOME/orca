@@ -45,25 +45,10 @@ class Script(default.Script):
     def get_utilities(self) -> Utilities:
         return Utilities(self)
 
-    def _on_caret_moved(self, event: Atspi.Event) -> bool:
-        """Callback for object:text-caret-moved accessibility events."""
-
-        if AXUtilities.is_accelerator_label(event.source):
-            msg = "QT: Ignoring event due to role."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
-        return super()._on_caret_moved(event)
-
     def _on_focused_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:focused accessibility events."""
 
         if not event.detail1:
-            return True
-
-        if AXUtilities.is_accelerator_label(event.source):
-            msg = "QT: Ignoring event due to role."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
         frame = self.utilities.top_level_object(event.source)
