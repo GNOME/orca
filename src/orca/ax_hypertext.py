@@ -94,16 +94,17 @@ class AXHypertext:
     def get_link_start_offset(obj: Atspi.Accessible) -> int:
         """Returns the start offset of obj in the associated text."""
 
-        key = ax_cache_manager.get_object_key(obj)
-        cached = AXHypertext._CACHE.get(AXHypertext._LINK_START, key)
-        if cached is not ax_cache_manager.MISSING:
-            return cached
-
-        if isinstance(obj, Atspi.Hyperlink):
+        # Unlike an accessible object, a hyperlink object's hash is its address, which can be
+        # given to another hyperlink object once the first is freed.
+        if is_hyperlink := isinstance(obj, Atspi.Hyperlink):
             link = obj
             if debug.debugLevel <= debug.LEVEL_INFO:
                 obj = Atspi.Hyperlink.get_object(link, 0)
         else:
+            key = ax_cache_manager.get_object_key(obj)
+            cached = AXHypertext._CACHE.get(AXHypertext._LINK_START, key)
+            if cached is not ax_cache_manager.MISSING:
+                return cached
             link = Atspi.Accessible.get_hyperlink(obj)
 
         if link is None:
@@ -120,7 +121,9 @@ class AXHypertext:
 
         tokens = ["AXHypertext: Start offset of", obj, "is", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        AXHypertext._CACHE.set(AXHypertext._LINK_START, key, offset)
+        if not is_hyperlink:
+            key = ax_cache_manager.get_object_key(obj)
+            AXHypertext._CACHE.set(AXHypertext._LINK_START, key, offset)
         return offset
 
     @staticmethod
