@@ -138,6 +138,7 @@ orca_integration_tests = {
     'integration_tests/writer/test_writer_merged_cells.py',
     'integration_tests/writer/test_writer_page_reading.py',
     'integration_tests/writer/test_writer_structural_navigation.py',
+    'integration_tests/writer/test_writer_text_attributes.py',
   ],
   'pdf': [
     'integration_tests/pdf/test_pdf_document_objects.py',
@@ -391,6 +392,7 @@ test_timeouts = {
   'test_writer_merged_cells': 420,
   'test_writer_page_reading': 180,
   'test_writer_structural_navigation': 180,
+  'test_writer_text_attributes': 300,
   'test_dolphin': 300,
   'test_nautilus': 300,
   'test_web_clipboard': 180,

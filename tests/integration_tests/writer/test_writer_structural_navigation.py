@@ -294,6 +294,57 @@ def test_tab_between_cells(writer: NativeAppSession) -> None:
         )
 
 
+_REPEATED_HEADERS = pytest.mark.xfail(
+    reason="Tab and the arrow keys repeat headers which have not changed",
+    raises=AssertionError,
+    strict=True,
+)
+
+
+def _set_dynamic_headers(writer: NativeAppSession) -> None:
+    _start(writer, browse=False)
+    _move_to_heading_before_table(writer)
+    assert _move(writer, keyboard.KEYSYM_DOWN)[1] == "Beans $l"
+    helpers.check_dynamic_header_command(
+        writer, keyboard.KEYSYM_R, "Dynamic column header set for row 1"
+    )
+    helpers.check_dynamic_header_command(
+        writer, keyboard.KEYSYM_C, "Dynamic row header set for column A"
+    )
+
+
+@_REPEATED_HEADERS
+def test_tab_between_cells_with_dynamic_headers(writer: NativeAppSession) -> None:
+    """Tests Tab and Shift+Tab between cells with dynamic headers."""
+
+    _set_dynamic_headers(writer)
+    shift = (keyboard.KEYSYM_SHIFT_L,)
+    for modifiers, speech, cell in (
+        ((), ["column 2"], "April"),
+        ((), ["Beans column header", "row 2", "column 1"], "Peas"),
+        ((), ["April column header", "column 2"], "March"),
+        (shift, ["Beans column header", "column 1"], "Peas"),
+        (shift, ["Beans row header", "row 1", "column 2"], "April"),
+        (shift, ["column 1"], "Beans"),
+    ):
+        assert _move(writer, keyboard.KEYSYM_TAB, *modifiers) == ([*speech, cell], f"{cell} $l")
+
+
+@_REPEATED_HEADERS
+def test_arrow_between_cells_with_dynamic_headers(writer: NativeAppSession) -> None:
+    """Tests Down and Up between cells with dynamic headers."""
+
+    _set_dynamic_headers(writer)
+    for key, speech, cell in (
+        (keyboard.KEYSYM_DOWN, ["row 2"], "Peas"),
+        (keyboard.KEYSYM_UP, ["row 1"], "Beans"),
+        (keyboard.KEYSYM_TAB, ["column 2"], "April"),
+        (keyboard.KEYSYM_DOWN, ["Peas row header", "row 2"], "March"),
+        (keyboard.KEYSYM_UP, ["Beans row header", "row 1"], "April"),
+    ):
+        assert _move(writer, key) == ([*speech, cell], f"{cell} $l")
+
+
 @pytest.mark.parametrize("browse", [False, True], ids=["focus", "browse"])
 def test_read_across_plain_page_break(writer: NativeAppSession, browse: bool) -> None:
     """Reads between body paragraphs on successive pages without a header or footer."""

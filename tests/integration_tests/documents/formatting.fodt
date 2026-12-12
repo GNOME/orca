@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text"
+    xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+    xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+  <office:styles>
+    <style:default-style style:family="paragraph">
+      <style:text-properties fo:language="en" fo:country="US"/>
+    </style:default-style>
+  </office:styles>
+  <office:automatic-styles>
+    <style:style style:name="Bold" style:family="text">
+      <style:text-properties fo:font-weight="bold"/>
+    </style:style>
+    <style:style style:name="Italic" style:family="text">
+      <style:text-properties fo:font-style="italic"/>
+    </style:style>
+    <style:style style:name="Underline" style:family="text">
+      <style:text-properties style:text-underline-style="solid" style:text-underline-width="auto" style:text-underline-color="font-color"/>
+    </style:style>
+    <style:style style:name="BoldItalic" style:family="text">
+      <style:text-properties fo:font-weight="bold" fo:font-style="italic"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p>Garden notes.</text:p>
+    <text:p>Water the <text:span text:style-name="Bold">tomato</text:span> bed daily.</text:p>
+    <text:p>Pick the <text:span text:style-name="Italic">basil</text:span> leaves often.</text:p>
+    <text:p>Check the <text:span text:style-name="Underline">bean</text:span> poles weekly.</text:p>
+    <text:p>Mulch the <text:span text:style-name="BoldItalic">squash</text:span> patch well.</text:p>
+    <text:p>See the <text:a xlink:type="simple" xlink:href="https://example.com/seeds">seed list</text:a> and the <text:a xlink:type="simple" xlink:href="https://example.com/tools">tool shed</text:a> notes.</text:p>
+    <text:p>Order from the <text:a xlink:type="simple" xlink:href="https://example.com/catalog"><text:span text:style-name="Bold">catalog</text:span></text:a> soon.</text:p>
+  </office:text></office:body>
+</office:document>
