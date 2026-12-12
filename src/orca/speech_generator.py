@@ -4406,26 +4406,25 @@ class SpeechGenerator(generator.Generator):
     ) -> list[str]:
         """Returns descriptions for presentable attribute changes between two runs."""
 
-        allowed = set(text_attribute_manager.get_manager().get_resolved_attributes_to_speak())
-        allowed.discard(AXTextAttribute.TEXT_DECORATION)
-        allowed.discard(AXTextAttribute.INVALID)
-        allowed -= exclude
+        excluded = exclude | {AXTextAttribute.TEXT_DECORATION, AXTextAttribute.INVALID}
+        allowed = [
+            attr
+            for attr in text_attribute_manager.get_manager().get_resolved_attributes_to_speak()
+            if attr not in excluded
+        ]
 
-        descriptions: list[str] = []
-        seen: set[AXTextAttribute] = set()
-        for key in set(prev_attrs) | set(curr_attrs):
+        descriptions: dict[AXTextAttribute, str] = {}
+        for key in sorted(set(prev_attrs) | set(curr_attrs)):
             if prev_attrs.get(key) == curr_attrs.get(key):
                 continue
             attr = AXTextAttribute.from_string(key)
-            if attr is None or attr not in allowed or attr in seen:
+            if attr is None or attr not in allowed or attr in descriptions:
                 continue
-            seen.add(attr)
-            if desc := attr.get_change_description(
+            descriptions[attr] = attr.get_change_description(
                 curr_attrs.get(key), self._context.use_color_names
-            ):
-                descriptions.append(desc)
+            )
 
-        return descriptions
+        return [desc for attr in allowed if (desc := descriptions.get(attr))]
 
     # TODO - JD: generate_line duplicates _generate_text_line. speak_line (the sole
     # caller of generate_line) should be consolidated with the _generate_text_line

@@ -73,11 +73,6 @@ _LINK_FONT = [*_FONT[:2], "foreground color: navy", *_FONT[3:]]
 _UNDERLINE = ["text decoration: underline", "underline: single"]
 
 
-_FORMATTING_ORDER = pytest.mark.xfail(
-    reason="The order in which several formatting changes are announced varies",
-    raises=AssertionError,
-    strict=False,
-)
 _READ_ONLY_LINKS = pytest.mark.xfail(
     reason="Links are not presented in a read-only document",
     raises=AssertionError,
@@ -131,7 +126,6 @@ def test_lines_without_formatting_changes(writer: NativeAppSession) -> None:
     assert _lines(writer) == [*_PLAIN_LINES, *_LINK_LINES]
 
 
-@_FORMATTING_ORDER
 @pytest.mark.parametrize("mode", ["editable-only", "always"])
 def test_lines_with_formatting_changes(writer: NativeAppSession, mode: str) -> None:
     """Tests moving by line with formatting changes."""
@@ -150,7 +144,6 @@ def test_read_only_lines_without_formatting_changes(writer: NativeAppSession, mo
     assert _lines(writer) == [*_PLAIN_LINES, *_LINK_LINES]
 
 
-@_FORMATTING_ORDER
 def test_read_only_lines_with_formatting_changes(writer: NativeAppSession) -> None:
     """Tests moving by line with formatting changes in a read-only document."""
 
