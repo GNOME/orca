@@ -82,7 +82,7 @@ def test_structural_navigation_by_table(web_tables: BrowserSession, speak_positi
 
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_T)
         assert helpers.capture(session) == (
-            ["T", "leaving table.", "table with 3 rows 3 columns"],
+            ["T", "leaving table.", "table with 3 rows 3 columns", "Role", "Office"],
             [helpers.BrailleLine(1, "", "", None)],
         )
     finally:
@@ -709,7 +709,7 @@ def test_nested_header_corner_boundaries(web_tables: BrowserSession) -> None:
 
     _enter_third_table(session)
     assert helpers.capture(session) == (
-        ["t", "leaving table.", "table with 5 rows 5 columns"],
+        ["t", "leaving table.", "table with 5 rows 5 columns", "Standard", "Premium"],
         [helpers.BrailleLine(1, "", "", None)],
     )
 

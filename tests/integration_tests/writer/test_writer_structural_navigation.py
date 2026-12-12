@@ -112,8 +112,8 @@ def test_jump_to_table(writer: NativeAppSession) -> None:
     assert spoken[-2:] == ["column 2", "April"]
     assert line == "April $l"
     spoken, line = _move(writer, ord("t"), keyboard.KEYSYM_SHIFT_L)
-    assert spoken[-4:] == ["Wrapping to bottom.", "Beans", "A1 April", "B1"]
-    assert line == "Beans $l April $l"
+    assert spoken[-3:] == ["Wrapping to bottom.", "Beans", "A1"]
+    assert line == "Beans $l"
 
 
 def test_move_to_next_cell_after_table_jump(writer: NativeAppSession) -> None:
@@ -294,13 +294,6 @@ def test_tab_between_cells(writer: NativeAppSession) -> None:
         )
 
 
-_REPEATED_HEADERS = pytest.mark.xfail(
-    reason="Tab and the arrow keys repeat headers which have not changed",
-    raises=AssertionError,
-    strict=True,
-)
-
-
 def _set_dynamic_headers(writer: NativeAppSession) -> None:
     _start(writer, browse=False)
     _move_to_heading_before_table(writer)
@@ -313,7 +306,6 @@ def _set_dynamic_headers(writer: NativeAppSession) -> None:
     )
 
 
-@_REPEATED_HEADERS
 def test_tab_between_cells_with_dynamic_headers(writer: NativeAppSession) -> None:
     """Tests Tab and Shift+Tab between cells with dynamic headers."""
 
@@ -330,7 +322,6 @@ def test_tab_between_cells_with_dynamic_headers(writer: NativeAppSession) -> Non
         assert _move(writer, keyboard.KEYSYM_TAB, *modifiers) == ([*speech, cell], f"{cell} $l")
 
 
-@_REPEATED_HEADERS
 def test_arrow_between_cells_with_dynamic_headers(writer: NativeAppSession) -> None:
     """Tests Down and Up between cells with dynamic headers."""
 

@@ -412,8 +412,10 @@ class AXUtilitiesTable:
 
         if prior_cell is None:
             _last_row, last_column = AXTable.get_last_cell_coordinates()
+        elif AXUtilitiesTable.get_table(prior_cell) != AXUtilitiesTable.get_table(cell):
+            return True
         else:
-            last_column = AXTable.get_cell_coordinates(prior_cell)[1]
+            last_column = AXTable.get_cell_coordinates(prior_cell, find_cell=True)[1]
 
         return column != last_column
 
@@ -430,8 +432,10 @@ class AXUtilitiesTable:
 
         if prior_cell is None:
             last_row, _last_column = AXTable.get_last_cell_coordinates()
+        elif AXUtilitiesTable.get_table(prior_cell) != AXUtilitiesTable.get_table(cell):
+            return True
         else:
-            last_row = AXTable.get_cell_coordinates(prior_cell)[0]
+            last_row = AXTable.get_cell_coordinates(prior_cell, find_cell=True)[0]
         return row != last_row
 
     @staticmethod
