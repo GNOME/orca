@@ -544,7 +544,14 @@ _gtk_text_view_repeated_symbols = _make_native_app_fixture(
     gtk3_text_view,
     name="gtk_text_view_repeated_symbols",
     required_font=gtk3_text_view.FONT_FAMILY,
-    lines=("Start.", "🎵" * 10, "🎵\ufeff" * 10, "End."),
+    lines=(
+        "Start.",
+        "🎵" * 10,
+        "🎵\ufeff" * 10,
+        "abcdefghij",
+        "\ufeff".join("abcdefghij"),
+        "End.",
+    ),
 )
 _gtk_announcement = _make_native_app_fixture(gtk3_announcement, scope="function")
 _gtk_buttons = _make_native_app_fixture(gtk3_buttons)

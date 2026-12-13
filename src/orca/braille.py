@@ -1293,6 +1293,7 @@ class _AccessibleTextRegion(Region):
     _eol: str = ""
     _indicate_links: bool = True
     _has_selection_indicator: bool = False
+    _zero_width_offsets: frozenset[int] = frozenset()
 
     def has_selection_indicator(self) -> bool:
         """Returns whether the last rendered mask includes a selection indicator."""
@@ -1352,7 +1353,7 @@ class _AccessibleTextRegion(Region):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return ""
 
-        string_length = len(self._raw_line) - len(self._label)
+        string_length = len(self._raw_line) - len(self._label) + len(self._zero_width_offsets)
         line_end_offset = self.line_offset + string_length
         region_mask = [INDICATOR_NONE] * string_length
 
@@ -1428,6 +1429,11 @@ class _AccessibleTextRegion(Region):
                 for i in range(mask_start, mask_end):
                     region_mask[i] |= selection_indicator
 
+        if self._zero_width_offsets:
+            region_mask = [
+                mask for i, mask in enumerate(region_mask) if i not in self._zero_width_offsets
+            ]
+
         if self._contracted:
             # A contracted self.string already includes the EOL marker, which the code below
             # pads for unconditionally; size the buffer to just the translated text so the EOL
@@ -1460,6 +1466,8 @@ class _AccessibleTextRegion(Region):
 
 class Text(_AccessibleTextRegion):
     """Region backed by accessible text with caret routing support."""
+
+    _ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
     def __init__(
         self,
@@ -1526,6 +1534,12 @@ class Text(_AccessibleTextRegion):
         cursor_offset = min(self.caret_offset - self.line_offset, len(string))
         self._max_caret_offset = self.line_offset + len(string)
 
+        self._zero_width_offsets = frozenset(
+            i for i, char in enumerate(string) if char == Text._ZERO_WIDTH_NO_BREAK_SPACE
+        )
+        cursor_offset = self._without_zero_width_offsets(cursor_offset)
+        string = string.replace(Text._ZERO_WIDTH_NO_BREAK_SPACE, "")
+
         if label and label != string:
             self._label = label + " "
         else:
@@ -1544,6 +1558,20 @@ class Text(_AccessibleTextRegion):
             f"start offset:{self._start_offset}, line offset:{self.line_offset}"
         )
 
+    def _without_zero_width_offsets(self, offset: int) -> int:
+        """Returns offset minus the zero-width no-break spaces which come before it."""
+
+        return offset - sum(1 for i in self._zero_width_offsets if i < offset)
+
+    def _with_zero_width_offsets(self, offset: int) -> int:
+        """Returns offset plus the zero-width no-break spaces which come before it."""
+
+        for i in sorted(self._zero_width_offsets):
+            if i > offset:
+                break
+            offset += 1
+        return offset
+
     def reposition_cursor(self) -> bool:
         """Update caret/cursor when the caret moves within an unchanged line."""
 
@@ -1559,6 +1587,7 @@ class Text(_AccessibleTextRegion):
         self.caret_offset = caret_offset
         self.line_offset = line_offset
 
+        cursor_offset = self._without_zero_width_offsets(cursor_offset)
         cursor_offset += len(self._label)
 
         if self._contracted:
@@ -1627,8 +1656,9 @@ class Text(_AccessibleTextRegion):
         """Map a display cell offset to an underlying text offset."""
 
         offset = super()._display_to_buffer_offset(display_offset)
-        offset += self._start_offset
         offset -= len(self._label)
+        offset = self._with_zero_width_offsets(offset)
+        offset += self._start_offset
         return offset
 
     def set_contracted_braille(self, contracted: bool) -> None:

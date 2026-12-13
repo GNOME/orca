@@ -51,8 +51,8 @@ def test_repeated_emoji_with_and_without_zero_width_spaces(
     assert spoken == helpers.expected_for_gtk(
         ["10 🎵 characters\n"], gtk4=["10 \U0001f3b5 characters"]
     )
-    line = brailled[-1].full
-    assert line.replace("\ufeff", "") == "🎵" * 10 + " $l"
+    line = "🎵" * 10 + " $l"
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, line)
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     helpers.speech(session)
@@ -61,4 +61,38 @@ def test_repeated_emoji_with_and_without_zero_width_spaces(
     assert spoken == helpers.expected_for_gtk(
         ["10 🎵 characters\n"], gtk4=["10 \U0001f3b5 characters"]
     )
-    assert brailled[-1].full == line
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, line)
+
+    session.orca.press_routing_key(3)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (3, line)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("line_number", [3, 4], ids=["plain", "zero-width-spaces"])
+def test_routing_with_and_without_zero_width_spaces(
+    gtk_text_view_repeated_symbols: NativeAppSession, line_number: int
+) -> None:
+    """Tests that U+FEFF does not change where a routing key moves the caret."""
+
+    session = gtk_text_view_repeated_symbols
+    helpers.move_to_top(session)
+    for _ in range(line_number - 1):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        helpers.speech(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(["abcdefghij\n"], gtk4=["abcdefghij"])
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "abcdefghij $l")
+
+    session.orca.press_routing_key(4)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (4, "abcdefghij $l")
+
+    keyboard.tap_key(ord("x"))
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["x"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (5, "abcxdefghij $l")

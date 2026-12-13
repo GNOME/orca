@@ -52,8 +52,8 @@ def test_activate_aria_action(web_actions_list: BrowserSession, action: str, res
     count, first = helpers.expected_for_browser(session, (4, "click"), firefox=(3, "Press"))
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken[-2:] == [f"List with {count} items", first]
-    assert brailled[-1].full == f"orca application Actions frame list box {first} "
-    assert brailled[-1].visible == f"{first} "
+    assert brailled[-1].full == f"orca application Actions frame list box {first}"
+    assert brailled[-1].visible == first
 
     keyboard.tap_key(keyboard.KEYSYM_END)
     if action == "Archive report":
@@ -61,7 +61,7 @@ def test_activate_aria_action(web_actions_list: BrowserSession, action: str, res
         keyboard.tap_key(keyboard.KEYSYM_UP)
     spoken, brailled = helpers.capture(session)
     assert spoken == [action]
-    assert brailled[-1].visible == f"{action} "
+    assert brailled[-1].visible == action
 
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     helpers.capture(session, wait_async=True)

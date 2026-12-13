@@ -40,48 +40,6 @@ _FLAGS_ROW_MASK = "\x00" * 22 + "\xc0" * 12 + "\x00" * 10
 _FAMILY_ROW_MASK = "\x00" * 30 + "\xc0" * 12 + "\x00"
 _PILE_OF_EMOJI_MASK = "\x00" * 28 + "\xc0" * 11 + "\x00"
 
-# Firefox inserts U+FEFF after non-BMP characters to retain UTF-16 offsets in ATK text.
-_FIREFOX_EMOJI_BRAILLE = {
-    "🎵 service one: profile one ": helpers.BrailleLine(
-        1,
-        "🎵\ufeff service one: profile one ",
-        "🎵\ufeff service one: profile one ",
-        "\x00" * 16 + "\xc0" * 11 + "\x00",
-    ),
-    "🎵 service two: profile two ": helpers.BrailleLine(
-        1,
-        "🎵\ufeff service two: profile two ",
-        "🎵\ufeff service two: profile two ",
-        "\x00" * 16 + "\xc0" * 11 + "\x00",
-    ),
-    "🎵 service three: profile three ": helpers.BrailleLine(
-        1,
-        "🎵\ufeff service three: profile three ",
-        "🎵\ufeff service three: profile three ",
-        "\x00" * 18 + "\xc0" * 13 + "\x00",
-    ),
-    "from 🇺🇸 to 🇮🇹 abroad: profile four back 🇺🇸🇮🇹": helpers.BrailleLine(
-        1,
-        "from 🇺\ufeff🇸\ufeff to 🇮\ufeff🇹\ufeff abroad: profile four "
-        "back 🇺\ufeff🇸\ufeff🇮\ufeff🇹\ufeff",
-        "from 🇺\ufeff🇸\ufeff to 🇮\ufeff🇹\ufeff abroad: profil",
-        "\x00" * 26 + "\xc0" * 12 + "\x00" * 14,
-    ),
-    "the 👨‍👩‍👧‍👦 and 👨‍👩‍👧‍👦 here: profile five ": helpers.BrailleLine(
-        1,
-        "the 👨\ufeff‍👩\ufeff‍👧\ufeff‍👦\ufeff and "
-        "👨\ufeff‍👩\ufeff‍👧\ufeff‍👦\ufeff here: profile five ",
-        "the 👨\ufeff‍👩\ufeff‍👧\ufeff‍👦\ufeff and 👨\ufeff‍👩\ufeff‍👧\ufeff‍👦\ufeff ",
-        "\x00" * 38 + "\xc0" * 12 + "\x00",
-    ),
-    "🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵 a pile of emoji: profile six ": helpers.BrailleLine(
-        1,
-        "🎵\ufeff" * 10 + " a pile of emoji: profile six ",
-        "🎵\ufeff" * 10 + " a pile of e",
-        "\x00" * 38 + "\xc0" * 11 + "\x00",
-    ),
-}
-
 _DOWN_LINES = [
     (
         ["Streaming and social links below"],
@@ -1523,12 +1481,7 @@ def _assert_line(session: BrowserSession, key: int, speech: list[str], braille: 
     """Presses key once and asserts both speech and braille."""
 
     keyboard.tap_key(key)
-    expected_braille = helpers.expected_for_browser(
-        session,
-        braille,
-        firefox=[_FIREFOX_EMOJI_BRAILLE.get(line.full, line) for line in braille],
-    )
-    assert helpers.capture(session) == (speech, expected_braille)
+    assert helpers.capture(session) == (speech, braille)
 
 
 def _collect_speech(session: BrowserSession, key: int, count: int) -> list[list[str]]:
