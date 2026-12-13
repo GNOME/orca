@@ -401,11 +401,11 @@ PAN_BRAILLE_RIGHT = _("Pan the braille display to the right")
 # will return the flat review to the object with focus.
 GO_BRAILLE_HOME = _("Return to object with keyboard focus")
 
-# Translators: braille can be displayed in many ways. Contracted braille
-# provides a more efficient means to represent text, especially long
-# documents. The feature used here is an option to toggle between contracted
-# and uncontracted.
-SET_CONTRACTED_BRAILLE = _("Turn contracted braille on and off")
+# Translators: Orca can translate what it shows in braille using a translation
+# table from liblouis (https://liblouis.io/). The table might be for contracted
+# braille, for uncontracted braille, or for a particular language. This command
+# turns the use of the chosen table on and off.
+TOGGLE_BRAILLE_TRANSLATION = _("Toggle braille translation")
 
 # Translators: hardware braille displays often have buttons near each braille
 # cell. These are called cursor routing keys and are a way for a user to tell

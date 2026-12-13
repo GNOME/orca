@@ -25,8 +25,8 @@
   </p>
   <p>
     Contracted braille uses abbreviations for words and groups of letters, allowing more text to
-    fit on the display. Orca uses liblouis translation tables to determine the symbols and
-    contractions for your language.
+    fit on the display. Orca uses <link href="https://liblouis.io/">liblouis</link> translation
+    tables to determine the symbols and contractions for your language.
   </p>
   <p>
     Indicator dots mark information such as links and selected text without adding words to the
@@ -57,20 +57,20 @@
       </item>
       <item>
         <p>
-          <gui>Contracted Braille</gui>: Controls whether Orca uses contracted braille through
-          liblouis, a braille translation library. Default: off.
+          <gui>Braille translation</gui>: Controls whether Orca translates what it shows in
+          braille using a liblouis translation table. Default: off.
         </p>
       </item>
       <item>
         <p>
           <gui>Expand word at cursor</gui>: Shows the word at the cursor in computer braille so
-          you can inspect its individual characters while keeping surrounding text contracted.
+          you can inspect its individual characters while keeping surrounding text translated.
           Default: on.
         </p>
       </item>
       <item>
         <p>
-          <gui>Contraction Table:</gui> Selects the liblouis translation table Orca uses for
+          <gui>Translation Table:</gui> Selects the liblouis translation table Orca uses for
           braille symbols and contractions. Default: chosen for your locale.
         </p>
       </item>
@@ -115,7 +115,7 @@
     <list>
       <item>
         <p>
-          <gui>Turn contracted braille on and off</gui>
+          <gui>Toggle braille translation</gui>
         </p>
         <list>
           <item>

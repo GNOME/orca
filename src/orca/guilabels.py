@@ -1360,10 +1360,9 @@ TABLE_SPEAK_CELL_SPANS = _("Speak _multiple cell spans")
 # Contractions are shorter forms of commonly-used letter combinations and
 # words. For instance in English there is a single braille symbol for ing (dots
 # 3-4-6), and the letter e (dots 1-5) all by itself represents the word every.
-# The list of rules which dictate what contractions should be used and whether
-# or not they can be used in a particular context are stored in tables provided
-# by liblouis.
-BRAILLE_CONTRACTION_TABLE = _("Contraction _Table:")
+# The rules for braille in a given language, with or without contractions, are
+# stored in translation tables provided by liblouis (https://liblouis.io/).
+BRAILLE_TRANSLATION_TABLE = _("Translation _Table:")
 
 # Translators: Braille flash messages are similar in nature to notifications or
 # announcements. They are most commonly used for Orca to communicate
@@ -1469,16 +1468,16 @@ BRAILLE_ABBREVIATED_ROLE_NAMES = _("_Abbreviated role names")
 # on a refreshable braille display.
 BRAILLE_SHOW_CONTEXT = _("Show context (ancestors)")
 
-# Translators: This is the label for a setting which turns on contracted braille.
-# Contractions are shorter forms of commonly-used letter combinations and words.
-# For instance in English there is a single braille symbol for "ing" in English
-# braille.
-BRAILLE_ENABLE_CONTRACTED_BRAILLE = _("Contracted Braille")
+# Translators: This is the label for a setting which controls whether Orca
+# translates what it shows in braille using the chosen translation table from
+# liblouis (https://liblouis.io/). The table might be for contracted braille,
+# for uncontracted braille, or for a particular language.
+BRAILLE_ENABLE_TRANSLATION = _("Braille translation")
 
 # Translators: This is the label for a setting which controls whether computer
 # braille (uncontracted) is used for the word at the cursor location when
-# contracted braille is enabled. If disabled, the word at the cursor remains
-# contracted like the rest of the text.
+# braille translation is enabled. If disabled, the word at the cursor remains
+# translated like the rest of the text.
 BRAILLE_COMPUTER_BRAILLE_AT_CURSOR = _("Expand word at cursor")
 
 # Translators: This is the title of the Orca Preferences dialog box.

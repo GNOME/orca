@@ -122,7 +122,7 @@ def get_commands(owner: BraillePresenter) -> list[Command]:
             "contractedBrailleHandler",
             owner.toggle_contracted_braille,
             owner.GROUP_LABEL,
-            cmdnames.SET_CONTRACTED_BRAILLE,
+            cmdnames.TOGGLE_BRAILLE_TRANSLATION,
         ),
         KeyboardCommand(
             "toggle_braille_monitor",
@@ -163,7 +163,7 @@ def get_commands(owner: BraillePresenter) -> list[Command]:
         "contractedBrailleHandler",
         owner.toggle_contracted_braille,
         owner.GROUP_LABEL,
-        cmdnames.SET_CONTRACTED_BRAILLE,
+        cmdnames.TOGGLE_BRAILLE_TRANSLATION,
         (braille.BRLAPI_KEY_CMD_SIXDOTS,),
         executes_in_learn_mode=True,
     )

@@ -102,8 +102,9 @@ def get_feature_documentation() -> FeaturePageDoc:
                 ),
                 details=(
                     "Contracted braille uses abbreviations for words and groups of letters, "
-                    "allowing more text to fit on the display. Orca uses liblouis translation "
-                    "tables to determine the symbols and contractions for your language.\n"
+                    "allowing more text to fit on the display. Orca uses "
+                    "[liblouis](https://liblouis.io/) translation tables to determine the "
+                    "symbols and contractions for your language.\n"
                     "\n"
                     "Indicator dots mark information such as links and selected text without "
                     "adding words to the display. See [[text-attributes.feature]] to choose "

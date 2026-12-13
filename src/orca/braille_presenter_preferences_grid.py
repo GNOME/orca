@@ -148,7 +148,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
             title=guilabels.BRAILLE_DISPLAY_SETTINGS,
             panel_id="braille_presenter.display-settings",
             link_summary=(
-                "Configure wrapping, contraction, and the dots used to mark text in braille."
+                "Configure wrapping, translation, and the dots used to mark text in braille."
             ),
             command_groups=("braille.commands.contraction",),
             schema="braille",
@@ -174,11 +174,11 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
                     key=BrailleSettings.KEY_WORD_WRAP,
                 ),
                 PreferenceControlDoc(
-                    label=guilabels.BRAILLE_ENABLE_CONTRACTED_BRAILLE,
+                    label=guilabels.BRAILLE_ENABLE_TRANSLATION,
                     kind="switch",
                     summary=(
-                        "Controls whether Orca uses contracted braille through liblouis, "
-                        "a braille translation library."
+                        "Controls whether Orca translates what it shows in braille using a "
+                        "liblouis translation table."
                     ),
                     schema="braille",
                     key=BrailleSettings.KEY_CONTRACTED_BRAILLE,
@@ -188,13 +188,13 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
                     kind="switch",
                     summary=(
                         "Shows the word at the cursor in computer braille so you can inspect "
-                        "its individual characters while keeping surrounding text contracted."
+                        "its individual characters while keeping surrounding text translated."
                     ),
                     schema="braille",
                     key=BrailleSettings.KEY_COMPUTER_BRAILLE_AT_CURSOR,
                 ),
                 PreferenceControlDoc(
-                    label=guilabels.BRAILLE_CONTRACTION_TABLE,
+                    label=guilabels.BRAILLE_TRANSLATION_TABLE,
                     kind="choice",
                     summary=(
                         "Selects the liblouis translation table Orca uses for braille "
@@ -309,7 +309,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
         table_paths = [table_dict[name] for name in table_names] if table_dict else []
 
         self._enable_contracted_control = preferences_grid_base.BooleanPreferenceControl(
-            label=guilabels.BRAILLE_ENABLE_CONTRACTED_BRAILLE,
+            label=guilabels.BRAILLE_ENABLE_TRANSLATION,
             getter=presenter.get_contracted_braille_is_enabled,
             setter=presenter.set_contracted_braille_is_enabled,
             prefs_key=BrailleSettings.KEY_CONTRACTED_BRAILLE,
@@ -340,7 +340,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
                 determine_sensitivity=self._contracted_enabled,
             ),
             preferences_grid_base.EnumPreferenceControl(
-                label=guilabels.BRAILLE_CONTRACTION_TABLE,
+                label=guilabels.BRAILLE_TRANSLATION_TABLE,
                 options=table_names,
                 values=table_paths,
                 getter=presenter.get_contraction_table_path,
@@ -751,7 +751,7 @@ class BraillePreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 PreferenceControlDoc(
                     label=guilabels.BRAILLE_DISPLAY_SETTINGS,
                     kind="page",
-                    summary="Opens settings for braille wrapping, contraction, and indicators.",
+                    summary="Opens settings for braille wrapping, translation, and indicators.",
                 ),
                 PreferenceControlDoc(
                     label=guilabels.BRAILLE_FLASH_MESSAGES,
