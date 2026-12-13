@@ -82,6 +82,7 @@ def _start(writer: NativeAppSession, mode: str = "off") -> None:
 def _move(writer: NativeAppSession, key: int, *modifiers: int) -> tuple[list[str], str]:
     keyboard.press_chord(list(modifiers), key)
     spoken, brailled = helpers.capture(writer, wait_async=True, quiescence=0.25)
+    assert brailled, "Nothing was shown in braille."
     return spoken, brailled[-1].full
 
 
@@ -90,6 +91,7 @@ def _lines(writer: NativeAppSession) -> list[tuple[list[str], str, str]]:
     for _ in range(6):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         spoken, brailled = helpers.capture(writer, wait_async=True, quiescence=0.25)
+        assert brailled, "Nothing was shown in braille."
         result.append((spoken, brailled[-1].full, brailled[-1].mask))
     return result
 
@@ -153,7 +155,7 @@ def test_lines_with_formatting_changes(writer: NativeAppSession, mode: str) -> N
 def test_read_only_lines_without_formatting_changes(writer: NativeAppSession, mode: str) -> None:
     """Tests moving by line without formatting changes in a read-only document."""
 
-    _move(writer, keyboard.KEYSYM_M, keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+    helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, mode)
     assert _lines(writer) == _with_braille([*_PLAIN_LINES, *_LINK_LINES], read_only=True)
 
@@ -161,7 +163,7 @@ def test_read_only_lines_without_formatting_changes(writer: NativeAppSession, mo
 def test_read_only_lines_with_formatting_changes(writer: NativeAppSession) -> None:
     """Tests moving by line with formatting changes in a read-only document."""
 
-    _move(writer, keyboard.KEYSYM_M, keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+    helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, "always")
     assert _lines(writer) == _with_braille(
         [*_FORMATTED_LINES, *_FORMATTED_LINK_LINES], read_only=True
@@ -176,7 +178,7 @@ def test_say_all_with_formatting_changes(
     """Tests Say All with formatting changes."""
 
     if read_only:
-        _move(writer, keyboard.KEYSYM_M, keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+        helpers.set_libre_office_document_read_only(writer, True)
     _start(writer)
     writer.orca.set("SayAllPresenter", "TextAttributeChangeModeAsString", mode)
     try:

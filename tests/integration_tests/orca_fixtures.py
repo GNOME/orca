@@ -274,10 +274,8 @@ def _writer(writer_for_file: NativeAppSession) -> NativeAppSession:
     writer = writer_for_file
     # A title left on the braille display would be there when the test starts.
     writer.orca.set("BraillePresenter", "FlashMessagesAreEnabled", False)
-    writer.orca.call("WhereAmIPresenter", "PresentTitle", True)
-    if any("(read-only)" in item for item in helpers.capture(writer)[0]):
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], ord("m"))
-        helpers.capture(writer, wait_async=True)
+    if helpers.libre_office_document_is_read_only(writer):
+        helpers.set_libre_office_document_read_only(writer, False)
     # Setting the active profile clears all runtime overrides back to their defaults.
     writer.orca.set("ProfileManager", "ActiveProfile", "default")
     if not writer.orca.get("DocumentPresenter", "InFocusMode"):

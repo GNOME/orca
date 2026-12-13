@@ -38,15 +38,10 @@ pytestmark = [
 ]
 
 
-def _toggle_read_only(writer: NativeAppSession) -> None:
-    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], ord("m"))
-    helpers.capture(writer, wait_async=True)
-
-
 def _enter_table(writer: NativeAppSession, *, read_only: bool = False) -> tuple[list[str], str]:
     writer.orca.set("BraillePresenter", "DisplayAncestors", False)
     if read_only:
-        _toggle_read_only(writer)
+        helpers.set_libre_office_document_read_only(writer, True)
     helpers.move_to_top(writer)
     if not read_only:
         writer.orca.press_orca_key(keyboard.KEYSYM_A)

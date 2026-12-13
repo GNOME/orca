@@ -49,6 +49,7 @@ def _start(writer: NativeAppSession, *, browse: bool = True) -> None:
 def _move(writer: NativeAppSession, key: int, *modifiers: int) -> tuple[list[str], str]:
     keyboard.press_chord(list(modifiers), key)
     spoken, brailled = helpers.capture(writer, wait_async=True, quiescence=0.25)
+    assert brailled, "Nothing was shown in braille."
     return spoken, brailled[-1].full
 
 
@@ -159,7 +160,7 @@ def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
     """Reads the row and column header text when moving to March from above and from the left."""
 
     if read_only:
-        _move(writer, ord("m"), keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+        helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, browse=not read_only)
     _move(writer, ord("t"))
     helpers.check_dynamic_header_command(
@@ -186,7 +187,7 @@ def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
 def test_read_only_cell(writer: NativeAppSession) -> None:
     """Reads the cell text and coordinates when moving down in a read-only table."""
 
-    _move(writer, ord("m"), keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+    helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, browse=False)
     _move(writer, ord("t"))
     modifiers = (keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
