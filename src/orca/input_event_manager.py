@@ -313,6 +313,9 @@ class InputEventManager:
         if event == self._last_non_modifier_key_event:
             return True
 
+        if event != self._previous_non_modifier_key_event:
+            return False
+
         # The release of a modified key has different modifiers than the press if the user
         # releases the modifier first; match by key identity in that case.
         return self.is_release_for(self._last_non_modifier_key_event, event, ignore_modifiers=True)

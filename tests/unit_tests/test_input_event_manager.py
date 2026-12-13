@@ -637,6 +637,7 @@ class TestInputEventManager:
         input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
         mock_event = test_context.Mock()
         mock_last_event = test_context.Mock()
+        input_event_manager._previous_non_modifier_key_event = mock_event
         input_event_manager._last_non_modifier_key_event = mock_last_event
         input_event_manager.last_event_was_keyboard = test_context.Mock(return_value=True)
 
@@ -648,6 +649,24 @@ class TestInputEventManager:
             mock_event,
             ignore_modifiers=True,
         )
+
+    def test_last_event_equals_or_is_release_for_event_is_release_for_newer_press(
+        self,
+        test_context: OrcaTestContext,
+    ) -> None:
+        """Test InputEventManager.last_event_equals_or_is_release_for_event with an older press."""
+
+        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
+        older_press = test_context.Mock()
+        newer_press = test_context.Mock()
+        release = test_context.Mock()
+        input_event_manager._previous_non_modifier_key_event = newer_press
+        input_event_manager._last_non_modifier_key_event = release
+        input_event_manager.last_event_was_keyboard = test_context.Mock(return_value=True)
+        input_event_manager.is_release_for = test_context.Mock(return_value=True)
+
+        assert input_event_manager.last_event_equals_or_is_release_for_event(older_press) is False
+        assert input_event_manager.last_event_equals_or_is_release_for_event(newer_press) is True
 
     @pytest.mark.parametrize(
         "case",
