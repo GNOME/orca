@@ -149,6 +149,7 @@ def get_feature_documentation() -> FeaturePageDoc:
                     ),
                 ),
                 details=(
+                    "Automatic switching relies on Orca being able to identify the language. "
                     "Manual language selection takes precedence over automatic switching. "
                     "Returning to the global voice set restores automatic switching. The "
                     "settings and commands below control these options; see "
@@ -192,6 +193,12 @@ def get_feature_documentation() -> FeaturePageDoc:
                     "includes in spoken output."
                 ),
                 details=(
+                    "Many details Orca presents have their own setting, such as position in a "
+                    "list, table cell coordinates, and which containers are announced when "
+                    "you enter and leave them. The verbosity level covers the smaller details "
+                    "that do not have a setting of their own. At brief, Orca leaves those "
+                    "out. At verbose, it includes them. If Orca says more than you want and "
+                    "there is no specific setting for it, try brief.\n\n"
                     "Configure automatic formatting-change announcements in "
                     "[[text-attributes.feature]]."
                 ),

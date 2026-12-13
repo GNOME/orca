@@ -25,12 +25,20 @@
     Table navigation is not limited to document content. It can also be used in application
     tables. To move among tables in document content, use structural navigation. Table
     navigation moves within the current table and remains available in both browse mode and
-    focus mode.
+    focus mode, including while you are editing. The table navigation commands can be turned off
+    if they conflict with needed application keys.
+  </p>
+  <p>
+    After each move, Orca presents the cell. It can also present the cell's row and column and
+    whether it spans more than one. See the table settings for speech in
+    "<link xref="features_speech_and_voices_tables">Tables</link>".
   </p>
   <p>
     Some tables do not expose their headers to assistive technologies, such as a text document
     or spreadsheet where headers are only visually formatted as bold cells. The dynamic-header
-    commands below let you identify those headers.
+    commands below let you identify those headers. You can set a row and a column for the same
+    table and clear each one separately. The headers you set are used in place of any the table
+    has, and they are forgotten when Orca exits.
   </p>
   <section id="settings-table-navigation">
     <title>Settings</title>
@@ -225,19 +233,5 @@
         </item>
       </list>
     </section>
-  </section>
-  <section id="table-navigation-related">
-    <title>Related topics</title>
-    <p>
-      See also:
-    </p>
-    <list>
-      <item>
-        <p>
-          <link xref="features_speech_and_voices_tables">Speech table settings</link>: In some
-          tables, such as a message list, speaking the full row can provide useful context.
-        </p>
-      </item>
-    </list>
   </section>
 </page>

@@ -24,10 +24,11 @@
     manually using keyboard commands.
   </p>
   <p>
-    Manual language selection takes precedence over automatic switching. Returning to the global
-    voice set restores automatic switching. The settings and commands below control these
-    options; see "<link xref="features_speech_and_voices_voice_sets">Voice sets</link>" to
-    configure the voices themselves.
+    Automatic switching relies on Orca being able to identify the language. Manual language
+    selection takes precedence over automatic switching. Returning to the global voice set
+    restores automatic switching. The settings and commands below control these options; see
+    "<link xref="features_speech_and_voices_voice_sets">Voice sets</link>" to configure the
+    voices themselves.
   </p>
   <section id="settings-language-switching">
     <title>Settings</title>

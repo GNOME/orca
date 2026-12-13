@@ -62,6 +62,10 @@ def get_feature_documentation() -> FeaturePageDoc:
                 intro=(
                     "Orca can announce formatting changes, such as bold or italic, as you move "
                     "through text. The settings below control these announcements. "
+                    "They can be off, limited to editable text, or always on. Limiting them "
+                    "to editable text is for when you want to hear formatting in text you "
+                    "can edit, such as a document you are writing, but not in text you "
+                    "cannot edit, such as a web page. "
                     "Applications can also expose spelling and grammar errors as "
                     "text attributes, often corresponding to a squiggly underline on screen. "
                     "Configure those announcements in [[speech.verbosity]]."

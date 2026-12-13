@@ -42,6 +42,13 @@ def get_feature_documentation() -> FeaturePageDoc:
                     "Bypass mode stops Orca from handling commands and lets the application "
                     "receive them instead."
                 ),
+                details=(
+                    "Use bypass mode when an application needs a key combination that Orca "
+                    "also uses. Only Orca's commands are affected. Orca still presents your "
+                    "interaction with the application as you navigate and type.\n\n"
+                    "To stop Orca from presenting an application at all, use "
+                    "[[sleep-mode.feature]]."
+                ),
                 command_groups=("commands.bypass-mode",),
             ),
         ),

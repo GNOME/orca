@@ -39,9 +39,18 @@ def get_feature_documentation() -> FeaturePageDoc:
             FeatureSectionDoc(
                 title="Sleep mode",
                 details=(
-                    "Sleep mode temporarily disables Orca for an application. It can be "
-                    "activated manually or automatically for selected applications. The "
-                    "settings and commands below control when Orca enters sleep mode."
+                    "Sleep mode temporarily disables Orca for an application. Use it for an "
+                    "application Orca should ignore, such as one that is self-voicing or a "
+                    "virtual machine running its own screen reader. It can be activated "
+                    "manually or automatically for selected applications. The settings and "
+                    "commands below control when Orca enters sleep mode.\n\n"
+                    "While Orca is asleep for an application, it presents nothing from that "
+                    "application. This includes focus changes, navigation, and typing. In "
+                    "sleep mode, Orca's other commands are also unavailable. If you only "
+                    "need to get around a key conflict and want Orca to keep presenting the "
+                    "application, use [[bypass-mode.feature]] instead.\n\n"
+                    "Sleep mode is associated with an application, so Orca must be able to "
+                    "identify the application to use it."
                 ),
                 preference_categories=("sleep-mode",),
                 command_groups=("commands.sleep-mode",),

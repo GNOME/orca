@@ -21,9 +21,21 @@
     <media type="image" width="40px" height="40px" its:translate="no" src="figures/orca-logo.svg" /> Sleep mode
   </title>
   <p>
-    Sleep mode temporarily disables Orca for an application. It can be activated manually or
-    automatically for selected applications. The settings and commands below control when Orca
-    enters sleep mode.
+    Sleep mode temporarily disables Orca for an application. Use it for an application Orca
+    should ignore, such as one that is self-voicing or a virtual machine running its own screen
+    reader. It can be activated manually or automatically for selected applications. The
+    settings and commands below control when Orca enters sleep mode.
+  </p>
+  <p>
+    While Orca is asleep for an application, it presents nothing from that application. This
+    includes focus changes, navigation, and typing. In sleep mode, Orca's other commands are
+    also unavailable. If you only need to get around a key conflict and want Orca to keep
+    presenting the application, use "<link xref="features_bypass_mode">Bypass mode</link>"
+    instead.
+  </p>
+  <p>
+    Sleep mode is associated with an application, so Orca must be able to identify the
+    application to use it.
   </p>
   <section id="settings-sleep-mode">
     <title>Settings</title>

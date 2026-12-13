@@ -24,6 +24,13 @@
     output.
   </p>
   <p>
+    Many details Orca presents have their own setting, such as position in a list, table cell
+    coordinates, and which containers are announced when you enter and leave them. The verbosity
+    level covers the smaller details that do not have a setting of their own. At brief, Orca
+    leaves those out. At verbose, it includes them. If Orca says more than you want and there is
+    no specific setting for it, try brief.
+  </p>
+  <p>
     Configure automatic formatting-change announcements in
     "<link xref="features_text_attributes">Text attributes</link>".
   </p>

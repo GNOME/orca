@@ -48,11 +48,18 @@ def get_feature_documentation() -> FeatureDocumentationDoc:
                     "Table navigation is not limited to document content. It can also be used "
                     "in application tables. To move among tables in document content, use "
                     "structural navigation. Table navigation moves within the current table and "
-                    "remains available in both browse mode and focus mode.\n\n"
+                    "remains available in both browse mode and focus mode, including while "
+                    "you are editing. The table navigation commands can be turned off if they "
+                    "conflict with needed application keys.\n\n"
+                    "After each move, Orca presents the cell. It can also present the cell's "
+                    "row and column and whether it spans more than one. See the table "
+                    "settings for speech in [[speech.tables.feature]].\n\n"
                     "Some tables do not expose their headers to assistive technologies, such as "
                     "a text document or spreadsheet where headers are only visually formatted "
                     "as bold cells. The dynamic-header commands below let you identify those "
-                    "headers."
+                    "headers. You can set a row and a column for the same table and clear each "
+                    "one separately. The headers you set are used in place of any the table "
+                    "has, and they are forgotten when Orca exits."
                 ),
                 settings_and_commands=(
                     FeatureLinkDoc("documents.table-navigation.commands"),

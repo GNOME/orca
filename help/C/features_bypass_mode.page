@@ -23,6 +23,15 @@
   <p>
     Bypass mode stops Orca from handling commands and lets the application receive them instead.
   </p>
+  <p>
+    Use bypass mode when an application needs a key combination that Orca also uses. Only Orca's
+    commands are affected. Orca still presents your interaction with the application as you
+    navigate and type.
+  </p>
+  <p>
+    To stop Orca from presenting an application at all, use
+    "<link xref="features_sleep_mode">Sleep mode</link>".
+  </p>
   <section id="commands-bypass-mode">
     <title>Commands</title>
     <p>
