@@ -86,6 +86,8 @@ class Char:
 class Word:
     """A single chunk (word or object) of presentable information."""
 
+    _ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
+
     def __init__(self, zone: Zone, start_offset: int, string: str):
         """Creates a new Word.
 
@@ -136,25 +138,22 @@ class Word:
     def get_characters(self) -> list[Char]:
         """Returns a list of Char instances for this Word."""
 
-        for i, char_str in enumerate(self._string):
-            if i not in self._characters:
-                start = i + self._start_offset
-                self._characters[i] = Char(self, start, char_str)
+        if not self._characters:
+            for char_str, i in AXText.split_into_whole_characters(self._string):
+                if char_str == Word._ZERO_WIDTH_NO_BREAK_SPACE:
+                    continue
+                self._characters[i] = Char(self, i + self._start_offset, char_str)
 
-        return [self._characters[i] for i in range(len(self._string))]
+        return list(self._characters.values())
 
     def get_character_at_index(self, index: int) -> Char | None:
         """Returns the Char at the specified index with respect to this Word."""
 
-        if not 0 <= index < len(self._string):
+        characters = self.get_characters()
+        if not 0 <= index < len(characters):
             return None
 
-        if index not in self._characters:
-            char_str = self._string[index]
-            start = index + self._start_offset
-            self._characters[index] = Char(self, start, char_str)
-
-        return self._characters[index]
+        return characters[index]
 
     def get_start_offset(self) -> int:
         """Returns the start offset of this Word with respect to the accessible object."""
@@ -165,9 +164,24 @@ class Word:
         """Returns the char offset with respect to this word or -1."""
 
         if self._start_offset <= offset < self._start_offset + len(self._string):
-            return offset - self._start_offset
+            starts = [char.get_start_offset() for char in self.get_characters()]
+            return sum(1 for start in starts if start <= offset) - 1
 
         return -1
+
+    def get_visible_length(self) -> int:
+        """Returns the length of this Word's string without zero-width no-break spaces."""
+
+        return len(self._string) - self._string.count(Word._ZERO_WIDTH_NO_BREAK_SPACE)
+
+    def get_visible_offset(self, index: int) -> int:
+        """Returns the offset of the Char at index without zero-width no-break spaces."""
+
+        if (char := self.get_character_at_index(index)) is None:
+            return self.get_visible_length()
+
+        before = self._string[: char.get_start_offset() - self._start_offset]
+        return len(before) - before.count(Word._ZERO_WIDTH_NO_BREAK_SPACE)
 
     def get_string(self) -> str:
         """Returns the string being displayed for this Word."""
@@ -345,7 +359,7 @@ class Zone:
 
         if self.get_end_offset() == char_offset and words:
             last_word = words[-1]
-            return last_word, len(last_word.get_string())
+            return last_word, len(last_word.get_characters())
 
         return None, -1
 
@@ -1102,7 +1116,7 @@ class Context:
             return word_idx == 0 and char_idx == 0
         if not 0 <= word_idx < len(words):
             return False
-        return 0 <= char_idx < len(words[word_idx].get_string())
+        return 0 <= char_idx < len(words[word_idx].get_characters())
 
     def set_current_zone(self, zone: Zone, offset_in_zone: int = 0) -> None:
         """Sets zone as the current zone."""
@@ -1176,7 +1190,7 @@ class Context:
             focused_region.cursor_offset += words[0].get_start_offset() - zone.get_start_offset()
             try:
                 for word_index in range(self._word_index):
-                    focused_region.cursor_offset += len(words[word_index].get_string())
+                    focused_region.cursor_offset += words[word_index].get_visible_length()
             except IndexError:
                 tokens = [
                     "FLAT REVIEW: Word index",
@@ -1186,7 +1200,8 @@ class Context:
                     "words",
                 ]
                 debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
-        focused_region.cursor_offset += self._char_index
+        if word := self._get_current_word():
+            focused_region.cursor_offset += word.get_visible_offset(self._char_index)
         # This is related to contracted braille.
         focused_region.reposition_cursor()
         return regions, focused_region

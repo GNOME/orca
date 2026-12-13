@@ -1580,3 +1580,76 @@ def test_word_left(web_emoji_offset_skew: BrowserSession) -> None:
         session, _WORD_LEFT_SPEECH, firefox=list(reversed(_FIREFOX_WORD_SPEECH))
     )
     assert _collect_word_speech(session, keyboard.KEYSYM_LEFT, len(expected)) == expected
+
+
+def _review(session: BrowserSession, key: int) -> tuple[list[str], int, str]:
+    """Presses a flat review key and returns the speech, braille cursor cell, and braille."""
+
+    keyboard.tap_key(key)
+    spoken, brailled = helpers.capture(session)
+    return spoken, brailled[-1].cursor_cell, brailled[-1].full
+
+
+@pytest.mark.native_app
+def test_flat_review(web_emoji_offset_skew: BrowserSession) -> None:
+    """Tests flat review by line and character of lines with emoji."""
+
+    session = web_emoji_offset_skew
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    helpers.capture(session)
+    helpers.toggle_flat_review(session)
+    try:
+        assert _review(session, keyboard.KEYSYM_KP_HOME) == (
+            ["last line, no link"],
+            1,
+            "last line, no link $l",
+        )
+        assert _review(session, keyboard.KEYSYM_KP_HOME) == (
+            ["10 🎵 characters a pile of emoji:  profile six \n"],
+            1,
+            "🎵🎵🎵🎵🎵🎵🎵🎵🎵🎵 a pile of emoji:  profile six  $l",
+        )
+        family = "👨\u200d👩\u200d👧\u200d👦"
+        family_line = f"the {family} and {family} here:  profile five "
+        assert _review(session, keyboard.KEYSYM_KP_HOME) == (
+            [family_line + "\n"],
+            1,
+            family_line + " $l",
+        )
+        for cell, character in ((2, "h"), (3, "e"), (4, " "), (5, family), (12, " "), (13, "a")):
+            assert _review(session, keyboard.KEYSYM_KP_PAGE_DOWN) == (
+                [character],
+                cell,
+                family_line + " $l",
+            )
+
+        flag_line = "from 🇺🇸 to 🇮🇹 abroad:  profile four  back 🇺🇸🇮🇹"
+        assert _review(session, keyboard.KEYSYM_KP_HOME) == (
+            [flag_line + "\n"],
+            1,
+            flag_line + " $l",
+        )
+        for cell, character in ((2, "r"), (3, "o"), (4, "m"), (5, " "), (6, "🇺🇸"), (8, " ")):
+            assert _review(session, keyboard.KEYSYM_KP_PAGE_DOWN) == (
+                [character],
+                cell,
+                flag_line + " $l",
+            )
+
+        for _ in range(2):
+            keyboard.tap_key(keyboard.KEYSYM_KP_HOME)
+            helpers.capture(session)
+        assert _review(session, keyboard.KEYSYM_KP_HOME) == (
+            ["🎵 service one:  profile one \n"],
+            1,
+            "🎵 service one:  profile one  $l",
+        )
+        for cell, character in enumerate(" ser", start=2):
+            assert _review(session, keyboard.KEYSYM_KP_PAGE_DOWN) == (
+                [character],
+                cell,
+                "🎵 service one:  profile one  $l",
+            )
+    finally:
+        helpers.toggle_flat_review(session)

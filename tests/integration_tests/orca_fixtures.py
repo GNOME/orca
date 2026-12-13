@@ -561,6 +561,8 @@ _gtk_text_view_repeated_symbols = _make_native_app_fixture(
         "🎵\ufeff" * 10,
         "abcdefghij",
         "\ufeff".join("abcdefghij"),
+        "one \ufefftwo",
+        "ab👨\u200d👩\u200d👧\u200d👦cd",
         "End.",
     ),
 )

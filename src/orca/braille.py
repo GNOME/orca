@@ -1293,7 +1293,32 @@ class _AccessibleTextRegion(Region):
     _eol: str = ""
     _indicate_links: bool = True
     _has_selection_indicator: bool = False
+    _ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
     _zero_width_offsets: frozenset[int] = frozenset()
+
+    def _get_start_of_whole_character(self, offset: int) -> int:
+        """Returns the start offset of the whole character at offset in the accessible text."""
+
+        character, start, _end = AXText.get_character_at_offset(
+            self.accessible, offset, ensure_whole_characters=True
+        )
+        if not character:
+            return offset
+        return start
+
+    def _without_zero_width_offsets(self, offset: int) -> int:
+        """Returns offset minus the zero-width no-break spaces which come before it."""
+
+        return offset - sum(1 for i in self._zero_width_offsets if i < offset)
+
+    def _with_zero_width_offsets(self, offset: int) -> int:
+        """Returns offset plus the zero-width no-break spaces which come before it."""
+
+        for i in sorted(self._zero_width_offsets):
+            if i > offset:
+                break
+            offset += 1
+        return offset
 
     def has_selection_indicator(self) -> bool:
         """Returns whether the last rendered mask includes a selection indicator."""
@@ -1467,8 +1492,6 @@ class _AccessibleTextRegion(Region):
 class Text(_AccessibleTextRegion):
     """Region backed by accessible text with caret routing support."""
 
-    _ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
-
     def __init__(
         self,
         accessible: Any,
@@ -1535,10 +1558,10 @@ class Text(_AccessibleTextRegion):
         self._max_caret_offset = self.line_offset + len(string)
 
         self._zero_width_offsets = frozenset(
-            i for i, char in enumerate(string) if char == Text._ZERO_WIDTH_NO_BREAK_SPACE
+            i for i, char in enumerate(string) if char == self._ZERO_WIDTH_NO_BREAK_SPACE
         )
         cursor_offset = self._without_zero_width_offsets(cursor_offset)
-        string = string.replace(Text._ZERO_WIDTH_NO_BREAK_SPACE, "")
+        string = string.replace(self._ZERO_WIDTH_NO_BREAK_SPACE, "")
 
         if label and label != string:
             self._label = label + " "
@@ -1557,20 +1580,6 @@ class Text(_AccessibleTextRegion):
             f"TEXT: '{self.string}', cursor offset:{self.cursor_offset} "
             f"start offset:{self._start_offset}, line offset:{self.line_offset}"
         )
-
-    def _without_zero_width_offsets(self, offset: int) -> int:
-        """Returns offset minus the zero-width no-break spaces which come before it."""
-
-        return offset - sum(1 for i in self._zero_width_offsets if i < offset)
-
-    def _with_zero_width_offsets(self, offset: int) -> int:
-        """Returns offset plus the zero-width no-break spaces which come before it."""
-
-        for i in sorted(self._zero_width_offsets):
-            if i > offset:
-                break
-            offset += 1
-        return offset
 
     def reposition_cursor(self) -> bool:
         """Update caret/cursor when the caret moves within an unchanged line."""
@@ -1620,6 +1629,7 @@ class Text(_AccessibleTextRegion):
         if caret_offset < 0:
             return
 
+        caret_offset = self._get_start_of_whole_character(caret_offset)
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot set caret offset without active script."
@@ -1695,7 +1705,10 @@ class ReviewText(_AccessibleTextRegion):
     """Text region used for flat review mode."""
 
     def __init__(self, accessible: Any, string: str, line_offset: int, zone: Any) -> None:
-        super().__init__(string, expand_on_cursor=True)
+        self._zero_width_offsets = frozenset(
+            i for i, char in enumerate(string) if char == self._ZERO_WIDTH_NO_BREAK_SPACE
+        )
+        super().__init__(string.replace(self._ZERO_WIDTH_NO_BREAK_SPACE, ""), expand_on_cursor=True)
         self.accessible = accessible
         self.line_offset = line_offset
         self.zone = zone
@@ -1723,7 +1736,7 @@ class ReviewText(_AccessibleTextRegion):
         if offset < 0:
             return -1
 
-        return self.line_offset + offset
+        return self.line_offset + self._with_zero_width_offsets(offset)
 
     def process_routing_key(self, offset: int) -> None:
         """Route caret for flat review based on the display offset."""
@@ -1731,7 +1744,7 @@ class ReviewText(_AccessibleTextRegion):
         tokens = ["BRAILLE REVIEW TEXT: Process routing key. Offset:", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        caret_offset = self.get_caret_offset(offset)
+        caret_offset = self._get_start_of_whole_character(self.get_caret_offset(offset))
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot set caret offset without active script."

@@ -309,6 +309,16 @@ class AXText:
         return False
 
     @staticmethod
+    def split_into_whole_characters(text: str) -> list[tuple[str, int]]:
+        """Returns the (character, start) of each whole character in text."""
+
+        starts = [
+            i for i in range(len(text)) if i == 0 or not AXText._extends_previous_character(text, i)
+        ]
+        ends = [*starts[1:], len(text)]
+        return [(text[start:end], start) for start, end in zip(starts, ends, strict=True)]
+
+    @staticmethod
     def _adjust_to_whole_characters(text: str, start: int, end: int) -> tuple[int, int]:
         """Extends start and end outward so neither falls inside a multi-code-point character."""
 
