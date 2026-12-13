@@ -55,9 +55,10 @@ def _send_notification(summary: str, body: str) -> None:
 def _speech_without_age(session: NativeAppSession) -> list[str]:
     """Returns the speech with how long ago the notification arrived removed."""
 
-    spoken = helpers.speech(session)
+    spoken, brailled = helpers.capture(session)
     text, count = _AGE.subn("", spoken[-1])
     assert count == 1, spoken
+    assert brailled[-1].full == spoken[-1]
     return [*spoken[:-1], text]
 
 
@@ -99,11 +100,13 @@ def test_reviewing_notifications(notification_daemon: NativeAppSession) -> None:
 
     session = notification_daemon
     _send_notification("Meeting", "Starts in five minutes")
-    assert helpers.speech(session, wait_async=True) == [
-        "Notification Meeting Starts in five minutes"
-    ]
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Notification Meeting Starts in five minutes"]
+    assert brailled[-1].full == "Notification Meeting Starts in five minutes"
     _send_notification("Build", "Finished")
-    assert helpers.speech(session, wait_async=True, overall=5.0) == ["Notification Build Finished"]
+    spoken, brailled = helpers.capture(session, wait_async=True, overall=5.0)
+    assert spoken == ["Notification Build Finished"]
+    assert brailled[-1].full == "Notification Build Finished"
 
     with _bound_commands(session) as (last_key, previous_key, next_key, _list_key):
         session.orca.press_bound_key(last_key)

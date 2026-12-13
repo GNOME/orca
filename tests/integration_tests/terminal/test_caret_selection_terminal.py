@@ -153,7 +153,9 @@ def test_selection_removed_by_caret_navigation(terminal_pager: NativeAppSession)
     assert helpers.capture(session)[0] == [_ORCA_CONTROLS]
 
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_HOME)
-    assert helpers.speech(session) == ["line 01\n"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["line 01\n"]
+    assert brailled[-1] == helpers.BrailleLine(1, "line 01", "line 01", "\x00" * 7)
 
     assert caret_selection_helpers.select(session, caret_selection_helpers.NEXT_WORD) == (
         ["line", "selected"],
@@ -161,7 +163,9 @@ def test_selection_removed_by_caret_navigation(terminal_pager: NativeAppSession)
     )
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == ["Text unselected.", "line 02\n"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Text unselected.", "line 02\n"]
+    assert brailled[-1] == _STATUS_LINE
     assert helpers.say_selection(session) == ["No selected text."]
 
     session.orca.press_orca_key(keyboard.KEYSYM_F12)

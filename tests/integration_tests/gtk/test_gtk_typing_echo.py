@@ -97,9 +97,19 @@ def test_key_echo(gtk_text_view: NativeAppSession) -> None:
     _quiet(session)
 
     _type("a")
-    assert helpers.speech(session) == ["a"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["a"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (
+        2,
+        "OrcaTextView application frame aLine one. $l",
+    )
     _type("b")
-    assert helpers.speech(session) == ["b"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["b"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (
+        3,
+        "OrcaTextView application frame abLine one. $l",
+    )
 
 
 @pytest.mark.native_app
@@ -111,7 +121,9 @@ def test_word_echo(gtk_text_view: NativeAppSession) -> None:
     _fresh_line(session)
 
     _type("cat ")
-    assert helpers.speech(session) == ["cat "]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["cat "]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (5, "cat  $l")
 
 
 @pytest.mark.native_app
@@ -123,7 +135,9 @@ def test_word_echo_completed_by_newline(gtk_text_view: NativeAppSession) -> None
     _fresh_line(session)
 
     _type("dog\n")
-    assert helpers.speech(session) == helpers.expected_for_gtk(["dog\n"], gtk4=["dog"])
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(["dog\n"], gtk4=["dog"])
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, " $l")
 
 
 @pytest.mark.native_app
@@ -135,9 +149,13 @@ def test_sentence_echo(gtk_text_view: NativeAppSession) -> None:
     _fresh_line(session)
 
     _type("Hello world. ")
-    assert helpers.speech(session) == ["Hello world. "]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Hello world. "]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (14, "Hello world.  $l")
     _type("The end. ")
-    assert helpers.speech(session) == ["The end. "]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["The end. "]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (23, "Hello world. The end.  $l")
 
 
 @pytest.mark.native_app
@@ -149,7 +167,9 @@ def test_sentence_echo_completed_by_newline(gtk_text_view: NativeAppSession) -> 
     _fresh_line(session)
 
     _type("Done.\n")
-    assert helpers.speech(session) == helpers.expected_for_gtk(["Done.\n"], gtk4=["Done."])
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(["Done.\n"], gtk4=["Done."])
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, " $l")
 
 
 @pytest.mark.native_app
@@ -161,7 +181,9 @@ def test_character_echo_with_key_echo_off(gtk_text_view: NativeAppSession) -> No
     _quiet(session)
 
     _type("z")
-    assert helpers.speech(session) == ["z"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["z"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (2, "z $l")
 
 
 @pytest.mark.native_app
@@ -173,7 +195,9 @@ def test_character_echo_with_key_echo_on(gtk_text_view: NativeAppSession) -> Non
     _quiet(session)
 
     _type("q")
-    assert helpers.speech(session) == ["q"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["q"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (3, "zq $l")
 
 
 @pytest.mark.native_app
@@ -222,7 +246,9 @@ def test_ctrl_backspace_in_text_view(gtk_text_view: NativeAppSession) -> None:
     _type("foo bar")
     _quiet(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_BACKSPACE)
-    assert helpers.speech(session) == ["bar"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["bar"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (5, "foo  $l")
 
     # The text view deletes the preceding word along with the newline.
     _fresh_line(session)
@@ -232,7 +258,9 @@ def test_ctrl_backspace_in_text_view(gtk_text_view: NativeAppSession) -> None:
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT)
     _quiet(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_BACKSPACE)
-    assert helpers.speech(session) == ["foo\n"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["foo\n"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "word $l")
 
 
 @pytest.mark.native_app

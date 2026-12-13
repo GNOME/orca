@@ -279,7 +279,8 @@ def test_say_all_and_where_am_i(gtk_text_view: NativeAppSession) -> None:
     )
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    assert helpers.speech(session, quiescence=0.4, overall=10.0) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session, quiescence=0.4, overall=10.0)
+    assert spoken == helpers.expected_for_gtk(
         [
             "Line two has additional words to make it long enough that the text view wraps it.\n",
             "Line three.\n",
@@ -293,6 +294,7 @@ def test_say_all_and_where_am_i(gtk_text_view: NativeAppSession) -> None:
             "Last line.",
         ],
     )
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Last line. $l")
 
     keyboard.tap_key(keyboard.KEYSYM_UP)
     assert helpers.capture(session) == (

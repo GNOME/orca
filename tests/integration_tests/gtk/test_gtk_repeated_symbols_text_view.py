@@ -47,13 +47,18 @@ def test_repeated_emoji_with_and_without_zero_width_spaces(
         helpers.speech(session)
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(
         ["10 🎵 characters\n"], gtk4=["10 \U0001f3b5 characters"]
     )
+    line = brailled[-1].full
+    assert line.replace("\ufeff", "") == "🎵" * 10 + " $l"
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     helpers.speech(session)
     keyboard.tap_key(keyboard.KEYSYM_UP)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(
         ["10 🎵 characters\n"], gtk4=["10 \U0001f3b5 characters"]
     )
+    assert brailled[-1].full == line

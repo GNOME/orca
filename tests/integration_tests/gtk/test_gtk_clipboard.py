@@ -48,10 +48,14 @@ def test_copy_and_paste(gtk_two_entries: NativeAppSession) -> None:
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_A)
     _discard_output(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_C)
-    assert helpers.speech(session) == ["Copied selection to clipboard."]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Copied selection to clipboard."]
+    assert brailled[-1].full == "Copied selection to clipboard."
 
     session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
-    assert helpers.speech(session) == ["Clipboard contains: Apple pie recipe"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Clipboard contains: Apple pie recipe"]
+    assert brailled[-1].full == "Clipboard contains: Apple pie recipe"
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_A)
@@ -105,7 +109,9 @@ def test_cut(gtk_two_entries: NativeAppSession) -> None:
         visible="frame  pie recipe $l",
     )
     session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
-    assert helpers.speech(session) == ["Clipboard contains: Apple"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Clipboard contains: Apple"]
+    assert brailled[-1].full == "Clipboard contains: Apple"
 
 
 @pytest.mark.native_app
@@ -119,7 +125,9 @@ def test_paste(gtk_two_entries: NativeAppSession, replace_selection: bool) -> No
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
     helpers.capture(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_C)
-    assert helpers.speech(session) == ["Copied selection to clipboard."]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Copied selection to clipboard."]
+    assert brailled[-1].full == "Copied selection to clipboard."
     if replace_selection:
         helpers.move_to_top(session)
         for _ in range(6):

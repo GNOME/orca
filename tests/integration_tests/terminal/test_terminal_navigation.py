@@ -68,11 +68,12 @@ def _assert_single_spoken_line(
 ) -> bool:
     """Asserts that the expected line is spoken once, ignoring nano status cleanup."""
 
-    actual = helpers.speech(session, quiescence=0.4, overall=3.0)
+    actual, brailled = helpers.capture(session, quiescence=0.4, overall=3.0)
     # A repaint can redraw more than the current line, and whether that arrives as one
     # utterance or several is not something to assert on.
     spoken = _spoken_lines(actual)
     assert spoken.count(f"line {line_number}") == 1, actual
+    assert brailled[-1].full == f"line {line_number}"
     assert all(line == "blank" or line in _NANO_LINES for line in spoken), actual
     blank_count = spoken.count("blank")
     assert blank_count <= 1, actual
@@ -118,13 +119,15 @@ def test_vim_line_navigation_speaks_only_the_current_line(
     # Each arrow key repaints Vim's pending command area and ruler, and scrolls a row in.
     for line_number in range(2, 13):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        actual = helpers.speech(session, quiescence=0.4, overall=3.0)
+        actual, brailled = helpers.capture(session, quiescence=0.4, overall=3.0)
         assert _spoken_lines(actual) == [f"line {line_number:02d}"], actual
+        assert brailled[-1].full == f"line {line_number:02d}"
 
     for line_number in range(11, 1, -1):
         keyboard.tap_key(keyboard.KEYSYM_UP)
-        actual = helpers.speech(session, quiescence=0.4, overall=3.0)
+        actual, brailled = helpers.capture(session, quiescence=0.4, overall=3.0)
         assert _spoken_lines(actual) == [f"line {line_number:02d}"], actual
+        assert brailled[-1].full == f"line {line_number:02d}"
 
 
 @pytest.mark.native_app
@@ -143,13 +146,15 @@ def test_vim_line_navigation_from_bottom_row_omits_the_ruler(
 
     for line in _VIM_BOTTOM_LINES[1:]:
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        actual = helpers.speech(session, quiescence=0.4, overall=3.0)
+        actual, brailled = helpers.capture(session, quiescence=0.4, overall=3.0)
         assert _spoken_lines(actual) == [line], actual
+        assert brailled[-1].full == line
 
     for line in reversed(_VIM_BOTTOM_LINES[:-1]):
         keyboard.tap_key(keyboard.KEYSYM_UP)
-        actual = helpers.speech(session, quiescence=0.4, overall=3.0)
+        actual, brailled = helpers.capture(session, quiescence=0.4, overall=3.0)
         assert _spoken_lines(actual) == [line], actual
+        assert brailled[-1].full == line
 
 
 @pytest.mark.native_app
@@ -166,7 +171,9 @@ def test_shell_history_recall_speaks_the_recalled_command(
     session.reader.reset()
 
     keyboard.tap_key(keyboard.KEYSYM_UP)
-    assert helpers.speech(session) == ["echo hi"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["echo hi"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (10, "$ echo hi")
 
 
 @pytest.mark.native_app

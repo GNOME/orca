@@ -38,13 +38,18 @@ pytestmark = [
 ]
 
 
-def _spoken(writer: NativeAppSession, **kwargs: float) -> list[tuple[str, str, str, str]]:
-    """Returns the text, language, dialect, and voice name of each thing spoken."""
+_Spoken = list[tuple[str, str, str, str]]
 
-    return [
-        (record.text, record.language, record.dialect, record.voice_name)
-        for record in helpers.speech_records(writer, wait_async=True, quiescence=0.25, **kwargs)
-    ]
+
+def _presented(writer: NativeAppSession, **kwargs: float) -> tuple[_Spoken, int, str]:
+    """Returns the text, language, dialect, and voice of each thing spoken, and the braille."""
+
+    spoken, brailled = helpers.capture_records(writer, wait_async=True, quiescence=0.25, **kwargs)
+    return (
+        [(record.text, record.language, record.dialect, record.voice_name) for record in spoken],
+        brailled[-1].cursor_cell,
+        brailled[-1].full,
+    )
 
 
 _SEVERAL_LANGUAGES_LINE = [
@@ -54,6 +59,14 @@ _SEVERAL_LANGUAGES_LINE = [
     ("bonjour", "fr", "fr", ""),
     (" today.", "en", "us", "Test American voice"),
 ]
+
+_SEVERAL_LANGUAGES_BRAILLE = "Say buongiorno or bonjour today. $l"
+
+# The first line of a document is shown with the objects which contain it.
+_ANCESTORS = (
+    "soffice application languages.fodt — LibreOffice Writer frame "
+    "languages.fodt — LibreOffice Writer root pane"
+)
 
 _LANGUAGE_PER_CHARACTER_LINE = [
     ("a", "en", "us", "Test American voice"),
@@ -74,39 +87,49 @@ def _writer_mode(writer: NativeAppSession, request: pytest.FixtureRequest) -> No
         assert helpers.capture(writer)[0] == ["Browse mode"]
 
 
-def _press(writer: NativeAppSession, key: int) -> list[tuple[str, str, str, str]]:
+def _press(writer: NativeAppSession, key: int) -> tuple[_Spoken, int, str]:
     keyboard.tap_key(key)
-    return _spoken(writer)
+    return _presented(writer)
 
 
 def test_lines_in_several_languages(writer: NativeAppSession) -> None:
     """Tests lines in several languages."""
 
-    assert _press(writer, keyboard.KEYSYM_DOWN) == [
-        ("Riga italiana.", "it", "it", "Test Italian voice")
-    ]
-    assert _press(writer, keyboard.KEYSYM_DOWN) == _SEVERAL_LANGUAGES_LINE
-    assert _press(writer, keyboard.KEYSYM_DOWN) == _LANGUAGE_PER_CHARACTER_LINE
-    assert _press(writer, keyboard.KEYSYM_DOWN) == [("Colour", "en", "gb", "Test British voice")]
-    assert _press(writer, keyboard.KEYSYM_UP) == _LANGUAGE_PER_CHARACTER_LINE
-    assert _press(writer, keyboard.KEYSYM_UP) == _SEVERAL_LANGUAGES_LINE
-    assert _press(writer, keyboard.KEYSYM_UP) == [
-        ("Riga italiana.", "it", "it", "Test Italian voice")
-    ]
-    assert _press(writer, keyboard.KEYSYM_UP) == [
-        ("English line.", "en", "us", "Test American voice")
-    ]
+    italian = ([("Riga italiana.", "it", "it", "Test Italian voice")], 1, "Riga italiana. $l")
+    several = (_SEVERAL_LANGUAGES_LINE, 1, _SEVERAL_LANGUAGES_BRAILLE)
+    per_character = (_LANGUAGE_PER_CHARACTER_LINE, 1, "aey $l")
+    assert _press(writer, keyboard.KEYSYM_DOWN) == italian
+    assert _press(writer, keyboard.KEYSYM_DOWN) == several
+    assert _press(writer, keyboard.KEYSYM_DOWN) == per_character
+    assert _press(writer, keyboard.KEYSYM_DOWN) == (
+        [("Colour", "en", "gb", "Test British voice")],
+        1,
+        "Colour $l",
+    )
+    assert _press(writer, keyboard.KEYSYM_UP) == per_character
+    assert _press(writer, keyboard.KEYSYM_UP) == several
+    assert _press(writer, keyboard.KEYSYM_UP) == italian
+    assert _press(writer, keyboard.KEYSYM_UP) == (
+        [("English line.", "en", "us", "Test American voice")],
+        1,
+        f"{_ANCESTORS} English line. $l",
+    )
 
 
 def test_lines_in_several_languages_when_disabled(writer: NativeAppSession) -> None:
     """Tests lines in several languages when language switching is disabled."""
 
     writer.orca.set("SpeechManager", "AutoLanguageSwitching", False)
-    assert _press(writer, keyboard.KEYSYM_DOWN) == [("Riga italiana.", "", "", "")]
-    spoken = _press(writer, keyboard.KEYSYM_DOWN)
+    assert _press(writer, keyboard.KEYSYM_DOWN) == (
+        [("Riga italiana.", "", "", "")],
+        1,
+        "Riga italiana. $l",
+    )
+    spoken, cursor, line = _press(writer, keyboard.KEYSYM_DOWN)
     assert [(language, dialect, voice) for _text, language, dialect, voice in spoken] == [
         ("", "", "")
     ]
+    assert (cursor, line) == (1, _SEVERAL_LANGUAGES_BRAILLE)
 
 
 def test_characters_each_in_a_different_language(writer: NativeAppSession) -> None:
@@ -114,21 +137,29 @@ def test_characters_each_in_a_different_language(writer: NativeAppSession) -> No
 
     for _ in range(3):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert _spoken(writer)[-3:] == _LANGUAGE_PER_CHARACTER_LINE
-    assert _press(writer, keyboard.KEYSYM_RIGHT) == [_LANGUAGE_PER_CHARACTER_LINE[1]]
-    assert _press(writer, keyboard.KEYSYM_RIGHT) == [_LANGUAGE_PER_CHARACTER_LINE[2]]
-    assert _press(writer, keyboard.KEYSYM_LEFT) == [_LANGUAGE_PER_CHARACTER_LINE[1]]
-    assert _press(writer, keyboard.KEYSYM_LEFT) == [_LANGUAGE_PER_CHARACTER_LINE[0]]
+    spoken, cursor, line = _presented(writer)
+    assert (spoken[-3:], cursor, line) == (_LANGUAGE_PER_CHARACTER_LINE, 1, "aey $l")
+    for key, character, cell in (
+        (keyboard.KEYSYM_RIGHT, 1, 2),
+        (keyboard.KEYSYM_RIGHT, 2, 3),
+        (keyboard.KEYSYM_LEFT, 1, 2),
+        (keyboard.KEYSYM_LEFT, 0, 1),
+    ):
+        assert _press(writer, key) == ([_LANGUAGE_PER_CHARACTER_LINE[character]], cell, "aey $l")
 
 
 def test_say_all_through_several_languages(writer: NativeAppSession) -> None:
     """Tests Say All through several languages."""
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    assert _spoken(writer, overall=10.0) == [
-        ("English line.", "en", "us", "Test American voice"),
-        ("Riga italiana.", "it", "it", "Test Italian voice"),
-        *_SEVERAL_LANGUAGES_LINE,
-        *_LANGUAGE_PER_CHARACTER_LINE,
-        ("Colour", "en", "gb", "Test British voice"),
-    ]
+    assert _presented(writer, overall=10.0) == (
+        [
+            ("English line.", "en", "us", "Test American voice"),
+            ("Riga italiana.", "it", "it", "Test Italian voice"),
+            *_SEVERAL_LANGUAGES_LINE,
+            *_LANGUAGE_PER_CHARACTER_LINE,
+            ("Colour", "en", "gb", "Test British voice"),
+        ],
+        1,
+        "Colour $l",
+    )

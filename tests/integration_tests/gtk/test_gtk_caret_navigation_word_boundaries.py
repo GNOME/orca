@@ -68,7 +68,9 @@ def test_word_navigation_preserves_adjacent_ranges(
     text = "".join(words)
     helpers.move_to_top(session)
     session.orca.press_orca_key(keyboard.KEYSYM_F12)
-    assert helpers.speech(session) == ["The screen reader is controlling the caret."]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["The screen reader is controlling the caret."]
+    assert brailled[-1].full == "The screen reader is controlling the caret."
     try:
         for _ in range(line):
             keyboard.tap_key(keyboard.KEYSYM_DOWN)

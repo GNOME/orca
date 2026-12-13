@@ -174,6 +174,25 @@ def speech_records(
     return [r for r in records if isinstance(r, SpeechRecord)]
 
 
+def capture_records(
+    session: NativeAppSession,
+    *,
+    quiescence: float | None = None,
+    overall: float = 2.0,
+    wait_async: bool = False,
+) -> tuple[list[SpeechRecord], list[BrailleLine]]:
+    """Returns the (speech records, braille) captured until the output stream goes quiet."""
+
+    records = _drain(session, quiescence, overall, wait_async)
+    spoken = [r for r in records if isinstance(r, SpeechRecord)]
+    brailled = [
+        BrailleLine(r.cursor_cell, r.full, r.visible, r.mask)
+        for r in records
+        if isinstance(r, BrailleRecord)
+    ]
+    return spoken, brailled
+
+
 def capture(
     session: NativeAppSession,
     *,
@@ -183,14 +202,10 @@ def capture(
 ) -> tuple[list[str], list[BrailleLine]]:
     """Returns the (speech, braille) captured until the output stream goes quiet."""
 
-    records = _drain(session, quiescence, overall, wait_async)
-    spoken = [r.text for r in records if isinstance(r, SpeechRecord)]
-    brailled = [
-        BrailleLine(r.cursor_cell, r.full, r.visible, r.mask)
-        for r in records
-        if isinstance(r, BrailleRecord)
-    ]
-    return spoken, brailled
+    spoken, brailled = capture_records(
+        session, quiescence=quiescence, overall=overall, wait_async=wait_async
+    )
+    return [r.text for r in spoken], brailled
 
 
 def navigate_during_say_all(

@@ -44,7 +44,9 @@ def _command(session: NativeAppSession, name: str) -> tuple[list[str], list[help
 
 def _clipboard_contents(session: NativeAppSession) -> list[str]:
     session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
-    return helpers.speech(session)
+    spoken, brailled = helpers.capture(session)
+    assert [line.full for line in brailled] == spoken
+    return spoken
 
 
 @pytest.mark.native_app
@@ -218,7 +220,9 @@ def test_copy_and_append(gtk_text_view: NativeAppSession) -> None:
 
             assert _command(session, "GoNextItem")[0] == ["two "]
             session.orca.press_bound_key(copy_key)
-            assert helpers.speech(session) == ["Copied contents to clipboard."]
+            spoken, brailled = helpers.capture(session)
+            assert spoken == ["Copied contents to clipboard."]
+            assert brailled[-1].full == "Copied contents to clipboard."
             assert _clipboard_contents(session) == ["Clipboard contains: two "]
     finally:
         helpers.toggle_flat_review(session)

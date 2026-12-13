@@ -235,8 +235,9 @@ def test_route_within_word(
     assert after.visible[after.cursor_cell - 1] == visible_word[2]
     assert after.mask == _mask(after.full, 0)
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
-    spoken = helpers.speech(session)
+    spoken, brailled = helpers.capture(session)
     assert spoken == [previous_character]
+    assert brailled[-1].cursor_cell == after.cursor_cell - 1
 
 
 @pytest.mark.native_app

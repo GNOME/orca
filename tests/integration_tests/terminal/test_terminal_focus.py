@@ -46,10 +46,14 @@ def test_say_all_after_terminal_focus_change(
     terminal_helpers.settle(session)
     session.orca.set("SayAllPresenter", "Style", "line")
     session.orca.press_orca_key(keyboard.KEYSYM_F12)
-    assert helpers.speech(session) == ["The screen reader is controlling the caret."]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["The screen reader is controlling the caret."]
+    assert brailled[-1].full == "The screen reader is controlling the caret."
     try:
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        assert helpers.speech(session) == ["Last line.\n"]
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Last line.\n"]
+        assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Last line.")
         keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
         assert helpers.speech(session, quiescence=0.5, overall=10.0) == ["Last line.\n"]
 
@@ -73,7 +77,9 @@ def test_flat_review_previous_line_stays_at_top(terminal_focus: NativeAppSession
     keyboard.tap_key(keyboard.KEYSYM_F6)
     terminal_helpers.settle(session)
     keyboard.tap_key(keyboard.KEYSYM_KP_UP)
-    assert helpers.speech(session) == ["Second terminal.\n"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Second terminal.\n"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Second terminal. $l")
 
     session.orca.press_orca_key(keyboard.KEYSYM_KP_HOME)
     spoken, brailled = helpers.capture(session)

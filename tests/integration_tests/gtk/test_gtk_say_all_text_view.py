@@ -45,10 +45,12 @@ def test_say_all_by_sentence_skips_blank_line(
     helpers.move_to_top(session)
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    assert helpers.speech(session, quiescence=0.4, overall=10.0) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session, quiescence=0.4, overall=10.0)
+    assert spoken == helpers.expected_for_gtk(
         [
             "First sentence.\n\n",
             "Second sentence.\n",
         ],
         gtk4=["First sentence.", "Second sentence."],
     )
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Second sentence. $l")

@@ -50,10 +50,9 @@ def _where_am_i(session: NativeAppSession) -> list[tuple[str, str, str, int | No
     """Returns the text, voice name, language, and rate of what Where Am I speaks."""
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
-    return [
-        (record.text, record.voice_name, record.language, record.rate)
-        for record in helpers.speech_records(session)
-    ]
+    spoken, brailled = helpers.capture_records(session)
+    assert brailled[-1].full.endswith("Line one. $l")
+    return [(record.text, record.voice_name, record.language, record.rate) for record in spoken]
 
 
 def _press(session: NativeAppSession, key: str) -> tuple[list[str], helpers.BrailleLine]:
@@ -166,7 +165,9 @@ def test_switching_voice_sets_with_dbus(gtk_text_view_with_voice_sets: NativeApp
     assert _where_am_i(session) == _GLOBAL
 
     session.orca.call("SpeechManager", "ActivateVoiceSet", "it", True)
-    assert helpers.speech(session) == ["italiano"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["italiano"]
+    assert brailled[-1].full == "italiano"
     assert _where_am_i(session) == _italian(45)
 
 

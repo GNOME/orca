@@ -100,8 +100,11 @@ def test_route_within_word(
     assert line.visible[line.cursor_cell - 1] == word[2]
     assert line.mask == "\x00" * len(line.full)
     assert helpers.say_selection(session) == ["No selected text."]
+    routed_cell = line.cursor_cell
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
-    assert helpers.speech(session) == [previous]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [previous]
+    assert brailled[-1].cursor_cell == routed_cell - 1
 
 
 def test_routing_expands_the_word_at_the_new_caret(qt_braille_text_view: NativeAppSession) -> None:

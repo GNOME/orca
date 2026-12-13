@@ -92,9 +92,19 @@ def test_key_echo(qt_text_view: NativeAppSession) -> None:
     _set_echo(session, key=True, word=False, sentence=False, character=False)
     _quiet(session)
     _type("a")
-    assert helpers.speech(session) == ["a"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["a"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (
+        2,
+        "OrcaTextView application OrcaTextView frame aLine one. $l",
+    )
     _type("b")
-    assert helpers.speech(session) == ["b"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["b"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (
+        3,
+        "OrcaTextView application OrcaTextView frame abLine one. $l",
+    )
 
 
 @pytest.mark.native_app
@@ -104,7 +114,9 @@ def test_word_echo(qt_text_view: NativeAppSession) -> None:
     _set_echo(session, key=False, word=True, sentence=False, character=False)
     _fresh_line(session)
     _type("cat ")
-    assert helpers.speech(session) == ["cat"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["cat"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (5, "cat  $l")
 
 
 @pytest.mark.native_app
@@ -114,7 +126,9 @@ def test_word_echo_completed_by_newline(qt_text_view: NativeAppSession) -> None:
     _set_echo(session, key=False, word=True, sentence=False, character=False)
     _fresh_line(session)
     _type("dog\n")
-    assert helpers.speech(session) == ["dog"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["dog"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, " $l")
 
 
 @pytest.mark.native_app
@@ -124,9 +138,13 @@ def test_sentence_echo(qt_text_view: NativeAppSession) -> None:
     _set_echo(session, key=False, word=False, sentence=True, character=False)
     _fresh_line(session)
     _type("Hello world. ")
-    assert helpers.speech(session) == ["Hello world. "]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Hello world. "]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (14, "Hello world.  $l")
     _type("The end. ")
-    assert helpers.speech(session) == ["The end. "]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["The end. "]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (23, "Hello world. The end.  $l")
 
 
 @pytest.mark.native_app
@@ -136,7 +154,9 @@ def test_sentence_echo_completed_by_newline(qt_text_view: NativeAppSession) -> N
     _set_echo(session, key=False, word=False, sentence=True, character=False)
     _fresh_line(session)
     _type("Done.\n")
-    assert helpers.speech(session) == ["Done."]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Done."]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, " $l")
 
 
 @pytest.mark.native_app
@@ -146,7 +166,9 @@ def test_character_echo_with_key_echo_off(qt_text_view: NativeAppSession) -> Non
     _set_echo(session, key=False, word=False, sentence=False, character=True)
     _quiet(session)
     _type("z")
-    assert helpers.speech(session) == ["z"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["z"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (2, "z $l")
 
 
 @pytest.mark.native_app
@@ -156,7 +178,9 @@ def test_character_echo_with_key_echo_on(qt_text_view: NativeAppSession) -> None
     _set_echo(session, key=True, word=False, sentence=False, character=True)
     _quiet(session)
     _type("q")
-    assert helpers.speech(session) == ["q"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["q"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (3, "zq $l")
 
 
 @pytest.mark.native_app
@@ -214,7 +238,9 @@ def test_ctrl_backspace_in_text_view(qt_text_view: NativeAppSession) -> None:
     _type("foo bar")
     _quiet(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_BACKSPACE)
-    assert helpers.speech(session) == ["bar"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["bar"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (5, "foo  $l")
     _fresh_line(session)
     _type("foo")
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
@@ -248,4 +274,6 @@ def test_backspace_over_multiline_selection(qt_text_view: NativeAppSession) -> N
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
     _quiet(session)
     keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
-    assert helpers.speech(session) == []
+    spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, " $l")

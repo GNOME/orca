@@ -41,7 +41,9 @@ _SLEEP_MODE_MODIFIERS = [
 
 def _toggle_sleep_mode(session: NativeAppSession) -> list[str]:
     keyboard.press_chord(_SLEEP_MODE_MODIFIERS, keyboard.KEYSYM_Q)
-    return helpers.speech(session)
+    spoken, brailled = helpers.capture(session)
+    assert [line.full for line in brailled] == spoken
+    return spoken
 
 
 @pytest.mark.native_app

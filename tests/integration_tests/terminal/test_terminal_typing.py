@@ -129,9 +129,13 @@ def test_key_echo_while_typing_in_vim(terminal_vim: NativeAppSession) -> None:
     session.reader.reset()
 
     terminal_helpers.type_text("a")
-    assert helpers.speech(session) == ["a"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["a"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (2, "ahello")
     terminal_helpers.type_text("b")
-    assert helpers.speech(session) == ["b"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["b"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (3, "abhello")
 
 
 @pytest.mark.native_app
@@ -155,7 +159,9 @@ def test_ctrl_backspace_at_the_prompt(terminal_shell: NativeAppSession) -> None:
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
     session.reader.reset()
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_BACKSPACE)
-    assert helpers.speech(session) == ["r"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["r"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (9, "$ foo ba")
 
 
 @pytest.mark.native_app

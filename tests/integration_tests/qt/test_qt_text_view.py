@@ -69,7 +69,9 @@ def test_character_and_line_navigation(qt_text_view_short: NativeAppSession, orc
     _prepare(session)
     if orca_controls:
         session.orca.press_orca_key(keyboard.KEYSYM_F12)
-        assert helpers.speech(session) == ["The screen reader is controlling the caret."]
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["The screen reader is controlling the caret."]
+        assert brailled[-1].full == "The screen reader is controlling the caret."
     keyboard.tap_key(keyboard.KEYSYM_RIGHT)
     _assert(session, ["i"], "First sentence.", 2)
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
@@ -148,10 +150,12 @@ def test_say_all(qt_text_view_short: NativeAppSession, style: str) -> None:
     session.orca.set("SayAllPresenter", "Style", style)
     session.orca.set("SayAllPresenter", "OnlySpeakDisplayedText", True)
     session.orca.call("SayAllPresenter", "SayAll", True)
-    assert helpers.speech(session, quiescence=0.4, overall=10.0) == [
+    spoken, brailled = helpers.capture(session, quiescence=0.4, overall=10.0)
+    assert spoken == [
         "First sentence.",
         "Second sentence.",
     ]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Second sentence. $l")
 
 
 @pytest.mark.native_app

@@ -247,7 +247,9 @@ def test_table_cell_reading_mode(qt_item_views: NativeAppSession) -> None:
     session = qt_item_views
     _prepare(session, "table")
     session.orca.call("SpeechPresenter", "ToggleTableCellReadingMode", True)
-    assert helpers.speech(session) == ["Speak cell"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Speak cell"]
+    assert brailled[-1].full == "Speak cell"
     try:
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         spoken, brailled = helpers.capture(session)

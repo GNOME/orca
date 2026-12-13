@@ -35,6 +35,17 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
+def _check_prompt_line(brailled: list[helpers.BrailleLine]) -> None:
+    """Checks that braille shows the prompt after the output of a command."""
+
+    if terminal.selected_toolkit() == "konsole" and brailled[-1].full == "":
+        pytest.xfail(
+            "Konsole returns an empty line at the caret after command output"
+            " (https://bugs.kde.org/show_bug.cgi?id=528946)"
+        )
+    assert brailled[-1].full == "$ "
+
+
 @pytest.mark.native_app
 def test_command_output_is_spoken(terminal_shell: NativeAppSession) -> None:
     """Tests that the output of a command is spoken when the command completes."""
@@ -43,13 +54,17 @@ def test_command_output_is_spoken(terminal_shell: NativeAppSession) -> None:
     terminal_helpers.settle(session)
 
     terminal_helpers.type_text("echo hi\n")
-    assert helpers.speech(session) in (["hi\n$ "], ["hi", "$ "], ["\nhi\n$ \n"])
+    spoken, brailled = helpers.capture(session)
+    assert spoken in (["hi\n$ "], ["hi", "$ "], ["\nhi\n$ \n"])
+    _check_prompt_line(brailled)
     terminal_helpers.type_text("echo hello world\n")
-    assert helpers.speech(session) in (
+    spoken, brailled = helpers.capture(session)
+    assert spoken in (
         ["hello world\n$ "],
         ["hello world", "$ "],
         ["\nhello world\n$ \n"],
     )
+    _check_prompt_line(brailled)
 
 
 @pytest.mark.native_app
@@ -63,7 +78,9 @@ def test_multiline_command_output_is_spoken(terminal_shell: NativeAppSession) ->
     terminal_helpers.settle(session)
 
     terminal_helpers.type_text("seq 3\n")
-    assert helpers.speech(session) in (["1\n2\n3\n$ "], ["1\n2\n3", "$ "], ["\n1\n2\n3\n$ \n"])
+    spoken, brailled = helpers.capture(session)
+    assert spoken in (["1\n2\n3\n$ "], ["1\n2\n3", "$ "], ["\n1\n2\n3\n$ \n"])
+    _check_prompt_line(brailled)
 
 
 @pytest.mark.native_app
@@ -81,7 +98,9 @@ def test_scrolled_command_output_is_spoken(terminal_shell: NativeAppSession) -> 
     # The terminal is 8 rows, so seq 20 scrolls lines 1-13 off the top and only the
     # visible remainder is spoken.
     terminal_helpers.type_text("seq 20\n")
-    assert helpers.speech(session) == ["14\n15\n16\n17\n18\n19\n20\n$ \n"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["14\n15\n16\n17\n18\n19\n20\n$ \n"]
+    _check_prompt_line(brailled)
 
 
 @pytest.mark.native_app

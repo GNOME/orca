@@ -88,8 +88,9 @@ def _where_am_i(session: NativeAppSession) -> list[SpeechRecord]:
     """Returns what Orca speaks, and the voice used for it, for Where Am I."""
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
-    spoken = helpers.speech_records(session)
+    spoken, brailled = helpers.capture_records(session)
     assert spoken
+    assert brailled[-1].full.endswith("Line one. $l")
     return spoken
 
 

@@ -100,7 +100,9 @@ def test_cut(gtk_text_view_selection: NativeAppSession) -> None:
         visible="OrcaTextView application frame  ",
     )
     session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
-    assert helpers.speech(session) == ["Clipboard contains: Line"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Clipboard contains: Line"]
+    assert brailled[-1].full == "Clipboard contains: Line"
 
 
 @pytest.mark.native_app
@@ -114,7 +116,9 @@ def test_paste(gtk_text_view_selection: NativeAppSession, replace_selection: boo
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
     helpers.capture(session)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_C)
-    assert helpers.speech(session) == ["Copied selection to clipboard."]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Copied selection to clipboard."]
+    assert brailled[-1].full == "Copied selection to clipboard."
     if replace_selection:
         helpers.move_to_top(session)
         for _ in range(5):

@@ -470,11 +470,17 @@ def test_combo_box_open_navigate_select(gtk_widget_notebook: NativeAppSession) -
     _tab_to(session, 4)
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == ["Red"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Red"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Red")
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == ["Green"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Green"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Green")
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
-    assert helpers.speech(session) == ["Color combo box Green"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Color combo box Green"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (7, "Color Green combo box")
 
 
 @pytest.mark.native_app
@@ -787,20 +793,25 @@ def test_description_technique_presents_static_text(
         ["Filter text", "3 matches found"],
         gtk4=["Filter text", "required", "3 matches found", "opens popup"],
     )
-    assert helpers.speech(session) == [page, *field]
+    line = helpers.expected_for_gtk(
+        "Filter  $l 3 matches found", gtk4="Filter  $l required 3 matches found"
+    )
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [page, *field]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (8, line)
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(
         ["Options Review before saving panel", "Agree check box not checked"],
         gtk4=["Review before saving grouping", "Options grouping", "Agree check box not checked"],
     )
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "< > Agree check box")
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == field
-    assert brailled[-1].full == helpers.expected_for_gtk(
-        "Filter  $l 3 matches found", gtk4="Filter  $l required 3 matches found"
-    )
+    assert brailled[-1].full == line
 
 
 @pytest.mark.native_app
@@ -855,10 +866,12 @@ def test_label_for_names_the_widget(gtk_widget_notebook: NativeAppSession) -> No
     else:
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_PAGE_DOWN)
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_PAGE_DOWN)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(
         ["Labels page tab", "Volume horizontal slider 0 0 percent."],
         gtk4=["Labels Page 3 panel", "Volume horizontal slider 0 0 percent."],
     )
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Volume 0 horizontal slider")
 
 
 @pytest.mark.native_app
@@ -878,17 +891,25 @@ def test_focusable_list_item_presents_descendants(
     session.reader.reset()
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(
         ["List with 3 items", "report.pdf", "shared"],
         gtk4=["Files Page 4", "List with 3 items", "report.pdf", "shared"],
     )
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "report.pdf shared ")
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == ["notes.txt", "private"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["notes.txt", "private"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "notes.txt private ")
 
     # The "Budget" row is named "Budget" and also holds a "Budget" label; the redundant
     # label is filtered, so "Budget" is heard once.
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == ["Budget", "2 MB"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Budget", "2 MB"]
+    if brailled[-1].full == "Budget2 MB ":
+        pytest.xfail("Braille has no space between the name and the label which follows it")
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Budget 2 MB ")
 
 
 @pytest.mark.native_app
@@ -913,9 +934,13 @@ def test_list_count_distinguishes_available_items(
     session.reader.reset()
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == ["List with 1 available item", "Available"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["List with 1 available item", "Available"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Available ")
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == ["After list button"]
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["After list button"]
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "After list button")
 
 
 @pytest.mark.native_app
@@ -927,8 +952,12 @@ def test_status_bar_presents_its_contents(gtk_widget_notebook: NativeAppSession)
     session.reader.reset()
 
     session.orca.call("WhereAmIPresenter", "PresentStatusBar", True)
-    assert helpers.speech(session) == helpers.expected_for_gtk(
+    spoken, brailled = helpers.capture(session)
+    assert spoken == helpers.expected_for_gtk(
         ["Ready. 3 items. status bar"], gtk4=["status bar", "Ready. 3 items."]
+    )
+    assert brailled[-1].full == helpers.expected_for_gtk(
+        "Ready. 3 items. status bar", gtk4="status bar Ready. 3 items. "
     )
 
 
