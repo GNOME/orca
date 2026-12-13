@@ -168,6 +168,39 @@ def test_read_only_lines_with_formatting_changes(writer: NativeAppSession) -> No
     )
 
 
+@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"])
+@pytest.mark.parametrize("mode", ["off", "editable-only", "always"])
+def test_say_all_with_formatting_changes(
+    writer: NativeAppSession, mode: str, read_only: bool
+) -> None:
+    """Tests Say All with formatting changes."""
+
+    if read_only:
+        _move(writer, keyboard.KEYSYM_M, keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L)
+    _start(writer)
+    writer.orca.set("SayAllPresenter", "TextAttributeChangeModeAsString", mode)
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+        spoken, brailled = helpers.capture(writer, wait_async=True, quiescence=0.4, overall=10)
+    finally:
+        writer.orca.set("SayAllPresenter", "TextAttributeChangeModeAsString", "off")
+    lines = [*_PLAIN_LINES, *_LINK_LINES]
+    if mode == "always" or (mode == "editable-only" and not read_only):
+        # Say All speaks each change on its own; moving by line speaks them together.
+        squash = [
+            "Mulch the ",
+            "italic",
+            "bold",
+            "squash",
+            "italic off",
+            "bold off",
+            " patch well.",
+        ]
+        lines = [*_FORMATTED_LINES[:3], squash, *_FORMATTED_LINK_LINES]
+    assert spoken == ["Garden notes.", *(text for line in lines for text in line)]
+    assert brailled[-1].full == "Order from the catalog soon." + ("" if read_only else " $l")
+
+
 def test_characters_with_formatting_changes(writer: NativeAppSession) -> None:
     """Tests moving by character with formatting changes."""
 

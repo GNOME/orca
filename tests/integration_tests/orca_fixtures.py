@@ -493,6 +493,17 @@ _gtk_braille_text_view = _make_native_app_fixture(
     lines=_BRAILLE_TEXT_VIEW_LINES,
     required_font=gtk3_text_view.FONT_FAMILY,
 )
+_gtk_text_view_sentences = _make_native_app_fixture(
+    gtk3_text_view,
+    name="gtk_text_view_sentences",
+    scope="function",
+    required_font=gtk3_text_view.FONT_FAMILY,
+    lines=(
+        "The first sentence starts here",
+        "and ends here. The second is short.",
+        "The third is last.",
+    ),
+)
 _gtk_text_view_blank_line = _make_native_app_fixture(
     gtk3_text_view,
     name="gtk_text_view_blank_line",
@@ -591,6 +602,17 @@ _qt_two_windows = _make_native_app_fixture(qt6_two_windows, scope="function")
 _qt_item_views = _make_native_app_fixture(qt6_item_views)
 _qt_entry_completion = _make_native_app_fixture(qt6_entry_completion, scope="function")
 _qt_toolbar = _make_native_app_fixture(qt6_toolbar, scope="function")
+_qt_text_view_sentences = _make_native_app_fixture(
+    qt6_text_view,
+    name="qt_text_view_sentences",
+    scope="function",
+    lines=(
+        "The first sentence starts here",
+        "and ends here. The second is short.",
+        "The third is last.",
+    ),
+    required_font=qt6_text_view.FONT_FAMILY,
+)
 _qt_text_view_short = _make_native_app_fixture(
     qt6_text_view,
     name="qt_text_view_short",
@@ -1172,6 +1194,7 @@ _web_languages = _make_web_fixture("web_languages.html")
 _web_line_breaks = _make_web_fixture("web_line_breaks.html", caret_browsing=True)
 _web_cssed_brokenness = _make_web_fixture("web_cssed_brokenness.html")
 _web_wrapped_link = _make_web_fixture("web_wrapped_link.html")
+_web_visited_link = _make_web_fixture("web_visited_link.html")
 _web_link_starts_line = _make_web_fixture("web_link_starts_line.html")
 _web_tables = _make_web_fixture("web_tables.html")
 _web_table_block_cells = _make_web_fixture("web_table_block_cells.html")

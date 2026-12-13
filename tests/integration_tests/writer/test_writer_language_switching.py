@@ -148,11 +148,18 @@ def test_characters_each_in_a_different_language(writer: NativeAppSession) -> No
         assert _press(writer, key) == ([_LANGUAGE_PER_CHARACTER_LINE[character]], cell, "aey $l")
 
 
-def test_say_all_through_several_languages(writer: NativeAppSession) -> None:
-    """Tests Say All through several languages."""
+@pytest.mark.parametrize("style", ["line", "sentence"])
+def test_say_all_through_several_languages(writer: NativeAppSession, style: str) -> None:
+    """Tests Say All by line and by sentence through several languages."""
 
-    keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    assert _presented(writer, overall=10.0) == (
+    previous_style = writer.orca.get("SayAllPresenter", "Style")
+    writer.orca.set("SayAllPresenter", "Style", style)
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+        presented = _presented(writer, overall=10.0)
+    finally:
+        writer.orca.set("SayAllPresenter", "Style", previous_style)
+    assert presented == (
         [
             ("English line.", "en", "us", "Test American voice"),
             ("Riga italiana.", "it", "it", "Test Italian voice"),

@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_line_down_through_link_at_start_of_line(web_link_starts_line: BrowserSession) -> None:
     """Tests that the line whose first item is a link does not include the preceding line."""
 

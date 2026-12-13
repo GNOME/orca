@@ -34,6 +34,23 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
+_LINES = [
+    *pdf_helpers.FIRST_PAGE.splitlines(keepends=True),
+    *pdf_helpers.SECOND_PAGE.splitlines(keepends=True),
+]
+
+# Atril and Papers do not end each sentence where the text does. Orca can only present what
+# it is given.
+_SENTENCES = [
+    "Do headings work? ",
+    "Hello world. I am a test. ",
+    "Look, a link! ",
+    "In a PDF. Another one! The end.",
+    "More pages! ",
+    "Here’s a new page. I really like pages.",
+]
+
+
 @pytest.mark.native_app
 @pytest.mark.parametrize("style", ["line", "sentence"])
 def test_say_all_across_pages(pdf: NativeAppSession, style: str) -> None:
@@ -53,12 +70,15 @@ def test_say_all_across_pages(pdf: NativeAppSession, style: str) -> None:
                 pytest.xfail(pdf_helpers.PAPERS_PAGE)
             assert spoken.count("Page 2") == 1
             spoken.remove("Page 2")
-            first_page = pdf_helpers.FIRST_PAGE
+            expected = _LINES if style == "line" else _SENTENCES
             if not pdf_viewer.is_papers():
-                first_page = first_page.replace("a link!", "a link link!")
-                first_page = first_page.replace("Another one!", "Another one! link")
-            expected = " ".join((first_page + " " + pdf_helpers.SECOND_PAGE).split())
-            assert " ".join(" ".join(spoken).split()) == expected
+                expected = [
+                    utterance.replace("a link!", "a link link!").replace(
+                        "Another one!", "Another one! link"
+                    )
+                    for utterance in expected
+                ]
+            assert spoken == expected
 
             last_line = pdf_helpers.SECOND_PAGE.splitlines()[-1 if style == "line" else -2]
             assert brailled[-1] == helpers.BrailleLine(

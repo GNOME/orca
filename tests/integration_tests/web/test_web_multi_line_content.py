@@ -36,7 +36,7 @@ _PLAIN = "\x00"
 _LINK = "\xc0"
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_line_navigation_through_a_multi_line_heading(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -64,7 +64,7 @@ def test_line_navigation_through_a_multi_line_heading(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_line_navigation_through_a_multi_line_link(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -95,7 +95,7 @@ def test_line_navigation_through_a_multi_line_link(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_say_all_over_a_multi_line_heading_and_link(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -124,7 +124,7 @@ def test_say_all_over_a_multi_line_heading_and_link(
     ]
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_upward_line_navigation_through_a_multi_line_link(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -155,7 +155,7 @@ def test_upward_line_navigation_through_a_multi_line_link(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_upward_line_navigation_through_a_multi_line_heading(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -186,7 +186,7 @@ def test_upward_line_navigation_through_a_multi_line_heading(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_line_navigation_through_a_multi_line_link_in_a_heading(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -229,7 +229,7 @@ def test_line_navigation_through_a_multi_line_link_in_a_heading(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_line_navigation_through_a_multi_line_heading_in_a_link(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -260,7 +260,7 @@ def test_line_navigation_through_a_multi_line_heading_in_a_link(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_upward_line_navigation_through_a_multi_line_link_in_a_heading(
     web_multi_line_content: BrowserSession,
 ) -> None:
@@ -303,7 +303,7 @@ def test_upward_line_navigation_through_a_multi_line_link_in_a_heading(
     )
 
 
-@pytest.mark.web
+@pytest.mark.native_app
 def test_upward_line_navigation_through_a_multi_line_heading_in_a_link(
     web_multi_line_content: BrowserSession,
 ) -> None:
