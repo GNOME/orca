@@ -648,15 +648,15 @@ def test_position_in_set_when_arrowing_a_list(
             ["List with 3 items", "report.pdf", "shared", "1 of 3"],
             gtk4=["Files Page 4", "List with 3 items", "report.pdf", "shared", "1 of 3"],
         ),
-        [helpers.BrailleLine(1, "report.pdf shared ", "report.pdf shared ", "\x00" * 18)],
+        [helpers.BrailleLine(1, "report.pdf shared", "report.pdf shared", "\x00" * 17)],
     )
     assert _press(session, keyboard.KEYSYM_DOWN) == (
         ["notes.txt", "private", "2 of 3"],
-        [helpers.BrailleLine(1, "notes.txt private ", "notes.txt private ", "\x00" * 18)],
+        [helpers.BrailleLine(1, "notes.txt private", "notes.txt private", "\x00" * 17)],
     )
     assert _press(session, keyboard.KEYSYM_UP) == (
         ["report.pdf", "shared", "1 of 3"],
-        [helpers.BrailleLine(1, "report.pdf shared ", "report.pdf shared ", "\x00" * 18)],
+        [helpers.BrailleLine(1, "report.pdf shared", "report.pdf shared", "\x00" * 17)],
     )
 
 
@@ -896,20 +896,18 @@ def test_focusable_list_item_presents_descendants(
         ["List with 3 items", "report.pdf", "shared"],
         gtk4=["Files Page 4", "List with 3 items", "report.pdf", "shared"],
     )
-    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "report.pdf shared ")
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "report.pdf shared")
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["notes.txt", "private"]
-    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "notes.txt private ")
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "notes.txt private")
 
     # The "Budget" row is named "Budget" and also holds a "Budget" label; the redundant
     # label is filtered, so "Budget" is heard once.
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Budget", "2 MB"]
-    if brailled[-1].full == "Budget2 MB ":
-        pytest.xfail("Braille has no space between the name and the label which follows it")
-    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Budget 2 MB ")
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Budget 2 MB")
 
 
 @pytest.mark.native_app
@@ -936,7 +934,7 @@ def test_list_count_distinguishes_available_items(
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["List with 1 available item", "Available"]
-    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Available ")
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (1, "Available")
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["After list button"]
@@ -957,7 +955,7 @@ def test_status_bar_presents_its_contents(gtk_widget_notebook: NativeAppSession)
         ["Ready. 3 items. status bar"], gtk4=["status bar", "Ready. 3 items."]
     )
     assert brailled[-1].full == helpers.expected_for_gtk(
-        "Ready. 3 items. status bar", gtk4="status bar Ready. 3 items. "
+        "Ready. 3 items. status bar", gtk4="status bar Ready. 3 items."
     )
 
 

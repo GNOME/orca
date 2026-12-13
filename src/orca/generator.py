@@ -929,7 +929,7 @@ class Generator:
         if not descendants:
             return []
 
-        result = []
+        result: list[Any] = []
         used_description_as_static_text = False
         obj_desc = AXObject.get_description(obj) or AXUtilities.get_displayed_description(obj)
 
@@ -943,8 +943,9 @@ class Generator:
             child_result = self.generate(child, include_context=False)
 
             if child_result:
+                if result:
+                    result.extend(self._generate_result_separator(child))
                 result.extend(child_result)
-                result.extend(self._generate_result_separator(child))
         self._is_generating_descendants = prior_generating_descendants
 
         Generator._CACHE.set_value(

@@ -1241,8 +1241,10 @@ class BrailleGenerator(generator.Generator):
         if level:
             result += [braille.Region(" " + self._as_string(level))]
 
-        if not self._is_ancestor():
-            result += self._generate_descendants(obj)
+        if not self._is_ancestor() and (descendants := self._generate_descendants(obj)):
+            if line or AXObject.get_name(obj):
+                result += [braille.Region(" ")]
+            result += descendants
         return result
 
     def _generate_log(self, obj: Atspi.Accessible) -> list[Any]:
