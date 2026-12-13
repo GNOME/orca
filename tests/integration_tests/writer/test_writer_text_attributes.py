@@ -73,13 +73,6 @@ _LINK_FONT = [*_FONT[:2], "foreground color: navy", *_FONT[3:]]
 _UNDERLINE = ["text decoration: underline", "underline: single"]
 
 
-_READ_ONLY_LINKS = pytest.mark.xfail(
-    reason="Links are not presented in a read-only document",
-    raises=AssertionError,
-    strict=True,
-)
-
-
 def _start(writer: NativeAppSession, mode: str = "off") -> None:
     writer.orca.set("SpeechPresenter", "SpeakMisspelledIndicator", False)
     writer.orca.set("SpeechPresenter", "SpeakTextAttributeChanges", mode)
@@ -134,7 +127,6 @@ def test_lines_with_formatting_changes(writer: NativeAppSession, mode: str) -> N
     assert _lines(writer) == [*_FORMATTED_LINES, *_FORMATTED_LINK_LINES]
 
 
-@_READ_ONLY_LINKS
 @pytest.mark.parametrize("mode", ["off", "editable-only"])
 def test_read_only_lines_without_formatting_changes(writer: NativeAppSession, mode: str) -> None:
     """Tests moving by line without formatting changes in a read-only document."""

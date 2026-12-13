@@ -125,11 +125,11 @@ def test_navigation_between_pages(native_caret_disabled: NativeAppSession) -> No
         ("Hello world.\n", "Hello world.", "\x00" * 12),
         ("I am a test.\n", "I am a test.", "\x00" * 12),
         (
-            "Look, a link! In a PDF.\n",
+            "Look, a link link! In a PDF.\n",
             "Look, a link! In a PDF.",
             "\x00" * 8 + "\x40" * 4 + "\x00" * 11,
         ),
-        ("Another one!\n", "Another one!", "\x40" * 12),
+        ("Another one! link\n", "Another one!", "\x40" * 12),
         ("The end.", "The end.", "\x00" * 8),
     ):
         pdf_helpers.assert_navigation(

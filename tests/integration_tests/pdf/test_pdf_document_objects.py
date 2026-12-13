@@ -80,7 +80,7 @@ def test_read_through_links_image_and_table(garden_pdf: NativeAppSession, native
                 assert brailled[-1].mask == (
                     "\x00" * start + mask * len(link) + "\x00" * (len(line) - start - len(link))
                 )
-                if native and not pdf_viewer.is_papers():
+                if not pdf_viewer.is_papers():
                     speech = line.replace(link, link + " link")
             assert spoken == [speech if line == lines[-1] else speech + "\n"]
 

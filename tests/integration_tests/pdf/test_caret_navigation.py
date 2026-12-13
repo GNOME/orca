@@ -67,7 +67,7 @@ def test_lines_across_pages(pdf: NativeAppSession) -> None:
             pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            ["Look, a link! In a PDF.\n"],
+            ["Look, a link link! In a PDF.\n"],
             helpers.BrailleLine(
                 1,
                 "Look, a link! In a PDF.",
@@ -79,7 +79,7 @@ def test_lines_across_pages(pdf: NativeAppSession) -> None:
             pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            ["Another one!\n"],
+            ["Another one! link\n"],
             helpers.BrailleLine(1, "Another one!", "Another one!", "\x40" * 12),
         )
         pdf_helpers.assert_navigation(
@@ -137,14 +137,14 @@ def test_lines_across_pages(pdf: NativeAppSession) -> None:
             pdf,
             keyboard.KEYSYM_UP,
             [],
-            ["Another one!\n"],
+            ["Another one! link\n"],
             helpers.BrailleLine(1, "Another one!", "Another one!", "\x40" * 12),
         )
         pdf_helpers.assert_navigation(
             pdf,
             keyboard.KEYSYM_UP,
             [],
-            ["Look, a link! In a PDF.\n"],
+            ["Look, a link link! In a PDF.\n"],
             helpers.BrailleLine(
                 1,
                 "Look, a link! In a PDF.",
@@ -1011,7 +1011,7 @@ def test_toggle_caret_navigation(pdf: NativeAppSession) -> None:
             pdf,
             keyboard.KEYSYM_DOWN,
             [],
-            ["Look, a link! In a PDF.\n"],
+            ["Look, a link link! In a PDF.\n"],
             helpers.BrailleLine(
                 1,
                 "Look, a link! In a PDF.",

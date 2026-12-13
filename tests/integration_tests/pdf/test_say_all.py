@@ -53,7 +53,11 @@ def test_say_all_across_pages(pdf: NativeAppSession, style: str) -> None:
                 pytest.xfail(pdf_helpers.PAPERS_PAGE)
             assert spoken.count("Page 2") == 1
             spoken.remove("Page 2")
-            expected = " ".join((pdf_helpers.FIRST_PAGE + " " + pdf_helpers.SECOND_PAGE).split())
+            first_page = pdf_helpers.FIRST_PAGE
+            if not pdf_viewer.is_papers():
+                first_page = first_page.replace("a link!", "a link link!")
+                first_page = first_page.replace("Another one!", "Another one! link")
+            expected = " ".join((first_page + " " + pdf_helpers.SECOND_PAGE).split())
             assert " ".join(" ".join(spoken).split()) == expected
 
             last_line = pdf_helpers.SECOND_PAGE.splitlines()[-1 if style == "line" else -2]

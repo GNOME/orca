@@ -4385,6 +4385,7 @@ class SpeechGenerator(generator.Generator):
 
             voices = self.voice(obj=obj, string=text)
             voice = voices[0] if voices and isinstance(voices, list) else voices
+            text = speech_presenter.get_presenter().adjust_for_presentation(obj, text, start)
             result.append([text, voice])
             if end >= AXText.get_character_count(obj):
                 result.append(self._generate_accessible_role(obj))

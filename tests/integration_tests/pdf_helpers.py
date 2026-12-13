@@ -49,7 +49,7 @@ PAPERS_CARET = (
 )
 PAPERS_PAGE = "Papers omits offscreen pages (https://gitlab.gnome.org/GNOME/papers/-/issues/741)"
 PAPERS_LINKS = (
-    "Papers omits link objects from the accessibility tree: "
+    "Papers does not implement hypertext or expose links as children: "
     "https://gitlab.gnome.org/GNOME/papers/-/work_items/800"
 )
 
