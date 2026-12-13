@@ -200,6 +200,7 @@ from .orca_fixtures import (  # noqa: F401
     _web_redundant_content,
     _web_region_headings,
     _web_removed_child_recovery,
+    _web_routing_keys,
     _web_say_all_details,
     _web_say_all_expansion,
     _web_say_all_focus_replacement,

@@ -321,6 +321,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_dynamic_content.py',
     'integration_tests/web/test_web_focus_mutations.py',
     'integration_tests/web/test_web_removed_child_recovery.py',
+    'integration_tests/web/test_web_routing_keys.py',
     'integration_tests/web/test_web_block_context.py',
     'integration_tests/web/test_web_radio_button_lines.py',
     'integration_tests/web/test_web_blockquote_line_breaks.py',

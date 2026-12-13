@@ -834,7 +834,15 @@ class BrailleEvent(InputEvent):
             modal_handler.handle_braille_event(self._script, self, command)
             return
 
-        command.execute(self._script, self)
+        # Execute commands before processing queued accessibility events.
+        GLib.idle_add(self._handle, command, priority=GLib.PRIORITY_DEFAULT)
+
+    def _handle(self, command: BrailleCommand) -> bool:
+        """Handles this event after the braille callback returns. Runs only once."""
+
+        if self._script is not None:
+            command.execute(self._script, self)
+        return False
 
 
 class MouseButtonEvent(InputEvent):
