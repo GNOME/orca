@@ -33,11 +33,14 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-def _assert_line(session: NativeAppSession, title: str, line: str) -> None:
+def _assert_line(session: NativeAppSession, title: str, line: str, first: bool = False) -> None:
     """Checks the current line's speech and braille."""
 
     spoken, brailled = helpers.capture(session)
-    full = f"OrcaNoteReader application {title} frame {line} rdonly"
+    full = f"{line} rdonly"
+    # Only the first line of the text is shown with the objects which contain it.
+    if first:
+        full = f"OrcaNoteReader application {title} frame {full}"
     assert spoken == helpers.expected_for_gtk([line + "\n"], gtk4=[line])
     assert brailled[-1] == helpers.BrailleLine(1, full, f"{line} rdonly"[:32], "\x00" * len(full))
 
@@ -58,16 +61,14 @@ def test_navigation_in_second_document(
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     _assert_line(session, "Garden note", "Please water the roses.")
     keyboard.tap_key(keyboard.KEYSYM_UP)
-    _assert_line(session, "Garden note", "The garden gate is open.")
+    _assert_line(session, "Garden note", "The garden gate is open.", first=True)
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     _assert_line(session, "Garden note", "Please water the roses.")
     if close_at_end:
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_END)
         spoken, brailled = helpers.capture(session)
         assert spoken == ["The hose is beside the shed."]
-        assert brailled[-1].full == (
-            "OrcaNoteReader application Garden note frame The hose is beside the shed. rdonly"
-        )
+        assert brailled[-1].full == "The hose is beside the shed. rdonly"
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     helpers.capture(session)
@@ -80,7 +81,7 @@ def test_navigation_in_second_document(
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         _assert_line(session, "Kitchen note", "Please wash the apples.")
         keyboard.tap_key(keyboard.KEYSYM_UP)
-        _assert_line(session, "Kitchen note", "The bread is on the table.")
+        _assert_line(session, "Kitchen note", "The bread is on the table.", first=True)
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         _assert_line(session, "Kitchen note", "Please wash the apples.")
     finally:
