@@ -82,14 +82,3 @@ class Utilities(script_utilities.Utilities):
         tokens = ["QT: Returning", top_level, "as frame for", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return [top_level, None]
-
-    def has_meaningful_toggle_action(self, obj: Atspi.Accessible) -> bool:
-        """Returns True if obj has a meaningful toggle action."""
-
-        # https://bugreports.qt.io/browse/QTBUG-116204
-        if AXUtilities.is_table_cell_or_header(obj):
-            tokens = ["QT: Ignoring toggle action on", obj, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return False
-
-        return super().has_meaningful_toggle_action(obj)

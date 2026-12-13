@@ -61,7 +61,7 @@ class Utilities(web.Utilities):
         if not AXObject.get_name(obj):
             return False
 
-        return self.has_meaningful_toggle_action(obj)
+        return AXUtilities.is_gtk3_toggle_cell(obj)
 
     def is_ignorable_event_from_document_preview(self, event: Atspi.Event) -> bool:
         """Returns True if event is from a document preview and can be ignored."""

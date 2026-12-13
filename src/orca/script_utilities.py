@@ -41,7 +41,6 @@ from . import (
     focus_manager,
     input_event_manager,
     messages,
-    object_properties,
     presentation_manager,
     speech_presenter,
     spellcheck_presenter,
@@ -807,14 +806,6 @@ class Utilities:
         """Returns true if obj is a clickable element (in the web sense of that word)."""
 
         return False
-
-    def has_meaningful_toggle_action(self, obj: Atspi.Accessible) -> bool:
-        """Returns true if obj has a toggle action that is meaningful. Because app bugs."""
-
-        return AXUtilities.has_action(obj, "toggle") or AXUtilities.has_action(
-            obj,
-            object_properties.ACTION_TOGGLE,
-        )
 
     @staticmethod
     def _strip_newline_from_repeated_word(

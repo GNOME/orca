@@ -33,6 +33,8 @@ from .ax_object import AXObject
 from .ax_selection import AXSelection
 from .ax_table import AXTable
 from .ax_text import AXText
+from .ax_utilities_action import AXUtilitiesAction
+from .ax_utilities_application import AXUtilitiesApplication
 from .ax_utilities_component import AXUtilitiesComponent
 from .ax_utilities_object import AXUtilitiesObject
 from .ax_utilities_role import AXUtilitiesRole
@@ -388,6 +390,18 @@ class AXUtilitiesTable:
         if not AXUtilitiesRole.is_table_cell_or_header(obj):
             return False
         return AXUtilitiesObject.find_ancestor(obj, AXUtilitiesTable.is_gui_table) is not None
+
+    @staticmethod
+    def is_gtk3_toggle_cell(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj is a GTK3 cell which can be toggled."""
+
+        if not AXUtilitiesRole.is_table_cell(obj):
+            return False
+        if not AXUtilitiesAction.has_action(obj, "toggle"):
+            return False
+        if AXUtilitiesApplication.get_application_toolkit_name(obj).lower() != "gtk":
+            return False
+        return AXUtilitiesApplication.get_application_toolkit_version(obj).startswith("3.")
 
     @staticmethod
     def is_spreadsheet_cell(obj: Atspi.Accessible) -> bool:

@@ -1050,7 +1050,7 @@ class Generator:
     def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[Any]:
         result = []
         checkable = AXUtilities.is_checkable(obj)
-        if checkable or self._script.utilities.has_meaningful_toggle_action(obj):
+        if checkable or AXUtilities.is_gtk3_toggle_cell(obj):
             result.extend(self.generate(obj, role=Atspi.Role.CHECK_BOX, include_context=False))
 
         return result
@@ -1501,7 +1501,7 @@ class Generator:
         if cached is not ax_cache_manager.MISSING:
             return cached
 
-        if not self._script.utilities.has_meaningful_toggle_action(obj):
+        if not AXUtilities.is_gtk3_toggle_cell(obj):
             Generator._CACHE.set_value(
                 Generator._CACHE.IS_NAMELESS_TOGGLE, ax_cache_manager.get_object_key(obj), False
             )
