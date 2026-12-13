@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 pytestmark = [
     pytest.mark.native_app,
-    pytest.mark.parametrize("calc", ["harvest.fods"], indirect=True),
+    pytest.mark.parametrize("calc_for_file", ["harvest.fods"], indirect=True),
 ]
 
 
@@ -48,11 +48,22 @@ _xfail_covered_cell = pytest.mark.xfail(
 )
 
 
-def _start(calc: NativeAppSession) -> None:
-    calc.orca.set("BraillePresenter", "DisplayAncestors", False)
+@pytest.fixture(scope="module", name="calc")
+def _plots_sheet(calc_for_file: NativeAppSession) -> NativeAppSession:
+    """Shows the sheet with the merged cells."""
+
     for _ in range(2):
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_PAGE_DOWN)
-        helpers.capture(calc, wait_async=True)
+        helpers.capture(calc_for_file, wait_async=True)
+    return calc_for_file
+
+
+def _start(calc: NativeAppSession) -> None:
+    # Setting the active profile clears all runtime overrides back to their defaults.
+    calc.orca.set("ProfileManager", "ActiveProfile", "default")
+    if not calc.orca.get("DocumentPresenter", "InFocusMode"):
+        calc.orca.call("DocumentPresenter", "TogglePresentationMode", False)
+    calc.orca.set("BraillePresenter", "DisplayAncestors", False)
     helpers.move_to_top(calc)
 
 

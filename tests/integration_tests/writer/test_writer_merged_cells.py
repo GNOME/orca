@@ -34,15 +34,19 @@ if TYPE_CHECKING:
 
 pytestmark = [
     pytest.mark.native_app,
-    pytest.mark.parametrize("writer", ["plots.fodt"], indirect=True),
+    pytest.mark.parametrize("writer_for_file", ["plots.fodt"], indirect=True),
 ]
+
+
+def _toggle_read_only(writer: NativeAppSession) -> None:
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], ord("m"))
+    helpers.capture(writer, wait_async=True)
 
 
 def _enter_table(writer: NativeAppSession, *, read_only: bool = False) -> tuple[list[str], str]:
     writer.orca.set("BraillePresenter", "DisplayAncestors", False)
     if read_only:
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], ord("m"))
-        helpers.capture(writer, wait_async=True)
+        _toggle_read_only(writer)
     helpers.move_to_top(writer)
     if not read_only:
         writer.orca.press_orca_key(keyboard.KEYSYM_A)
@@ -110,7 +114,10 @@ def test_two_paragraph_header(
     line = "Peas and beans row header March" + ("" if read_only else " $l")
     writer.orca.set("SpeechPresenter", "AnnounceCellHeaders", announce_headers)
     speech = ["Peas and beans row header March"] if announce_headers else ["March"]
-    helpers.check_table_navigation(writer, keyboard.KEYSYM_DOWN, speech, [line])
+    try:
+        helpers.check_table_navigation(writer, keyboard.KEYSYM_DOWN, speech, [line])
+    finally:
+        writer.orca.call("TableNavigator", "ClearDynamicRowHeadersColumn", False)
 
 
 def test_two_paragraph_column_header(writer: NativeAppSession) -> None:
@@ -127,9 +134,12 @@ def test_two_paragraph_column_header(writer: NativeAppSession) -> None:
     keyboard.press_chord(modifiers, keyboard.KEYSYM_DOWN)
     helpers.capture(writer, wait_async=True)
     header_and_cell = "Early season column header March"
-    helpers.check_table_navigation(
-        writer, keyboard.KEYSYM_RIGHT, [header_and_cell], [header_and_cell]
-    )
+    try:
+        helpers.check_table_navigation(
+            writer, keyboard.KEYSYM_RIGHT, [header_and_cell], [header_and_cell]
+        )
+    finally:
+        writer.orca.call("TableNavigator", "ClearDynamicColumnHeadersRow", False)
 
 
 @pytest.mark.parametrize("full_row", [False, True], ids=["cell", "row"])

@@ -251,11 +251,41 @@ def _dolphin(
     yield from _run_file_manager("dolphin", tmp_path_factory, request)
 
 
-@pytest.fixture(name="writer")
-def _writer(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[NativeAppSession]:
-    """Opens the document in Writer."""
+@pytest.fixture(scope="session", name="writer_directory")
+def _writer_directory(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Returns the directory holding the document open in Writer."""
 
-    yield from _run_libreoffice(tmp_path, "writer", getattr(request, "param", None))
+    return tmp_path_factory.mktemp("writer")
+
+
+@pytest.fixture(scope="session", name="writer_for_file")
+def _writer_for_file(
+    writer_directory: Path, request: pytest.FixtureRequest
+) -> Iterator[NativeAppSession]:
+    """Opens the document in Writer once for all the tests in a file."""
+
+    yield from _run_libreoffice(writer_directory, "writer", getattr(request, "param", None))
+
+
+@pytest.fixture(name="writer")
+def _writer(writer_for_file: NativeAppSession) -> NativeAppSession:
+    """Shows the top of the editable document in focus mode with default settings."""
+
+    writer = writer_for_file
+    # A title left on the braille display would be there when the test starts.
+    writer.orca.set("BraillePresenter", "FlashMessagesAreEnabled", False)
+    writer.orca.call("WhereAmIPresenter", "PresentTitle", True)
+    if any("(read-only)" in item for item in helpers.capture(writer)[0]):
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], ord("m"))
+        helpers.capture(writer, wait_async=True)
+    # Setting the active profile clears all runtime overrides back to their defaults.
+    writer.orca.set("ProfileManager", "ActiveProfile", "default")
+    if not writer.orca.get("DocumentPresenter", "InFocusMode"):
+        writer.orca.call("DocumentPresenter", "TogglePresentationMode", False)
+    # In a table, the first press only moves to the start of the table.
+    for _ in range(2):
+        helpers.move_to_top(writer)
+    return writer
 
 
 @pytest.fixture(name="calc")
@@ -263,6 +293,15 @@ def _calc(tmp_path: Path, request: pytest.FixtureRequest) -> Iterator[NativeAppS
     """Opens the spreadsheet in Calc."""
 
     yield from _run_libreoffice(tmp_path, "calc", request.param)
+
+
+@pytest.fixture(scope="session", name="calc_for_file")
+def _calc_for_file(
+    tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
+) -> Iterator[NativeAppSession]:
+    """Opens the spreadsheet in Calc once for all the tests in a file."""
+
+    yield from _run_libreoffice(tmp_path_factory.mktemp("calc"), "calc", request.param)
 
 
 def _run_libreoffice(

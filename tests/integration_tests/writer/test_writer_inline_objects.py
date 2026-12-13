@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 pytestmark = [
     pytest.mark.native_app,
-    pytest.mark.parametrize("writer", ["garden-guide.fodt"], indirect=True),
+    pytest.mark.parametrize("writer_for_file", ["garden-guide.fodt"], indirect=True),
 ]
 
 

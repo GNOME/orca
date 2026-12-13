@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 pytestmark = [
     pytest.mark.native_app,
-    pytest.mark.parametrize("writer", ["languages.fodt"], indirect=True),
+    pytest.mark.parametrize("writer_for_file", ["languages.fodt"], indirect=True),
 ]
 
 

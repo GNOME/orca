@@ -34,8 +34,35 @@ if TYPE_CHECKING:
 
 pytestmark = [
     pytest.mark.native_app,
-    pytest.mark.parametrize("calc", ["harvest.fods"], indirect=True),
+    pytest.mark.parametrize("calc_for_file", ["harvest.fods"], indirect=True),
 ]
+
+
+def _move_to_first_cell(calc: NativeAppSession) -> list[str]:
+    # Nothing is presented when the first cell is already active, but moving down always is.
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(calc, wait_async=True)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_HOME)
+    return helpers.capture(calc, wait_async=True)[0]
+
+
+@pytest.fixture(name="calc")
+def _first_sheet(calc_for_file: NativeAppSession) -> NativeAppSession:
+    """Shows the first sheet with default settings and no dynamic headers."""
+
+    calc = calc_for_file
+    # Setting the active profile clears all runtime overrides back to their defaults.
+    calc.orca.set("ProfileManager", "ActiveProfile", "default")
+    if not calc.orca.get("DocumentPresenter", "InFocusMode"):
+        calc.orca.call("DocumentPresenter", "TogglePresentationMode", False)
+    for _ in range(3):
+        if any("Crop" in item for item in _move_to_first_cell(calc)):
+            break
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_PAGE_DOWN)
+        helpers.capture(calc, wait_async=True)
+    calc.orca.call("TableNavigator", "ClearDynamicColumnHeadersRow", False)
+    calc.orca.call("TableNavigator", "ClearDynamicRowHeadersColumn", False)
+    return calc
 
 
 def _move(calc: NativeAppSession, key: int, *modifiers: int) -> tuple[list[str], str]:

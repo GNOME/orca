@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 
 pytestmark = [
     pytest.mark.native_app,
-    pytest.mark.parametrize("writer", ["field-notes.fodt"], indirect=True),
+    pytest.mark.parametrize("writer_for_file", ["field-notes.fodt"], indirect=True),
 ]
 
 _FIRST = "Spring morning."
@@ -60,9 +60,8 @@ def _start(
     if contracted:
         writer.orca.set("BraillePresenter", "ContractionTable", "en-us-g2")
         writer.orca.set("BraillePresenter", "ComputerBrailleAtCursorIsEnabled", expand)
-    if width != 32:
-        writer.orca.set("BraillePresenter", "MonitorCellCount", width)
-        writer.orca.set("BraillePresenter", "MonitorIsEnabled", True)
+    writer.orca.set("BraillePresenter", "MonitorCellCount", width)
+    writer.orca.set("BraillePresenter", "MonitorIsEnabled", width != 32)
     helpers.move_to_bottom(writer)
     helpers.move_to_top(writer)
     if browse:

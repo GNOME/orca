@@ -44,6 +44,7 @@ from .gsettings_fixtures import (  # noqa: F401
 from .orca_fixtures import (  # noqa: F401
     _caja,
     _calc,
+    _calc_for_file,
     _dolphin,
     _garden_pdf,
     _gtk_announcement,
@@ -227,6 +228,8 @@ from .orca_fixtures import (  # noqa: F401
     _web_wrapping_text,
     _wrapped_pdf,
     _writer,
+    _writer_directory,
+    _writer_for_file,
 )
 
 if TYPE_CHECKING:

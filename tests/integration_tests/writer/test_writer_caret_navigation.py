@@ -117,10 +117,10 @@ def test_read_words_across_paragraphs(writer: NativeAppSession, writer_mode: str
 
 
 @pytest.mark.native_app
-def test_return_to_open_document(writer: NativeAppSession, tmp_path: Path) -> None:
+def test_return_to_open_document(writer: NativeAppSession, writer_directory: Path) -> None:
     """Resumes reading at the original paragraph when the second document closes."""
 
-    other = tmp_path / "another.rtf"
+    other = writer_directory / "another.rtf"
     other.write_text(r"{\rtf1\ansi Four\par Five\par Six}")
     writer.orca.set("BraillePresenter", "DisplayAncestors", False)
     helpers.move_to_bottom(writer)
@@ -219,7 +219,7 @@ def test_document_endpoints(writer: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.usefixtures("writer_mode")
-@pytest.mark.parametrize("writer", ["field-notes.fodt"], indirect=True)
+@pytest.mark.parametrize("writer_for_file", ["field-notes.fodt"], indirect=True)
 def test_wrapped_line_and_word_navigation(writer: NativeAppSession) -> None:
     """Reads wrapped and blank lines, line endpoints, and words before the wrap."""
 
