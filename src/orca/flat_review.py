@@ -411,6 +411,9 @@ class TextZone(Zone):
     def get_string(self) -> str:
         """Returns the string being displayed for this Zone."""
 
+        if not self._string:
+            return ""
+
         end_offset = self._start_offset + len(self._string)
         self._string = AXText.get_substring(self._obj, self._start_offset, end_offset)
         return self._string
@@ -735,6 +738,43 @@ class Context:
 
         return zones
 
+    def _get_trailing_blank_line(
+        self, zone: TextZone, line: tuple[str, int, int], cliprect: Atspi.Rect
+    ) -> TextZone | None:
+        """Returns the visible empty line after a final newline in a text editor."""
+
+        obj = zone.get_object()
+        if obj != self._focus_obj:
+            return None
+
+        count = AXText.get_character_count(obj)
+        text, _, end = line
+        if end not in (count, count - 1) or end != zone.get_end_offset():
+            return None
+
+        # Some toolkits omit the newline from the line's range.
+        if end == count - 1:
+            text = AXText.get_substring(obj, end, count)
+        if not text.endswith(("\n", "\r")):
+            return None
+
+        states = AXObject.get_state_set(obj)
+        if not AXUtilities.is_multi_line(obj, states) or not AXUtilities.is_editable(obj, states):
+            return None
+
+        rect = AXText.get_character_rect(obj, count)
+        if not rect.height:
+            # GTK 4 and Qt provide no extents past the last character.
+            previous = zone.get_rect()
+            rect.x = previous.x
+            rect.y = previous.y + previous.height
+            rect.height = previous.height
+
+        intersection = AXUtilities.get_rect_intersection(rect, cliprect)
+        if intersection.height <= 0:
+            return None
+        return TextZone(obj, count, "", intersection)
+
     def _get_zones_from_text(self, obj: Atspi.Accessible, cliprect: Atspi.Rect) -> list[TextZone]:
         """Returns a list of TextZones for the given object."""
 
@@ -765,13 +805,18 @@ class Context:
 
         lines = AXUtilities.get_visible_lines(obj, cliprect)
         # Optionally skip whitespace-only lines based on user preference.
-        if not speech_presenter.get_presenter().get_speak_blank_lines():
+        speak_blank_lines = speech_presenter.get_presenter().get_speak_blank_lines()
+        if not speak_blank_lines:
             lines = [t for t in lines if t[0] and t[0].strip()]
         tokens = ["FLAT REVIEW:", len(lines), "lines found for", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         for string, start_offset, _end_offset in lines:
             zones.extend(self._split_text_into_zones(obj, string, start_offset, cliprect))
+
+        if zones and speak_blank_lines:
+            if blank := self._get_trailing_blank_line(zones[-1], lines[-1], cliprect):
+                zones.append(blank)
 
         return zones
 
@@ -881,6 +926,10 @@ class Context:
             return None
 
         if matching_zones := self._object_to_zone_map.get(obj, []):
+            # A final blank line shares its start offset with the preceding line's end.
+            last = matching_zones[-1]
+            if character_count and caret_offset == character_count == last.get_start_offset():
+                return last
             for zone in matching_zones:
                 if zone.has_caret(caret_offset, character_count):
                     return zone
@@ -1385,6 +1434,11 @@ class Context:
         target_x = rect.x + (rect.width / 2)
         if not self.go_next_line():
             return False
+
+        # There is no character to align with on a final blank line.
+        zone = self._get_current_zone()
+        if isinstance(zone, TextZone) and zone.get_start_offset() == zone.get_end_offset():
+            return True
 
         rect = self._get_current_character_rect()
         if rect.x + rect.width >= target_x:
