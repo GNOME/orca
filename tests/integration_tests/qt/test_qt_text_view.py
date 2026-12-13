@@ -182,3 +182,19 @@ def test_flat_review(qt_text_view_short: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["e"]
     assert brailled[-1].full == "First sentence. $l"
+
+
+@pytest.mark.native_app
+def test_flat_review_final_blank_line(qt_text_view_short: NativeAppSession) -> None:
+    """Review moves up from the final blank line and back down to it."""
+
+    session = qt_text_view_short
+    _prepare(session)
+    helpers.move_to_bottom(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_LEFT)
+    _assert(session, ["Second "], "Second sentence.")
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_RIGHT)
+    _assert(session, ["blank"], "")
+    helpers.toggle_flat_review(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    _assert(session, ["blank"], "")

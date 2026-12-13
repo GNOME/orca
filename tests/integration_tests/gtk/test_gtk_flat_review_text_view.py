@@ -230,3 +230,53 @@ def test_move_focus_to_review_announces_character(gtk_text_view: NativeAppSessio
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
     session.reader.reset()
     assert _move_focus_to_review_after(session, keyboard.KEYSYM_KP_PAGE_DOWN) == ["i"]
+
+
+@pytest.mark.native_app
+def test_flat_review_final_blank_line(gtk_text_view: NativeAppSession) -> None:
+    """After Return, review moves up to the last text line and back down to the blank line."""
+
+    session = gtk_text_view
+    helpers.move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    assert helpers.capture(session) == (
+        ["Last line."],
+        [helpers.BrailleLine(11, "Last line. $l", "Last line. $l", "\x00" * 13)],
+    )
+    helpers.toggle_flat_review(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    helpers.capture(session)
+    blank = (["blank"], [helpers.BrailleLine(1, " $l", " $l", "\x00" * 3)])
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_LEFT)
+    assert helpers.capture(session) == (
+        ["Last "],
+        [helpers.BrailleLine(1, "Last line. $l", "Last line. $l", "\x00" * 13)],
+    )
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_RIGHT)
+    assert helpers.capture(session) == blank
+    helpers.toggle_flat_review(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    assert helpers.capture(session) == blank
+    helpers.toggle_flat_review(session)
+
+    session.orca.set("SpeechPresenter", "SpeakBlankLines", False)
+    try:
+        session.orca.press_orca_key(keyboard.KEYSYM_KP_PAGE_UP)
+        assert helpers.capture(session) == (
+            helpers.expected_for_gtk(["Last line.\n"], gtk4=["Last line."]),
+            [
+                helpers.BrailleLine(
+                    helpers.expected_for_gtk(11, gtk4=10),
+                    "Last line. $l",
+                    "Last line. $l",
+                    "\x00" * 13,
+                )
+            ],
+        )
+    finally:
+        session.orca.set("SpeechPresenter", "SpeakBlankLines", True)
+        helpers.toggle_flat_review(session)
+        keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
+        helpers.capture(session)
