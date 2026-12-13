@@ -575,8 +575,15 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
             return True
 
+        def on_focus_out(_widget: Gtk.Widget, _event: Gdk.EventFocus) -> bool:
+            # Commands are off during capture, so it must not outlive the entry's focus.
+            if self._keybinding_being_edited is not None:
+                self._finish_inline_editing(row, command, vbox, capture_entry, canceled=True)
+            return False
+
         capture_entry.connect("key-press-event", on_key_press)
         capture_entry.connect("key-release-event", on_key_release)
+        capture_entry.connect("focus-out-event", on_focus_out)
         row.capture_entry = capture_entry
 
         self._present_message(messages.KB_ENTER_NEW_KEY)
@@ -594,6 +601,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         canceled: bool,
     ) -> None:
         """Finish inline editing of a keybinding."""
+
+        # Hiding the entry below takes the focus from it; that must not end the capture again.
+        self._keybinding_being_edited = None
+        restore_focus = capture_entry.is_focus()
 
         # Update keybinding before restoring commands so grabs match actual keybindings.
         # Otherwise a deleted binding's grab remains, consuming keystrokes without executing
@@ -649,13 +660,13 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         def swap_widgets():
             vbox.remove(capture_entry)
-            row.grab_focus()
+            if restore_focus:
+                row.grab_focus()
             return False
 
         GLib.idle_add(swap_widgets)
 
         self._captured_key = ("", 0, 0)
-        self._keybinding_being_edited = None
 
     def _find_duplicate_binding(
         self,
