@@ -97,6 +97,7 @@ class InputEventManager:
         mouse_event = input_event.MouseButtonEvent(event)
         mouse_event.set_click_count(self._determine_mouse_event_click_count(mouse_event))
         self._last_input_event = mouse_event
+        self._last_non_modifier_key_event = None
 
     def process_remote_controller_event(self, event: input_event.RemoteControllerEvent) -> None:
         """Processes this RemoteController event."""
@@ -184,11 +185,14 @@ class InputEventManager:
         event.process()
 
         if event.is_modifier_key():
-            if self.is_release_for(event, self._last_input_event):
+            if self.is_release_for(event, self._last_input_event, ignore_modifiers=True):
                 msg = "INPUT EVENT MANAGER: Clearing last non modifier key event"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 self._last_non_modifier_key_event = None
-        else:
+        elif pressed or self.is_release_for(
+            event, self._last_non_modifier_key_event, ignore_modifiers=True
+        ):
+            # A late release of an older key must not displace the most recent press.
             self._previous_non_modifier_key_event = self._last_non_modifier_key_event
             self._last_non_modifier_key_event = event
         self._last_input_event = event
@@ -278,13 +282,20 @@ class InputEventManager:
         if event1.is_pressed_key() or not event2.is_pressed_key():
             return False
 
+        # Releasing Shift or toggling Num Lock can change the keysym of a held key.
+        if ignore_modifiers and event1.hw_code:
+            return event1.hw_code == event2.hw_code
+
         result = (
             event1.id == event2.id
             and event1.hw_code == event2.hw_code
             and event1.keyval_name == event2.keyval_name
         )
 
-        if result and not event1.is_modifier_key() and not ignore_modifiers:
+        if ignore_modifiers:
+            return result
+
+        if result and not event1.is_modifier_key():
             result = event1.modifiers == event2.modifiers
 
         tokens = [
@@ -366,16 +377,25 @@ class InputEventManager:
         debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
         raise PermissionError(f"INPUT EVENT MANAGER: Refusing {method_name} call from outside Orca")
 
-    def _last_key_and_modifiers(self):
-        """Returns the last keyval name and modifiers"""
+    def _last_non_modifier_key_press(self) -> input_event.KeyboardEvent | None:
+        """Returns the last non-modifier key press, even if the key has been released."""
 
-        if self._last_non_modifier_key_event is None:
+        event = self._last_non_modifier_key_event
+        if event is None or not self.last_event_was_keyboard():
+            return None
+        if event.is_pressed_key():
+            return event
+
+        # We only store a release immediately after its matching press.
+        return self._previous_non_modifier_key_event
+
+    def _last_key_and_modifiers(self) -> tuple[str, int]:
+        """Returns the key name and modifiers as they were when the key was pressed."""
+
+        event = self._last_non_modifier_key_press()
+        if event is None:
             return "", 0
-
-        if not self.last_event_was_keyboard():
-            return "", 0
-
-        return self._last_non_modifier_key_event.keyval_name, self._last_input_event.modifiers
+        return event.keyval_name, event.modifiers
 
     def last_event_was_command(self):
         """Returns True if the last event is believed to be a command."""
@@ -403,11 +423,8 @@ class InputEventManager:
     def last_event_was_printable_key(self, unmodified: bool = False) -> bool:
         """Returns True if the last event is believed to be a printable key."""
 
-        event = self._last_input_event
-        if not isinstance(event, input_event.KeyboardEvent):
-            return False
-
-        if not event.is_printable_key():
+        event = self._last_non_modifier_key_press()
+        if event is None or not event.is_printable_key():
             return False
 
         if unmodified and event.is_alt_control_or_orca_modified():

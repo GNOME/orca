@@ -166,7 +166,6 @@ def test_native_character_navigation(qt_two_entries: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@input_event_helpers.LOST_COMMAND
 @pytest.mark.parametrize(
     "arrow", [keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT], ids=["left", "right"]
 )

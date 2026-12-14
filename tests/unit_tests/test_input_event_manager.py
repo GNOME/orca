@@ -104,7 +104,7 @@ class TestInputEventManager:
                 self.set_script = test_context.Mock()
                 self.set_click_count = test_context.Mock()
                 self.is_modifier_key = test_context.Mock(return_value=False)
-                self.is_pressed_key = test_context.Mock(return_value=True)
+                self.is_pressed_key = test_context.Mock(return_value=pressed)
                 self.get_window = test_context.Mock()
                 self.get_object = test_context.Mock()
                 self.get_script = test_context.Mock()
@@ -117,7 +117,7 @@ class TestInputEventManager:
                 self.keysym = keysym
                 self.modifiers = modifiers
                 self.text = text
-                self.id = 1
+                self.id = keysym
                 self.hw_code = keycode
                 self.keyval_name = text
                 self.time = 1000
@@ -628,45 +628,44 @@ class TestInputEventManager:
         result = input_event_manager.last_event_equals_or_is_release_for_event(mock_event)
         assert result is True
 
-    def test_last_event_equals_or_is_release_for_event_is_release(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test InputEventManager.last_event_equals_or_is_release_for_event with release event."""
+    def test_release_after_keysym_change(self, test_context: OrcaTestContext) -> None:
+        """Releasing Shift before a letter still identifies the original command."""
 
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        mock_event = test_context.Mock()
-        mock_last_event = test_context.Mock()
-        input_event_manager._previous_non_modifier_key_event = mock_event
-        input_event_manager._last_non_modifier_key_event = mock_last_event
-        input_event_manager.last_event_was_keyboard = test_context.Mock(return_value=True)
+        manager, _ = self._setup_input_event_manager(test_context)
+        manager.process_keyboard_event(None, True, 38, 65, 1, "A")
+        press = manager._last_input_event
+        manager.process_keyboard_event(None, False, 38, 97, 0, "a")
 
-        input_event_manager.is_release_for = test_context.Mock(return_value=True)
-        result = input_event_manager.last_event_equals_or_is_release_for_event(mock_event)
-        assert result is True
-        input_event_manager.is_release_for.assert_called_once_with(
-            mock_last_event,
-            mock_event,
-            ignore_modifiers=True,
-        )
+        assert manager.is_release_for(manager._last_input_event, press, ignore_modifiers=True)
+        assert manager.last_event_equals_or_is_release_for_event(press)
+        assert manager._last_key_and_modifiers() == ("A", 1)
 
-    def test_last_event_equals_or_is_release_for_event_is_release_for_newer_press(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test InputEventManager.last_event_equals_or_is_release_for_event with an older press."""
+    def test_release_after_newer_press(self, test_context: OrcaTestContext) -> None:
+        """A plain Down release belongs to the new press, not an earlier Alt+Shift+Down."""
 
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        older_press = test_context.Mock()
-        newer_press = test_context.Mock()
-        release = test_context.Mock()
-        input_event_manager._previous_non_modifier_key_event = newer_press
-        input_event_manager._last_non_modifier_key_event = release
-        input_event_manager.last_event_was_keyboard = test_context.Mock(return_value=True)
-        input_event_manager.is_release_for = test_context.Mock(return_value=True)
+        manager, _ = self._setup_input_event_manager(test_context)
+        manager.process_keyboard_event(None, True, 116, 65364, 9, "Down")
+        older = manager._last_input_event
+        manager.process_keyboard_event(None, False, 116, 65364, 0, "Down")
+        manager.process_keyboard_event(None, True, 116, 65364, 0, "Down")
+        newer = manager._last_input_event
+        manager.process_keyboard_event(None, False, 116, 65364, 0, "Down")
 
-        assert input_event_manager.last_event_equals_or_is_release_for_event(older_press) is False
-        assert input_event_manager.last_event_equals_or_is_release_for_event(newer_press) is True
+        assert not manager.last_event_equals_or_is_release_for_event(older)
+        assert manager.last_event_equals_or_is_release_for_event(newer)
+
+    def test_release_after_mouse_click(self, test_context: OrcaTestContext) -> None:
+        """A late V release after a mouse click does not restore the paste command."""
+
+        manager, _ = self._setup_input_event_manager(test_context)
+        manager.process_keyboard_event(None, True, 55, 118, 4, "v")
+        manager.process_mouse_button_event(test_context.Mock())
+        manager.process_keyboard_event(None, False, 55, 118, 0, "v")
+
+        assert manager._last_input_event.keyval_name == "v"
+        assert not manager._last_input_event.is_pressed_key()
+        assert manager._last_key_and_modifiers() == ("", 0)
+        assert not manager.last_event_was_printable_key()
 
     @pytest.mark.parametrize(
         "case",
@@ -706,12 +705,13 @@ class TestInputEventManager:
         if case["has_last_non_modifier"]:
             mock_last_non_modifier = test_context.Mock()
             mock_last_non_modifier.keyval_name = "a"
+            mock_last_non_modifier.modifiers = 4
             input_event_manager._last_non_modifier_key_event = mock_last_non_modifier
         else:
             input_event_manager._last_non_modifier_key_event = None
         if case["last_event_keyboard"]:
             mock_last_event = test_context.Mock()
-            mock_last_event.modifiers = 4
+            mock_last_event.modifiers = 0
             input_event_manager._last_input_event = mock_last_event
         input_event_manager.last_event_was_keyboard = test_context.Mock(
             return_value=case["last_event_keyboard"],
@@ -852,6 +852,7 @@ class TestInputEventManager:
             mock_last_event.is_printable_key.return_value = case["is_printable"]
             mock_last_event.is_alt_control_or_orca_modified.return_value = case["is_modified"]
             input_event_manager._last_input_event = mock_last_event
+            input_event_manager._last_non_modifier_key_event = mock_last_event
 
         result = input_event_manager.last_event_was_printable_key(
             unmodified=case["unmodified_only"]

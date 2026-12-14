@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers, input_event_helpers, version_helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.apps import gtk
 from tests.integration_tests.harness import keyboard
 
@@ -138,7 +138,6 @@ def test_paste(gtk_text_view_selection: NativeAppSession, replace_selection: boo
 
 
 @pytest.mark.native_app
-@input_event_helpers.LOST_COMMAND
 def test_paste_with_control_released_first(gtk_text_view_selection: NativeAppSession) -> None:
     """Orca announces the paste when Control is released before V."""
 

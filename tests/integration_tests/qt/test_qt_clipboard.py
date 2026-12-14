@@ -295,7 +295,6 @@ def test_paste_release_order(
 
 
 @pytest.mark.native_app
-@input_event_helpers.LOST_COMMAND
 def test_overlapping_copy_and_paste(qt_two_entries: NativeAppSession) -> None:
     """Orca announces the paste when Control is pressed again before C is released."""
 

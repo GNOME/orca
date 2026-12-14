@@ -332,5 +332,5 @@ def test_selection_after_modifier_release(web_native_text_selection: BrowserSess
             keyboard.release_key(keyboard.KEYSYM_CONTROL_L)
         # Firefox's native selection includes more than Chromium's.
         assert helpers.speech(session, wait_async=True) == helpers.expected_for_browser(
-            session, ["region", "selected"], firefox=["Clickable ", "selected"]
+            session, ["region", "selected"], firefox=["Clickable", "selected"]
         )

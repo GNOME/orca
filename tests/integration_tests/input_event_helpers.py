@@ -42,27 +42,19 @@ _INSERT = keyboard.KEYSYM_INSERT
 _KEYPAD = keyboard.KEYSYM_KP_INSERT
 _LINE = "Apple pie recipe $l"
 
-LOST_COMMAND = pytest.mark.xfail(
-    reason=(
-        "A key release changes which command we present. "
-        "https://gitlab.gnome.org/GNOME/orca/-/work_items/787"
-    ),
-    raises=AssertionError,
-    strict=True,
-)
 COPY_RELEASES = [
     pytest.param((_C, _CTRL), id="c-ctrl"),
-    pytest.param((_CTRL, _C), id="ctrl-c", marks=LOST_COMMAND),
+    pytest.param((_CTRL, _C), id="ctrl-c"),
 ]
 PASTE_RELEASES = [
     pytest.param((_V, _CTRL), id="v-ctrl"),
-    pytest.param((_CTRL, _V), id="ctrl-v", marks=LOST_COMMAND),
+    pytest.param((_CTRL, _V), id="ctrl-v"),
     pytest.param((_C, _V, _CTRL), id="c-v-ctrl"),
-    pytest.param((_C, _CTRL, _V), id="c-ctrl-v", marks=LOST_COMMAND),
-    pytest.param((_V, _C, _CTRL), id="v-c-ctrl", marks=LOST_COMMAND),
-    pytest.param((_V, _CTRL, _C), id="v-ctrl-c", marks=LOST_COMMAND),
-    pytest.param((_CTRL, _C, _V), id="ctrl-c-v", marks=LOST_COMMAND),
-    pytest.param((_CTRL, _V, _C), id="ctrl-v-c", marks=LOST_COMMAND),
+    pytest.param((_C, _CTRL, _V), id="c-ctrl-v"),
+    pytest.param((_V, _C, _CTRL), id="v-c-ctrl"),
+    pytest.param((_V, _CTRL, _C), id="v-ctrl-c"),
+    pytest.param((_CTRL, _C, _V), id="ctrl-c-v"),
+    pytest.param((_CTRL, _V, _C), id="ctrl-v-c"),
 ]
 SELECTION_RELEASES = list(permutations(("ctrl", "shift", "arrow")))
 INSERT_KEYS = [

@@ -74,7 +74,6 @@ def select_word(session: BrowserSession, key: int, *, release_modifiers: bool = 
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], key)
         return helpers.speech(session)
 
-    # Early modifier release can make Orca classify selection as word navigation.
     keyboard.press_key(keyboard.KEYSYM_CONTROL_L)
     keyboard.press_key(keyboard.KEYSYM_SHIFT_L)
     try:
