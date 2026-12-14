@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, input_event_helpers
 from tests.integration_tests.apps import qt
 from tests.integration_tests.harness import keyboard
 
@@ -163,3 +163,49 @@ def test_native_character_navigation(qt_two_entries: NativeAppSession) -> None:
         assert brailled[-1] == helpers.BrailleLine(
             cursor, _FIRST, _FIRST_VISIBLE, "\x00" * len(_FIRST)
         )
+
+
+@pytest.mark.native_app
+@input_event_helpers.LOST_COMMAND
+@pytest.mark.parametrize(
+    "arrow", [keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT], ids=["left", "right"]
+)
+def test_word_navigation_after_control_release(
+    qt_two_entries: NativeAppSession, arrow: int
+) -> None:
+    """Orca reads the last word when Control is released before the arrow."""
+
+    input_event_helpers.check_word_navigation(qt_two_entries, arrow)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "arrow", [keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT], ids=["left", "right"]
+)
+@pytest.mark.parametrize("release_order", input_event_helpers.SELECTION_RELEASES, ids="-".join)
+def test_word_selection_release_order(
+    qt_two_entries: NativeAppSession, arrow: int, release_order: tuple[str, ...]
+) -> None:
+    """Orca announces and marks the word selected with Ctrl+Shift+Arrow."""
+
+    input_event_helpers.check_word_selection(qt_two_entries, arrow, release_order)
+
+
+@pytest.mark.native_app
+@input_event_helpers.LOST_MODIFIER
+@pytest.mark.parametrize("first, second, released", input_event_helpers.INSERT_KEYS)
+def test_overlapping_inserts(
+    qt_two_entries: NativeAppSession, first: int, second: int, released: int
+) -> None:
+    """Orca recognizes the Insert still held after the other Insert is released."""
+
+    input_event_helpers.check_overlapping_inserts(qt_two_entries, first, second, released)
+
+
+@pytest.mark.native_app
+@input_event_helpers.LOST_MODIFIER
+@pytest.mark.parametrize("overlap", [False, True], ids=["keypad", "both-inserts"])
+def test_keypad_modifier_release(qt_two_entries: NativeAppSession, overlap: bool) -> None:
+    """Keypad Insert modifies F12 until released with Num Lock on, then F types a letter."""
+
+    input_event_helpers.check_keypad_modifier_release(qt_two_entries, overlap)

@@ -67,8 +67,12 @@ def select_character(session: BrowserSession, key: str) -> list[str]:
     return helpers.speech(session)
 
 
-def select_word(session: BrowserSession, key: int) -> list[str]:
+def select_word(session: BrowserSession, key: int, *, release_modifiers: bool = False) -> list[str]:
     """Extends or retracts the browser's native selection by one word."""
+
+    if release_modifiers:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], key)
+        return helpers.speech(session)
 
     # Early modifier release can make Orca classify selection as word navigation.
     keyboard.press_key(keyboard.KEYSYM_CONTROL_L)

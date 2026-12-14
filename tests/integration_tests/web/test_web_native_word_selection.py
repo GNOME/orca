@@ -211,8 +211,10 @@ def test_word_selection_and_unselection_from_bottom(
     "chromium", 157, when=web_native_selection_helpers.USES_DOCUMENT_SELECTION
 )
 @pytest.mark.native_app
+@pytest.mark.parametrize("release_modifiers", [False, True], ids=["held", "released"])
 def test_word_selection_and_unselection_from_image(
     web_native_text_selection: BrowserSession,
+    release_modifiers: bool,
 ) -> None:
     """Tests native word selection through the image, links, and table, then back."""
 
@@ -271,11 +273,15 @@ def test_word_selection_and_unselection_from_image(
         keyboard.tap_key(keyboard.KEYSYM_END)
         helpers.speech(session)
         selected = [
-            web_native_selection_helpers.select_word(session, keyboard.KEYSYM_LEFT)
+            web_native_selection_helpers.select_word(
+                session, keyboard.KEYSYM_LEFT, release_modifiers=release_modifiers
+            )
             for _ in expected_selected
         ]
         unselected = [
-            web_native_selection_helpers.select_word(session, keyboard.KEYSYM_RIGHT)
+            web_native_selection_helpers.select_word(
+                session, keyboard.KEYSYM_RIGHT, release_modifiers=release_modifiers
+            )
             for _ in expected_unselected
         ]
 

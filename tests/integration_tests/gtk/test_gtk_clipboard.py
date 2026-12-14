@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, input_event_helpers
 from tests.integration_tests.apps import gtk
 from tests.integration_tests.harness import keyboard
 
@@ -244,3 +244,31 @@ def test_undo_redo_replacement(gtk_two_entries: NativeAppSession) -> None:
     _assert_text(session, ["undo", "Selection restored."], "Apple pie recipe", 6, (0, 5))
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_Z)
     _assert_text(session, ["redo", "Text unselected."], "z pie recipe", 2)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("release_order", input_event_helpers.COPY_RELEASES)
+def test_copy_release_order(
+    gtk_two_entries: NativeAppSession, release_order: tuple[int, ...]
+) -> None:
+    """Orca announces the copy whether Control or C is released first."""
+
+    input_event_helpers.check_copy(gtk_two_entries, release_order)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("release_order", input_event_helpers.PASTE_RELEASES)
+def test_paste_release_order(
+    gtk_two_entries: NativeAppSession, release_order: tuple[int, ...]
+) -> None:
+    """Orca announces the paste and cleared selection even when C and V overlap."""
+
+    input_event_helpers.check_paste(gtk_two_entries, release_order)
+
+
+@pytest.mark.native_app
+@input_event_helpers.LOST_COMMAND
+def test_overlapping_copy_and_paste(gtk_two_entries: NativeAppSession) -> None:
+    """Orca announces the paste when Control is pressed again before C is released."""
+
+    input_event_helpers.check_overlapping_copy_and_paste(gtk_two_entries)
