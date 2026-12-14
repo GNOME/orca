@@ -41,9 +41,19 @@ def xterm(gtk_entry_completion: NativeAppSession, tmp_path: Path) -> Iterator[Na
     """Moves from an accessible window to xterm."""
 
     session = gtk_entry_completion
+    session.orca.set("TypingEchoPresenter", "KeyEchoEnabled", True)
     with helpers.xterm_window(tmp_path):
         session.reader.drain()
         yield session
+
+
+def _toggle_sleep_mode(session: NativeAppSession, state: str) -> None:
+    modifiers = [keyboard.KEYSYM_SHIFT_L, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_CONTROL_L]
+    keyboard.press_chord(modifiers, keyboard.KEYSYM_Q)
+    expected = f"Sleep mode {state} for an unknown application."
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [expected]
+    assert [line.full for line in brailled] == [expected]
 
 
 @pytest.mark.native_app
@@ -122,3 +132,42 @@ def test_application_preferences(xterm: NativeAppSession) -> None:
     title = "Screen Reader Preferences for OrcaEntryCompletion"
     xterm.reader.wait_for_speech(title)
     xterm.reader.wait_for_braille(title)
+
+
+@pytest.mark.native_app
+def test_toggle_sleep_mode(xterm: NativeAppSession) -> None:
+    """Orca announces both sleep mode changes and echoes keys only after waking up."""
+
+    _toggle_sleep_mode(xterm, "enabled")
+    keyboard.tap_key(keyboard.KEYSYM_A)
+    assert helpers.capture(xterm) == ([], [])
+    xterm.orca.press_orca_key(keyboard.KEYSYM_V)
+    assert helpers.capture(xterm) == ([], [])
+
+    _toggle_sleep_mode(xterm, "disabled")
+    keyboard.tap_key(keyboard.KEYSYM_A)
+    assert helpers.speech(xterm) == ["a"]
+
+
+@pytest.mark.native_app
+def test_leave_sleep_mode_on_window_switch(xterm: NativeAppSession) -> None:
+    """Orca resumes commands in an accessible window and echoes keys on return to xterm."""
+
+    xterm.orca.press_orca_key(keyboard.KEYSYM_V)
+    xterm.reader.wait_for_speech("Verbosity level: brief")
+    xterm.reader.wait_for_braille("Verbosity level: brief")
+    _toggle_sleep_mode(xterm, "enabled")
+
+    helpers.focus_window("Entry completion")
+    xterm.reader.drain()
+    xterm.orca.press_orca_key(keyboard.KEYSYM_V)
+    xterm.reader.wait_for_speech("Verbosity level: verbose")
+    xterm.reader.wait_for_braille("Verbosity level: verbose")
+
+    helpers.focus_window(helpers.XTERM_TITLE)
+    assert helpers.capture(xterm) == ([], [])
+    keyboard.tap_key(keyboard.KEYSYM_A)
+    assert helpers.speech(xterm) == ["a"]
+    _toggle_sleep_mode(xterm, "enabled")
+    keyboard.tap_key(keyboard.KEYSYM_A)
+    assert helpers.capture(xterm) == ([], [])

@@ -53,6 +53,12 @@ def test_brief_return_to_browser(web_basic: BrowserSession, tmp_path: Path) -> N
         assert spoken == ["Could not find current location."]
         assert [line.full for line in brailled] == spoken
 
+        modifiers = [keyboard.KEYSYM_SHIFT_L, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_CONTROL_L]
+        keyboard.press_chord(modifiers, keyboard.KEYSYM_Q)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Sleep mode enabled for an unknown application."]
+        assert [line.full for line in brailled] == spoken
+
         helpers.focus_window(title)
         session.reader.drain()
         keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)

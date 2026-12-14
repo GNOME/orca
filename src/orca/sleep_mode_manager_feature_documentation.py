@@ -49,8 +49,18 @@ def get_feature_documentation() -> FeaturePageDoc:
                     "sleep mode, Orca's other commands are also unavailable. If you only "
                     "need to get around a key conflict and want Orca to keep presenting the "
                     "application, use [[bypass-mode.feature]] instead.\n\n"
-                    "Sleep mode is associated with an application, so Orca must be able to "
-                    "identify the application to use it."
+                    "When you turn on sleep mode for an application Orca can identify, Orca "
+                    "remembers your choice while the application is running. If you switch "
+                    "away and return, Orca automatically enters sleep mode again.\n\n"
+                    "If an application provides no accessibility information, you can still "
+                    "turn on sleep mode using the command below. Orca announces that sleep "
+                    "mode is enabled for an unknown application. Use the same command to "
+                    "wake Orca. If you switch to an accessible application, Orca resumes "
+                    "presenting it unless you have enabled sleep mode for it too.\n\n"
+                    "Orca cannot tell whether you have returned to the same unknown "
+                    "application or opened a different one. To avoid going silent in the "
+                    "wrong application, Orca does not automatically enter sleep mode when "
+                    "you return. Use the command again if you want Orca to sleep."
                 ),
                 preference_categories=("sleep-mode",),
                 command_groups=("commands.sleep-mode",),

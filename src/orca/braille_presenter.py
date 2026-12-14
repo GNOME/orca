@@ -1638,7 +1638,7 @@ class BraillePresenter(Extension):
             return
 
         if flash_time is None:
-            flash_time = self.get_flashtime_from_settings()
+            flash_time = self.get_flashtime_from_settings() if restore_previous else 0
 
         if not restore_previous and flash_time:
             braille.kill_flash(restore_saved=False)

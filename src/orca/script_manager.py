@@ -230,8 +230,8 @@ class ScriptManager:
 
         return script
 
-    def get_or_create_sleep_mode_script(self, app: Atspi.Accessible) -> sleepmode.Script:
-        """Gets or crates the sleep mode script."""
+    def get_or_create_sleep_mode_script(self, app: Atspi.Accessible | None) -> sleepmode.Script:
+        """Gets or creates the sleep mode script for the application, if known."""
 
         script = self._sleep_mode_scripts.get(app)
         if script is not None:

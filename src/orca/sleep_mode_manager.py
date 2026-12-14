@@ -177,10 +177,20 @@ class SleepModeManager(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if not (script and script.app):
+        if script is None:
             return True
 
         _script_manager = script_manager.get_manager()
+        if script.app is None and _script_manager.is_sleep_mode_active():
+            if notify_user:
+                presentation_manager.get_manager().present_message(
+                    messages.SLEEP_MODE_DISABLED_FOR_UNKNOWN_APP,
+                )
+            _script_manager.set_active_script(
+                _script_manager.get_default_script(), "Sleep mode toggled off"
+            )
+            return True
+
         if self.is_active_for_app(script.app):
             app_name = AXObject.get_name(script.app)
             if hash(script.app) in self._apps:
@@ -196,7 +206,10 @@ class SleepModeManager(Extension):
             return True
 
         if notify_user:
-            msg = messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(script.app)
+            if script.app is None:
+                msg = messages.SLEEP_MODE_ENABLED_FOR_UNKNOWN_APP
+            else:
+                msg = messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(script.app)
             manager = presentation_manager.get_manager()
             manager.speak_message(msg)
 
@@ -206,7 +219,9 @@ class SleepModeManager(Extension):
             _script_manager.get_or_create_sleep_mode_script(script.app),  # type: ignore[arg-type]
             "Sleep mode toggled on",
         )
-        self._apps.append(hash(script.app))
+        # Without an application identity we cannot tell when the user returns to it.
+        if script.app is not None:
+            self._apps.append(hash(script.app))
         return True
 
 

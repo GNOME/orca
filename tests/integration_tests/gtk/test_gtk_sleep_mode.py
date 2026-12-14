@@ -48,11 +48,17 @@ def _toggle_sleep_mode(session: NativeAppSession) -> list[str]:
 
 @pytest.mark.native_app
 def test_toggle_sleep_mode_for_application(gtk_text_view: NativeAppSession) -> None:
-    """Tests that the sleep-mode command enables and then disables sleep mode by app name."""
+    """Orca announces each toggle and stays silent when typing in sleep mode."""
 
     session = gtk_text_view
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
     session.reader.reset()
 
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["i"]
+    assert brailled[-1].visible == "Line one. $l"
     assert _toggle_sleep_mode(session) == ["Sleep mode enabled for OrcaTextView."]
+    keyboard.tap_key(keyboard.KEYSYM_A)
+    assert helpers.capture(session) == ([], [])
     assert _toggle_sleep_mode(session) == ["Sleep mode disabled for OrcaTextView."]
