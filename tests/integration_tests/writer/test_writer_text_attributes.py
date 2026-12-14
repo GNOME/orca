@@ -152,33 +152,31 @@ def test_lines_with_formatting_changes(writer: NativeAppSession, mode: str) -> N
 
 
 @pytest.mark.parametrize("mode", ["off", "editable-only"])
+@pytest.mark.parametrize("read_only", [True], ids=["read-only"], indirect=True)
 def test_read_only_lines_without_formatting_changes(writer: NativeAppSession, mode: str) -> None:
     """Tests moving by line without formatting changes in a read-only document."""
 
-    helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, mode)
     assert _lines(writer) == _with_braille([*_PLAIN_LINES, *_LINK_LINES], read_only=True)
 
 
+@pytest.mark.parametrize("read_only", [True], ids=["read-only"], indirect=True)
 def test_read_only_lines_with_formatting_changes(writer: NativeAppSession) -> None:
     """Tests moving by line with formatting changes in a read-only document."""
 
-    helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, "always")
     assert _lines(writer) == _with_braille(
         [*_FORMATTED_LINES, *_FORMATTED_LINK_LINES], read_only=True
     )
 
 
-@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"])
+@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"], indirect=True)
 @pytest.mark.parametrize("mode", ["off", "editable-only", "always"])
 def test_say_all_with_formatting_changes(
     writer: NativeAppSession, mode: str, read_only: bool
 ) -> None:
     """Tests Say All with formatting changes."""
 
-    if read_only:
-        helpers.set_libre_office_document_read_only(writer, True)
     _start(writer)
     writer.orca.set("SayAllPresenter", "TextAttributeChangeModeAsString", mode)
     try:

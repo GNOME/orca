@@ -130,7 +130,6 @@ class BrailleLine(NamedTuple):
 
 _PROMPT_QUIESCENCE = 0.1
 _ASYNC_QUIESCENCE = 0.5
-_READ_ONLY_TIMEOUT = 5.0 * float(os.environ.get("ORCA_TEST_TIMEOUT_SCALE") or 1.0)
 
 
 def _drain(
@@ -311,24 +310,6 @@ def move_to_bottom(
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_END)
     session.reader.drain(quiescence_timeout=quiescence, overall_timeout=overall)
     session.reader.reset()
-
-
-def libre_office_document_is_read_only(session: NativeAppSession) -> bool:
-    """Returns True if the title of the LibreOffice document says it is read-only."""
-
-    session.orca.call("WhereAmIPresenter", "PresentTitle", True)
-    return any("(read-only)" in item for item in capture(session)[0])
-
-
-def set_libre_office_document_read_only(session: NativeAppSession, read_only: bool) -> None:
-    """Switches a LibreOffice document to read-only or editable and discards the output."""
-
-    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], ord("m"))
-    deadline = time.monotonic() + _READ_ONLY_TIMEOUT
-    while libre_office_document_is_read_only(session) != read_only:
-        assert time.monotonic() < deadline, "The document did not switch."
-    # LibreOffice rebuilds its toolbars after the switch, and Orca may then present the new title.
-    capture(session, quiescence=0.5)
 
 
 def toggle_flat_review(session: NativeAppSession) -> None:

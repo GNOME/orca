@@ -258,27 +258,32 @@ def _writer_directory(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return tmp_path_factory.mktemp("writer")
 
 
+@pytest.fixture(scope="session", name="read_only")
+def _writer_read_only(request: pytest.FixtureRequest) -> bool:
+    """Opens Writer documents for editing unless the test requests read-only mode."""
+
+    return getattr(request, "param", False)
+
+
 @pytest.fixture(scope="session", name="writer_for_file")
 def _writer_for_file(
-    writer_directory: Path, request: pytest.FixtureRequest
+    writer_directory: Path, request: pytest.FixtureRequest, read_only: bool
 ) -> Iterator[NativeAppSession]:
-    """Opens the document in Writer once for all the tests in a file."""
+    """Shares a Writer window between tests using the same document and editing mode."""
 
-    yield from _run_libreoffice(writer_directory, "writer", getattr(request, "param", None))
+    yield from _run_libreoffice(
+        writer_directory, "writer", getattr(request, "param", None), read_only=read_only
+    )
 
 
 @pytest.fixture(name="writer")
-def _writer(writer_for_file: NativeAppSession) -> NativeAppSession:
-    """Shows the top of the editable document in focus mode with default settings."""
+def _writer(writer_for_file: NativeAppSession, read_only: bool) -> NativeAppSession:
+    """Starts editable documents in focus mode and read-only documents in browse mode."""
 
     writer = writer_for_file
-    # A title left on the braille display would be there when the test starts.
-    writer.orca.set("BraillePresenter", "FlashMessagesAreEnabled", False)
-    if helpers.libre_office_document_is_read_only(writer):
-        helpers.set_libre_office_document_read_only(writer, False)
     # Setting the active profile clears all runtime overrides back to their defaults.
     writer.orca.set("ProfileManager", "ActiveProfile", "default")
-    if not writer.orca.get("DocumentPresenter", "InFocusMode"):
+    if writer.orca.get("DocumentPresenter", "InFocusMode") == read_only:
         writer.orca.call("DocumentPresenter", "TogglePresentationMode", False)
     # In a table, the first press only moves to the start of the table.
     for _ in range(2):
@@ -303,7 +308,7 @@ def _calc_for_file(
 
 
 def _run_libreoffice(
-    tmp_path: Path, component: str, name: str | None
+    tmp_path: Path, component: str, name: str | None, *, read_only: bool = False
 ) -> Iterator[NativeAppSession]:
     """Opens a test document in LibreOffice."""
 
@@ -347,7 +352,7 @@ def _run_libreoffice(
             profile,
             "--nologo",
             "--norestore",
-            f"--{component}",
+            "--view" if read_only else f"--{component}",
             str(document),
         ],
         ready_predicate=document_showing,

@@ -234,6 +234,7 @@ from .orca_fixtures import (  # noqa: F401
     _writer,
     _writer_directory,
     _writer_for_file,
+    _writer_read_only,
 )
 
 if TYPE_CHECKING:

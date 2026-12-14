@@ -40,8 +40,6 @@ pytestmark = [
 
 def _enter_table(writer: NativeAppSession, *, read_only: bool = False) -> tuple[list[str], str]:
     writer.orca.set("BraillePresenter", "DisplayAncestors", False)
-    if read_only:
-        helpers.set_libre_office_document_read_only(writer, True)
     helpers.move_to_top(writer)
     if not read_only:
         writer.orca.press_orca_key(keyboard.KEYSYM_A)
@@ -90,7 +88,7 @@ def test_move_across_merged_cells(
         helpers.check_table_navigation(writer, key, [text, *messages], [line])
 
 
-@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"])
+@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"], indirect=True)
 @pytest.mark.parametrize("announce_headers", [False, True], ids=["cell-only", "speak-headers"])
 def test_two_paragraph_header(
     writer: NativeAppSession, read_only: bool, announce_headers: bool
@@ -115,6 +113,7 @@ def test_two_paragraph_header(
         writer.orca.call("TableNavigator", "ClearDynamicRowHeadersColumn", False)
 
 
+@pytest.mark.parametrize("read_only", [True], ids=["read-only"], indirect=True)
 def test_two_paragraph_column_header(writer: NativeAppSession) -> None:
     """Reads both paragraphs of a column header when moving right in a read-only table."""
 

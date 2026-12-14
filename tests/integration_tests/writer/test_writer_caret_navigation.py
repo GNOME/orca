@@ -59,8 +59,9 @@ def _check_key(
 def writer_mode(writer: NativeAppSession, request: pytest.FixtureRequest) -> str:
     """Switches Writer to the requested reading mode."""
 
+    # Allow time for the release so the next Orca+A doesn't enable sticky focus mode.
     writer.orca.press_orca_key(keyboard.KEYSYM_A)
-    assert helpers.capture(writer)[0] == ["Browse mode"]
+    assert helpers.capture(writer, quiescence=0.25)[0] == ["Browse mode"]
     if request.param == "focus":
         writer.orca.press_orca_key(keyboard.KEYSYM_A)
         assert helpers.capture(writer)[0] == ["Focus mode"]

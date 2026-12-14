@@ -155,12 +155,10 @@ def test_clear_dynamic_headers(writer: NativeAppSession, clear_column_first: boo
     assert _move(writer, right, *modifiers) == (["March"], "March $l")
 
 
-@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"])
+@pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"], indirect=True)
 def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
     """Reads the row and column header text when moving to March from above and from the left."""
 
-    if read_only:
-        helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, browse=not read_only)
     _move(writer, ord("t"))
     helpers.check_dynamic_header_command(
@@ -184,10 +182,10 @@ def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
         ]
 
 
+@pytest.mark.parametrize("read_only", [True], ids=["read-only"], indirect=True)
 def test_read_only_cell(writer: NativeAppSession) -> None:
     """Reads the cell text and coordinates when moving down in a read-only table."""
 
-    helpers.set_libre_office_document_read_only(writer, True)
     _start(writer, browse=False)
     _move(writer, ord("t"))
     modifiers = (keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L)
