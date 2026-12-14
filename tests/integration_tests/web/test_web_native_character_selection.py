@@ -242,6 +242,7 @@ def test_selection_within_button(
     with web_native_selection_helpers.native_selection(session):
         for _ in range(button_number):
             keyboard.tap_key(keyboard.KEYSYM_B)
+            session.reader.wait_for_speech("button", consume=False)
             helpers.speech(session, wait_async=True)
 
         for character in "Save":

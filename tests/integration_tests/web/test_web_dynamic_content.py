@@ -121,7 +121,8 @@ def test_reload_rereads_page(web_dynamic_content: BrowserSession) -> None:
         assert helpers.speech(session) == ["Reload", "button"]
 
         keyboard.tap_key(keyboard.KEYSYM_SPACE)
-        assert helpers.speech(session, overall=4.0) == [
+        session.reader.wait_for_speech("Reload", timeout=4.0, consume=False)
+        assert helpers.speech(session, wait_async=True) == [
             "Orca Web Dynamic Content ready",
             "document web",
             "Dynamic content",
