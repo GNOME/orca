@@ -18,10 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-# pylint: disable=too-many-public-methods
-# pylint: disable=too-many-locals
 # pylint: disable=import-outside-toplevel
-# pylint: disable=protected-access
 # pylint: disable=no-member
 
 """Unit tests for bypass_mode_manager.py methods."""
@@ -33,8 +30,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
-    from unittest.mock import MagicMock
-
     from .orca_test_context import OrcaTestContext
 
 
@@ -42,198 +37,24 @@ if TYPE_CHECKING:
 class TestBypassModeManager:
     """Test BypassModeManager class methods."""
 
-    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
-        """Returns dependencies for bypass_mode_manager module testing."""
+    def test_toggle_without_event(self, test_context: OrcaTestContext) -> None:
+        """Bypass silently suspends and restores commands and Orca modifiers."""
 
-        additional_modules = [
-            "orca.orca_modifier_manager",
-            "orca.command_manager",
-            "orca.braille_presenter",
-            "orca.presentation_manager",
-        ]
-        essential_modules = test_context.setup_shared_dependencies(additional_modules)
-
-        debug_mock = essential_modules["orca.debug"]
-        debug_mock.print_message = test_context.Mock()
-        debug_mock.LEVEL_INFO = 800
-
-        cmdnames_mock = essential_modules["orca.cmdnames"]
-        cmdnames_mock.BYPASS_MODE_TOGGLE = "Toggle all Orca command keys"
-
-        input_event_mock = essential_modules["orca.input_event"]
-        input_event_handler_mock = test_context.Mock()
-        input_event_mock.InputEventHandler = test_context.Mock(
-            return_value=input_event_handler_mock,
+        modules = test_context.setup_shared_dependencies(
+            ["orca.command_manager", "orca.orca_modifier_manager", "orca.presentation_manager"]
         )
-
-        keybindings_mock = essential_modules["orca.keybindings"]
-        key_bindings_instance = test_context.Mock()
-        key_bindings_instance.is_empty = test_context.Mock(return_value=False)
-        key_bindings_instance.key_bindings = []
-        key_bindings_instance.add = test_context.Mock(return_value=None)
-        keybindings_mock.KeyBindings = test_context.Mock(return_value=key_bindings_instance)
-        keybindings_mock.KeyBinding = test_context.Mock()
-        keybindings_mock.DEFAULT_MODIFIER_MASK = 1
-        keybindings_mock.ALT_MODIFIER_MASK = 2
-
-        messages_mock = essential_modules["orca.messages"]
-        messages_mock.BYPASS_MODE_ENABLED = "Orca command keys off."
-        messages_mock.BYPASS_MODE_DISABLED = "Orca command keys on."
-
-        orca_modifier_manager_mock = essential_modules["orca.orca_modifier_manager"]
-        modifier_manager_instance = test_context.Mock()
-        modifier_manager_instance.unset_orca_modifiers = test_context.Mock()
-        modifier_manager_instance.refresh_orca_modifiers = test_context.Mock()
-        modifier_manager_instance.add_grabs_for_orca_modifiers = test_context.Mock()
-        modifier_manager_instance.remove_grabs_for_orca_modifiers = test_context.Mock()
-        orca_modifier_manager_mock.get_manager = test_context.Mock(
-            return_value=modifier_manager_instance,
-        )
-
-        command_manager_mock = essential_modules["orca.command_manager"]
-        command_manager_instance = test_context.Mock()
-        command_manager_instance.set_all_suspended = test_context.Mock()
-        command_manager_instance.get_command = test_context.Mock(return_value=None)
-        command_manager_mock.get_manager = test_context.Mock(return_value=command_manager_instance)
-
-        essential_modules["input_event_handler"] = input_event_handler_mock
-        essential_modules["key_bindings_instance"] = key_bindings_instance
-        essential_modules["modifier_manager_instance"] = modifier_manager_instance
-        essential_modules["command_manager_instance"] = command_manager_instance
-
-        return essential_modules
-
-    @pytest.mark.parametrize(
-        "initial_active,has_event,expected_active,expected_message,expected_modifier_call",
-        [
-            (
-                False,
-                True,
-                True,
-                "Orca command keys off.",
-                "unset_orca_modifiers",
-            ),
-            (
-                False,
-                False,
-                True,
-                None,
-                "unset_orca_modifiers",
-            ),
-            (
-                True,
-                True,
-                False,
-                "Orca command keys on.",
-                "refresh_orca_modifiers",
-            ),
-            (
-                True,
-                False,
-                False,
-                None,
-                "refresh_orca_modifiers",
-            ),
-        ],
-    )
-    def test_toggle_enabled(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        self,
-        test_context: OrcaTestContext,
-        initial_active: bool,
-        has_event: bool,
-        expected_active: bool,
-        expected_message: str | None,
-        expected_modifier_call: str,
-    ) -> None:
-        """Test toggle_enabled with various initial states and event conditions."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-
-        if not initial_active:
-            mock_binding1 = test_context.Mock()
-            mock_binding2 = test_context.Mock()
-            key_bindings = [mock_binding1, mock_binding2]
-        else:
-            key_bindings = []
-
-        key_bindings_instance = essential_modules["key_bindings_instance"]
-        key_bindings_instance.key_bindings = key_bindings
         from orca.bypass_mode_manager import BypassModeManager
 
         manager = BypassModeManager()
-        manager._is_active = initial_active
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock() if has_event else None
+        script = test_context.Mock()
+        commands = modules["orca.command_manager"].get_manager()
+        modifiers = modules["orca.orca_modifier_manager"].get_manager()
 
-        result = manager.toggle_enabled(mock_script, mock_event)
-        assert result is True
-        assert manager._is_active is expected_active
+        manager.toggle_enabled(script)
+        commands.set_all_suspended.assert_called_once_with(True, frozenset({"bypass_mode_toggle"}))
+        modifiers.unset_orca_modifiers.assert_called_once()
 
-        pres_manager = essential_modules["orca.presentation_manager"].get_manager()
-        if expected_message:
-            pres_manager.present_message.assert_called_with(expected_message)
-        else:
-            pres_manager.present_message.assert_not_called()
-
-        cmd_manager = essential_modules["command_manager_instance"]
-        cmd_manager.set_all_suspended.assert_called()
-        call_args = cmd_manager.set_all_suspended.call_args
-        if expected_active:
-            assert call_args[0][0] is True
-            assert call_args[0][1] == frozenset({"bypass_mode_toggle"})
-        else:
-            assert call_args[0][0] is False
-
-        modifier_manager = essential_modules["modifier_manager_instance"]
-        modifier_method = getattr(modifier_manager, expected_modifier_call)
-        if expected_active:
-            modifier_method.assert_called_with("bypass mode enabled")
-        else:
-            modifier_method.assert_called_with("bypass mode disabled")
-
-    def test_toggle_enabled_multiple_times(self, test_context: OrcaTestContext) -> None:
-        """Test toggle_enabled works correctly when called multiple times."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-
-        key_bindings_instance = essential_modules["key_bindings_instance"]
-        key_bindings_instance.key_bindings = []
-        from orca.bypass_mode_manager import BypassModeManager
-
-        manager = BypassModeManager()
-        mock_script = test_context.Mock()
-
-        assert manager.is_active() is False
-
-        result1 = manager.toggle_enabled(mock_script, None)
-        assert result1 is True
-        assert manager.is_active() is True
-
-        result2 = manager.toggle_enabled(mock_script, None)
-        assert result2 is True
-        assert manager.is_active() is False
-
-        result3 = manager.toggle_enabled(mock_script, None)
-        assert result3 is True
-        assert manager.is_active() is True
-
-    def test_toggle_enabled_with_minimal_script_interface(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test toggle_enabled method with script that has minimal interface."""
-
-        self._setup_dependencies(test_context)
-        from orca.bypass_mode_manager import BypassModeManager
-
-        manager = BypassModeManager()
-        mock_script = test_context.Mock(spec=[])
-        mock_script.add_key_grabs = test_context.Mock()
-        mock_script.remove_key_grabs = test_context.Mock()
-        mock_script.present_message = test_context.Mock()
-        mock_script.key_bindings = test_context.Mock()
-        mock_script.key_bindings.add = test_context.Mock()
-
-        result = manager.toggle_enabled(mock_script)
-        assert result is True
-        assert manager.is_active() is True
+        manager.toggle_enabled(script)
+        commands.set_all_suspended.assert_called_with(False)
+        modifiers.refresh_orca_modifiers.assert_called_once()
+        modules["orca.presentation_manager"].get_manager().present_message.assert_not_called()

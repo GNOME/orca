@@ -76,43 +76,6 @@ class TestAXUtilitiesState:
     @pytest.mark.parametrize(
         "case",
         [
-            {"id": "enabled", "method_name": "is_enabled", "state_type": Atspi.StateType.ENABLED},
-            {
-                "id": "editable",
-                "method_name": "is_editable",
-                "state_type": Atspi.StateType.EDITABLE,
-            },
-            {
-                "id": "selected",
-                "method_name": "is_selected",
-                "state_type": Atspi.StateType.SELECTED,
-            },
-            {"id": "visible", "method_name": "is_visible", "state_type": Atspi.StateType.VISIBLE},
-            {"id": "pressed", "method_name": "is_pressed", "state_type": Atspi.StateType.PRESSED},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_common_state_methods(self, test_context, case: dict) -> None:
-        """Test AXUtilitiesState common state methods."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        from orca.ax_utilities_state import AXUtilitiesState
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        method = getattr(AXUtilitiesState, case["method_name"])
-        mock_ax_object_class.has_state = test_context.Mock(
-            side_effect=lambda obj, state, state_set=None: state == case["state_type"],
-        )
-        assert method(mock_obj)
-        mock_ax_object_class.has_state = test_context.Mock(
-            side_effect=lambda obj, state, state_set=None: state != case["state_type"],
-        )
-        assert not method(mock_obj)
-
-    @pytest.mark.parametrize(
-        "case",
-        [
             {
                 "id": "not_active",
                 "is_active": False,

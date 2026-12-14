@@ -34,6 +34,19 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.native_app
+def test_sticky_focus_mode(web_widget_boundaries: BrowserSession) -> None:
+    """Orca+A twice enables sticky focus mode and a single press returns to browse mode."""
+
+    session = web_widget_boundaries
+    helpers.reset_web_state(session)
+    for count, message in ((2, "Focus mode is sticky."), (1, "Browse mode")):
+        session.orca.press_orca_key(keyboard.KEYSYM_A, click_count=count)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [message]
+        assert brailled[-1] == helpers.BrailleLine(0, message, message, "\x00" * len(message))
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize(
     "sticky",
     [

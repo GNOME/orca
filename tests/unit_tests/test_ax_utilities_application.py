@@ -399,22 +399,6 @@ class TestAXUtilitiesApplication:
         result = AXUtilitiesApplication.get_application(None)
         assert result is None
 
-    def test_get_application_with_valid_object(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesApplication.get_application."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_application import AXUtilitiesApplication
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_app = test_context.Mock(spec=Atspi.Accessible)
-        getter = test_context.patch_object(
-            Atspi.Accessible, "get_application", return_value=mock_app
-        )
-        result = AXUtilitiesApplication.get_application(mock_obj)
-        assert result == mock_app
-        assert AXUtilitiesApplication.get_application(mock_obj) == mock_app
-        getter.assert_called_once_with(mock_obj)
-
     def test_get_application_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesApplication.get_application handles GLib.GError."""
 

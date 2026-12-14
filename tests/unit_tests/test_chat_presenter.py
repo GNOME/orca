@@ -59,17 +59,6 @@ class TestConversation:
 
         return essential_modules
 
-    def test_get_name(self, test_context: OrcaTestContext) -> None:
-        """Test Conversation.get_name returns the conversation name."""
-
-        self._setup_dependencies(test_context)
-        from orca.chat_presenter import Conversation
-
-        mock_log = test_context.Mock(spec=Atspi.Accessible)
-        conversation = Conversation("MyChannel", mock_log)
-
-        assert conversation.get_name() == "MyChannel"
-
     def test_is_log(self, test_context: OrcaTestContext) -> None:
         """Test Conversation.is_log identifies the log object."""
 
@@ -245,16 +234,6 @@ class TestConversationList:
         assert conv1 in conversations
         assert conv2 in conversations
 
-    def test_iteration_empty(self, test_context: OrcaTestContext) -> None:
-        """Test ConversationList iteration when empty."""
-
-        self._setup_dependencies(test_context)
-        from orca.chat_presenter import ConversationList
-
-        conv_list = ConversationList()
-        conversations = list(conv_list)
-        assert len(conversations) == 0
-
     def test_message_history_limit(self, test_context: OrcaTestContext) -> None:
         """Test that ConversationList respects HISTORY_SIZE limit."""
 
@@ -418,23 +397,6 @@ class TestChatPresenter:
         registry.clear_runtime_values()
 
         return essential_modules
-
-    def test_get_handlers(self, test_context: OrcaTestContext) -> None:
-        """Test ChatPresenter registers commands with CommandManager."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.chat_presenter import get_presenter
-
-        presenter = get_presenter()
-        presenter.set_up_commands()
-        cmd_manager = command_manager.get_manager()
-
-        assert cmd_manager.get_keyboard_command("chat_previous_message") is not None
-        assert cmd_manager.get_keyboard_command("chat_next_message") is not None
-        assert cmd_manager.get_keyboard_command("chat_toggle_room_name_prefix") is not None
-        assert cmd_manager.get_keyboard_command("chat_toggle_buddy_typing") is not None
-        assert cmd_manager.get_keyboard_command("chat_toggle_message_histories") is not None
 
     def test_toggle_prefix_on_to_off(self, test_context: OrcaTestContext) -> None:
         """Test toggle_prefix from on to off."""

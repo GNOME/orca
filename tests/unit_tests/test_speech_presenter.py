@@ -183,46 +183,6 @@ class TestSpeechPresenter:
         )
         assert output == [("Before", None), ("return 0;", "all"), ("After", None)]
 
-    def test_set_up_commands(self, test_context: OrcaTestContext) -> None:
-        """Test that set_up_commands registers commands in CommandManager."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        presenter.set_up_commands()
-
-        # Verify commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_command("changeNumberStyleHandler") is not None
-        assert cmd_manager.get_command("toggleSpeechVerbosityHandler") is not None
-        assert cmd_manager.get_command("toggleSpeakingIndentationHandler") is not None
-        assert cmd_manager.get_command("toggleTableCellReadModeHandler") is not None
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "verbose_true", "setting_value": 1, "expected": True},
-            {"id": "verbose_false", "setting_value": 0, "expected": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_use_verbose_speech(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test use_verbose_speech method."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        nick = "verbose" if case["setting_value"] == 1 else "brief"
-        gsettings_registry.get_registry().set_runtime_value("speech", "verbosity-level", nick)
-
-        result = presenter.use_verbose_speech()
-        assert result == case["expected"]
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -258,41 +218,6 @@ class TestSpeechPresenter:
 
         if case["expected"]:
             assert presenter.get_verbosity_level() == case["input_value"]
-
-    def test_get_indentation_description_disabled(self, test_context: OrcaTestContext) -> None:
-        """Test get_indentation_description method when disabled."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        registry = gsettings_registry.get_registry()
-        registry.set_runtime_value("speech", "only-speak-displayed-text", True)
-        registry.set_runtime_value("speech", "speak-indentation", False)
-
-        presenter = SpeechPresenter()
-        line = "    Hello world"
-        result = presenter.get_indentation_description(line)
-        assert result == ""
-
-    def test_get_indentation_description_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test get_indentation_description method when enabled."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        registry = gsettings_registry.get_registry()
-        registry.set_runtime_value("speech", "only-speak-displayed-text", False)
-        registry.set_runtime_value("speech", "speak-indentation", True)
-        registry.set_runtime_value("speech", "speak-indentation-only-if-changed", False)
-
-        presenter = SpeechPresenter()
-        line = "    Hello world"
-        result = presenter.get_indentation_description(line)
-        assert result != ""
 
     def test_get_indentation_description_only_if_changed(
         self,
@@ -542,17 +467,6 @@ class TestSpeechPresenter:
 
         assert voice == []
 
-    def test_speak_message(self, test_context: OrcaTestContext) -> None:
-        """Test speak_message speaks text via the speech server."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        presenter.speak_message("Hello world")
-
-        essential_modules["_mock_server"].speak.assert_called()
-
     def test_speak_message_non_string(self, test_context: OrcaTestContext) -> None:
         """Test speak_message with non-string returns early."""
 
@@ -643,55 +557,6 @@ class TestSpeechPresenter:
         handler.on_speech_output.assert_called_once()
         assert essential_modules["_mock_server"].speak.call_args.args[0] == "Hello world"
 
-    def test_speak_character(self, test_context: OrcaTestContext) -> None:
-        """Test speak_character speaks a single character."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        presenter.speak_character("a")
-
-        essential_modules["_mock_server"].speak_character.assert_called_once()
-
-    def test_spell_item(self, test_context: OrcaTestContext) -> None:
-        """Test spell_item speaks each character."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        presenter.spell_item("abc")
-
-        assert essential_modules["_mock_server"].speak_character.call_count == 3
-
-    def test_spell_phonetically(self, test_context: OrcaTestContext) -> None:
-        """Test spell_phonetically speaks phonetic names."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        presenter.spell_phonetically("ab")
-
-        essential_modules["orca.phonnames"].get_phonetic_name.assert_called()
-        assert essential_modules["_mock_server"].speak.call_count >= 2
-
-    def test_speak_contents(self, test_context: OrcaTestContext) -> None:
-        """Test speak_contents generates and speaks contents."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        mock_contents = [(test_context.Mock(), 0, 10, "test text")]
-        presenter.speak_contents(mock_contents)
-
-        script_manager = essential_modules["orca.script_manager"].get_manager()
-        script = script_manager.get_active_script()
-        script.get_speech_generator().generate_contents.assert_called_once()
-        essential_modules["_mock_server"].speak.assert_called()
-
     def test_speech_output_hook_gets_first_contents_object(
         self,
         test_context: OrcaTestContext,
@@ -728,21 +593,6 @@ class TestSpeechPresenter:
         presenter.speak_contents(mock_contents)
 
         essential_modules["_mock_server"].speak.assert_not_called()
-
-    def test_present_key_event(self, test_context: OrcaTestContext) -> None:
-        """Test present_key_event speaks key via the speech server."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        mock_event = test_context.Mock()
-        mock_event.is_printable_key.return_value = True
-        mock_event.get_key_name.return_value = "a"
-        mock_event.get_locking_state_string.return_value = ""
-        presenter.present_key_event(mock_event)
-
-        essential_modules["_mock_server"].speak_key_event.assert_called_once()
 
     def test_ensure_monitor_creates_when_enabled(self, test_context: OrcaTestContext) -> None:
         """Test _ensure_monitor creates monitor on demand when enabled."""
@@ -841,17 +691,4 @@ class TestSpeechPresenter:
         presenter.destroy_monitor()
 
         mock_monitor.destroy.assert_called_once()
-        assert presenter._monitor is None
-
-    def test_destroy_monitor_no_op_when_none(self, test_context: OrcaTestContext) -> None:
-        """Test destroy_monitor does nothing when no monitor exists."""
-
-        self._setup_dependencies(test_context)
-        from orca.speech_presenter import get_presenter
-
-        presenter = get_presenter()
-        assert presenter._monitor is None
-
-        presenter.destroy_monitor()
-
         assert presenter._monitor is None

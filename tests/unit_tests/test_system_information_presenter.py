@@ -150,38 +150,6 @@ class TestSystemInformationPresenter:
 
         return essential_modules
 
-    def test_init(self, test_context: OrcaTestContext) -> None:
-        """Test SystemInformationPresenter.__init__."""
-
-        self._setup_dependencies(test_context)
-
-        mock_controller = test_context.Mock()
-        test_context.patch(
-            "orca.system_information_presenter.dbus_service.get_remote_controller",
-            return_value=mock_controller,
-        )
-
-        mock_bindings_instance = test_context.Mock()
-        test_context.patch(
-            "orca.system_information_presenter_command_definitions.keybindings.KeyBindings",
-            return_value=mock_bindings_instance,
-        )
-        from orca import command_manager
-        from orca.system_information_presenter import SystemInformationPresenter
-
-        presenter = SystemInformationPresenter()
-
-        # Commands are registered during setup(), call it explicitly
-        presenter.set_up_commands()
-
-        # Verify commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_keyboard_command("presentTimeHandler") is not None
-        assert cmd_manager.get_keyboard_command("presentDateHandler") is not None
-        assert cmd_manager.get_keyboard_command("present_battery_status") is not None
-        assert cmd_manager.get_keyboard_command("present_cpu_and_memory_usage") is not None
-        assert cmd_manager.get_keyboard_command("present_modifier_keys_state") is not None
-
     @pytest.mark.parametrize(
         "method_name,_setting_key,format_string,expected_output",
         [

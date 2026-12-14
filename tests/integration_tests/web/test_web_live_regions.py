@@ -112,9 +112,41 @@ def test_caret_navigation_bottom_to_top_layout_off(web_live_regions: BrowserSess
         assert helpers.speech(session) == expected
 
 
+def _check_message(session: BrowserSession, *messages: str) -> None:
+    spoken, brailled = helpers.capture(session)
+    assert spoken == list(messages)
+    message = messages[-1]
+    assert brailled[-1] == helpers.BrailleLine(0, message, message, "\x00" * len(message))
+
+
+@pytest.mark.native_app
+def test_live_region_monitoring(web_live_regions: BrowserSession) -> None:
+    """Orca distinguishes an empty history from disabled live region support."""
+
+    session = web_live_regions
+    helpers.reset_web_state(session)
+    (previous, mods), (following, next_mods) = session.orca.available_keybindings(2)
+    with (
+        session.orca.bound_command("present_previous_live_region_message", previous, mods),
+        session.orca.bound_command("present_next_live_region_message", following, next_mods),
+    ):
+        for key in (previous, following):
+            session.orca.press_bound_key(key)
+            _check_message(session, "No live region messages")
+
+        session.orca.press_orca_key(keyboard.KEYSYM_BACKSLASH)
+        try:
+            _check_message(session, "Live regions disabled")
+            session.orca.press_bound_key(previous)
+            _check_message(session, "Live region support is disabled")
+        finally:
+            session.orca.press_orca_key(keyboard.KEYSYM_BACKSLASH)
+        _check_message(session, "Live regions enabled")
+
+
 @pytest.mark.native_app
 def test_live_region_politeness(web_live_regions: BrowserSession) -> None:
-    """Tests that polite and assertive updates are announced while aria-live=off is silent."""
+    """Orca announces polite and assertive updates and omits silent updates from history."""
 
     session = web_live_regions
     helpers.reset_web_state(session)
@@ -133,6 +165,21 @@ def test_live_region_politeness(web_live_regions: BrowserSession) -> None:
     assert helpers.speech(session) == ["Quiet", "button"]
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     assert helpers.speech(session) == []
+
+    (previous, mods), (following, next_mods) = session.orca.available_keybindings(2)
+    with (
+        session.orca.bound_command("present_previous_live_region_message", previous, mods),
+        session.orca.bound_command("present_next_live_region_message", following, next_mods),
+    ):
+        for key, messages in (
+            (previous, ["Connection lost"]),
+            (previous, ["Changes saved"]),
+            (previous, ["Top", "Changes saved"]),
+            (following, ["Connection lost"]),
+            (following, ["Bottom", "Connection lost"]),
+        ):
+            session.orca.press_bound_key(key)
+            _check_message(session, *messages)
 
 
 @pytest.mark.native_app

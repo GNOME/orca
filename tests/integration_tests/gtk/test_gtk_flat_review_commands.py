@@ -126,6 +126,34 @@ def test_review_word_by_word(gtk_text_view: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_flat_review_endpoints(gtk_text_view: NativeAppSession) -> None:
+    """Flat review reads both ends of the last line, returns to the first and stops there."""
+
+    session = gtk_text_view
+    helpers.move_to_top(session)
+    helpers.toggle_flat_review(session)
+    try:
+        session.orca.press_orca_key(keyboard.KEYSYM_KP_PAGE_UP)
+        last = helpers.BrailleLine(10, "Last line. $l", "Last line. $l", "\x00" * 13)
+        assert helpers.capture(session) == (["Last line."], [last])
+
+        first = last._replace(cursor_cell=1)
+        assert _command(session, "GoBottomLeft") == (["Last line."], [first])
+        keyboard.tap_key(keyboard.KEYSYM_KP_DOWN)
+        assert helpers.capture(session) == (["L"], [first])
+
+        session.orca.press_orca_key(keyboard.KEYSYM_KP_HOME)
+        assert helpers.capture(session) == (
+            helpers.expected_for_gtk(["Line one.\n"], gtk4=["Line one."]),
+            [_LINE],
+        )
+        keyboard.tap_key(keyboard.KEYSYM_KP_HOME)
+        assert helpers.capture(session) == ([], [])
+    finally:
+        helpers.toggle_flat_review(session)
+
+
+@pytest.mark.native_app
 def test_toggle_restrict(gtk_text_view: NativeAppSession) -> None:
     """Tests toggling flat review restriction to the current object and back."""
 

@@ -61,6 +61,14 @@ def test_where_am_i(qt_text_view_short: NativeAppSession, verbosity: str, role: 
 
 
 @pytest.mark.native_app
+def test_window_information(qt_text_view_short: NativeAppSession) -> None:
+    """Orca reads the window title and reports no status bar or dialog."""
+
+    _prepare(qt_text_view_short)
+    helpers.check_window_information(qt_text_view_short, "OrcaTextView")
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize("orca_controls", [False, True], ids=["native", "orca-controlled"])
 def test_character_and_line_navigation(qt_text_view_short: NativeAppSession, orca_controls) -> None:
     """Reads characters and crosses a blank line in both directions."""
@@ -182,6 +190,24 @@ def test_flat_review(qt_text_view_short: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["e"]
     assert brailled[-1].full == "First sentence. $l"
+
+
+@pytest.mark.native_app
+def test_flat_review_endpoints(qt_text_view_short: NativeAppSession) -> None:
+    """Flat review reads the final blank line and the title, then stops at the top."""
+
+    session = qt_text_view_short
+    _prepare(session)
+    helpers.toggle_flat_review(session)
+    try:
+        session.orca.press_orca_key(keyboard.KEYSYM_KP_PAGE_UP)
+        _assert(session, ["blank"], "")
+        session.orca.press_orca_key(keyboard.KEYSYM_KP_HOME)
+        _assert(session, ["OrcaTextView"], "OrcaTextView")
+        keyboard.tap_key(keyboard.KEYSYM_KP_HOME)
+        assert helpers.capture(session) == ([], [])
+    finally:
+        helpers.toggle_flat_review(session)
 
 
 @pytest.mark.native_app

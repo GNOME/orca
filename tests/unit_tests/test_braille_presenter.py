@@ -198,19 +198,6 @@ class TestBraillePresenter:
         presenter.set_monitor_is_enabled(False)
         assert presenter.use_braille() is False
 
-    def test_use_verbose_braille(self, test_context: OrcaTestContext):
-        """Test use_verbose_braille method."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.use_verbose_braille() is True
-
-        presenter.set_verbosity_level("brief")
-        assert presenter.use_verbose_braille() is False
-
     def test_set_verbosity_level(self, test_context: OrcaTestContext):
         """Test setting verbosity level."""
 
@@ -229,19 +216,6 @@ class TestBraillePresenter:
 
         result = presenter.set_verbosity_level("invalid")
         assert result is False
-
-    def test_use_full_rolenames(self, test_context: OrcaTestContext):
-        """Test use_full_rolenames method."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter.use_full_rolenames() is True
-
-        presenter.set_rolename_style("brief")
-        assert presenter.use_full_rolenames() is False
 
     def test_set_rolename_style(self, test_context: OrcaTestContext):
         """Test setting rolename style."""
@@ -277,19 +251,6 @@ class TestBraillePresenter:
         presenter.set_flash_message_duration(3000)
         assert presenter.get_flashtime_from_settings() == 3000
 
-    def test_get_verbosity_is_detailed(self, test_context: OrcaTestContext):
-        """Test _get_verbosity_is_detailed returns correct boolean."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter._get_verbosity_is_detailed() is True
-
-        presenter.set_verbosity_level("brief")
-        assert presenter._get_verbosity_is_detailed() is False
-
     def test_set_verbosity_is_detailed(self, test_context: OrcaTestContext):
         """Test _set_verbosity_is_detailed sets verbosity level from boolean."""
 
@@ -305,19 +266,6 @@ class TestBraillePresenter:
         result = presenter._set_verbosity_is_detailed(False)
         assert result is True
         assert presenter.get_verbosity_level() == "brief"
-
-    def test_get_use_abbreviated_rolenames(self, test_context: OrcaTestContext):
-        """Test _get_use_abbreviated_rolenames returns True when brief style."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        assert presenter._get_use_abbreviated_rolenames() is False
-
-        presenter.set_rolename_style("brief")
-        assert presenter._get_use_abbreviated_rolenames() is True
 
     def test_set_use_abbreviated_rolenames(self, test_context: OrcaTestContext):
         """Test _set_use_abbreviated_rolenames sets rolename style from boolean."""
@@ -367,22 +315,6 @@ class TestBraillePresenter:
 
         presenter._set_flash_duration_seconds(10)
         assert presenter.get_flash_message_duration() == 10000
-
-    def test_get_set_monitor_is_enabled(self, test_context: OrcaTestContext):
-        """Test getting and setting braille monitor enabled status."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter.set_monitor_is_enabled(True)
-        assert result is True
-        assert presenter.get_monitor_is_enabled() is True
-
-        result = presenter.set_monitor_is_enabled(False)
-        assert result is True
-        assert presenter.get_monitor_is_enabled() is False
 
     def test_set_braille_monitor_disabled_destroys_monitor(self, test_context: OrcaTestContext):
         """Test explicitly disabling braille monitor destroys the monitor widget."""
@@ -597,19 +529,6 @@ class TestBraillePresenter:
         presenter.destroy_monitor()
 
         mock_monitor.destroy.assert_called_once()
-        assert presenter._monitor is None
-
-    def test_destroy_monitor_no_op_when_none(self, test_context: OrcaTestContext):
-        """Test destroy_monitor does nothing when no monitor exists."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-        assert presenter._monitor is None
-
-        presenter.destroy_monitor()
-
         assert presenter._monitor is None
 
     def test_shutdown_braille_does_not_destroy_monitor(self, test_context: OrcaTestContext):

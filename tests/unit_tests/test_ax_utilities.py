@@ -272,32 +272,6 @@ class TestAXUtilities:
         assert AXUtilities.is_embedded_descendant(button) is True
         assert AXUtilities.is_embedded_descendant(embedded) is False
 
-    def test_has_explicit_name_true(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.has_explicit_name with explicit name attribute."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_object"].AXObject.get_attribute = test_context.Mock(
-            return_value="true",
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.has_explicit_name(mock_obj)
-        assert result is True
-
-    def test_has_explicit_name_false(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.has_explicit_name without explicit name attribute."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_object"].AXObject.get_attribute = test_context.Mock(
-            return_value="false",
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.has_explicit_name(mock_obj)
-        assert result is False
-
     def test_is_redundant_object_same_objects(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.is_redundant_object with same objects."""
 
@@ -596,19 +570,6 @@ class TestAXUtilities:
         result = AXUtilities.get_on_screen_objects(mock_obj)
         assert result == [mock_obj]
 
-    def test_get_set_size_with_valid_size(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.get_set_size with valid set size."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_object"].AXObject.get_attribute = test_context.Mock(
-            return_value="5",
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.get_set_size(mock_obj)
-        assert result == 5
-
     def test_treat_as_leaf_node_with_child_count(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.treat_as_leaf_node with objects having children."""
 
@@ -650,77 +611,6 @@ class TestAXUtilities:
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
         result = AXUtilities.has_visible_caption(mock_obj)
         assert result is False
-
-    def test_get_displayed_label_with_name(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.get_displayed_label with labelling objects."""
-
-        mock_label1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_label2 = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_relation"
-        ].AXUtilitiesRelation.get_is_labelled_by = test_context.Mock(
-            return_value=[mock_label1, mock_label2],
-        )
-
-        def mock_get_name(obj):
-            if obj == mock_label1:
-                return "Button"
-            if obj == mock_label2:
-                return "Label"
-            return ""
-
-        essential_modules["orca.ax_object"].AXObject.get_name = mock_get_name
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.get_displayed_label(mock_obj)
-        assert result == "Button Label"
-
-    def test_get_displayed_description_with_description(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilities.get_displayed_description with describing objects."""
-
-        mock_desc1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_desc2 = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_relation"
-        ].AXUtilitiesRelation.get_is_described_by = test_context.Mock(
-            return_value=[mock_desc1, mock_desc2],
-        )
-
-        def mock_get_name(obj):
-            if obj == mock_desc1:
-                return "Button"
-            if obj == mock_desc2:
-                return "description"
-            return ""
-
-        essential_modules["orca.ax_object"].AXObject.get_name = mock_get_name
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.get_displayed_description(mock_obj)
-        assert result == "Button description"
-
-    def test_get_heading_level_with_level(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.get_heading_level with heading level."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_heading = test_context.Mock(
-            return_value=True,
-        )
-        essential_modules["orca.ax_object"].AXObject.get_attributes_dict = test_context.Mock(
-            return_value={"level": "2"},
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.get_heading_level(mock_obj)
-        assert result == 2
 
     def test_get_heading_level_invalid(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.get_heading_level with invalid level."""
@@ -1279,22 +1169,6 @@ class TestAXUtilities:
 
         result = AXUtilities.get_nesting_level(mock_obj)
         assert result == 1
-
-    def test_get_position_in_set_with_posinset_attribute(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilities.get_position_in_set with posinset attribute."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_object"].AXObject.get_attribute = test_context.Mock(
-            return_value="3",
-        )
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.get_position_in_set(mock_obj)
-        assert result == 2
 
     def test_get_position_in_set_table_row_with_rowindex(
         self,

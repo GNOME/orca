@@ -217,20 +217,6 @@ class TestSayAllPresenter:
         assert elements[0] == "Hello"
         assert voices[0] == mock_acss
 
-    def test_say_all_presenter_initialization(self, test_context: OrcaTestContext) -> None:
-        """Test SayAllPresenter initialization sets up required attributes."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-
-        # Verify commands are registered after setup
-        presenter.set_up_commands()
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_keyboard_command("sayAllHandler") is not None
-
     def test_say_all_no_object_scenario(self, test_context: OrcaTestContext) -> None:
         """Test SayAllPresenter.say_all with no focus object scenario."""
 
@@ -384,37 +370,6 @@ class TestSayAllPresenter:
             else:
                 mock_script.utilities.next_context.assert_called()
             presenter.say_all.assert_called_once()
-
-    @pytest.mark.parametrize(
-        "command_method",
-        [
-            pytest.param("rewind", id="rewind_command"),
-            pytest.param("fast_forward", id="fast_forward_command"),
-        ],
-    )
-    def test_dbus_navigation_commands(
-        self,
-        test_context: OrcaTestContext,
-        command_method: str,
-    ) -> None:
-        """Test D-Bus navigation commands delegate to private methods."""
-
-        self._setup_dependencies(test_context)
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock()
-
-        private_method_name = f"_{command_method}"
-        test_context.patch_object(presenter, private_method_name, return_value=True)
-
-        command = getattr(presenter, command_method)
-        result = command(mock_script, mock_event, notify_user=True)
-
-        assert result is True
-        private_method = getattr(presenter, private_method_name)
-        private_method.assert_called_once_with(None, True)
 
     @pytest.mark.parametrize(
         "case",
@@ -870,27 +825,3 @@ class TestSayAllPresenter:
         manager_instance.reset_active_mode.assert_called_once_with(
             "SAY ALL PRESENTER: Stopped Say All.",
         )
-
-    def test_stop_from_empty_state(self, test_context: OrcaTestContext) -> None:
-        """Test SayAllPresenter.stop works correctly when already in empty state."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-        assert not presenter._contexts
-        assert not presenter._contents
-        assert presenter._current_context is None
-        assert presenter._say_all_is_running is False
-
-        focus_manager_mock = essential_modules["orca.focus_manager"]
-        manager_instance = test_context.Mock()
-        focus_manager_mock.get_manager.return_value = manager_instance
-
-        presenter.stop()
-
-        assert not presenter._contexts
-        assert not presenter._contents
-        assert presenter._current_context is None
-        assert presenter._say_all_is_running is False
-        manager_instance.reset_active_mode.assert_called_once()

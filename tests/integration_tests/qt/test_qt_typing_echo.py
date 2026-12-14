@@ -109,14 +109,22 @@ def test_key_echo(qt_text_view: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 def test_word_echo(qt_text_view: NativeAppSession) -> None:
-    """Tests that word echo speaks a word once it is completed by a space."""
+    """After a silent switch to word echo, Orca speaks the word once across two spaces."""
     session = qt_text_view
-    _set_echo(session, key=False, word=True, sentence=False, character=False)
+    _set_echo(session, key=True, word=False, sentence=False, character=False)
     _fresh_line(session)
+    session.orca.call("TypingEchoPresenter", "CycleKeyEcho", False)
+    assert helpers.capture(session) == ([], [])
+
     _type("cat ")
     spoken, brailled = helpers.capture(session)
     assert spoken == ["cat"]
     assert (brailled[-1].cursor_cell, brailled[-1].full) == (5, "cat  $l")
+
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert (brailled[-1].cursor_cell, brailled[-1].full) == (6, "cat   $l")
 
 
 @pytest.mark.native_app

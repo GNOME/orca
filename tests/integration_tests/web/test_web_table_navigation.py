@@ -90,6 +90,38 @@ def test_structural_navigation_by_table(web_tables: BrowserSession, speak_positi
 
 
 @pytest.mark.native_app
+def test_table_commands_outside_table(web_tables: BrowserSession) -> None:
+    """Orca reports that the user is outside a table for navigation and header commands."""
+
+    session = web_tables
+    helpers.move_to_top(session)
+    message = "Not in a table."
+    flash = helpers.BrailleLine(0, message, message, "\x00" * len(message))
+
+    def check_message(presses: int = 1) -> None:
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [message]
+        assert brailled[-1] == flash
+        assert brailled.count(flash) == presses
+
+    arrows = (keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN)
+    for key in (*arrows, keyboard.KEYSYM_HOME, keyboard.KEYSYM_END):
+        _table_nav(key)
+        check_message()
+
+    for key in arrows:
+        _orca_table_nav(session, key)
+        check_message()
+
+    for key in (keyboard.KEYSYM_R, keyboard.KEYSYM_C):
+        for count in (1, 2):
+            session.orca.press_orca_key(
+                key, extra_modifiers=[keyboard.KEYSYM_SHIFT_L], click_count=count
+            )
+            check_message(count)
+
+
+@pytest.mark.native_app
 def test_table_navigation_by_column(web_tables: BrowserSession) -> None:
     """Tests cell-by-cell table navigation across columns."""
 

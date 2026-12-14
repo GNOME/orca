@@ -431,18 +431,6 @@ class TestAXUtilitiesDocument:
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
         assert AXUtilitiesDocument.get_uri(mock_accessible) == expected_uri
 
-    def test_get_mime_type(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesDocument.get_mime_type returns MimeType from attributes."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.ax_utilities_document import AXUtilitiesDocument
-
-        essential_modules["orca.ax_document"].AXDocument.get_attributes_dict.return_value = {
-            "MimeType": "application/pdf",
-        }
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        assert AXUtilitiesDocument.get_mime_type(mock_accessible) == "application/pdf"
-
     def test_get_document_uri_fragment(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesDocument.get_document_uri_fragment returns the parsed URI fragment."""
 

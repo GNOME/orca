@@ -96,38 +96,6 @@ class TestDocumentPresenter:
 
         return document_presenter, essential_modules
 
-    def test_get_speak_find_results_false(self, test_context: OrcaTestContext) -> None:
-        """Test get_speak_find_results returns False when verbosity is NONE."""
-
-        module, _mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        presenter = module.get_presenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "document",
-            "find-results-verbosity",
-            "none",
-        )
-        result = presenter.get_speak_find_results()
-
-        assert result is False
-
-    def test_get_only_speak_changed_lines_true(self, test_context: OrcaTestContext) -> None:
-        """Test get_only_speak_changed_lines returns True when set."""
-
-        module, _mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        presenter = module.get_presenter()
-        gsettings_registry.get_registry().set_runtime_value(
-            "document",
-            "find-results-verbosity",
-            "if-line-changed",
-        )
-        result = presenter.get_only_speak_changed_lines()
-
-        assert result is True
-
     def test_reset_find_announcement_state(self, test_context: OrcaTestContext) -> None:
         """Test reset_find_announcement_state resets the internal state."""
 
@@ -651,64 +619,6 @@ class TestDocumentPresenter:
 
         assert result is True
 
-    def test_in_focus_mode_default_false(self, test_context: OrcaTestContext) -> None:
-        """Test in_focus_mode returns False when no state exists for app."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        result = presenter.in_focus_mode(mock_app)
-
-        assert result is False
-
-    def test_focus_mode_is_sticky_default_false(self, test_context: OrcaTestContext) -> None:
-        """Test focus_mode_is_sticky returns False by default."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        result = presenter.focus_mode_is_sticky(mock_app)
-
-        assert result is False
-
-    def test_browse_mode_is_sticky_default_false(self, test_context: OrcaTestContext) -> None:
-        """Test browse_mode_is_sticky returns False by default."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        result = presenter.browse_mode_is_sticky(mock_app)
-
-        assert result is False
-
-    def test_get_state_for_app_sets_mode(self, test_context: OrcaTestContext) -> None:
-        """Test _get_state_for_app can be used to set mode state."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-        presenter = module.get_presenter()
-        mock_app = MagicMock()
-
-        state = presenter._get_state_for_app(mock_app)
-        state.in_focus_mode = True
-
-        assert presenter.in_focus_mode(mock_app) is True
-
-        state = presenter._get_state_for_app(mock_app)
-        state.in_focus_mode = False
-
-        assert presenter.in_focus_mode(mock_app) is False
-
     def test_clear_state_for_app(self, test_context: OrcaTestContext) -> None:
         """Test clear_state_for_app removes app state."""
 
@@ -803,75 +713,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_set_presentation_mode_to_browse(self, test_context: OrcaTestContext) -> None:
-        """Test set_presentation_mode switches to browse mode."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        mock_script.utilities.in_document_content.return_value = True
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=0
-        )
-
-        struct_nav = mocks["orca.structural_navigator"]
-        caret_nav = mocks["orca.caret_navigator"]
-
-        presenter = module.get_presenter()
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=True,
-            focus_mode_is_sticky=False,
-            browse_mode_is_sticky=False,
-        )
-
-        result = presenter._set_presentation_mode(mock_script, False, obj=MagicMock())
-
-        assert result is True
-        assert presenter.in_focus_mode(mock_app) is False
-        struct_nav.get_navigator.return_value.set_mode.assert_called()
-        caret_nav.get_navigator.return_value.set_enabled_for_script.assert_called()
-
-    def test_set_presentation_mode_to_focus(self, test_context: OrcaTestContext) -> None:
-        """Test set_presentation_mode switches to focus mode."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        mock_script.utilities.in_document_content.return_value = True
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=0
-        )
-
-        caret_nav = mocks["orca.caret_navigator"]
-        nav_mock = caret_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        struct_nav = mocks["orca.structural_navigator"]
-        nav_mock = struct_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-
-        presenter = module.get_presenter()
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=False,
-            focus_mode_is_sticky=False,
-            browse_mode_is_sticky=False,
-        )
-
-        result = presenter._set_presentation_mode(mock_script, True, obj=MagicMock())
-
-        assert result is True
-        assert presenter.in_focus_mode(mock_app) is True
-
     def test_set_presentation_mode_dead_obj_fallback(self, test_context: OrcaTestContext) -> None:
         """Test set_presentation_mode uses locus of focus when obj is dead."""
 
@@ -942,50 +783,6 @@ class TestDocumentPresenter:
             "test",
         )
 
-    def test_enable_sticky_focus_mode(self, test_context: OrcaTestContext) -> None:
-        """Test enable_sticky_focus_mode sets sticky focus mode."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-
-        presenter = module.get_presenter()
-        pres_manager = mocks["orca.presentation_manager"].get_manager()
-        pres_manager.present_message.reset_mock()
-        result = presenter.enable_sticky_focus_mode(mock_script)
-
-        assert result is True
-        assert presenter.in_focus_mode(mock_app) is True
-        assert presenter.focus_mode_is_sticky(mock_app) is True
-        assert presenter.browse_mode_is_sticky(mock_app) is False
-        pres_manager.present_message.assert_called()
-
-    def test_enable_sticky_browse_mode(self, test_context: OrcaTestContext) -> None:
-        """Test enable_sticky_browse_mode sets sticky browse mode."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-
-        presenter = module.get_presenter()
-        pres_manager = mocks["orca.presentation_manager"].get_manager()
-        pres_manager.present_message.reset_mock()
-        result = presenter.enable_sticky_browse_mode(mock_script)
-
-        assert result is True
-        assert presenter.in_focus_mode(mock_app) is False
-        assert presenter.focus_mode_is_sticky(mock_app) is False
-        assert presenter.browse_mode_is_sticky(mock_app) is True
-        pres_manager.present_message.assert_called()
-
     def test_toggle_presentation_mode_not_in_document(self, test_context: OrcaTestContext) -> None:
         """Test toggle_presentation_mode when not in document."""
 
@@ -1003,43 +800,6 @@ class TestDocumentPresenter:
 
         assert result is True
         pres_manager.present_message.assert_called()
-
-    def test_toggle_presentation_mode_to_focus(self, test_context: OrcaTestContext) -> None:
-        """Test toggle_presentation_mode switches to focus mode."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        mock_script.utilities.in_document_content.return_value = True
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=0
-        )
-
-        caret_nav = mocks["orca.caret_navigator"]
-        nav_mock = caret_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        struct_nav = mocks["orca.structural_navigator"]
-        nav_mock = struct_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-
-        presenter = module.get_presenter()
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=False,
-            focus_mode_is_sticky=False,
-            browse_mode_is_sticky=False,
-        )
-
-        result = presenter.toggle_presentation_mode(mock_script)
-
-        assert result is True
-        assert presenter.in_focus_mode(mock_app) is True
 
     def test_toggle_presentation_mode_override_requires_a_user_command(
         self, test_context: OrcaTestContext
@@ -1480,43 +1240,6 @@ class TestDocumentPresenter:
         assert presenter.in_focus_mode(mock_app) is True
         assert presenter.focus_mode_is_sticky(mock_app) is True
 
-    def test_is_focus_mode_widget_editable(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for editable objects."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = True
-
-        mock_script = MagicMock()
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
-    def test_is_focus_mode_widget_combo_box(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for combo boxes."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_combo_box.return_value = True
-
-        mock_script = MagicMock()
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
     def test_is_focus_mode_widget_expandable_focusable(self, test_context: OrcaTestContext) -> None:
         """Test is_focus_mode_widget returns True for expandable focusable non-links."""
 
@@ -1950,61 +1673,6 @@ class TestDocumentPresenter:
         result = presenter.is_focus_mode_widget(mock_script, mock_obj)
 
         assert result is False
-
-    def test_get_in_focus_mode_no_script(self, test_context: OrcaTestContext) -> None:
-        """Test get_in_focus_mode returns False when no active script."""
-
-        module, mocks = self._setup_presenter(test_context)
-
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = None
-
-        presenter = module.get_presenter()
-        result = presenter.get_in_focus_mode()
-
-        assert result is False
-
-    def test_get_focus_mode_is_sticky_no_script(self, test_context: OrcaTestContext) -> None:
-        """Test get_focus_mode_is_sticky returns False when no active script."""
-
-        module, mocks = self._setup_presenter(test_context)
-
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = None
-
-        presenter = module.get_presenter()
-        result = presenter.get_focus_mode_is_sticky()
-
-        assert result is False
-
-    def test_get_browse_mode_is_sticky_no_script(self, test_context: OrcaTestContext) -> None:
-        """Test get_browse_mode_is_sticky returns False when no active script."""
-
-        module, mocks = self._setup_presenter(test_context)
-
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = None
-
-        presenter = module.get_presenter()
-        result = presenter.get_browse_mode_is_sticky()
-
-        assert result is False
-
-    def test_has_state_for_app(self, test_context: OrcaTestContext) -> None:
-        """Test has_state_for_app returns correct value."""
-
-        from unittest.mock import MagicMock
-
-        module, _mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        presenter = module.get_presenter()
-
-        assert presenter.has_state_for_app(mock_app) is False
-
-        presenter._app_states[hash(mock_app)] = module._AppModeState()
-
-        assert presenter.has_state_for_app(mock_app) is True
 
     def test_update_mode_if_needed_within_doc(self, test_context: OrcaTestContext) -> None:
         """Test update_mode_if_needed when moving within document."""

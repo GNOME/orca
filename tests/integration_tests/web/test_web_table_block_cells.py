@@ -405,3 +405,25 @@ def test_both_lines_of_a_paragraph_wrapped_header(web_table_block_cells: Browser
 
     keyboard.tap_key(keyboard.KEYSYM_UP)
     assert helpers.speech(session) == ["Trend column header"]
+
+
+@pytest.mark.native_app
+def test_cell_text_before_link(web_table_block_cells: BrowserSession) -> None:
+    """Pressing Up reads both links and the author before the second link."""
+
+    session = web_table_block_cells
+    helpers.move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [
+        "table with 2 rows 2 columns",
+        "Topic column header",
+        "News",
+        "link",
+        "Last post column header Ada ",
+        "Today",
+        "link",
+    ]
+    row = "News Ada Today"
+    mask = "\xc0" * 4 + "\x00" * 5 + "\xc0" * 5
+    assert brailled[-1] == helpers.BrailleLine(1, row, row, mask)

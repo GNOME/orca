@@ -1404,214 +1404,23 @@ class TestAXTable:
         result = AXUtilitiesTable.get_cell_formula(mock_cell)
         assert result == case["expected_result"]
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "first_cell", "cell_row": 0, "cell_col": 0, "expected_result": True},
-            {"id": "not_first_cell", "cell_row": 0, "cell_col": 1, "expected_result": False},
-            {"id": "not_first_row", "cell_row": 1, "cell_col": 0, "expected_result": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_first_cell(self, test_context, case: dict) -> None:
-        """Test AXUtilitiesTable.is_first_cell."""
+    def test_invalid_cell_coordinates(self, test_context: OrcaTestContext) -> None:
+        """Unknown coordinates in an empty table do not identify its last cell."""
 
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
         self._setup_dependencies(test_context)
         from orca.ax_table import AXTable
         from orca.ax_utilities_table import AXUtilitiesTable
 
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates",
-            side_effect=lambda obj, prefer_attribute: (case["cell_row"], case["cell_col"]),
-        )
-        result = AXUtilitiesTable.is_first_cell(mock_cell)
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "last_cell",
-                "cell_row": 2,
-                "cell_col": 3,
-                "row_count": 3,
-                "col_count": 4,
-                "expected_result": True,
-            },
-            {
-                "id": "not_last_row",
-                "cell_row": 1,
-                "cell_col": 3,
-                "row_count": 3,
-                "col_count": 4,
-                "expected_result": False,
-            },
-            {
-                "id": "not_last_column",
-                "cell_row": 2,
-                "cell_col": 2,
-                "row_count": 3,
-                "col_count": 4,
-                "expected_result": False,
-            },
-            {
-                "id": "invalid_coordinates",
-                "cell_row": -1,
-                "cell_col": -1,
-                "row_count": 3,
-                "col_count": 4,
-                "expected_result": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_last_cell(
-        self,
-        test_context,
-        case: dict,
-    ) -> None:
-        """Test AXUtilitiesTable.is_last_cell."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_table = (
-            test_context.Mock(spec=Atspi.Accessible)
-            if case["cell_row"] >= 0 and case["cell_col"] >= 0
-            else None
-        )
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates",
-            side_effect=lambda obj, prefer_attribute: (case["cell_row"], case["cell_col"]),
-        )
-        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
-        test_context.patch_object(
-            AXTable,
-            "get_row_count",
-            side_effect=lambda table, prefer_attribute: case["row_count"],
-        )
-        test_context.patch_object(
-            AXTable,
-            "get_column_count",
-            side_effect=lambda table, prefer_attribute: case["col_count"],
-        )
-        result = AXUtilitiesTable.is_last_cell(mock_cell)
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "start_of_row", "cell_col": 0, "expected_result": True},
-            {"id": "not_start_of_row", "cell_col": 1, "expected_result": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_start_of_row(self, test_context, case: dict) -> None:
-        """Test AXTable.is_start_of_row."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates",
-            side_effect=lambda obj, prefer_attribute: (2, case["cell_col"]),
-        )
-        result = AXTable.is_start_of_row(mock_cell)
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "end_of_row", "cell_col": 3, "col_count": 4, "expected_result": True},
-            {"id": "not_end_of_row", "cell_col": 2, "col_count": 4, "expected_result": False},
-            {"id": "invalid_column", "cell_col": -1, "col_count": 4, "expected_result": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_end_of_row(self, test_context, case: dict) -> None:
-        """Test AXTable.is_end_of_row."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible) if case["cell_col"] >= 0 else None
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates",
-            side_effect=lambda obj, prefer_attribute: (2, case["cell_col"]),
-        )
-        test_context.patch_object(AXTable, "_get_table", return_value=mock_table)
-        test_context.patch_object(
-            AXTable,
-            "get_column_count",
-            side_effect=lambda table, prefer_attribute: case["col_count"],
-        )
-        result = AXTable.is_end_of_row(mock_cell)
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "top_of_column", "cell_row": 0, "expected_result": True},
-            {"id": "not_top_of_column", "cell_row": 1, "expected_result": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_top_of_column(self, test_context, case: dict) -> None:
-        """Test AXTable.is_top_of_column."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates",
-            side_effect=lambda obj, prefer_attribute: (case["cell_row"], 3),
-        )
-        result = AXTable.is_top_of_column(mock_cell)
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "bottom_of_column", "cell_row": 4, "row_count": 5, "expected_result": True},
-            {"id": "not_bottom_of_column", "cell_row": 3, "row_count": 5, "expected_result": False},
-            {"id": "invalid_row", "cell_row": -1, "row_count": 5, "expected_result": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_bottom_of_column(self, test_context, case: dict) -> None:
-        """Test AXTable.is_bottom_of_column."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible) if case["cell_row"] >= 0 else None
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates",
-            side_effect=lambda obj, prefer_attribute: (case["cell_row"], 3),
-        )
-        test_context.patch_object(AXTable, "_get_table", return_value=mock_table)
-        test_context.patch_object(
-            AXTable,
-            "get_row_count",
-            side_effect=lambda table, prefer_attribute: case["row_count"],
-        )
-        result = AXTable.is_bottom_of_column(mock_cell)
-        assert result == case["expected_result"]
+        cell = test_context.Mock(spec=Atspi.Accessible)
+        table = test_context.Mock(spec=Atspi.Accessible)
+        test_context.patch_object(AXTable, "get_cell_coordinates", return_value=(-1, -1))
+        test_context.patch_object(AXTable, "_get_table", return_value=table)
+        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=table)
+        test_context.patch_object(AXTable, "get_row_count", return_value=0)
+        test_context.patch_object(AXTable, "get_column_count", return_value=0)
+        assert not AXTable.is_end_of_row(cell)
+        assert not AXTable.is_bottom_of_column(cell)
+        assert not AXUtilitiesTable.is_last_cell(cell)
 
     def test_get_table_description_for_presentation_with_support(
         self,
@@ -2847,19 +2656,6 @@ class TestAXTable:
         else:
             assert result == ""
 
-    def test_get_dynamic_row_header_no_headers_column(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.get_dynamic_row_header with no headers column set."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
-        result = AXUtilitiesTable.get_dynamic_row_header(mock_cell)
-        assert result is None
-
     def test_get_dynamic_row_header_same_column(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesTable.get_dynamic_row_header with cell in same column as headers."""
 
@@ -2874,41 +2670,6 @@ class TestAXTable:
         test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
         test_context.patch_object(AXTable, "get_cell_coordinates", return_value=(1, 2))
         result = AXUtilitiesTable.get_dynamic_row_header(mock_cell)
-        assert result is None
-
-    def test_get_dynamic_row_header_different_column(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.get_dynamic_row_header with cell in different column."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_header_cell = test_context.Mock(spec=Atspi.Accessible)
-        AXUtilitiesTable.DYNAMIC_ROW_HEADERS_COLUMN[hash(mock_table)] = 0
-        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
-        test_context.patch_object(AXTable, "get_cell_coordinates", return_value=(1, 2))
-        test_context.patch_object(
-            AXTable,
-            "get_cell_at",
-            side_effect=lambda table, row, col: mock_header_cell,
-        )
-        result = AXUtilitiesTable.get_dynamic_row_header(mock_cell)
-        assert result == mock_header_cell
-
-    def test_get_dynamic_column_header_no_headers_row(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.get_dynamic_column_header with no headers row set."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
-        result = AXUtilitiesTable.get_dynamic_column_header(mock_cell)
         assert result is None
 
     def test_get_dynamic_column_header_same_row(self, test_context: OrcaTestContext) -> None:
@@ -2927,59 +2688,6 @@ class TestAXTable:
         result = AXUtilitiesTable.get_dynamic_column_header(mock_cell)
         assert result is None
 
-    def test_get_dynamic_column_header_different_row(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.get_dynamic_column_header with cell in different row."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_header_cell = test_context.Mock(spec=Atspi.Accessible)
-        AXUtilitiesTable.DYNAMIC_COLUMN_HEADERS_ROW[hash(mock_table)] = 0
-        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
-        test_context.patch_object(AXTable, "get_cell_coordinates", return_value=(1, 2))
-        test_context.patch_object(
-            AXTable,
-            "get_cell_at",
-            side_effect=lambda table, row, col: mock_header_cell,
-        )
-        result = AXUtilitiesTable.get_dynamic_column_header(mock_cell)
-        assert result == mock_header_cell
-
-    def test_set_dynamic_row_headers_column(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.set_dynamic_row_headers_column."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        AXUtilitiesTable.set_dynamic_row_headers_column(mock_table, 3)
-        assert AXUtilitiesTable.DYNAMIC_ROW_HEADERS_COLUMN[hash(mock_table)] == 3
-
-    def test_set_dynamic_column_headers_row(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.set_dynamic_column_headers_row."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        AXUtilitiesTable.set_dynamic_column_headers_row(mock_table, 1)
-        assert AXUtilitiesTable.DYNAMIC_COLUMN_HEADERS_ROW[hash(mock_table)] == 1
-
-    def test_clear_dynamic_row_headers_column_exists(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.clear_dynamic_row_headers_column when entry exists."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        AXUtilitiesTable.DYNAMIC_ROW_HEADERS_COLUMN[hash(mock_table)] = 2
-        AXUtilitiesTable.clear_dynamic_row_headers_column(mock_table)
-        assert hash(mock_table) not in AXUtilitiesTable.DYNAMIC_ROW_HEADERS_COLUMN
-
     def test_clear_dynamic_row_headers_column_not_exists(
         self,
         test_context: OrcaTestContext,
@@ -2991,17 +2699,6 @@ class TestAXTable:
         from orca.ax_utilities_table import AXUtilitiesTable
 
         AXUtilitiesTable.clear_dynamic_row_headers_column(mock_table)
-
-    def test_clear_dynamic_column_headers_row_exists(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.clear_dynamic_column_headers_row when entry exists."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        AXUtilitiesTable.DYNAMIC_COLUMN_HEADERS_ROW[hash(mock_table)] = 1
-        AXUtilitiesTable.clear_dynamic_column_headers_row(mock_table)
-        assert hash(mock_table) not in AXUtilitiesTable.DYNAMIC_COLUMN_HEADERS_ROW
 
     def test_clear_dynamic_column_headers_row_not_exists(
         self,

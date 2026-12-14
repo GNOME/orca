@@ -81,17 +81,6 @@ class TestPronunciationDictionaryManager:
 
         return pronunciation_dictionary_manager, essential_modules
 
-    def test_manager_initial_state(self, test_context: OrcaTestContext) -> None:
-        """Test manager initializes with empty dictionary."""
-
-        module, _mocks = self._setup_manager(test_context)
-        manager = module.get_manager()
-
-        # Reset the dictionary to ensure clean state
-        manager.set_dictionary({})
-
-        assert manager.get_dictionary() == {}
-
     def test_get_pronunciation_returns_word_when_not_found(
         self,
         test_context: OrcaTestContext,
@@ -105,21 +94,6 @@ class TestPronunciationDictionaryManager:
         result = manager.get_pronunciation("hello")
 
         assert result == "hello"
-
-    def test_get_pronunciation_returns_replacement_when_found(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test get_pronunciation returns replacement when word is in dictionary."""
-
-        module, _mocks = self._setup_manager(test_context)
-        manager = module.get_manager()
-        manager.set_dictionary({})
-
-        manager.set_pronunciation("hello", "hi there")
-        result = manager.get_pronunciation("hello")
-
-        assert result == "hi there"
 
     def test_get_pronunciation_is_case_insensitive(self, test_context: OrcaTestContext) -> None:
         """Test get_pronunciation lookup is case insensitive."""
@@ -159,22 +133,6 @@ class TestPronunciationDictionaryManager:
         dictionary = manager.get_dictionary()
         assert "old" not in dictionary
         assert dictionary.get("new") == "new replacement"
-
-    def test_multiple_pronunciations(self, test_context: OrcaTestContext) -> None:
-        """Test manager handles multiple pronunciations correctly."""
-
-        module, _mocks = self._setup_manager(test_context)
-        manager = module.get_manager()
-        manager.set_dictionary({})
-
-        manager.set_pronunciation("word1", "replacement1")
-        manager.set_pronunciation("word2", "replacement2")
-        manager.set_pronunciation("word3", "replacement3")
-
-        assert manager.get_pronunciation("word1") == "replacement1"
-        assert manager.get_pronunciation("word2") == "replacement2"
-        assert manager.get_pronunciation("word3") == "replacement3"
-        assert len(manager.get_dictionary()) == 3
 
     def test_set_pronunciation_overwrites_existing(self, test_context: OrcaTestContext) -> None:
         """Test set_pronunciation overwrites existing entry for same word."""

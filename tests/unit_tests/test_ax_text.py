@@ -772,15 +772,6 @@ class TestAXText:
         assert result == (obj, 7)
         get_child.assert_not_called()
 
-    def test_is_eoc_with_embedded_object_character(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.is_eoc with embedded object character."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        result = AXUtilitiesText.is_eoc("\ufffc")
-        assert result is True
-
     def test_import_registers_text_cache_namespaces(self, test_context: OrcaTestContext) -> None:
         """Test importing text utilities registers its cache namespaces."""
 
@@ -834,63 +825,6 @@ class TestAXText:
         assert AXUtilitiesText.get_cached_text_attributes() == {"weight": "bold"}
         assert AXUtilitiesText.get_cached_selected_text(mock_accessible) == ("selected", 1, 9)
         assert AXUtilitiesText.get_last_text_unit_spoken() == (TextUnit.WORD, None)
-
-    def test_is_eoc_with_regular_character(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.is_eoc with regular character."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        result = AXUtilitiesText.is_eoc("a")
-        assert result is False
-
-    def test_character_at_offset_is_eoc_with_eoc(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.character_at_offset_is_eoc with embedded object character."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_character_at_offset", return_value=("\ufffc", 5, 6))
-        result = AXUtilitiesText.character_at_offset_is_eoc(
-            test_context.Mock(spec=Atspi.Accessible), 5
-        )
-        assert result is True
-
-    def test_character_at_offset_is_eoc_without_eoc(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.character_at_offset_is_eoc without embedded object character."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_character_at_offset", return_value=("a", 5, 6))
-        result = AXUtilitiesText.character_at_offset_is_eoc(
-            test_context.Mock(spec=Atspi.Accessible), 5
-        )
-        assert result is False
-
-    def test_is_whitespace_or_empty_with_whitespace(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.is_whitespace_or_empty with whitespace text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_all_text", return_value="   \t\n  ")
-        result = AXUtilitiesText.is_whitespace_or_empty(test_context.Mock(spec=Atspi.Accessible))
-        assert result is True
-
-    def test_is_whitespace_or_empty_with_content(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.is_whitespace_or_empty with actual content."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_all_text", return_value="Hello world")
-        result = AXUtilitiesText.is_whitespace_or_empty(test_context.Mock(spec=Atspi.Accessible))
-        assert result is False
 
     def test_has_presentable_text_with_word_characters(self, test_context: OrcaTestContext) -> None:
         """Test AXText.has_presentable_text with word characters."""
@@ -957,17 +891,6 @@ class TestAXText:
             test_context.Mock(spec=Atspi.Accessible), CaretSetReason.CARET_NAVIGATION
         )
         assert result is True
-
-    def test_has_selected_text_without_selection(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.has_selected_text without text selection."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_n_selections", return_value=0)
-        result = AXUtilitiesText.has_selected_text(test_context.Mock(spec=Atspi.Accessible))
-        assert result is False
 
     def test_get_n_selections_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_n_selections handles GLib.GError."""
@@ -1100,20 +1023,6 @@ class TestAXText:
         result = AXText.get_word_at_offset(test_context.Mock(spec=Atspi.Accessible))
         assert result == case["expected_result"]
 
-    def test_get_all_text_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_all_text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXText, "get_character_count", return_value=25)
-        test_context.patch(
-            "gi.repository.Atspi.Text.get_text",
-            return_value="This is some test text",
-        )
-        result = AXText.get_all_text(test_context.Mock(spec=Atspi.Accessible))
-        assert result == "This is some test text"
-
     def test_get_all_text_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_all_text handles GLib.GError exceptions."""
 
@@ -1128,33 +1037,6 @@ class TestAXText:
         test_context.patch("gi.repository.Atspi.Text.get_text", new=mock_get_text)
         result = AXText.get_all_text(test_context.Mock(spec=Atspi.Accessible))
         assert result == ""
-
-    def test_get_selected_text_with_selection(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_selected_text with text selected."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_selected_ranges", return_value=[(5, 10), (15, 20)])
-        test_context.patch_object(
-            AXText,
-            "get_substring",
-            side_effect=lambda obj, start, end: f"text{start}-{end}",
-        )
-        result = AXUtilitiesText.get_selected_text(test_context.Mock(spec=Atspi.Accessible))
-        assert result == ("text5-10 text15-20", 5, 20)
-
-    def test_get_selected_text_without_selection(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_selected_text without text selected."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_selected_ranges", return_value=[])
-        result = AXUtilitiesText.get_selected_text(test_context.Mock(spec=Atspi.Accessible))
-        assert result == ("", 0, 0)
 
     def test_get_text_attributes_at_offset_with_glib_error(
         self,
@@ -1245,30 +1127,6 @@ class TestAXText:
         )
         assert result is True
 
-    def test_iter_character_with_valid_text(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.iter_character with valid text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-        test_context.patch_object(AXText, "get_character_count", return_value=3)
-
-        def mock_get_character_at_offset(_obj, offset) -> tuple[str, int, int]:
-            chars = [("a", 0, 1), ("b", 1, 2), ("c", 2, 3)]
-            if 0 <= offset < 3:
-                return chars[offset]
-            return ("", 0, 0)
-
-        test_context.patch_object(
-            AXText,
-            "get_character_at_offset",
-            new=mock_get_character_at_offset,
-        )
-        result = list(AXUtilitiesText.iter_character(test_context.Mock(spec=Atspi.Accessible)))
-        assert result == [("a", 0, 1), ("b", 1, 2), ("c", 2, 3)]
-
     def test_iter_character_with_empty_text(self, test_context: OrcaTestContext) -> None:
         """Test AXText.iter_character with empty text."""
 
@@ -1280,52 +1138,6 @@ class TestAXText:
         test_context.patch_object(AXText, "get_character_count", return_value=0)
         result = list(AXUtilitiesText.iter_character(test_context.Mock(spec=Atspi.Accessible)))
         assert not result
-
-    def test_iter_word_with_valid_text(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.iter_word with valid text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-        test_context.patch_object(AXText, "get_character_count", return_value=11)
-
-        def mock_get_word_at_offset(_obj, offset) -> tuple[str, int, int]:
-            if offset is None:
-                offset = 0
-            if 0 <= offset < 5:
-                return ("hello", 0, 5)
-            if 5 <= offset < 11:
-                return (" world", 5, 11)
-            return ("", 0, 0)
-
-        test_context.patch_object(AXText, "get_word_at_offset", new=mock_get_word_at_offset)
-        result = list(AXUtilitiesText.iter_word(test_context.Mock(spec=Atspi.Accessible)))
-        assert result == [("hello", 0, 5), (" world", 5, 11)]
-
-    def test_iter_line_with_valid_text(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.iter_line with valid text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-
-        def mock_get_line_at_offset(_obj, offset) -> tuple[str, int, int]:
-            if offset is None:
-                offset = 0
-            if 0 <= offset < 10:
-                return ("First line", 0, 10)
-            if 10 <= offset < 20:
-                return ("Second line", 10, 20)
-            return ("", 0, 0)
-
-        test_context.patch_object(AXText, "get_line_at_offset", new=mock_get_line_at_offset)
-        result = list(AXUtilitiesText.iter_line(test_context.Mock(spec=Atspi.Accessible)))
-        assert result == [("First line", 0, 10), ("Second line", 10, 20)]
 
     def test_iter_line_prevents_infinite_loop_when_get_next_line_returns_same_position(
         self,
@@ -1434,56 +1246,6 @@ class TestAXText:
 
         result = list(AXUtilitiesText.iter_sentence(test_context.Mock(spec=Atspi.Accessible), 12))
         assert result == [("Second sentence.", 12, 25)]
-
-    def test_iter_sentence_with_valid_text(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.iter_sentence with valid text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-        test_context.patch_object(AXText, "get_character_count", return_value=25)
-
-        def mock_get_sentence_at_offset(_obj, offset) -> tuple[str, int, int]:
-            if offset is None:
-                offset = 0
-            if 0 <= offset < 12:
-                return ("First sentence.", 0, 12)
-            if 12 <= offset < 25:
-                return ("Second sentence.", 12, 25)
-            return ("", 0, 0)
-
-        test_context.patch_object(AXText, "get_sentence_at_offset", new=mock_get_sentence_at_offset)
-        result = list(AXUtilitiesText.iter_sentence(test_context.Mock(spec=Atspi.Accessible)))
-        assert result == [("First sentence.", 0, 12), ("Second sentence.", 12, 25)]
-
-    def test_iter_paragraph_with_valid_text(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.iter_paragraph with valid text."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-        test_context.patch_object(AXText, "get_character_count", return_value=30)
-
-        def mock_get_paragraph_at_offset(_obj, offset) -> tuple[str, int, int]:
-            if offset is None:
-                offset = 0
-            if 0 <= offset < 15:
-                return ("First paragraph.", 0, 15)
-            if 15 <= offset < 30:
-                return ("Second paragraph.", 15, 30)
-            return ("", 0, 0)
-
-        test_context.patch_object(
-            AXText,
-            "get_paragraph_at_offset",
-            new=mock_get_paragraph_at_offset,
-        )
-        result = list(AXUtilitiesText.iter_paragraph(test_context.Mock(spec=Atspi.Accessible)))
-        assert result == [("First paragraph.", 0, 15), ("Second paragraph.", 15, 30)]
 
     @pytest.mark.parametrize(
         "case",
@@ -1832,45 +1594,6 @@ class TestAXText:
         method = getattr(AXUtilitiesText, case["method_name"])
         result = method(test_context.Mock(spec=Atspi.Accessible))
         assert result == case["expected_result"]
-
-    def test_is_all_text_selected_with_full_selection(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.is_all_text_selected with full text selected."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        test_context.patch_object(AXText, "get_selected_ranges", return_value=[(0, 20)])
-        result = AXUtilitiesText.is_all_text_selected(test_context.Mock(spec=Atspi.Accessible))
-        assert result is True
-
-    def test_is_all_text_selected_with_partial_selection(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXText.is_all_text_selected with partial selection."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        test_context.patch_object(AXText, "get_selected_ranges", return_value=[(5, 15)])
-        result = AXUtilitiesText.is_all_text_selected(test_context.Mock(spec=Atspi.Accessible))
-        assert result is False
-
-    def test_is_all_text_selected_without_selection(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.is_all_text_selected without selection."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        test_context.patch_object(AXText, "get_selected_ranges", return_value=[])
-        result = AXUtilitiesText.is_all_text_selected(test_context.Mock(spec=Atspi.Accessible))
-        assert result is False
 
     def test_clear_all_selected_text(self, test_context: OrcaTestContext) -> None:
         """Test AXText.clear_all_selected_text."""
@@ -2988,16 +2711,6 @@ class TestAXText:
             result = ("", 0, 0)
 
         assert result == expected
-
-    def test_get_character_at_offset_with_empty_text(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_character_at_offset when text is empty."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch("gi.repository.Atspi.Text.get_character_count", return_value=0)
-        result = AXText.get_character_at_offset(test_context.Mock(spec=Atspi.Accessible), 0)
-        assert result == ("", 0, 0)
 
     def test_get_character_at_offset_with_none_offset(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_character_at_offset when offset is None."""

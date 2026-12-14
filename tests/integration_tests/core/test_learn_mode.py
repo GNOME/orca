@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Exercise Orca's learn mode via the Orca+H / Orca+T / Escape sequence."""
+"""Tests for Orca's learn mode."""
 
 from __future__ import annotations
 
@@ -48,10 +48,53 @@ def test_learn_mode_announces_orca_t_binding(gtk_text_view: NativeAppSession) ->
     session.reader.wait_for_speech("Present current time")
     session.reader.wait_for_braille("Present current time")
 
-    keyboard.press_key(keyboard.KEYSYM_ESCAPE)
-    keyboard.release_key(keyboard.KEYSYM_ESCAPE)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     session.reader.wait_for_speech("Exiting learn mode")
     session.reader.wait_for_braille("Exiting learn mode")
+
+
+@pytest.mark.native_app
+def test_learn_mode_letter_and_double_press(gtk_text_view: NativeAppSession) -> None:
+    """Learn mode names a letter and describes the command for pressing Orca+KP Enter twice."""
+
+    session = gtk_text_view
+    session.orca.press_orca_key(keyboard.KEYSYM_H)
+    session.reader.wait_for_braille("Learn mode")
+    session.reader.reset()
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_A)
+        assert helpers.speech(session) == ["a"]
+
+        session.orca.press_orca_key(keyboard.KEYSYM_KP_ENTER, click_count=2)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Present the status bar"]
+        assert brailled[-1].full == "Present the status bar"
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        session.reader.wait_for_speech("Exiting learn mode")
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Orca counts both presses of an unbound letter as single presses in learn mode.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_learn_mode_phonetic_spelling(gtk_text_view: NativeAppSession) -> None:
+    """Pressing B twice in learn mode makes Orca say "b" followed by "bravo"."""
+
+    session = gtk_text_view
+    session.orca.press_orca_key(keyboard.KEYSYM_H)
+    session.reader.wait_for_braille("Learn mode")
+    session.reader.reset()
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_B, click_count=2)
+        spoken, brailled = helpers.capture(session)
+        assert brailled == []
+        assert spoken == ["b", "bravo"]
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        session.reader.wait_for_speech("Exiting learn mode")
 
 
 @pytest.mark.native_app

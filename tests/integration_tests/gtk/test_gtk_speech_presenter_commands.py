@@ -58,6 +58,14 @@ def test_toggle_verbosity(gtk_text_view: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_window_information(gtk_text_view: NativeAppSession) -> None:
+    """Orca identifies the untitled frame and reports no status bar or dialog."""
+
+    helpers.move_to_top(gtk_text_view)
+    helpers.check_window_information(gtk_text_view, "frame")
+
+
+@pytest.mark.native_app
 def test_change_number_style(gtk_text_view: NativeAppSession) -> None:
     """Tests that changing the number reading style announces digits vs words."""
 

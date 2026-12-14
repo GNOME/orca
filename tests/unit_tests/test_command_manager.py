@@ -79,40 +79,6 @@ class TestCommand:
         assert command.get_group_label() == "New Group"
         assert command.get_activation_group() == "New Group"
 
-    def test_set_enabled(self, test_context: OrcaTestContext) -> None:
-        """Test Command.set_enabled."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import Command
-
-        function = self._create_mock_function(test_context)
-        command = Command("testCommand", function, "Test Group")
-
-        assert command.is_enabled() is True
-
-        command.set_enabled(False)
-        assert command.is_enabled() is False
-
-        command.set_enabled(True)
-        assert command.is_enabled() is True
-
-    def test_set_suspended(self, test_context: OrcaTestContext) -> None:
-        """Test Command.set_suspended."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import Command
-
-        function = self._create_mock_function(test_context)
-        command = Command("testCommand", function, "Test Group")
-
-        assert command.is_suspended() is False
-
-        command.set_suspended(True)
-        assert command.is_suspended() is True
-
-        command.set_suspended(False)
-        assert command.is_suspended() is False
-
     def test_execute_calls_function(self, test_context: OrcaTestContext) -> None:
         """Test that execute calls the command's function."""
 
@@ -185,47 +151,6 @@ class TestKeyboardCommand:
         kb.keyval = keyval
         kb.keycode = keycode
         return kb
-
-    def test_init_with_keybindings(self, test_context: OrcaTestContext) -> None:
-        """Test KeyboardCommand.__init__ with keybindings."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import KeyboardCommand
-
-        function = self._create_mock_function(test_context)
-        desktop_kb = self._create_mock_keybinding(test_context)
-        laptop_kb = self._create_mock_keybinding(test_context)
-
-        command = KeyboardCommand(
-            "fullCommand",
-            function,
-            "Full Group",
-            "Full description",
-            desktop_keybinding=desktop_kb,
-            laptop_keybinding=laptop_kb,
-        )
-
-        assert command.get_name() == "fullCommand"
-        assert command.get_default_keybinding(is_desktop=True) == desktop_kb
-        assert command.get_default_keybinding(is_desktop=False) == laptop_kb
-
-    def test_set_keybinding(self, test_context: OrcaTestContext) -> None:
-        """Test KeyboardCommand.set_keybinding."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import KeyboardCommand
-
-        function = self._create_mock_function(test_context)
-        command = KeyboardCommand("testCommand", function, "Test Group")
-
-        assert command.get_keybinding() is None
-
-        new_kb = self._create_mock_keybinding(test_context)
-        command.set_keybinding(new_kb)
-        assert command.get_keybinding() == new_kb
-
-        command.set_keybinding(None)
-        assert command.get_keybinding() is None
 
     def test_is_active_enabled_not_suspended_with_keybinding(
         self,
@@ -451,23 +376,6 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
         assert manager.can_modal_handler_handle_event(user_extension_handler, command) is True
         assert manager.can_modal_handler_handle_event(orca_handler, None) is True
         assert manager.can_modal_handler_handle_event(orca_handler, command) is True
-
-    def test_add_and_get_keyboard_command(self, test_context: OrcaTestContext) -> None:
-        """Test CommandManager.add_command and get_keyboard_command."""
-
-        self._setup_dependencies(test_context)
-        from orca.command_manager import CommandManager, KeyboardCommand
-
-        manager = CommandManager()
-        function = self._create_mock_function(test_context)
-        command = KeyboardCommand("testCommand", function, "Test Group")
-
-        manager.add_command(command)
-
-        retrieved = manager.get_keyboard_command("testCommand")
-        assert retrieved == command
-
-        assert manager.get_keyboard_command("nonexistent") is None
 
     def test_remove_command_clears_registry_and_key_index(
         self, test_context: OrcaTestContext

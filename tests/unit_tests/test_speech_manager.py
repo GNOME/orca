@@ -147,27 +147,6 @@ class TestSpeechManager:
 
         return essential_modules
 
-    def test_set_up_commands(self, test_context: OrcaTestContext) -> None:
-        """Test that set_up_commands registers commands in CommandManager."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.speech_manager import SpeechManager
-
-        manager = SpeechManager()
-        manager.set_up_commands()
-
-        # Verify commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_command("toggleSilenceSpeechHandler") is not None
-        assert cmd_manager.get_command("cycleCapitalizationStyleHandler") is not None
-        assert cmd_manager.get_command("cycleSpeakingPunctuationLevelHandler") is not None
-        assert cmd_manager.get_command("cycleSynthesizerHandler") is not None
-
-        primary_switch = cmd_manager.get_command("switch-voice-set-primary")
-        assert primary_switch is not None
-        assert primary_switch.get_description() == "Switch voice to: Global"
-
     def test_refresh_voice_set_commands(self, test_context: OrcaTestContext) -> None:
         """Test refresh_voice_set_commands adds new sets and drops deleted ones."""
 
@@ -266,17 +245,6 @@ class TestSpeechManager:
 
         result = manager.get_current_server()
         assert result == case["expected_result"]
-
-    def test_get_current_synthesizer_none(self, test_context: OrcaTestContext) -> None:
-        """Test get_current_synthesizer method when server is None."""
-
-        self._setup_dependencies(test_context)
-        from orca.speech_manager import SpeechManager
-
-        manager = SpeechManager()
-        test_context.patch_object(manager, "_get_server", return_value=None)
-        result = manager.get_current_synthesizer()
-        assert result == ""
 
     @pytest.mark.parametrize(
         "case",
@@ -614,19 +582,6 @@ class TestSpeechManager:
         manager._server = mock_server
         result = manager._get_server()
         assert result is mock_server
-
-    def test_get_current_synthesizer_with_server(self, test_context: OrcaTestContext) -> None:
-        """Test get_current_synthesizer method with valid server."""
-
-        mock_server = test_context.Mock()
-        mock_server.get_output_module.return_value = "espeak-ng"
-        self._setup_dependencies(test_context)
-        from orca.speech_manager import SpeechManager
-
-        manager = SpeechManager()
-        test_context.patch_object(manager, "_get_server", return_value=mock_server)
-        result = manager.get_current_synthesizer()
-        assert result == "espeak-ng"
 
     def test_cycle_synthesizer_with_server(self, test_context: OrcaTestContext) -> None:
         """Test cycle_synthesizer method with current not in available list."""

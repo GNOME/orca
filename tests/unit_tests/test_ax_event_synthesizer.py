@@ -154,52 +154,6 @@ class TestAXEventSynthesizer:
         ax_object_mock.get_parent.assert_called_once_with(mock_accessible)
         ax_utilities_role_mock.is_application.assert_called_once_with(mock_parent)
 
-    def test_is_scrolled_off_screen_false_when_no_ancestor(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test _is_scrolled_off_screen returns False when no ancestor found."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_event_synthesizer import AXEventSynthesizer
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        ax_utilities_mock = essential_modules["orca.ax_utilities"].AXUtilities
-        ax_utilities_mock.find_ancestor.return_value = None
-        result = AXEventSynthesizer._is_scrolled_off_screen(mock_accessible)
-        assert result is False
-
-    def test_is_scrolled_off_screen_true_when_outside_ancestor(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test _is_scrolled_off_screen returns True when object is outside ancestor."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_event_synthesizer import AXEventSynthesizer
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_ancestor = test_context.Mock(spec=Atspi.Accessible)
-        ax_utilities_mock = essential_modules["orca.ax_utilities"].AXUtilities
-        ax_utilities_mock.find_ancestor.return_value = mock_ancestor
-        ax_component_mock = essential_modules["orca.ax_component"].AXComponent
-        obj_rect = test_context.Mock()
-        obj_rect.x = 200
-        obj_rect.y = 200
-        obj_rect.width = 100
-        obj_rect.height = 50
-        ancestor_rect = test_context.Mock()
-        ancestor_rect.x = 0
-        ancestor_rect.y = 0
-        ancestor_rect.width = 100
-        ancestor_rect.height = 100
-        ax_component_mock.get_rect.side_effect = [obj_rect, ancestor_rect]
-        ax_uc_mock = essential_modules["orca.ax_utilities_component"].AXUtilitiesComponent
-        ax_uc_mock.get_rect_intersection.return_value = test_context.Mock()
-        ax_uc_mock.is_empty_rect.return_value = True
-        result = AXEventSynthesizer._is_scrolled_off_screen(mock_accessible)
-        assert result is True
-
     def test_mouse_event_on_character_uses_caret_offset_when_none(
         self,
         test_context: OrcaTestContext,

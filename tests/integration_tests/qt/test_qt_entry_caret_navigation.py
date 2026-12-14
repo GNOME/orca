@@ -42,6 +42,13 @@ _SECOND_VISIBLE = "Banana bread recipe $l"
 
 
 @pytest.mark.native_app
+def test_object_navigation(qt_two_entries: NativeAppSession) -> None:
+    """Orca reads each entry, the Apply button, the frame and navigation boundaries."""
+
+    helpers.check_object_navigation(qt_two_entries, "OrcaTwoEntries frame", 20, [])
+
+
+@pytest.mark.native_app
 @pytest.mark.xfail(
     not qt.is_qt5(),
     reason=(

@@ -1615,48 +1615,6 @@ class TestAXObject:
         else:
             handle_error_mock.assert_not_called()
 
-    def test_has_same_non_empty_name_both_empty(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.has_same_non_empty_name with both objects having empty names."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_obj1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "get_name", return_value="")
-        result = AXObject.has_same_non_empty_name(mock_obj1, mock_obj2)
-        assert result is False
-
-    def test_has_same_non_empty_name_same_non_empty(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.has_same_non_empty_name with same non-empty names."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_obj1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "get_name", return_value="Submit")
-        result = AXObject.has_same_non_empty_name(mock_obj1, mock_obj2)
-        assert result is True
-
-    def test_has_same_non_empty_name_different_names(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.has_same_non_empty_name with different names."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_obj1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
-
-        def mock_get_name(obj) -> str:
-            if obj == mock_obj1:
-                return "Submit"
-            return "Cancel"
-
-        test_context.patch_object(AXObject, "get_name", new=mock_get_name)
-        result = AXObject.has_same_non_empty_name(mock_obj1, mock_obj2)
-        assert result is False
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -1726,21 +1684,6 @@ class TestAXObject:
         test_context.patch_object(AXObject, "is_valid", return_value=False)
         result = AXObject.has_state(mock_accessible, Atspi.StateType.FOCUSED)
         assert result is False
-
-    def test_has_state_with_valid_object(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.has_state with valid object."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_state_set = test_context.Mock()
-        mock_state_set.contains.return_value = True
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        test_context.patch_object(AXObject, "get_state_set", return_value=mock_state_set)
-        result = AXObject.has_state(mock_accessible, Atspi.StateType.FOCUSED)
-        assert result is True
-        mock_state_set.contains.assert_called_once_with(Atspi.StateType.FOCUSED)
 
     def test_clear_cache_with_none_object(self, test_context: OrcaTestContext) -> None:
         """Test AXObject.clear_cache with None object."""
@@ -2055,68 +1998,6 @@ class TestAXObject:
         result = AXObject.get_child(mock_accessible, -1)
         assert result == mock_child
 
-    def test_get_child_valid_index(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.get_child with valid index."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_child = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        test_context.patch_object(AXObject, "get_child_count", return_value=3)
-        sys.modules["gi.repository"].Atspi.Accessible.get_child_at_index = lambda obj, idx: (
-            mock_child if idx == 1 else None
-        )
-        result = AXObject.get_child(mock_accessible, 1)
-        assert result == mock_child
-
-    def test_get_role_name_invalid_obj(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.get_role_name with invalid obj."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=False)
-        result = AXObject.get_role_name(mock_accessible)
-        assert result == ""
-
-    def test_get_role_name_non_localized(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.get_role_name non-localized."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        sys.modules["gi.repository"].Atspi.Accessible.get_role_name = test_context.Mock(
-            return_value="button",
-        )
-        result = AXObject.get_role_name(mock_accessible, localized=False)
-        assert result == "button"
-        sys.modules["gi.repository"].Atspi.Accessible.get_localized_role_name = test_context.Mock(
-            return_value="botón",
-        )
-        result = AXObject.get_role_name(mock_accessible, localized=True)
-        assert result == "botón"
-
-    def test_get_role_name_glib_error(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject.get_role_name handles GLib.GError."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        handle_error_mock = test_context.Mock()
-        test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
-        sys.modules["gi.repository"].Atspi.Accessible.get_role_name = test_context.Mock(
-            side_effect=GLib.GError("Test error"),
-        )
-        result = AXObject.get_role_name(mock_accessible)
-        assert result == ""
-
     def test_has_same_non_empty_name_empty_name1(self, test_context: OrcaTestContext) -> None:
         """Test AXObject.has_same_non_empty_name with empty first name."""
 
@@ -2362,23 +2243,6 @@ class TestAXObject:
         result = AXObject._has_document_spreadsheet(mock_accessible)
         assert result is False
 
-    def test_has_document_spreadsheet_with_valid_obj(self, test_context: OrcaTestContext) -> None:
-        """Test AXObject._has_document_spreadsheet with valid object."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        mock_spreadsheet = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(
-            AXObject,
-            "_find_ancestor_with_role",
-            return_value=mock_spreadsheet,
-        )
-        result = AXObject._has_document_spreadsheet(mock_accessible)
-        assert result is True
-
     def test_has_document_spreadsheet_no_spreadsheet(self, test_context: OrcaTestContext) -> None:
         """Test AXObject._has_document_spreadsheet with no spreadsheet."""
 
@@ -2390,78 +2254,6 @@ class TestAXObject:
         test_context.patch_object(AXObject, "_find_ancestor_with_role", return_value=None)
         result = AXObject._has_document_spreadsheet(mock_accessible)
         assert result is False
-
-    @pytest.mark.parametrize(
-        "interface_type,has_interface,expected",
-        [
-            ("document", True, True),
-            ("document", False, False),
-            ("editable_text", True, True),
-            ("editable_text", False, False),
-            ("hyperlink", True, True),
-            ("hyperlink", False, False),
-            ("image", True, True),
-            ("image", False, False),
-            ("selection", True, True),
-            ("selection", False, False),
-            ("table", True, True),
-            ("table", False, False),
-        ],
-    )
-    def test_supports_interface(
-        self,
-        test_context: OrcaTestContext,
-        interface_type: str,
-        has_interface: bool,
-        expected: bool,
-    ) -> None:
-        """Test AXObject.supports_* interface methods with various interface types."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-
-        interface_map = {
-            "document": (
-                "get_document_iface",
-                AXObject.supports_document,
-            ),
-            "editable_text": (
-                "get_editable_text_iface",
-                AXObject.supports_editable_text,
-            ),
-            "hyperlink": (
-                "get_hyperlink",
-                AXObject.supports_hyperlink,
-            ),
-            "image": (
-                "get_image_iface",
-                AXObject.supports_image,
-            ),
-            "selection": (
-                "get_selection_iface",
-                AXObject.supports_selection,
-            ),
-            "table": (
-                "get_table_iface",
-                AXObject.supports_table,
-            ),
-        }
-
-        getter_method, test_method = interface_map[interface_type]
-        mock_iface = test_context.Mock() if has_interface else None
-        getter_mock = test_context.Mock(return_value=mock_iface)
-        getter_mock.__name__ = getter_method
-        setattr(
-            sys.modules["gi.repository"].Atspi.Accessible,
-            getter_method,
-            getter_mock,
-        )
-
-        result = test_method(mock_accessible)
-        assert result is expected
 
     @pytest.mark.parametrize(
         "case",

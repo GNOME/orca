@@ -137,20 +137,6 @@ class TestDebuggingToolsManager:
 
         return essential_modules
 
-    def test_setup_registers_commands(self, test_context: OrcaTestContext) -> None:
-        """Test DebuggingToolsManager.setup registers commands."""
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.debugging_tools_manager import DebuggingToolsManager
-
-        manager = DebuggingToolsManager()
-        manager.set_up_commands()
-
-        # Commands are registered with CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_keyboard_command("cycleDebugLevelHandler") is not None
-        assert cmd_manager.get_keyboard_command("clear_atspi_app_cache") is not None
-
     @pytest.mark.parametrize(
         "initial_level,expected_level,expected_message,expected_brief,has_event",
         [

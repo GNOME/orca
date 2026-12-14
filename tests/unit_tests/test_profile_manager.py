@@ -204,20 +204,6 @@ class TestProfileManager:
 
         mock_rename.assert_called_once_with("spanish", "Espanol", "espanol")
 
-    def test_commands_registered(self, test_context: OrcaTestContext) -> None:
-        """Test that profile manager commands are registered with CommandManager."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.profile_manager import ProfileManager
-
-        manager = ProfileManager()
-        manager.set_up_commands()
-        cmd_manager = command_manager.get_manager()
-
-        assert cmd_manager.get_keyboard_command("cycleSettingsProfileHandler") is not None
-        assert cmd_manager.get_keyboard_command("presentCurrentProfileHandler") is not None
-
     def test_cycle_settings_profile_cycles_to_next(self, test_context: OrcaTestContext) -> None:
         """Test cycle_settings_profile cycles to next profile."""
 
@@ -397,22 +383,6 @@ class TestProfilePreferencesGridUI:
         manager.activate_profile("spanish")
 
         assert not loaded_profiles
-
-    def test_grid_has_changes_initially_false(self, test_context: OrcaTestContext) -> None:
-        """Test has_changes returns False initially."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        assert grid.has_changes() is False
 
     def test_grid_reload_clears_pending_renames(self, test_context: OrcaTestContext) -> None:
         """Test reload clears pending renames."""

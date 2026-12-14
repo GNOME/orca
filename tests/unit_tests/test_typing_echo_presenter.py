@@ -18,13 +18,8 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-# pylint: disable=wrong-import-position
 # pylint: disable=import-outside-toplevel
 # pylint: disable=protected-access
-# pylint: disable=too-many-public-methods
-# pylint: disable=too-many-arguments
-# pylint: disable=too-many-positional-arguments
-# pylint: disable=too-many-lines
 
 """Unit tests for typing_echo_presenter.py methods."""
 
@@ -32,277 +27,36 @@ from __future__ import annotations
 
 import sys
 from typing import TYPE_CHECKING
-from unittest.mock import Mock
 
 import pytest
 
 if TYPE_CHECKING:
-    from typing import ClassVar
-
     from .orca_test_context import OrcaTestContext
-
-
-class _FakeGtkGrid:
-    """Minimal stub used in unit tests."""
-
-    def __init__(self, *_args, **_kwargs):
-        """Initialize fake GTK grid."""
-        self._children = []
-
-    def attach(self, *args, **kwargs):
-        """Attach widget to grid."""
-        self._children.append((args, kwargs))
-
-    def set_border_width(self, *_args, **_kwargs):
-        """Set border width."""
-        return None
-
-    def set_margin_start(self, *_args, **_kwargs):
-        """Set margin start."""
-        return None
-
-    def show_all(self):
-        """Show all widgets."""
-        return None
-
-
-class _FakeCheckButton:
-    """Minimal stub emulating Gtk.CheckButton for unit tests."""
-
-    def __init__(self, label: str):
-        self.label = label
-        self.name = label
-        self._active = False
-        self._signal_handlers: dict[str, tuple] = {}
-
-    @classmethod
-    def new_with_mnemonic(cls, label: str) -> _FakeCheckButton:
-        """Create new check button with mnemonic."""
-        return cls(label)
-
-    def set_name(self, name: str) -> None:
-        """Set widget name."""
-        self.name = name
-
-    def set_use_underline(self, *_args, **_kwargs) -> None:  # pragma: no cover - unused
-        """Set use underline."""
-        return None
-
-    def set_receives_default(self, *_args, **_kwargs) -> None:  # pragma: no cover
-        """Set receives default."""
-        return None
-
-    def connect(self, signal: str, handler, data) -> None:
-        """Connect signal handler."""
-        self._signal_handlers[signal] = (handler, data)
-
-    def set_active(self, active: bool) -> None:
-        """Set active state."""
-        self._active = active
-
-    def get_active(self) -> bool:  # pragma: no cover - helper when needed
-        """Get active state."""
-        return self._active
-
-    def set_sensitive(self, _sensitive: bool) -> None:
-        """Set sensitive state."""
-        return None
 
 
 @pytest.mark.unit
 class TestTypingEchoPresenter:
-    """Test TypingEchoPresenter and TypingEchoPreferencesGrid."""
-
-    _CMDNAME_VALUES: ClassVar[dict[str, str]] = {
-        "STRUCTURAL_NAVIGATION_MODE_CYCLE": "cycle_mode",
-        "BLOCKQUOTE_PREV": "previous_blockquote",
-        "BLOCKQUOTE_NEXT": "next_blockquote",
-        "BLOCKQUOTE_LIST": "list_blockquotes",
-        "BUTTON_PREV": "previous_button",
-        "BUTTON_NEXT": "next_button",
-        "BUTTON_LIST": "list_buttons",
-        "CHECK_BOX_PREV": "previous_checkbox",
-        "CHECK_BOX_NEXT": "next_checkbox",
-        "CHECK_BOX_LIST": "list_checkboxes",
-        "COMBO_BOX_PREV": "previous_combobox",
-        "COMBO_BOX_NEXT": "next_combobox",
-        "COMBO_BOX_LIST": "list_comboboxes",
-        "ENTRY_PREV": "previous_entry",
-        "ENTRY_NEXT": "next_entry",
-        "ENTRY_LIST": "list_entries",
-        "FORM_FIELD_PREV": "previous_form_field",
-        "FORM_FIELD_NEXT": "next_form_field",
-        "FORM_FIELD_LIST": "list_form_fields",
-        "HEADING_PREV": "previous_heading",
-        "HEADING_NEXT": "next_heading",
-        "HEADING_LIST": "list_headings",
-        "HEADING_AT_LEVEL_PREV": "previous_heading_level_%d",
-        "HEADING_AT_LEVEL_NEXT": "next_heading_level_%d",
-        "HEADING_AT_LEVEL_LIST": "list_headings_level_%d",
-        "IFRAME_PREV": "previous_iframe",
-        "IFRAME_NEXT": "next_iframe",
-        "IFRAME_LIST": "list_iframes",
-        "IMAGE_PREV": "previous_image",
-        "IMAGE_NEXT": "next_image",
-        "IMAGE_LIST": "list_images",
-        "LANDMARK_PREV": "previous_landmark",
-        "LANDMARK_NEXT": "next_landmark",
-        "LANDMARK_LIST": "list_landmarks",
-        "LIST_PREV": "previous_list",
-        "LIST_NEXT": "next_list",
-        "LIST_LIST": "list_lists",
-        "LIST_ITEM_PREV": "previous_list_item",
-        "LIST_ITEM_NEXT": "next_list_item",
-        "LIST_ITEM_LIST": "list_list_items",
-        "LIVE_REGION_PREV": "previous_live_region",
-        "LIVE_REGION_NEXT": "next_live_region",
-        "LIVE_REGION_LAST": "last_live_region",
-        "PARAGRAPH_PREV": "previous_paragraph",
-        "PARAGRAPH_NEXT": "next_paragraph",
-        "PARAGRAPH_LIST": "list_paragraphs",
-        "RADIO_BUTTON_PREV": "previous_radio_button",
-        "RADIO_BUTTON_NEXT": "next_radio_button",
-        "RADIO_BUTTON_LIST": "list_radio_buttons",
-        "SEPARATOR_PREV": "previous_separator",
-        "SEPARATOR_NEXT": "next_separator",
-        "TABLE_PREV": "previous_table",
-        "TABLE_NEXT": "next_table",
-        "TABLE_LIST": "list_tables",
-        "UNVISITED_LINK_PREV": "previous_unvisited_link",
-        "UNVISITED_LINK_NEXT": "next_unvisited_link",
-        "UNVISITED_LINK_LIST": "list_unvisited_links",
-        "VISITED_LINK_PREV": "previous_visited_link",
-        "VISITED_LINK_NEXT": "next_visited_link",
-        "VISITED_LINK_LIST": "list_visited_links",
-        "LINK_PREV": "previous_link",
-        "LINK_NEXT": "next_link",
-        "LINK_LIST": "list_links",
-        "CLICKABLE_PREV": "previous_clickable",
-        "CLICKABLE_NEXT": "next_clickable",
-        "CLICKABLE_LIST": "list_clickables",
-        "LARGE_OBJECT_PREV": "previous_large_object",
-        "LARGE_OBJECT_NEXT": "next_large_object",
-        "LARGE_OBJECT_LIST": "list_large_objects",
-        "CONTAINER_START": "container_start",
-        "CONTAINER_END": "container_end",
-    }
-
-    @staticmethod
-    def _setup_cmdnames(cmdnames) -> None:
-        """Set up cmdnames with all required values for structural_navigator."""
-
-        for attr, value in TestTypingEchoPresenter._CMDNAME_VALUES.items():
-            setattr(cmdnames, attr, value)
-
-    @staticmethod
-    def _setup_guilabels(guilabels_mock) -> None:
-        """Set up guilabels mock with typing echo label values."""
-
-        guilabels_mock.ECHO_ENABLE_KEY_ECHO = "Enable _key echo"
-        guilabels_mock.ECHO_ALPHABETIC_KEYS = "Enable _alphabetic keys"
-        guilabels_mock.ECHO_NUMERIC_KEYS = "Enable n_umeric keys"
-        guilabels_mock.ECHO_PUNCTUATION_KEYS = "Enable _punctuation keys"
-        guilabels_mock.ECHO_SPACE = "Enable _space"
-        guilabels_mock.ECHO_MODIFIER_KEYS = "Enable _modifier keys"
-        guilabels_mock.ECHO_FUNCTION_KEYS = "Enable _function keys"
-        guilabels_mock.ECHO_ACTION_KEYS = "Enable ac_tion keys"
-        guilabels_mock.ECHO_NAVIGATION_KEYS = "Enable _navigation keys"
-        guilabels_mock.ECHO_DIACRITICAL_KEYS = "Enable non-spacing _diacritical keys"
-        guilabels_mock.ECHO_CHARACTER = "Enable echo by cha_racter"
-        guilabels_mock.ECHO_WORD = "Enable echo by _word"
-        guilabels_mock.ECHO_SENTENCE = "Enable echo by _sentence"
-
-    @staticmethod
-    def _setup_atspi_patches(test_context: OrcaTestContext) -> None:
-        """Set up Atspi type patches for testing."""
-
-        from gi.repository import Atspi
-
-        test_context.patch_object(Atspi, "Accessible", new=type("Accessible", (), {}))
-        test_context.patch_object(Atspi, "Hyperlink", new=type("Hyperlink", (), {}))
-        test_context.patch_object(
-            Atspi,
-            "Role",
-            new=type("Role", (), {"PASSWORD_TEXT": 42, "PANEL": 36}),
-        )
-        test_context.patch_object(
-            Atspi,
-            "CollectionMatchType",
-            new=type("CollectionMatchType", (), {"ALL": 0, "ANY": 1}),
-        )
-        test_context.patch_object(Atspi, "MatchRule", new=type("MatchRule", (), {}))
-        test_context.patch_object(
-            Atspi,
-            "RelationType",
-            new=type(
-                "RelationType",
-                (),
-                {"ERROR_FOR": 1, "ERROR_MESSAGE": 2, "LABELLED_BY": 0},
-            ),
-        )
-        test_context.patch_object(Atspi, "Relation", new=type("Relation", (), {}))
-
-    _ADDITIONAL_MODULES: ClassVar[list[str]] = [
-        "gi",
-        "gi.repository",
-        "orca.cmdnames",
-        "orca.messages",
-        "orca.object_properties",
-        "orca.orca_gui_navlist",
-        "orca.orca_i18n",
-        "orca.AXHypertext",
-        "orca.AXObject",
-        "orca.AXTable",
-        "orca.AXText",
-        "orca.AXUtilities",
-        "orca.input_event",
-        "orca.braille_presenter",
-        "orca.presentation_manager",
-    ]
-
-    @staticmethod
-    def _setup_essential_mocks(test_context: OrcaTestContext, essential_modules: dict) -> None:
-        """Set up essential mock objects for testing."""
-
-        essential_modules["orca.orca_i18n"]._ = lambda x: x
-        essential_modules["orca.debug"].print_message = test_context.Mock()
-        essential_modules["orca.debug"].LEVEL_INFO = 800
-        essential_modules["orca.debug"].LEVEL_SEVERE = 1000
-        essential_modules["orca.debug"].debugLevel = 1000
-
-        controller_mock = test_context.Mock()
-        controller_mock.register_decorated_module.return_value = None
-        essential_modules["orca.dbus_service"].get_remote_controller.return_value = controller_mock
-
-        focus_manager_instance = test_context.Mock()
-        focus_manager_instance.get_locus_of_focus.return_value = None
-        essential_modules["orca.focus_manager"].get_manager.return_value = focus_manager_instance
-
-        essential_modules["orca.AXObject"].supports_collection.return_value = True
-        essential_modules["orca.AXUtilities"].is_heading.return_value = False
-
-        test_context.patch("gi.repository.Gtk.Grid", new=_FakeGtkGrid)
-        test_context.patch("gi.repository.Gtk.CheckButton", new=_FakeCheckButton)
+    """Test TypingEchoPresenter class methods."""
 
     def _setup_presenter(self, test_context: OrcaTestContext):
-        """Set up presenter and dependencies for testing."""
+        """Isolate typing echo from the desktop and presentation."""
 
-        essential_modules = test_context.setup_shared_dependencies(self._ADDITIONAL_MODULES)
-
-        self._setup_cmdnames(essential_modules["orca.cmdnames"])
-        self._setup_essential_mocks(test_context, essential_modules)
-        self._setup_guilabels(essential_modules["orca.guilabels"])
-
-        self._setup_atspi_patches(test_context)
+        test_context.setup_shared_dependencies(
+            [
+                "orca.command_manager",
+                "orca.input_event_manager",
+                "orca.speech_presenter",
+                "orca.braille_presenter",
+                "orca.presentation_manager",
+                "orca.ax_utilities",
+            ]
+        )
 
         from orca import gsettings_registry
         from orca.typing_echo_presenter import TypingEchoPresenter
 
-        registry = gsettings_registry.get_registry()
-        registry.clear_runtime_values()
-
-        presenter = TypingEchoPresenter()
-        return presenter
+        gsettings_registry.get_registry().clear_runtime_values()
+        return TypingEchoPresenter()
 
     @pytest.mark.parametrize("command", ["undo", "redo", "paste"])
     def test_command_announcement_survives_key_release(
@@ -318,7 +72,9 @@ class TestTypingEchoPresenter:
 
         manager = PresentationManager()
         test_context.patch_object(
-            typing_echo_presenter.presentation_manager, "get_manager", return_value=manager
+            typing_echo_presenter.presentation_manager,
+            "get_manager",
+            return_value=manager,
         )
         input_manager = test_context.Mock(
             last_event_was_undo=lambda: command == "undo",
@@ -326,7 +82,9 @@ class TestTypingEchoPresenter:
             last_event_was_paste=lambda: command == "paste",
         )
         test_context.patch_object(
-            presentation_manager.input_event_manager, "get_manager", return_value=input_manager
+            presentation_manager.input_event_manager,
+            "get_manager",
+            return_value=input_manager,
         )
         present = test_context.patch_object(manager, "present_message")
         test_context.patch_object(presenter, "should_echo_keyboard_event", return_value=False)
@@ -371,101 +129,6 @@ class TestTypingEchoPresenter:
 
         presenter.set_locking_keys_presented(None)
         assert presenter._present_locking_keys is None
-
-    def test_cycle_key_echo_basic_transitions(self, test_context: OrcaTestContext) -> None:
-        """Test cycle_key_echo method basic state transitions."""
-        presenter = self._setup_presenter(test_context)
-
-        script_mock = test_context.mocker.MagicMock()
-
-        presenter.set_key_echo_enabled(False)
-
-        result = presenter.cycle_key_echo(script_mock, None, True)
-        assert result is True
-        assert presenter.get_key_echo_enabled() is True
-        assert presenter.get_word_echo_enabled() is False
-        assert presenter.get_sentence_echo_enabled() is False
-
-        result = presenter.cycle_key_echo(script_mock, None, True)
-        assert result is True
-        assert presenter.get_key_echo_enabled() is False
-        assert presenter.get_word_echo_enabled() is True
-        assert presenter.get_sentence_echo_enabled() is False
-
-    def test_cycle_key_echo_advanced_transitions(self, test_context: OrcaTestContext) -> None:
-        """Test cycle_key_echo method advanced state transitions."""
-        presenter = self._setup_presenter(test_context)
-
-        script_mock = test_context.mocker.MagicMock()
-
-        presenter.set_key_echo_enabled(False)
-        presenter.set_word_echo_enabled(True)
-
-        result = presenter.cycle_key_echo(script_mock, None, True)
-        assert result is True
-        assert presenter.get_key_echo_enabled() is False
-        assert presenter.get_word_echo_enabled() is False
-        assert presenter.get_sentence_echo_enabled() is True
-
-        result = presenter.cycle_key_echo(script_mock, None, True)
-        assert result is True
-        assert presenter.get_key_echo_enabled() is True
-        assert presenter.get_word_echo_enabled() is True
-        assert presenter.get_sentence_echo_enabled() is False
-
-        result = presenter.cycle_key_echo(script_mock, None, True)
-        assert result is True
-        assert presenter.get_key_echo_enabled() is False
-        assert presenter.get_word_echo_enabled() is True
-        assert presenter.get_sentence_echo_enabled() is True
-
-        result = presenter.cycle_key_echo(script_mock, None, True)
-        assert result is True
-        assert presenter.get_key_echo_enabled() is False
-        assert presenter.get_word_echo_enabled() is False
-        assert presenter.get_sentence_echo_enabled() is False
-
-    def test_cycle_key_echo_with_script_presentation(self, test_context: OrcaTestContext) -> None:
-        """Test cycle_key_echo calls present_message when script is provided."""
-        presenter = self._setup_presenter(test_context)
-
-        script_mock = test_context.mocker.MagicMock()
-
-        presenter.set_key_echo_enabled(False)
-
-        from orca import presentation_manager
-
-        present_msg = presentation_manager.get_manager().present_message
-        assert isinstance(present_msg, Mock)
-        present_msg.reset_mock()  # pylint: disable=no-member
-
-        presenter.cycle_key_echo(script_mock, None, True)
-        assert present_msg.call_count == 1  # pylint: disable=no-member
-
-        present_msg.reset_mock()  # pylint: disable=no-member
-        presenter.cycle_key_echo(script_mock, None, False)
-        assert present_msg.call_count == 0  # pylint: disable=no-member
-
-        presenter.cycle_key_echo(None, None, True)
-
-    def test_should_echo_keyboard_event_basic_cases(self, test_context: OrcaTestContext) -> None:
-        """Test should_echo_keyboard_event for basic cases."""
-        presenter = self._setup_presenter(test_context)
-
-        event_mock = test_context.mocker.MagicMock()
-        event_mock.should_obscure.return_value = False
-        event_mock.get_key_name.return_value = "a"
-
-        event_mock.is_pressed_key.return_value = False
-        assert presenter.should_echo_keyboard_event(event_mock) is False
-
-        event_mock.is_pressed_key.return_value = True
-        presenter.set_key_echo_enabled(False)
-        event_mock.is_orca_modifier.return_value = False
-        event_mock.is_alt_control_or_orca_modified.return_value = False
-        event_mock.is_locking_key.return_value = False
-        presenter.is_character_echoable = test_context.mocker.MagicMock(return_value=False)
-        assert presenter.should_echo_keyboard_event(event_mock) is False
 
     def test_should_echo_keyboard_event_orca_modifier(self, test_context: OrcaTestContext) -> None:
         """Test should_echo_keyboard_event for Orca modifier keys."""
@@ -516,34 +179,24 @@ class TestTypingEchoPresenter:
         presenter.is_character_echoable = test_context.mocker.MagicMock(return_value=True)
         assert presenter.should_echo_keyboard_event(event_mock) is False
 
+    @pytest.mark.parametrize("expected_result", [True, False])
     @pytest.mark.parametrize(
-        "key_type,_setting_key,expected_result",
+        "key_type",
         [
-            # Standard key types - enabled
-            ("alphabetic", "enableAlphabeticKeys", True),
-            ("numeric", "enableNumericKeys", True),
-            ("punctuation", "enablePunctuationKeys", True),
-            ("modifier", "enableModifierKeys", True),
-            ("function", "enableFunctionKeys", True),
-            ("action", "enableActionKeys", True),
-            ("navigation", "enableNavigationKeys", True),
-            ("diacritical", "enableDiacriticalKeys", True),
-            # Standard key types - disabled
-            ("alphabetic", "enableAlphabeticKeys", False),
-            ("numeric", "enableNumericKeys", False),
-            ("punctuation", "enablePunctuationKeys", False),
-            ("modifier", "enableModifierKeys", False),
-            ("function", "enableFunctionKeys", False),
-            ("action", "enableActionKeys", False),
-            ("navigation", "enableNavigationKeys", False),
-            ("diacritical", "enableDiacriticalKeys", False),
+            "alphabetic",
+            "numeric",
+            "punctuation",
+            "modifier",
+            "function",
+            "action",
+            "navigation",
+            "diacritical",
         ],
     )
     def test_should_echo_keyboard_event_key_types(
         self,
         test_context: OrcaTestContext,
         key_type: str,
-        _setting_key: str,
         expected_result: bool,
     ) -> None:
         """Test should_echo_keyboard_event for different key types."""
@@ -708,96 +361,31 @@ class TestTypingEchoPresenter:
         test_context.patch("orca.ax_utilities.AXUtilities.is_terminal", return_value=False)
         assert presenter.is_character_echoable(event_mock) is False
 
-    def test_echo_previous_word(self, test_context: OrcaTestContext) -> None:
-        """Test echo_previous_word method."""
+    @pytest.mark.parametrize("unit", ["word", "sentence"])
+    def test_missing_text_at_boundary(self, test_context: OrcaTestContext, unit: str) -> None:
+        """Do not speak when an application returns no text at a word or sentence boundary."""
+
         presenter = self._setup_presenter(test_context)
-
-        obj_mock = test_context.mocker.MagicMock()
-
-        assert presenter.echo_previous_word(obj_mock) is False
-
-        presenter.set_word_echo_enabled(True)
-
-        test_context.patch("orca.ax_text.AXText.get_caret_offset", return_value=5)
-        test_context.patch("orca.ax_text.AXText.get_character_count", return_value=10)
-
-        test_context.patch("orca.ax_text.AXText.get_caret_offset", return_value=0)
-        assert presenter.echo_previous_word(obj_mock) is False
-
-        test_context.patch("orca.ax_text.AXText.get_caret_offset", return_value=5)
-        char_mock_1 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_1.side_effect = [("a", 4, 5), ("b", 3, 4)]
-        assert presenter.echo_previous_word(obj_mock) is False
-
-        char_mock_2 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_2.side_effect = [(" ", 4, 5), (" ", 3, 4)]
-        assert presenter.echo_previous_word(obj_mock) is False
-
-        char_mock_3 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_3.side_effect = [(" ", 4, 5), ("a", 3, 4)]
-        test_context.patch("orca.ax_text.AXText.get_word_at_offset", return_value=("hello", 0, 5))
-
         from orca import presentation_manager
+        from orca.ax_text import AXText
 
-        speak_text = presentation_manager.get_manager().speak_accessible_text
-        assert isinstance(speak_text, Mock)
-        speak_text.reset_mock()  # pylint: disable=no-member
-
-        result = presenter.echo_previous_word(obj_mock)
-        assert result is True
-        speak_text.assert_called_with(obj_mock, "hello")  # pylint: disable=no-member
-
-        char_mock_4 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_4.side_effect = [(" ", 4, 5), ("a", 3, 4)]
-        test_context.patch("orca.ax_text.AXText.get_word_at_offset", return_value=("", 0, 0))
-        assert presenter.echo_previous_word(obj_mock) is False
-
-    def test_echo_previous_sentence(self, test_context: OrcaTestContext) -> None:
-        """Test echo_previous_sentence method."""
-        presenter = self._setup_presenter(test_context)
-
-        obj_mock = test_context.mocker.MagicMock()
-
-        assert presenter.echo_previous_sentence(obj_mock) is False
-
-        presenter.set_sentence_echo_enabled(True)
-
-        test_context.patch("orca.ax_text.AXText.get_caret_offset", return_value=10)
-
-        char_mock_1 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_1.side_effect = [("a", 9, 10), ("b", 8, 9)]
-        assert presenter.echo_previous_sentence(obj_mock) is False
-
-        char_mock_2 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_2.side_effect = [(" ", 9, 10), (".", 8, 9)]
-        test_context.patch(
-            "orca.ax_text.AXText.get_sentence_at_offset",
-            return_value=("Hello world.", 0, 12),
+        speak = test_context.patch_object(
+            presentation_manager.get_manager(), "speak_accessible_text"
         )
-
-        from orca import presentation_manager
-
-        speak_text = presentation_manager.get_manager().speak_accessible_text
-        assert isinstance(speak_text, Mock)
-        speak_text.reset_mock()  # pylint: disable=no-member
-
-        result = presenter.echo_previous_sentence(obj_mock)
-        assert result is True
-        speak_text.assert_called_with(obj_mock, "Hello world.")  # pylint: disable=no-member
-
-        char_mock_3 = test_context.patch("orca.ax_text.AXText.get_character_at_offset")
-        char_mock_3.side_effect = [(" ", 9, 10), (".", 8, 9)]
-        test_context.patch("orca.ax_text.AXText.get_sentence_at_offset", return_value=("", 0, 0))
-        assert presenter.echo_previous_sentence(obj_mock) is False
-
-    def test_commands_and_bindings(self, test_context: OrcaTestContext) -> None:
-        """Test commands are registered in CommandManager."""
-        presenter = self._setup_presenter(test_context)
-        from orca import command_manager
-
-        # Commands are registered during setup()
-        presenter.set_up_commands()
-
-        # Verify commands are registered in CommandManager
-        cmd_manager = command_manager.get_manager()
-        assert cmd_manager.get_keyboard_command("cycleKeyEchoHandler") is not None
+        obj = test_context.Mock()
+        test_context.patch_object(AXText, "get_caret_offset", return_value=2)
+        previous = "a" if unit == "word" else "."
+        test_context.patch_object(
+            AXText,
+            "get_character_at_offset",
+            side_effect=[(" ", 1, 2), (previous, 0, 1)],
+        )
+        if unit == "word":
+            presenter.set_word_echo_enabled(True)
+            test_context.patch_object(AXText, "get_word_at_offset", return_value=("", 0, 0))
+            assert not presenter.echo_previous_word(obj)
+        else:
+            presenter.set_sentence_echo_enabled(True)
+            test_context.patch_object(AXText, "get_sentence_at_offset", return_value=("", 0, 0))
+            assert not presenter.echo_previous_sentence(obj)
+        speak.assert_not_called()

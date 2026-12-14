@@ -355,6 +355,54 @@ def bound_pan_keys(session: NativeAppSession) -> Iterator[tuple[str, str]]:
         session.orca.refresh_keybindings()
 
 
+def check_object_navigation(
+    session: NativeAppSession, frame: str, second_cursor: int, entry_details: list[str]
+) -> None:
+    """Reviews two entries, their sibling button and their parent in both directions."""
+
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    session.reader.reset()
+    parent = f"OrcaTwoEntries application {frame}"
+
+    def check(key: int, expected: list[str], visible: str, cursor: int = 0) -> None:
+        session.orca.press_orca_key(key, [keyboard.KEYSYM_CONTROL_L])
+        spoken, brailled = capture(session)
+        assert spoken == expected
+        full = visible
+        if cursor:
+            full = parent if visible == frame else f"{parent} {visible}"
+        assert brailled[-1] == BrailleLine(cursor, full, visible, "\x00" * len(full))
+
+    first = ["text", "Apple pie recipe", *entry_details]
+    second = ["text", "Banana bread recipe", *entry_details]
+    check(keyboard.KEYSYM_LEFT, ["No previous."], "No previous.")
+    check(keyboard.KEYSYM_RIGHT, second, "Banana bread recipe $l", second_cursor)
+    check(keyboard.KEYSYM_RIGHT, ["Apply button"], "Apply button", 1)
+    check(keyboard.KEYSYM_RIGHT, ["No next."], "No next.")
+    check(keyboard.KEYSYM_LEFT, second, "Banana bread recipe $l", second_cursor)
+    check(keyboard.KEYSYM_LEFT, first, "Apple pie recipe $l", 17)
+    check(keyboard.KEYSYM_DOWN, ["No children."], "No children.")
+    check(keyboard.KEYSYM_UP, [frame], frame, 1)
+    check(keyboard.KEYSYM_DOWN, first, "Apple pie recipe $l", 17)
+    for state in ("disabled", "enabled"):
+        message = f"Simplified navigation {state}."
+        check(keyboard.KEYSYM_S, [message], message)
+
+
+def check_window_information(session: NativeAppSession, title: str) -> None:
+    """Checks the title and what Orca reports when there is no status bar or dialog."""
+
+    for key, count, message in (
+        (keyboard.KEYSYM_KP_ENTER, 1, title),
+        (keyboard.KEYSYM_KP_ENTER, 2, "Status bar not found"),
+        (keyboard.KEYSYM_E, 1, "Not in a dialog"),
+    ):
+        session.orca.press_orca_key(key, click_count=count)
+        spoken, brailled = capture(session)
+        assert spoken == [message]
+        assert brailled[-1] == BrailleLine(0, message, message, "\x00" * len(message))
+
+
 def check_table_navigation(
     session: NativeAppSession, key: int, speech: list[str], braille: list[str]
 ) -> None:

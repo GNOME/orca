@@ -42,6 +42,14 @@ _SECOND_VISIBLE = "Banana bread recipe $l"
 
 
 @pytest.mark.native_app
+def test_object_navigation(gtk_two_entries: NativeAppSession) -> None:
+    """Orca reads each entry, the Apply button, the frame and navigation boundaries."""
+
+    details = helpers.expected_for_gtk([], gtk4=["opens popup"])
+    helpers.check_object_navigation(gtk_two_entries, "frame", 1, details)
+
+
+@pytest.mark.native_app
 def test_caret_navigation_in_an_entry(gtk_two_entries: NativeAppSession) -> None:
     """Tests caret navigation in an entry."""
 
