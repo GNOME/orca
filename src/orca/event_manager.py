@@ -118,7 +118,7 @@ class EventManager:
         self._listener: Atspi.EventListener = Atspi.EventListener.new(self._enqueue_object_event)
         self._event_history: dict[str, tuple[int | None, int | None, float]] = {}
         self._latest_event: dict[tuple[str, int], int] = {}
-        self._last_window_deactivation = -1
+        self._deactivated_windows: set[Atspi.Accessible] = set()
         dbus_service.get_remote_controller().register_decorated_module("EventManager", self)
         debug.print_message(debug.LEVEL_INFO, "Event manager initialized", True)
 
@@ -166,6 +166,7 @@ class EventManager:
             self._event_queue = queue.PriorityQueue(0)
             self._pending_events.clear()
             self._latest_event = {}
+            self._deactivated_windows.clear()
         self._script_event_type_counts = {}
         for callback, app in tuple(self._event_observers):
             self.deregister_event_observer(callback, app=app)
@@ -194,6 +195,7 @@ class EventManager:
                 self._event_queue = queue.PriorityQueue(0)
                 self._pending_events.clear()
                 self._latest_event = {}
+                self._deactivated_windows.clear()
         input_event_manager.get_manager().pause_key_watcher(pause, reason)
 
     def _get_text_changed_priority(self, event: Atspi.Event) -> EventPriority:
@@ -287,21 +289,11 @@ class EventManager:
         if not event_is_skippable_sibling and not event_is_window:
             return None
 
-        # A window deactivation can overtake an earlier focus gain in that window.
-        if (
-            event_is_skippable_sibling
-            and 0 <= counter < self._last_window_deactivation
-            and event.detail1
-        ):
-
-            def still_deactivated(obj: Atspi.Accessible) -> bool:
-                key = hash(obj)
-                deactivation = self._latest_event.get(("window:deactivate", key), -1)
-                if deactivation <= counter:
-                    return False
-                return self._latest_event.get(("window:activate", key), -1) < deactivation
-
-            if AXUtilities.find_ancestor_inclusive(event.source, still_deactivated):
+        # A focus gain can arrive before or after its window loses activation.
+        if event_is_skippable_sibling and self._deactivated_windows and event.detail1:
+            if AXUtilities.find_ancestor_inclusive(
+                event.source, lambda obj: obj in self._deactivated_windows
+            ):
                 tokens = ["EVENT MANAGER: Ignoring", event, "because its window lost activation"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return event
@@ -808,7 +800,9 @@ class EventManager:
             if event_type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
                 self._latest_event[(event_type, hash(e.source))] = counter
                 if event_type == "window:deactivate":
-                    self._last_window_deactivation = counter
+                    self._deactivated_windows.add(e.source)
+                elif event_type == "window:activate":
+                    self._deactivated_windows.discard(e.source)
             if not self._gidle_id:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
         tokens = ["EVENT MANAGER: Queued", e, "priority:", priority.name, ", counter:", counter]
@@ -889,6 +883,7 @@ class EventManager:
             rerun = not self._event_queue.empty()
             if not rerun:
                 self._latest_event.clear()
+                self._deactivated_windows.clear()
                 self._gidle_id = 0
 
         if not rerun:
