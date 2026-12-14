@@ -62,7 +62,7 @@ class OrcaModifierManager:
         self._modifier_keys_override: list[str] | None = None
         self._applied_modifier_keys: list[str] = []
         self._grabbed_modifiers: dict = {}
-        self._is_pressed: bool = False
+        self._pressed_modifiers: set[int | str] = set()
         self._modifiers_are_set: bool = False
 
         # Related to hacks which will soon die.
@@ -103,14 +103,27 @@ class OrcaModifierManager:
     def get_pressed_state(self) -> bool:
         """Returns True if the Orca modifier has been pressed but not yet released."""
 
-        return self._is_pressed
+        return bool(self._pressed_modifiers)
 
-    def set_pressed_state(self, is_pressed: bool) -> None:
-        """Updates the pressed state of the modifier based on event."""
+    def update_pressed_state(self, keycode: int, key_name: str, pressed: bool) -> bool:
+        """Tracks held Orca modifiers and returns whether this event is one of them."""
 
-        tokens = ["ORCA MODIFIER MANAGER: Setting pressed state to", is_pressed]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        self._is_pressed = is_pressed
+        # Without a hardware keycode, account for Num Lock renaming Keypad Insert.
+        key = keycode or ("KP_Insert" if key_name == "KP_0" else key_name)
+        if pressed:
+            if self.is_orca_modifier(key_name):
+                self._pressed_modifiers.add(key)
+                return True
+
+            # A new press as a regular key supersedes a missed modifier release.
+            self._pressed_modifiers.discard(key)
+            return False
+
+        if key not in self._pressed_modifiers:
+            return False
+
+        self._pressed_modifiers.remove(key)
+        return True
 
     def is_modifier_grabbed(self, modifier: str) -> bool:
         """Returns True if there is an existing grab for modifier."""
@@ -133,7 +146,7 @@ class OrcaModifierManager:
 
         msg = "ORCA MODIFIER MANAGER: Setting pressed state to False for grab removal"
         debug.print_message(debug.LEVEL_INFO, msg, True)
-        self._is_pressed = False
+        self._pressed_modifiers.clear()
 
     def add_modifier_grab(self, modifier: str) -> None:
         """Adds a grab for modifier."""
@@ -278,7 +291,7 @@ class OrcaModifierManager:
 
         for modifier in list(self._grabbed_modifiers.keys()):
             self.remove_modifier_grab(modifier)
-        self._is_pressed = False
+        self._pressed_modifiers.clear()
         self._applied_modifier_keys = list(self.get_orca_modifier_keys())
         self.add_grabs_for_orca_modifiers()
         self._modifiers_are_set = True
@@ -321,6 +334,7 @@ class OrcaModifierManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         self._modifiers_are_set = False
+        self._pressed_modifiers.clear()
         self._restore_original_xkbcomp()
         ax_device_manager.get_manager().unmap_all_modifiers()
 

@@ -192,7 +192,6 @@ def test_word_selection_release_order(
 
 
 @pytest.mark.native_app
-@input_event_helpers.LOST_MODIFIER
 @pytest.mark.parametrize("first, second, released", input_event_helpers.INSERT_KEYS)
 def test_overlapping_inserts(
     qt_two_entries: NativeAppSession, first: int, second: int, released: int
@@ -203,7 +202,6 @@ def test_overlapping_inserts(
 
 
 @pytest.mark.native_app
-@input_event_helpers.LOST_MODIFIER
 @pytest.mark.parametrize("overlap", [False, True], ids=["keypad", "both-inserts"])
 def test_keypad_modifier_release(qt_two_entries: NativeAppSession, overlap: bool) -> None:
     """Keypad Insert modifies F12 until released with Num Lock on, then F types a letter."""

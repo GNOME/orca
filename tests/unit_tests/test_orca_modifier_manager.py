@@ -243,60 +243,35 @@ class TestOrcaModifierManager:
         result = manager.is_orca_modifier(case["modifier"])
         assert result == case["expected_result"]
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "get_initial_false",
-                "test_type": "get",
-                "initial_state": False,
-                "new_state": None,
-                "expected_get": False,
-                "expected_set": None,
-            },
-            {
-                "id": "get_set_true",
-                "test_type": "get",
-                "initial_state": True,
-                "new_state": None,
-                "expected_get": True,
-                "expected_set": None,
-            },
-            {
-                "id": "set_to_true",
-                "test_type": "set",
-                "initial_state": None,
-                "new_state": True,
-                "expected_get": None,
-                "expected_set": True,
-            },
-            {
-                "id": "set_to_false",
-                "test_type": "set",
-                "initial_state": None,
-                "new_state": False,
-                "expected_get": None,
-                "expected_set": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_pressed_state_operations(self, test_context, case: dict) -> None:
-        """Test OrcaModifierManager get_pressed_state and set_pressed_state."""
+    def test_modifier_press_with_missing_release(self, test_context: OrcaTestContext) -> None:
+        """Pressing the same keypad key as a digit clears a missed modifier release."""
 
         self._setup_dependencies(test_context)
         from orca import orca_modifier_manager
 
         manager = orca_modifier_manager.OrcaModifierManager()
+        manager._modifier_keys_override = ["KP_Insert"]
+        manager._grabbed_modifiers = {"KP_Insert": 1}
+        assert manager.update_pressed_state(90, "KP_Insert", True)
+        assert manager.get_pressed_state()
+        assert not manager.update_pressed_state(90, "KP_0", True)
+        assert not manager.get_pressed_state()
 
-        if case["test_type"] == "get":
-            if case["initial_state"] is not None:
-                manager._is_pressed = case["initial_state"]
-            result = manager.get_pressed_state()
-            assert result == case["expected_get"]
-        else:
-            manager.set_pressed_state(case["new_state"])
-            assert manager._is_pressed == case["expected_set"]
+    def test_modifier_release_without_keycodes(self, test_context: OrcaTestContext) -> None:
+        """Without hardware keycodes, releasing one Insert still leaves the other held."""
+
+        self._setup_dependencies(test_context)
+        from orca import orca_modifier_manager
+
+        manager = orca_modifier_manager.OrcaModifierManager()
+        manager._modifier_keys_override = ["Insert", "KP_Insert"]
+        manager._grabbed_modifiers = {"Insert": 1, "KP_Insert": 2}
+        assert manager.update_pressed_state(0, "Insert", True)
+        assert manager.update_pressed_state(0, "KP_Insert", True)
+        assert manager.update_pressed_state(0, "Insert", False)
+        assert manager.get_pressed_state()
+        assert manager.update_pressed_state(0, "KP_0", False)
+        assert not manager.get_pressed_state()
 
     @pytest.mark.parametrize(
         "case",
@@ -403,6 +378,7 @@ class TestOrcaModifierManager:
 
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifier_keys_override = orca_modifier_keys
+        manager._pressed_modifiers.add(118)
 
         mock_remove_grab = test_context.Mock()
         test_context.patch_object(manager, "remove_modifier_grab", new=mock_remove_grab)
@@ -410,7 +386,7 @@ class TestOrcaModifierManager:
         calls = [call(modifier) for modifier in expected_calls]
         mock_remove_grab.assert_has_calls(calls, any_order=True)
         assert mock_remove_grab.call_count == len(expected_calls)
-        assert manager._is_pressed is False
+        assert not manager.get_pressed_state()
 
     @pytest.mark.parametrize(
         "scenario,has_existing,grab_result,expects_keycodes_call,expects_grab_call,expects_in_dict",
@@ -740,6 +716,7 @@ class TestOrcaModifierManager:
 
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifiers_are_set = True
+        manager._pressed_modifiers.add(118)
         if has_xmodmap:
             test_context.patch("os.environ", new={"DISPLAY": ":0"})
             manager._original_xmodmap = b"original_xmodmap_content"
@@ -767,6 +744,7 @@ class TestOrcaModifierManager:
         manager.unset_orca_modifiers("test reason" if has_xmodmap else "")
 
         assert manager._modifiers_are_set is False
+        assert not manager.get_pressed_state()
         mock_unmap.assert_called_once()
         if expects_popen_call:
             mock_popen.assert_called_once_with(

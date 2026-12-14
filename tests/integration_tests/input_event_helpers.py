@@ -50,14 +50,6 @@ LOST_COMMAND = pytest.mark.xfail(
     raises=AssertionError,
     strict=True,
 )
-LOST_MODIFIER = pytest.mark.xfail(
-    reason=(
-        "We lose track of which Insert keys are held. "
-        "https://gitlab.gnome.org/GNOME/orca/-/work_items/788"
-    ),
-    raises=AssertionError,
-    strict=True,
-)
 COPY_RELEASES = [
     pytest.param((_C, _CTRL), id="c-ctrl"),
     pytest.param((_CTRL, _C), id="ctrl-c", marks=LOST_COMMAND),

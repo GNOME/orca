@@ -401,8 +401,10 @@ class KeyboardEvent(InputEvent):
             self._is_kp_with_numlock = True
 
         modifier_manager = orca_modifier_manager.get_manager()
-        if self.is_orca_modifier():
-            modifier_manager.set_pressed_state(pressed)
+        key_name = self.keyval_name
+        if self.id == Gdk.KEY_KP_0 and self.modifiers & keybindings.SHIFT_MODIFIER_MASK:
+            key_name = "KP_Insert"
+        self._is_orca_modifier = modifier_manager.update_pressed_state(keycode, key_name, pressed)
         if modifier_manager.get_pressed_state():
             self.modifiers |= keybindings.ORCA_MODIFIER_MASK
 
@@ -532,10 +534,7 @@ class KeyboardEvent(InputEvent):
     def is_orca_modifier(self) -> bool:
         """Return True if this is the Orca modifier key."""
 
-        if self.id == Gdk.KEY_KP_0 and self.modifiers & keybindings.SHIFT_MODIFIER_MASK:
-            return orca_modifier_manager.get_manager().is_orca_modifier("KP_Insert")
-
-        return orca_modifier_manager.get_manager().is_orca_modifier(self.keyval_name)
+        return self._is_orca_modifier
 
     def is_orca_modified(self) -> bool:
         """Return True if this key is Orca modified."""
