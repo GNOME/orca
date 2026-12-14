@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers, version_helpers
+from tests.integration_tests import helpers, input_event_helpers, version_helpers
 from tests.integration_tests.apps import gtk
 from tests.integration_tests.harness import keyboard
 
@@ -135,6 +135,29 @@ def test_paste(gtk_text_view_selection: NativeAppSession, replace_selection: boo
         spoken.append("Text unselected.")
     text = "Line Line." if replace_selection else "Line one.Line"
     _assert_text(session, spoken, text, 10 if replace_selection else 14)
+
+
+@pytest.mark.native_app
+@input_event_helpers.LOST_COMMAND
+def test_paste_with_control_released_first(gtk_text_view_selection: NativeAppSession) -> None:
+    """Orca announces the paste when Control is released before V."""
+
+    session = gtk_text_view_selection
+    helpers.move_to_top(session)
+    for _ in range(4):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_C)
+    assert helpers.speech(session) == ["Copied selection to clipboard."]
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    helpers.capture(session)
+    keyboard.press_key(keyboard.KEYSYM_CONTROL_L)
+    try:
+        keyboard.press_key(keyboard.KEYSYM_V)
+    finally:
+        keyboard.release_key(keyboard.KEYSYM_CONTROL_L)
+        keyboard.release_key(keyboard.KEYSYM_V)
+    _assert_text(session, ["Pasted contents from clipboard."], "Line one.Line", 14)
 
 
 @pytest.mark.native_app

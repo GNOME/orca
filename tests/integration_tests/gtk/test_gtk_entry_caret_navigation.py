@@ -194,3 +194,29 @@ def test_keypad_modifier_release(gtk_two_entries: NativeAppSession, overlap: boo
     """Keypad Insert modifies F12 until released with Num Lock on, then F types a letter."""
 
     input_event_helpers.check_keypad_modifier_release(gtk_two_entries, overlap)
+
+
+@pytest.mark.native_app
+@input_event_helpers.LOST_MODIFIER
+def test_num_lock_turned_on_while_orca_modifier_is_held(gtk_two_entries: NativeAppSession) -> None:
+    """After turning on Num Lock, V toggles verbosity until Keypad Insert is released."""
+
+    session = gtk_two_entries
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    session.reader.reset()
+
+    keyboard.press_key(keyboard.KEYSYM_KP_INSERT)
+    try:
+        try:
+            helpers.speech(session)
+            keyboard.tap_key(keyboard.KEYSYM_NUM_LOCK)
+            helpers.speech(session)
+            keyboard.tap_key(keyboard.KEYSYM_V)
+            assert helpers.speech(session) == ["Verbosity level: brief"]
+        finally:
+            keyboard.release_key(keyboard.KEYSYM_KP_INSERT)
+        helpers.speech(session)
+        keyboard.tap_key(keyboard.KEYSYM_V)
+        assert helpers.speech(session) == ["v"]
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_NUM_LOCK)
