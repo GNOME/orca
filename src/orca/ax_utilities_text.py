@@ -1198,6 +1198,13 @@ class AXUtilitiesText:
         return -1
 
     @staticmethod
+    def matches_cached_selection(obj: Atspi.Accessible, start: int, end: int) -> bool:
+        """Returns whether the selected range matches the cached offsets."""
+
+        _, cached_start, cached_end = AXUtilitiesText._CACHE.get_selected_text(obj)
+        return start == cached_start and end == cached_end
+
+    @staticmethod
     def get_cached_selected_text(obj: Atspi.Accessible) -> tuple[str, int, int]:
         """Returns the last known selected string, start, and end for obj."""
 

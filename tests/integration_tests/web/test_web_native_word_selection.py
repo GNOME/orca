@@ -285,6 +285,25 @@ def test_word_selection_and_unselection_from_image(
 
 
 @pytest.mark.native_app
+def test_word_selection_across_objects(web_native_text_selection: BrowserSession) -> None:
+    """Orca announces only the word added to or removed from the selection across an image."""
+
+    session = web_native_text_selection
+    with web_native_selection_helpers.native_selection(session):
+        for key in (keyboard.KEYSYM_G, keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_END):
+            keyboard.tap_key(key)
+            helpers.speech(session)
+        for _ in range(3):
+            web_native_selection_helpers.select_word(session, keyboard.KEYSYM_LEFT)
+
+        word = helpers.expected_for_browser(session, "region", firefox="Clickable")
+        selected = web_native_selection_helpers.select_word(session, keyboard.KEYSYM_LEFT)
+        unselected = web_native_selection_helpers.select_word(session, keyboard.KEYSYM_RIGHT)
+        assert selected == [word, "selected"]
+        assert unselected == [word, "unselected"]
+
+
+@pytest.mark.native_app
 def test_selection_after_modifier_release(web_native_text_selection: BrowserSession) -> None:
     """A caret event after modifier release does not cancel selection speech."""
 

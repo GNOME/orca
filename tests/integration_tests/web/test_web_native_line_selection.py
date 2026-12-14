@@ -173,6 +173,28 @@ def test_selected_text_has_no_added_trailing_space(
         ]
 
 
+@pytest.mark.native_app
+def test_retract_selection_to_heading(web_native_text_selection: BrowserSession) -> None:
+    """After Shift+Up, Orca announces the unselected paragraph and reports only the heading."""
+
+    session = web_native_text_selection
+
+    with web_native_selection_helpers.native_selection(session):
+        assert web_native_selection_helpers.select_line(session, keyboard.KEYSYM_DOWN) == [
+            "Structural navigation",
+            "selected",
+        ]
+        assert web_native_selection_helpers.select_line(session, keyboard.KEYSYM_DOWN) == [
+            "Intro paragraph.",
+            "selected",
+        ]
+        assert web_native_selection_helpers.select_line(session, keyboard.KEYSYM_UP) == [
+            "Intro paragraph.",
+            "unselected",
+        ]
+        assert helpers.say_selection(session) == ["Selected text is:  Structural navigation"]
+
+
 # Gecko clears the selection with Shift+Down but emits only a caret-moved event.
 @pytest.mark.xfail(
     browser.selected_browser() == "firefox",

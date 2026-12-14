@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Helpers for Chromium native text-selection integration tests."""
+"""Helpers for testing native text selection on the web."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ USES_DOCUMENT_SELECTION = (
 
 @contextlib.contextmanager
 def native_selection(session: BrowserSession) -> Iterator[None]:
-    """Runs the block in browse mode, where Chromium's own caret performs the selection."""
+    """Runs the block in browse mode, where the browser's own caret performs the selection."""
 
     helpers.reset_web_state(session)
     assert not session.orca.get("DocumentPresenter", "InFocusMode")
@@ -61,14 +61,14 @@ def native_selection(session: BrowserSession) -> Iterator[None]:
 
 
 def select_character(session: BrowserSession, key: str) -> list[str]:
-    """Extends or retracts Chromium's native selection by one character."""
+    """Extends or retracts the browser's native selection by one character."""
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], key)
     return helpers.speech(session)
 
 
-def select_word(session: BrowserSession, key: str) -> list[str]:
-    """Extends or retracts Chromium's native selection by one word."""
+def select_word(session: BrowserSession, key: int) -> list[str]:
+    """Extends or retracts the browser's native selection by one word."""
 
     # Early modifier release can make Orca classify selection as word navigation.
     keyboard.press_key(keyboard.KEYSYM_CONTROL_L)
@@ -81,8 +81,8 @@ def select_word(session: BrowserSession, key: str) -> list[str]:
         keyboard.release_key(keyboard.KEYSYM_CONTROL_L)
 
 
-def select_line(session: BrowserSession, key: str) -> list[str]:
-    """Extends or retracts Chromium's native selection by one line."""
+def select_line(session: BrowserSession, key: int) -> list[str]:
+    """Extends or retracts the browser's native selection by one line."""
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], key)
     return helpers.speech(session)

@@ -550,6 +550,7 @@ class TextSelectionManager:
         document: Atspi.Accessible | None,
         selection_root: Atspi.Accessible,
         obj: Atspi.Accessible,
+        old_selection: SelectionBoundaries,
     ) -> SelectionBoundaries:
         """Returns the current selection endpoints."""
 
@@ -560,10 +561,24 @@ class TextSelectionManager:
             start, end = endpoints
             if start[0] is not None or end[0] is not None:
                 return endpoints
+            # An unimplemented Document getter can return an empty selection.
             ranges = AXText.get_selected_ranges(obj)
             if not ranges:
                 return endpoints
-            # An unimplemented Document getter can return an empty selection.
+
+            # A child reporting unchanged selection offsets does not mean
+            # the rest of the selection was cleared.
+            (start_obj, _), (end_obj, _) = old_selection
+            if (
+                obj != document
+                and len(ranges) == 1
+                and start_obj is not None
+                and end_obj is not None
+                and start_obj != end_obj
+                and obj in (start_obj, end_obj)
+                and AXUtilities.matches_cached_selection(obj, *ranges[0])
+            ):
+                return old_selection
             return AXUtilities.get_document_text_selection_endpoints(None, obj, ranges=ranges)
 
         command = self._last_selection_command
@@ -587,7 +602,9 @@ class TextSelectionManager:
         key = ax_cache_manager.get_object_key(selection_root)
         old_selection = self._get_cached_selection(key)
         old_start, old_end = old_selection
-        selection = self._get_selection_endpoints_for_change(document, selection_root, obj)
+        selection = self._get_selection_endpoints_for_change(
+            document, selection_root, obj, old_selection
+        )
         start, end = selection
         tokens = [
             "TEXT SELECTION MANAGER: Updating text selection state for",
