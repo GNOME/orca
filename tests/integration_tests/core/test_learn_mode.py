@@ -75,11 +75,6 @@ def test_learn_mode_letter_and_double_press(gtk_text_view: NativeAppSession) -> 
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Orca counts both presses of an unbound letter as single presses in learn mode.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_learn_mode_phonetic_spelling(gtk_text_view: NativeAppSession) -> None:
     """Pressing B twice in learn mode makes Orca say "b" followed by "bravo"."""
 

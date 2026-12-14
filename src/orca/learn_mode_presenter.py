@@ -37,6 +37,7 @@ from . import (
     debug,
     guilabels,
     input_event,
+    input_event_manager,
     keybindings,
     learn_mode_presenter_command_definitions,
     messages,
@@ -125,8 +126,15 @@ class LearnModePresenter(Extension):
         event: input_event.KeyboardEvent,
         command: KeyboardCommand | None = None,
     ) -> bool:
-        """Returns True; learn mode claims every key while active."""
+        """Claims every key and counts double presses of unbound printable keys."""
 
+        if (
+            command is None
+            and event.is_pressed_key()
+            and event.is_printable_key()
+            and input_event_manager.get_manager().is_double_press(event)
+        ):
+            event.set_click_count(2)
         return True
 
     def handle_event(
@@ -139,7 +147,7 @@ class LearnModePresenter(Extension):
 
         presentation_manager.get_manager().present_key_event(event)
 
-        if event.is_printable_key() and event.get_click_count() == 2 and command is None:
+        if command is None and event.get_click_count() == 2 and event.is_printable_key():
             presentation_manager.get_manager().spell_phonetically(event.get_key_name())
 
         if event.keyval_name == "Escape":

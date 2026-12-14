@@ -237,6 +237,18 @@ class InputEventManager:
         )
         return last_count + 1 if has_multi_click else 1
 
+    def is_double_press(self, event: input_event.KeyboardEvent) -> bool:
+        """Returns True for a second press even if the key has no double-press binding."""
+
+        previous = self._last_input_event
+        return (
+            isinstance(previous, input_event.KeyboardEvent)
+            and previous.get_click_count() == 1
+            and event.is_within_double_click_time_of(previous)
+            and event.get_object() == previous.get_object()
+            and self.is_release_for(previous, event)
+        )
+
     def _determine_mouse_event_click_count(self, event: input_event.MouseButtonEvent) -> int:
         """Determines the click count of event."""
 
