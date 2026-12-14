@@ -233,15 +233,7 @@ def test_num_lock_turned_on_while_orca_modifier_is_held(gtk_two_entries: NativeA
     "reload_keymap",
     [
         pytest.param(False, id="original"),
-        pytest.param(
-            True,
-            id="reloaded",
-            marks=pytest.mark.xfail(
-                reason="https://gitlab.gnome.org/GNOME/orca/-/work_items/791",
-                raises=AssertionError,
-                strict=True,
-            ),
-        ),
+        pytest.param(True, id="reloaded"),
     ],
 )
 def test_caps_lock_as_orca_modifier(gtk_two_entries: NativeAppSession, reload_keymap: bool) -> None:
