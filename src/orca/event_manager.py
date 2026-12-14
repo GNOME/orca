@@ -801,7 +801,10 @@ class EventManager:
                 self._latest_event[(event_type, hash(e.source))] = counter
                 if event_type == "window:deactivate":
                     self._deactivated_windows.add(e.source)
-                elif event_type == "window:activate":
+                elif self._deactivated_windows and (
+                    event_type == "window:activate"
+                    or (event_type == "object:state-changed:active" and e.detail1)
+                ):
                     self._deactivated_windows.discard(e.source)
             if not self._gidle_id:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
