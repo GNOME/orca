@@ -701,7 +701,11 @@ class EventManager:
         tokens = ["EVENT MANAGER:", event]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if event.type.startswith(("window", "mouse:button")):
+        event_type = event.type
+        if event_type.startswith("window"):
+            return AXUtilities.is_mutter_x11_frames(event.sender)
+
+        if event_type.startswith("mouse:button"):
             return False
 
         if not self._active or self._paused:
@@ -817,9 +821,11 @@ class EventManager:
         if not focus_manager.get_manager().focus_and_window_are_unknown():
             return False
 
-        if script_manager.get_manager().get_active_script() is None:
-            default_script = script_manager.get_manager().get_default_script()
-            script_manager.get_manager().set_active_script(default_script, "No focus")
+        # A window can lose activation before its script accepts it as the active window.
+        manager = script_manager.get_manager()
+        script = manager.get_active_script()
+        if script is None or (script.app is not None and not manager.is_sleep_mode_active()):
+            manager.set_active_script(manager.get_default_script(), "No focus")
             braille_presenter.get_presenter().disable_braille()
 
         return False
@@ -870,7 +876,6 @@ class EventManager:
             debug.print_tokens(debug.LEVEL_INFO, tokens, False)
             with self._gidle_lock:
                 if self._event_queue.empty():
-                    GLib.timeout_add(2500, self._on_no_focus)
                     self._gidle_id = 0
                     rerun = False  # destroy and don't call again
         except queue.Empty:
@@ -887,6 +892,9 @@ class EventManager:
 
         if not rerun:
             braille.clear_cache()
+            # Give the next window's activation and focus events a chance to arrive first.
+            if focus_manager.get_manager().focus_and_window_are_unknown():
+                GLib.idle_add(self._on_no_focus, priority=GLib.PRIORITY_LOW)
         return rerun
 
     def register_event_observer(

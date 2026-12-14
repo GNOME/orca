@@ -80,7 +80,12 @@ if TYPE_CHECKING:
 def show_app_preferences_gui(current_script: default.Script) -> bool:
     """Shows the application-specific preferences window."""
 
-    ui = OrcaSetupGUI(current_script)
+    app_name = AXObject.get_name(current_script.app)
+    if not app_name:
+        presentation_manager.get_manager().present_message(messages.APP_PREFERENCES_UNAVAILABLE)
+        return True
+
+    ui = OrcaSetupGUI(current_script, app_name)
     ui.show_gui()
     return True
 
@@ -124,7 +129,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         "object:property-change:accessible-description",
     )
 
-    def __init__(self, script: default.Script) -> None:
+    def __init__(self, script: default.Script, app_name: str | None = None) -> None:
         if OrcaSetupGUI.WINDOW is not None:
             return
 
@@ -140,9 +145,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         self._profile_name: str = profile_manager.get_manager().get_active_profile()
         self.script = script
-        self._app_name: str | None = None
-        if script.app is not None:
-            self._app_name = AXObject.get_name(script.app) or None
+        self._app_name = app_name
         self._current_page_title: str = ""
         self._current_panel_id: str | None = None
         self._original_profile: str = profile_manager.get_manager().get_active_profile()

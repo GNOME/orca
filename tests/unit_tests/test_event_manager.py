@@ -172,7 +172,7 @@ class TestEventManager:
         ax_utilities_mock.is_defunct = test_context.Mock(return_value=False)
         ax_utilities_mock.is_application_in_desktop = test_context.Mock(return_value=True)
         ax_utilities_mock.is_iconified = test_context.Mock(return_value=False)
-        ax_utilities_mock.is_mutter_x11_frames = test_context.Mock(return_value=False)
+        ax_utilities_mock.AXUtilities.is_mutter_x11_frames = test_context.Mock(return_value=False)
 
         glib_mock = test_context.Mock()
         glib_mock.idle_add = test_context.Mock(return_value=123)
@@ -864,10 +864,17 @@ class TestEventManager:
         test_context.patch("orca.event_manager.AXUtilities.is_section", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.manages_descendants", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.get_application", return_value=mock_app)
-        test_context.patch("orca.event_manager.AXUtilities.is_mutter_x11_frames", return_value=True)
+        test_context.patch(
+            "orca.event_manager.AXUtilities.is_mutter_x11_frames",
+            side_effect=lambda app: app is mock_app,
+        )
         test_context.patch("orca.event_manager.AXObject.get_attribute", return_value=None)
         test_context.patch("orca.event_manager.focus_manager.get_manager", return_value=focus_mgr)
         manager._event_history = {}
+        assert manager._ignore(mock_event) is True
+
+        mock_event.type = "window:activate"
+        mock_event.sender = mock_app
         assert manager._ignore(mock_event) is True
 
     @pytest.mark.parametrize(

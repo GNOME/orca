@@ -1864,6 +1864,11 @@ PUNCTUATION_SOME_BRIEF = C_("spoken punctuation", "Some")
 # spoken, or Some will be spoken.
 PUNCTUATION_SOME_FULL = _("Punctuation level set to some.")
 
+# Translators: Orca lets users customize screen reader settings for a specific
+# application. This message is presented when the user asks to open those
+# preferences but Orca cannot identify the current application.
+APP_PREFERENCES_UNAVAILABLE = _("Cannot open preferences for an unknown application.")
+
 # Translators: This message is presented to the user when Orca's preferences
 # have been reloaded.
 SETTINGS_RELOADED = _("Screen reader settings reloaded.")

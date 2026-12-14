@@ -121,6 +121,7 @@ orca_integration_tests = {
     'integration_tests/core/test_browser_accessibility.py',
     'integration_tests/core/test_dbus_with_orca.py',
     'integration_tests/core/test_gsettings.py',
+    'integration_tests/core/test_inaccessible_app.py',
     'integration_tests/core/test_learn_mode.py',
   ],
   'caja': ['integration_tests/file_manager/test_caja.py'],

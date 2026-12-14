@@ -1739,9 +1739,9 @@ class BraillePresenter(Extension):
         braille.check_braille_setting()
 
     def disable_braille(self) -> None:
-        """Idles or shuts down braille output if enabled."""
+        """Discards the previous window's content and idles or shuts down braille output."""
 
-        braille.disable_braille()
+        braille.disable_braille(clear_content=True)
 
     def set_brlapi_priority(self, high: bool = False) -> None:
         """Sets the BrlAPI priority level.

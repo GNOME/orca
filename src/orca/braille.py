@@ -2144,11 +2144,17 @@ def _enable_braille() -> None:
                 return
 
 
-def disable_braille() -> None:
-    """Idle or shut down braille output if enabled."""
+def disable_braille(*, clear_content: bool = False) -> None:
+    """Idle or shut down braille output, optionally discarding the previous window's content."""
 
     tokens = ["BRAILLE: Disabling braille. BrlAPI running:", _STATE.brlapi_running]
     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+
+    if clear_content and _STATE.lines:
+        kill_flash(restore_saved=False)
+        _STATE.saved = None
+        _clear()
+        _reset_last_text_info()
 
     if not _STATE.enable_braille:
         _cancel_brlapi_retry()

@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.integration_tests import helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -49,5 +50,33 @@ def test_learn_mode_announces_orca_t_binding(gtk_text_view: NativeAppSession) ->
 
     keyboard.press_key(keyboard.KEYSYM_ESCAPE)
     keyboard.release_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Exiting learn mode")
+    session.reader.wait_for_braille("Exiting learn mode")
+
+
+@pytest.mark.native_app
+def test_exit_learn_mode_after_closing_preferences(gtk_text_view: NativeAppSession) -> None:
+    """Orca announces entering and exiting learn mode as Preferences closes."""
+
+    session = gtk_text_view
+    session.reader.reset()
+    session.orca.press_orca_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Screen Reader Preferences")
+
+    keyboard.tap_key(keyboard.KEYSYM_F10)
+    session.reader.wait_for_speech("Options")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.wait_for_speech("Help")
+    for _ in range(4):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.wait_for_speech("Cancel")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+
+    session.orca.press_orca_key(keyboard.KEYSYM_H)
+    session.reader.wait_for_speech("Entering learn mode")
+    session.reader.wait_for_braille("Learn mode")
+
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     session.reader.wait_for_speech("Exiting learn mode")
     session.reader.wait_for_braille("Exiting learn mode")
