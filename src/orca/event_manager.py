@@ -294,10 +294,14 @@ class EventManager:
             and event.detail1
         ):
 
-            def deactivated(obj: Atspi.Accessible) -> bool:
-                return self._latest_event.get(("window:deactivate", hash(obj)), -1) > counter
+            def still_deactivated(obj: Atspi.Accessible) -> bool:
+                key = hash(obj)
+                deactivation = self._latest_event.get(("window:deactivate", key), -1)
+                if deactivation <= counter:
+                    return False
+                return self._latest_event.get(("window:activate", key), -1) < deactivation
 
-            if AXUtilities.find_ancestor_inclusive(event.source, deactivated):
+            if AXUtilities.find_ancestor_inclusive(event.source, still_deactivated):
                 tokens = ["EVENT MANAGER: Ignoring", event, "because its window lost activation"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return event
