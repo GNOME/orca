@@ -158,6 +158,32 @@ def test_vim_line_navigation_from_bottom_row_omits_the_ruler(
 
 
 @pytest.mark.native_app
+def test_return_caret_to_vim(terminal_vim_pages: NativeAppSession) -> None:
+    """Up in Vim presents the line just read with Orca's caret navigation."""
+
+    session = terminal_vim_pages
+    terminal_helpers.settle(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["line 02\n"]
+    assert brailled[-1] == helpers.BrailleLine(1, "line 02", "line 02", "\x00" * 7)
+
+    for message in (_ORCA_CONTROLS, _APP_CONTROLS):
+        session.orca.press_orca_key(keyboard.KEYSYM_F12)
+        assert helpers.capture(session)[0] == [message]
+        keyboard.tap_key(keyboard.KEYSYM_UP)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["line 01\n"]
+        assert brailled[-1] == helpers.BrailleLine(1, "line 01", "line 01", "\x00" * 7)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["line 02\n"]
+    assert brailled[-1] == helpers.BrailleLine(1, "line 02", "line 02", "\x00" * 7)
+
+
+@pytest.mark.native_app
 def test_shell_history_recall_speaks_the_recalled_command(
     terminal_shell: NativeAppSession,
 ) -> None:

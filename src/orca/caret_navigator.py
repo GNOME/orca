@@ -389,6 +389,10 @@ class CaretNavigator(Extension):
             manager = focus_manager.get_manager()
             if not script.utilities.should_clear_caret_position_by_document():
                 manager.clear_caret_position(script)
+                # Reading with Orca's caret doesn't move the terminal's cursor.
+                focus = manager.get_locus_of_focus()
+                if AXUtilities.is_terminal(focus):
+                    manager.set_last_cursor_position(focus, AXText.get_caret_offset(focus))
             elif (document := script.utilities.active_document()) is not None:
                 manager.clear_caret_position(script, document)
 

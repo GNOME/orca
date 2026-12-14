@@ -333,15 +333,21 @@ class EventUtilities:
         return start <= event.detail1 and event.detail1 + event.detail2 <= end
 
     @staticmethod
-    def _terminal_caret_line_is_redundant(obj: Atspi.Accessible) -> bool:
-        """Returns True if the caret's line in obj was already presented via a repaint."""
+    def _terminal_caret_line_is_redundant(
+        obj: Atspi.Accessible, line: str, start: int, end: int
+    ) -> bool:
+        """Returns True if a repaint presented the line or the cursor stayed on it."""
 
-        # A repaint shifts the contents out from under the offset _did_line_change saved.
-        repaint_line = EventUtilities._get_terminal_line_navigation_repaint_line(obj)
-        if repaint_line == AXText.get_line_at_offset(obj)[0]:
+        if EventUtilities._get_terminal_line_navigation_repaint_line(obj) == line:
             return True
 
-        return not EventUtilities._did_line_change(obj)
+        last_obj, last_offset = focus_manager.get_manager().get_last_cursor_position()
+        if obj != last_obj:
+            return True
+        if not line or last_offset < start:
+            return False
+        # If the status line shrank, the old offset can be past the end of the terminal.
+        return last_offset < end or end == AXText.get_character_count(obj)
 
     @staticmethod
     def _is_terminal_scrolling_repaint(event: Atspi.Event) -> bool:
@@ -520,16 +526,6 @@ class EventUtilities:
         )
 
     @staticmethod
-    def _did_line_change(obj: Atspi.Accessible) -> bool:
-        """Returns True if the last known line in obj differs from the current line."""
-
-        last_obj, last_offset = focus_manager.get_manager().get_last_cursor_position()
-        if obj != last_obj:
-            return False
-
-        return not AXUtilitiesText.offset_is_on_current_line(obj, last_offset)
-
-    @staticmethod
     def _get_obj_type_reason_or_none(event: Atspi.Event) -> TextEventReason | None:
         """Returns the reason if obj-type or event-type dictates one, else None to continue."""
 
@@ -671,7 +667,7 @@ class EventUtilities:
             return TextEventReason.SEARCH_PRESENTABLE
         is_terminal = AXUtilitiesRole.is_terminal(obj)
         if is_terminal:
-            line, _start, _end = AXText.get_line_at_offset(obj)
+            line, start, end = AXText.get_line_at_offset(obj)
             if EventUtilities._is_terminal_escape_sequence(line):
                 return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
         if (
@@ -694,7 +690,7 @@ class EventUtilities:
                 result == TextEventReason.NAVIGATION_BY_PAGE
                 or (
                     result == TextEventReason.NAVIGATION_BY_LINE
-                    and EventUtilities._terminal_caret_line_is_redundant(obj)
+                    and EventUtilities._terminal_caret_line_is_redundant(obj, line, start, end)
                 )
             ):
                 result = TextEventReason.AUTO_INSERTION_UNPRESENTABLE
