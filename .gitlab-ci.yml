@@ -133,6 +133,7 @@ unit-tests:
 integration-tests-base:
   extends: .integration-tests
   allow_failure: false
+  timeout: 2h
   script:
     - python3 -c 'from PyQt5.QtCore import qVersion; print("Qt5", qVersion())'
     - python3 -c 'from PySide6.QtCore import qVersion; print("Qt6", qVersion())'

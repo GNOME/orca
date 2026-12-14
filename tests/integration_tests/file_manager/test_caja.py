@@ -117,6 +117,29 @@ def test_expansion_state(caja: FileManagerSession, expanded: bool) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize("caja", ["list"], indirect=True)
+@pytest.mark.xfail(
+    reason="Caja exposes a loading placeholder: https://github.com/mate-desktop/caja/issues/1951",
+    raises=pytest.fail.Exception,
+    strict=True,
+)
+def test_item_count_on_expansion(caja: FileManagerSession) -> None:
+    """Orca announces 60 items when Right expands the folder and shows it expanded in braille."""
+
+    session = caja
+    file_manager_helpers.start_at_first_file(session)
+    for name in ("02 Nested", "03 Scrolling"):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        _assert_item(session, name)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert brailled and brailled[-1] == _item_braille(session, "03 Scrolling", expanded=True)
+    if spoken == ["expanded", "1 item"]:
+        pytest.fail("Orca counted the loading placeholder as the only item")
+    assert spoken == ["expanded", "60 items"]
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize("control", [False, True])
 @pytest.mark.parametrize("caja", ["icon", "list"], indirect=True)
 def test_arrow_navigation(caja: FileManagerSession, control: bool) -> None:
