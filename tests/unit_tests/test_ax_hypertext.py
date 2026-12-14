@@ -201,6 +201,20 @@ class TestAXHypertext:
         result = AXHypertext.get_link_uri(mock_accessible, 0)
         assert result == ""
 
+    def test_get_link_uri_with_none_hyperlink(self, test_context: OrcaTestContext) -> None:
+        """Test AXHypertext.get_link_uri when get_hyperlink returns None."""
+
+        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
+        self._setup_dependencies(test_context)
+        from orca.ax_hypertext import AXHypertext
+
+        test_context.patch(
+            "orca.ax_hypertext.Atspi.Accessible.get_hyperlink",
+            return_value=None,
+        )
+        result = AXHypertext.get_link_uri(mock_accessible, 0)
+        assert result == ""
+
     def test_get_link_uri_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXHypertext.get_link_uri handles GLib.GError."""
 

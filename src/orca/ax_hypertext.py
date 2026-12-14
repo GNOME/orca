@@ -80,6 +80,10 @@ class AXHypertext:
 
         try:
             link = Atspi.Accessible.get_hyperlink(obj)
+            if link is None:
+                tokens = ["AXHypertext: Couldn't get hyperlink for", obj]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                return ""
             uri = Atspi.Hyperlink.get_uri(link, index)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_link_uri:", error]
