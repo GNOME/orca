@@ -32,11 +32,10 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 from . import debug
-from .ax_object import AXObject
 
 
 class AXCollection:
-    """Wrapper for the Atspi.Collection interface."""
+    """Wrapper for Atspi.Collection. Callers must check AXObject.supports_collection() first."""
 
     # Too many arguments and too many local variables.
     # This function wraps Atspi.MatchRule.new which has all the arguments.
@@ -108,11 +107,6 @@ class AXCollection:
     ) -> list[Atspi.Accessible]:
         """Returns a list of objects matching the specified rule."""
 
-        if not AXObject.supports_collection(obj):
-            tokens = ["AXCollection:", obj, "does not implement this interface."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return []
-
         if rule is None:
             return []
 
@@ -143,11 +137,6 @@ class AXCollection:
         order: Atspi.CollectionSortOrder = Atspi.CollectionSortOrder.CANONICAL,
     ) -> Atspi.Accessible | None:
         """Returns the first object matching the specified rule."""
-
-        if not AXObject.supports_collection(obj):
-            tokens = ["AXCollection:", obj, "does not implement this interface."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return None
 
         if rule is None:
             return None

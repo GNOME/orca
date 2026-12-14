@@ -893,22 +893,17 @@ class SpellCheckPresenter:
         if not self._could_be_spellcheck_window(window, app_name):
             return None, None, None
 
-        error_widget = AXUtilities.find_descendant(
-            window,
+        predicates = [
             lambda obj: self._could_be_error_widget(obj, app_name),
-        )
-        suggestions_list = AXUtilities.find_descendant(
-            window,
             lambda obj: self._could_be_suggestions_list(obj, app_name),
+        ]
+        if app_name != "soffice":
+            predicates.append(lambda obj: self._could_be_change_to_entry(obj, app_name))
+
+        error_widget, suggestions_list, *entries = AXUtilities.get_first_matching_descendants(
+            window, *predicates
         )
-        change_to_entry = (
-            None
-            if app_name == "soffice"
-            else AXUtilities.find_descendant(
-                window,
-                lambda obj: self._could_be_change_to_entry(obj, app_name),
-            )
-        )
+        change_to_entry = entries[0] if entries else None
 
         # soffice: errorsentence ID is on panel; get text child if needed
         if error_widget is not None and not AXObject.supports_text(error_widget):

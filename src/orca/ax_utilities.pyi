@@ -53,6 +53,10 @@ class AXUtilities:
     @staticmethod
     def get_unfocused_alerts_and_dialogs(obj: Atspi.Accessible) -> list[Atspi.Accessible]: ...
     @staticmethod
+    def contains_child(obj: Atspi.Accessible, child: Atspi.Accessible) -> bool: ...
+    @staticmethod
+    def find_window_with_descendant(child: Atspi.Accessible) -> Atspi.Accessible | None: ...
+    @staticmethod
     def get_all_widgets(
         obj: Atspi.Accessible,
         must_be_showing_and_visible: bool = True,
@@ -88,6 +92,18 @@ class AXUtilities:
     def get_table_cell(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
     def get_table_cell_or_header(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
+    @staticmethod
+    def get_descendant_with_role(
+        obj: Atspi.Accessible,
+        roles: list[Atspi.Role],
+        pred: Callable[[Atspi.Accessible], bool],
+    ) -> Atspi.Accessible | None: ...
+    @staticmethod
+    def get_first_matching_descendants(
+        obj: Atspi.Accessible, *predicates: Callable[[Atspi.Accessible], bool]
+    ) -> list[Atspi.Accessible | None]: ...
+    @staticmethod
+    def get_descendant_with_name_or_text(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
     def get_descendant_supporting_text(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
@@ -233,8 +249,6 @@ class AXUtilities:
     # From ax_utilities_application.py
     @staticmethod
     def application_as_string(obj: Atspi.Accessible) -> str: ...
-    @staticmethod
-    def find_window_with_descendant(child: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
     def get_all_applications(
         must_have_window: bool = False,
@@ -1081,6 +1095,8 @@ class AXUtilities:
     ) -> bool: ...
 
     # From ax_utilities_collection.py
+    @staticmethod
+    def find_all_objects(root: Atspi.Accessible) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_with_role(
         root: Atspi.Accessible,

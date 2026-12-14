@@ -34,11 +34,6 @@ import time
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING, NamedTuple
 
-import gi
-
-gi.require_version("Atspi", "2.0")
-from gi.repository import Atspi
-
 from . import (
     ax_cache_manager,
     debug,
@@ -51,7 +46,6 @@ from .ax_object import AXObject
 from .ax_selection import AXSelection
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
-from .ax_utilities_collection import AXUtilitiesCollection
 from .ax_utilities_component import AXUtilitiesComponent
 from .ax_utilities_object import AXUtilitiesObject
 from .ax_utilities_relation import AXUtilitiesRelation
@@ -64,6 +58,11 @@ from .enums import ActivePresentationMode, CaretSetReason, TextEventReason, Text
 
 if TYPE_CHECKING:
     from collections.abc import Hashable
+
+    import gi
+
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
 
     from .input_event import InputEvent
 
@@ -1402,19 +1401,7 @@ class EventUtilities:
         if AXUtilitiesRole.is_list_item(event.source):
             # Inspired by Firefox's downloads list in which the list item's name changes to show
             # download progress. It's super chatty and stomps on the progress bar announcements.
-            if AXObject.supports_collection(event.source):
-                has_progress_bar = (
-                    AXUtilitiesCollection.find_first_with_role(
-                        event.source, [Atspi.Role.PROGRESS_BAR]
-                    )
-                    is not None
-                )
-            else:
-                has_progress_bar = (
-                    AXUtilitiesObject.find_descendant(event.source, AXUtilitiesRole.is_progress_bar)
-                    is not None
-                )
-            if has_progress_bar:
+            if AXUtilities.get_progress_bar(event.source) is not None:
                 msg = "EVENT UTILITIES: The list item contains a progress bar."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 EventUtilities._CACHE.ignore_name_changes_for(event.source)
@@ -1557,9 +1544,7 @@ class EventUtilities:
                 )
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
-            text_input = AXUtilitiesObject.find_descendant(
-                event.source, AXUtilitiesRole.is_text_input
-            )
+            text_input = AXUtilities.get_text_input(event.source)
             if text_input is not None and AXUtilitiesState.is_focused(text_input):
                 msg = "EVENT UTILITIES: Combo box text input is focused; not a user selection."
                 debug.print_message(debug.LEVEL_INFO, msg, True)

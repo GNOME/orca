@@ -2402,16 +2402,14 @@ class Utilities(script_utilities.Utilities):
         if not entry_name:
             return False
 
-        def _is_match(x):
-            string = AXText.get_all_text(x).strip()
-            if entry_name != string:
-                return False
-            return AXUtilities.is_section(x) or AXUtilities.is_static(x)
+        def matches_name(x: Atspi.Accessible) -> bool:
+            return AXText.get_all_text(x).strip() == entry_name
 
-        if _is_match(obj):
+        roles = [Atspi.Role.SECTION, Atspi.Role.STATIC]
+        if AXObject.get_role(obj) in roles and matches_name(obj):
             return True
 
-        return AXUtilities.find_descendant(obj, _is_match) is not None
+        return AXUtilities.get_descendant_with_role(obj, roles, matches_name) is not None
 
     def is_link(self, obj: Atspi.Accessible) -> bool:
         if not obj:
@@ -2768,7 +2766,8 @@ class Utilities(script_utilities.Utilities):
         if AXUtilities.is_text_input(obj):
             rv = False
         elif AXUtilities.is_multi_line_entry(obj):
-            rv = AXUtilities.find_descendant(obj, has_text_block_role) is not None
+            roles = list(AXUtilities.get_text_block_roles())
+            rv = AXUtilities.get_descendant_with_role(obj, roles, has_text_block_role) is not None
         elif AXUtilities.is_editable(obj):
             rv = has_text_block_role(obj) or self.is_link(obj)
         elif not self.is_document(obj):

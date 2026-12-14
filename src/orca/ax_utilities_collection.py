@@ -46,7 +46,13 @@ if TYPE_CHECKING:
 
 
 class AXUtilitiesCollection:
-    """Utilities for finding accessible objects via the collection interface."""
+    """Callers must check AXObject.supports_collection() on the search root first."""
+
+    @staticmethod
+    def find_all_objects(root: Atspi.Accessible) -> list[Atspi.Accessible]:
+        """Returns all descendants of root in tree order."""
+
+        return AXCollection.get_all_matches(root, AXCollection.create_match_rule())
 
     @staticmethod
     def _apply_predicate(

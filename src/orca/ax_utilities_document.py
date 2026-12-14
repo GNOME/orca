@@ -32,6 +32,7 @@ from gi.repository import Atspi
 from . import debug, messages
 from .ax_collection import AXCollection
 from .ax_document import AXDocument
+from .ax_object import AXObject
 from .ax_utilities_hypertext import AXUtilitiesHypertext
 from .ax_utilities_role import AXUtilitiesRole
 from .ax_utilities_state import AXUtilitiesState
@@ -247,6 +248,9 @@ class AXUtilitiesDocument:
             "unvisited_links": 0,
             "visited_links": 0,
         }
+
+        if not AXObject.supports_collection(document):
+            return result
 
         roles = [
             Atspi.Role.HEADING,

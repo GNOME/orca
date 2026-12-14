@@ -354,6 +354,40 @@ class AXUtilities:
         return result
 
     @staticmethod
+    def contains_child(obj: Atspi.Accessible, child: Atspi.Accessible) -> bool:
+        """Returns True if child is a descendant of obj, even if its parent chain is broken."""
+
+        if AXObject.supports_collection(obj):
+            matches = AXUtilitiesCollection.find_all_with_role(obj, [AXObject.get_role(child)])
+            result = child in matches
+            if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
+                return result
+
+        return AXUtilitiesObject.find_descendant(obj, lambda x: x == child) is not None
+
+    @staticmethod
+    def find_window_with_descendant(child: Atspi.Accessible) -> Atspi.Accessible | None:
+        """Finds the window containing child when its parent chain is broken."""
+
+        if not AXObject.is_valid(child):
+            return None
+
+        app = AXUtilitiesApplication.get_application(child)
+        if app is None:
+            return None
+
+        for window in AXObject.iter_children(app):
+            if AXUtilities.contains_child(window, child):
+                tokens = ["AXUtilities:", window, "contains", child]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                return window
+
+            tokens = ["AXUtilities:", window, "does not contain", child]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+
+        return None
+
+    @staticmethod
     def get_all_widgets(
         obj: Atspi.Accessible,
         must_be_showing_and_visible: bool = True,
@@ -461,6 +495,8 @@ class AXUtilities:
             while result is not None and (
                 AXUtilities.is_layout_only(result) or AXUtilitiesRole.is_split_pane(result)
             ):
+                if not AXObject.supports_collection(result):
+                    break
                 descendant = AXUtilitiesCollection.find_focused_object(result)
                 if descendant is None or descendant == result:
                     break
@@ -595,6 +631,55 @@ class AXUtilities:
                 return result
 
         return AXUtilitiesObject.find_descendant(obj, AXUtilitiesRole.is_table_cell_or_header)
+
+    @staticmethod
+    def get_descendant_with_role(
+        obj: Atspi.Accessible,
+        roles: list[Atspi.Role],
+        pred: Callable[[Atspi.Accessible], bool],
+    ) -> Atspi.Accessible | None:
+        """Returns the first descendant with one of the specified roles that matches pred."""
+
+        if AXObject.supports_collection(obj):
+            matches = AXUtilitiesCollection.find_all_with_role(obj, roles)
+            result = next((child for child in matches if pred(child)), None)
+            if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
+                return result
+
+        return AXUtilitiesObject.find_descendant(
+            obj, lambda child: AXObject.get_role(child) in roles and pred(child)
+        )
+
+    @staticmethod
+    def get_first_matching_descendants(
+        obj: Atspi.Accessible, *predicates: Callable[[Atspi.Accessible], bool]
+    ) -> list[Atspi.Accessible | None]:
+        """Returns the first descendant matching each predicate, in predicate order."""
+
+        if AXObject.supports_collection(obj):
+            matches = AXUtilitiesCollection.find_all_objects(obj)
+            result = [
+                next((child for child in matches if pred(child)), None) for pred in predicates
+            ]
+            if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
+                return result
+
+        return [AXUtilitiesObject.find_descendant(obj, pred) for pred in predicates]
+
+    @staticmethod
+    def get_descendant_with_name_or_text(obj: Atspi.Accessible) -> Atspi.Accessible | None:
+        """Returns the first descendant of obj with a name or text."""
+
+        def is_match(child: Atspi.Accessible) -> bool:
+            return bool(AXObject.get_name(child) or AXText.get_all_text(child))
+
+        if AXObject.supports_collection(obj):
+            matches = AXUtilitiesCollection.find_all_objects(obj)
+            result = next((child for child in matches if is_match(child)), None)
+            if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
+                return result
+
+        return AXUtilitiesObject.find_descendant(obj, is_match)
 
     @staticmethod
     def get_descendant_supporting_text(obj: Atspi.Accessible) -> Atspi.Accessible | None:
@@ -1835,10 +1920,7 @@ class AXUtilities:
         if AXUtilitiesText.has_presentable_text(obj):
             return obj
 
-        def pred(x: Atspi.Accessible) -> bool:
-            return bool(AXObject.get_name(x) or AXText.get_all_text(x))
-
-        child = AXUtilitiesObject.find_descendant(obj, pred)
+        child = AXUtilities.get_descendant_with_name_or_text(obj)
         if child is not None:
             return child
 
@@ -1879,6 +1961,20 @@ class AXUtilities:
         return result
 
 
+def _wrap_collection_search(method: Callable) -> Callable:
+    """Checks Collection support for searches exposed through AXUtilities."""
+
+    returns_list = method.__name__.startswith("find_all_")
+
+    @functools.wraps(method)
+    def search(root: Atspi.Accessible, *args: Any, **kwargs: Any) -> Any:
+        if not AXObject.supports_collection(root):
+            return [] if returns_list else None
+        return method(root, *args, **kwargs)
+
+    return search
+
+
 for method_name, method in inspect.getmembers(AXUtilitiesAction, predicate=inspect.isfunction):
     setattr(AXUtilities, method_name, method)
 
@@ -1902,7 +1998,7 @@ for method_name, method in inspect.getmembers(AXUtilitiesSelection, predicate=in
 
 for method_name, method in inspect.getmembers(AXUtilitiesCollection, predicate=inspect.isfunction):
     if method_name.startswith("find"):
-        setattr(AXUtilities, method_name, method)
+        setattr(AXUtilities, method_name, _wrap_collection_search(method))
 
 for method_name, method in inspect.getmembers(AXUtilitiesMath, predicate=inspect.isfunction):
     setattr(AXUtilities, method_name, method)

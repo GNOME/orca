@@ -426,15 +426,15 @@ class AXEventSynthesizer:
             time.sleep(0.05)
             if is_match(obj):
                 return obj
-            if AXObject.supports_collection(root):
-                if candidates is None:
-                    candidates = AXUtilitiesCollection.find_all_with_role(root, [snapshot.role])
-                    tokens = [
-                        "AXEventSynthesizer:",
-                        len(candidates),
-                        "role-matched candidates for replacement search.",
-                    ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            if candidates is None and AXObject.supports_collection(root):
+                candidates = AXUtilitiesCollection.find_all_with_role(root, [snapshot.role])
+                tokens = [
+                    "AXEventSynthesizer:",
+                    len(candidates),
+                    "role-matched candidates for replacement search.",
+                ]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            if candidates is not None:
                 match = next((c for c in candidates if is_match(c)), None)
             else:
                 match = AXUtilities.find_descendant(root, is_match)
