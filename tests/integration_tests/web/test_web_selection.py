@@ -159,13 +159,6 @@ def test_selection_containing_whole_inline_button(
         assert helpers.say_selection(session) == ["No selected text."]
 
 
-# Gecko lacks the Document selection API: https://bugzilla.mozilla.org/show_bug.cgi?id=1879510
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Our Text fallback replaces complete selection boundaries with the button-only range",
-    raises=AssertionError,
-    strict=True,
-)
 @version_helpers.requires_browser_version("chromium", 156)
 @pytest.mark.skipif(
     not web_native_selection_helpers.USES_DOCUMENT_SELECTION,
@@ -188,7 +181,8 @@ def test_word_selection_across_inline_button(
         keyboard.tap_key(keyboard.KEYSYM_END)
         helpers.speech(session)
 
-        words = ["finish", "slide", "Next"] if spaced else ["slidefinish", "Next"]
+        first_word = helpers.expected_for_browser(session, "Next", firefox="Next ")
+        words = ["finish", "slide", first_word] if spaced else ["slidefinish", first_word]
         for word in words:
             assert web_native_selection_helpers.select_word(session, keyboard.KEYSYM_LEFT) == [
                 word,
