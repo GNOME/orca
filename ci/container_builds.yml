@@ -6,7 +6,7 @@ include:
 
 variables:
   # Bump the tag when changing image contents or dependency checks.
-  BASE_TAG: "2026-12-11.1-main"
+  BASE_TAG: "2026-12-14.1-main"
   FDO_UPSTREAM_REPO: "gnome/orca"
 
 .orca_opensuse_tumbleweed_x86_64:
@@ -88,6 +88,7 @@ opensuse-container@x86_64:
       typelib-1_0-Vte-2_91
       typelib-1_0-Vte-3_91
       vim
+      xterm
       xvfb-run
       yelp-devel
       yelp-tools

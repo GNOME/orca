@@ -237,6 +237,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_caret_selection.py',
     'integration_tests/web/test_web_mixed_line_heights.py',
     'integration_tests/web/test_web_navigation.py',
+    'integration_tests/web/test_web_inaccessible_app.py',
     'integration_tests/web/test_web_word_boundaries.py',
     'integration_tests/web/test_web_language_switching.py',
     'integration_tests/web/test_web_table_navigation.py',

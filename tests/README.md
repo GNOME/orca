@@ -12,6 +12,7 @@ cause skips; others cause import or setup failures. Tests which launch Orca need
 build of the version being tested.
 
 * Xvfb and `python-xlib`.
+* `xterm` for testing Orca's behavior in inaccessible applications.
 * `pgrep` (from procps) and `fusermount`.
 * The DejaVu Serif, DejaVu Sans, and DejaVu Sans Mono fonts, and the PangoCairo typelib.
 * `dbus-run-session`, `gdbus`, and `dbus-update-activation-environment`.

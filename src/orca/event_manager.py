@@ -118,6 +118,7 @@ class EventManager:
         self._listener: Atspi.EventListener = Atspi.EventListener.new(self._enqueue_object_event)
         self._event_history: dict[str, tuple[int | None, int | None, float]] = {}
         self._latest_event: dict[tuple[str, int], int] = {}
+        self._last_window_deactivation = -1
         dbus_service.get_remote_controller().register_decorated_module("EventManager", self)
         debug.print_message(debug.LEVEL_INFO, "Event manager initialized", True)
 
@@ -285,6 +286,21 @@ class EventManager:
 
         if not event_is_skippable_sibling and not event_is_window:
             return None
+
+        # A window deactivation can overtake an earlier focus gain in that window.
+        if (
+            event_is_skippable_sibling
+            and 0 <= counter < self._last_window_deactivation
+            and event.detail1
+        ):
+
+            def deactivated(obj: Atspi.Accessible) -> bool:
+                return self._latest_event.get(("window:deactivate", hash(obj)), -1) > counter
+
+            if AXUtilities.find_ancestor_inclusive(event.source, deactivated):
+                tokens = ["EVENT MANAGER: Ignoring", event, "because its window lost activation"]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                return event
 
         def is_same(x):
             return (
@@ -776,12 +792,15 @@ class EventManager:
         with self._gidle_lock:
             counter = next(self._counter)
             self._event_queue.put((priority, counter, e, script))
-            key = (script, e.type)
+            event_type = e.type
+            key = (script, event_type)
             if key not in self._pending_events:
                 self._pending_events[key] = {}
             self._pending_events[key][counter] = e
-            if e.type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
-                self._latest_event[(e.type, hash(e.source))] = counter
+            if event_type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
+                self._latest_event[(event_type, hash(e.source))] = counter
+                if event_type == "window:deactivate":
+                    self._last_window_deactivation = counter
             if not self._gidle_id:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
         tokens = ["EVENT MANAGER: Queued", e, "priority:", priority.name, ", counter:", counter]

@@ -26,6 +26,7 @@ import contextlib
 import glob
 import os
 import shutil
+import subprocess
 import time
 from typing import TYPE_CHECKING, NamedTuple, TypeVar
 
@@ -36,10 +37,11 @@ from orca.output_reader import BrailleRecord, SpeechRecord
 from . import version_helpers
 from .apps import browser, gtk
 from .apps.browser import BROWSERS
-from .harness import keyboard
+from .harness import keyboard, sandbox
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from pathlib import Path
 
     from .orca_fixtures import BrowserSession, NativeAppSession
 
@@ -279,6 +281,26 @@ def focus_window(title_prefix: str) -> None:
         raise RuntimeError(f"Window {title_prefix!r} did not appear")
     finally:
         connection.close()
+
+
+XTERM_TITLE = "Orca test terminal"
+
+
+@contextlib.contextmanager
+def xterm_window(tmp_path: Path) -> Iterator[None]:
+    """Opens and focuses a window without an accessible application."""
+
+    binary = shutil.which("xterm")
+    if binary is None:
+        pytest.skip("xterm is not installed")
+
+    argv = [binary, "-ut", "-T", XTERM_TITLE, "-e", "sleep", "60"]
+    with subprocess.Popen(argv, env=sandbox.build_sandbox_env(tmp_path)) as process:
+        try:
+            focus_window(XTERM_TITLE)
+            yield
+        finally:
+            process.terminate()
 
 
 def move_to_bottom(
