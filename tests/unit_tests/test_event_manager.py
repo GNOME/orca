@@ -1867,7 +1867,7 @@ class TestEventManager:
         manager._paused = False
         manager._gidle_id = 0  # No existing idle handler
         mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_event.type = "object:text-changed:insert"
+        mock_event.type = "object:text-caret-moved"
         mock_event.source = test_context.Mock()
         mock_app = test_context.Mock()
         mock_script = test_context.Mock()
@@ -1901,6 +1901,7 @@ class TestEventManager:
         # A newer event of the same type can have higher priority and leave the queue first.
         newer = test_context.Mock(spec=Atspi.Event)
         newer.type = mock_event.type
+        newer.source = mock_event.source
         test_context.patch_object(manager, "_get_priority", return_value=EventPriority.HIGHEST)
         manager._enqueue_object_event(newer)
         assert manager.get_queued_event(mock_script, mock_event.type) is newer
@@ -1910,8 +1911,10 @@ class TestEventManager:
         assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
         manager._dequeue_object_event()
         assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
+        assert manager._is_obsoleted_by(mock_event, 1) is mock_event
         manager._dequeue_object_event()
         assert manager.get_queued_event(mock_script, mock_event.type) is None
+        assert not manager._latest_event
 
         manager._enqueue_object_event(mock_event)
         manager.pause_queuing(clear_queue=True)

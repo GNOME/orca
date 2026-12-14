@@ -837,7 +837,6 @@ class EventManager:
     def _dequeue_object_event(self) -> bool:
         """Handles all object events destined for scripts."""
 
-        rerun = True
         try:
             with self._gidle_lock:
                 priority, counter, event, script = self._event_queue.get_nowait()
@@ -878,21 +877,19 @@ class EventManager:
                 "^^^^^\n",
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, False)
-            with self._gidle_lock:
-                if self._event_queue.empty():
-                    self._gidle_id = 0
-                    rerun = False  # destroy and don't call again
         except queue.Empty:
             msg = "EVENT MANAGER: Attempted dequeue, but the event queue is empty"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            with self._gidle_lock:
-                if self._event_queue.empty():
-                    self._gidle_id = 0
-                    rerun = False  # destroy and don't call again
         except Exception:  # pylint: disable=broad-except
             with self._gidle_lock:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
             raise
+
+        with self._gidle_lock:
+            rerun = not self._event_queue.empty()
+            if not rerun:
+                self._latest_event.clear()
+                self._gidle_id = 0
 
         if not rerun:
             braille.clear_cache()
