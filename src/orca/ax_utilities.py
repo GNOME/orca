@@ -139,21 +139,28 @@ class _AXUtilitiesCache:
             )
         }
 
-    def get_members(self, container: Atspi.Accessible | None) -> list[Atspi.Accessible] | None:
-        """Returns cached set members for container."""
+    def get_members(
+        self, container: Atspi.Accessible | None, child_count: int
+    ) -> list[Atspi.Accessible] | None:
+        """Returns cached members if the container still has the same number of children."""
 
         if self._members_cache is None:
             return None
 
-        return self._members_cache.get(ax_cache_manager.get_object_key(container), None)
+        cached = self._members_cache.get(ax_cache_manager.get_object_key(container), None)
+        if cached is None or cached[0] != child_count:
+            return None
+        return cached[1]
 
     def set_members(
-        self, container: Atspi.Accessible | None, members: list[Atspi.Accessible]
+        self, container: Atspi.Accessible | None, child_count: int, members: list[Atspi.Accessible]
     ) -> None:
         """Stores set members for container."""
 
         if self._members_cache is not None:
-            self._members_cache.put(ax_cache_manager.get_object_key(container), members)
+            self._members_cache.put(
+                ax_cache_manager.get_object_key(container), (child_count, members)
+            )
 
     def get_layout_only(self, obj: Atspi.Accessible) -> tuple[bool, str] | None:
         """Returns the cached layout-only decision for obj."""
@@ -1358,11 +1365,18 @@ class AXUtilities:
         return result
 
     @staticmethod
-    def get_set_members(obj: Atspi.Accessible) -> list[Atspi.Accessible]:
+    def get_set_members(
+        obj: Atspi.Accessible,
+        container: Atspi.Accessible | None = None,
+        child_count: int | None = None,
+    ) -> list[Atspi.Accessible]:
         """Returns the members of the container of obj."""
 
-        container = AXObject.get_parent_checked(obj)
-        result = AXUtilities._CACHE.get_members(container) or []
+        if container is None:
+            container = AXObject.get_parent_checked(obj)
+        if child_count is None:
+            child_count = AXObject.get_child_count(container)
+        result = AXUtilities._CACHE.get_members(container, child_count) or []
 
         if obj not in result:
             if result:
@@ -1370,7 +1384,7 @@ class AXUtilities:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
             result = AXUtilities._get_set_members(obj, container)
-            AXUtilities._CACHE.set_members(container, result)
+            AXUtilities._CACHE.set_members(container, child_count, result)
 
         # In a collapsed combobox, one can arrow to change the selection without showing
         # the items. In a listbox, items scrolled out of view lose the showing state but
@@ -1426,15 +1440,17 @@ class AXUtilities:
                 return -1
             if len(selected_children) == 1:
                 obj = selected_children[0]
+                parent = AXObject.get_parent_checked(obj)
 
         if AXUtilitiesRole.is_list(obj) or AXUtilitiesRole.is_list_box(obj):
             obj = AXUtilities.get_list_item(obj)
+            parent = AXObject.get_parent_checked(obj)
 
         child_count = AXObject.get_child_count(parent)
         if child_count > 500:
             return child_count
 
-        members = AXUtilities.get_set_members(obj)
+        members = AXUtilities.get_set_members(obj, parent, child_count)
         return len(members)
 
     @staticmethod
@@ -1494,10 +1510,12 @@ class AXUtilities:
             if len(selected_children) == 1:
                 obj = selected_children[0]
 
-        if AXObject.get_child_count(AXObject.get_parent(obj)) > 500:
+        parent = AXObject.get_parent_checked(obj)
+        child_count = AXObject.get_child_count(parent)
+        if child_count > 500:
             return AXObject.get_index_in_parent(obj)
 
-        members = AXUtilities.get_set_members(obj)
+        members = AXUtilities.get_set_members(obj, parent, child_count)
         return members.index(obj) if obj in members else -1
 
     @staticmethod

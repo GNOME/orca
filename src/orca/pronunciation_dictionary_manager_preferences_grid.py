@@ -46,8 +46,6 @@ from .help_metadata import (
 from .pronunciation_dictionary_manager_settings import PronunciationDictionarySettings
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from .pronunciation_dictionary_manager import PronunciationDictionaryManager
     from .scripts import default
 
@@ -151,7 +149,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
         self.attach(info_listbox, 0, row, 1, 1)
         row += 1
 
-        header_box, _add_button = orca_gui_helpers.create_heading_action_box(
+        header_box, self._add_button = orca_gui_helpers.create_heading_action_box(
             guilabels.PRONUNCIATION_DICTIONARY,
             "list-add-symbolic",
             guilabels.DICTIONARY_NEW_ENTRY,
@@ -164,6 +162,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
         # ListBox for pronunciation entries
         self._listbox = orca_gui_helpers.create_framed_listbox(
             selection_mode=Gtk.SelectionMode.SINGLE,
+            separators=True,
         )
 
         # Suppress pronunciation substitution while editing entries
@@ -173,88 +172,46 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
         scrolled_window = orca_gui_helpers.create_preferences_scrolled_window(self._listbox)
         self.attach(scrolled_window, 0, row, 1, 1)
 
-    def _create_two_label_row(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-        self,
-        left_label_text: str,
-        right_label_text: str,
-        edit_handler: Callable[[Gtk.Button], None] | None = None,
-        delete_handler: Callable[[Gtk.Button], None] | None = None,
-        include_top_separator: bool = True,
-        left_label_size_group: Gtk.SizeGroup | None = None,
-    ) -> Gtk.ListBoxRow:
-        """Create a single listbox row with two labels and optional edit/delete buttons."""
+    def _append_row(self) -> None:
+        """Adds the next pronunciation to the list."""
 
-        actions = []
-        if delete_handler:
-            actions.append(
-                orca_gui_helpers.ListRowAction(
-                    "delete",
-                    guilabels.DICTIONARY_DELETE,
-                    delete_handler,
-                    "user-trash-symbolic",
-                )
-            )
-        if edit_handler:
-            actions.append(
-                orca_gui_helpers.ListRowAction(
-                    "edit",
-                    guilabels.DIALOG_EDIT,
-                    edit_handler,
-                    "document-edit-symbolic",
-                )
-            )
-
-        row, _left_label, _right_label, action_buttons = orca_gui_helpers.create_action_list_row(
-            left_label_text,
-            right_label_text,
-            actions,
-            include_top_separator=include_top_separator,
-            primary_label_size_group=left_label_size_group,
+        assert self._listbox is not None
+        phrase, substitution = self._pronunciations[self._pending_build_index]
+        actions = [
+            orca_gui_helpers.ListRowAction(
+                "delete",
+                guilabels.DICTIONARY_DELETE,
+                self._on_delete_clicked,
+                "user-trash-symbolic",
+            ),
+            orca_gui_helpers.ListRowAction(
+                "edit", guilabels.DIALOG_EDIT, self._on_edit_clicked, "document-edit-symbolic"
+            ),
+        ]
+        row, phrase_label, substitution_label, _buttons = orca_gui_helpers.create_action_list_row(
+            phrase, substitution, actions, include_top_separator=False
         )
-
-        row.delete_button = action_buttons.get("delete")
-        row.edit_button = action_buttons.get("edit")
-
-        return row
-
-    def _create_row(
-        self,
-        phrase: str,
-        substitution: str,
-        row_index: int,
-        include_top_separator: bool = True,
-    ) -> Gtk.ListBoxRow:
-        """Create a ListBoxRow for a pronunciation entry."""
-
-        row = self._create_two_label_row(
-            phrase,
-            substitution,
-            edit_handler=self._on_edit_clicked,
-            delete_handler=self._on_delete_clicked,
-            include_top_separator=include_top_separator,
-        )
-
-        row.pronunciation_row_index = row_index
-
-        if row.edit_button:
-            row.edit_button.pronunciation_row_index = row_index
-
-        if row.delete_button:
-            row.delete_button.pronunciation_row_index = row_index
-
-        return row
+        row.phrase_label = phrase_label
+        row.substitution_label = substitution_label
+        self._listbox.add(row)
+        row.show_all()
+        self._pending_build_index += 1
 
     def _on_edit_clicked(self, button: Gtk.Button) -> None:
         """Handle edit button click."""
 
-        row_index = button.pronunciation_row_index
-        phrase, substitution = self._pronunciations[row_index]
-        self._show_edit_dialog(phrase, substitution, row_index)
+        row = button.get_ancestor(Gtk.ListBoxRow)
+        assert isinstance(row, Gtk.ListBoxRow)
+        phrase, substitution = self._pronunciations[row.get_index()]
+        self._show_edit_dialog(phrase, substitution, row)
 
     def _on_delete_clicked(self, button: Gtk.Button) -> None:
         """Handle delete button click."""
 
-        row_index = button.pronunciation_row_index
+        assert self._listbox is not None
+        row = button.get_ancestor(Gtk.ListBoxRow)
+        assert isinstance(row, Gtk.ListBoxRow)
+        row_index = row.get_index()
         phrase, _ = self._pronunciations[row_index]
         key = phrase.lower()
         if key in self._inherited_keys:
@@ -262,9 +219,21 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
             self._inherited_keys.discard(key)
         del self._pronunciations[row_index]
         self._has_unsaved_changes = True
-        self.refresh()
-
         self._present_message(messages.PRONUNCIATION_DELETED % phrase)
+        if not self._pronunciations:
+            self.refresh()
+            self._add_button.grab_focus()
+            return
+
+        self._listbox.remove(row)
+        self._pending_build_index -= 1
+        target = min(row_index, len(self._pronunciations) - 1)
+        if target == self._pending_build_index:
+            # The next entry would otherwise be added in a later batch.
+            self._append_row()
+        target_row = self._listbox.get_row_at_index(target)
+        self._listbox.select_row(target_row)
+        target_row.grab_focus()
 
     def _on_listbox_realize(self, _widget: Gtk.Widget) -> None:
         """Suppress pronunciation substitution while editing entries."""
@@ -364,7 +333,10 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                         return
                     self._pronunciations.append((phrase, substitution))
                     self._has_unsaved_changes = True
-                    self.refresh()
+                    if len(self._pronunciations) == 1:
+                        self.refresh()
+                    elif not self._pending_build_id:
+                        self._append_row()
             dlg.destroy()
 
         dialog.connect("response", on_response)
@@ -378,7 +350,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
         self,
         phrase: str,
         substitution: str,
-        row_index: int,
+        row: Gtk.ListBoxRow,
     ) -> None:
         """Show dialog to edit an existing pronunciation."""
 
@@ -443,9 +415,11 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                     if not self._validate_phrase(phrase_entry, new_phrase, phrase):
                         return
                     self._inherited_keys.discard(phrase.lower())
-                    self._pronunciations[row_index] = (new_phrase, new_substitution)
+                    self._pronunciations[row.get_index()] = (new_phrase, new_substitution)
                     self._has_unsaved_changes = True
-                    self.refresh()
+                    row.phrase_label.set_text(new_phrase)
+                    row.substitution_label.set_text(new_substitution)
+                    row.grab_focus()
             dlg.destroy()
 
         dialog.connect("response", on_response)
@@ -593,17 +567,8 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
             return False
 
         end = min(self._pending_build_index + self.BUILD_BATCH_SIZE, len(self._pronunciations))
-        for index in range(self._pending_build_index, end):
-            phrase, substitution = self._pronunciations[index]
-            row = self._create_row(
-                phrase,
-                substitution,
-                index,
-                include_top_separator=index > 0,
-            )
-            self._listbox.add(row)
-            row.show_all()
-        self._pending_build_index = end
+        while self._pending_build_index < end:
+            self._append_row()
 
         if end >= len(self._pronunciations):
             self._pending_build_id = 0

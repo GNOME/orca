@@ -173,7 +173,11 @@ class AXUtilities:
     @staticmethod
     def is_redundant_object(obj1: Atspi.Accessible, obj2: Atspi.Accessible) -> bool: ...
     @staticmethod
-    def get_set_members(obj: Atspi.Accessible) -> list[Atspi.Accessible]: ...
+    def get_set_members(
+        obj: Atspi.Accessible,
+        container: Atspi.Accessible | None = None,
+        child_count: int | None = None,
+    ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def get_sensitive_child_count(
         obj: Atspi.Accessible, max_children_to_check: int = 50

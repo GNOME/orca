@@ -533,6 +533,8 @@ def _separator_header_func(row: Gtk.ListBoxRow, before: Gtk.ListBoxRow | None, _
 
     if before is not None:
         row.set_header(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+    else:
+        row.set_header(None)
 
 
 def set_listbox_separators(listbox: Gtk.ListBox) -> None:

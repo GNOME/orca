@@ -53,15 +53,29 @@ def test_pronunciation_entry(preferences: NativeAppSession) -> None:
     _check_entry(session, "foo", "few")
 
     preferences_helpers.edit_pronunciation(session, "bar", "bear")
-    session.reader.wait_for_braille("Screen Reader Preferences, Pronunciation")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    title = "Screen Reader Preferences, Pronunciation, Default"
+    frame = f"orca application {title} frame"
+    assert spoken == [
+        title,
+        "List with 1 item",
+        "bar",
+        "bear",
+        "Delete button",
+        "Edit button",
+    ]
+    assert [line.full for line in brailled] == [
+        frame,
+        f"{frame} viewport viewport list box bar bear Delete button Edit button",
+    ]
     preferences_helpers.save_and_reopen(session)
     preferences_helpers.go_to_pronunciations(session)
     _check_entry(session, "bar", "bear")
 
     preferences_helpers.delete_pronunciation(session)
     spoken, brailled = helpers.capture(session)
-    assert spoken == ["bar deleted"]
-    assert brailled[-1].full == "bar deleted"
+    assert spoken == ["bar deleted", "New entry button"]
+    assert [line.full for line in brailled] == ["bar deleted", f"{frame} viewport New entry button"]
 
     preferences_helpers.save_and_reopen(session)
     preferences_helpers.go_to_pronunciations(session)
@@ -69,6 +83,96 @@ def test_pronunciation_entry(preferences: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["list box", "No pronunciation entries"]
     assert brailled[-1].full == "No pronunciation entries "
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences",
+    [
+        (
+            "[default/speech]\nspeak-position-in-set=true\n"
+            "[default/pronunciations]\n"
+            'entries={"bow": "boe", "does": "duz", "lead": "led", "read": "reed"}\n'
+        )
+    ],
+    indirect=True,
+    ids=["four-entries"],
+)
+def test_pronunciation_positions(preferences: NativeAppSession) -> None:
+    """Orca presents the focused entry and its position after editing, deleting, and adding."""
+
+    session = preferences
+    preferences_helpers.go_to_pronunciations(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("bow")
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.wait_for_speech("does")
+
+    preferences_helpers.edit_pronunciation(session, "dove", "duv")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    title = "Screen Reader Preferences, Pronunciation, Default"
+    frame = f"orca application {title} frame"
+    assert spoken == [
+        title,
+        "List with 4 items",
+        "dove",
+        "duv",
+        "Delete button",
+        "Edit button",
+        "2 of 4",
+    ]
+    assert [line.full for line in brailled] == [
+        frame,
+        f"{frame} viewport viewport list box dove duv Delete button Edit button",
+    ]
+
+    for phrase, count, position in (
+        ("dove", "List with 3 items", "2 of 3"),
+        ("bow", "List with 2 items", "1 of 2"),
+        ("read", "List with 1 item", "1 of 1"),
+    ):
+        preferences_helpers.delete_pronunciation(session)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [
+            f"{phrase} deleted",
+            count,
+            "lead",
+            "led",
+            "Delete button",
+            "Edit button",
+            position,
+        ]
+        assert [line.full for line in brailled] == [
+            f"{phrase} deleted",
+            f"{frame} viewport viewport list box lead led Delete button Edit button",
+        ]
+        if phrase == "dove":
+            keyboard.tap_key(keyboard.KEYSYM_UP)
+            session.reader.wait_for_speech("bow")
+        elif phrase == "bow":
+            keyboard.tap_key(keyboard.KEYSYM_DOWN)
+            session.reader.wait_for_speech("read")
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("New entry button")
+    preferences_helpers.add_pronunciation(session, "wind", "wined")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [title, "New entry button"]
+    assert [line.full for line in brailled] == [frame, f"{frame} viewport New entry button"]
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["List with 2 items", "lead", "led", "Delete button", "Edit button", "1 of 2"]
+    assert [line.full for line in brailled] == [
+        f"{frame} viewport viewport list box lead led Delete button Edit button"
+    ]
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["wind", "wined", "Delete button", "Edit button", "2 of 2"]
+    assert [line.full for line in brailled] == [
+        f"{frame} viewport viewport list box wind wined Delete button Edit button"
+    ]
 
 
 @pytest.mark.native_app

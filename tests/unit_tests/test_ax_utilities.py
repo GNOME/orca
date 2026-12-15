@@ -216,7 +216,7 @@ class TestAXUtilities:
         mock_container = test_context.Mock(spec=Atspi.Accessible)
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
         members = [test_context.Mock(spec=Atspi.Accessible)]
-        AXUtilities._CACHE.set_members(mock_container, members)
+        AXUtilities._CACHE.set_members(mock_container, 1, members)
         AXUtilities._CACHE.set_layout_only(mock_obj, (True, "test"))
         AXUtilities._CACHE.set_classification(
             AXUtilities._CACHE.IS_DOCUMENT_DESCENDANT, mock_obj, True
@@ -224,7 +224,7 @@ class TestAXUtilities:
 
         ax_cache_manager.get_manager().clear_cache_now("test reason")
 
-        assert AXUtilities._CACHE.get_members(mock_container) is None
+        assert AXUtilities._CACHE.get_members(mock_container, 1) is None
         assert AXUtilities._CACHE.get_layout_only(mock_obj) is None
         assert (
             AXUtilities._CACHE.get_classification(
@@ -1231,7 +1231,7 @@ class TestAXUtilities:
         test_context.patch_object(
             AXUtilities,
             "get_set_members",
-            side_effect=lambda x: [mock_member1, mock_obj, mock_member2],
+            return_value=[mock_member1, mock_obj, mock_member2],
         )
         result = AXUtilities.get_position_in_set(mock_obj)
         assert result == 1
@@ -1671,7 +1671,7 @@ class TestAXUtilities:
         test_context.patch_object(
             AXUtilities,
             "get_set_members",
-            side_effect=lambda x: [mock_other],
+            return_value=[mock_other],
         )
         result = AXUtilities.get_position_in_set(mock_obj)
         assert result == -1
@@ -1773,7 +1773,7 @@ class TestAXUtilities:
         test_context.patch_object(
             AXUtilities,
             "get_set_members",
-            side_effect=lambda x: [test_context.Mock(), test_context.Mock(), test_context.Mock()],
+            return_value=[test_context.Mock(), test_context.Mock(), test_context.Mock()],
         )
         result = AXUtilities.get_set_size(mock_obj)
         assert result == 3
@@ -1856,7 +1856,7 @@ class TestAXUtilities:
         test_context.patch_object(
             AXUtilities,
             "get_set_members",
-            side_effect=lambda x: [
+            return_value=[
                 test_context.Mock(),
                 test_context.Mock(),
                 test_context.Mock(),
