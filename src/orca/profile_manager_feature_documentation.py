@@ -43,20 +43,7 @@ def get_feature_documentation() -> FeaturePageDoc:
                     "To start with another saved "
                     "profile, run `orca -p NAME` or `orca --profile NAME`, replacing NAME with "
                     "the profile's name. If Orca is already running as an application, add "
-                    "`--replace`.\n\n"
-                    "To create a profile, open Orca's global preferences with "
-                    f'Orca Modifier+Space and choose "{guilabels.GENERAL_PROFILES}".\n\n'
-                    f'- In "{guilabels.CURRENT_PROFILE}", select the profile whose saved '
-                    "settings you want to use as a starting point. Apply any changes you "
-                    "want to keep before continuing.\n"
-                    f'- Press "{guilabels.PROFILE_CREATE_NEW}" and enter a unique name. '
-                    f'Turn on "{guilabels.PROFILE_COPY_APP_SETTINGS}" if you also want to '
-                    "copy settings you customized for individual applications.\n"
-                    '- Press "OK" to close the dialog and activate the new profile. '
-                    "You can now change any of its settings.\n"
-                    f'- Press F10 to reach "{guilabels.MENU_BUTTON_OPTIONS}". Choose '
-                    '"Apply" to save your changes and keep editing, or "Save" to save '
-                    "your changes and close preferences."
+                    "`--replace`."
                 ),
                 preference_categories=("profiles",),
                 command_groups=("commands.profiles",),

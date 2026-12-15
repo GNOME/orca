@@ -26,44 +26,44 @@
     <code>orca -p NAME</code> or <code>orca --profile NAME</code>, replacing NAME with the
     profile's name. If Orca is already running as an application, add <code>--replace</code>.
   </p>
-  <p>
-    To create a profile, open Orca's global preferences with <keyseq>
-      <key>Orca Modifier</key>
-      <key>Space</key>
-    </keyseq> and choose "Profiles".
-  </p>
-  <list>
-    <item>
-      <p>
-        In "Current Profile", select the profile whose saved settings you want to use as a
-        starting point. Apply any changes you want to keep before continuing.
-      </p>
-    </item>
-    <item>
-      <p>
-        Press "New Profile" and enter a unique name. Turn on "Copy application-specific
-        settings" if you also want to copy settings you customized for individual applications.
-      </p>
-    </item>
-    <item>
-      <p>
-        Press "OK" to close the dialog and activate the new profile. You can now change any of
-        its settings.
-      </p>
-    </item>
-    <item>
-      <p>
-        Press <key>F10</key> to reach "Options". Choose "Apply" to save your changes and keep
-        editing, or "Save" to save your changes and close preferences.
-      </p>
-    </item>
-  </list>
   <section id="settings-profiles">
     <title>Settings</title>
     <p>
       <em style="strong">Preferences location:</em>
       <gui>Profiles</gui> category.
     </p>
+    <p>
+      To create a profile, open Orca's global preferences (see
+      "<link xref="preferences_guide#opening-preferences">Opening preferences</link>") and
+      choose "Profiles".
+    </p>
+    <list>
+      <item>
+        <p>
+          In "Current Profile", select the profile whose saved settings you want to use as a
+          starting point. Apply any changes you want to keep before continuing.
+        </p>
+      </item>
+      <item>
+        <p>
+          Press "New Profile" and enter a unique name. Turn on "Copy application-specific
+          settings" if you also want to copy settings you customized for individual
+          applications.
+        </p>
+      </item>
+      <item>
+        <p>
+          Press "OK" to close the dialog and activate the new profile. You can now change any of
+          its settings.
+        </p>
+      </item>
+      <item>
+        <p>
+          Press <key>F10</key> to reach "Options". Choose "Apply" to save your changes and keep
+          editing, or "Save" to save your changes and close preferences.
+        </p>
+      </item>
+    </list>
     <p>
       In application preferences, use "Current Profile" to select the profile in which to save
       settings for that application. You can create, rename, or remove profiles only in global
