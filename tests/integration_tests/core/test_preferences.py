@@ -253,6 +253,28 @@ def _go_to_global_voice_settings(session: NativeAppSession) -> None:
     session.reader.wait_for_speech("Global Voice Settings")
 
 
+@pytest.mark.native_app
+def test_tab_past_empty_synthesizer(preferences: NativeAppSession) -> None:
+    """Tab and Shift+Tab skip the empty synthesizer combo box in both directions."""
+
+    session = preferences
+    _go_to_global_voice_settings(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    system = "Speech system: Speech Dispatcher combo box"
+    session.reader.wait_for_speech(system)
+    session.reader.wait_for_braille(system)
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Punctuation Level Most combo box"]
+    assert brailled[-1].full.endswith("Punctuation Level Most combo box")
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [system, "Alt+S"]
+    assert brailled[-1].full.endswith(f"{system} Alt+S")
+
+
 def _open_voice_sets(session: NativeAppSession) -> None:
     """Opens Voice Sets from the Speech page."""
 

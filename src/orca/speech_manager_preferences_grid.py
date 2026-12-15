@@ -630,6 +630,7 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             model.append([synth_name])
 
         self._speech_synthesizers_combo.set_model(model)
+        self._speech_synthesizers_combo.set_sensitive(bool(available))
 
         current = self._manager.get_current_synthesizer()
         found = False
