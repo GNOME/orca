@@ -289,7 +289,10 @@ def test_voice_sets(preferences: NativeAppSession) -> None:
 def _without_babel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Makes importing Babel fail in the test session even when it is installed."""
 
-    (tmp_path / "babel.py").write_text("raise ImportError\n", encoding="utf-8")
+    # Orca puts its installation directory ahead of PYTHONPATH, and Babel may be there too.
+    (tmp_path / "sitecustomize.py").write_text(
+        'import sys\nsys.modules["babel"] = None\n', encoding="utf-8"
+    )
     monkeypatch.setenv("PYTHONPATH", str(tmp_path), prepend=os.pathsep)
 
 
