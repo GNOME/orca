@@ -472,7 +472,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                 if parent_pronunciations.get(key) != replacement:
                     diff[key] = replacement
             for key in self._deleted_inherited_keys:
-                if key in parent_pronunciations:
+                if key not in result and key in parent_pronunciations:
                     diff[key] = ""
 
             pron_gs = registry.get_settings("pronunciations", profile, "pronunciations", app_name)
@@ -522,6 +522,8 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
             for key in sorted(pronunciation_dict.keys()):
                 if pronunciation_dict[key]:
                     self._pronunciations.append((key, pronunciation_dict[key]))
+                elif key in local_dict:
+                    self._deleted_inherited_keys.add(key)
 
         if self._pronunciations:
             if self.get_mapped():

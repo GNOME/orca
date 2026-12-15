@@ -69,3 +69,46 @@ def test_pronunciation_entry(preferences: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["list box", "No pronunciation entries"]
     assert brailled[-1].full == "No pronunciation entries "
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences",
+    ['[default/pronunciations]\nentries={"read": "reed"}\n'],
+    indirect=True,
+    ids=["inherited"],
+)
+@pytest.mark.parametrize("replace", [False, True], ids=["delete", "replace"])
+def test_inherited_pronunciation(preferences: NativeAppSession, replace: bool) -> None:
+    """Orca presents the new pronunciation or keeps the inherited entry deleted across saves."""
+
+    session = preferences
+    preferences_helpers.create_profile(session, "Reading")
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_pronunciations(session)
+    session.reader.drain()
+    _check_entry(session, "read", "reed")
+    preferences_helpers.delete_pronunciation(session)
+    session.reader.wait_for_speech("read deleted")
+
+    if replace:
+        preferences_helpers.go_to_pronunciations(session)
+        preferences_helpers.add_pronunciation(session, "read", "red")
+        session.reader.wait_for_speech("New entry button")
+
+    preferences_helpers.save_and_reopen(session)
+    if not replace:
+        preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_pronunciations(session)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    if replace:
+        assert spoken == ["List with 1 item", "read", "red", "Delete button", "Edit button"]
+        frame = "orca application Screen Reader Preferences, Pronunciation, Reading frame"
+        assert [line.full for line in brailled] == [
+            f"{frame} viewport viewport list box read red Delete button Edit button"
+        ]
+    else:
+        assert spoken == ["list box", "No pronunciation entries"]
+        assert [line.full for line in brailled] == ["No pronunciation entries "]
