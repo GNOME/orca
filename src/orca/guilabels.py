@@ -400,6 +400,12 @@ DICTIONARY_DELETE = _("Delete")
 # dictionary is empty.
 DICTIONARY_EMPTY = _("No pronunciation entries")
 
+# Translators: Orca's pronunciation dictionary lets users specify how a word
+# or phrase should be spoken. This is the text of an alert shown when the
+# user tries to add or edit an entry and the word or phrase they entered (%s)
+# already has a pronunciation. Capitalization is ignored when matching entries.
+DICTIONARY_DUPLICATE = _('A pronunciation for "%s" already exists.')
+
 # Translators: Title for the dialog to add a new pronunciation entry.
 ADD_NEW_PRONUNCIATION = _("Add New Pronunciation")
 

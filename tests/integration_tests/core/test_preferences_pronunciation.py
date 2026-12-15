@@ -112,3 +112,77 @@ def test_inherited_pronunciation(preferences: NativeAppSession, replace: bool) -
     else:
         assert spoken == ["list box", "No pronunciation entries"]
         assert [line.full for line in brailled] == ["No pronunciation entries "]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences, edit",
+    [
+        ('[default/pronunciations]\nentries={"read": "reed"}\n', False),
+        ('[default/pronunciations]\nentries={"lead": "led", "read": "reed"}\n', True),
+    ],
+    indirect=["preferences"],
+    ids=["add", "edit"],
+)
+def test_duplicate_pronunciation(preferences: NativeAppSession, edit: bool) -> None:
+    """Orca reports a duplicate phrase and presents both entries after correction."""
+
+    session = preferences
+    preferences_helpers.go_to_pronunciations(session)
+    if edit:
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.wait_for_speech("lead")
+        preferences_helpers.edit_pronunciation(session, "read", "leed")
+        dialog = "Edit Pronunciation"
+        phrase = "read"
+    else:
+        preferences_helpers.add_pronunciation(session, "Read", "leed")
+        dialog = "Add New Pronunciation"
+        phrase = "Read"
+
+    helpers.focus_window(dialog, dialog=True)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [
+        "alert Error",
+        f'A pronunciation for "{phrase}" already exists.',
+        "OK button",
+        "Alt+O",
+    ]
+    assert [line.full for line in brailled] == [
+        "orca application Error alert",
+        "orca application Error alert OK button Alt+O",
+    ]
+
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [
+        f"{dialog} dialog",
+        "List with 2 items",
+        "Actual String text",
+        phrase,
+        "selected",
+    ]
+    assert [line.full for line in brailled] == [
+        f"orca application {dialog} dialog",
+        f"orca application {dialog} dialog list box  Actual String {phrase} $l",
+    ]
+    keyboard.type_text("Lead")
+    session.reader.wait_for_braille("Lead $l")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_braille("Screen Reader Preferences, Pronunciation")
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_pronunciations(session)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    frame = "orca application Screen Reader Preferences, Pronunciation, Default frame"
+    assert spoken == ["List with 2 items", "lead", "leed", "Delete button", "Edit button"]
+    assert [line.full for line in brailled] == [
+        f"{frame} viewport viewport list box lead leed Delete button Edit button"
+    ]
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["read", "reed", "Delete button", "Edit button"]
+    assert [line.full for line in brailled] == [
+        f"{frame} viewport viewport list box read reed Delete button Edit button"
+    ]

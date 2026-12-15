@@ -281,6 +281,26 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
 
         self._show_add_dialog()
 
+    def _validate_phrase(self, entry: Gtk.Entry, phrase: str, original: str = "") -> bool:
+        """Asks the user to correct a phrase that belongs to another entry."""
+
+        key = phrase.lower()
+        if key == original.lower() or not any(p.lower() == key for p, _ in self._pronunciations):
+            return True
+
+        dialog = entry.get_toplevel()
+        orca_gui_helpers.run_alert_dialog(
+            guilabels.DIALOG_ERROR,
+            guilabels.DICTIONARY_DUPLICATE % phrase,
+            None,
+            guilabels.BTN_OK,
+            transient_for=dialog,
+        )
+        if dialog.get_visible():
+            entry.grab_focus()
+            entry.select_region(0, -1)
+        return False
+
     def _show_add_dialog(self) -> None:
         """Show dialog to add a new pronunciation."""
 
@@ -340,6 +360,8 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                 phrase = phrase_entry.get_text().strip()
                 substitution = substitution_entry.get_text().strip()
                 if phrase and substitution:
+                    if not self._validate_phrase(phrase_entry, phrase):
+                        return
                     self._pronunciations.append((phrase, substitution))
                     self._has_unsaved_changes = True
                     self.refresh()
@@ -418,6 +440,8 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                 new_phrase = phrase_entry.get_text().strip()
                 new_substitution = substitution_entry.get_text().strip()
                 if new_phrase and new_substitution:
+                    if not self._validate_phrase(phrase_entry, new_phrase, phrase):
+                        return
                     self._inherited_keys.discard(phrase.lower())
                     self._pronunciations[row_index] = (new_phrase, new_substitution)
                     self._has_unsaved_changes = True
