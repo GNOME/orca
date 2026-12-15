@@ -125,6 +125,7 @@ orca_integration_tests = {
     'integration_tests/core/test_keybinding_capture.py',
     'integration_tests/core/test_learn_mode.py',
     'integration_tests/core/test_preferences.py',
+    'integration_tests/core/test_preferences_keybindings.py',
     'integration_tests/core/test_preferences_pronunciation.py',
   ],
   'caja': ['integration_tests/file_manager/test_caja.py'],
