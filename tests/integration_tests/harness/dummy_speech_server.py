@@ -39,7 +39,13 @@ class SpeechServer(speechserver.SpeechServer):
     """A speech server that produces no audio, for integration tests."""
 
     _VOICE_FAMILIES = (
-        speechserver.VoiceFamily({speechserver.VoiceFamily.NAME: "Test voice"}),
+        speechserver.VoiceFamily(
+            {
+                speechserver.VoiceFamily.NAME: "Test voice",
+                speechserver.VoiceFamily.LANG: "",
+                speechserver.VoiceFamily.DIALECT: "",
+            }
+        ),
         speechserver.VoiceFamily(
             {
                 speechserver.VoiceFamily.NAME: "Test American voice",

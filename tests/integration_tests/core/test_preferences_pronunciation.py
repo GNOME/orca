@@ -1,0 +1,71 @@
+# Orca
+#
+# Copyright 2026 Igalia, S.L.
+# Author: Joanmarie Diggs <jdiggs@igalia.com>
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the
+# Free Software Foundation, Inc., Franklin Street, Fifth Floor,
+# Boston MA  02110-1301 USA.
+
+"""Tests the pronunciation dictionary in Orca preferences."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.integration_tests import helpers, preferences_helpers
+from tests.integration_tests.harness import keyboard
+
+if TYPE_CHECKING:
+    from tests.integration_tests.orca_fixtures import NativeAppSession
+
+
+def _check_entry(session: NativeAppSession, phrase: str, replacement: str) -> None:
+    """Tabs from New entry to the pronunciation and checks both strings and actions."""
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["List with 1 item", phrase, replacement, "Delete button", "Edit button"]
+    assert brailled[-1].full.endswith(f"{phrase} {replacement} Delete button Edit button")
+
+
+@pytest.mark.native_app
+def test_pronunciation_entry(preferences: NativeAppSession) -> None:
+    """Orca presents the added and edited pronunciation and reports an empty list after deletion."""
+
+    session = preferences
+    preferences_helpers.go_to_pronunciations(session)
+    preferences_helpers.add_pronunciation(session, "foo", "few")
+    session.reader.wait_for_speech("New entry button")
+    _check_entry(session, "foo", "few")
+
+    preferences_helpers.edit_pronunciation(session, "bar", "bear")
+    session.reader.wait_for_braille("Screen Reader Preferences, Pronunciation")
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_pronunciations(session)
+    _check_entry(session, "bar", "bear")
+
+    preferences_helpers.delete_pronunciation(session)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["bar deleted"]
+    assert brailled[-1].full == "bar deleted"
+
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_pronunciations(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["list box", "No pronunciation entries"]
+    assert brailled[-1].full == "No pronunciation entries "

@@ -36,6 +36,7 @@ if TYPE_CHECKING:
 
 WIDE_PROMPT_INPUT = "abcdefghij klmnopqrst uvwxy 01234567"
 WIDE_PROMPT_LINE = "$ abcdefghij klmnopqrst uvwxy 01234567"
+type_text = keyboard.type_text
 
 
 @contextlib.contextmanager
@@ -50,20 +51,6 @@ def bound_command(session: NativeAppSession, handler: str) -> Iterator[str]:
     finally:
         session.orca.unbind_command(handler)
         session.orca.refresh_keybindings()
-
-
-def type_text(text: str) -> None:
-    """Types text using synthesized keyboard events."""
-
-    for char in text:
-        if char == " ":
-            keyboard.tap_key(keyboard.KEYSYM_SPACE)
-        elif char == "\n":
-            keyboard.tap_key(keyboard.KEYSYM_RETURN)
-        elif char.isupper():
-            keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], ord(char.lower()))
-        else:
-            keyboard.tap_key(ord(char))
 
 
 def settle(session: NativeAppSession) -> None:

@@ -249,8 +249,8 @@ def move_to_top(
     session.reader.reset()
 
 
-def focus_window(title_prefix: str) -> None:
-    """Focuses the window whose title starts with the given prefix."""
+def focus_window(title_prefix: str, *, dialog: bool = False) -> None:
+    """Focuses a window by title prefix, or its dialog if requested."""
 
     from Xlib import X, display, error  # type: ignore[import-untyped]
 
@@ -262,7 +262,10 @@ def focus_window(title_prefix: str) -> None:
         while time.monotonic() < deadline:
             for window in connection.screen().root.query_tree().children:
                 try:
-                    title = window.get_wm_name() or window.get_full_text_property(name_atom, utf8)
+                    target = window.get_wm_transient_for() if dialog else window
+                    if not target:
+                        continue
+                    title = target.get_wm_name() or target.get_full_text_property(name_atom, utf8)
                     if not title or not title.startswith(title_prefix):
                         continue
                     if window.get_attributes().map_state != X.IsViewable:

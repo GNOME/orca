@@ -44,7 +44,7 @@ from gi.repository import Atspi, Gio, GLib, PangoCairo
 
 from orca.output_reader import OutputReader
 
-from . import helpers, version_helpers
+from . import helpers, preferences_helpers, version_helpers
 from .apps import (
     browser,
     file_manager,
@@ -681,6 +681,25 @@ def _gtk_text_view_with_voice_sets(
 ) -> Iterator[NativeAppSession]:
     """Runs the text view under an Orca whose settings, with an Italian voice set, are in dconf."""
 
+    with _text_view_with_dconf(tmp_path_factory, _VOICE_SETS) as session:
+        yield session
+
+
+@pytest.fixture(name="preferences")
+def _preferences(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+    """Opens Orca's preferences with a fresh profile database for each test."""
+
+    with _text_view_with_dconf(tmp_path_factory) as session:
+        preferences_helpers.open_preferences(session)
+        yield session
+
+
+@contextlib.contextmanager
+def _text_view_with_dconf(
+    tmp_path_factory: pytest.TempPathFactory, settings: str = ""
+) -> Iterator[NativeAppSession]:
+    """Runs the text view with a private dconf service."""
+
     if not SandboxedDconf.is_available():
         pytest.skip("dconf is not installed")
     if gtk.is_gtk4() and not version_helpers.has_typelib("Gtk", "4.0"):
@@ -696,7 +715,8 @@ def _gtk_text_view_with_voice_sets(
     dconf = SandboxedDconf(env)
     try:
         _wait_for_bus_name(dconf.start(), SandboxedDconf.get_service_name())
-        dconf.load("/org/gnome/orca/", _VOICE_SETS)
+        if settings:
+            dconf.load("/org/gnome/orca/", settings)
         content_file = sandbox_dir / "app-content.txt"
         content_file.write_text("\n".join(_TEXT_VIEW_LINES), encoding="utf-8")
         app_module = gtk.app_module("text_view") if gtk.is_gtk4() else gtk3_text_view.__name__

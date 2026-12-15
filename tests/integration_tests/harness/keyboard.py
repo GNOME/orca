@@ -139,6 +139,20 @@ def press_chord(
             release_key(modifier)
 
 
+def type_text(text: str) -> None:
+    """Types text using synthesized keyboard events."""
+
+    for char in text:
+        if char == " ":
+            tap_key(KEYSYM_SPACE)
+        elif char == "\n":
+            tap_key(KEYSYM_RETURN)
+        elif char.isupper():
+            press_chord([KEYSYM_SHIFT_L], ord(char.lower()))
+        else:
+            tap_key(ord(char))
+
+
 def _keycode_for_keysym(keysym: int) -> int:
     """Returns the first X keycode whose keymap entry produces keysym."""
 

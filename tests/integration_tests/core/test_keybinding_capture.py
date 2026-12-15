@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Leave a key binding capture in the preferences window without Enter or Escape."""
+"""Tests editing keybindings in Orca preferences."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, preferences_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -35,37 +35,13 @@ if TYPE_CHECKING:
 
 @pytest.mark.native_app
 def test_commands_work_after_capture_is_left_through_the_window_menu(
-    gtk_text_view: NativeAppSession,
+    preferences: NativeAppSession,
 ) -> None:
     """F10 during a capture and Cancel from the window menu leave Orca's commands working."""
 
-    session = gtk_text_view
-    session.reader.reset()
-
-    session.orca.press_orca_key(keyboard.KEYSYM_SPACE)
-    helpers.focus_window("Screen Reader")
-    session.reader.wait_for_speech("Screen Reader Preferences")
-
-    for _ in range(5):
-        keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert "Commands" in helpers.speech(session)
-    for _ in range(4):
-        helpers.tab_and_swallow_presentation(session)
-    keyboard.tap_key(keyboard.KEYSYM_TAB)
-    session.reader.wait_for_speech("Screen Reader Management")
-    keyboard.tap_key(keyboard.KEYSYM_RETURN)
-    session.reader.wait_for_speech("Quit the screen reader application")
-    keyboard.tap_key(keyboard.KEYSYM_RETURN)
-    session.reader.wait_for_speech("enter new key")
-
-    keyboard.tap_key(keyboard.KEYSYM_F10)
-    session.reader.wait_for_speech("Options")
-    keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    session.reader.wait_for_speech("Help")
-    for _ in range(4):
-        keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    session.reader.wait_for_speech("Cancel")
-    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session = preferences
+    preferences_helpers.start_keybinding_capture(session)
+    preferences_helpers.choose_option(session, "Cancel")
 
     session.orca.press_orca_key(keyboard.KEYSYM_H)
     session.reader.wait_for_speech("Entering learn mode")
@@ -74,3 +50,66 @@ def test_commands_work_after_capture_is_left_through_the_window_menu(
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     session.reader.wait_for_speech("Exiting learn mode")
     session.reader.wait_for_braille("Exiting learn mode")
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("confirm", [True, False], ids=["confirm", "cancel"])
+def test_edit_keybinding(preferences: NativeAppSession, confirm: bool) -> None:
+    """Enter adds F8 to the command and Escape leaves it unbound."""
+
+    session = preferences
+    preferences_helpers.start_keybinding_capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_F8)
+    message = "Key captured: F8. Press enter to confirm."
+    session.reader.wait_for_speech(message)
+    session.reader.wait_for_braille(message)
+
+    keyboard.tap_key(keyboard.KEYSYM_RETURN if confirm else keyboard.KEYSYM_ESCAPE)
+    spoken, brailled = helpers.capture(session)
+    command = "Quit the screen reader application"
+    assert spoken == ([command, "F8"] if confirm else [command])
+    assert brailled[-1].full.endswith(command + (" F8" if confirm else ""))
+
+
+def _confirm_captured_binding(session: NativeAppSession, binding: str) -> None:
+    """Checks the captured key and confirms it as the binding for Quit."""
+
+    spoken, brailled = helpers.capture(session)
+    message = f"Key captured: {binding}. Press enter to confirm."
+    assert message in spoken
+    assert any(line.full == message for line in brailled)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session)
+    command = "Quit the screen reader application"
+    assert spoken == [command, binding]
+    assert brailled[-1].full.endswith(f"{command} {binding}")
+
+
+def _bind_quit_to_f8(session: NativeAppSession) -> None:
+    """Assigns F8 to Quit and leaves the change unsaved."""
+
+    preferences_helpers.start_keybinding_capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_F8)
+    session.reader.wait_for_speech("Key captured: F8")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("Quit the screen reader application")
+    session.reader.wait_for_braille("Quit the screen reader application F8")
+
+
+def _return_to_quit(session: NativeAppSession) -> None:
+    """Reopens Screen Reader Management and moves to Quit."""
+
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("Screen Reader Preferences, Screen Reader Management")
+    session.reader.drain(quiescence_timeout=0.25)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.wait_for_speech("Quit the screen reader application", consume=False)
+
+
+def _check_quit_binding(session: NativeAppSession) -> None:
+    """Checks that Quit is presented with F8."""
+
+    spoken, brailled = helpers.capture(session)
+    assert spoken[-2:] == ["Quit the screen reader application", "F8"]
+    assert brailled[-1].full.endswith("Quit the screen reader application F8")
