@@ -91,10 +91,16 @@ def _switch_to_default_after_rename(session: NativeAppSession) -> None:
     session.reader.wait_for_speech("Default selected radio button")
 
 
-def _check_apply_profile(session: NativeAppSession, name: str) -> None:
+def _check_apply_profile(
+    session: NativeAppSession, name: str, *, from_options: bool = False
+) -> None:
     """Checks which profile the Options menu offers to apply changes to."""
 
-    preferences_helpers.go_to_option(session, "Help")
+    if from_options:
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        session.reader.wait_for_speech("Help button")
+    else:
+        preferences_helpers.go_to_option(session, "Help")
     session.reader.drain()
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
@@ -321,14 +327,13 @@ def test_profile_save_failure(preferences: NativeAppSession, rename: bool) -> No
         _open_with_profile(session, "Italian")
         preferences_helpers.rename_profile(session, "Reading")
         preferences_helpers.choose_option(session, "Save")
+        session.reader.wait_for_speech("Options toggle button not pressed")
+        session.reader.wait_for_braille("& y Options toggle button")
     else:
         preferences_helpers.open_new_profile_dialog(session)
         preferences_helpers.enter_profile_name(session, "Reading")
 
     helpers.focus_window("Error")
-    if rename:
-        session.reader.wait_for_speech("Options toggle button not pressed")
-        session.reader.wait_for_braille("& y Options toggle button")
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken == [
         "alert Error",
@@ -343,8 +348,16 @@ def test_profile_save_failure(preferences: NativeAppSession, rename: bool) -> No
 
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     helpers.focus_window("Screen Reader")
-    session.reader.wait_for_speech("Screen Reader Preferences")
-    _check_apply_profile(session, "Italian" if rename else "Default")
+    if rename:
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        title = "Screen Reader Preferences, Profiles, Italian"
+        frame = f"orca application {title} frame"
+        assert spoken == [title, "Options toggle button not pressed"]
+        assert [line.full for line in brailled] == [frame, f"{frame} & y Options toggle button"]
+        _check_apply_profile(session, "Italian", from_options=True)
+    else:
+        session.reader.wait_for_speech("Screen Reader Preferences")
+        _check_apply_profile(session, "Default")
 
 
 @pytest.mark.native_app
