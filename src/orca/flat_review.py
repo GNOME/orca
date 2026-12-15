@@ -735,17 +735,20 @@ class Context:
     def _split_text_into_zones(
         self,
         obj: Atspi.Accessible,
-        string: str,
-        start_offset: int,
+        line: tuple[str, int, int, Atspi.Rect | None],
         cliprect: Atspi.Rect,
     ) -> list[TextZone]:
         """Returns a list of TextZones with embedded object characters removed."""
 
         zones: list[TextZone] = []
+        string, start_offset, end_offset, line_rect = line
         ranges = [(*m.span(), m.group(0)) for m in re.finditer(r"[^\ufffc]+", string)]
         ranges = [(x[0] + start_offset, x[1] + start_offset, x[2]) for x in ranges]
         for start, end, substring in ranges:
-            rect = AXText.get_range_rect(obj, start, end)
+            if line_rect is not None and start == start_offset and end == end_offset:
+                rect = line_rect
+            else:
+                rect = AXText.get_range_rect(obj, start, end)
             intersection = AXUtilities.get_rect_intersection(rect, cliprect)
             if not AXUtilities.is_empty_rect(intersection):
                 zones.append(TextZone(obj, start, substring, intersection))
@@ -753,7 +756,7 @@ class Context:
         return zones
 
     def _get_trailing_blank_line(
-        self, zone: TextZone, line: tuple[str, int, int], cliprect: Atspi.Rect
+        self, zone: TextZone, line: tuple[str, int, int, Atspi.Rect | None], cliprect: Atspi.Rect
     ) -> TextZone | None:
         """Returns the visible empty line after a final newline in a text editor."""
 
@@ -762,7 +765,7 @@ class Context:
             return None
 
         count = AXText.get_character_count(obj)
-        text, _, end = line
+        text, _, end, _ = line
         if end not in (count, count - 1) or end != zone.get_end_offset():
             return None
 
@@ -825,8 +828,8 @@ class Context:
         tokens = ["FLAT REVIEW:", len(lines), "lines found for", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        for string, start_offset, _end_offset in lines:
-            zones.extend(self._split_text_into_zones(obj, string, start_offset, cliprect))
+        for line in lines:
+            zones.extend(self._split_text_into_zones(obj, line, cliprect))
 
         if zones and speak_blank_lines:
             if blank := self._get_trailing_blank_line(zones[-1], lines[-1], cliprect):

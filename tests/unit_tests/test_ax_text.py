@@ -1149,18 +1149,12 @@ class TestAXText:
         from orca.ax_text import AXText
         from orca.ax_utilities_text import AXUtilitiesText
 
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-
-        def mock_get_line_at_offset(_obj, offset) -> tuple[str, int, int]:
-            if offset is None:
-                offset = 0
-            return ("Test line", 0, 10)
-
-        def mock_get_next_line(_obj, _offset) -> tuple[str, int, int]:
-            return ("Next line", 0, 10)
-
-        test_context.patch_object(AXText, "get_line_at_offset", new=mock_get_line_at_offset)
-        test_context.patch_object(AXUtilitiesText, "get_next_line", new=mock_get_next_line)
+        test_context.patch_object(AXText, "get_character_count", return_value=20)
+        test_context.patch_object(
+            AXText,
+            "get_line_at_offset",
+            side_effect=[("Test line", 0, 10), ("Next line", 0, 10)],
+        )
 
         result = list(AXUtilitiesText.iter_line(test_context.Mock(spec=Atspi.Accessible)))
         assert result == [("Test line", 0, 10)]
@@ -1175,23 +1169,18 @@ class TestAXText:
         from orca.ax_text import AXText
         from orca.ax_utilities_text import AXUtilitiesText
 
-        # get_line_at_offset returns the same first line even when called at end
-        test_context.patch_object(
-            AXText,
-            "get_line_at_offset",
-            new=lambda _obj, _offset: ("First line", 0, 10),
-        )
+        def line_at_offset(_obj, offset):
+            if offset <= 10:
+                return "First line", 0, 10
+            if offset <= 20:
+                return "Second row", 10, 20
+            return "Third line", 20, 30
 
-        # get_next_line advances to a distinct second line only once
-        def mock_get_next_line(_obj, offset) -> tuple[str, int, int]:
-            if offset == 0:
-                return ("Second line", 10, 20)
-            return ("", 0, 0)
-
-        test_context.patch_object(AXUtilitiesText, "get_next_line", new=mock_get_next_line)
+        test_context.patch_object(AXText, "get_character_count", return_value=30)
+        test_context.patch_object(AXText, "get_line_at_offset", new=line_at_offset)
 
         result = list(AXUtilitiesText.iter_line(test_context.Mock(spec=Atspi.Accessible), 10))
-        assert result == [("Second line", 10, 20)]
+        assert result == [("Second row", 10, 20), ("Third line", 20, 30)]
 
     def test_iter_sentence_prevents_infinite_loop_when_get_next_sentence_returns_same_position(
         self,
@@ -1861,17 +1850,18 @@ class TestAXText:
             yield from lines
 
         test_context.patch_object(AXUtilitiesText, "iter_line", new=mock_iter_line)
-        test_context.patch_object(
-            AXText,
-            "get_range_rect",
-            side_effect=lambda obj, start, end: test_context.Mock(x=0, y=10, width=50, height=10),
-        )
+        second = test_context.Mock(x=0, y=10, width=50, height=10)
+        third = test_context.Mock(x=0, y=20, width=50, height=10)
+        test_context.patch_object(AXText, "get_range_rect", side_effect=[second, third])
         test_context.patch_object(AXUtilitiesText, "_line_comparison", return_value=0)
         result = AXUtilitiesText.get_visible_lines(
             test_context.Mock(spec=Atspi.Accessible), clip_rect
         )
-        assert len(result) >= 1
-        assert result[0] == ("First line", 0, 10)
+        assert result == [
+            ("First line", 0, 10, None),
+            ("Second line", 10, 20, second),
+            ("Third line", 20, 30, third),
+        ]
 
     def test_find_first_visible_line_at_start(self, test_context: OrcaTestContext) -> None:
         """Test AXText.find_first_visible_line when first line is at start."""

@@ -824,17 +824,25 @@ class AXUtilitiesText:
         if offset is None:
             offset = AXText.get_caret_offset(obj)
 
-        current_line, start, end = AXText.get_line_at_offset(obj, offset)
-        if not current_line:
+        line = AXText.get_line_at_offset(obj, offset)
+        return AXUtilitiesText._get_next_line(obj, offset, line)
+
+    @staticmethod
+    def _get_next_line(
+        obj: Atspi.Accessible, offset: int, line: tuple[str, int, int]
+    ) -> tuple[str, int, int]:
+        """Returns the (string, start, end) after line."""
+
+        if not line[0]:
             return "", 0, 0
 
         length = AXText.get_character_count(obj)
-        next_offset = max(end, offset + 1)
+        next_offset = max(line[2], offset + 1)
 
         while next_offset < length:
-            next_line, next_start, next_end = AXText.get_line_at_offset(obj, next_offset)
-            if (next_line, next_start, next_end) != (current_line, start, end):
-                return next_line, next_start, next_end
+            next_line = AXText.get_line_at_offset(obj, next_offset)
+            if next_line != line:
+                return next_line
             next_offset += 1
 
         return "", 0, 0
@@ -872,8 +880,11 @@ class AXUtilitiesText:
     ) -> Generator[tuple[str, int, int], None, None]:
         """Generator to iterate by line in obj starting with the line at offset."""
 
-        line, start, end = AXText.get_line_at_offset(obj, offset)
-        if not line:
+        if offset is not None and offset >= AXText.get_character_count(obj):
+            return
+
+        line = AXText.get_line_at_offset(obj, offset)
+        if not line[0]:
             return
 
         # If the caller provides an offset positioned at the end boundary of the
@@ -882,16 +893,15 @@ class AXUtilitiesText:
         # To avoid yielding duplicates (e.g. in get_visible_lines()), only yield
         # the current line when the offset points inside it; otherwise start with
         # the next distinct line.
-        if offset is None or offset < end:
-            yield line, start, end
-        current_start = start
+        if offset is None or offset < line[2]:
+            yield line
 
         while True:
-            next_line, next_start, next_end = AXUtilitiesText.get_next_line(obj, current_start)
-            if not next_line or next_start <= current_start:
+            next_line = AXUtilitiesText._get_next_line(obj, line[1], line)
+            if not next_line[0] or next_line[1] <= line[1]:
                 break
-            yield next_line, next_start, next_end
-            current_start = next_start
+            yield next_line
+            line = next_line
 
     @staticmethod
     def offsets_are_on_same_line(
@@ -1413,8 +1423,8 @@ class AXUtilitiesText:
     def get_visible_lines(
         obj: Atspi.Accessible,
         clip_rect: Atspi.Rect,
-    ) -> list[tuple[str, int, int]]:
-        """Returns a list of (string, start, end) for lines of obj inside clip_rect."""
+    ) -> list[tuple[str, int, int, Atspi.Rect | None]]:
+        """Returns a list of (string, start, end, rect) for lines of obj inside clip_rect."""
 
         tokens = ["AXText: Getting visible lines for", obj, "inside", clip_rect]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -1434,15 +1444,15 @@ class AXUtilitiesText:
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        result = [(line, start, end)]
+        result: list[tuple[str, int, int, Atspi.Rect | None]] = [(line, start, end, None)]
         offset = end
         for line, start, end in AXUtilitiesText.iter_line(obj, offset):
             line_rect = AXText.get_range_rect(obj, start, end)
             if AXUtilitiesText._line_comparison(line_rect, clip_rect) > 0:
                 break
-            result.append((line, start, end))
+            result.append((line, start, end, line_rect))
 
-        line, start, end = result[-1]
+        line, start, end, _ = result[-1]
         debug_string = line.replace("\n", "\\n")
         tokens = [
             "AXText: Last visible line in",

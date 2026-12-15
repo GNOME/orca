@@ -212,6 +212,7 @@ orca_integration_tests = {
     'integration_tests/qt/test_qt_entry_caret_navigation.py',
     'integration_tests/qt/test_qt_entry_completion.py',
     'integration_tests/qt/test_qt_flat_review_focus_tracking.py',
+    'integration_tests/qt/test_qt_flat_review_text_view.py',
     'integration_tests/qt/test_qt_flat_review_window_change.py',
     'integration_tests/qt/test_qt_item_views.py',
     'integration_tests/qt/test_qt_plain_text_view.py',

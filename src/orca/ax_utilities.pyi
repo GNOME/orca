@@ -1836,7 +1836,7 @@ class AXUtilities:
     def get_visible_lines(
         obj: Atspi.Accessible,
         clip_rect: Atspi.Rect,
-    ) -> list[tuple[str, int, int]]: ...
+    ) -> list[tuple[str, int, int, Atspi.Rect | None]]: ...
     @staticmethod
     def find_first_visible_line(
         obj: Atspi.Accessible,

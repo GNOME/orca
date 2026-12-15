@@ -46,15 +46,11 @@ def test_flat_review_by_line_word_and_character(gtk_text_view: NativeAppSession)
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
     session.reader.reset()
 
-    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
-    assert helpers.capture(session) == (
+    first = (
         helpers.expected_for_gtk(["Line one.\n"], gtk4=["Line one."]),
         [helpers.BrailleLine(1, "Line one. $l", "Line one. $l", "\x00" * 12)],
     )
-
-    # The text view wraps line two, so review by line walks its first visual line.
-    keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_UP)
-    assert helpers.capture(session) == (
+    second = (
         ["Line two has additional words to make it long enough that "],
         [
             helpers.BrailleLine(
@@ -66,11 +62,29 @@ def test_flat_review_by_line_word_and_character(gtk_text_view: NativeAppSession)
         ],
     )
 
-    keyboard.tap_key(keyboard.KEYSYM_KP_HOME)
-    assert helpers.capture(session) == (
-        helpers.expected_for_gtk(["Line one.\n"], gtk4=["Line one."]),
-        [helpers.BrailleLine(1, "Line one. $l", "Line one. $l", "\x00" * 12)],
+    continuation = (
+        helpers.expected_for_gtk(["the text view wraps it.\n"], gtk4=["the text view wraps it."]),
+        [
+            helpers.BrailleLine(
+                1, "the text view wraps it. $l", "the text view wraps it. $l", "\x00" * 26
+            )
+        ],
     )
+    third = (
+        helpers.expected_for_gtk(["Line three.\n"], gtk4=["Line three."]),
+        [helpers.BrailleLine(1, "Line three. $l", "Line three. $l", "\x00" * 14)],
+    )
+    for key, expected in (
+        (keyboard.KEYSYM_KP_UP, first),
+        (keyboard.KEYSYM_KP_PAGE_UP, second),
+        (keyboard.KEYSYM_KP_PAGE_UP, continuation),
+        (keyboard.KEYSYM_KP_PAGE_UP, third),
+        (keyboard.KEYSYM_KP_HOME, continuation),
+        (keyboard.KEYSYM_KP_HOME, second),
+        (keyboard.KEYSYM_KP_HOME, first),
+    ):
+        keyboard.tap_key(key)
+        assert helpers.capture(session) == expected
 
     keyboard.tap_key(keyboard.KEYSYM_KP_BEGIN)
     assert helpers.capture(session) == (
