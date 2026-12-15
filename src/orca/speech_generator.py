@@ -2254,8 +2254,9 @@ class SpeechGenerator(generator.Generator):
         for i, (run_start, run_end, attrs) in enumerate(attr_runs):
             annotations: list[Any] = []
             if i > 0 and announce_formatting:
-                exclude = AXUtilities.get_redundant_text_attributes(obj, run_start, run_end)
-                for desc in self._get_attribute_change_descriptions(prev_attrs, attrs, exclude):
+                for desc in self._get_attribute_change_descriptions(
+                    obj, run_start, run_end, prev_attrs, attrs
+                ):
                     annotations.extend([desc, *system_voice])
             if announce_spelling:
                 has_spelling = AXUtilities.attributes_indicate_spelling_error(attrs)
@@ -4401,31 +4402,43 @@ class SpeechGenerator(generator.Generator):
 
     def _get_attribute_change_descriptions(
         self,
+        obj: Atspi.Accessible,
+        run_start: int,
+        run_end: int,
         prev_attrs: dict[str, str],
         curr_attrs: dict[str, str],
-        exclude: frozenset[AXTextAttribute] = frozenset(),
     ) -> list[str]:
         """Returns descriptions for presentable attribute changes between two runs."""
 
-        excluded = exclude | {AXTextAttribute.TEXT_DECORATION, AXTextAttribute.INVALID}
+        excluded = {AXTextAttribute.TEXT_DECORATION, AXTextAttribute.INVALID}
         allowed = [
             attr
             for attr in text_attribute_manager.get_manager().get_resolved_attributes_to_speak()
             if attr not in excluded
         ]
 
-        descriptions: dict[AXTextAttribute, str] = {}
+        changes: dict[AXTextAttribute, str | None] = {}
         for key in sorted(set(prev_attrs) | set(curr_attrs)):
             if prev_attrs.get(key) == curr_attrs.get(key):
                 continue
             attr = AXTextAttribute.from_string(key)
-            if attr is None or attr not in allowed or attr in descriptions:
+            if attr is None or attr not in allowed or attr in changes:
                 continue
-            descriptions[attr] = attr.get_change_description(
-                curr_attrs.get(key), self._context.use_color_names
-            )
+            changes[attr] = curr_attrs.get(key)
 
-        return [desc for attr in allowed if (desc := descriptions.get(attr))]
+        if not changes:
+            return []
+
+        redundant = AXUtilities.get_redundant_text_attributes(
+            obj, run_start, run_end, changes.keys()
+        )
+        descriptions = []
+        for attr in allowed:
+            if attr not in changes or attr in redundant:
+                continue
+            if desc := attr.get_change_description(changes[attr], self._context.use_color_names):
+                descriptions.append(desc)
+        return descriptions
 
     # TODO - JD: generate_line duplicates _generate_text_line. speak_line (the sole
     # caller of generate_line) should be consolidated with the _generate_text_line

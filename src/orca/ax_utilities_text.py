@@ -44,7 +44,7 @@ from .ax_utilities_object import AXUtilitiesObject
 from .ax_utilities_role import AXUtilitiesRole
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Collection, Generator
     from typing import ClassVar
 
     import gi
@@ -506,8 +506,12 @@ class AXUtilitiesText:
         obj: Atspi.Accessible,
         run_start: int,
         run_end: int,
+        changed: Collection[AXTextAttribute] | None = None,
     ) -> frozenset[AXTextAttribute]:
         """Returns text attributes that are redundant at this position."""
+
+        if changed is not None and AXUtilitiesText.LINK_STYLING_ATTRIBUTES.isdisjoint(changed):
+            return frozenset()
 
         if AXUtilitiesText.is_at_link_boundary(obj, run_start, run_end):
             return AXUtilitiesText.LINK_STYLING_ATTRIBUTES

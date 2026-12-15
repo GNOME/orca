@@ -833,11 +833,10 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
             if announce_attrs and i > 0:
                 curr_attrs, run_start, run_end = AXText.get_text_attributes_at_offset(obj, start)
-                exclude = AXUtilities.get_redundant_text_attributes(obj, run_start, run_end)
                 result.extend(
                     [desc, *system_voice]
                     for desc in self._get_attribute_change_descriptions(
-                        prev_attrs, curr_attrs, exclude
+                        obj, run_start, run_end, prev_attrs, curr_attrs
                     )
                 )
                 prev_attrs = curr_attrs

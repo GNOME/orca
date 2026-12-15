@@ -28,7 +28,7 @@
 # those which are added dynamically at runtime. This is needed for type
 # checkers, linters, and IDEs.
 
-from collections.abc import Callable, Generator
+from collections.abc import Callable, Collection, Generator
 
 import gi
 
@@ -1818,7 +1818,10 @@ class AXUtilities:
     def is_at_link_boundary(obj: Atspi.Accessible, run_start: int, run_end: int) -> bool: ...
     @staticmethod
     def get_redundant_text_attributes(
-        obj: Atspi.Accessible, run_start: int, run_end: int
+        obj: Atspi.Accessible,
+        run_start: int,
+        run_end: int,
+        changed: Collection[AXTextAttribute] | None = None,
     ) -> frozenset[AXTextAttribute]: ...
     @staticmethod
     def get_selected_text(obj: Atspi.Accessible) -> tuple[str, int, int]: ...
