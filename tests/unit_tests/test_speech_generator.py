@@ -152,10 +152,6 @@ class TestSpeechGeneratorMisspelledIndicator:
         ax_utilities.attributes_indicate_grammar_error = test_context.Mock(return_value=False)
         essential_modules["orca.ax_utilities"].AXUtilities = ax_utilities
 
-        essential_modules["orca.ax_text"].AXText.get_substring = test_context.Mock(
-            return_value="Das"
-        )
-
         presenter = essential_modules["orca.speech_presenter"].get_presenter.return_value
         presenter.adjust_for_presentation = test_context.Mock(return_value="Das")
 
@@ -172,7 +168,7 @@ class TestSpeechGeneratorMisspelledIndicator:
         generator.voice = test_context.Mock(return_value=[])
         generator._context = context
         return generator._generate_text_with_attribute_changes(
-            test_context.Mock(), 0, 3, announce_formatting=False
+            test_context.Mock(), 0, 3, "Das", announce_formatting=False
         )
 
     def test_misspelled_omitted_when_indicator_disabled(

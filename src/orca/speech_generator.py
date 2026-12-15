@@ -2208,15 +2208,15 @@ class SpeechGenerator(generator.Generator):
                 result.extend(self.voice(string=text, obj=obj))
                 return result
 
-        newline_offset = start_offset + len(text.rstrip("\n")) if text.endswith("\n") else -1
-
-        if start_offset <= newline_offset < end_offset:
-            end_offset = newline_offset
+        if text.endswith("\n"):
+            text = text.rstrip("\n")
+            end_offset = min(end_offset, start_offset + len(text))
 
         return self._generate_text_with_attribute_changes(
             obj,
             start_offset,
             end_offset,
+            text,
             announce_formatting,
         )
 
@@ -2278,13 +2278,17 @@ class SpeechGenerator(generator.Generator):
         obj: Atspi.Accessible,
         start_offset: int,
         end_offset: int,
+        text: str,
         announce_formatting: bool = True,
     ) -> list[Any]:
         """Generates speech for a text range with inline attribute change annotations."""
 
         presenter = speech_presenter.get_presenter()
+        can_reuse_text = start_offset >= 0 and len(text) == end_offset - start_offset
         if not self._should_split_text_by_attributes(obj, announce_formatting):
-            string = AXText.get_substring(obj, start_offset, end_offset).replace("\ufffc", "")
+            if not can_reuse_text:
+                text = AXText.get_substring(obj, start_offset, end_offset)
+            string = text.replace("\ufffc", "")
             if not string:
                 return []
             voice = self.voice(string=string, obj=obj)
@@ -2305,7 +2309,11 @@ class SpeechGenerator(generator.Generator):
                 result.extend(run_annotations)
                 open_language_and_dialect = None
 
-            string = AXText.get_substring(obj, run_start, run_end).replace("\ufffc", "")
+            if can_reuse_text:
+                string = text[run_start - start_offset : run_end - start_offset]
+            else:
+                string = AXText.get_substring(obj, run_start, run_end)
+            string = string.replace("\ufffc", "")
             if not string:
                 continue
 
@@ -4376,6 +4384,7 @@ class SpeechGenerator(generator.Generator):
                     obj,
                     start,
                     end,
+                    text,
                     announce_formatting,
                 )
                 if utterances:
@@ -4465,6 +4474,7 @@ class SpeechGenerator(generator.Generator):
             obj,
             start_offset,
             end_offset,
+            line,
             self._should_announce_attribute_changes(obj),
         )
 
