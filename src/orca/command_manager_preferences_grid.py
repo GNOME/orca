@@ -509,7 +509,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 return True
 
             if event.keyval == Gdk.KEY_Return and not self._orca_modifier_pressed_during_capture:
-                if self._captured_key[0]:
+                if self._captured_key[0] and not self._is_removal_request():
                     key_name, modifiers, click_count = self._captured_key
                     handler_name = command.get_name()
                     description_dup = self._find_duplicate_binding(
@@ -545,11 +545,8 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             if not key_processed or not self._captured_key[0]:
                 return True
 
-            key_name, modifiers, click_count = self._captured_key
-
-            if key_name in ["Delete", "BackSpace"] and not modifiers:
+            if self._is_removal_request():
                 capture_entry.set_text("")
-                self._captured_key = ("", 0, 0)
 
                 def present_delete_message():
                     self._present_message(messages.KB_DELETED)
@@ -558,6 +555,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 GLib.idle_add(present_delete_message)
                 return True
 
+            key_name, modifiers, click_count = self._captured_key
             modifier_names = keybindings.get_modifier_names(modifiers)
             click_count_string = keynames.get_click_count_string(click_count)
             if click_count_string:
@@ -592,6 +590,12 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._manager.set_active_commands({}, "Capturing keys")
         ax_device_manager.get_manager().unmap_all_modifiers()
 
+    def _is_removal_request(self) -> bool:
+        """Returns True if the user pressed Delete or Backspace without modifiers."""
+
+        key_name, modifiers, _click_count = self._captured_key
+        return key_name in ("Delete", "BackSpace") and not modifiers
+
     def _finish_inline_editing(
         self,
         row: Gtk.ListBoxRow,
@@ -609,10 +613,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         # Update keybinding before restoring commands so grabs match actual keybindings.
         # Otherwise a deleted binding's grab remains, consuming keystrokes without executing
         # anything (is_active() returns False when keybinding is None).
-        if not canceled:
-            captured_text = capture_entry.get_text().strip()
+        key_name, modifiers, click_count = self._captured_key
+        if not canceled and key_name:
             handler_name = command.get_name()
-            if not captured_text:
+            if self._is_removal_request():
                 command.set_keybinding(None)
                 self._modified_keybindings[handler_name] = None
                 self._has_unsaved_changes = True
@@ -625,19 +629,18 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
                 GLib.idle_add(present_delete_confirmation)
             else:
-                key_name, modifiers, click_count = self._captured_key
-                if key_name:
-                    new_kb = keybindings.KeyBinding(key_name, modifiers, click_count)
-                    command.set_keybinding(new_kb)
-                    self._modified_keybindings[handler_name] = new_kb
-                    self._has_unsaved_changes = True
+                captured_text = capture_entry.get_text().strip()
+                new_kb = keybindings.KeyBinding(key_name, modifiers, click_count)
+                command.set_keybinding(new_kb)
+                self._modified_keybindings[handler_name] = new_kb
+                self._has_unsaved_changes = True
 
-                    def present_confirmation():
-                        msg = messages.KB_CAPTURED_CONFIRMATION % captured_text
-                        self._present_message(msg)
-                        return False
+                def present_confirmation():
+                    msg = messages.KB_CAPTURED_CONFIRMATION % captured_text
+                    self._present_message(msg)
+                    return False
 
-                    GLib.idle_add(present_confirmation)
+                GLib.idle_add(present_confirmation)
 
         self._manager.set_active_commands(
             self._saved_commands,
