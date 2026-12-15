@@ -168,6 +168,82 @@ def test_cancel_close_with_unsaved_changes(preferences: NativeAppSession, dialog
 
 
 @pytest.mark.native_app
+def test_rename_profile_case(preferences: NativeAppSession) -> None:
+    """Renaming a profile by changing only its capitalization preserves its settings."""
+
+    session = preferences
+    preferences_helpers.create_profile(session, "italian")
+    preferences_helpers.start_keybinding_capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_F8)
+    session.reader.wait_for_speech("Key captured: F8")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("F8")
+    preferences_helpers.save_and_reopen(session)
+
+    preferences_helpers.go_to_profile_list(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("italian selected radio button")
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    session.reader.wait_for_speech("Default selected radio button")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("italian not selected radio button")
+    preferences_helpers.rename_profile(session, "ITALIAN")
+    preferences_helpers.save_and_reopen(session)
+
+    preferences_helpers.go_to_profile_list(session)
+    session.reader.wait_for_speech("Default selected radio button")
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["ITALIAN selected radio button"]
+    assert brailled[-1].full.endswith("&=y ITALIAN radio button")
+    preferences_helpers.go_to_first_command(session)
+    spoken, brailled = helpers.capture(session)
+    command = "Quit the screen reader application"
+    assert spoken[-2:] == [command, "F8"]
+    assert brailled[-1].full.endswith(f"{command} F8")
+
+
+@pytest.mark.native_app
+def test_rename_profiles_to_same_name(preferences: NativeAppSession) -> None:
+    """Renaming two profiles to the same name before saving announces a conflict."""
+
+    session = preferences
+    preferences_helpers.create_profile(session, "Reading")
+    preferences_helpers.go_to_page(session, "Profiles")
+    preferences_helpers.create_profile(session, "Writing")
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_profile_list(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Reading not selected radio button")
+    preferences_helpers.rename_profile(session, "Editing")
+
+    preferences_helpers.go_to_page(session, "Profiles")
+    preferences_helpers.go_to_profile_list(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Editing not selected radio button")
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Writing selected radio button")
+    preferences_helpers.open_rename_dialog(session)
+    preferences_helpers.enter_profile_name(session, "Editing")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert any(text.startswith("Profile Editing already exists.") for text in spoken)
+    assert brailled[-1].full.endswith("Error alert OK button Alt+O")
+
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Rename... button")
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_profile_list(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Editing not selected radio button")
+    session.reader.wait_for_braille("& y Editing radio button")
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Writing selected radio button")
+    session.reader.wait_for_braille("&=y Writing radio button")
+
+
+@pytest.mark.native_app
 def test_rename_conflict(preferences: NativeAppSession) -> None:
     """Renaming Work to Default announces the conflict and leaves Work selected."""
 

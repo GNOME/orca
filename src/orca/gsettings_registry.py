@@ -785,11 +785,8 @@ class GSettingsRegistry:
             if writer is not None:
                 writer(key, value)
 
-    def rename_profile(self, old_name: str, new_label: str, new_internal_name: str) -> None:
-        """Renames a profile by copying all keys to the new path and resetting the old."""
-
-        old_profile = GSettingsRegistry.sanitize_gsettings_path(old_name)
-        new_profile = GSettingsRegistry.sanitize_gsettings_path(new_internal_name)
+    def _copy_profile_settings(self, old_profile: str, new_profile: str) -> None:
+        """Copies the user settings from one profile to another."""
 
         for schema_name in self._schemas:
             if schema_name == "voice":
@@ -803,12 +800,21 @@ class GSettingsRegistry:
             new_gs = self.get_settings(schema_name, new_profile)
             self.copy_user_keys(old_gs, new_gs)
 
+    def rename_profile(self, old_name: str, new_label: str, new_internal_name: str) -> None:
+        """Renames a profile, moving its settings only if the path changes."""
+
+        old_profile = GSettingsRegistry.sanitize_gsettings_path(old_name)
+        new_profile = GSettingsRegistry.sanitize_gsettings_path(new_internal_name)
+        if old_profile != new_profile:
+            self._copy_profile_settings(old_profile, new_profile)
+
         metadata_gs = self.get_settings("metadata", new_profile)
         if metadata_gs is not None:
             metadata_gs.set_string("display-name", new_label)
             metadata_gs.set_string("internal-name", new_internal_name)
 
-        self.reset_profile(old_name)
+        if old_profile != new_profile:
+            self.reset_profile(old_name)
 
     def reset_profile(self, profile_name: str) -> None:
         """Resets all dconf keys for a profile."""

@@ -146,7 +146,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self._initializing: bool = True
         self._default_profile: list[str] = [guilabels.PROFILE_DEFAULT, "default"]
         self._auto_grid: preferences_grid_base.AutoPreferencesGrid | None = None
-        self._pending_renames: dict[str, list[str]] = {}
+        self._pending_renames: dict[str, str] = {}
 
         self._build()
         self.refresh()
@@ -222,7 +222,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
                 continue
             internal_name = profile[1]
             if internal_name in self._pending_renames:
-                result.append(self._pending_renames[internal_name])
+                result.append([self._pending_renames[internal_name], internal_name])
             elif internal_name == "default":
                 result.append(self._default_profile)
             else:
@@ -236,7 +236,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         """Get the display label for a profile by its internal name."""
 
         if internal_name in self._pending_renames:
-            return self._pending_renames[internal_name][0]
+            return self._pending_renames[internal_name]
 
         if internal_name == "default":
             return self._default_profile[0]
@@ -331,10 +331,10 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             if registry.sanitize_gsettings_path(profile[1]) == internal_name:
                 return False, profile
 
-        for old_name, new_profile in self._pending_renames.items():
+        for old_name, new_label in self._pending_renames.items():
             if exclude_internal_name and old_name == exclude_internal_name:
                 continue
-            if registry.sanitize_gsettings_path(new_profile[1]) == internal_name:
+            if registry.sanitize_gsettings_path(new_label) == internal_name:
                 return False, None
 
         return True, None
@@ -469,8 +469,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             return
 
         # Stage the rename - don't write to disk yet
-        new_profile = [new_name, internal_name]
-        self._pending_renames[internal_name] = new_profile
+        self._pending_renames[internal_name] = new_name
         self._has_unsaved_changes = True
 
         self._rebuild_ui()
@@ -585,8 +584,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
 
         active_profile_name = self._manager.get_active_profile()
 
-        for old_internal_name, pending_profile in self._pending_renames.items():
-            new_name = pending_profile[0]
+        for old_internal_name, new_name in self._pending_renames.items():
             new_internal_name = gsettings_registry.get_registry().sanitize_gsettings_path(new_name)
             new_profile = [new_name, new_internal_name]
 

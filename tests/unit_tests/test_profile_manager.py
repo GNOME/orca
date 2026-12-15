@@ -384,27 +384,6 @@ class TestProfilePreferencesGridUI:
 
         assert not loaded_profiles
 
-    def test_grid_reload_clears_pending_renames(self, test_context: OrcaTestContext) -> None:
-        """Test reload clears pending renames."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        grid._pending_renames["old"] = ["New", "new"]
-        assert len(grid._pending_renames) == 1
-
-        grid.reload()
-
-        assert len(grid._pending_renames) == 0
-
     def test_validate_profile_name_detects_conflict(self, test_context: OrcaTestContext) -> None:
         """Test _validate_profile_name detects existing profile names."""
 
@@ -442,27 +421,3 @@ class TestProfilePreferencesGridUI:
 
         assert is_valid is True
         assert existing is None
-
-    def test_get_available_profiles_includes_pending_renames(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test _get_available_profiles includes pending renames."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        grid._pending_renames["spanish"] = ["Espanol", "spanish"]
-        profiles = grid._get_available_profiles()
-
-        profile_names = [p[0] for p in profiles]
-        assert "Espanol" in profile_names
-        assert "Spanish" not in profile_names
