@@ -46,6 +46,7 @@ class ContentItem:
     end_offset: int
     string: str
     caret_offset: int | None = None
+    from_descendant: bool = False
 
 
 @dataclass(frozen=True)

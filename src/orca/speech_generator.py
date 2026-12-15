@@ -2191,14 +2191,13 @@ class SpeechGenerator(generator.Generator):
                 if result:
                     return result
 
-        content_start = self._get_start_offset(obj)
-        content_end = self._get_end_offset(obj)
-
-        if content_start is not None and content_end is not None:
-            text = self._get_content_string(obj)
-            if text is None:
-                text = AXText.get_substring(obj, content_start, content_end)
-            start_offset, end_offset = content_start, content_end
+        item = self._get_content_item(obj)
+        if item is not None:
+            # The object's attribute offsets don't apply to text from a descendant.
+            if item.from_descendant:
+                return []
+            text = item.string
+            start_offset, end_offset = item.start_offset, item.end_offset
         else:
             text, start_offset = AXText.get_line_at_offset(obj)[0:2]
             end_offset = start_offset + len(text)

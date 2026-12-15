@@ -861,7 +861,12 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 string = string.rstrip("\n")
             self._context = replace(
                 self._context,
-                content_item=ContentItem(start_offset=start, end_offset=end, string=string),
+                content_item=ContentItem(
+                    start_offset=start,
+                    end_offset=end,
+                    string=string,
+                    from_descendant=subject is not obj,
+                ),
                 content_position=position,
                 content_subject=subject,
                 next_content_subject=(
