@@ -419,10 +419,10 @@ class TestProfilePreferencesGridUI:
 
         grid = ProfilePreferencesGrid(manager, callback)
 
-        is_valid, error_msg = grid._validate_profile_name("Default")
+        is_valid, existing = grid._validate_profile_name("Default")
 
         assert is_valid is False
-        assert "Default" in error_msg
+        assert existing == ["Default", "default"]
 
     def test_validate_profile_name_allows_unique(self, test_context: OrcaTestContext) -> None:
         """Test _validate_profile_name allows unique names."""
@@ -438,10 +438,10 @@ class TestProfilePreferencesGridUI:
 
         grid = ProfilePreferencesGrid(manager, callback)
 
-        is_valid, error_msg = grid._validate_profile_name("NewProfile")
+        is_valid, existing = grid._validate_profile_name("NewProfile")
 
         assert is_valid is True
-        assert error_msg == ""
+        assert existing is None
 
     def test_get_available_profiles_includes_pending_renames(
         self,

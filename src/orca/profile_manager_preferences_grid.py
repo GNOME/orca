@@ -201,12 +201,8 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             if response != Gtk.ResponseType.YES:
                 return
 
-        new_profile = self.get_new_profile_name()
+        new_profile = self.get_profile_for_save()
         if new_profile is None:
-            return
-
-        if not self._manager.create_profile(new_profile):
-            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_profile[0])
             return
 
         self._manager.load_profile(new_profile[1])
@@ -319,13 +315,13 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self,
         name: str,
         exclude_internal_name: str | None = None,
-    ) -> tuple[bool, str]:
-        """Validate a profile name and return (is_valid, error_message)."""
+    ) -> tuple[bool, list[str] | None]:
+        """Returns whether the name is available and the saved profile if it already exists."""
 
         registry = gsettings_registry.get_registry()
         internal_name = registry.sanitize_gsettings_path(name)
         if not internal_name:
-            return (False, guilabels.PROFILE_CONFLICT_MESSAGE % name)
+            return False, None
 
         saved_profiles = self._manager.get_available_profiles()
 
@@ -333,15 +329,30 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             if exclude_internal_name and profile[1] == exclude_internal_name:
                 continue
             if registry.sanitize_gsettings_path(profile[1]) == internal_name:
-                return (False, guilabels.PROFILE_CONFLICT_MESSAGE % name)
+                return False, profile
 
         for old_name, new_profile in self._pending_renames.items():
             if exclude_internal_name and old_name == exclude_internal_name:
                 continue
             if registry.sanitize_gsettings_path(new_profile[1]) == internal_name:
-                return (False, guilabels.PROFILE_CONFLICT_MESSAGE % name)
+                return False, None
 
-        return (True, "")
+        return True, None
+
+    def _confirm_profile_update(self, name: str) -> bool:
+        """Asks whether to save the current settings to an existing profile."""
+
+        dialog = Gtk.MessageDialog(
+            transient_for=self.get_toplevel(),
+            modal=True,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.OK_CANCEL,
+            text=guilabels.PROFILE_CONFLICT_MESSAGE % name,
+        )
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        response = dialog.run()
+        dialog.destroy()
+        return response == Gtk.ResponseType.OK
 
     def _show_error_dialog(self, message: str) -> None:
         """Show an error dialog to the user."""
@@ -449,12 +460,12 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         if response != Gtk.ResponseType.OK or not new_name:
             return
 
-        is_valid, error_msg = self._validate_profile_name(
+        is_valid, _existing = self._validate_profile_name(
             new_name,
             exclude_internal_name=internal_name,
         )
         if not is_valid:
-            self._show_error_dialog(error_msg)
+            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_name)
             return
 
         # Stage the rename - don't write to disk yet
@@ -467,8 +478,8 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         if self._labels_update_callback:
             self._labels_update_callback()
 
-    def get_new_profile_name(self) -> list[str] | None:
-        """Show dialog to get a new profile name. Returns [label, name] or None if cancelled."""
+    def get_profile_for_save(self, *, allow_update: bool = False) -> list[str] | None:
+        """Creates a profile or asks whether to update an existing one."""
 
         dialog, ok_button = orca_gui_helpers.create_header_bar_dialog(
             guilabels.PROFILE_SAVE_AS_TITLE,
@@ -506,13 +517,18 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         if response != Gtk.ResponseType.OK or not new_name:
             return None
 
-        is_valid, error_msg = self._validate_profile_name(new_name)
+        is_valid, existing = self._validate_profile_name(new_name)
+        if allow_update and existing is not None and existing[1] not in self._pending_renames:
+            return existing if self._confirm_profile_update(existing[0]) else None
         if not is_valid:
-            self._show_error_dialog(error_msg)
+            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_name)
             return None
 
-        internal_name = new_name.replace(" ", "_").lower()
-        return [new_name, internal_name]
+        profile = [new_name, new_name.replace(" ", "_").lower()]
+        if not self._manager.create_profile(profile):
+            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_name)
+            return None
+        return profile
 
     def _rebuild_ui(self) -> None:
         """Rebuild the UI without discarding pending changes."""
@@ -531,7 +547,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self._pending_renames.clear()
         self._rebuild_ui()
 
-    def save_settings(self, _profile: str = "", _app_name: str = "") -> dict:
+    def save_settings(self, profile: str = "", _app_name: str = "") -> dict:
         """Save settings and return a dictionary of the current values for those settings."""
 
         result = {}
@@ -539,7 +555,10 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         if self._pending_renames:
             self._apply_pending_renames()
 
-        if self._auto_grid:
+        if profile:
+            # Save As needs the unsaved values, so do not load the destination's settings.
+            gsettings_registry.get_registry().set_active_profile(profile)
+        elif self._auto_grid:
             result.update(self._auto_grid.save_settings())
 
         return result

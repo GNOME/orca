@@ -109,6 +109,8 @@ def test_cancel_save_profile_as(preferences: NativeAppSession, conflict: bool) -
         session.reader.wait_for_speech(
             "Profile Default already exists.\nContinue updating the existing profile"
         )
+        session.reader.wait_for_speech("OK button")
+        session.reader.wait_for_braille("Question alert OK button")
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     helpers.focus_window("Screen Reader")
@@ -123,7 +125,8 @@ def test_cancel_save_profile_as(preferences: NativeAppSession, conflict: bool) -
 
 
 @pytest.mark.native_app
-def test_cancel_close_with_unsaved_changes(preferences: NativeAppSession) -> None:
+@pytest.mark.parametrize("dialog", ["save-changes", "name", "conflict"])
+def test_cancel_close_with_unsaved_changes(preferences: NativeAppSession, dialog: str) -> None:
     """Cancelling a close request returns to the switch and presents its unsaved value."""
 
     session = preferences
@@ -137,9 +140,22 @@ def test_cancel_close_with_unsaved_changes(preferences: NativeAppSession) -> Non
     preferences_helpers.close_preferences()
     session.reader.wait_for_speech("Save to Default and close button")
     session.reader.wait_for_braille("Save to Default and close button")
+    if dialog != "save-changes":
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.wait_for_speech("New Profile button")
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        session.reader.wait_for_speech("Profile Name: text", consume=False)
+        if dialog == "conflict":
+            preferences_helpers.enter_profile_name(session, "Default")
+            session.reader.wait_for_speech("Profile Default already exists.")
+            session.reader.wait_for_speech("OK button")
+            session.reader.wait_for_braille("Question alert OK button")
+            keyboard.tap_key(keyboard.KEYSYM_TAB)
+            session.reader.wait_for_speech("Cancel button")
+            session.reader.wait_for_braille("Question alert Cancel button")
 
     session.reader.reset()
-    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN if dialog == "conflict" else keyboard.KEYSYM_ESCAPE)
     spoken, brailled = helpers.capture(session)
     assert spoken == [
         "Screen Reader Preferences, Commands, Default",
@@ -171,17 +187,38 @@ def test_rename_conflict(preferences: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-def test_profile_keybinding(preferences: NativeAppSession) -> None:
+@pytest.mark.parametrize("action", ["save", "save-as", "update"])
+def test_profile_keybinding(preferences: NativeAppSession, action: str) -> None:
     """After saving F8 in Work, switching profiles presents F8 only in Work."""
 
     session = preferences
-    preferences_helpers.create_profile(session, "Work")
+    if action == "save":
+        preferences_helpers.create_profile(session, "Work")
+    elif action == "update":
+        _open_with_work_profile(session)
+        keyboard.tap_key(keyboard.KEYSYM_UP)
+        session.reader.wait_for_speech("Default selected radio button")
+
     preferences_helpers.start_keybinding_capture(session)
     keyboard.tap_key(keyboard.KEYSYM_F8)
     session.reader.wait_for_speech("Key captured: F8")
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     session.reader.wait_for_speech("F8")
-    preferences_helpers.save_and_reopen(session)
+    if action == "save":
+        preferences_helpers.save_and_reopen(session)
+    else:
+        preferences_helpers.choose_option(session, "Save Profile As")
+        preferences_helpers.enter_profile_name(session, "work" if action == "update" else "Work")
+        if action == "update":
+            session.reader.wait_for_speech(
+                "Profile Work already exists.\nContinue updating the existing profile"
+            )
+            session.reader.wait_for_speech("OK button")
+            session.reader.wait_for_braille("Question alert OK button")
+            keyboard.tap_key(keyboard.KEYSYM_RETURN)
+        session.reader.wait_for_speech("Screen reader settings reloaded.")
+        session.reader.wait_for_speech("Options")
+        preferences_helpers.go_to_page(session, "Profiles", from_options=True)
 
     preferences_helpers.go_to_profile_list(session)
     spoken, brailled = helpers.capture(session)
