@@ -90,7 +90,6 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             Atspi.Role.FORM,
             Atspi.Role.PARAGRAPH,
             Atspi.Role.STATIC,
-            Atspi.Role.SECTION,
             Atspi.Role.REDUNDANT_OBJECT,
             Atspi.Role.UNKNOWN,
         ]
@@ -122,7 +121,9 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
                 result.append(messages.IMAGE_MAP_LINK)
 
-        elif role not in do_not_display:
+        elif role not in do_not_display and (
+            role != Atspi.Role.SECTION or AXUtilities.is_dpub(obj)
+        ):
             label = AXUtilities.get_label_for_cell_coordinates(obj)
             if label:
                 result.append(label)

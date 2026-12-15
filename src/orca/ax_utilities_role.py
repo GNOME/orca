@@ -468,10 +468,8 @@ class AXUtilitiesRole:
         name = ""
         if AXUtilitiesRole.is_landmark(obj, role):
             name = AXUtilitiesRole._get_dpub_landmark_role_name(obj, role)
-        elif role == "ROLE_DPUB_SECTION":
-            name = AXUtilitiesRole._get_dpub_section_role_name(obj, role)
         elif AXUtilitiesRole.is_list_item(obj, role):
-            if AXUtilitiesRole.is_dpub_biblioref(obj, role):
+            if AXUtilitiesRole.is_dpub_biblioentry(obj, role):
                 name = object_properties.ROLE_BIBLIOENTRY
             elif AXUtilitiesRole.is_dpub_endnote(obj, role):
                 name = object_properties.ROLE_ENDNOTE
@@ -481,6 +479,8 @@ class AXUtilitiesRole:
             name = object_properties.ROLE_PAGEBREAK
         elif AXUtilitiesRole.is_dpub_subtitle(obj, role):
             name = object_properties.ROLE_SUBTITLE
+        elif AXUtilitiesRole.is_section(obj, role):
+            name = AXUtilitiesRole._get_dpub_section_role_name(obj, role)
         return name
 
     @staticmethod
@@ -1151,6 +1151,12 @@ class AXUtilitiesRole:
         """Returns True if obj has the DPub backlink role."""
 
         return "doc-backlink" in AXUtilitiesRole._get_xml_roles(obj)
+
+    @staticmethod
+    def is_dpub_biblioentry(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
+        """Returns True if obj is a DPUB bibliography entry."""
+
+        return "doc-biblioentry" in AXUtilitiesRole._get_xml_roles(obj)
 
     @staticmethod
     def is_dpub_biblioref(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:

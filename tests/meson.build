@@ -267,6 +267,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_app_nested_documents.py',
     'integration_tests/web/test_web_aria_application.py',
     'integration_tests/web/test_web_aria_document.py',
+    'integration_tests/web/test_web_dpub.py',
     'integration_tests/web/test_web_iframes.py',
     'integration_tests/web/test_web_nested_headings.py',
     'integration_tests/web/test_web_nested_link_text.py',

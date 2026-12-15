@@ -253,7 +253,10 @@ class BrailleGenerator(generator.Generator):
         self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
     ) -> str:
         if self._context is not None and not self._context.full_rolenames:
-            rv = short_role_names.get(role if role is not None else self._get_resolved_role(obj))
+            resolved = role if role is not None else self._get_resolved_role(obj)
+            if resolved == Atspi.Role.SECTION and AXUtilities.is_dpub(obj):
+                return super().get_localized_role_name(obj, role=resolved)
+            rv = short_role_names.get(resolved)
             if rv:
                 return rv
 
@@ -923,16 +926,6 @@ class BrailleGenerator(generator.Generator):
 
         return self._generate_document(obj)
 
-    def _generate_dpub_landmark(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates braille for the dpub section role."""
-
-        return self._generate_default_presentation(obj)
-
-    def _generate_dpub_section(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates braille for the dpub section role."""
-
-        return self._generate_default_presentation(obj)
-
     def _generate_drawing_area(self, obj: Atspi.Accessible) -> list[Any]:
         """Generates braille for the drawing-area role."""
 
@@ -1558,6 +1551,9 @@ class BrailleGenerator(generator.Generator):
 
     def _generate_section(self, obj: Atspi.Accessible) -> list[Any]:
         """Generates braille for the section role."""
+
+        if AXUtilities.is_dpub(obj):
+            return self._generate_default_presentation(obj)
 
         return self._generate_text_object(obj)
 

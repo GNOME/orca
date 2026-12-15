@@ -612,6 +612,9 @@ class SpeechGenerator(generator.Generator):
             return True
 
         role = self._get_resolved_role(obj)
+        if role == Atspi.Role.SECTION and not AXUtilities.is_dpub(obj):
+            return False
+
         enabled, disabled = self._get_enabled_and_disabled_context_roles()
 
         do_not_speak = list(disabled)
@@ -626,7 +629,6 @@ class SpeechGenerator(generator.Generator):
                 Atspi.Role.MENU_ITEM,
                 Atspi.Role.PARAGRAPH,
                 Atspi.Role.REDUNDANT_OBJECT,
-                Atspi.Role.SECTION,
                 Atspi.Role.STATIC,
                 Atspi.Role.TABLE_CELL,
                 Atspi.Role.UNKNOWN,
@@ -871,8 +873,6 @@ class SpeechGenerator(generator.Generator):
             Atspi.Role.CONTENT_INSERTION,
             Atspi.Role.DESCRIPTION_LIST,
             Atspi.Role.DOCUMENT_FRAME,
-            "ROLE_DPUB_LANDMARK",
-            "ROLE_DPUB_SECTION",
             "ROLE_FEED",
             Atspi.Role.FORM,
             Atspi.Role.FOOTER,
@@ -883,6 +883,7 @@ class SpeechGenerator(generator.Generator):
             Atspi.Role.MARK,
             Atspi.Role.PANEL,
             "ROLE_REGION",
+            Atspi.Role.SECTION,
             Atspi.Role.SUGGESTION,
             Atspi.Role.TABLE,
             Atspi.Role.TOOL_TIP,
@@ -909,13 +910,13 @@ class SpeechGenerator(generator.Generator):
                     Atspi.Role.PANEL,
                     Atspi.Role.TOOL_TIP,
                     Atspi.Role.GROUPING,
-                    "ROLE_DPUB_SECTION",
+                    Atspi.Role.SECTION,
                 ],
             )
         if self._context.announce_header_and_footer:
             enabled.extend([Atspi.Role.HEADER, Atspi.Role.FOOTER])
         if self._context.announce_landmark:
-            enabled.extend([Atspi.Role.LANDMARK, "ROLE_DPUB_LANDMARK", "ROLE_REGION"])
+            enabled.extend([Atspi.Role.LANDMARK, "ROLE_REGION"])
         if self._context.announce_list:
             enabled.extend([Atspi.Role.LIST, Atspi.Role.DESCRIPTION_LIST, "ROLE_FEED"])
         if self._context.announce_table:
@@ -1054,12 +1055,13 @@ class SpeechGenerator(generator.Generator):
                 result = messages.LEAVING_PANEL
         elif role == Atspi.Role.TABLE and AXUtilities.is_text_document_table(obj):
             result = messages.LEAVING_TABLE
-        elif role == "ROLE_DPUB_LANDMARK":
-            result = self._get_dpub_landmark_leaving_message(obj)
-        elif role == "ROLE_DPUB_SECTION":
+        elif role == Atspi.Role.SECTION:
             result = self._get_dpub_section_leaving_message(obj)
         elif AXUtilities.is_landmark(obj):
-            result = self._get_landmark_leaving_message(obj)
+            if AXUtilities.is_dpub(obj):
+                result = self._get_dpub_landmark_leaving_message(obj)
+            else:
+                result = self._get_landmark_leaving_message(obj)
         elif AXUtilities.is_embedded_document_frame(obj):
             result = messages.LEAVING_DOCUMENT
         elif role in simple_role_messages:
@@ -1225,9 +1227,17 @@ class SpeechGenerator(generator.Generator):
             ):
                 break
 
-            # TODO - JD: Create an alternative role for this.
+            if parent_role == Atspi.Role.SECTION and not AXUtilities.is_dpub(parent):
+                # Ordinary sections can have a name to present on entry, but no leaving message.
+                skip_role = leaving
+            else:
+                # TODO - JD: Create an alternative role for this.
+                skip_role = parent_role in skip_roles and not AXUtilities.is_spreadsheet_table(
+                    parent
+                )
+
             should_skip = (
-                (parent_role in skip_roles and not AXUtilities.is_spreadsheet_table(parent))
+                skip_role
                 or (include_only and parent_role not in include_only)
                 or AXUtilities.is_layout_only(parent)
                 or AXUtilities.is_button_with_popup(parent)
@@ -1293,8 +1303,6 @@ class SpeechGenerator(generator.Generator):
             Atspi.Role.CONTENT_INSERTION,
             Atspi.Role.DESCRIPTION_LIST,
             Atspi.Role.DOCUMENT_FRAME,
-            "ROLE_DPUB_LANDMARK",
-            "ROLE_DPUB_SECTION",
             "ROLE_FEED",
             Atspi.Role.FORM,
             Atspi.Role.LANDMARK,
@@ -1302,6 +1310,7 @@ class SpeechGenerator(generator.Generator):
             Atspi.Role.MARK,
             Atspi.Role.PANEL,
             "ROLE_REGION",
+            Atspi.Role.SECTION,
             Atspi.Role.SUGGESTION,
             Atspi.Role.TABLE,
             Atspi.Role.TOOL_TIP,
@@ -3003,26 +3012,8 @@ class SpeechGenerator(generator.Generator):
 
         return self._generate_document(obj)
 
-    def _generate_dpub_landmark(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates speech for the dpub section role."""
-
-        if self._is_leaving():
-            return self._generate_leaving(obj)
-
-        result = self._generate_default_prefix(obj)
-        result += self._generate_accessible_label_and_name(obj)
-        result += self._generate_accessible_role(obj)
-
-        if self._is_ancestor() or self._is_minimal():
-            return result
-
-        result += self._generate_pause(obj)
-        result += self._generate_text_line(obj)
-        result += self._generate_default_suffix(obj)
-        return result
-
-    def _generate_dpub_section(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates speech for the dpub section role."""
+    def _generate_dpub(self, obj: Atspi.Accessible) -> list[Any]:
+        """Generates speech for a DPUB landmark or section."""
 
         if self._is_leaving():
             return self._generate_leaving(obj)
@@ -3316,6 +3307,9 @@ class SpeechGenerator(generator.Generator):
 
     def _generate_landmark(self, obj: Atspi.Accessible) -> list[Any]:
         """Generates speech for the landmark role."""
+
+        if AXUtilities.is_dpub(obj):
+            return self._generate_dpub(obj)
 
         if self._is_leaving():
             return self._generate_leaving(obj)
@@ -3848,6 +3842,9 @@ class SpeechGenerator(generator.Generator):
 
     def _generate_section(self, obj: Atspi.Accessible) -> list[Any]:
         """Generates speech for the section role."""
+
+        if AXUtilities.is_dpub(obj):
+            return self._generate_dpub(obj)
 
         result = self._generate_default_prefix(obj)
         if AXUtilities.is_focusable(obj) and (

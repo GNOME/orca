@@ -232,8 +232,6 @@ class Generator:
             Atspi.Role.DOCUMENT_SPREADSHEET: self._generate_document_spreadsheet,
             Atspi.Role.DOCUMENT_TEXT: self._generate_document_text,
             Atspi.Role.DOCUMENT_WEB: self._generate_document_web,
-            "ROLE_DPUB_LANDMARK": self._generate_dpub_landmark,
-            "ROLE_DPUB_SECTION": self._generate_dpub_section,
             Atspi.Role.EDITBAR: self._generate_editbar,
             Atspi.Role.EMBEDDED: self._generate_embedded,
             Atspi.Role.ENTRY: self._generate_entry,
@@ -816,14 +814,14 @@ class Generator:
     @log_generator_output
     def _get_functional_role(self, obj: Atspi.Accessible) -> Atspi.Role | str:
         role = AXObject.get_role(obj)
+        if role in (Atspi.Role.LANDMARK, Atspi.Role.SECTION) and AXUtilities.is_dpub(obj):
+            return role
+
         role_checks: list[tuple[Callable[[], bool], Atspi.Role | str]] = [
+            # Firefox exposes doc-example as a panel.
             (
-                lambda: AXUtilities.is_dpub(obj, role) and AXUtilities.is_landmark(obj),
-                "ROLE_DPUB_LANDMARK",
-            ),
-            (
-                lambda: AXUtilities.is_dpub(obj, role) and AXUtilities.is_section(obj, role),
-                "ROLE_DPUB_SECTION",
+                lambda: role == Atspi.Role.PANEL and AXUtilities.is_dpub_example(obj),
+                Atspi.Role.SECTION,
             ),
             (lambda: AXUtilities.is_anchor(obj), Atspi.Role.STATIC),
             (lambda: AXUtilities.is_block_quote(obj, role), Atspi.Role.BLOCK_QUOTE),
@@ -1932,16 +1930,6 @@ class Generator:
 
     def _generate_document_web(self, obj: Atspi.Accessible) -> list[Any]:
         """Generates presentation for the document-web role."""
-
-        return []
-
-    def _generate_dpub_landmark(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates presentation for the dpub section role."""
-
-        return []
-
-    def _generate_dpub_section(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates presentation for the dpub section role."""
 
         return []
 

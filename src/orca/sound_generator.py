@@ -515,16 +515,6 @@ class SoundGenerator(generator.Generator):
 
         return self._generate_document(obj)
 
-    def _generate_dpub_landmark(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates sound for the dpub section role."""
-
-        return self._generate_default_presentation(obj)
-
-    def _generate_dpub_section(self, obj: Atspi.Accessible) -> list[Any]:
-        """Generates sound for the dpub section role."""
-
-        return self._generate_default_presentation(obj)
-
     def _generate_drawing_area(self, obj: Atspi.Accessible) -> list[Any]:
         """Generates sound for the drawing-area role."""
 
