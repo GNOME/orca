@@ -968,6 +968,8 @@ class AXText:
     def get_text_attributes_at_offset(
         obj: Atspi.Accessible,
         offset: int | None = None,
+        *,
+        need_paragraph_attributes: bool = True,
     ) -> tuple[dict[str, str], int, int]:
         """Returns a (dict, start, end) tuple for attributes at offset in obj."""
 
@@ -1003,6 +1005,10 @@ class AXText:
         attributes = result[0]
         start = result[1] or 0
         end = result[2] or AXText.get_character_count(obj)
+
+        # A cached run must also be usable by callers that need paragraph attributes.
+        if key is None and not need_paragraph_attributes:
+            return attributes, start, end
 
         # Some browsers expose justification and indentation as object attributes.
         if not attributes.get("justification") or not attributes.get("indent"):

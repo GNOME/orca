@@ -1409,16 +1409,18 @@ class _AccessibleTextRegion(Region):
             )
 
         if attr_indicator:
-            enabled = [
-                AXTextAttribute.from_string(name)
-                for name in text_attribute_manager.get_manager().get_attributes_to_braille()
-            ]
+            names = text_attribute_manager.get_manager().get_attributes_to_braille()
+            enabled = list(filter(None, map(AXTextAttribute.from_string, names)))
             check_spelling = AXTextAttribute.INVALID in enabled
+            need_paragraph_attributes = (
+                AXTextAttribute.JUSTIFICATION in enabled or AXTextAttribute.INDENT in enabled
+            )
             offset = self.line_offset
-            while offset < line_end_offset:
+            while enabled and offset < line_end_offset:
                 attributes, start_offset, end_offset = AXText.get_text_attributes_at_offset(
                     self.accessible,
                     offset,
+                    need_paragraph_attributes=need_paragraph_attributes,
                 )
                 if end_offset <= offset:
                     break
@@ -1431,7 +1433,7 @@ class _AccessibleTextRegion(Region):
                     mask = attr_indicator
                 else:
                     for ax_text_attr in enabled:
-                        if ax_text_attr and not ax_text_attr.value_is_default(
+                        if not ax_text_attr.value_is_default(
                             ax_text_attr.get_value_from_attrs(attributes)
                         ):
                             mask = attr_indicator
