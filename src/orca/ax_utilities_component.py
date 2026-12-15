@@ -77,15 +77,15 @@ class AXUtilitiesComponent:
         return not (rect.width or rect.height)
 
     @staticmethod
-    def has_no_size_or_invalid_rect(obj: Atspi.Accessible) -> bool:
-        """Returns True if the rect associated with obj is sizeless or invalid."""
+    def get_valid_rect(obj: Atspi.Accessible) -> Atspi.Rect | None:
+        """Returns the object's rect, or None if it has no size or is invalid."""
 
         rect = AXComponent.get_rect(obj)
         if not (rect.width or rect.height):
-            return True
+            return None
 
         if rect.x == rect.y == rect.width == rect.height == -1:
-            return True
+            return None
 
         if rect.width < -1 or rect.height < -1:
             tokens = ["WARNING: ", obj, "has a broken rect:", rect]
@@ -95,9 +95,9 @@ class AXUtilitiesComponent:
             if rect.width < -1 or rect.height < -1:
                 msg = "AXComponent: Clearing cache did not fix the rect"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
-                return True
+                return None
 
-        return False
+        return rect
 
     @staticmethod
     def is_empty_rect(rect: Atspi.Rect) -> bool:
@@ -149,10 +149,14 @@ class AXUtilitiesComponent:
         return abs(rect1_middle - rect2_middle) <= pixel_delta
 
     @staticmethod
-    def object_intersects_rect(obj: Atspi.Accessible, rect: Atspi.Rect) -> bool:
+    def object_intersects_rect(
+        obj: Atspi.Accessible, rect: Atspi.Rect, obj_rect: Atspi.Rect | None = None
+    ) -> bool:
         """Returns True if the Atspi.Rect associated with obj intersects rect."""
 
-        intersection = AXUtilitiesComponent.get_rect_intersection(AXComponent.get_rect(obj), rect)
+        if obj_rect is None:
+            obj_rect = AXComponent.get_rect(obj)
+        intersection = AXUtilitiesComponent.get_rect_intersection(obj_rect, rect)
         return not AXUtilitiesComponent.is_empty_rect(intersection)
 
     @staticmethod
@@ -165,10 +169,11 @@ class AXUtilitiesComponent:
         return not AXUtilitiesComponent.object_intersects_rect(obj, AXComponent.get_rect(parent))
 
     @staticmethod
-    def object_is_off_screen(obj: Atspi.Accessible) -> bool:
+    def object_is_off_screen(obj: Atspi.Accessible, rect: Atspi.Rect | None = None) -> bool:
         """Returns True if the rect associated with obj is off-screen"""
 
-        rect = AXComponent.get_rect(obj)
+        if rect is None:
+            rect = AXComponent.get_rect(obj)
         if abs(rect.x) > 10000 or abs(rect.y) > 10000:
             tokens = ["AXComponent: Treating", obj, "as offscreen due to position"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

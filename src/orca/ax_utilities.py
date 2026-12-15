@@ -1766,7 +1766,8 @@ class AXUtilities:
         tokens = ["AXUtilities:", obj, "is showing and visible. Checking size and rect..."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if AXUtilitiesComponent.has_no_size_or_invalid_rect(obj):
+        rect = AXUtilitiesComponent.get_valid_rect(obj)
+        if rect is None:
             tokens = ["AXUtilities: Rect of", obj, "is unhelpful. Treating as on screen."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return True
@@ -1774,7 +1775,7 @@ class AXUtilities:
         tokens = ["AXUtilities:", obj, "has size and a valid rect. Checking if off screen..."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if AXUtilitiesComponent.object_is_off_screen(obj):
+        if AXUtilitiesComponent.object_is_off_screen(obj, rect):
             tokens = ["AXUtilities:", obj, "is believed to be off screen."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
@@ -1789,7 +1790,7 @@ class AXUtilities:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if bounding_box is not None and not AXUtilitiesComponent.object_intersects_rect(
-            obj, bounding_box
+            obj, bounding_box, rect
         ):
             tokens = ["AXUtilities", obj, "not in", bounding_box, ". Treating as off screen."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

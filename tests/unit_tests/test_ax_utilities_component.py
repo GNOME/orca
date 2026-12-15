@@ -123,7 +123,7 @@ class TestAXUtilitiesComponent:
         assert result is expected_result
 
     @pytest.mark.parametrize(
-        "x, y, width, height, expected_result",
+        "x, y, width, height, invalid",
         [
             pytest.param(0, 0, 0, 0, True, id="all_zero_dimensions"),
             pytest.param(10, 20, 0, 0, True, id="zero_size_non_zero_position"),
@@ -133,16 +133,16 @@ class TestAXUtilitiesComponent:
             pytest.param(10, 20, 100, -5, True, id="invalid_negative_height"),
         ],
     )
-    def test_has_no_size_or_invalid_rect(
+    def test_get_valid_rect(
         self,
         test_context: OrcaTestContext,
         x: int,
         y: int,
         width: int,
         height: int,
-        expected_result: bool,
+        invalid: bool,
     ) -> None:
-        """Test AXUtilitiesComponent.has_no_size_or_invalid_rect."""
+        """Test AXUtilitiesComponent.get_valid_rect."""
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -154,8 +154,8 @@ class TestAXUtilitiesComponent:
         mock_rect.width = width
         mock_rect.height = height
         essential_modules["orca.ax_component"].AXComponent.get_rect.return_value = mock_rect
-        result = AXUtilitiesComponent.has_no_size_or_invalid_rect(mock_accessible)
-        assert result is expected_result
+        result = AXUtilitiesComponent.get_valid_rect(mock_accessible)
+        assert result is (None if invalid else mock_rect)
 
     @pytest.mark.parametrize(
         "x, y, width, height, expected_result",

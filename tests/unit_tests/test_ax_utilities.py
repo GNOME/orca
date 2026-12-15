@@ -1507,8 +1507,8 @@ class TestAXUtilities:
 
         essential_modules[
             "orca.ax_utilities_component"
-        ].AXUtilitiesComponent.has_no_size_or_invalid_rect = test_context.Mock(
-            return_value=has_no_size_invalid_rect,
+        ].AXUtilitiesComponent.get_valid_rect = test_context.Mock(
+            return_value=None if has_no_size_invalid_rect else Atspi.Rect(),
         )
         essential_modules[
             "orca.ax_utilities_component"
