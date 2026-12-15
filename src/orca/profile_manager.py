@@ -189,7 +189,7 @@ class ProfileManager(Extension):
         self.activate_profile(internal_name)
         orca.load_user_settings(skip_reload_message=True)
 
-    def create_profile(self, new_profile: list[str]) -> bool:
+    def create_profile(self, new_profile: list[str], *, copy_apps: bool = False) -> bool:
         """Create a new profile by copying the current active profile to dconf."""
 
         current_profile = self.get_active_profile()
@@ -202,28 +202,9 @@ class ProfileManager(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        registry = gsettings_registry.get_registry()
-        old_profile = registry.sanitize_gsettings_path(current_profile)
-        new_name = registry.sanitize_gsettings_path(new_profile[1])
-
-        for schema_name in registry.get_schema_names():
-            if schema_name == "voice":
-                for voice_type in gsettings_registry.VOICE_TYPES:
-                    sub = gsettings_registry.get_registry().voice_set_sub_path(voice_type)
-                    old_gs = registry.get_settings("voice", old_profile, sub)
-                    new_gs = registry.get_settings("voice", new_name, sub)
-                    registry.copy_user_keys(old_gs, new_gs)
-                continue
-            old_gs = registry.get_settings(schema_name, old_profile)
-            new_gs = registry.get_settings(schema_name, new_name)
-            registry.copy_user_keys(old_gs, new_gs)
-
-        metadata_gs = registry.get_settings("metadata", new_name)
-        if metadata_gs is not None:
-            metadata_gs.set_string(ProfileSettings.KEY_DISPLAY_NAME, new_profile[0])
-            metadata_gs.set_string(ProfileSettings.KEY_INTERNAL_NAME, new_profile[1])
-
-        return True
+        return gsettings_registry.get_registry().copy_profile_settings(
+            current_profile, new_profile[0], new_profile[1], copy_apps=copy_apps
+        )
 
     @dbus_service.getter
     def get_starting_profile(self) -> list[str]:
@@ -237,11 +218,13 @@ class ProfileManager(Extension):
 
         return True
 
-    def remove_profile(self, internal_name: str) -> None:
+    def remove_profile(self, internal_name: str) -> bool:
         """Removes a profile by internal name."""
 
         registry = gsettings_registry.get_registry()
         sanitized_name = registry.sanitize_gsettings_path(internal_name)
+        if not sanitized_name or sanitized_name == "default":
+            return False
         path = f"{gsettings_registry.GSETTINGS_PATH_PREFIX}{sanitized_name}/"
         try:
             subprocess.run(  # noqa: S603 - dconf is a system dependency, not untrusted input
@@ -250,7 +233,7 @@ class ProfileManager(Extension):
             )
             tokens: list[Any] = ["PROFILE MANAGER: Cleared GSettings for profile:", internal_name]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        except (OSError, subprocess.SubprocessError) as e:
             tokens = [
                 "PROFILE MANAGER: Failed to clear GSettings for profile:",
                 internal_name,
@@ -258,12 +241,14 @@ class ProfileManager(Extension):
                 e,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            return False
         registry.clear_value_cache()
+        return True
 
-    def rename_profile(self, old_internal_name: str, new_profile: list[str]) -> None:
+    def rename_profile(self, old_internal_name: str, new_profile: list[str]) -> bool:
         """Renames a profile."""
 
-        gsettings_registry.get_registry().rename_profile(
+        return gsettings_registry.get_registry().rename_profile(
             old_internal_name,
             new_profile[0],
             new_profile[1],

@@ -805,14 +805,19 @@ CHARACTER_FORMATTING_FOR = _("Character Formatting for: '%s'")
 # be presented. If selected, the attribute will not be presented.
 TEXT_ATTRIBUTES_PRESENTATION_NONE = C_("text attributes", "None")
 
-PROFILE_CONFLICT_MESSAGE = _(
-    # Translators: This is the message in a dialog informing the user that he/she
-    # attempted to save a new user profile under a name which already exists.
-    # A "user profile" is a collection of settings which apply to a given task, such
-    # as a "Spanish" profile which would use Spanish text-to-speech and Spanish
-    # braille and selected when reading Spanish content.
-    "Profile %s already exists.\nContinue updating the existing profile with these new changes?",
-)
+# Translators: A profile is a collection of Orca settings. This error is
+# shown when the user tries to create or rename a profile and the name
+# they entered (%s) is already in use.
+PROFILE_NAME_CONFLICT = _('The profile "%s" already exists. Choose a different name.')
+
+# Translators: A profile is a collection of Orca settings. This is the text of
+# an alert shown when Orca cannot create or rename a profile. %s is the name
+# the user entered for the profile.
+PROFILE_SAVE_FAILED = _('Orca could not save the profile "%s".')
+
+# Translators: A profile is a collection of Orca settings. This is the text of
+# an alert shown when Orca cannot remove the profile named %s.
+PROFILE_REMOVE_FAILED = _('Orca could not remove the profile "%s".')
 
 # Translators: Profiles in Orca make it possible for users to quickly switch
 # amongst a group of pre-defined settings (e.g. an 'English' profile for reading
@@ -826,25 +831,21 @@ PROFILE_DEFAULT = C_("Profile", "Default")
 # the default profile.
 PROFILE_CANNOT_REMOVE_DEFAULT = _("The default profile cannot be removed.")
 
-# Translators: Profiles in Orca make it possible for users to quickly switch
-# amongst a group of pre-defined settings (e.g. an 'English' profile for reading
-# text written in English using an English-language speech synthesizer and
-# braille rules, and a similar 'Spanish' profile for reading Spanish text. The
-# following string is the title of a dialog in which users can save a newly-
-# defined profile.
-PROFILE_SAVE_AS_TITLE = _("Save Profile As")
-
 # Translators: This is the label for a button that allows users to create a new
 # profile. A "profile" is a named collection of Orca settings that users can
-# switch between. Creating a new profile copies the current settings.
+# switch between. Creating a new profile copies the saved settings.
 PROFILE_CREATE_NEW = _("New Profile")
+
+# Translators: This switch in the New Profile dialog lets users include settings
+# they customized for individual applications when copying the current profile.
+PROFILE_COPY_APP_SETTINGS = _("Copy application-specific settings")
 
 # Translators: Profiles in Orca make it possible for users to quickly switch
 # amongst a group of pre-defined settings (e.g. an 'English' profile for reading
 # text written in English using an English-language speech synthesizer and
 # braille rules, and a similar 'Spanish' profile for reading Spanish text. The
 # following string is the label for a text entry in which the user enters the
-# name of a new settings profile being saved via the 'Save Profile As' dialog.
+# name of a new settings profile in the 'New Profile' dialog.
 PROFILE_NAME_LABEL = _("_Profile Name:")
 
 # Translators: Profiles in Orca make it possible for users to quickly switch
@@ -866,6 +867,14 @@ PROFILE_REMOVE_MESSAGE = _(
     "All unsaved settings and settings saved in this "
     "profile will be lost. Do you want to continue "
     "and remove this profile and all related settings?",
+)
+
+PROFILE_SWITCH_UNSAVED_WARNING = _(
+    # Translators: A profile is a named collection of Orca settings. The following
+    # message is the text of an alert shown when the user selects another profile
+    # in Preferences without saving changes to the current profile. The user can
+    # cancel the switch to keep editing or continue and lose those changes.
+    "Switching profiles will discard your unsaved changes. Do you want to continue?"
 )
 
 PROFILE_CREATE_UNSAVED_WARNING = _(
@@ -1495,8 +1504,17 @@ DIALOG_APPLY = _("Apply")
 # Translators: This is the label for a widget in the preferences dialog.
 DIALOG_CANCEL = _("Cancel")
 
+# Translators: This button lets the user proceed after a warning.
+DIALOG_CONTINUE = _("Continue")
+
+# Translators: This is the title of a dialog that displays a warning.
+DIALOG_WARNING = _("Warning")
+
 # Translators: This is the label for a widget in the preferences dialog.
 DIALOG_EDIT = _("Edit")
+
+# Translators: This is the title of a dialog that displays an error message.
+DIALOG_ERROR = _("Error")
 
 # Translators: This is the label for a widget in the preferences dialog.
 DIALOG_HELP = _("Help")
@@ -1861,6 +1879,15 @@ PROFILES_INFO = (
         "use the Tab key to navigate to its associated buttons.",
     )
     % PROFILE_DEFAULT
+)
+
+APP_PROFILES_INFO = _(
+    # Translators: A profile is a named collection of Orca settings. The following
+    # message appears at the top of the Profiles page in Orca's preferences
+    # for a particular application. Users can select an existing profile here,
+    # but must open Orca's global preferences to create, rename, or remove one.
+    "Select the profile in which to save settings for this application. "
+    "To create, rename, or remove profiles, use Orca's global preferences."
 )
 
 # Translators: This is a label in the Preferences dialog box. It applies to

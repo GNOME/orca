@@ -26,6 +26,38 @@
     <code>orca -p NAME</code> or <code>orca --profile NAME</code>, replacing NAME with the
     profile's name. If Orca is already running as an application, add <code>--replace</code>.
   </p>
+  <p>
+    To create a profile, open Orca's global preferences with <keyseq>
+      <key>Orca Modifier</key>
+      <key>Space</key>
+    </keyseq> and choose "Profiles".
+  </p>
+  <list>
+    <item>
+      <p>
+        In "Current Profile", select the profile whose saved settings you want to use as a
+        starting point. Apply any changes you want to keep before continuing.
+      </p>
+    </item>
+    <item>
+      <p>
+        Press "New Profile" and enter a unique name. Turn on "Copy application-specific
+        settings" if you also want to copy settings you customized for individual applications.
+      </p>
+    </item>
+    <item>
+      <p>
+        Press "OK" to close the dialog and activate the new profile. You can now change any of
+        its settings.
+      </p>
+    </item>
+    <item>
+      <p>
+        Press <key>F10</key> to reach "Options". Choose "Apply" to save your changes and keep
+        editing, or "Save" to save your changes and close preferences.
+      </p>
+    </item>
+  </list>
   <section id="settings-profiles">
     <title>Settings</title>
     <p>
@@ -33,10 +65,9 @@
       <gui>Profiles</gui> category.
     </p>
     <p>
-      In global Preferences, you can select or create a profile and rename or remove any profile
-      other than the default. In application preferences, the only control is the "Current
-      Profile" list. Choose the profile in which to save settings for that application.
-      Selecting a profile in either window makes it Orca's active profile.
+      In application preferences, use "Current Profile" to select the profile in which to save
+      settings for that application. You can create, rename, or remove profiles only in global
+      preferences. The default profile cannot be renamed or removed.
     </p>
     <p>
       <em style="strong">Available settings:</em>
@@ -52,8 +83,9 @@
       <item>
         <p>
           <gui>Current Profile</gui>: Select a profile to activate it, then adjust settings in
-          the other categories and save your changes. Save any edits before switching; unsaved
-          changes to the previous profile are discarded.
+          the other categories and save your changes. If you have unsaved changes, Orca asks
+          before switching. Press "Cancel" to keep editing the current profile or "Continue" to
+          discard your changes and switch.
         </p>
         <list>
           <item>

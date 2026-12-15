@@ -68,11 +68,10 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
                 ),
                 panels=("profile_manager.profiles",),
                 application_details=(
-                    "In global Preferences, you can select or create a profile and rename or "
-                    "remove any profile other than the default. In application preferences, "
-                    f'the only control is the "{guilabels.CURRENT_PROFILE}" list. Choose the '
-                    "profile in which to save settings for that application. Selecting a profile "
-                    "in either window makes it Orca's active profile."
+                    f'In application preferences, use "{guilabels.CURRENT_PROFILE}" to select '
+                    "the profile in which to save settings for that application. You can create, "
+                    "rename, or remove profiles only in global preferences. The default profile "
+                    "cannot be renamed or removed."
                 ),
             ),
             command_groups=("commands.profiles",),
@@ -84,8 +83,9 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
                     kind="list",
                     summary=(
                         "Select a profile to activate it, then adjust settings in the other "
-                        "categories and save your changes. Save any edits before switching; "
-                        "unsaved changes to the previous profile are discarded."
+                        "categories and save your changes. If you have unsaved changes, "
+                        'Orca asks before switching. Press "Cancel" to keep editing the '
+                        'current profile or "Continue" to discard your changes and switch.'
                     ),
                     dynamic_values=True,
                     actions=(
@@ -139,6 +139,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self.set_border_width(0)
 
         self._manager: ProfileManager = manager
+        self._original_profile: str | None = manager.get_active_profile()
         self._profile_loaded_callback = profile_loaded_callback
         self._is_app_specific: bool = is_app_specific
         self._labels_update_callback = labels_update_callback
@@ -173,8 +174,11 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self._auto_grid = preferences_grid_base.AutoPreferencesGrid(
             tab_label="",
             controls=controls,
-            info_message=guilabels.PROFILES_INFO,
+            info_message=(
+                guilabels.APP_PROFILES_INFO if self._is_app_specific else guilabels.PROFILES_INFO
+            ),
         )
+        self._auto_grid.set_focus_sidebar_callback(self.focus_sidebar)
         self.attach(self._auto_grid, 0, 0, 1, 1)
 
         if not self._is_app_specific:
@@ -185,24 +189,35 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
                 guilabels.PROFILE_CREATE_NEW.replace("_", ""),
             )
 
+    def _confirm_discard_changes(self, message: str) -> bool:
+        """Asks before discarding unsaved changes to the current profile."""
+
+        if not self._unsaved_changes_checker or not self._unsaved_changes_checker():
+            return True
+
+        response = orca_gui_helpers.run_alert_dialog(
+            guilabels.DIALOG_WARNING,
+            message,
+            guilabels.DIALOG_CANCEL,
+            guilabels.DIALOG_CONTINUE,
+            transient_for=self.get_toplevel(),
+            focus_ok=False,
+        )
+        return response == Gtk.ResponseType.OK
+
     def _on_new_profile_clicked(self, _button: Gtk.Button) -> None:
         """Handle New Profile button click."""
 
-        if self._unsaved_changes_checker and self._unsaved_changes_checker():
-            dialog = Gtk.MessageDialog(
-                transient_for=self.get_toplevel(),
-                modal=True,
-                message_type=Gtk.MessageType.WARNING,
-                buttons=Gtk.ButtonsType.YES_NO,
-                text=guilabels.PROFILE_CREATE_UNSAVED_WARNING,
-            )
-            response = dialog.run()
-            dialog.destroy()
-            if response != Gtk.ResponseType.YES:
-                return
+        if not self._confirm_discard_changes(guilabels.PROFILE_CREATE_UNSAVED_WARNING):
+            return
 
-        new_profile = self.get_profile_for_save()
-        if new_profile is None:
+        name, copy_apps = self._prompt_for_profile_name()
+        if not name:
+            return
+
+        new_profile = [name, name.replace(" ", "_").lower()]
+        if not self._manager.create_profile(new_profile, copy_apps=copy_apps):
+            self._show_error_dialog(guilabels.PROFILE_SAVE_FAILED % name)
             return
 
         self._manager.load_profile(new_profile[1])
@@ -232,6 +247,11 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
     def _get_active_profile(self) -> str:
         return self._manager.get_active_profile()
 
+    def get_original_profile(self) -> str | None:
+        """Returns the profile active when preferences opened, unless it was removed."""
+
+        return self._original_profile
+
     def get_profile_label(self, internal_name: str) -> str:
         """Get the display label for a profile by its internal name."""
 
@@ -252,19 +272,23 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         return self.get_profile_label(self._manager.get_active_profile())
 
     def _set_active_profile(self, internal_name: str) -> None:
-        if self._initializing:
-            return
-
-        profile = None
-        for p in self._get_available_profiles():
-            if p[1] == internal_name:
-                profile = p
-                break
-
-        if profile is None:
+        if self._initializing or internal_name == self._manager.get_active_profile():
             return
 
         def do_load_profile():
+            if not self.get_realized():
+                return False
+            if not self._confirm_discard_changes(guilabels.PROFILE_SWITCH_UNSAVED_WARNING):
+                if self.get_realized():
+                    self._restore_profile_selection()
+                return False
+
+            profile = next(
+                (p for p in self._get_available_profiles() if p[1] == internal_name), None
+            )
+            if profile is None:
+                return False
+
             try:
                 self._manager.load_profile(internal_name)
                 self._profile_loaded_callback(profile)
@@ -275,6 +299,17 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             return False
 
         GLib.idle_add(do_load_profile)
+
+    def _restore_profile_selection(self) -> None:
+        """Restores selection and keyboard focus after cancelling a profile switch."""
+
+        self.refresh()
+        focus = self.get_toplevel().get_focus()
+        if isinstance(focus, Gtk.RadioButton):
+            for radio in focus.get_group():
+                if radio.get_active():
+                    radio.grab_focus()
+                    break
 
     def update_for_active_profile(self) -> None:
         """Updates the preferences window after the active profile was changed elsewhere."""
@@ -315,13 +350,13 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self,
         name: str,
         exclude_internal_name: str | None = None,
-    ) -> tuple[bool, list[str] | None]:
-        """Returns whether the name is available and the saved profile if it already exists."""
+    ) -> bool:
+        """Returns True if the name is available for a new or renamed profile."""
 
         registry = gsettings_registry.get_registry()
         internal_name = registry.sanitize_gsettings_path(name)
         if not internal_name:
-            return False, None
+            return False
 
         saved_profiles = self._manager.get_available_profiles()
 
@@ -329,45 +364,26 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             if exclude_internal_name and profile[1] == exclude_internal_name:
                 continue
             if registry.sanitize_gsettings_path(profile[1]) == internal_name:
-                return False, profile
+                return False
 
         for old_name, new_label in self._pending_renames.items():
             if exclude_internal_name and old_name == exclude_internal_name:
                 continue
             if registry.sanitize_gsettings_path(new_label) == internal_name:
-                return False, None
+                return False
 
-        return True, None
+        return True
 
-    def _confirm_profile_update(self, name: str) -> bool:
-        """Asks whether to save the current settings to an existing profile."""
+    def _show_error_dialog(self, message: str, parent: Gtk.Window | None = None) -> None:
+        """Shows an error and returns to the parent dialog."""
 
-        dialog = Gtk.MessageDialog(
-            transient_for=self.get_toplevel(),
-            modal=True,
-            message_type=Gtk.MessageType.QUESTION,
-            buttons=Gtk.ButtonsType.OK_CANCEL,
-            text=guilabels.PROFILE_CONFLICT_MESSAGE % name,
+        orca_gui_helpers.run_alert_dialog(
+            guilabels.DIALOG_ERROR,
+            message,
+            None,
+            guilabels.BTN_OK,
+            transient_for=parent or self.get_toplevel(),
         )
-        dialog.set_default_response(Gtk.ResponseType.OK)
-        response = dialog.run()
-        dialog.destroy()
-        return response == Gtk.ResponseType.OK
-
-    def _show_error_dialog(self, message: str) -> None:
-        """Show an error dialog to the user."""
-
-        parent = self.get_toplevel()
-        dialog = Gtk.MessageDialog(
-            transient_for=parent if parent.is_toplevel() else None,
-            modal=True,
-            message_type=Gtk.MessageType.ERROR,
-            buttons=Gtk.ButtonsType.OK,
-            text=message,
-        )
-        dialog.present_with_time(time.time())
-        dialog.run()
-        dialog.destroy()
 
     def _show_confirmation_dialog(self, title: str, message: str) -> bool:
         """Show a confirmation dialog and return True if user clicked Yes."""
@@ -404,7 +420,12 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         ):
             return
 
-        self._manager.remove_profile(internal_name)
+        if not self._manager.remove_profile(internal_name):
+            self._show_error_dialog(guilabels.PROFILE_REMOVE_FAILED % profile[0])
+            return
+        self._pending_renames.pop(internal_name, None)
+        if self._original_profile == internal_name:
+            self._original_profile = None
 
         active_profile_name = self._manager.get_active_profile()
         if active_profile_name == internal_name:
@@ -412,6 +433,67 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             self._profile_loaded_callback(self._default_profile)
 
         self._rebuild_ui()
+
+    def _prompt_for_profile_name(self, rename: list[str] | None = None) -> tuple[str, bool]:
+        """Returns the profile name and whether to copy application-specific settings."""
+
+        dialog, ok_button = orca_gui_helpers.create_header_bar_dialog(
+            guilabels.MENU_RENAME if rename else guilabels.PROFILE_CREATE_NEW,
+            guilabels.DIALOG_CANCEL,
+            guilabels.DIALOG_APPLY if rename else guilabels.BTN_OK,
+            transient_for=self.get_toplevel(),
+            width=400,
+        )
+
+        content_area = dialog.get_content_area()
+        content_area.set_spacing(12)
+
+        entry = orca_gui_helpers.create_entry(
+            rename[0] if rename else "",
+            activates_default=True,
+            changed_handler=lambda e: ok_button.set_sensitive(
+                bool(self._sanitize_profile_label(e.get_text()))
+            ),
+        )
+        hbox = orca_gui_helpers.create_labeled_entry_box(
+            guilabels.PROFILE_NAME_LABEL,
+            entry,
+            margin=12,
+        )
+        content_area.pack_start(hbox, False, False, 0)
+
+        copy_apps = None
+        if not rename:
+            copy_apps = orca_gui_helpers.create_switch_control()
+            row = orca_gui_helpers.create_row_box()
+            label = Gtk.Label(label=guilabels.PROFILE_COPY_APP_SETTINGS, xalign=0)
+            label.set_mnemonic_widget(copy_apps)
+            row.pack_start(label, True, True, 0)
+            row.pack_end(copy_apps, False, False, 0)
+            content_area.pack_start(row, False, False, 0)
+
+        ok_button.set_sensitive(bool(rename))
+        dialog.show_all()
+        ok_button.grab_default()
+        entry.grab_focus()
+
+        try:
+            while dialog.run() == Gtk.ResponseType.OK:
+                name = self._sanitize_profile_label(entry.get_text())
+                if self._validate_profile_name(
+                    name, exclude_internal_name=rename[1] if rename else None
+                ):
+                    return name, copy_apps is not None and copy_apps.get_active()
+
+                self._show_error_dialog(guilabels.PROFILE_NAME_CONFLICT % name, parent=dialog)
+                # Orca may have shut down while the error was displayed.
+                if not dialog.get_visible():
+                    break
+                entry.grab_focus()
+                entry.select_region(0, -1)
+        finally:
+            dialog.destroy()
+        return "", False
 
     def _on_rename_profile(self, internal_name: str) -> None:
         profile = None
@@ -423,49 +505,8 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         if profile is None:
             return
 
-        dialog, ok_button = orca_gui_helpers.create_header_bar_dialog(
-            guilabels.MENU_RENAME,
-            guilabels.DIALOG_CANCEL,
-            guilabels.DIALOG_APPLY,
-            transient_for=self.get_toplevel(),
-            width=400,
-        )
-
-        content_area = dialog.get_content_area()
-        content_area.set_spacing(12)
-
-        entry = orca_gui_helpers.create_entry(
-            profile[0],
-            activates_default=True,
-            changed_handler=lambda e: ok_button.set_sensitive(
-                bool(self._sanitize_profile_label(e.get_text()))
-            ),
-        )
-        hbox = orca_gui_helpers.create_labeled_entry_box(
-            guilabels.PROFILE_NAME_LABEL,
-            entry,
-            margin=12,
-        )
-        content_area.pack_start(hbox, False, False, 0)
-
-        dialog.show_all()
-        ok_button.grab_default()
-        entry.set_position(-1)
-        entry.grab_focus()
-
-        response = dialog.run()
-        new_name = self._sanitize_profile_label(entry.get_text())
-        dialog.destroy()
-
-        if response != Gtk.ResponseType.OK or not new_name:
-            return
-
-        is_valid, _existing = self._validate_profile_name(
-            new_name,
-            exclude_internal_name=internal_name,
-        )
-        if not is_valid:
-            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_name)
+        new_name, _copy_apps = self._prompt_for_profile_name(rename=profile)
+        if not new_name:
             return
 
         # Stage the rename - don't write to disk yet
@@ -476,58 +517,6 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
 
         if self._labels_update_callback:
             self._labels_update_callback()
-
-    def get_profile_for_save(self, *, allow_update: bool = False) -> list[str] | None:
-        """Creates a profile or asks whether to update an existing one."""
-
-        dialog, ok_button = orca_gui_helpers.create_header_bar_dialog(
-            guilabels.PROFILE_SAVE_AS_TITLE,
-            guilabels.DIALOG_CANCEL,
-            guilabels.DIALOG_ADD,
-            transient_for=self.get_toplevel(),
-            width=400,
-        )
-
-        content_area = dialog.get_content_area()
-        content_area.set_spacing(12)
-
-        entry = orca_gui_helpers.create_entry(
-            activates_default=True,
-            changed_handler=lambda e: ok_button.set_sensitive(
-                bool(self._sanitize_profile_label(e.get_text()))
-            ),
-        )
-        hbox = orca_gui_helpers.create_labeled_entry_box(
-            guilabels.PROFILE_NAME_LABEL,
-            entry,
-            margin=12,
-        )
-        content_area.pack_start(hbox, False, False, 0)
-
-        ok_button.set_sensitive(False)
-        dialog.show_all()
-        ok_button.grab_default()
-        entry.grab_focus()
-
-        response = dialog.run()
-        new_name = self._sanitize_profile_label(entry.get_text())
-        dialog.destroy()
-
-        if response != Gtk.ResponseType.OK or not new_name:
-            return None
-
-        is_valid, existing = self._validate_profile_name(new_name)
-        if allow_update and existing is not None and existing[1] not in self._pending_renames:
-            return existing if self._confirm_profile_update(existing[0]) else None
-        if not is_valid:
-            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_name)
-            return None
-
-        profile = [new_name, new_name.replace(" ", "_").lower()]
-        if not self._manager.create_profile(profile):
-            self._show_error_dialog(guilabels.PROFILE_CONFLICT_MESSAGE % new_name)
-            return None
-        return profile
 
     def _rebuild_ui(self) -> None:
         """Rebuild the UI without discarding pending changes."""
@@ -546,22 +535,6 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self._pending_renames.clear()
         self._rebuild_ui()
 
-    def save_settings(self, profile: str = "", _app_name: str = "") -> dict:
-        """Save settings and return a dictionary of the current values for those settings."""
-
-        result = {}
-
-        if self._pending_renames:
-            self._apply_pending_renames()
-
-        if profile:
-            # Save As needs the unsaved values, so do not load the destination's settings.
-            gsettings_registry.get_registry().set_active_profile(profile)
-        elif self._auto_grid:
-            result.update(self._auto_grid.save_settings())
-
-        return result
-
     def has_changes(self) -> bool:
         """Return True if the user has made changes that haven't been written to file."""
 
@@ -572,29 +545,35 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
             return self._auto_grid.has_changes()
         return False
 
-    def set_focus_sidebar_callback(self, callback: Callable[[], None]) -> None:
-        """Set the callback to focus the sidebar navigation list."""
+    def save_settings(self) -> bool:
+        """Applies pending renames and updates the profile list."""
 
-        super().set_focus_sidebar_callback(callback)
-        if self._auto_grid:
-            self._auto_grid.set_focus_sidebar_callback(callback)
-
-    def _apply_pending_renames(self) -> None:
-        """Apply all pending profile renames."""
+        if not self._pending_renames:
+            return True
 
         active_profile_name = self._manager.get_active_profile()
 
-        for old_internal_name, new_name in self._pending_renames.items():
+        for old_internal_name, new_name in list(self._pending_renames.items()):
             new_internal_name = gsettings_registry.get_registry().sanitize_gsettings_path(new_name)
             new_profile = [new_name, new_internal_name]
 
-            self._manager.rename_profile(old_internal_name, new_profile)
+            del self._pending_renames[old_internal_name]
+            if not self._manager.rename_profile(old_internal_name, new_profile):
+                self._rebuild_ui()
+                if self._labels_update_callback:
+                    self._labels_update_callback()
+                self._show_error_dialog(guilabels.PROFILE_SAVE_FAILED % new_name)
+                return False
+
+            if self._original_profile == old_internal_name:
+                self._original_profile = new_internal_name
 
             if active_profile_name == old_internal_name:
                 self._manager.activate_profile(new_internal_name)
                 active_profile_name = new_internal_name
 
-        self._pending_renames.clear()
+        self.reload()
+        return True
 
     def refresh(self) -> None:
         """Update UI to reflect current profiles and settings."""

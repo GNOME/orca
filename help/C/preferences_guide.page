@@ -120,8 +120,7 @@
         <key>Alt</key>
         <key>F4</key>
       </keyseq> with unsaved changes, Orca prompts you to save them, close without saving, or
-      cancel and return to preferences. In global preferences, you can also save the changes as
-      a new profile.
+      cancel and return to preferences.
     </p>
     <p>
       See also:

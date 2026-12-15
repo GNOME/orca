@@ -362,8 +362,10 @@ class TestProfileOperations:
         assert gs_new.get_string("display-name") == "Shiny New"
         assert gs_new.get_string("internal-name") == "dest-profile"
 
-    def test_copy_user_keys(self, gsettings_registry, gsettings_handle, gsettings_profile) -> None:
-        """copy_user_keys should duplicate user-set values without affecting the source."""
+    def test_copy_profile_settings(
+        self, gsettings_registry, gsettings_handle, gsettings_profile
+    ) -> None:
+        """copy_profile_settings should duplicate user-set values without affecting the source."""
 
         handle = gsettings_handle("speech")
         gs_src = handle.get_for_profile("default")
@@ -371,7 +373,7 @@ class TestProfileOperations:
         gs_src.set_string("synthesizer", "espeak-ng")
 
         gs_dest = handle.get_for_profile("cloned")
-        gsettings_registry.copy_user_keys(gs_src, gs_dest)
+        assert gsettings_registry.copy_profile_settings("default", "Cloned", "cloned")
 
         assert gs_dest.get_boolean("enable") is False
         assert gs_dest.get_string("synthesizer") == "espeak-ng"
@@ -391,7 +393,8 @@ class TestProfileOperations:
 
         def fake_run(args, **_kwargs):
             assert args[:2] == ["dconf", "list"]
-            return subprocess.CompletedProcess(args, 0, stdout=listing, stderr="")
+            entries = listing if args[2] == "/org/gnome/orca/" else ""
+            return subprocess.CompletedProcess(args, 0, stdout=entries, stderr="")
 
         monkeypatch.setattr(profile_manager.subprocess, "run", fake_run)
 

@@ -148,7 +148,6 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         self._app_name = app_name
         self._current_page_title: str = ""
         self._current_panel_id: str | None = None
-        self._original_profile: str = profile_manager.get_manager().get_active_profile()
 
         titlebar_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
 
@@ -182,13 +181,6 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         self.save_item.set_property("text", guilabels.BTN_SAVE)
         self.save_item.connect("clicked", lambda _: self.ok_button_clicked(None))
         menu_box.pack_start(self.save_item, False, False, 0)
-
-        # Save Profile As is only for global preferences (profiles are global)
-        if not self._app_name:
-            save_as_item = Gtk.ModelButton()
-            save_as_item.set_property("text", guilabels.PROFILE_SAVE_AS_TITLE)
-            save_as_item.connect("clicked", lambda _: self._apply_settings(save_as=True))
-            menu_box.pack_start(save_as_item, False, False, 0)
 
         cancel_item = Gtk.ModelButton()
         cancel_item.set_property("text", guilabels.DIALOG_CANCEL)
@@ -611,8 +603,8 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         finally:
             registry.set_ignore_runtime(False)
 
-    def _apply_settings(self, *, save_as: bool = False) -> bool:
-        """Saves and applies preferences unless the user cancels Save Profile As."""
+    def _apply_settings(self) -> bool:
+        """Saves and applies preferences."""
 
         msg = "PREFERENCES: Apply button clicked"
         debug.print_message(debug.LEVEL_ALL, msg, True)
@@ -621,15 +613,11 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         # Save profiles first so any renames happen before saving other settings
         # (profiles are global, not saved for app-specific preferences)
-        if save_as:
-            profile = self.profiles_grid.get_profile_for_save(allow_update=True)
-            if profile is None:
-                return False
-            self._profile_name = profile[1]
-            self.profiles_grid.save_settings(self._profile_name)
-        elif not self._app_name:
-            self.profiles_grid.save_settings()
+        if not self._app_name:
+            saved = self.profiles_grid.save_settings()
             self._profile_name = profile_manager.get_manager().get_active_profile()
+            if not saved:
+                return False
 
         for grid in self._page_to_grid.values():
             if grid is not self.profiles_grid:
@@ -645,9 +633,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         GLib.timeout_add(100, speak_settings_reloaded)
 
-        self._reload_all_grids(include_profiles=save_as)
-        if save_as:
-            self.update_menu_labels()
+        self._reload_all_grids()
 
         # Re-apply user keybinding overrides and refresh grabs so changes work immediately.
         command_manager.get_manager().activate_commands("Applied preferences")
@@ -664,40 +650,33 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         for grid in self._page_to_grid.values():
             grid.revert_changes()
 
-    def _maybe_prompt_about_profile_switch(self) -> None:
-        """If the active profile was switched this session, ask whether to keep it."""
+    def _confirm_profile_on_close(self, *, discard_changes: bool = False) -> bool:
+        """Asks which profile to keep and returns False if the user pressed Escape."""
 
-        current_profile = profile_manager.get_manager().get_active_profile()
-        if current_profile == self._original_profile:
-            return
+        manager = profile_manager.get_manager()
+        original_profile = self.profiles_grid.get_original_profile()
+        profile_to_restore = None
+        if original_profile is not None and manager.get_active_profile() != original_profile:
+            current_label = self._get_current_profile_label()
+            original_label = self.profiles_grid.get_profile_label(original_profile)
+            response = orca_gui_helpers.run_alert_dialog(
+                guilabels.GENERAL_PROFILES,
+                guilabels.PREFERENCES_PROFILE_SWITCHED,
+                guilabels.PROFILE_SWITCH_BACK_TO % original_label,
+                guilabels.PROFILE_USE % current_label,
+                transient_for=self,
+                width=-1,
+            )
+            if response not in (Gtk.ResponseType.OK, Gtk.ResponseType.CANCEL):
+                return False
+            if response == Gtk.ResponseType.CANCEL:
+                profile_to_restore = original_profile
 
-        current_label = self._get_current_profile_label()
-        original_label = self.profiles_grid.get_profile_label(self._original_profile)
-        dialog = Gtk.MessageDialog(
-            transient_for=self,
-            modal=True,
-            message_type=Gtk.MessageType.QUESTION,
-            buttons=Gtk.ButtonsType.NONE,
-            text=guilabels.PREFERENCES_PROFILE_SWITCHED,
-        )
-        use_button = dialog.add_button(
-            guilabels.PROFILE_USE % current_label,
-            Gtk.ResponseType.YES,
-        )
-        use_button.get_style_context().add_class("suggested-action")
-        dialog.add_button(
-            guilabels.PROFILE_SWITCH_BACK_TO % original_label,
-            Gtk.ResponseType.NO,
-        )
-
-        dialog.show_all()
-        dialog.present()
-        use_button.grab_focus()
-        response = dialog.run()
-        dialog.destroy()
-
-        if response == Gtk.ResponseType.NO:
-            profile_manager.get_manager().load_profile(self._original_profile)
+        if discard_changes:
+            self._revert_unsaved_changes()
+        if profile_to_restore is not None:
+            manager.load_profile(profile_to_restore)
+        return True
 
     def cancel_button_clicked(self, _widget: Gtk.Button) -> None:
         """Handle Cancel button click to close window without saving."""
@@ -705,8 +684,8 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         msg = "PREFERENCES: Cancel button clicked"
         debug.print_message(debug.LEVEL_ALL, msg, True)
 
-        self._revert_unsaved_changes()
-        self._maybe_prompt_about_profile_switch()
+        if not self._confirm_profile_on_close(discard_changes=True):
+            return
         self.destroy()
 
         msg = "PREFERENCES: Handling Cancel button click complete"
@@ -718,8 +697,8 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         msg = "PREFERENCES: OK button clicked"
         debug.print_message(debug.LEVEL_ALL, msg, True)
 
-        self._apply_settings()
-        self.destroy()
+        if self._apply_settings():
+            self.destroy()
 
         msg = "PREFERENCES: Handling OK button click complete"
         debug.print_message(debug.LEVEL_ALL, msg, True)
@@ -733,10 +712,6 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         has_unsaved_changes = self._has_unsaved_changes(
             include_profiles=not self._app_name,
         )
-
-        # Check if profile was switched during this session
-        current_profile = profile_manager.get_manager().get_active_profile()
-        profile_was_switched = current_profile != self._original_profile
 
         if has_unsaved_changes:
             dialog = Gtk.MessageDialog(
@@ -755,10 +730,6 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
             )
             save_button.get_style_context().add_class("suggested-action")
 
-            # Only show "New Profile" for global preferences (profiles are global)
-            if not self._app_name:
-                dialog.add_button(guilabels.PROFILE_CREATE_NEW, Gtk.ResponseType.APPLY)
-
             dialog.add_button(guilabels.BTN_CLOSE_WITHOUT_SAVING, Gtk.ResponseType.NO)
             dialog.add_button(guilabels.DIALOG_CANCEL, Gtk.ResponseType.CANCEL)
 
@@ -768,16 +739,16 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
             response = dialog.run()
             dialog.destroy()
 
-            if response in (Gtk.ResponseType.YES, Gtk.ResponseType.APPLY):
-                if not self._apply_settings(save_as=response == Gtk.ResponseType.APPLY):
+            if response == Gtk.ResponseType.YES:
+                if not self._apply_settings():
                     return True
             elif response in (Gtk.ResponseType.CANCEL, Gtk.ResponseType.DELETE_EVENT):
                 return True
             else:
                 self._revert_unsaved_changes()
 
-        elif profile_was_switched:
-            self._maybe_prompt_about_profile_switch()
+        elif not self._confirm_profile_on_close():
+            return True
 
         self.suspend_events("Window being closed.")
         GObject.timeout_add(1000, self.resume_events)

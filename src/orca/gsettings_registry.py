@@ -41,7 +41,9 @@ from gi.repository import Gio, GLib
 from . import ax_cache_manager, debug
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
+
+    _ProfileValues = dict[Gio.Settings, dict[str, GLib.Variant]]
 
 GSETTINGS_PATH_PREFIX = "/org/gnome/orca/"
 PRIMARY_VOICE_SET = "primary"
@@ -659,6 +661,19 @@ class GSettingsRegistry:
             return self._mappings[schema_name]
         return self._build_mappings_from_descriptors(schema_name)
 
+    @staticmethod
+    def _list_dconf_directory(path: str) -> list[str]:
+        """Lists child directories, propagating errors to callers modifying profiles."""
+
+        result = subprocess.run(  # noqa: S603
+            ["dconf", "list", path],  # noqa: S607
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=5,
+        )
+        return [entry[:-1] for entry in result.stdout.splitlines() if entry.endswith("/")]
+
     def dconf_list(self, path: str) -> list[str]:
         """Returns directory entries under a dconf path, stripped of trailing slashes."""
 
@@ -667,16 +682,9 @@ class GSettingsRegistry:
         # The dconf tool does not see this process's pending GSettings writes.
         Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
         try:
-            result = subprocess.run(  # noqa: S603
-                ["dconf", "list", path],  # noqa: S607
-                capture_output=True,
-                text=True,
-                check=True,
-                timeout=5,
-            )
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError):
+            entries = self._list_dconf_directory(path)
+        except (OSError, subprocess.SubprocessError):
             return []
-        entries = [e.strip("/") for e in result.stdout.strip().splitlines() if e.strip("/")]
         self._dconf_listings[path] = tuple(entries)
         return entries
 
@@ -785,72 +793,164 @@ class GSettingsRegistry:
             if writer is not None:
                 writer(key, value)
 
-    def _copy_profile_settings(self, old_profile: str, new_profile: str) -> None:
-        """Copies the user settings from one profile to another."""
+    def _profile_paths(self, profile: str, include_apps: bool) -> Iterator[tuple[str, str]]:
+        """Yields schema names and relative paths for the settings stored in a profile."""
 
-        for schema_name in self._schemas:
-            if schema_name == "voice":
-                for voice_type in VOICE_TYPES:
-                    vt = GSettingsRegistry.sanitize_gsettings_path(voice_type)
-                    old_gs = self.get_settings("voice", old_profile, self.voice_set_sub_path(vt))
-                    new_gs = self.get_settings("voice", new_profile, self.voice_set_sub_path(vt))
-                    self.copy_user_keys(old_gs, new_gs)
-                continue
-            old_gs = self.get_settings(schema_name, old_profile)
-            new_gs = self.get_settings(schema_name, new_profile)
-            self.copy_user_keys(old_gs, new_gs)
+        root = f"{GSETTINGS_PATH_PREFIX}{profile}/"
+        prefixes = [""]
+        if include_apps:
+            prefixes.extend(f"apps/{app}/" for app in self._list_dconf_directory(root + "apps/"))
 
-    def rename_profile(self, old_name: str, new_label: str, new_internal_name: str) -> None:
+        for prefix in prefixes:
+            stored = self._list_dconf_directory(root + prefix) if prefix else None
+            for schema in self._schemas:
+                if schema != "voice" and (stored is None or schema in stored):
+                    yield schema, prefix + schema
+
+            if stored is None or "voice-sets" in stored:
+                sets = self._list_dconf_directory(root + prefix + "voice-sets/")
+                if not prefix and PRIMARY_VOICE_SET not in sets:
+                    sets.append(PRIMARY_VOICE_SET)
+                for name in sets:
+                    for voice_type in VOICE_TYPES:
+                        yield "voice", prefix + self.voice_set_sub_path(voice_type, name)
+
+            if stored is None or "extensions" in stored:
+                for name in self._list_dconf_directory(root + prefix + "extensions/"):
+                    yield "extensions", f"{prefix}extensions/{name}"
+
+    @staticmethod
+    def _stage_profile_values(changes: _ProfileValues, *, reset: bool = False) -> bool:
+        """Checks and queues all writes on private settings objects."""
+
+        for settings, values in changes.items():
+            settings.delay()
+            for key, value in values.items():
+                if reset:
+                    if not settings.is_writable(key):
+                        return False
+                    settings.reset(key)
+                elif not settings.set_value(key, value):
+                    return False
+        return True
+
+    @staticmethod
+    def _apply_profile_values(changes: _ProfileValues, *, reset: bool = False) -> bool:
+        """Applies the queued writes and checks the stored values."""
+
+        for settings in changes:
+            settings.apply()
+        Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
+        return all(
+            settings.get_user_value(key) == (None if reset else value)
+            for settings, values in changes.items()
+            for key, value in values.items()
+        )
+
+    def _clear_profile_values(self, saved: _ProfileValues) -> bool:
+        """Clears only the keys included in the saved copy."""
+
+        return self._stage_profile_values(saved, reset=True) and self._apply_profile_values(
+            saved, reset=True
+        )
+
+    def copy_profile_settings(
+        self,
+        old_name: str,
+        new_label: str,
+        new_internal_name: str,
+        *,
+        copy_apps: bool = False,
+        rename: bool = False,
+    ) -> bool:
+        """Saves a new profile and, on rename, clears the source only after verification."""
+
+        source = self.sanitize_gsettings_path(old_name)
+        target = self.sanitize_gsettings_path(new_internal_name)
+        if not source or not target or (target == source and not rename):
+            return False
+
+        metadata = self.get_settings("metadata", target)
+        if metadata is None:
+            return False
+        writes: _ProfileValues = {}
+        originals: _ProfileValues = {}
+        if source != target:
+            Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
+            try:
+                if self._list_dconf_directory(f"{GSETTINGS_PATH_PREFIX}{target}/"):
+                    return False
+                for schema, path in self._profile_paths(source, copy_apps or rename):
+                    settings = self.get_settings(schema, source, path)
+                    if settings is None:
+                        return False
+                    values = self._user_values(settings)
+                    if not values:
+                        continue
+                    if rename:
+                        originals[settings] = values
+                    if path != "metadata":
+                        dest = self.get_settings(schema, target, path)
+                        if dest is None:
+                            return False
+                        writes[dest] = values
+            except (OSError, subprocess.SubprocessError):
+                return False
+
+        writes[metadata] = {
+            "display-name": GLib.Variant("s", new_label),
+            "internal-name": GLib.Variant("s", new_internal_name),
+        }
+        if not self._stage_profile_values(writes):
+            return False
+        if originals and not self._stage_profile_values(originals, reset=True):
+            return False
+
+        if not self._apply_profile_values(writes):
+            if source != target:
+                self._clear_profile_values(writes)
+            return False
+        if originals and not self._apply_profile_values(originals, reset=True):
+            # Keep the verified copy if we cannot restore the old profile.
+            if self._stage_profile_values(originals) and self._apply_profile_values(originals):
+                self._clear_profile_values(writes)
+            return False
+        self.clear_value_cache()
+        return True
+
+    def rename_profile(self, old_name: str, new_label: str, new_internal_name: str) -> bool:
         """Renames a profile, moving its settings only if the path changes."""
 
-        old_profile = GSettingsRegistry.sanitize_gsettings_path(old_name)
-        new_profile = GSettingsRegistry.sanitize_gsettings_path(new_internal_name)
-        if old_profile != new_profile:
-            self._copy_profile_settings(old_profile, new_profile)
+        return self.copy_profile_settings(old_name, new_label, new_internal_name, rename=True)
 
-        metadata_gs = self.get_settings("metadata", new_profile)
-        if metadata_gs is not None:
-            metadata_gs.set_string("display-name", new_label)
-            metadata_gs.set_string("internal-name", new_internal_name)
+    @staticmethod
+    def _user_values(settings: Gio.Settings) -> dict[str, GLib.Variant]:
+        """Returns only the keys explicitly set by the user."""
 
-        if old_profile != new_profile:
-            self.reset_profile(old_name)
+        return {
+            key: value
+            for key in settings.props.settings_schema.list_keys()
+            if (value := settings.get_user_value(key)) is not None
+        }
 
-    def reset_profile(self, profile_name: str) -> None:
-        """Resets all dconf keys for a profile."""
+    def reset_profile(self, profile_name: str) -> bool:
+        """Resets all saved profile settings, including those for individual apps."""
 
-        profile = GSettingsRegistry.sanitize_gsettings_path(profile_name)
-        for schema_name in self._schemas:
-            if schema_name == "voice":
-                for voice_type in VOICE_TYPES:
-                    vt = GSettingsRegistry.sanitize_gsettings_path(voice_type)
-                    gs = self.get_settings("voice", profile, self.voice_set_sub_path(vt))
-                    if gs is not None:
-                        self._reset_all_keys(gs)
-                continue
-            gs = self.get_settings(schema_name, profile)
-            if gs is not None:
-                self._reset_all_keys(gs)
+        profile = self.sanitize_gsettings_path(profile_name)
+        if not profile:
+            return False
         Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
-
-    @staticmethod
-    def copy_user_keys(source: Gio.Settings | None, dest: Gio.Settings | None) -> None:
-        """Copies all user-set keys from source to dest."""
-
-        if source is None or dest is None:
-            return
-        for key in source.list_keys():
-            value = source.get_user_value(key)
-            if value is not None:
-                dest.set_value(key, value)
-
-    @staticmethod
-    def _reset_all_keys(gs: Gio.Settings) -> None:
-        """Resets all user-set keys on a Gio.Settings instance."""
-
-        for key in gs.list_keys():
-            if gs.get_user_value(key) is not None:
-                gs.reset(key)
+        saved = {}
+        try:
+            for schema, path in self._profile_paths(profile, include_apps=True):
+                settings = self.get_settings(schema, profile, path)
+                if settings is None:
+                    return False
+                if values := self._user_values(settings):
+                    saved[settings] = values
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return self._clear_profile_values(saved)
 
 
 class GSettingsSchemaHandle:

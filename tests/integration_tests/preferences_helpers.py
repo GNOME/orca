@@ -51,7 +51,7 @@ _PAGES = (
     "System information",
     "User Extensions",
 )
-_OPTIONS = ("Help", "Apply", "Save", "Save Profile As", "Cancel")
+_OPTIONS = ("Help", "Apply", "Save", "Cancel")
 
 
 def open_preferences(session: NativeAppSession) -> None:
@@ -123,8 +123,6 @@ def choose_option(session: NativeAppSession, option: str) -> None:
     go_to_option(session, option)
     session.reader.reset()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
-    if option == "Save Profile As":
-        helpers.focus_window("Save Profile As")
 
 
 def save_and_reopen(session: NativeAppSession) -> None:
@@ -174,29 +172,43 @@ def enter_profile_name(session: NativeAppSession, name: str) -> None:
     """Submits a profile name, leaving any subsequent dialog for the caller."""
 
     session.reader.wait_for_speech("Profile Name")
+    _submit_profile_name(session, name)
+
+
+def _submit_profile_name(session: NativeAppSession, name: str) -> None:
+    """Types a name in the focused entry and presses Enter."""
+
     keyboard.type_text(name)
     session.reader.wait_for_braille(f"{name} $l")
     session.reader.drain()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
 
 
-def _accept_profile_name(session: NativeAppSession, name: str) -> None:
+def accept_profile_name(session: NativeAppSession, name: str) -> None:
     """Submits a unique name and returns focus to preferences."""
 
-    enter_profile_name(session, name)
+    _submit_profile_name(session, name)
     session.reader.drain()
     helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
 
 
-def create_profile(session: NativeAppSession, name: str) -> None:
-    """Creates a profile from the Profiles page and makes it current."""
+def open_new_profile_dialog(session: NativeAppSession) -> None:
+    """Opens the name dialog from New Profile on the Profiles page."""
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     session.reader.wait_for_speech("New Profile")
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    helpers.focus_window("Save Profile As")
-    _accept_profile_name(session, name)
+    helpers.focus_window("New Profile")
+
+
+def create_profile(session: NativeAppSession, name: str) -> None:
+    """Creates a profile from the Profiles page and makes it current."""
+
+    open_new_profile_dialog(session)
+    session.reader.wait_for_speech("Profile Name")
+    accept_profile_name(session, name)
 
 
 def go_to_profile_list(session: NativeAppSession) -> None:
@@ -228,7 +240,8 @@ def rename_profile(session: NativeAppSession, name: str) -> None:
     """Renames the profile whose radio button has focus."""
 
     open_rename_dialog(session)
-    _accept_profile_name(session, name)
+    session.reader.wait_for_speech("Profile Name")
+    accept_profile_name(session, name)
 
 
 def remove_profile(session: NativeAppSession) -> None:
@@ -243,6 +256,50 @@ def remove_profile(session: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     session.reader.wait_for_speech("Yes button")
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
+
+
+def go_to_global_voice_settings(session: NativeAppSession) -> None:
+    """Moves to Global Voice Settings in the list of Speech pages."""
+
+    go_to_page(session, "Speech")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Global Voice Settings")
+
+
+def open_voice_sets(session: NativeAppSession) -> None:
+    """Opens Voice Sets from the Speech page."""
+
+    go_to_global_voice_settings(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.wait_for_speech("Voice Sets")
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+
+
+def open_new_voice_set(session: NativeAppSession) -> None:
+    """Opens the language combo box in the New Voice Set dialog."""
+
+    open_voice_sets(session)
+    session.reader.wait_for_speech("Voice sets are collections of voice types")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("New Voice Set button")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Voice Sets")
+    session.reader.wait_for_speech("Voice Sets dialog")
+    session.reader.wait_for_speech("Language: aa combo box")
+    session.reader.wait_for_braille("Language: aa combo box")
+
+
+def add_first_voice_set(session: NativeAppSession) -> None:
+    """Adds the first language in the New Voice Set dialog."""
+
+    open_new_voice_set(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("OK button")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.wait_for_speech("New Voice Set button")
 
 
 def go_to_pronunciations(session: NativeAppSession) -> None:

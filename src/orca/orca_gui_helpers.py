@@ -455,13 +455,13 @@ def create_dialog(
 
 def create_header_bar_dialog(
     title: str,
-    cancel_label: str,
+    cancel_label: str | None,
     ok_label: str,
     *,
     transient_for: Gtk.Widget | None = None,
     width: int = 600,
 ) -> tuple[Gtk.Dialog, Gtk.Button]:
-    """Return a header-bar dialog with Cancel and suggested OK-style actions."""
+    """Return a header-bar dialog with a suggested action and an optional Cancel button."""
 
     get_appearance().sync()
     parent = transient_for if isinstance(transient_for, Gtk.Window) else None
@@ -479,9 +479,10 @@ def create_header_bar_dialog(
     header_bar = dialog.get_header_bar()
     header_bar.get_style_context().add_class("orca-panel-headerbar")
 
-    cancel_button = Gtk.Button.new_with_mnemonic(cancel_label)
-    cancel_button.connect("clicked", lambda _button: dialog.response(Gtk.ResponseType.CANCEL))
-    header_bar.pack_start(cancel_button)
+    if cancel_label is not None:
+        cancel_button = Gtk.Button.new_with_mnemonic(cancel_label)
+        cancel_button.connect("clicked", lambda _button: dialog.response(Gtk.ResponseType.CANCEL))
+        header_bar.pack_start(cancel_button)
 
     ok_button = Gtk.Button.new_with_mnemonic(ok_label)
     ok_button.get_style_context().add_class("suggested-action")
@@ -495,6 +496,36 @@ def create_header_bar_dialog(
     content_area.set_spacing(18)
 
     return dialog, ok_button
+
+
+def run_alert_dialog(
+    title: str,
+    message: str,
+    cancel_label: str | None,
+    ok_label: str,
+    *,
+    transient_for: Gtk.Widget,
+    width: int = 400,
+    focus_ok: bool = True,
+) -> int:
+    """Shows an alert with header bar buttons and returns the user's response."""
+
+    dialog, ok_button = create_header_bar_dialog(
+        title, cancel_label, ok_label, transient_for=transient_for, width=width
+    )
+    dialog.get_accessible().set_role(Atk.Role.ALERT)
+    # Have GTK measure the wrapped message at the dialog's intended width.
+    dialog.set_size_request(width, -1)
+    label = Gtk.Label(label=message, xalign=0)
+    label.set_line_wrap(True)
+    dialog.get_content_area().add(label)
+    dialog.show_all()
+    if focus_ok:
+        ok_button.grab_default()
+        ok_button.grab_focus()
+    response = dialog.run()
+    dialog.destroy()
+    return response
 
 
 def _separator_header_func(row: Gtk.ListBoxRow, before: Gtk.ListBoxRow | None, _data) -> None:

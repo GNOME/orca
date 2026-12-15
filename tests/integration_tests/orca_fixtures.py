@@ -685,11 +685,24 @@ def _gtk_text_view_with_voice_sets(
         yield session
 
 
+@pytest.fixture
+def _without_babel(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Makes importing Babel fail in the test session even when it is installed."""
+
+    # Orca puts its installation directory ahead of PYTHONPATH, and Babel may be there too.
+    (tmp_path / "sitecustomize.py").write_text(
+        'import sys\nsys.modules["babel"] = None\n', encoding="utf-8"
+    )
+    monkeypatch.setenv("PYTHONPATH", str(tmp_path), prepend=os.pathsep)
+
+
 @pytest.fixture(name="preferences")
-def _preferences(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+def _preferences(
+    tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
+) -> Iterator[NativeAppSession]:
     """Opens Orca's preferences with a fresh profile database for each test."""
 
-    with _text_view_with_dconf(tmp_path_factory) as session:
+    with _text_view_with_dconf(tmp_path_factory, getattr(request, "param", "")) as session:
         preferences_helpers.open_preferences(session)
         yield session
 

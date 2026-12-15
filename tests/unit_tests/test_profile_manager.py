@@ -322,12 +322,10 @@ class TestProfilePreferencesGridUI:
         guilabels_mock.GENERAL_PROFILES = "Profiles"
         guilabels_mock.GENERAL_START_UP_PROFILE = "Start-up profile"
         guilabels_mock.PROFILE_DEFAULT = "Default"
-        guilabels_mock.PROFILE_CONFLICT_MESSAGE = "Profile %s already exists"
         guilabels_mock.PROFILE_REMOVE_LABEL = "Remove Profile"
         guilabels_mock.PROFILE_REMOVE_MESSAGE = "Remove profile %s?"
         guilabels_mock.MENU_REMOVE_PROFILE = "Remove"
         guilabels_mock.MENU_RENAME = "Rename"
-        guilabels_mock.PROFILE_SAVE_AS_TITLE = "Save Profile As"
         guilabels_mock.PROFILE_NAME_LABEL = "Profile name:"
         guilabels_mock.DIALOG_CANCEL = "Cancel"
         guilabels_mock.DIALOG_APPLY = "Apply"
@@ -398,10 +396,7 @@ class TestProfilePreferencesGridUI:
 
         grid = ProfilePreferencesGrid(manager, callback)
 
-        is_valid, existing = grid._validate_profile_name("Default")
-
-        assert is_valid is False
-        assert existing == ["Default", "default"]
+        assert not grid._validate_profile_name("Default")
 
     def test_validate_profile_name_allows_unique(self, test_context: OrcaTestContext) -> None:
         """Test _validate_profile_name allows unique names."""
@@ -417,7 +412,4 @@ class TestProfilePreferencesGridUI:
 
         grid = ProfilePreferencesGrid(manager, callback)
 
-        is_valid, existing = grid._validate_profile_name("NewProfile")
-
-        assert is_valid is True
-        assert existing is None
+        assert grid._validate_profile_name("NewProfile")

@@ -192,8 +192,7 @@ def _get_configuration_documentation() -> FeaturePageDoc:
                     f'Close it with Alt+F4 or the "{guilabels.MENU_BUTTON_OPTIONS}" menu. '
                     "If you press Alt+F4 with "
                     "unsaved changes, Orca prompts you to save them, close without saving, "
-                    "or cancel and return to preferences. In global preferences, you can "
-                    "also save the changes as a new profile."
+                    "or cancel and return to preferences."
                 ),
                 links=(FeatureLinkDoc("screen-reader.settings-backup"),),
             ),
