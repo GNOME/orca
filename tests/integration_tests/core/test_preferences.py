@@ -323,3 +323,31 @@ def test_new_voice_set_without_babel(preferences: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["List with 1 item", "Voice set: aa combo box"]
     assert brailled[-1].full.endswith("Voice set: aa combo box")
+
+
+@pytest.mark.native_app
+@pytest.mark.usefixtures("_without_babel")
+def test_voice_set_language_navigation(preferences: NativeAppSession) -> None:
+    """Shortcuts leave the language at aa. Typing b then Shift+A presents be then aa."""
+
+    session = preferences
+    _open_new_voice_set(session)
+    for modifier in (keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SUPER_L):
+        keyboard.press_chord([modifier], keyboard.KEYSYM_B)
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.wait_for_speech("Cancel button")
+        session.reader.reset()
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        spoken, brailled = helpers.capture(session)
+        assert "Language: aa combo box" in spoken
+        assert brailled[-1].full.endswith("Language: aa combo box Alt+L")
+
+    keyboard.tap_key(keyboard.KEYSYM_B)
+    spoken, brailled = helpers.capture(session)
+    assert spoken[-1] == "be"
+    assert brailled[-1].full.endswith("Language: be combo box Alt+L")
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_A)
+    spoken, brailled = helpers.capture(session)
+    assert spoken[-1] == "aa"
+    assert brailled[-1].full.endswith("Language: aa combo box Alt+L")

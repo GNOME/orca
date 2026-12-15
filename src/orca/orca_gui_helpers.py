@@ -1090,9 +1090,14 @@ def create_combo_box_row(
 def enable_first_letter_nav(combo: Gtk.ComboBoxText) -> None:
     """Enable first-letter navigation on a ComboBoxText."""
 
+    shortcut_mask = Gtk.accelerator_get_default_mod_mask() & ~Gdk.ModifierType.SHIFT_MASK
+
     def on_key_press(_widget: Gtk.Widget, event: Any) -> bool:
-        char = event.string.lower()
-        if not char or not char.isalpha():
+        if event.state & shortcut_mask:
+            return False
+
+        char = chr(Gdk.keyval_to_unicode(event.keyval)).lower()
+        if not char.isalpha():
             return False
         model = combo.get_model()
         current = max(combo.get_active(), 0)
