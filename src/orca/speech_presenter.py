@@ -1547,25 +1547,31 @@ class SpeechPresenter(Extension):
         self._last_indentation_description = result
         return result
 
-    def get_error_description(
+    def _should_check_for_error(
         self,
         obj: Atspi.Accessible,
-        offset: int | None = None,
-        only_if_changed: bool | None = True,
-    ) -> str:
-        """Returns a description of the error at the current offset."""
+        offset: int | None,
+        character: str | None = None,
+    ) -> bool:
+        """Returns True if we should check for spelling or grammar errors at offset."""
 
         if not self.get_speak_misspelled_indicator():
-            return ""
+            return False
 
         # If we're on whitespace or punctuation, we cannot be on an error.
-        char = AXText.get_character_at_offset(obj, offset)[0]
-        if char in string.punctuation + string.whitespace + "\u00a0":
+        if character is None or len(character) != 1:
+            character = AXText.get_character_at_offset(obj, offset)[0]
+        if character in string.punctuation + string.whitespace + "\u00a0":
             self._last_error_description = ""
-            return ""
+            return False
+        return True
+
+    def _get_error_description_for_attributes(
+        self, attributes: dict[str, str], only_if_changed: bool | None = True
+    ) -> str:
+        """Returns a description of the spelling or grammar error in attributes."""
 
         msg = ""
-        attributes = AXText.get_text_attributes_at_offset(obj, offset)[0]
         if AXUtilities.attributes_indicate_spelling_error(attributes):
             # TODO - JD: We're using the message here to preserve existing behavior.
             msg = messages.MISSPELLED
@@ -1578,27 +1584,48 @@ class SpeechPresenter(Extension):
         self._last_error_description = msg
         return msg
 
+    def get_error_description(
+        self,
+        obj: Atspi.Accessible,
+        offset: int | None = None,
+        only_if_changed: bool | None = True,
+    ) -> str:
+        """Returns a description of the error at the current offset."""
+
+        if not self._should_check_for_error(obj, offset):
+            return ""
+
+        attributes = AXText.get_text_attributes_at_offset(obj, offset)[0]
+        return self._get_error_description_for_attributes(attributes, only_if_changed)
+
     def present_text_attribute_state(
         self,
         obj: Atspi.Accessible,
         offset: int | None = None,
-    ) -> None:
-        """Presents error indicators and text attribute changes at the given offset."""
+        character: str | None = None,
+    ) -> tuple[dict[str, str], int, int] | None:
+        """Presents errors and formatting changes and returns the attribute run if queried."""
 
-        if error := self.get_error_description(obj, offset):
+        check_error = self._should_check_for_error(obj, offset, character)
+        speak_changes = self.should_speak_text_attribute_changes(obj)
+        if character is None and not check_error and not speak_changes:
+            return None
+
+        run = AXText.get_text_attributes_at_offset(obj, offset)
+        if check_error and (error := self._get_error_description_for_attributes(run[0])):
             self.speak_message(error)
 
-        if not self.should_speak_text_attribute_changes(obj):
-            return
+        if speak_changes:
+            use_color_names = speech_manager.get_manager().get_use_color_names()
+            for attr, _old, new in AXUtilities.get_text_attribute_changes(obj, offset, run):
+                if attr == AXTextAttribute.INVALID:
+                    continue
+                if attr == AXTextAttribute.LANGUAGE and self._language_switch_is_active(new):
+                    continue
+                if desc := attr.get_change_description(new, use_color_names):
+                    self.speak_message(desc)
 
-        use_color_names = speech_manager.get_manager().get_use_color_names()
-        for attr, _old, new in AXUtilities.get_text_attribute_changes(obj, offset):
-            if attr == AXTextAttribute.INVALID:
-                continue
-            if attr == AXTextAttribute.LANGUAGE and self._language_switch_is_active(new):
-                continue
-            if desc := attr.get_change_description(new, use_color_names):
-                self.speak_message(desc)
+        return run
 
     def _language_switch_is_active(self, language_value: str | None) -> bool:
         """Returns True if auto language switching is enabled and supported for the language."""
@@ -2512,13 +2539,9 @@ class SpeechPresenter(Extension):
                 self.speak_message(messages.BLANK)
             return
 
-        self.present_text_attribute_state(obj, offset)
-
-        attrs = AXText.get_text_attributes_at_offset(obj, offset)[0]
-        lang = attrs.get("language", "")
-        dialect = ""
-        if "-" in lang:
-            lang, dialect = lang.split("-", 1)
+        run = self.present_text_attribute_state(obj, offset, character)
+        language = run[0].get("language", "") if run else ""
+        lang, _, dialect = language.partition("-")
 
         self.speak_character(
             character,

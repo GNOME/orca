@@ -543,10 +543,13 @@ class AXUtilitiesText:
     def get_text_attribute_changes(
         obj: Atspi.Accessible,
         offset: int | None = None,
+        run: tuple[dict[str, str], int, int] | None = None,
     ) -> list[tuple[AXTextAttribute, str | None, str | None]]:
         """Returns a list of (attribute, old_value, new_value) for attributes that changed."""
 
-        current_attrs, run_start, run_end = AXText.get_text_attributes_at_offset(obj, offset)
+        if run is None:
+            run = AXText.get_text_attributes_at_offset(obj, offset)
+        current_attrs, run_start, run_end = run
         cached_attrs = AXUtilitiesText._CACHE.get_text_attributes()
 
         # An empty cache means focus moved to a non-text object (e.g. the frame),

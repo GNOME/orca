@@ -1810,7 +1810,9 @@ class AXUtilities:
     def update_cached_text_attributes(obj: Atspi.Accessible, offset: int | None = None) -> None: ...
     @staticmethod
     def get_text_attribute_changes(
-        obj: Atspi.Accessible, offset: int | None = None
+        obj: Atspi.Accessible,
+        offset: int | None = None,
+        run: tuple[dict[str, str], int, int] | None = None,
     ) -> list[tuple[AXTextAttribute, str | None, str | None]]: ...
     @staticmethod
     def is_at_link_boundary(obj: Atspi.Accessible, run_start: int, run_end: int) -> bool: ...

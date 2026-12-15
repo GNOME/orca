@@ -173,10 +173,13 @@ class Script(default.Script):
 
         presenter = presentation_manager.get_manager()
         if string:
-            speech_pres.present_text_attribute_state(obj, start)
-            language, dialect = self.utilities.get_language_and_dialect_for_substring(
-                obj, start, start + 1
-            )
+            run = speech_pres.present_text_attribute_state(obj, start, string)
+            if run and run[1] <= start < run[2]:
+                language, _, dialect = run[0].get("language", "").partition("-")
+            else:
+                language, dialect = self.utilities.get_language_and_dialect_for_substring(
+                    obj, start, start + 1
+                )
             presenter.speak_character(string, obj=obj, language=language, dialect=dialect)
         else:
             presenter.speak_contents(contents, prior_obj=obj)
