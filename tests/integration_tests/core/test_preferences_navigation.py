@@ -132,11 +132,6 @@ def test_sidebar_and_options(preferences: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.usefixtures("_without_babel")
-@pytest.mark.xfail(
-    reason="After a voice set change, Shift+Tab gets stuck on Default Settings.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_shift_tab_after_changing_voice_sets(preferences: NativeAppSession) -> None:
     """After switching back to Global, Shift+Tab returns from Default Settings to Voice set."""
 

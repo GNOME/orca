@@ -1083,24 +1083,12 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self.attach(self._voice_types_section, 0, row, 1, 1)
 
         self._voice_set_combo.connect("changed", self._on_voice_set_changed)
-        self._rebuild_buttons()
-        self.show_all()  # pylint: disable=no-member
-
-    def _rebuild_buttons(self) -> None:
-        """Rebuild voice type buttons for the selected voice set."""
-
-        for child in self._buttons_listbox.get_children():
-            self._buttons_listbox.remove(child)
-
-        voice_set = self._voice_set_combo.get_active_id()
-        is_primary = voice_set == gsettings_registry.PRIMARY_VOICE_SET
-        self._delete_button.set_sensitive(not is_primary)
 
         for vt in VoiceType:
             label = guilabels.VOICE_TYPE_LABELS.get(vt, vt)
 
             def _make_handler(voice_type: str = vt):
-                return lambda _btn: self._show_voice_dialog(voice_type, voice_set)
+                return lambda _btn: self._show_voice_dialog(voice_type)
 
             row, button, _label = orca_gui_helpers.create_button_row(
                 label,
@@ -1115,11 +1103,15 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 accessible.set_name(accessible_name)
             self._buttons_listbox.add_row_with_widget(row, button)
 
-        self._buttons_listbox.show_all()  # pylint: disable=no-member
+        self.show_all()  # pylint: disable=no-member
 
-    def _on_voice_set_changed(self, _combo: Gtk.ComboBoxText) -> None:
-        """Handle voice set combo selection change."""
-        self._rebuild_buttons()
+    def _on_voice_set_changed(self, combo: Gtk.ComboBoxText) -> None:
+        """Allow deletion of additional voice sets only."""
+
+        voice_set = combo.get_active_id()
+        self._delete_button.set_sensitive(
+            bool(voice_set and voice_set != gsettings_registry.PRIMARY_VOICE_SET)
+        )
 
     def _get_addable_languages(self) -> list[tuple[str, str]]:
         """Returns languages not yet configured as voice sets."""
@@ -1263,8 +1255,12 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 self._voice_set_combo.set_active(i)
                 return
 
-    def _show_voice_dialog(self, voice_type: str, voice_set: str) -> None:
-        """Show a dialog for editing a voice type within a voice set, with live preview."""
+    def _show_voice_dialog(self, voice_type: str) -> None:
+        """Edit the voice type in the currently selected voice set."""
+
+        voice_set = self._voice_set_combo.get_active_id()
+        if not voice_set:
+            return
 
         label = guilabels.VOICE_TYPE_LABELS.get(voice_type, voice_type)
         is_primary = voice_set == gsettings_registry.PRIMARY_VOICE_SET
@@ -1505,7 +1501,6 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._deleted_sets.clear()
         if self._voice_set_combo is not None:
             self._refresh_voice_set_combo()
-            self._rebuild_buttons()
 
 
 # pylint: enable=no-member
