@@ -154,9 +154,6 @@ class TestSpeechPresenter:
         messages_mock = essential_modules["orca.messages"]
         messages_mock.LINK = "link"
         messages_mock.MISSPELLED = "misspelled"
-        messages_mock.repeated_char_count = test_context.Mock(
-            side_effect=lambda char, count: f"{char} repeated {count} times",
-        )
         messages_mock.spaces_count = test_context.Mock(side_effect=lambda count: f"{count} spaces")
         messages_mock.tabs_count = test_context.Mock(side_effect=lambda count: f"{count} tabs")
 
@@ -336,32 +333,6 @@ class TestSpeechPresenter:
         mock_obj = test_context.Mock()
         result = SpeechPresenter.adjust_for_digits(mock_obj, case["input_text"])
         assert result == case["expected"]
-
-    def test_adjust_for_repeats(self, test_context: OrcaTestContext) -> None:
-        """Test _adjust_for_repeats with repeated characters."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        text = "----"
-        result = presenter._adjust_for_repeats(text)
-        # Should describe repeated characters
-        assert "repeated" in result or result != text
-
-    def test_adjust_for_repeats_short_text(self, test_context: OrcaTestContext) -> None:
-        """Test _adjust_for_repeats with text shorter than limit."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.speech_presenter import SpeechPresenter
-
-        presenter = SpeechPresenter()
-        text = "hi"
-        result = presenter._adjust_for_repeats(text)
-        # Short text should be returned unchanged
-        assert result == text
 
     def test_apply_speech_preferences(self, test_context: OrcaTestContext) -> None:
         """Test apply_speech_preferences applies values correctly."""

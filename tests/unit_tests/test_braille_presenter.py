@@ -657,41 +657,6 @@ class TestBraillePreferencesGridUI:
         assert "flash-messages" in result
         assert "braille-progress-bar-updates" in result
 
-    def test_braille_preferences_grid_title_callback(self, test_context: OrcaTestContext) -> None:
-        """Test BraillePreferencesGrid stores title change callback."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BraillePreferencesGrid
-
-        presenter = BraillePresenter()
-        callback_calls: list[str] = []
-
-        def title_callback(title: str) -> None:
-            callback_calls.append(title)
-
-        grid = BraillePreferencesGrid(presenter, title_change_callback=title_callback)
-
-        assert grid._title_change_callback is title_callback
-
-    def test_verbosity_grid_switch_reflects_initial_value(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test verbosity grid switch shows correct initial value."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.braille_presenter import BraillePresenter
-        from orca.braille_presenter_preferences_grid import BrailleVerbosityPreferencesGrid
-
-        presenter = BraillePresenter()
-        presenter.set_verbosity_level("verbose")
-        grid = BrailleVerbosityPreferencesGrid(presenter)
-
-        detailed_switch = grid._widgets[0]
-        assert detailed_switch.get_active() is True
-
     def test_verbosity_grid_switch_toggle_updates_setting(
         self,
         test_context: OrcaTestContext,

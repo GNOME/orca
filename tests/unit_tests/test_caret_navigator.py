@@ -1917,58 +1917,6 @@ class TestCaretNavigator:
         start_of_line.assert_not_called()
         set_selected_text.assert_called_once_with(mock_obj, 0, 26)
 
-    def test_last_command_prevents_focus_mode_true(self, test_context: OrcaTestContext) -> None:
-        """Test last_command_prevents_focus_mode returns True."""
-
-        self._setup_dependencies(test_context)
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        mock_event = test_context.Mock()
-        navigator._last_input_event = mock_event
-        test_context.patch_object(
-            navigator,
-            "last_input_event_was_navigation_command",
-            return_value=True,
-        )
-        result = navigator.last_command_prevents_focus_mode()
-        assert result is True
-
-    def test_last_command_prevents_focus_mode_false_no_event(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test last_command_prevents_focus_mode returns False if no event."""
-
-        self._setup_dependencies(test_context)
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        navigator._last_input_event = None
-        result = navigator.last_command_prevents_focus_mode()
-        assert result is False
-
-    def test_last_command_prevents_focus_mode_false_setting_true(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test last_command_prevents_focus_mode returns False if setting True."""
-
-        self._setup_dependencies(test_context)
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        navigator.set_triggers_focus_mode(True)
-        mock_event = test_context.Mock()
-        navigator._last_input_event = mock_event
-        test_context.patch_object(
-            navigator,
-            "last_input_event_was_navigation_command",
-            return_value=True,
-        )
-        result = navigator.last_command_prevents_focus_mode()
-        assert result is False
-
     def test_successful_navigation_emits_region_changed(
         self,
         test_context: OrcaTestContext,

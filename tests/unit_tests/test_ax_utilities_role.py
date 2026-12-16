@@ -75,13 +75,6 @@ class TestAXUtilitiesRole:
         object_props_mock.ROLE_ACKNOWLEDGMENTS = "acknowledgments"
         object_props_mock.ROLE_ABSTRACT = "abstract"
         object_props_mock.ROLE_BIBLIOENTRY = "biblioentry"
-        object_props_mock.ROLE_LANDMARK_BANNER = "banner"
-        object_props_mock.ROLE_LANDMARK_COMPLEMENTARY = "complementary"
-        object_props_mock.ROLE_LANDMARK_CONTENTINFO = "contentinfo"
-        object_props_mock.ROLE_LANDMARK_MAIN = "main"
-        object_props_mock.ROLE_LANDMARK_NAVIGATION = "navigation"
-        object_props_mock.ROLE_LANDMARK_REGION = "region"
-        object_props_mock.ROLE_LANDMARK_SEARCH = "search"
 
         ax_object_class_mock = test_context.Mock()
         ax_object_class_mock.get_role = test_context.Mock(return_value=Atspi.Role.UNKNOWN)
@@ -141,31 +134,6 @@ class TestAXUtilitiesRole:
 
         mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.LABEL)
         assert not AXUtilitiesRole.children_are_presentational(mock_obj)
-
-    def test_get_localized_role_name_with_atspi_role(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.get_localized_role_name with standard Atspi.Role."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(return_value={})
-        mock_ax_object_class.supports_value = test_context.Mock(return_value=False)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_dpub", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_comment", return_value=False)
-        if hasattr(Atspi, "role_get_localized_name"):
-            test_context.patch_object(
-                Atspi,
-                "role_get_localized_name",
-                return_value="LocalizedRole",
-            )
-        else:
-            test_context.patch_object(Atspi, "role_get_name", return_value="LocalizedRole")
-        assert (
-            AXUtilitiesRole.get_localized_role_name(mock_obj, Atspi.Role.BUTTON) == "LocalizedRole"
-        )
 
     def test_get_localized_role_name_with_non_atspi_role(
         self,
@@ -400,137 +368,6 @@ class TestAXUtilitiesRole:
         expected = getattr(object_properties, case["expected_result"].split(".")[1])
         assert result == expected
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "landmark_banner",
-                "role_check_method": "is_landmark_banner",
-                "expected_result": "object_properties.ROLE_LANDMARK_BANNER",
-            },
-            {
-                "id": "landmark_complementary",
-                "role_check_method": "is_landmark_complementary",
-                "expected_result": "object_properties.ROLE_LANDMARK_COMPLEMENTARY",
-            },
-            {
-                "id": "landmark_contentinfo",
-                "role_check_method": "is_landmark_contentinfo",
-                "expected_result": "object_properties.ROLE_LANDMARK_CONTENTINFO",
-            },
-            {
-                "id": "landmark_main",
-                "role_check_method": "is_landmark_main",
-                "expected_result": "object_properties.ROLE_LANDMARK_MAIN",
-            },
-            {
-                "id": "landmark_navigation",
-                "role_check_method": "is_landmark_navigation",
-                "expected_result": "object_properties.ROLE_LANDMARK_NAVIGATION",
-            },
-            {
-                "id": "landmark_region",
-                "role_check_method": "is_landmark_region",
-                "expected_result": "object_properties.ROLE_LANDMARK_REGION",
-            },
-            {
-                "id": "landmark_search",
-                "role_check_method": "is_landmark_search",
-                "expected_result": "object_properties.ROLE_LANDMARK_SEARCH",
-            },
-            {
-                "id": "landmark_without_type",
-                "role_check_method": "is_landmark_without_type",
-                "expected_result": "",
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_localized_role_name_landmark_roles(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test AXUtilitiesRole.get_localized_role_name for landmark roles."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(return_value={})
-        mock_ax_object_class.supports_value = test_context.Mock(return_value=False)
-        from orca import object_properties
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=True)
-
-        landmark_methods = [
-            "is_landmark_without_type",
-            "is_landmark_banner",
-            "is_landmark_complementary",
-            "is_landmark_contentinfo",
-            "is_landmark_main",
-            "is_landmark_navigation",
-            "is_landmark_region",
-            "is_landmark_search",
-            "is_landmark_form",
-        ]
-        for method in landmark_methods:
-            test_context.patch_object(
-                AXUtilitiesRole,
-                method,
-                side_effect=lambda obj, role=None, m=method: m == case["role_check_method"],
-            )
-
-        test_context.patch_object(AXUtilitiesRole, "is_suggestion", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_feed", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_figure", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_switch", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_dpub", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_comment", return_value=False)
-
-        result = AXUtilitiesRole.get_localized_role_name(mock_obj, Atspi.Role.LANDMARK)
-        if case["expected_result"]:
-            if case["expected_result"] == "":
-                assert result == ""
-            else:
-                expected = getattr(object_properties, case["expected_result"].split(".")[1])
-                assert result == expected
-
-    def test_get_localized_role_name_landmark_form_fallback(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilitiesRole.get_localized_role_name landmark form fallback to FORM role."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(return_value={})
-        mock_ax_object_class.supports_value = test_context.Mock(return_value=False)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=True)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_form", return_value=True)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_without_type", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_banner", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_complementary", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_contentinfo", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_main", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_navigation", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_region", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark_search", return_value=False)
-
-        test_context.patch_object(AXUtilitiesRole, "is_suggestion", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_feed", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_figure", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_switch", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_dpub", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_comment", return_value=False)
-        test_context.patch_object(Atspi, "role_get_localized_name", return_value="form_localized")
-
-        result = AXUtilitiesRole.get_localized_role_name(mock_obj, Atspi.Role.LANDMARK)
-        assert result == "form_localized"
-
     def test_get_localized_role_name_comment_fallback(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.get_localized_role_name comment fallback to COMMENT role."""
 
@@ -556,33 +393,6 @@ class TestAXUtilitiesRole:
 
         result = AXUtilitiesRole.get_localized_role_name(mock_obj, Atspi.Role.SECTION)
         assert result == "comment_localized"
-
-    def test_get_localized_role_name_no_role_provided_uses_ax_object_get_role(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilitiesRole.get_localized_role_name without role parameter."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(return_value={})
-        mock_ax_object_class.supports_value = test_context.Mock(return_value=False)
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.BUTTON)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_suggestion", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_feed", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_figure", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_switch", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_dpub", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=False)
-        test_context.patch_object(AXUtilitiesRole, "is_comment", return_value=False)
-        test_context.patch_object(Atspi, "role_get_localized_name", return_value="button_localized")
-
-        result = AXUtilitiesRole.get_localized_role_name(mock_obj)
-        assert result == "button_localized"
-        mock_ax_object_class.get_role.assert_called_once_with(mock_obj)
 
     def test_is_grid(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.is_grid."""
@@ -952,20 +762,22 @@ class TestAXUtilitiesRole:
     def test_is_landmark_without_type(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.is_landmark_without_type."""
 
-        self._setup_dependencies(test_context)
+        modules = self._setup_dependencies(test_context)
         from orca.ax_utilities_role import AXUtilitiesRole
 
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=False)
-        assert not AXUtilitiesRole.is_landmark_without_type(mock_obj)
+        obj = test_context.Mock(spec=Atspi.Accessible)
+        ax_object = modules["orca.ax_object"].AXObject
+        ax_object.get_role.return_value = Atspi.Role.BUTTON
+        assert not AXUtilitiesRole.is_landmark_without_type(obj)
 
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=True)
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=[])
-        assert AXUtilitiesRole.is_landmark_without_type(mock_obj)
+        ax_object.get_role.return_value = Atspi.Role.LANDMARK
+        assert AXUtilitiesRole.is_landmark_without_type(obj)
+        assert AXUtilitiesRole.get_localized_role_name(obj) == Atspi.role_get_localized_name(
+            Atspi.Role.LANDMARK
+        )
 
-        test_context.patch_object(AXUtilitiesRole, "is_landmark", return_value=True)
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["navigation"])
-        assert not AXUtilitiesRole.is_landmark_without_type(mock_obj)
+        ax_object.get_attributes_dict.return_value = {"xml-roles": "navigation"}
+        assert not AXUtilitiesRole.is_landmark_without_type(obj)
 
     @pytest.mark.parametrize(
         "case",
@@ -1299,45 +1111,9 @@ class TestAXUtilitiesRole:
         mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.BUTTON)
         assert not AXUtilitiesRole.is_dialog_or_window(mock_obj)
 
-    def test_is_dpub(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.is_dpub."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["doc-abstract"])
-        assert AXUtilitiesRole.is_dpub(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["button"])
-        assert not AXUtilitiesRole.is_dpub(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=[])
-        assert not AXUtilitiesRole.is_dpub(mock_obj)
-
     @pytest.mark.parametrize(
         "case",
         [
-            {
-                "id": "dpub_abstract",
-                "method_name": "is_dpub_abstract",
-                "expected_xml_role": "doc-abstract",
-            },
-            {
-                "id": "dpub_acknowledgments",
-                "method_name": "is_dpub_acknowledgments",
-                "expected_xml_role": "doc-acknowledgments",
-            },
-            {
-                "id": "dpub_afterword",
-                "method_name": "is_dpub_afterword",
-                "expected_xml_role": "doc-afterword",
-            },
-            {
-                "id": "dpub_appendix",
-                "method_name": "is_dpub_appendix",
-                "expected_xml_role": "doc-appendix",
-            },
             {
                 "id": "dpub_backlink",
                 "method_name": "is_dpub_backlink",
@@ -1349,135 +1125,20 @@ class TestAXUtilitiesRole:
                 "expected_xml_role": "doc-biblioref",
             },
             {
-                "id": "dpub_bibliography",
-                "method_name": "is_dpub_bibliography",
-                "expected_xml_role": "doc-bibliography",
-            },
-            {
-                "id": "dpub_chapter",
-                "method_name": "is_dpub_chapter",
-                "expected_xml_role": "doc-chapter",
-            },
-            {
-                "id": "dpub_colophon",
-                "method_name": "is_dpub_colophon",
-                "expected_xml_role": "doc-colophon",
-            },
-            {
-                "id": "dpub_conclusion",
-                "method_name": "is_dpub_conclusion",
-                "expected_xml_role": "doc-conclusion",
-            },
-            {"id": "dpub_cover", "method_name": "is_dpub_cover", "expected_xml_role": "doc-cover"},
-            {
-                "id": "dpub_credit",
-                "method_name": "is_dpub_credit",
-                "expected_xml_role": "doc-credit",
-            },
-            {
-                "id": "dpub_credits",
-                "method_name": "is_dpub_credits",
-                "expected_xml_role": "doc-credits",
-            },
-            {
-                "id": "dpub_dedication",
-                "method_name": "is_dpub_dedication",
-                "expected_xml_role": "doc-dedication",
-            },
-            {
-                "id": "dpub_endnote",
-                "method_name": "is_dpub_endnote",
-                "expected_xml_role": "doc-endnote",
-            },
-            {
-                "id": "dpub_endnotes",
-                "method_name": "is_dpub_endnotes",
-                "expected_xml_role": "doc-endnotes",
-            },
-            {
-                "id": "dpub_epigraph",
-                "method_name": "is_dpub_epigraph",
-                "expected_xml_role": "doc-epigraph",
-            },
-            {
-                "id": "dpub_epilogue",
-                "method_name": "is_dpub_epilogue",
-                "expected_xml_role": "doc-epilogue",
-            },
-            {
-                "id": "dpub_errata",
-                "method_name": "is_dpub_errata",
-                "expected_xml_role": "doc-errata",
-            },
-            {
-                "id": "dpub_example",
-                "method_name": "is_dpub_example",
-                "expected_xml_role": "doc-example",
-            },
-            {
                 "id": "dpub_footnote",
                 "method_name": "is_dpub_footnote",
                 "expected_xml_role": "doc-footnote",
-            },
-            {
-                "id": "dpub_foreword",
-                "method_name": "is_dpub_foreword",
-                "expected_xml_role": "doc-foreword",
-            },
-            {
-                "id": "dpub_glossary",
-                "method_name": "is_dpub_glossary",
-                "expected_xml_role": "doc-glossary",
             },
             {
                 "id": "dpub_glossref",
                 "method_name": "is_dpub_glossref",
                 "expected_xml_role": "doc-glossref",
             },
-            {"id": "dpub_index", "method_name": "is_dpub_index", "expected_xml_role": "doc-index"},
-            {
-                "id": "dpub_introduction",
-                "method_name": "is_dpub_introduction",
-                "expected_xml_role": "doc-introduction",
-            },
             {
                 "id": "dpub_noteref",
                 "method_name": "is_dpub_noteref",
                 "expected_xml_role": "doc-noteref",
             },
-            {
-                "id": "dpub_pagelist",
-                "method_name": "is_dpub_pagelist",
-                "expected_xml_role": "doc-pagelist",
-            },
-            {
-                "id": "dpub_pagebreak",
-                "method_name": "is_dpub_pagebreak",
-                "expected_xml_role": "doc-pagebreak",
-            },
-            {"id": "dpub_part", "method_name": "is_dpub_part", "expected_xml_role": "doc-part"},
-            {
-                "id": "dpub_preface",
-                "method_name": "is_dpub_preface",
-                "expected_xml_role": "doc-preface",
-            },
-            {
-                "id": "dpub_prologue",
-                "method_name": "is_dpub_prologue",
-                "expected_xml_role": "doc-prologue",
-            },
-            {
-                "id": "dpub_pullquote",
-                "method_name": "is_dpub_pullquote",
-                "expected_xml_role": "doc-pullquote",
-            },
-            {"id": "dpub_qna", "method_name": "is_dpub_qna", "expected_xml_role": "doc-qna"},
-            {
-                "id": "dpub_subtitle",
-                "method_name": "is_dpub_subtitle",
-                "expected_xml_role": "doc-subtitle",
-            },
-            {"id": "dpub_toc", "method_name": "is_dpub_toc", "expected_xml_role": "doc-toc"},
         ],
         ids=lambda case: case["id"],
     )

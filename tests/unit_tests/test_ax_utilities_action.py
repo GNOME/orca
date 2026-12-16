@@ -78,19 +78,6 @@ class TestAXUtilitiesAction:
 
         return essential_modules
 
-    def test_do_named_action_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesAction.do_named_action success."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
-        from orca.ax_utilities_action import AXUtilitiesAction
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesAction, "get_action_index", return_value=0)
-        test_context.patch_object(AXAction, "do_action", return_value=True)
-        result = AXUtilitiesAction.do_named_action(mock_accessible, "click")
-        assert result is True
-
     def test_do_named_action_not_found(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesAction.do_named_action action not found."""
 

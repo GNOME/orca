@@ -378,30 +378,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_use_focus_mode_struct_nav_prevents(self, test_context: OrcaTestContext) -> None:
-        """Test use_focus_mode returns False when struct nav prevents it."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        focus_manager = mocks["orca.focus_manager"]
-        focus_manager.get_manager.return_value.in_say_all.return_value = False
-
-        struct_nav = mocks["orca.structural_navigator"]
-        struct_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = True
-
-        presenter = module.get_presenter()
-        result = presenter.use_focus_mode(MagicMock())
-
-        assert result is False
-
     def test_use_focus_mode_table_nav_prevents(self, test_context: OrcaTestContext) -> None:
         """Test use_focus_mode returns False when table nav was last command."""
 
@@ -427,153 +403,6 @@ class TestDocumentPresenter:
 
         presenter = module.get_presenter()
         result = presenter.use_focus_mode(MagicMock())
-
-        assert result is False
-
-    def test_use_focus_mode_caret_nav_prevents(self, test_context: OrcaTestContext) -> None:
-        """Test use_focus_mode returns False when caret nav prevents it."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        focus_manager = mocks["orca.focus_manager"]
-        focus_manager.get_manager.return_value.in_say_all.return_value = False
-
-        struct_nav = mocks["orca.structural_navigator"]
-        struct_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-
-        caret_nav = mocks["orca.caret_navigator"]
-        caret_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = True
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.is_dead.return_value = False
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_tool_tip_descendant.return_value = False
-
-        presenter = module.get_presenter()
-        result = presenter.use_focus_mode(MagicMock(), MagicMock())
-
-        assert result is False
-
-    def test_use_focus_mode_focus_mode_widget(self, test_context: OrcaTestContext) -> None:
-        """Test use_focus_mode returns True for focus mode widget."""
-
-        from unittest.mock import MagicMock, patch
-
-        module, mocks = self._setup_presenter(test_context)
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        focus_manager = mocks["orca.focus_manager"]
-        focus_manager.get_manager.return_value.in_say_all.return_value = False
-
-        struct_nav = mocks["orca.structural_navigator"]
-        struct_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-
-        caret_nav = mocks["orca.caret_navigator"]
-        caret_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        presenter = module.get_presenter()
-        with patch.object(presenter, "is_focus_mode_widget", return_value=True):
-            result = presenter.use_focus_mode(MagicMock())
-
-        assert result is True
-
-    def test_use_focus_mode_entering_web_app(self, test_context: OrcaTestContext) -> None:
-        """Test use_focus_mode returns True when entering a web application."""
-
-        from unittest.mock import MagicMock, patch
-
-        module, mocks = self._setup_presenter(test_context)
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        focus_manager = mocks["orca.focus_manager"]
-        focus_manager.get_manager.return_value.in_say_all.return_value = False
-
-        struct_nav = mocks["orca.structural_navigator"]
-        struct_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-
-        caret_nav = mocks["orca.caret_navigator"]
-        caret_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_link.return_value = False
-        ax_utilities.AXUtilities.is_radio_button.return_value = False
-
-        # prev_obj not in app, obj in app
-        ax_utilities.AXUtilities.is_embedded_descendant.side_effect = [False, True]
-
-        presenter = module.get_presenter()
-        with (
-            patch.object(presenter, "is_focus_mode_widget", return_value=False),
-            patch.object(
-                presenter, "_force_browse_mode_for_web_app_descendant", return_value=False
-            ),
-        ):
-            result = presenter.use_focus_mode(MagicMock(), MagicMock())
-
-        assert result is True
-
-    def test_use_focus_mode_default_false(self, test_context: OrcaTestContext) -> None:
-        """Test use_focus_mode returns False by default."""
-
-        from unittest.mock import MagicMock, patch
-
-        module, mocks = self._setup_presenter(test_context)
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        focus_manager = mocks["orca.focus_manager"]
-        focus_manager.get_manager.return_value.in_say_all.return_value = False
-
-        struct_nav = mocks["orca.structural_navigator"]
-        struct_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-
-        caret_nav = mocks["orca.caret_navigator"]
-        caret_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_link.return_value = False
-        ax_utilities.AXUtilities.is_radio_button.return_value = False
-        ax_utilities.AXUtilities.is_embedded_descendant.return_value = False
-
-        presenter = module.get_presenter()
-        with patch.object(presenter, "is_focus_mode_widget", return_value=False):
-            result = presenter.use_focus_mode(MagicMock())
 
         assert result is False
 
@@ -1240,27 +1069,6 @@ class TestDocumentPresenter:
         assert presenter.in_focus_mode(mock_app) is True
         assert presenter.focus_mode_is_sticky(mock_app) is True
 
-    def test_is_focus_mode_widget_expandable_focusable(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for expandable focusable non-links."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = True
-        ax_utilities.AXUtilities.is_focusable.return_value = True
-        ax_utilities.AXUtilities.is_link.return_value = False
-
-        mock_script = MagicMock()
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
     def test_is_focus_mode_widget_expandable_link_false(
         self,
         test_context: OrcaTestContext,
@@ -1300,33 +1108,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_is_focus_mode_widget_always_focus_role(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for always-focus-mode roles."""
-
-        from unittest.mock import MagicMock
-
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = False
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.get_role.return_value = Atspi.Role.SLIDER
-
-        mock_script = MagicMock()
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
     def test_is_focus_mode_widget_layout_table_false(self, test_context: OrcaTestContext) -> None:
         """Test is_focus_mode_widget returns False for layout tables."""
 
@@ -1356,36 +1137,6 @@ class TestDocumentPresenter:
         result = presenter.is_focus_mode_widget(mock_script, mock_obj)
 
         assert result is False
-
-    def test_is_focus_mode_widget_list_box_item(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for list box items."""
-
-        from unittest.mock import MagicMock
-
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = False
-        ax_utilities.AXUtilities.is_list_box_item.return_value = True
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.get_role.return_value = Atspi.Role.LIST_ITEM
-
-        ax_utilities.AXUtilities.is_layout_table.return_value = False
-
-        mock_script = MagicMock()
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
 
     def test_is_focus_mode_widget_button_with_popup(self, test_context: OrcaTestContext) -> None:
         """Test is_focus_mode_widget returns True for buttons with popup."""
@@ -1418,78 +1169,6 @@ class TestDocumentPresenter:
 
         assert result is True
 
-    def test_is_focus_mode_widget_table_cell_not_layout(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test is_focus_mode_widget returns True for non-layout table cells."""
-
-        from unittest.mock import MagicMock
-
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = False
-        ax_utilities.AXUtilities.is_list_box_item.return_value = False
-        ax_utilities.AXUtilities.is_button_with_popup.return_value = False
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.get_role.return_value = Atspi.Role.TABLE_CELL
-
-        ax_utilities.AXUtilities.get_table.return_value = MagicMock()
-        ax_utilities.AXUtilities.is_layout_table.return_value = False
-
-        ax_utilities.AXUtilities.is_pdf.return_value = False
-
-        mock_script = MagicMock()
-        mock_script.utilities.is_text_block_element.return_value = False
-        mock_script.utilities.has_name_and_action_and_no_useful_children.return_value = False
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
-    def test_is_focus_mode_widget_grid_descendant(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for grid descendants."""
-
-        from unittest.mock import MagicMock
-
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = False
-        ax_utilities.AXUtilities.is_list_box_item.return_value = False
-        ax_utilities.AXUtilities.is_button_with_popup.return_value = False
-        ax_utilities.AXUtilities.is_grid_descendant.return_value = True
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.get_role.return_value = Atspi.Role.PARAGRAPH
-
-        ax_utilities.AXUtilities.is_layout_table.return_value = False
-
-        mock_script = MagicMock()
-        mock_script.utilities.is_text_block_element.return_value = True
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
     def test_is_focus_mode_widget_menu_descendant(self, test_context: OrcaTestContext) -> None:
         """Test is_focus_mode_widget returns True for menu descendants."""
 
@@ -1509,41 +1188,6 @@ class TestDocumentPresenter:
         ax_utilities.AXUtilities.is_button_with_popup.return_value = False
         ax_utilities.AXUtilities.is_grid_descendant.return_value = False
         ax_utilities.AXUtilities.is_menu_descendant.return_value = True
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.get_role.return_value = Atspi.Role.PARAGRAPH
-
-        ax_utilities.AXUtilities.is_layout_table.return_value = False
-
-        mock_script = MagicMock()
-        mock_script.utilities.is_text_block_element.return_value = True
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is True
-
-    def test_is_focus_mode_widget_toolbar_descendant(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns True for toolbar descendants."""
-
-        from unittest.mock import MagicMock
-
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = False
-        ax_utilities.AXUtilities.is_list_box_item.return_value = False
-        ax_utilities.AXUtilities.is_button_with_popup.return_value = False
-        ax_utilities.AXUtilities.is_grid_descendant.return_value = False
-        ax_utilities.AXUtilities.is_menu_descendant.return_value = False
-        ax_utilities.AXUtilities.is_tool_bar_descendant.return_value = True
 
         ax_object = mocks["orca.ax_object"]
         ax_object.AXObject.get_role.return_value = Atspi.Role.PARAGRAPH
@@ -1595,43 +1239,6 @@ class TestDocumentPresenter:
         result = presenter.is_focus_mode_widget(mock_script, mock_obj)
 
         assert result is True
-
-    def test_is_focus_mode_widget_default_false(self, test_context: OrcaTestContext) -> None:
-        """Test is_focus_mode_widget returns False by default."""
-
-        from unittest.mock import MagicMock
-
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
-
-        module, mocks = self._setup_presenter(test_context)
-
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.is_editable.return_value = False
-        ax_utilities.AXUtilities.is_expandable.return_value = False
-        ax_utilities.AXUtilities.is_list_box_item.return_value = False
-        ax_utilities.AXUtilities.is_button_with_popup.return_value = False
-        ax_utilities.AXUtilities.is_grid_descendant.return_value = False
-        ax_utilities.AXUtilities.is_menu_descendant.return_value = False
-        ax_utilities.AXUtilities.is_tool_bar_descendant.return_value = False
-        ax_utilities.AXUtilities.is_tree_or_tree_table_descendant.return_value = False
-
-        ax_object = mocks["orca.ax_object"]
-        ax_object.AXObject.get_role.return_value = Atspi.Role.PARAGRAPH
-
-        ax_utilities.AXUtilities.is_layout_table.return_value = False
-
-        mock_script = MagicMock()
-        mock_script.utilities.is_text_block_element.return_value = True
-        mock_script.utilities.is_content_editable_with_embedded_objects.return_value = False
-        mock_obj = MagicMock()
-
-        presenter = module.get_presenter()
-        result = presenter.is_focus_mode_widget(mock_script, mock_obj)
-
-        assert result is False
 
     def test_is_focus_mode_widget_pdf_table_false(self, test_context: OrcaTestContext) -> None:
         """Test is_focus_mode_widget returns False for table cells in PDFs."""

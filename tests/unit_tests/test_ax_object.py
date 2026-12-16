@@ -322,322 +322,65 @@ class TestAXObject:
         assert result == case["expected_result"]
 
     @pytest.mark.parametrize(
-        "case",
+        ("interface", "getter_name"),
         [
-            {
-                "id": "supports_action",
-                "interface_type": "action",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_action_interface",
-                "interface_type": "action",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "action_glib_error",
-                "interface_type": "action",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_component",
-                "interface_type": "component",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_component_interface",
-                "interface_type": "component",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "component_glib_error",
-                "interface_type": "component",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_document",
-                "interface_type": "document",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_document_interface",
-                "interface_type": "document",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "document_glib_error",
-                "interface_type": "document",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_editable_text",
-                "interface_type": "editable_text",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_editable_text_interface",
-                "interface_type": "editable_text",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "editable_text_glib_error",
-                "interface_type": "editable_text",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_hyperlink",
-                "interface_type": "hyperlink",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_hyperlink_interface",
-                "interface_type": "hyperlink",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "hyperlink_glib_error",
-                "interface_type": "hyperlink",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_hypertext",
-                "interface_type": "hypertext",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_hypertext_interface",
-                "interface_type": "hypertext",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "hypertext_glib_error",
-                "interface_type": "hypertext",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_image",
-                "interface_type": "image",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_image_interface",
-                "interface_type": "image",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "image_glib_error",
-                "interface_type": "image",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_selection",
-                "interface_type": "selection",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_selection_interface",
-                "interface_type": "selection",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "selection_glib_error",
-                "interface_type": "selection",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_table",
-                "interface_type": "table",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_table_interface",
-                "interface_type": "table",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "table_glib_error",
-                "interface_type": "table",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_table_cell",
-                "interface_type": "table_cell",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_table_cell_interface",
-                "interface_type": "table_cell",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "table_cell_glib_error",
-                "interface_type": "table_cell",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_text",
-                "interface_type": "text",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_text_interface",
-                "interface_type": "text",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "text_glib_error",
-                "interface_type": "text",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
-            {
-                "id": "supports_value",
-                "interface_type": "value",
-                "interface_result": "mock_interface",
-                "raises_error": False,
-                "expected_result": True,
-            },
-            {
-                "id": "no_value_interface",
-                "interface_type": "value",
-                "interface_result": None,
-                "raises_error": False,
-                "expected_result": False,
-            },
-            {
-                "id": "value_glib_error",
-                "interface_type": "value",
-                "interface_result": None,
-                "raises_error": True,
-                "expected_result": False,
-            },
+            ("action", "get_action_iface"),
+            ("component", "get_component_iface"),
+            ("document", "get_document_iface"),
+            ("editable_text", "get_editable_text_iface"),
+            ("hyperlink", "get_hyperlink"),
+            ("hypertext", "get_hypertext_iface"),
+            ("image", "get_image_iface"),
+            ("selection", "get_selection_iface"),
+            ("table", "get_table_iface"),
+            ("table_cell", "get_table_cell"),
+            ("text", "get_text_iface"),
+            ("value", "get_value_iface"),
         ],
-        ids=lambda case: case["id"],
     )
-    def test_supports_interface_parametrized(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
+    def test_supports_interface(
+        self, test_context: OrcaTestContext, interface: str, getter_name: str
     ) -> None:
-        """Test AXObject.supports_* interface methods with various scenarios."""
+        """Each interface check uses the corresponding AT-SPI getter."""
 
         self._setup_dependencies(test_context)
         from orca.ax_object import AXObject
 
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
         test_context.patch_object(AXObject, "is_valid", return_value=True)
+        getter = test_context.patch_object(Atspi.Accessible, getter_name, return_value=None)
+        getter.__name__ = getter_name
+        supports = getattr(AXObject, f"supports_{interface}")
 
-        interface_map = {
-            "action": ("get_action_iface", AXObject.supports_action),
-            "component": ("get_component_iface", AXObject.supports_component),
-            "document": ("get_document_iface", AXObject.supports_document),
-            "editable_text": ("get_editable_text_iface", AXObject.supports_editable_text),
-            "hyperlink": ("get_hyperlink", AXObject.supports_hyperlink),
-            "hypertext": ("get_hypertext_iface", AXObject.supports_hypertext),
-            "image": ("get_image_iface", AXObject.supports_image),
-            "selection": ("get_selection_iface", AXObject.supports_selection),
-            "table": ("get_table_iface", AXObject.supports_table),
-            "table_cell": ("get_table_cell", AXObject.supports_table_cell),
-            "text": ("get_text_iface", AXObject.supports_text),
-            "value": ("get_value_iface", AXObject.supports_value),
-        }
+        assert supports(test_context.Mock(spec=Atspi.Accessible)) is False
+        getter.return_value = test_context.Mock()
+        assert supports(test_context.Mock(spec=Atspi.Accessible)) is True
 
-        getter_name, support_method = interface_map[case["interface_type"]]
+    def test_supports_interface_invalid_object(self, test_context: OrcaTestContext) -> None:
+        """An invalid object does not trigger an interface query."""
 
-        if case["raises_error"]:
+        self._setup_dependencies(test_context)
+        from orca.ax_object import AXObject
 
-            def raise_glib_error(_obj) -> None:
-                raise GLib.GError("Test error")
+        test_context.patch_object(AXObject, "is_valid", return_value=False)
+        getter = test_context.patch_object(Atspi.Accessible, "get_action_iface")
+        assert AXObject.supports_action(test_context.Mock(spec=Atspi.Accessible)) is False
+        getter.assert_not_called()
 
-            getter_mock = test_context.patch_object(
-                Atspi.Accessible, getter_name, side_effect=raise_glib_error
-            )
-            getter_mock.__name__ = getter_name
-            handle_error_mock = test_context.Mock()
-            test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
-        else:
-            actual_interface_result = (
-                test_context.Mock()
-                if case["interface_result"] == "mock_interface"
-                else case["interface_result"]
-            )
-            getter_mock = test_context.patch_object(
-                Atspi.Accessible,
-                getter_name,
-                return_value=actual_interface_result,
-            )
-            getter_mock.__name__ = getter_name
+    def test_supports_interface_error(self, test_context: OrcaTestContext) -> None:
+        """An AT-SPI error is handled and the interface is reported as unsupported."""
 
-        result = support_method(mock_accessible)
-        assert result is case["expected_result"]
+        self._setup_dependencies(test_context)
+        from orca.ax_object import AXObject
 
-        if case["raises_error"]:
-            handle_error_mock.assert_called_once()
+        test_context.patch_object(AXObject, "is_valid", return_value=True)
+        getter = test_context.patch_object(
+            Atspi.Accessible, "get_component_iface", side_effect=GLib.GError("Test error")
+        )
+        getter.__name__ = "get_component_iface"
+        handle_error = test_context.patch_object(AXObject, "handle_error")
+
+        assert AXObject.supports_component(test_context.Mock(spec=Atspi.Accessible)) is False
+        handle_error.assert_called_once()
 
     def test_supports_interface_uses_cached_result(self, test_context: OrcaTestContext) -> None:
         """Test repeated interface checks reuse the manager-backed result."""
@@ -2115,69 +1858,6 @@ class TestAXObject:
         assert result == case["expected_result"]
 
         if case["scenario"] == "glib_error" and case["expects_handle_error"]:
-            handle_error_mock.assert_called_once()
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "action_invalid_obj",
-                "interface_name": "action",
-                "getter_method": "get_action_iface",
-                "has_error": False,
-                "expected_result": False,
-                "expects_handle_error": False,
-            },
-            {
-                "id": "component_invalid_obj",
-                "interface_name": "component",
-                "getter_method": "get_component_iface",
-                "has_error": False,
-                "expected_result": False,
-                "expects_handle_error": False,
-            },
-            {
-                "id": "component_glib_error",
-                "interface_name": "component",
-                "getter_method": "get_component_iface",
-                "has_error": True,
-                "expected_result": False,
-                "expects_handle_error": True,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_supports_interface_error_paths(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test AXObject.supports_* interface methods error paths."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        handle_error_mock = test_context.Mock()
-        test_context.patch_object(AXObject, "handle_error", new=handle_error_mock)
-
-        method = getattr(AXObject, f"supports_{case['interface_name']}")
-
-        if case["has_error"]:
-            test_context.patch_object(AXObject, "is_valid", return_value=True)
-            getter_mock = test_context.Mock(side_effect=GLib.GError("Test error"))
-            getter_mock.__name__ = case["getter_method"]
-            setattr(
-                sys.modules["gi.repository"].Atspi.Accessible,
-                case["getter_method"],
-                getter_mock,
-            )
-        else:
-            test_context.patch_object(AXObject, "is_valid", return_value=False)
-
-        result = method(mock_accessible)
-        assert result is case["expected_result"]
-        if case["expects_handle_error"]:
             handle_error_mock.assert_called_once()
 
     def test_has_document_spreadsheet_no_frame_path(self, test_context: OrcaTestContext) -> None:

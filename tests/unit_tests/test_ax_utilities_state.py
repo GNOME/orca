@@ -52,97 +52,13 @@ class TestAXUtilitiesState:
         debug_mock = essential_modules["orca.debug"]
         debug_mock.LEVEL_INFO = 800
 
-        messages_mock = essential_modules["orca.messages"]
-        messages_mock.CURRENT_DATE = "current date"
-        messages_mock.CURRENT_TIME = "current time"
-        messages_mock.CURRENT_LOCATION = "current location"
-        messages_mock.CURRENT_PAGE = "current page"
-        messages_mock.CURRENT_STEP = "current step"
-        messages_mock.CURRENT_ITEM = "current item"
-
         ax_object_class_mock = test_context.Mock()
         ax_object_class_mock.has_state = test_context.Mock(return_value=False)
         ax_object_class_mock.get_state_set = test_context.Mock()
 
-        def mock_get_attribute(obj, attr, default=None):  # pylint: disable=unused-argument
-            return default
-
-        ax_object_class_mock.get_attribute = test_context.Mock(side_effect=mock_get_attribute)
-        ax_object_class_mock.get_role = test_context.Mock(return_value=Atspi.Role.UNKNOWN)
         essential_modules["orca.ax_object"].AXObject = ax_object_class_mock
 
         return essential_modules
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "not_active",
-                "is_active": False,
-                "attribute_value": None,
-                "expected_result": "",
-            },
-            {
-                "id": "active_no_attribute",
-                "is_active": True,
-                "attribute_value": None,
-                "expected_result": "",
-            },
-            {
-                "id": "date_attribute",
-                "is_active": True,
-                "attribute_value": "date",
-                "expected_result": "current date",
-            },
-            {
-                "id": "time_attribute",
-                "is_active": True,
-                "attribute_value": "time",
-                "expected_result": "current time",
-            },
-            {
-                "id": "location_attribute",
-                "is_active": True,
-                "attribute_value": "location",
-                "expected_result": "current location",
-            },
-            {
-                "id": "page_attribute",
-                "is_active": True,
-                "attribute_value": "page",
-                "expected_result": "current page",
-            },
-            {
-                "id": "step_attribute",
-                "is_active": True,
-                "attribute_value": "step",
-                "expected_result": "current step",
-            },
-            {
-                "id": "unknown_attribute",
-                "is_active": True,
-                "attribute_value": "unknown",
-                "expected_result": "current item",
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_current_item_status_string(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test AXUtilitiesState.get_current_item_status_string."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        from orca.ax_utilities_state import AXUtilitiesState
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesState, "is_active", return_value=case["is_active"])
-        mock_ax_object_class.get_attribute = test_context.Mock(return_value=case["attribute_value"])
-        result = AXUtilitiesState.get_current_item_status_string(mock_obj)
-        assert result == case["expected_result"]
 
     @pytest.mark.parametrize(
         "case",

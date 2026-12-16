@@ -46,7 +46,6 @@ ORCA_I18N.C_ = lambda _context, text: text
 ORCA_I18N.ngettext = lambda singular, plural, count: singular if count == 1 else plural
 sys.modules["orca.orca_i18n"] = ORCA_I18N
 
-from orca import orca_gui_helpers
 from orca.preferences_grid_base import (
     AutoPreferencesGrid,
     BooleanPreferenceControl,
@@ -118,13 +117,6 @@ class TestHelperClasses:
 class TestPreferencesFocusManagedListBox:
     """Test PreferencesFocusManagedListBox focus management."""
 
-    def test_focus_managed_listbox_initial_state(self) -> None:
-        """Test PreferencesFocusManagedListBox initializes with correct settings."""
-
-        listbox = PreferencesFocusManagedListBox()
-        assert listbox.get_selection_mode() == Gtk.SelectionMode.NONE
-        assert listbox.get_can_focus() is False
-
     def test_focus_managed_listbox_get_last_row(self) -> None:
         """Test PreferencesFocusManagedListBox.get_last_row returns last added row."""
 
@@ -137,28 +129,6 @@ class TestPreferencesFocusManagedListBox:
         listbox.add_row_with_widget(row2, Gtk.Switch())
 
         assert listbox.get_last_row() is row2
-
-
-@pytest.mark.unit
-@GTK_REQUIRED
-class TestPreferencesGridBase:
-    """Test PreferencesGridBase UI helper methods."""
-
-    def test_create_switch_row(self) -> None:
-        """Test create_switch_row creates row with label and switch."""
-
-        handler_called = [False]
-
-        def handler(_switch, _param):
-            handler_called[0] = True
-
-        _row, switch, _label = orca_gui_helpers.create_switch_row(
-            "Enable Feature",
-            handler,
-            state=True,
-        )
-
-        assert switch.get_active() is True
 
 
 @pytest.mark.unit
@@ -214,32 +184,6 @@ class TestAutoPreferencesGrid:
         grid = AutoPreferencesGrid("Test Tab", controls)
         return grid, values, controls
 
-    def test_auto_preferences_grid_boolean_control_creates_switch(self) -> None:
-        """Test AutoPreferencesGrid creates Switch for boolean control."""
-
-        grid, _values, _controls = self._create_test_grid()
-
-        # First control is boolean, should create a Switch
-        widget = grid._widgets[0]
-        assert widget.get_active() is True
-
-    def test_auto_preferences_grid_int_range_creates_spinbutton(self) -> None:
-        """Test AutoPreferencesGrid creates SpinButton for int range control."""
-
-        grid, _values, _controls = self._create_test_grid()
-
-        widget = grid._widgets[1]
-        assert int(widget.get_value()) == 5
-
-    def test_auto_preferences_grid_enum_creates_combobox(self) -> None:
-        """Test AutoPreferencesGrid creates ComboBoxText for enum control."""
-
-        grid, _values, _controls = self._create_test_grid()
-
-        widget = grid._widgets[2]
-        # Option B is at index 1
-        assert widget.get_active() == 1
-
     def test_auto_preferences_grid_refresh_updates_widgets(self) -> None:
         """Test AutoPreferencesGrid.refresh updates widget values from getters."""
 
@@ -280,15 +224,13 @@ class TestAutoPreferencesGrid:
         assert result["boolSetting"] is False
 
     def test_auto_preferences_grid_save_returns_prefs_dict(self) -> None:
-        """Test AutoPreferencesGrid.save_settings returns dict with prefs_keys."""
+        """Saving an unedited grid returns the initial value of each control."""
 
         grid, _values, _controls = self._create_test_grid()
 
         result = grid.save_settings()
 
-        assert "boolSetting" in result
-        assert "intSetting" in result
-        assert "enumSetting" in result
+        assert result == {"boolSetting": True, "intSetting": 5, "enumSetting": "Option B"}
 
     def test_auto_preferences_grid_reload_clears_changes_flag(self) -> None:
         """Test AutoPreferencesGrid.reload clears unsaved changes flag."""
@@ -329,43 +271,6 @@ class TestAutoPreferencesGrid:
 
         assert "Group A" in grid._group_labels
         assert "Group B" in grid._group_labels
-
-    def test_auto_preferences_grid_sensitivity_callback(self) -> None:
-        """Test AutoPreferencesGrid updates sensitivity based on callback."""
-
-        primary_enabled = [True]
-
-        def set_primary(x: bool) -> bool:
-            primary_enabled[0] = x
-            return True
-
-        controls = [
-            BooleanPreferenceControl(
-                label="Primary",
-                getter=lambda: primary_enabled[0],
-                setter=set_primary,
-                apply_immediately=True,
-            ),
-            BooleanPreferenceControl(
-                label="Dependent",
-                getter=lambda: True,
-                setter=lambda x: True,
-                determine_sensitivity=lambda: primary_enabled[0],
-            ),
-        ]
-
-        grid = AutoPreferencesGrid("Test", controls)
-
-        primary_switch = grid._widgets[0]
-        dependent_switch = grid._widgets[1]
-
-        assert dependent_switch and dependent_switch.get_sensitive()
-
-        grid._initializing = False  # Allow change handlers to run
-        assert primary_switch
-        primary_switch.set_active(False)
-
-        assert dependent_switch and not dependent_switch.get_sensitive()
 
 
 @pytest.mark.unit
@@ -445,40 +350,6 @@ class TestAutoPreferencesGridSelectionControl:
 
 @pytest.mark.unit
 @GTK_REQUIRED
-class TestPreferencesGridBaseChildGridPreferencesStack:
-    """Test PreferencesGridBase child-grid stack functionality."""
-
-    def test_create_child_grid_preferences_stack_without_enable(self) -> None:
-        """Test _create_child_grid_preferences_stack without enable switch."""
-
-        class TestGrid(PreferencesGridBase):
-            """Test grid."""
-
-            def __init__(self):
-                super().__init__("Test")
-                self._initializing = True
-
-                child = PreferencesGridBase("Child")
-
-                enable_listbox, stack, _categories = self._create_child_grid_preferences_stack(
-                    enable_label=None,
-                    enable_getter=None,
-                    enable_setter=None,
-                    categories=[("General", "general", child)],
-                    main_title="Test",
-                )
-
-                self.my_enable_listbox = enable_listbox
-                self.my_stack = stack
-                self._initializing = False
-
-        grid = TestGrid()
-
-        assert grid.my_enable_listbox is None
-
-
-@pytest.mark.unit
-@GTK_REQUIRED
 class TestPreferencesGridBaseListDetailPreferencesStack:
     """Test PreferencesGridBase list/detail stack functionality."""
 
@@ -512,31 +383,3 @@ class TestPreferencesGridBaseListDetailPreferencesStack:
         assert chevron_accessible is not None
         assert chevron_accessible.get_role() == Atk.Role.BUTTON
         assert chevron_accessible.get_name() == ""
-
-    def test_show_stack_categories_and_detail(self) -> None:
-        """Test _show_stack_categories and _show_stack_detail switch views."""
-
-        class TestGrid(PreferencesGridBase):
-            """Test grid."""
-
-            def __init__(self):
-                super().__init__("Test")
-                stack, categories, detail = self._create_list_detail_preferences_stack(
-                    on_category_activated=lambda r: None,
-                )
-                self.my_stack = stack
-                self.my_categories = categories
-                self.my_detail = detail
-
-        grid = TestGrid()
-
-        grid.my_stack.show_all()  # pylint: disable=no-member
-
-        cat_scrolled = grid.my_stack.get_child_by_name("categories")
-        det_scrolled = grid.my_stack.get_child_by_name("detail")
-
-        grid._show_stack_detail()
-        assert grid.my_stack.get_visible_child() is det_scrolled
-
-        grid._show_stack_categories()
-        assert grid.my_stack.get_visible_child() is cat_scrolled

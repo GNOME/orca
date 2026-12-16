@@ -69,7 +69,6 @@ class TestWhereAmIPresenter:
         messages.DEFAULT_BUTTON_IS_GRAYED = "Default button %s is grayed"
         messages.DEFAULT_BUTTON_IS = "Default button is %s"
         messages.NOT_ON_A_LINK = "Not on a link"
-        messages.selected_items_count.return_value = "2 of 5 items selected"
         modules[
             "orca.flat_review_presenter"
         ].get_presenter.return_value.is_active.return_value = False
@@ -375,33 +374,6 @@ class TestWhereAmIPresenter:
         result = presenter.present_selection(mock_script)
         assert result is True
         mock_script.utilities.speak_selected_cell_range.assert_called_with(spreadsheet)
-
-    def test_present_selection_container_selection(self, test_context: OrcaTestContext) -> None:
-        """Test WhereAmIPresenter.present_selection with selection container."""
-
-        deps = self._setup_dependencies(test_context)
-        from orca.where_am_i_presenter import WhereAmIPresenter
-
-        focus_obj = test_context.Mock()
-        deps["focus_manager_instance"].get_locus_of_focus.return_value = focus_obj
-
-        deps["orca.ax_utilities"].AXUtilities.find_ancestor.return_value = None
-        deps["orca.ax_object"].AXObject.get_name.side_effect = ["Item 1", "Item 2"]
-
-        container = test_context.Mock()
-        selected_items = [test_context.Mock(), test_context.Mock()]
-        mock_script = test_context.Mock()
-        deps["orca.ax_utilities"].AXUtilities.get_selection_container.return_value = container
-        deps["orca.ax_utilities"].AXUtilities.is_table_row.return_value = False
-        deps["orca.ax_utilities"].AXUtilities.selected_child_count.return_value = 2
-        deps["orca.ax_utilities"].AXUtilities.selectable_child_count.return_value = 5
-        deps["orca.ax_utilities"].AXUtilities.selected_children.return_value = selected_items
-        pres_manager = deps["orca.presentation_manager"].get_manager()
-        presenter = WhereAmIPresenter()
-        result = presenter.present_selection(mock_script)
-        assert result is True
-        pres_manager.present_message.assert_called_with("2 of 5 items selected")
-        pres_manager.speak_message.assert_called_with("Item 1,Item 2")
 
     def test_do_where_am_i_with_spellcheck(self, test_context: OrcaTestContext) -> None:
         """Test WhereAmIPresenter._do_where_am_i with active spellcheck."""

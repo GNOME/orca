@@ -278,38 +278,14 @@ class TestSayAllPresenter:
         )
         speech_pres.say_all.assert_called_once()
 
+    @pytest.mark.parametrize("direction", ["rewind", "fast_forward"])
     @pytest.mark.parametrize(
-        "direction,enabled,contents_available,obj_valid,expected_result",
+        "enabled,override_setting,contents_available,obj_valid,expected_result",
         [
-            pytest.param("rewind", False, True, True, False, id="rewind_disabled"),
-            pytest.param("rewind", True, False, True, True, id="rewind_no_contents_valid_context"),
-            pytest.param(
-                "rewind",
-                True,
-                False,
-                False,
-                False,
-                id="rewind_no_contents_invalid_context_obj",
-            ),
-            pytest.param("rewind", True, True, True, True, id="rewind_success"),
-            pytest.param("fast_forward", False, True, True, False, id="fast_forward_disabled"),
-            pytest.param(
-                "fast_forward",
-                True,
-                False,
-                True,
-                True,
-                id="fast_forward_no_contents_valid_context",
-            ),
-            pytest.param(
-                "fast_forward",
-                True,
-                False,
-                False,
-                False,
-                id="fast_forward_no_contents_invalid_context_obj",
-            ),
-            pytest.param("fast_forward", True, True, True, True, id="fast_forward_success"),
+            pytest.param(False, False, True, True, False, id="disabled"),
+            pytest.param(False, True, True, True, True, id="override"),
+            pytest.param(True, False, False, True, True, id="valid_context"),
+            pytest.param(True, False, False, False, False, id="invalid_context"),
         ],
     )
     def test_navigation_controls(
@@ -317,11 +293,12 @@ class TestSayAllPresenter:
         test_context: OrcaTestContext,
         direction: str,
         enabled: bool,
+        override_setting: bool,
         contents_available: bool,
         obj_valid: bool,
         expected_result: bool,
     ) -> None:
-        """Test _rewind and _fast_forward navigation controls with various conditions."""
+        """Check Say All navigation when disabled or when there are no contents."""
 
         essential_modules = self._setup_dependencies(test_context)
         from orca import speechserver
@@ -360,7 +337,11 @@ class TestSayAllPresenter:
 
         presenter.say_all = test_context.Mock(return_value=True)
         navigation_method = getattr(presenter, f"_{direction}")
-        result = navigation_method(mock_context)
+        if override_setting:
+            presenter._current_context = mock_context
+            result = navigation_method(None, override_setting=True)
+        else:
+            result = navigation_method(mock_context)
         assert result == expected_result
 
         if expected_result:
@@ -369,158 +350,6 @@ class TestSayAllPresenter:
                 mock_script.utilities.previous_context.assert_called()
             else:
                 mock_script.utilities.next_context.assert_called()
-            presenter.say_all.assert_called_once()
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "rewind_setting_disabled_no_override",
-                "direction": "rewind",
-                "override_setting": False,
-                "setting_enabled": False,
-                "context_provided": False,
-                "expected_result": False,
-            },
-            {
-                "id": "rewind_setting_disabled_with_override",
-                "direction": "rewind",
-                "override_setting": True,
-                "setting_enabled": False,
-                "context_provided": False,
-                "expected_result": True,
-            },
-            {
-                "id": "rewind_setting_enabled_no_override",
-                "direction": "rewind",
-                "override_setting": False,
-                "setting_enabled": True,
-                "context_provided": False,
-                "expected_result": True,
-            },
-            {
-                "id": "rewind_setting_enabled_with_override",
-                "direction": "rewind",
-                "override_setting": True,
-                "setting_enabled": True,
-                "context_provided": False,
-                "expected_result": True,
-            },
-            {
-                "id": "rewind_with_provided_context",
-                "direction": "rewind",
-                "override_setting": False,
-                "setting_enabled": True,
-                "context_provided": True,
-                "expected_result": True,
-            },
-            {
-                "id": "fast_forward_setting_disabled_no_override",
-                "direction": "fast_forward",
-                "override_setting": False,
-                "setting_enabled": False,
-                "context_provided": False,
-                "expected_result": False,
-            },
-            {
-                "id": "fast_forward_setting_disabled_with_override",
-                "direction": "fast_forward",
-                "override_setting": True,
-                "setting_enabled": False,
-                "context_provided": False,
-                "expected_result": True,
-            },
-            {
-                "id": "fast_forward_setting_enabled_no_override",
-                "direction": "fast_forward",
-                "override_setting": False,
-                "setting_enabled": True,
-                "context_provided": False,
-                "expected_result": True,
-            },
-            {
-                "id": "fast_forward_setting_enabled_with_override",
-                "direction": "fast_forward",
-                "override_setting": True,
-                "setting_enabled": True,
-                "context_provided": False,
-                "expected_result": True,
-            },
-            {
-                "id": "fast_forward_with_provided_context",
-                "direction": "fast_forward",
-                "override_setting": False,
-                "setting_enabled": True,
-                "context_provided": True,
-                "expected_result": True,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_navigation_methods_with_parameters(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test _rewind and _fast_forward methods with override_setting parameter."""
-
-        direction = case["direction"]
-        override_setting = case["override_setting"]
-        setting_enabled = case["setting_enabled"]
-        context_provided = case["context_provided"]
-        expected_result = case["expected_result"]
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca import speechserver
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-        mock_script = test_context.Mock()
-        presenter._script = mock_script
-
-        presenter.set_rewind_and_fast_forward_enabled(setting_enabled)
-
-        mock_context = (
-            test_context.Mock(spec=speechserver.SayAllContext) if context_provided else None
-        )
-        if context_provided and mock_context is not None:
-            mock_context.obj = "provided_obj"
-            if direction == "rewind":
-                mock_context.start_offset = 10
-            else:
-                mock_context.end_offset = 20
-
-        current_context = test_context.Mock(spec=speechserver.SayAllContext)
-        current_context.obj = "current_obj"
-        if direction == "rewind":
-            current_context.start_offset = 5
-        else:
-            current_context.end_offset = 15
-        presenter._current_context = current_context
-
-        if direction == "rewind":
-            presenter._contents = [("content_obj", 0, 10, "text")]
-        else:
-            presenter._contents = [("first_obj", 0, 5, "first"), ("last_obj", 10, 20, "last")]
-
-        focus_manager_mock = essential_modules["orca.focus_manager"]
-        focus_instance = test_context.Mock()
-        focus_manager_mock.get_manager.return_value = focus_instance
-
-        if direction == "rewind":
-            mock_script.utilities.previous_context.return_value = ("prev_obj", 3)
-        else:
-            mock_script.utilities.next_context.return_value = ("next_obj", 25)
-
-        presenter.say_all = test_context.Mock(return_value=True)
-
-        navigation_method = getattr(presenter, f"_{direction}")
-        result = navigation_method(mock_context, override_setting)
-
-        assert result == expected_result
-
-        if expected_result:
-            focus_instance.set_locus_of_focus.assert_called()
             presenter.say_all.assert_called_once()
 
     def test_say_all_initialization_clears_state(self, test_context: OrcaTestContext) -> None:

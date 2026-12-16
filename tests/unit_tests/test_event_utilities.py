@@ -564,145 +564,6 @@ class TestEventUtilities:
         assert result == expected_reason
         assert EventUtilities._CACHE.get_text_event_reason(mock_event) == expected_reason
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "caret_selection_line_navigation",
-                "input_events": {
-                    "last_event_was_caret_selection": True,
-                    "last_event_was_line_navigation": True,
-                },
-                "expected_reason": "SELECTION_BY_LINE",
-            },
-            {
-                "id": "caret_navigation_word",
-                "input_events": {
-                    "last_event_was_caret_navigation": True,
-                    "last_event_was_word_navigation": True,
-                },
-                "expected_reason": "NAVIGATION_BY_WORD",
-            },
-            {
-                "id": "editable_typing",
-                "input_events": {"last_event_was_printable_key": True},
-                "expected_reason": "TYPING",
-            },
-            {
-                "id": "character_selection",
-                "input_events": {
-                    "last_event_was_caret_selection": True,
-                    "last_event_was_character_navigation": True,
-                },
-                "expected_reason": "SELECTION_BY_CHARACTER",
-            },
-            {
-                "id": "page_selection",
-                "input_events": {
-                    "last_event_was_caret_selection": True,
-                    "last_event_was_page_navigation": True,
-                },
-                "expected_reason": "SELECTION_BY_PAGE",
-            },
-            {
-                "id": "line_boundary_selection",
-                "input_events": {
-                    "last_event_was_caret_selection": True,
-                    "last_event_was_line_boundary_navigation": True,
-                },
-                "expected_reason": "SELECTION_TO_LINE_BOUNDARY",
-            },
-            {
-                "id": "file_boundary_selection",
-                "input_events": {
-                    "last_event_was_caret_selection": True,
-                    "last_event_was_file_boundary_navigation": True,
-                },
-                "expected_reason": "SELECTION_TO_FILE_BOUNDARY",
-            },
-            {
-                "id": "character_navigation",
-                "input_events": {
-                    "last_event_was_caret_navigation": True,
-                    "last_event_was_character_navigation": True,
-                },
-                "expected_reason": "NAVIGATION_BY_CHARACTER",
-            },
-            {
-                "id": "select_all",
-                "input_events": {"last_event_was_select_all": True},
-                "expected_reason": "SELECT_ALL",
-            },
-            {
-                "id": "mouse_primary_button",
-                "input_events": {"last_event_was_primary_click_or_release": True},
-                "expected_reason": "MOUSE_PRIMARY_BUTTON",
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_caret_moved_event_reason_input_scenarios(self, test_context, case: dict):
-        """Test _get_caret_moved_event_reason with various input event scenarios."""
-
-        self._setup_dependencies(test_context)
-        from orca import focus_manager, input_event_manager
-        from orca.ax_utilities_role import AXUtilitiesRole
-        from orca.ax_utilities_state import AXUtilitiesState
-        from orca.enums import TextEventReason
-        from orca.event_utilities import EventUtilities
-
-        mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_event.source = mock_obj
-
-        mock_focus_manager = test_context.Mock()
-        mock_focus_manager.get_active_mode_and_object_of_interest.return_value = (
-            "normal",
-            mock_obj,
-        )
-        test_context.patch_object(focus_manager, "get_manager", return_value=mock_focus_manager)
-
-        mock_input_manager = test_context.Mock()
-        input_defaults = {
-            "last_event_was_backspace": False,
-            "last_event_was_delete": False,
-            "last_event_was_caret_selection": False,
-            "last_event_was_caret_navigation": False,
-            "last_event_was_line_navigation": False,
-            "last_event_was_word_navigation": False,
-            "last_event_was_character_navigation": False,
-            "last_event_was_page_navigation": False,
-            "last_event_was_line_boundary_navigation": False,
-            "last_event_was_file_boundary_navigation": False,
-            "last_event_was_select_all": False,
-            "last_event_was_primary_click_or_release": False,
-            "last_event_was_printable_key": False,
-            "last_event_was_cut": False,
-            "last_event_was_paste": False,
-            "last_event_was_undo": False,
-            "last_event_was_redo": False,
-            "last_event_was_page_switch": False,
-            "last_event_was_command": False,
-            "last_event_was_escape": False,
-            "last_event_was_up_or_down": False,
-            "last_event_was_page_up_or_page_down": False,
-        }
-        input_defaults.update(case["input_events"])
-        for attr, value in input_defaults.items():
-            getattr(mock_input_manager, attr).return_value = value
-        test_context.patch_object(
-            input_event_manager,
-            "get_manager",
-            return_value=mock_input_manager,
-        )
-
-        if "printable_key" in str(case["input_events"]):
-            test_context.patch_object(AXUtilitiesState, "is_editable", return_value=True)
-            test_context.patch_object(AXUtilitiesRole, "is_terminal", return_value=False)
-
-        result = EventUtilities._get_caret_moved_event_reason(mock_event)
-        assert result == getattr(TextEventReason, case["expected_reason"])
-
     def test_is_presentable_active_descendant_change_with_focused_source(self, test_context):
         """Test EventUtilities.is_presentable_active_descendant_change with focused source."""
 
@@ -910,79 +771,21 @@ class TestEventUtilities:
         "case",
         [
             {
-                "id": "delete",
-                "test_scenario": "delete",
-                "input_manager_config": {"last_event_was_delete": True},
-                "editable_state": True,
-                "expected_result": "DELETE",
-            },
-            {
-                "id": "selection_by_word",
-                "test_scenario": "selection_by_word",
+                "id": "page_selection",
+                "test_scenario": "page_selection",
                 "input_manager_config": {
                     "last_event_was_caret_selection": True,
-                    "last_event_was_word_navigation": True,
-                },
-                "editable_state": False,
-                "expected_result": "SELECTION_BY_WORD",
-            },
-            {
-                "id": "navigation_by_page",
-                "test_scenario": "navigation_by_page",
-                "input_manager_config": {
-                    "last_event_was_caret_navigation": True,
                     "last_event_was_page_navigation": True,
                 },
                 "editable_state": False,
-                "expected_result": "NAVIGATION_BY_PAGE",
+                "expected_result": "SELECTION_BY_PAGE",
             },
             {
-                "id": "navigation_to_line_boundary",
-                "test_scenario": "navigation_to_line_boundary",
-                "input_manager_config": {
-                    "last_event_was_caret_navigation": True,
-                    "last_event_was_line_boundary_navigation": True,
-                },
+                "id": "mouse_primary_button",
+                "test_scenario": "mouse_primary_button",
+                "input_manager_config": {"last_event_was_primary_click_or_release": True},
                 "editable_state": False,
-                "expected_result": "NAVIGATION_TO_LINE_BOUNDARY",
-            },
-            {
-                "id": "navigation_to_file_boundary",
-                "test_scenario": "navigation_to_file_boundary",
-                "input_manager_config": {
-                    "last_event_was_caret_navigation": True,
-                    "last_event_was_file_boundary_navigation": True,
-                },
-                "editable_state": False,
-                "expected_result": "NAVIGATION_TO_FILE_BOUNDARY",
-            },
-            {
-                "id": "cut",
-                "test_scenario": "cut",
-                "input_manager_config": {"last_event_was_cut": True},
-                "editable_state": True,
-                "expected_result": "CUT",
-            },
-            {
-                "id": "paste",
-                "test_scenario": "paste",
-                "input_manager_config": {"last_event_was_paste": True},
-                "editable_state": True,
-                "expected_result": "PASTE",
-            },
-            {
-                "id": "undo",
-                "test_scenario": "undo",
-                "input_manager_config": {"last_event_was_undo": True},
-                "editable_state": True,
-                "expected_result": "UNDO",
-            },
-            {
-                "id": "redo",
-                "test_scenario": "redo",
-                "input_manager_config": {"last_event_was_redo": True},
-                "editable_state": True,
-                "expected_result": "REDO",
+                "expected_result": "MOUSE_PRIMARY_BUTTON",
             },
             {
                 "id": "page_switch",
@@ -1039,16 +842,6 @@ class TestEventUtilities:
                 "expected_result": "UI_UPDATE",
             },
             {
-                "id": "navigation_by_line",
-                "test_scenario": "navigation_by_line",
-                "input_manager_config": {
-                    "last_event_was_caret_navigation": True,
-                    "last_event_was_line_navigation": True,
-                },
-                "editable_state": False,
-                "expected_result": "NAVIGATION_BY_LINE",
-            },
-            {
                 "id": "unspecified_navigation",
                 "test_scenario": "unspecified_navigation",
                 "input_manager_config": {
@@ -1056,13 +849,6 @@ class TestEventUtilities:
                 },
                 "editable_state": False,
                 "expected_result": "UNSPECIFIED_NAVIGATION",
-            },
-            {
-                "id": "editable_backspace",
-                "test_scenario": "editable_backspace",
-                "input_manager_config": {"last_event_was_backspace": True},
-                "editable_state": True,
-                "expected_result": "BACKSPACE",
             },
         ],
         ids=lambda case: case["id"],

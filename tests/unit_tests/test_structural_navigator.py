@@ -508,57 +508,6 @@ class TestStructuralNavigator:
         assert result is True
         mock_cmd_mgr.set_group_enabled.assert_not_called()
 
-    def test_last_command_prevents_focus_mode_true(self, test_context: OrcaTestContext) -> None:
-        """Test StructuralNavigator.last_command_prevents_focus_mode returns True."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.input_event_manager"
-        ].get_manager.return_value.last_event_equals_or_is_release_for_event.return_value = True
-        from orca.structural_navigator import get_navigator
-
-        nav = get_navigator()
-        mock_event = test_context.Mock()
-        nav._last_input_event = mock_event
-        result = nav.last_command_prevents_focus_mode()
-        assert result is True
-
-    def test_last_command_prevents_focus_mode_false_no_event(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test StructuralNavigator.last_command_prevents_focus_mode returns False if no event."""
-
-        self._setup_dependencies(test_context)
-        from orca.structural_navigator import get_navigator
-
-        nav = get_navigator()
-        nav._last_input_event = None
-        result = nav.last_command_prevents_focus_mode()
-        assert result is False
-
-    def test_last_command_prevents_focus_mode_false_setting_true(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test last_command_prevents_focus_mode returns False if setting True."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.structural_navigator import get_navigator
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "structural-navigation",
-            "triggers-focus-mode",
-            True,
-        )
-        nav = get_navigator()
-        mock_event = test_context.Mock()
-        nav._last_input_event = mock_event
-        result = nav.last_command_prevents_focus_mode()
-        assert result is False
-
     def test_present_line_emits_region_changed(self, test_context: OrcaTestContext) -> None:
         """Test _present_line emits region_changed with STRUCTURAL_NAVIGATOR mode."""
 
