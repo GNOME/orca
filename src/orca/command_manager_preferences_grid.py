@@ -360,7 +360,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def on_becoming_visible(self) -> None:
         """Reset to the categories view when this grid becomes visible."""
 
-        self.reload()
+        if self.has_changes():
+            self._populate_keybindings()
+        else:
+            self.reload()
         self._show_stack_categories()
         if self._commands_categories_listbox:
             self._commands_categories_listbox.grab_focus()
@@ -412,8 +415,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             desc_label.set_hexpand(True)
             vbox.pack_start(desc_label, False, False, 0)
 
-            binding = cmd.get_keybinding()
-            binding_text = self._format_keybinding_text(binding) or ""
+            binding_text = self._binding_label(cmd)
 
             binding_label = Gtk.Label(xalign=0)
             binding_label.set_markup(f"<small>{GLib.markup_escape_text(binding_text, -1)}</small>")
@@ -451,18 +453,11 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self._start_inline_editing(row, command, vbox, binding_label)
 
-    def _create_capture_entry(self, command: KeyboardCommand) -> Gtk.Entry:
-        """Creates and returns an entry widget configured for key capture."""
+    def _binding_label(self, command: KeyboardCommand) -> str:
+        """Returns the shortcut shown in the editor, including unsaved edits."""
 
-        entry = Gtk.Entry()
-        entry.set_alignment(0.0)
-        binding = command.get_keybinding()
-        if binding and binding.keysymstring:
-            current_text = self._format_keybinding_text(binding)
-            entry.set_text(current_text or "")
-        else:
-            entry.set_text("")
-        return entry
+        binding = self._modified_keybindings.get(command.get_name(), command.get_keybinding())
+        return self._format_keybinding_text(binding) or ""
 
     def _start_inline_editing(
         self,
@@ -475,7 +470,9 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         binding_label.hide()
 
-        capture_entry = self._create_capture_entry(command)
+        capture_entry = Gtk.Entry()
+        capture_entry.set_alignment(0.0)
+        capture_entry.set_text(binding_label.get_text())
         vbox.pack_start(capture_entry, False, False, 0)
         capture_entry.show()
 
@@ -648,8 +645,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         )
         orca_modifier_manager.get_manager().add_grabs_for_orca_modifiers()
 
-        binding = command.get_keybinding()
-        binding_text = self._format_keybinding_text(binding) or ""
+        binding_text = self._binding_label(command)
         new_label = Gtk.Label(xalign=0)
         new_label.set_markup(
             f"<small>{GLib.markup_escape_text(binding_text, -1)}</small>",
@@ -690,7 +686,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 if exclude_handler and cmd.get_name() == exclude_handler:
                     continue
 
-                binding = cmd.get_keybinding()
+                binding = self._modified_keybindings.get(cmd.get_name(), cmd.get_keybinding())
                 if not binding or not binding.keysymstring:
                     continue
 

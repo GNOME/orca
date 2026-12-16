@@ -199,11 +199,6 @@ def test_capture_after_releasing_orca_modifier(preferences: NativeAppSession) ->
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Returning to Commands discards unsaved keybindings.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_unsaved_binding_after_page_change(preferences: NativeAppSession) -> None:
     """Orca presents F8 on Quit after visiting Speech and after saving and reopening."""
 
@@ -222,11 +217,6 @@ def test_unsaved_binding_after_page_change(preferences: NativeAppSession) -> Non
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Switching keyboard layouts hides pending changes to bindings.",
-    raises=AssertionError,
-    strict=True,
-)
 @pytest.mark.parametrize("check_conflict", [False, True], ids=["binding", "conflict"])
 def test_unsaved_binding_after_layout_change(
     preferences: NativeAppSession, check_conflict: bool
