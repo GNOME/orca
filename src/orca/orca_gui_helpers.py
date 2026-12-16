@@ -601,6 +601,15 @@ class FocusManagedListBox(Gtk.ListBox):
             return self._rows[-1]
         return None
 
+    @staticmethod
+    def _focus_widget(widget: Gtk.Widget) -> None:
+        """Keep GTK's current row in sync when tabbing between switches."""
+
+        if isinstance(widget, Gtk.Switch):
+            widget.get_ancestor(Gtk.ListBoxRow).grab_focus()
+        else:
+            widget.grab_focus()
+
     def _focus_next_sensitive_widget(self, widget: Gtk.Widget) -> bool:
         """Focus the next sensitive widget after the given one."""
 
@@ -608,7 +617,7 @@ class FocusManagedListBox(Gtk.ListBox):
             current_index = self._widgets.index(widget)
             for next_index in range(current_index + 1, len(self._widgets)):
                 if self._widgets[next_index].get_sensitive():
-                    self._widgets[next_index].grab_focus()
+                    self._focus_widget(self._widgets[next_index])
                     return True
         except ValueError:
             pass
@@ -621,7 +630,7 @@ class FocusManagedListBox(Gtk.ListBox):
             current_index = self._widgets.index(widget)
             for prev_index in range(current_index - 1, -1, -1):
                 if self._widgets[prev_index].get_sensitive():
-                    self._widgets[prev_index].grab_focus()
+                    self._focus_widget(self._widgets[prev_index])
                     return True
             if self._rows:
                 self._exiting_backward[0] = True

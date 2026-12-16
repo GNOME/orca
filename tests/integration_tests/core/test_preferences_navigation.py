@@ -258,11 +258,6 @@ def test_move_between_modifier_keys(preferences: NativeAppSession) -> None:
     ],
     ids=["up", "down"],
 )
-@pytest.mark.xfail(
-    reason="Up and Down do not move from the switch reached with Tab.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_arrow_after_tab(
     preferences: NativeAppSession, key: int, speech: str, braille: str
 ) -> None:
