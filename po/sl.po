@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orca master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
-"POT-Creation-Date: 2026-12-13 15:47+0000\n"
-"PO-Revision-Date: 2026-12-14 11:13+0100\n"
+"POT-Creation-Date: 2026-12-15 16:41+0000\n"
+"PO-Revision-Date: 2026-12-16 22:29+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -6297,27 +6297,36 @@ msgstr "Izbriši"
 msgid "No pronunciation entries"
 msgstr "Brez vnosov izgovorjave"
 
+#. Translators: Orca's pronunciation dictionary lets users specify how a word
+#. or phrase should be spoken. This is the text of an alert shown when the
+#. user tries to add or edit an entry and the word or phrase they entered (%s)
+#. already has a pronunciation. Capitalization is ignored when matching entries.
+#: src/orca/guilabels.py:407
+#, python-format
+msgid "A pronunciation for \"%s\" already exists."
+msgstr "Izgovorjava za »%s« že obstaja."
+
 #. Translators: Title for the dialog to add a new pronunciation entry.
-#: src/orca/guilabels.py:404
+#: src/orca/guilabels.py:410
 msgid "Add New Pronunciation"
 msgstr "Dodaj novo izgovorjavo"
 
 #. Translators: Title for the dialog to edit an existing pronunciation entry.
-#: src/orca/guilabels.py:407
+#: src/orca/guilabels.py:413
 msgid "Edit Pronunciation"
 msgstr "Uredi izgovorjavo"
 
 #. Translators: Orca has a "find" feature which allows the user to search the
 #. active application for on screen text and widgets. This string is the title
 #. of the dialog box.
-#: src/orca/guilabels.py:412
+#: src/orca/guilabels.py:418
 msgid "Find"
 msgstr "Najdi"
 
 #. Translators: Orca has a "find" feature which allows the user to search the
 #. active application for on screen text and widgets. This label is associated
 #. with the text entry where the user types the term to search for.
-#: src/orca/guilabels.py:418
+#: src/orca/guilabels.py:424
 msgid "_Search for:"
 msgstr "_Poišči:"
 
@@ -6325,7 +6334,7 @@ msgstr "_Poišči:"
 #. active application for on screen text and widgets. This label is associated
 #. with a group of options related to where the search should begin. The options
 #. are to begin the search from the current location or from the top of the window.
-#: src/orca/guilabels.py:424
+#: src/orca/guilabels.py:430
 msgid "Start from:"
 msgstr "Začni od:"
 
@@ -6333,7 +6342,7 @@ msgstr "Začni od:"
 #. active application for on screen text and widgets. This label is associated
 #. with the radio button to begin the search from the current location rather
 #. than from the top of the window.
-#: src/orca/guilabels.py:430
+#: src/orca/guilabels.py:436
 msgid "C_urrent location"
 msgstr "_Trenutno mesto"
 
@@ -6341,7 +6350,7 @@ msgstr "_Trenutno mesto"
 #. active application for on screen text and widgets. This label is associated
 #. with the radio button to begin the search from the top of the window rather
 #. than the current location.
-#: src/orca/guilabels.py:436
+#: src/orca/guilabels.py:442
 msgid "_Top of window"
 msgstr "_Vrh okna"
 
@@ -6349,14 +6358,14 @@ msgstr "_Vrh okna"
 #. active application for on screen text and widgets. This label is associated
 #. with a group of options related to the direction of the search. The options
 #. are to search backwards and to wrap.
-#: src/orca/guilabels.py:442
+#: src/orca/guilabels.py:448
 msgid "Search direction:"
 msgstr "Smer iskanja:"
 
 #. Translators: Orca has a "find" feature which allows the user to search the
 #. active application for on screen text and widgets. This label is associated
 #. with the widget to perform the search in the reverse direction.
-#: src/orca/guilabels.py:447
+#: src/orca/guilabels.py:453
 msgid "Search _backwards"
 msgstr "Poišči _nazaj"
 
@@ -6364,7 +6373,7 @@ msgstr "Poišči _nazaj"
 #. active application for on screen text and widgets. This label is associated
 #. with the widget to wrap around when the top/bottom of the window has been
 #. reached.
-#: src/orca/guilabels.py:453
+#: src/orca/guilabels.py:459
 msgid "_Wrap around"
 msgstr "_Prelomi vrstice"
 
@@ -6372,34 +6381,34 @@ msgstr "_Prelomi vrstice"
 #. active application for on screen text and widgets. This label is associated
 #. with a group of options related to what constitutes a match. The options are
 #. to match case and to match the entire word only.
-#: src/orca/guilabels.py:459
+#: src/orca/guilabels.py:465
 msgid "Match options:"
 msgstr "Možnosti ujemanja:"
 
 #. Translators: Orca has a "find" feature which allows the user to search the
 #. active application for on screen text and widgets. This label is associated
 #. with the widget to make the search case-sensitive.
-#: src/orca/guilabels.py:464
+#: src/orca/guilabels.py:470
 msgid "_Match case"
 msgstr "_Upoštevaj velikost črk"
 
 #. Translators: Orca has a "find" feature which allows the user to search the
 #. active application for on screen text and widgets. This label is associated
 #. with the widget to only match if the full word consists of the search term.
-#: src/orca/guilabels.py:469
+#: src/orca/guilabels.py:475
 msgid "Match _entire word only"
 msgstr "Poišči le _cele besede"
 
 #. Translators: This is the label for a spinbutton. This option allows the user
 #. to specify the number of matched characters that must be present before Orca
 #. speaks the line that contains the results from an application's Find toolbar.
-#: src/orca/guilabels.py:474
+#: src/orca/guilabels.py:480
 msgid "Minimum length of matched text:"
 msgstr "Najmanjša dolžina skladnega besedila:"
 
 #. Translators: This is the label of a panel containing options for what Orca
 #. presents when the user is in the Find toolbar of an application, e.g. Firefox.
-#: src/orca/guilabels.py:478
+#: src/orca/guilabels.py:484
 msgid "Find Options"
 msgstr "Možnosti iskanja"
 
@@ -6407,7 +6416,7 @@ msgstr "Možnosti iskanja"
 #. the line that contains the match from an application's Find toolbar should
 #. always be spoken, or only spoken if it is a different line than the line
 #. which contained the last match.
-#: src/orca/guilabels.py:484
+#: src/orca/guilabels.py:490
 msgid "Onl_y speak changed lines during find"
 msgstr "Izgovori le _spremenjene vrstice med iskanjem"
 
@@ -6415,41 +6424,41 @@ msgstr "Izgovori le _spremenjene vrstice med iskanjem"
 #. not Orca will automatically speak the line that contains the match while the
 #. user is performing a search from the Find toolbar of an application, e.g.
 #. Firefox.
-#: src/orca/guilabels.py:490
+#: src/orca/guilabels.py:496
 msgid "Speak results during _find"
 msgstr "Izgovori zadetke med _iskanjem"
 
 #. Translators: Command is a table column header where the cells in the column
 #. are a sentence that briefly describes what action Orca will take if and when
 #. the user invokes that keyboard command.
-#: src/orca/guilabels.py:495
+#: src/orca/guilabels.py:501
 msgid "Command"
 msgstr "Ukaz"
 
 #. Translators: Key Binding is a table column header where the cells in the
 #. column represent keyboard combinations the user can press to invoke Orca
 #. commands.
-#: src/orca/guilabels.py:500
+#: src/orca/guilabels.py:506
 msgid "Key Binding"
 msgstr "Tipkovna bližnjica"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to managing the screen reader, such as opening preferences or
 #. quitting Orca.
-#: src/orca/guilabels.py:505
+#: src/orca/guilabels.py:511
 msgid "Screen Reader Management"
 msgstr "Upravljanje zaslonskega bralnika"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to bypass mode. Bypass mode causes Orca to pass subsequent
 #. command keys to the current application instead of handling them itself.
-#: src/orca/guilabels.py:510
+#: src/orca/guilabels.py:516
 msgid "Bypass mode"
 msgstr "Način obvoda"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to debugging.
-#: src/orca/guilabels.py:514
+#: src/orca/guilabels.py:520
 msgctxt "keybindings"
 msgid "Debugging Tools"
 msgstr "Orodja za razhroščevanje"
@@ -6457,7 +6466,7 @@ msgstr "Orodja za razhroščevanje"
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to its "learn mode". Please use the same translation as done
 #. in cmdnames.py
-#: src/orca/guilabels.py:519
+#: src/orca/guilabels.py:525
 msgctxt "keybindings"
 msgid "Learn mode"
 msgstr "Učni način"
@@ -6465,7 +6474,7 @@ msgstr "Učni način"
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to presenting and performing the accessible actions associated
 #. with the current object.
-#: src/orca/guilabels.py:524
+#: src/orca/guilabels.py:530
 msgid "Actions"
 msgstr "Dejanja"
 
@@ -6474,7 +6483,7 @@ msgstr "Dejanja"
 #. Translators: This is the label of the Documents page in the Orca Preferences
 #. dialog. On that page there are settings related to navigating and reading documents,
 #. including web pages, word processor documents, and PDFs.
-#: src/orca/guilabels.py:529 src/orca/guilabels.py:2211
+#: src/orca/guilabels.py:535 src/orca/guilabels.py:2244
 msgid "Documents"
 msgstr "Dokumenti"
 
@@ -6482,26 +6491,26 @@ msgstr "Dokumenti"
 #. are related to caret navigation, such as moving by character, word, and line.
 #. These commands are enabled by default for web content and can be optionally
 #. toggled on in other applications.
-#: src/orca/guilabels.py:535
+#: src/orca/guilabels.py:541
 msgid "Caret navigation"
 msgstr "Krmarjenje s kazalko"
 
 #. Translators: This is a label for a switch which enables Orca to extend text
 #. selections when the user holds Shift while using caret-navigation commands.
-#: src/orca/guilabels.py:539
+#: src/orca/guilabels.py:545
 msgctxt "caret navigation"
 msgid "Text selection"
 msgstr "Izbor besedila"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to math navigation via MathCAT.
-#: src/orca/guilabels.py:543
+#: src/orca/guilabels.py:549
 msgid "Math navigation"
 msgstr "Matematično krmarjenje"
 
 #. Translators: This is an informational message on the Caret Navigation
 #. preferences page explaining what caret navigation does.
-#: src/orca/guilabels.py:548
+#: src/orca/guilabels.py:554
 msgid ""
 "When enabled, Orca handles the arrow keys, Home, and End to move through "
 "content by character, word, or line."
@@ -6509,7 +6518,7 @@ msgstr ""
 "Ko je omogočeno, Orca upravlja s smernimi tipkami ter tipkama Home in End za "
 "premikanje po vsebini po znaku, besedi ali vrstici."
 
-#: src/orca/guilabels.py:556
+#: src/orca/guilabels.py:562
 msgid ""
 "If 'Text selection' is enabled, Orca will also attempt to control text "
 "selection."
@@ -6519,19 +6528,19 @@ msgstr ""
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to chat applications such as instant messaging.
-#: src/orca/guilabels.py:561
+#: src/orca/guilabels.py:567
 msgid "Chat"
 msgstr "Klepet"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to the clipboard.
-#: src/orca/guilabels.py:565
+#: src/orca/guilabels.py:571
 msgid "Clipboard"
 msgstr "Odložišče"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
-#: src/orca/guilabels.py:569
+#: src/orca/guilabels.py:575
 msgid "Live regions"
 msgstr "Polja v živo"
 
@@ -6547,14 +6556,14 @@ msgstr "Polja v živo"
 #. another application window, Orca commands, speech, and braille immediately
 #. resume working. This string is a label for the group of Orca commands which
 #. are related to sleep mode.
-#: src/orca/guilabels.py:583
+#: src/orca/guilabels.py:589
 msgid "Sleep mode"
 msgstr "Nedejaven način"
 
 #. Translators: This is an informational message on the Sleep Mode preferences page
 #. explaining what sleep mode does. When translating "Commands", please use
 #. terminology consistent with that of `COMMANDS = _("Commands")` above.
-#: src/orca/guilabels.py:589
+#: src/orca/guilabels.py:595
 msgid ""
 "Sleep mode causes Orca to behave as if it were not running for a given "
 "application. The default keybinding to toggle sleep mode on or off is "
@@ -6570,7 +6579,7 @@ msgstr ""
 #. Translators: This label appears above a list of applications on the Sleep Mode
 #. preferences page. The user can select which applications should automatically
 #. have sleep mode enabled.
-#: src/orca/guilabels.py:598
+#: src/orca/guilabels.py:604
 msgid "Always use sleep mode with these applications"
 msgstr "Pri teh programih vedno uporabi način mirovanja"
 
@@ -6580,20 +6589,20 @@ msgstr "Pri teh programih vedno uporabi način mirovanja"
 #. Translators: This is the label of the Mouse page in the Orca Preferences dialog.
 #. On that page there are settings related to what information Orca presents when
 #. the mouse pointer moves.
-#: src/orca/guilabels.py:603 src/orca/guilabels.py:2267
+#: src/orca/guilabels.py:609 src/orca/guilabels.py:2300
 msgid "Mouse"
 msgstr "Miška"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to object navigation.
-#: src/orca/guilabels.py:607
+#: src/orca/guilabels.py:613
 msgid "Object navigation"
 msgstr "Krmarjenje predmeta"
 
 #. Translators: This string is a label for a group of Orca commands which are
 #. related to presenting information about the system, such as date, time,
 #. battery status, CPU status, etc.
-#: src/orca/guilabels.py:612
+#: src/orca/guilabels.py:618
 msgid "System information"
 msgstr "Podrobnosti sistema"
 
@@ -6605,13 +6614,13 @@ msgstr "Podrobnosti sistema"
 #. end. If this setting is enabled, users can use Orca's structural navigation
 #. commands (like H/Shift+H to jump to headings, P/Shift+P to jump to paragraphs)
 #. to jump forward or backward during Say All.
-#: src/orca/guilabels.py:617 src/orca/guilabels.py:942
+#: src/orca/guilabels.py:623 src/orca/guilabels.py:957
 msgid "Structural navigation"
 msgstr "Strukturno krmarjenje"
 
 #. Translators: This is an informational message on the Structural Navigation
 #. preferences page explaining what structural navigation does.
-#: src/orca/guilabels.py:622
+#: src/orca/guilabels.py:628
 msgid ""
 "When enabled, alphanumeric keys can be used to quickly jump between "
 "elements. For example, H moves to the next heading, K to the next link. Add "
@@ -6623,14 +6632,14 @@ msgstr ""
 
 #. Translators: This is a label for a switch that controls whether structural
 #. navigation wraps around when reaching the top or bottom of a document.
-#: src/orca/guilabels.py:629
+#: src/orca/guilabels.py:635
 msgid "Wrap around"
 msgstr "Prelomi vrstice"
 
 #. Translators: This is a label for a spin button that sets the minimum number
 #. of characters for an object to be considered "large" during structural
 #. navigation to large objects.
-#: src/orca/guilabels.py:634
+#: src/orca/guilabels.py:640
 msgid "Large object length"
 msgstr "Dolžina velikega predmeta"
 
@@ -6640,7 +6649,7 @@ msgstr "Dolžina velikega predmeta"
 #. `STRUCTURAL_NAVIGATION_LARGE_OBJECT_LENGTH = _("Large object length")` above.
 #. See also cmdnames.py's `LARGE_OBJECT_NEXT = _("Go to next large object")`
 #. and `LARGE_OBJECT_PREVIOUS = _("Go to previous large object")`.
-#: src/orca/guilabels.py:643
+#: src/orca/guilabels.py:649
 msgid ""
 "Large object length defines the minimum number of characters an element must "
 "have to be included when using the large object navigation shortcuts."
@@ -6651,14 +6660,14 @@ msgstr ""
 #. Translators: This is a label for a switch that controls whether images
 #. without accessible names or descriptions are skipped during image
 #. navigation (e.g. pressing G to jump to next image).
-#: src/orca/guilabels.py:650
+#: src/orca/guilabels.py:656
 msgid "Skip unlabeled images"
 msgstr "Preskoči slike brez naslova"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to table navigation, such as moving to the next cell in a
 #. given direction.
-#: src/orca/guilabels.py:655
+#: src/orca/guilabels.py:661
 msgid "Table navigation"
 msgstr "Krmarjenje po razpredelnici"
 
@@ -6667,7 +6676,7 @@ msgstr "Krmarjenje po razpredelnici"
 #. the title, status bar, and default button of the current window; the
 #. name, role, and location of the currently-focused object; the selected
 #. text in the currently-focused object; etc.
-#: src/orca/guilabels.py:662
+#: src/orca/guilabels.py:668
 msgid "Object details"
 msgstr "Podrobnosti predmeta"
 
@@ -6678,7 +6687,7 @@ msgstr "Podrobnosti predmeta"
 #. a sequence of words in a sequence of lines.  The flat review feature allows
 #. the user to explore this text by the {previous,next} {line,word,character}.
 #. Those commands are all listed under this group label.
-#: src/orca/guilabels.py:671
+#: src/orca/guilabels.py:677
 msgid "Flat review"
 msgstr "Vrstični pregled"
 
@@ -6687,7 +6696,7 @@ msgstr "Vrstični pregled"
 #. allows on-the-fly configuration of how much (or little) Orca says about a
 #. particular object, as well certain aspects of the voice with which things
 #. are spoken.
-#: src/orca/guilabels.py:678
+#: src/orca/guilabels.py:684
 msgid "Speech and verbosity"
 msgstr "Govor in podrobnosti razlage"
 
@@ -6700,28 +6709,28 @@ msgstr "Govor in podrobnosti razlage"
 #. reviewed. There is a command which will place the entire contents of the
 #. flat review representation into a text view to make it easy to review
 #. and copy the text. This string is the title of the window with the text view.
-#: src/orca/guilabels.py:689
+#: src/orca/guilabels.py:695
 msgid "Flat review contents"
 msgstr "Vsebina vrstičnega pregleda"
 
 #. Translators: This is the title of the preferences page for Orca's "flat
 #. review" feature, which lets the user explore the contents of a window in a
 #. spatial fashion, line by line and word by word.
-#: src/orca/guilabels.py:694
+#: src/orca/guilabels.py:700
 msgid "Flat Review"
 msgstr "Vrstični pregled"
 
 #. Translators: This is a label for the setting which determines when flat
 #. review should move to follow the location of the keyboard focus and text
 #. caret as the user navigates the application normally.
-#: src/orca/guilabels.py:699
+#: src/orca/guilabels.py:705
 msgid "Follow the focus and caret location"
 msgstr "Sledi mestu pozornosti in kazalke"
 
 #. Translators: This is one of the choices for when flat review should follow
 #. the focus and caret location. "Always" means flat review moves whenever the
 #. focus or caret moves.
-#: src/orca/guilabels.py:704
+#: src/orca/guilabels.py:710
 msgctxt "flat review focus tracking"
 msgid "Always"
 msgstr "Vedno"
@@ -6729,7 +6738,7 @@ msgstr "Vedno"
 #. Translators: This is one of the choices for when flat review should follow
 #. the focus and caret location. "Automatically" means flat review decides on
 #. its own when following the focus or caret makes sense.
-#: src/orca/guilabels.py:709
+#: src/orca/guilabels.py:715
 msgctxt "flat review focus tracking"
 msgid "Automatically"
 msgstr "Samodejno"
@@ -6737,27 +6746,27 @@ msgstr "Samodejno"
 #. Translators: This is one of the choices for when flat review should follow
 #. the focus and caret location. "Never" means flat review stays where the user
 #. left it until the user explicitly moves it.
-#: src/orca/guilabels.py:714
+#: src/orca/guilabels.py:720
 msgctxt "flat review focus tracking"
 msgid "Never"
 msgstr "Nikoli"
 
 #. Translators: This is a label for the setting which determines if Orca will
 #. speak the content at the flat review location when that content changes.
-#: src/orca/guilabels.py:718
+#: src/orca/guilabels.py:724
 msgid "Speak changes at review location"
 msgstr "Izgovori spremembe na mestu vrstičnega pregleda"
 
 #. Translators: This is a label for the setting which determines if Orca will
 #. refresh the braille display with the content at the flat review location
 #. when that content changes.
-#: src/orca/guilabels.py:723
+#: src/orca/guilabels.py:729
 msgid "Display changes at review location"
 msgstr "Prikaži spremembe na mestu vrstičnega pregleda"
 
 #. Translators: This is a label for the setting which determines if Orca will
 #. restrict flat review to the current object rather than the whole window.
-#: src/orca/guilabels.py:727
+#: src/orca/guilabels.py:733
 msgid "Restrict flat review to the current object"
 msgstr "Omeji vrstični pregled na trenutni predmet"
 
@@ -6765,21 +6774,21 @@ msgstr "Omeji vrstični pregled na trenutni predmet"
 #. use the "desktop" or "laptop" keyboard layout. The desktop layout is
 #. intended for use with a full-size keyboard, while the laptop layout is
 #. intended for use with a laptop-style keyboard.
-#: src/orca/guilabels.py:733
+#: src/orca/guilabels.py:739
 msgid "Keyboard Layout"
 msgstr "Razpored tipkovnice"
 
 #. Translators: This label refers to the keyboard layout (desktop or laptop).
 #. The desktop layout is intended for use with a full-size keyboard, while the
 #. laptop layout is intended for use with a laptop-style keyboard.
-#: src/orca/guilabels.py:738
+#: src/orca/guilabels.py:744
 msgid "Desktop"
 msgstr "Namizje"
 
 #. Translators: This label refers to the keyboard layout (desktop or laptop).
 #. The desktop layout is intended for use with a full-size keyboard, while the
 #. laptop layout is intended for use with a laptop-style keyboard.
-#: src/orca/guilabels.py:743
+#: src/orca/guilabels.py:749
 msgid "Laptop"
 msgstr "Prenosni računalnik"
 
@@ -6789,7 +6798,7 @@ msgstr "Prenosni računalnik"
 #. with two columns, one column for the text of the notification and one
 #. column for the time of the notification. This string is a column header
 #. for the text of the notifications.
-#: src/orca/guilabels.py:751
+#: src/orca/guilabels.py:757
 msgctxt "notification presenter"
 msgid "Notifications"
 msgstr "Obvestila"
@@ -6800,14 +6809,14 @@ msgstr "Obvestila"
 #. with two columns, one column for the text of the notification and one
 #. column for the time of the notification. This string is a column header
 #. for the time, which will be relative (e.g. "10 minutes ago") or absolute.
-#: src/orca/guilabels.py:759
+#: src/orca/guilabels.py:765
 msgctxt "notification presenter"
 msgid "Received"
 msgstr "Prejeto"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are associated with presenting notifications.
-#: src/orca/guilabels.py:763
+#: src/orca/guilabels.py:769
 msgid "Notification presenter"
 msgstr "Prikazovanje obvestil"
 
@@ -6817,14 +6826,14 @@ msgstr "Prikazovanje obvestil"
 #. title of Orca's application-specific preferences dialog for an application.
 #. The string substituted in is the accessible name of the application (e.g.
 #. "Gedit", "Firefox", etc.
-#: src/orca/guilabels.py:771
+#: src/orca/guilabels.py:777
 #, python-format
 msgid "Screen Reader Preferences for %s"
 msgstr "Možnosti zaslonskega pregledovalnika za %s"
 
 #. Translators: This is the accessible name for the list of settings categories
 #. on the left side of the preferences dialog (e.g. "General", "Speech", "Braille").
-#: src/orca/guilabels.py:775
+#: src/orca/guilabels.py:781
 msgid "Categories"
 msgstr "Kategorije"
 
@@ -6833,7 +6842,7 @@ msgstr "Kategorije"
 #. or attribute by "marking" it in braille. "Marking" is not the same as writing
 #. out the word; instead marking refers to adding some other indicator, e.g.
 #. "underlining" with braille dots 7-8 a word that is bold.
-#: src/orca/guilabels.py:782
+#: src/orca/guilabels.py:788
 msgid "Mark in braille"
 msgstr "Označi v brajici"
 
@@ -6842,50 +6851,59 @@ msgstr "Označi v brajici"
 #. item or attribute (e.g. saying "Bold" as part of the information presented
 #. when the user gives the Orca command to obtain the format and font details of
 #. the current text).
-#: src/orca/guilabels.py:789
+#: src/orca/guilabels.py:795
 msgid "Speak"
 msgstr "Izgovori"
 
 #. Translators: This is an option in a combo box for how a text attribute should
 #. be presented. If selected, the attribute will be both spoken and marked in braille.
-#: src/orca/guilabels.py:793
+#: src/orca/guilabels.py:799
 msgid "Speak and mark"
 msgstr "Govori in označuj"
 
 #. Translators: This is the title of a window which displays formatting
 #. information associated with the current text character.
-#: src/orca/guilabels.py:797
+#: src/orca/guilabels.py:803
 msgid "Character Formatting"
 msgstr "Oblikovanje znakov"
 
 #. Translators: This is the title of a window which displays formatting
 #. information associated with the current text character. The string is the
 #. current character.
-#: src/orca/guilabels.py:802
+#: src/orca/guilabels.py:808
 #, python-format
 msgid "Character Formatting for: '%s'"
 msgstr "Oblikovanje znakov za: »%s«"
 
 #. Translators: This is an option in a combo box for how a text attribute should
 #. be presented. If selected, the attribute will not be presented.
-#: src/orca/guilabels.py:806
+#: src/orca/guilabels.py:812
 msgctxt "text attributes"
 msgid "None"
 msgstr "Brez"
 
-#. Translators: This is the message in a dialog informing the user that he/she
-#. attempted to save a new user profile under a name which already exists.
-#. A "user profile" is a collection of settings which apply to a given task, such
-#. as a "Spanish" profile which would use Spanish text-to-speech and Spanish
-#. braille and selected when reading Spanish content.
-#: src/orca/guilabels.py:814
+#. Translators: A profile is a collection of Orca settings. This error is
+#. shown when the user tries to create or rename a profile and the name
+#. they entered (%s) is already in use.
+#: src/orca/guilabels.py:817
 #, python-format
-msgid ""
-"Profile %s already exists.\n"
-"Continue updating the existing profile with these new changes?"
-msgstr ""
-"Profil %s že obstaja.\n"
-"Ali naj se s temi spremembami posodobi obstoječi profil?"
+msgid "The profile \"%s\" already exists. Choose a different name."
+msgstr "Profil »%s« že obstaja. Izberite drugo ime."
+
+#. Translators: A profile is a collection of Orca settings. This is the text of
+#. an alert shown when Orca cannot create or rename a profile. %s is the name
+#. the user entered for the profile.
+#: src/orca/guilabels.py:822
+#, python-format
+msgid "Orca could not save the profile \"%s\"."
+msgstr "Orka ne more shraniti profila »%s«."
+
+#. Translators: A profile is a collection of Orca settings. This is the text of
+#. an alert shown when Orca cannot remove the profile named %s.
+#: src/orca/guilabels.py:826
+#, python-format
+msgid "Orca could not remove the profile \"%s\"."
+msgstr "Orka ne more odstraniti profila »%s«."
 
 #. Translators: Profiles in Orca make it possible for users to quickly switch
 #. amongst a group of pre-defined settings (e.g. an 'English' profile for reading
@@ -6893,41 +6911,37 @@ msgstr ""
 #. braille rules, and a similar 'Spanish' profile for reading Spanish text.
 #. The following string is the name of the default profile which is created
 #. when Orca is installed.
-#: src/orca/guilabels.py:823
+#: src/orca/guilabels.py:834
 msgctxt "Profile"
 msgid "Default"
 msgstr "Privzeto"
 
 #. Translators: This is an error message displayed when the user tries to remove
 #. the default profile.
-#: src/orca/guilabels.py:827
+#: src/orca/guilabels.py:838
 msgid "The default profile cannot be removed."
 msgstr "Privzetega profila ni možno odstraniti."
 
-#. Translators: Profiles in Orca make it possible for users to quickly switch
-#. amongst a group of pre-defined settings (e.g. an 'English' profile for reading
-#. text written in English using an English-language speech synthesizer and
-#. braille rules, and a similar 'Spanish' profile for reading Spanish text. The
-#. following string is the title of a dialog in which users can save a newly-
-#. defined profile.
-#: src/orca/guilabels.py:835
-msgid "Save Profile As"
-msgstr "Shrani profil kot"
-
 #. Translators: This is the label for a button that allows users to create a new
 #. profile. A "profile" is a named collection of Orca settings that users can
-#. switch between. Creating a new profile copies the current settings.
-#: src/orca/guilabels.py:840
+#. switch between. Creating a new profile copies the saved settings.
+#: src/orca/guilabels.py:843
 msgid "New Profile"
 msgstr "Nov profil"
+
+#. Translators: This switch in the New Profile dialog lets users include settings
+#. they customized for individual applications when copying the current profile.
+#: src/orca/guilabels.py:847
+msgid "Copy application-specific settings"
+msgstr "Nastavitve kopiranja za program"
 
 #. Translators: Profiles in Orca make it possible for users to quickly switch
 #. amongst a group of pre-defined settings (e.g. an 'English' profile for reading
 #. text written in English using an English-language speech synthesizer and
 #. braille rules, and a similar 'Spanish' profile for reading Spanish text. The
 #. following string is the label for a text entry in which the user enters the
-#. name of a new settings profile being saved via the 'Save Profile As' dialog.
-#: src/orca/guilabels.py:848
+#. name of a new settings profile in the 'New Profile' dialog.
+#: src/orca/guilabels.py:855
 msgid "_Profile Name:"
 msgstr "_Ime profila:"
 
@@ -6937,7 +6951,7 @@ msgstr "_Ime profila:"
 #. braille rules, and a similar 'Spanish' profile for reading Spanish text.
 #. The following is a label in a dialog informing the user that he/she
 #. is about to remove a user profile, and action that cannot be undone.
-#: src/orca/guilabels.py:856
+#: src/orca/guilabels.py:863
 msgid "Remove user profile"
 msgstr "Odstrani uporabniški profil"
 
@@ -6947,7 +6961,7 @@ msgstr "Odstrani uporabniški profil"
 #. braille rules, and a similar 'Spanish' profile for reading Spanish text.
 #. The following is a message in a dialog informing the user that he/she
 #. is about to remove a user profile, an action that cannot be undone.
-#: src/orca/guilabels.py:865
+#: src/orca/guilabels.py:872
 #, python-format
 msgid ""
 "You are about to remove profile %s. All unsaved settings and settings saved "
@@ -6958,10 +6972,22 @@ msgstr ""
 "nastavitve profila. Ali želite nadaljevati in odstraniti profil in "
 "nastavitve?"
 
+#. Translators: A profile is a named collection of Orca settings. The following
+#. message is the text of an alert shown when the user selects another profile
+#. in Preferences without saving changes to the current profile. The user can
+#. cancel the switch to keep editing or continue and lose those changes.
+#: src/orca/guilabels.py:883
+msgid ""
+"Switching profiles will discard your unsaved changes. Do you want to "
+"continue?"
+msgstr ""
+"Z izborom profila boste opustili neshranjene spremembe. Ali želite "
+"nadaljevati?"
+
 #. Translators: This is a message in a dialog shown when the user tries to create
 #. a new profile while there are unsaved changes in the preferences dialog.
 #. Creating a new profile copies the saved settings, not the unsaved changes.
-#: src/orca/guilabels.py:875
+#: src/orca/guilabels.py:890
 msgid ""
 "You have unsaved changes. Creating a new profile will copy your current "
 "saved settings, not your unsaved changes. Your unsaved changes will be "
@@ -6978,7 +7004,7 @@ msgstr ""
 #. Translators: Orca has a setting which determines which progress bar updates
 #. should be announced. Choosing "All" means that Orca will present progress bar
 #. updates regardless of what application and window they happen to be in.
-#: src/orca/guilabels.py:883
+#: src/orca/guilabels.py:898
 msgctxt "ProgressBar"
 msgid "All"
 msgstr "Vse"
@@ -6987,7 +7013,7 @@ msgstr "Vse"
 #. should be announced. Choosing "Application" means that Orca will present
 #. progress bar updates as long as the progress bar is in the active application
 #. (but not necessarily in the current window).
-#: src/orca/guilabels.py:889
+#: src/orca/guilabels.py:904
 msgctxt "ProgressBar"
 msgid "Application"
 msgstr "Program"
@@ -6995,20 +7021,20 @@ msgstr "Program"
 #. Translators: Orca has a setting which determines which progress bar updates
 #. should be announced. Choosing "Window" means that Orca will present progress
 #. bar updates as long as the progress bar is in the active window.
-#: src/orca/guilabels.py:894
+#: src/orca/guilabels.py:909
 msgctxt "ProgressBar"
 msgid "Window"
 msgstr "Okno"
 
 #. Translators: Orca has a setting which determines how much punctuation should
 #. be spoken as a user reads a document. The choices are None, Some, Most, and All.
-#: src/orca/guilabels.py:898
+#: src/orca/guilabels.py:913
 msgid "Punctuation Level"
 msgstr "Raven ločil"
 
 #. Translators: If this setting is chosen, no punctuation symbols will be spoken
 #. as a user reads a document.
-#: src/orca/guilabels.py:902
+#: src/orca/guilabels.py:917
 msgctxt "punctuation level"
 msgid "None"
 msgstr "Brez"
@@ -7016,41 +7042,41 @@ msgstr "Brez"
 #. Translators: If this setting is chosen, common punctuation symbols (like
 #. comma, period, question mark) will not be spoken as a user reads a document,
 #. but less common symbols (such as #, @, $) will.
-#: src/orca/guilabels.py:907
+#: src/orca/guilabels.py:922
 msgctxt "punctuation level"
 msgid "Some"
 msgstr "Nekatera"
 
 #. Translators: If this setting is chosen, the majority of punctuation symbols
 #. will be spoken as a user reads a document.
-#: src/orca/guilabels.py:911
+#: src/orca/guilabels.py:926
 msgctxt "punctuation level"
 msgid "Most"
 msgstr "Večina"
 
 #. Translators: If this setting is chosen, all punctuation symbols will be spoken
 #. as a user reads a document.
-#: src/orca/guilabels.py:915
+#: src/orca/guilabels.py:930
 msgctxt "punctuation level"
 msgid "All"
 msgstr "Vsa"
 
 #. Translators: If this setting is chosen and the user is reading over an entire
 #. document, Orca will pause at the end of each line.
-#: src/orca/guilabels.py:919
+#: src/orca/guilabels.py:934
 msgid "Line"
 msgstr "vrstici"
 
 #. Translators: If this setting is chosen and the user is reading over an entire
 #. document, Orca will pause at the end of each sentence.
-#: src/orca/guilabels.py:923
+#: src/orca/guilabels.py:938
 msgid "Sentence"
 msgstr "stavku"
 
 #. Translators: This is the label for a group of settings in the Say All
 #. preferences page. It describes different methods for rewinding and fast
 #. forwarding during Say All (e.g., using arrow keys or structural navigation).
-#: src/orca/guilabels.py:928
+#: src/orca/guilabels.py:943
 msgid "Rewind and Fast Forward By"
 msgstr "Preskoči vsebino naprej in nazaj za"
 
@@ -7059,7 +7085,7 @@ msgstr "Preskoči vsebino naprej in nazaj za"
 #. this option is enabled, Up Arrow and Down Arrow can be used to quickly move
 #. within the document to re-hear something which was just read or skip past
 #. something of no interest.
-#: src/orca/guilabels.py:935
+#: src/orca/guilabels.py:950
 msgid "Up and down arrow"
 msgstr "Puščica gor in dol"
 
@@ -7068,7 +7094,7 @@ msgstr "Puščica gor in dol"
 #. could with native keyboard navigation. Annotations include content insertions,
 #. content deletions, suggestions, and highlights. This is the title for a column
 #. which contains the text of an annotation.
-#: src/orca/guilabels.py:949
+#: src/orca/guilabels.py:964
 msgctxt "structural navigation"
 msgid "Annotation"
 msgstr "Pripomba"
@@ -7077,7 +7103,7 @@ msgstr "Pripomba"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a blockquote.
-#: src/orca/guilabels.py:955
+#: src/orca/guilabels.py:970
 msgctxt "structural navigation"
 msgid "Blockquote"
 msgstr "Navedek"
@@ -7086,7 +7112,7 @@ msgstr "Navedek"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a button.
-#: src/orca/guilabels.py:961
+#: src/orca/guilabels.py:976
 msgctxt "structural navigation"
 msgid "Button"
 msgstr "Gumb"
@@ -7095,7 +7121,7 @@ msgstr "Gumb"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the caption of a table.
-#: src/orca/guilabels.py:967
+#: src/orca/guilabels.py:982
 msgctxt "structural navigation"
 msgid "Caption"
 msgstr "Napis"
@@ -7104,7 +7130,7 @@ msgstr "Napis"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the label of a check box.
-#: src/orca/guilabels.py:973
+#: src/orca/guilabels.py:988
 msgctxt "structural navigation"
 msgid "Check Box"
 msgstr "Potrditveno polje"
@@ -7113,7 +7139,7 @@ msgstr "Potrditveno polje"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text displayed for a web element with an "onClick" handler.
-#: src/orca/guilabels.py:979
+#: src/orca/guilabels.py:994
 msgctxt "structural navigation"
 msgid "Clickable"
 msgstr "Klikljivo"
@@ -7122,7 +7148,7 @@ msgstr "Klikljivo"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the selected item in a combo box.
-#: src/orca/guilabels.py:985
+#: src/orca/guilabels.py:1000
 msgctxt "structural navigation"
 msgid "Combo Box"
 msgstr "Spustno polje"
@@ -7131,7 +7157,7 @@ msgstr "Spustno polje"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the description of an element.
-#: src/orca/guilabels.py:991
+#: src/orca/guilabels.py:1006
 msgctxt "structural navigation"
 msgid "Description"
 msgstr "Opis"
@@ -7140,7 +7166,7 @@ msgstr "Opis"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a heading.
-#: src/orca/guilabels.py:997
+#: src/orca/guilabels.py:1012
 msgctxt "structural navigation"
 msgid "Heading"
 msgstr "Naslov"
@@ -7149,7 +7175,7 @@ msgstr "Naslov"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the title associated with an iframe.
-#: src/orca/guilabels.py:1003
+#: src/orca/guilabels.py:1018
 msgctxt "structural navigation"
 msgid "Internal Frame"
 msgstr "Notranji okvir"
@@ -7158,7 +7184,7 @@ msgstr "Notranji okvir"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text (alt text, title, etc.) associated with an image.
-#: src/orca/guilabels.py:1009
+#: src/orca/guilabels.py:1024
 msgctxt "structural navigation"
 msgid "Image"
 msgstr "Slika"
@@ -7167,7 +7193,7 @@ msgstr "Slika"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the label of a form field.
-#: src/orca/guilabels.py:1015
+#: src/orca/guilabels.py:1030
 msgctxt "structural navigation"
 msgid "Label"
 msgstr "Oznaka"
@@ -7178,7 +7204,7 @@ msgstr "Oznaka"
 #. contains the text of a landmark. ARIA role landmarks are the W3C defined HTML
 #. tag attribute 'role' used to identify important part of webpage like banners,
 #. main context, search etc.
-#: src/orca/guilabels.py:1023
+#: src/orca/guilabels.py:1038
 msgctxt "structural navigation"
 msgid "Landmark"
 msgstr "Mestna oznaka"
@@ -7188,7 +7214,7 @@ msgstr "Mestna oznaka"
 #. could with native keyboard navigation. This is the title of a column which
 #. contains the level of a heading. Level will be a "1" for <h1>, a "2" for <h2>,
 #. and so on.
-#: src/orca/guilabels.py:1030
+#: src/orca/guilabels.py:1045
 msgctxt "structural navigation"
 msgid "Level"
 msgstr "Raven"
@@ -7197,7 +7223,7 @@ msgstr "Raven"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a link.
-#: src/orca/guilabels.py:1036
+#: src/orca/guilabels.py:1051
 msgctxt "structural navigation"
 msgid "Link"
 msgstr "Povezava"
@@ -7206,7 +7232,7 @@ msgstr "Povezava"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a list.
-#: src/orca/guilabels.py:1042
+#: src/orca/guilabels.py:1057
 msgctxt "structural navigation"
 msgid "List"
 msgstr "Seznam"
@@ -7215,7 +7241,7 @@ msgstr "Seznam"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a list item.
-#: src/orca/guilabels.py:1048
+#: src/orca/guilabels.py:1063
 msgctxt "structural navigation"
 msgid "List Item"
 msgstr "Predmet seznama"
@@ -7224,7 +7250,7 @@ msgstr "Predmet seznama"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a math expression.
-#: src/orca/guilabels.py:1054
+#: src/orca/guilabels.py:1069
 msgctxt "structural navigation"
 msgid "Math Expression"
 msgstr "Matematični izraz"
@@ -7233,7 +7259,7 @@ msgstr "Matematični izraz"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of an object.
-#: src/orca/guilabels.py:1060
+#: src/orca/guilabels.py:1075
 msgctxt "structural navigation"
 msgid "Object"
 msgstr "Predmet"
@@ -7242,7 +7268,7 @@ msgstr "Predmet"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the text of a paragraph.
-#: src/orca/guilabels.py:1066
+#: src/orca/guilabels.py:1081
 msgctxt "structural navigation"
 msgid "Paragraph"
 msgstr "Odstavek"
@@ -7251,7 +7277,7 @@ msgstr "Odstavek"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the label of a radio button.
-#: src/orca/guilabels.py:1072
+#: src/orca/guilabels.py:1087
 msgctxt "structural navigation"
 msgid "Radio Button"
 msgstr "Radijski gumb"
@@ -7261,7 +7287,7 @@ msgstr "Radijski gumb"
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the role of a widget. Examples include "heading", "paragraph",
 #. "table", "combo box", etc.
-#: src/orca/guilabels.py:1079
+#: src/orca/guilabels.py:1094
 msgctxt "structural navigation"
 msgid "Role"
 msgstr "Vloga"
@@ -7271,7 +7297,7 @@ msgstr "Vloga"
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the state of a widget. Examples include "checked"/"not checked",
 #. "selected"/"not selected", "visited/not visited", etc.
-#: src/orca/guilabels.py:1086
+#: src/orca/guilabels.py:1101
 msgctxt "structural navigation"
 msgid "State"
 msgstr "Stanje"
@@ -7280,7 +7306,7 @@ msgstr "Stanje"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the URI of a link.
-#: src/orca/guilabels.py:1092
+#: src/orca/guilabels.py:1107
 msgctxt "structural navigation"
 msgid "URI"
 msgstr "URI"
@@ -7289,7 +7315,7 @@ msgstr "URI"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title for a column which
 #. contains the value of a form field.
-#: src/orca/guilabels.py:1098
+#: src/orca/guilabels.py:1113
 msgctxt "structural navigation"
 msgid "Value"
 msgstr "Vrednost"
@@ -7298,7 +7324,7 @@ msgstr "Vrednost"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. Annotations include content insertions,
 #. content deletions, suggestions, and highlights. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1104
+#: src/orca/guilabels.py:1119
 msgctxt "structural navigation"
 msgid "Annotations"
 msgstr "Pripombe"
@@ -7306,7 +7332,7 @@ msgstr "Pripombe"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1109
+#: src/orca/guilabels.py:1124
 msgctxt "structural navigation"
 msgid "Blockquotes"
 msgstr "Navedki"
@@ -7314,7 +7340,7 @@ msgstr "Navedki"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1114
+#: src/orca/guilabels.py:1129
 msgctxt "structural navigation"
 msgid "Buttons"
 msgstr "Gumbi"
@@ -7322,7 +7348,7 @@ msgstr "Gumbi"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1119
+#: src/orca/guilabels.py:1134
 msgctxt "structural navigation"
 msgid "Check Boxes"
 msgstr "Potrditvena polja"
@@ -7331,7 +7357,7 @@ msgstr "Potrditvena polja"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
 #. "Clickables" are web elements which have an "onClick" handler.
-#: src/orca/guilabels.py:1125
+#: src/orca/guilabels.py:1140
 msgctxt "structural navigation"
 msgid "Clickables"
 msgstr "Razpredelnice"
@@ -7339,7 +7365,7 @@ msgstr "Razpredelnice"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1130
+#: src/orca/guilabels.py:1145
 msgctxt "structural navigation"
 msgid "Combo Boxes"
 msgstr "Spustna polja"
@@ -7347,7 +7373,7 @@ msgstr "Spustna polja"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1135
+#: src/orca/guilabels.py:1150
 msgctxt "structural navigation"
 msgid "Entries"
 msgstr "Vnosi"
@@ -7355,7 +7381,7 @@ msgstr "Vnosi"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1140
+#: src/orca/guilabels.py:1155
 msgctxt "structural navigation"
 msgid "Form Fields"
 msgstr "Polja obrazca"
@@ -7363,7 +7389,7 @@ msgstr "Polja obrazca"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1145
+#: src/orca/guilabels.py:1160
 msgctxt "structural navigation"
 msgid "Headings"
 msgstr "Naslovi"
@@ -7371,7 +7397,7 @@ msgstr "Naslovi"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1150
+#: src/orca/guilabels.py:1165
 msgctxt "structural navigation"
 msgid "Internal Frames"
 msgstr "Notranji okvirji"
@@ -7379,7 +7405,7 @@ msgstr "Notranji okvirji"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1155
+#: src/orca/guilabels.py:1170
 msgctxt "structural navigation"
 msgid "Images"
 msgstr "Slike"
@@ -7388,7 +7414,7 @@ msgstr "Slike"
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
 #. Level will be a "1" for <h1>, a "2" for <h2>, and so on.
-#: src/orca/guilabels.py:1161
+#: src/orca/guilabels.py:1176
 #, python-format
 msgctxt "structural navigation"
 msgid "Headings at Level %d"
@@ -7399,7 +7425,7 @@ msgstr "Naslovi na %d ravni."
 #. could with native keyboard navigation. This is the title of such a dialog box.
 #. ARIA role landmarks are the W3C defined HTML tag attribute 'role' used to
 #. identify important part of webpage like banners, main context, search etc.
-#: src/orca/guilabels.py:1168
+#: src/orca/guilabels.py:1183
 msgctxt "structural navigation"
 msgid "Landmarks"
 msgstr "Mestne oznake"
@@ -7409,7 +7435,7 @@ msgstr "Mestne oznake"
 #. could with native keyboard navigation. This is the title of such a dialog box.
 #. A 'large object' is a logical chunk of text, such as a paragraph, a list,
 #. a table, etc.
-#: src/orca/guilabels.py:1175
+#: src/orca/guilabels.py:1190
 msgctxt "structural navigation"
 msgid "Large Objects"
 msgstr "Veliki predmeti"
@@ -7417,7 +7443,7 @@ msgstr "Veliki predmeti"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1180
+#: src/orca/guilabels.py:1195
 msgctxt "structural navigation"
 msgid "Links"
 msgstr "Povezave"
@@ -7425,7 +7451,7 @@ msgstr "Povezave"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1185
+#: src/orca/guilabels.py:1200
 msgctxt "structural navigation"
 msgid "Lists"
 msgstr "Seznami"
@@ -7433,7 +7459,7 @@ msgstr "Seznami"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1190
+#: src/orca/guilabels.py:1205
 msgctxt "structural navigation"
 msgid "List Items"
 msgstr "Predmeti seznama"
@@ -7441,7 +7467,7 @@ msgstr "Predmeti seznama"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1195
+#: src/orca/guilabels.py:1210
 msgctxt "structural navigation"
 msgid "Math Expressions"
 msgstr "Matematični izrazi"
@@ -7449,7 +7475,7 @@ msgstr "Matematični izrazi"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1200
+#: src/orca/guilabels.py:1215
 msgctxt "structural navigation"
 msgid "Paragraphs"
 msgstr "Odstavki"
@@ -7457,7 +7483,7 @@ msgstr "Odstavki"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1205
+#: src/orca/guilabels.py:1220
 msgctxt "structural navigation"
 msgid "Radio Buttons"
 msgstr "Radijski gumbi"
@@ -7465,7 +7491,7 @@ msgstr "Radijski gumbi"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1210
+#: src/orca/guilabels.py:1225
 msgctxt "structural navigation"
 msgid "Tables"
 msgstr "Razpredelnice"
@@ -7473,7 +7499,7 @@ msgstr "Razpredelnice"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1215
+#: src/orca/guilabels.py:1230
 msgctxt "structural navigation"
 msgid "Unvisited Links"
 msgstr "Neobiskane povezave"
@@ -7481,7 +7507,7 @@ msgstr "Neobiskane povezave"
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
 #. could with native keyboard navigation. This is the title of such a dialog box.
-#: src/orca/guilabels.py:1220
+#: src/orca/guilabels.py:1235
 msgctxt "structural navigation"
 msgid "Visited Links"
 msgstr "Obiskane povezave"
@@ -7489,14 +7515,14 @@ msgstr "Obiskane povezave"
 #. Translators: When the user loads a new web page, they can optionally have Orca
 #. automatically start reading the page from beginning to end. This is the label
 #. of a widget in which users can indicate their preference.
-#: src/orca/guilabels.py:1225
+#: src/orca/guilabels.py:1240
 msgid "Automatically start speaking a page when it is first _loaded"
 msgstr "Samodejno začni z izgovarjanjem vsebine strani po _nalaganju"
 
 #. Translators: When the user loads a new web page, they can optionally have Orca
 #. automatically summarize details about the page, such as the number of elements
 #. (landmarks, forms, links, tables, etc.).
-#: src/orca/guilabels.py:1230
+#: src/orca/guilabels.py:1245
 msgid "_Present summary of a page when it is first loaded"
 msgstr "_Predstavi povzetek strani, ko je prvič naložena"
 
@@ -7504,7 +7530,7 @@ msgstr "_Predstavi povzetek strani, ko je prvič naložena"
 #. state, keyboard shortcut, position in a list, or table size. This setting
 #. controls whether Orca inserts brief pauses between those pieces so they are
 #. spoken as separate chunks rather than run together.
-#: src/orca/guilabels.py:1236
+#: src/orca/guilabels.py:1251
 msgid "Insert pauses to break up speech"
 msgstr "Vstavi premore za prekinjanje govora"
 
@@ -7514,21 +7540,21 @@ msgstr "Vstavi premore za prekinjanje govora"
 #. to the default voice configured for given speech engine within the speech
 #. subsystem. Apart from this item, the list will contain the names of all
 #. available "real" voices provided by the speech engine.
-#: src/orca/guilabels.py:1244
+#: src/orca/guilabels.py:1259
 #, python-format
 msgid "%s default voice"
 msgstr "%s privzeti glas"
 
 #. Translators: This refers to the voice used by Orca when presenting the content
 #. of the screen and other messages.
-#: src/orca/guilabels.py:1248
+#: src/orca/guilabels.py:1263
 msgctxt "VoiceType"
 msgid "Default"
 msgstr "Privzeto"
 
 #. Translators: This refers to the voice used by Orca when presenting one or more
 #. characters which is part of a hyperlink.
-#: src/orca/guilabels.py:1252
+#: src/orca/guilabels.py:1267
 msgctxt "VoiceType"
 msgid "Hyperlink"
 msgstr "Hiperpovezava"
@@ -7539,33 +7565,33 @@ msgstr "Hiperpovezava"
 #. indicate the presence of the red squiggly line found under a spelling error;
 #. Orca might say "3 of 6" when a user Tabs into a list of six items and the
 #. third item is selected. And so on.
-#: src/orca/guilabels.py:1260
+#: src/orca/guilabels.py:1275
 msgctxt "VoiceType"
 msgid "System"
 msgstr "Sistem"
 
 #. Translators: This refers to the voice used by Orca when presenting one or more
 #. characters which is written in uppercase.
-#: src/orca/guilabels.py:1264
+#: src/orca/guilabels.py:1279
 msgctxt "VoiceType"
 msgid "Uppercase"
 msgstr "Velike črke"
 
 #. Translators this label refers to the name of particular speech synthesis
 #. system. (http://devel.freebsoft.org/speechd)
-#: src/orca/guilabels.py:1277
+#: src/orca/guilabels.py:1292
 msgid "Speech Dispatcher"
 msgstr "Sestavljalnik govora"
 
 #. Translators this label refers to the name of particular speech synthesis
 #. system. (https://github.com/eeejay/spiel)
-#: src/orca/guilabels.py:1281
+#: src/orca/guilabels.py:1296
 msgid "Spiel"
 msgstr "Spiel"
 
 #. Translators: This is a label for a group of options related to Orca's behavior
 #. when presenting an application's spell check dialog.
-#: src/orca/guilabels.py:1285
+#: src/orca/guilabels.py:1300
 msgctxt "OptionGroup"
 msgid "Spell Check"
 msgstr "Preverjanje črkovanja"
@@ -7574,7 +7600,7 @@ msgstr "Preverjanje črkovanja"
 #. preferences page. It explains that these settings only work when the screen
 #. reader can identify the components of an application's spell checker (e.g., the
 #. misspelled word, suggestions list, etc.).
-#: src/orca/guilabels.py:1292
+#: src/orca/guilabels.py:1307
 msgid ""
 "These settings apply when the screen reader can identify the elements of the "
 "application's spell check dialog."
@@ -7586,7 +7612,7 @@ msgstr ""
 #. When this option is enabled, Orca will spell out the current error in addition
 #. to speaking it. For example, if the misspelled word is "foo," enabling this
 #. setting would cause Orca to speak "f o o" after speaking "foo".
-#: src/orca/guilabels.py:1300
+#: src/orca/guilabels.py:1315
 msgid "Spell _error"
 msgstr "Napaka v _črkovanju"
 
@@ -7595,21 +7621,21 @@ msgstr "Napaka v _črkovanju"
 #. addition to speaking it. For example, if the misspelled word is "foo," and
 #. the first suggestion is "for" enabling this setting would cause Orca to speak
 #. "f o r" after speaking "for".
-#: src/orca/guilabels.py:1307
+#: src/orca/guilabels.py:1322
 msgid "Spell _suggestion"
 msgstr "Predlog _črkovanja"
 
 #. Translators: This is a label for a widget associated with an Orca setting.
 #. When this option is enabled, Orca will present the context (surrounding text,
 #. typically the sentence or line) in which the mistake occurred.
-#: src/orca/guilabels.py:1312
+#: src/orca/guilabels.py:1327
 msgid "Present _context of error"
 msgstr "Predstavi _vsebino napake"
 
 #. Translators: This is a label for an option to tell Orca whether or not it
 #. should speak the coordinates of the current spreadsheet cell. Coordinates are
 #. the row and column position within the spreadsheet (i.e. A1, B1, C2 ...)
-#: src/orca/guilabels.py:1317
+#: src/orca/guilabels.py:1332
 msgid "Speak spreadsheet cell coordinates"
 msgstr "Izgovori koordinate celic razpredelnice"
 
@@ -7620,46 +7646,46 @@ msgstr "Izgovori koordinate celic razpredelnice"
 #. Some users, however, prefer to have Orca always announce the entire selected range,
 #. i.e. in the same scenario say "A1 through A9 selected." Those users should enable
 #. this option.
-#: src/orca/guilabels.py:1326
+#: src/orca/guilabels.py:1341
 msgid "Always speak selected spreadsheet range"
 msgstr "Vedno izgovori obseg izbora v preglednici"
 
 #. Translators: This is a label for an option for whether or not to speak the
 #. header of a table cell in document content.
-#: src/orca/guilabels.py:1330
+#: src/orca/guilabels.py:1345
 msgid "Speak cell header"
 msgstr "Izgovori glavo celice"
 
 #. Translators: This is a label for a group of settings in the Tables tab of the
 #. Orca Preferences dialog. These settings control whether Orca speaks the entire
 #. row when the user moves from row to row in different types of tables.
-#: src/orca/guilabels.py:1335
+#: src/orca/guilabels.py:1350
 msgid "Row Navigation"
 msgstr "Krmarjenje po vrstici"
 
 #. Translators: This is a label for a group of settings in the Tables tab of the
 #. Orca Preferences dialog. These settings control what information about table
 #. cells Orca announces, such as cell coordinates, headers, and spans.
-#: src/orca/guilabels.py:1340
+#: src/orca/guilabels.py:1355
 msgid "Cell Navigation"
 msgstr "Krmarjenje po celici"
 
 #. Translators: This is a label for an option to tell Orca to skip over empty/
 #. blank cells when navigating tables in document content.
-#: src/orca/guilabels.py:1344
+#: src/orca/guilabels.py:1359
 msgid "Skip _blank cells"
 msgstr "Preskoči _prazne celice"
 
 #. Translators: This is a label for an option to tell Orca whether or not it
 #. should speak table cell coordinates in document content.
-#: src/orca/guilabels.py:1348
+#: src/orca/guilabels.py:1363
 msgid "Speak _cell coordinates"
 msgstr "Izgovori koordinate _celic"
 
 #. Translators: This is a label for an option to tell Orca whether or not it
 #. should speak the span size of a table cell (e.g., how many rows and columns
 #. a particular table cell spans in a table).
-#: src/orca/guilabels.py:1353
+#: src/orca/guilabels.py:1368
 msgid "Speak _multiple cell spans"
 msgstr "Izgovori _širino več celic"
 
@@ -7673,7 +7699,7 @@ msgstr "Izgovori _širino več celic"
 #. 3-4-6), and the letter e (dots 1-5) all by itself represents the word every.
 #. The rules for braille in a given language, with or without contractions, are
 #. stored in translation tables provided by liblouis (https://liblouis.io/).
-#: src/orca/guilabels.py:1365
+#: src/orca/guilabels.py:1380
 msgid "Translation _Table:"
 msgstr "Prevodna _tabela:"
 
@@ -7686,25 +7712,25 @@ msgstr "Prevodna _tabela:"
 #. display are restored. This label is for the spin button through which a user
 #. can customize how long (in seconds) these temporary messages should be
 #. displayed.
-#: src/orca/guilabels.py:1376
+#: src/orca/guilabels.py:1391
 msgid "D_uration (secs):"
 msgstr "_Trajanje (sekunde):"
 
 #. Translators: This is the label for a setting which controls whether Orca
 #. displays the braille indicator symbol at the end of each line of text.
-#: src/orca/guilabels.py:1380
+#: src/orca/guilabels.py:1395
 msgid "_End of line symbol"
 msgstr "Simbol za _konec vrstice"
 
 #. Translators: This is a label for a group of settings related to a refreshable
 #. braille display.
-#: src/orca/guilabels.py:1384
+#: src/orca/guilabels.py:1399
 msgid "Display Settings"
 msgstr "Nastavitve zaslona"
 
 #. Translators: This is the label for a setting in the preferences dialog which
 #. turns braille support on or off.
-#: src/orca/guilabels.py:1388
+#: src/orca/guilabels.py:1403
 msgid "Braille support"
 msgstr "Podpora brajici"
 
@@ -7712,7 +7738,7 @@ msgstr "Podpora brajici"
 #. the braille display so that only full words are shown. If it is not enabled,
 #. Orca uses all of the cells on the display, but some words might not be fully
 #. shown requiring the user to scroll to see the remainder.
-#: src/orca/guilabels.py:1394
+#: src/orca/guilabels.py:1409
 msgid "Word wrap"
 msgstr "Prelom besedila"
 
@@ -7720,7 +7746,7 @@ msgstr "Prelom besedila"
 #. announcements in that they are temporarily shown on the refreshable braille
 #. display. Upon removal of the message, the original contents of the braille
 #. display are restored. This widget allows the user to toggle this feature.
-#: src/orca/guilabels.py:1400
+#: src/orca/guilabels.py:1415
 msgid "Flash messages"
 msgstr "Hitra sporočila"
 
@@ -7731,14 +7757,14 @@ msgstr "Hitra sporočila"
 #. messages by screen readers is that they are shown on the refreshable braille
 #. display for only a brief time, after which the original contents of the
 #. display are restored.
-#: src/orca/guilabels.py:1409
+#: src/orca/guilabels.py:1424
 msgid "Flash Message Settings"
 msgstr "Nastavitve hitrih sporočil"
 
 #. Translators: This label is for a frame containing braille indicator settings.
 #. Within this frame, users can configure which dots (7, 8, or both) are used to
 #. indicate selections, hyperlinks, and text attributes.
-#: src/orca/guilabels.py:1414
+#: src/orca/guilabels.py:1429
 msgid "Indicators"
 msgstr "Kazalniki"
 
@@ -7746,7 +7772,7 @@ msgstr "Kazalniki"
 #. braille dot or dots should be used to indicate that character(s) being
 #. shown on the braille display are part of a link. The "indicator" can be chosen
 #. from among: None, Dot 7, Dot 8, Dots 7 and 8.
-#: src/orca/guilabels.py:1420
+#: src/orca/guilabels.py:1435
 msgctxt "Braille indicator"
 msgid "Hyperlink:"
 msgstr "Hiperpovezava:"
@@ -7755,7 +7781,7 @@ msgstr "Hiperpovezava:"
 #. braille dot or dots should be used to indicate that character(s) being
 #. shown on the braille display are selected. The "indicator" can be chosen
 #. from among: None, Dot 7, Dot 8, Dots 7 and 8.
-#: src/orca/guilabels.py:1426
+#: src/orca/guilabels.py:1441
 msgctxt "Braille indicator"
 msgid "Selection:"
 msgstr "Izbor:"
@@ -7764,7 +7790,7 @@ msgstr "Izbor:"
 #. braille dot or dots should be used to indicate that character(s) being
 #. shown on the braille display have a particular attribute (e.g. bold). The
 #. "indicator" can be chosen from among: None, Dot 7, Dot 8, Dots 7 and 8.
-#: src/orca/guilabels.py:1432
+#: src/orca/guilabels.py:1447
 msgctxt "Braille indicator"
 msgid "Text Attributes:"
 msgstr "Atributi besedila:"
@@ -7778,7 +7804,7 @@ msgstr "Atributi besedila:"
 #. display are restored. In instances where the message to be displayed is
 #. long/detailed, Orca provides a brief alternative. Users who prefer the brief
 #. alternative can uncheck this widget.
-#: src/orca/guilabels.py:1443
+#: src/orca/guilabels.py:1458
 msgid "Messages are _detailed"
 msgstr "Sporočila so _podrobna"
 
@@ -7791,13 +7817,13 @@ msgstr "Sporočila so _podrobna"
 #. display are restored. Some users, however, would prefer to have the message
 #. remain displayed until they explicitly dismiss it. This can be accomplished
 #. by making flash messages persistent by checking this widget.
-#: src/orca/guilabels.py:1454
+#: src/orca/guilabels.py:1469
 msgid "Messages are _persistent"
 msgstr "Sporočila so _ponavljanoča"
 
 #. Translators: This is the title of a section in the braille settings where the user
 #. can configure how Orca presents flash messages on a refreshable braille display.
-#: src/orca/guilabels.py:1458
+#: src/orca/guilabels.py:1473
 msgid "Flash Messages"
 msgstr "Hitra sporočila"
 
@@ -7805,14 +7831,14 @@ msgstr "Hitra sporočila"
 #. use abbreviated role names when presenting the role of an object on a
 #. refreshable braille display. For instance, if this option is enabled, Orca
 #. would present "btn" instead of "button".
-#: src/orca/guilabels.py:1464
+#: src/orca/guilabels.py:1479
 msgid "_Abbreviated role names"
 msgstr "Okr_ajšana imena vlog"
 
 #. Translators: This is the label for a setting for whether or not Orca should
 #. present contextual information about an object (e.g. the panel it is inside of)
 #. on a refreshable braille display.
-#: src/orca/guilabels.py:1469
+#: src/orca/guilabels.py:1484
 msgid "Show context (ancestors)"
 msgstr "Pokaži kontekst (predniki)"
 
@@ -7820,7 +7846,7 @@ msgstr "Pokaži kontekst (predniki)"
 #. translates what it shows in braille using the chosen translation table from
 #. liblouis (https://liblouis.io/). The table might be for contracted braille,
 #. for uncontracted braille, or for a particular language.
-#: src/orca/guilabels.py:1475
+#: src/orca/guilabels.py:1490
 msgid "Braille translation"
 msgstr "Prevod v brajico"
 
@@ -7828,49 +7854,64 @@ msgstr "Prevod v brajico"
 #. braille (uncontracted) is used for the word at the cursor location when
 #. braille translation is enabled. If disabled, the word at the cursor remains
 #. translated like the rest of the text.
-#: src/orca/guilabels.py:1481
+#: src/orca/guilabels.py:1496
 msgid "Expand word at cursor"
 msgstr "Razširi besedo pri kazalki"
 
 #. Translators: This is the title of the Orca Preferences dialog box.
-#: src/orca/guilabels.py:1484
+#: src/orca/guilabels.py:1499
 msgid "Screen Reader"
 msgstr "Zaslonski bralnik"
 
 #. Translators: This is the accessible name for the Orca Preferences dialog box.
-#: src/orca/guilabels.py:1487
+#: src/orca/guilabels.py:1502
 msgid "Screen Reader Preferences"
 msgstr "Možnosti zaslonskega bralnika"
 
 #. Translators: This is the label for a widget in the preferences dialog.
-#: src/orca/guilabels.py:1490
+#: src/orca/guilabels.py:1505
 msgid "Add"
 msgstr "Dodaj"
 
 #. Translators: This is the label for a widget in the preferences dialog.
-#: src/orca/guilabels.py:1493
+#: src/orca/guilabels.py:1508
 msgid "Apply"
 msgstr "Uveljavi"
 
 #. Translators: This is the label for a widget in the preferences dialog.
-#: src/orca/guilabels.py:1496
+#: src/orca/guilabels.py:1511
 msgid "Cancel"
 msgstr "Prekliči"
 
+#. Translators: This button lets the user proceed after a warning.
+#: src/orca/guilabels.py:1514
+msgid "Continue"
+msgstr "Nadaljuj"
+
+#. Translators: This is the title of a dialog that displays a warning.
+#: src/orca/guilabels.py:1517
+msgid "Warning"
+msgstr "Opozorilo"
+
 #. Translators: This is the label for a widget in the preferences dialog.
-#: src/orca/guilabels.py:1499
+#: src/orca/guilabels.py:1520
 msgid "Edit"
 msgstr "Uredi"
 
+#. Translators: This is the title of a dialog that displays an error message.
+#: src/orca/guilabels.py:1523
+msgid "Error"
+msgstr "Napaka"
+
 #. Translators: This is the label for a widget in the preferences dialog.
-#: src/orca/guilabels.py:1502
+#: src/orca/guilabels.py:1526
 msgid "Help"
 msgstr "Pomoč"
 
 #. Translators: This is the title of the preferences page where users manage
 #. Orca extensions they have installed in their home directory. These extensions
 #. are Python code written by end users, not built-in Orca features.
-#: src/orca/guilabels.py:1507
+#: src/orca/guilabels.py:1531
 msgid "User Extensions"
 msgstr "Uporabniške razširitve"
 
@@ -7878,7 +7919,7 @@ msgstr "Uporabniške razširitve"
 #. preferences page. User extensions are Python code files or Python package
 #. directories placed in the user's Orca data directory. "Approve" refers to the
 #. user explicitly allowing Orca to load and run that code.
-#: src/orca/guilabels.py:1514
+#: src/orca/guilabels.py:1538
 msgid ""
 "User extensions are Python files or packages in ~/.local/share/orca/"
 "extensions. Only approve extensions that you trust."
@@ -7889,14 +7930,14 @@ msgstr ""
 #. Translators: This message is shown in the User Extensions preferences page
 #. when Orca does not find any user extension files or packages in
 #. ~/.local/share/orca/extensions.
-#: src/orca/guilabels.py:1521
+#: src/orca/guilabels.py:1545
 msgid "No user extensions found."
 msgstr "Uporabniške razširitve ni možno najti."
 
 #. Translators: This is a button label in the User Extensions preferences page.
 #. Pressing this button approves the selected user extension so Orca can load and
 #. run it the next time extensions are loaded.
-#: src/orca/guilabels.py:1526
+#: src/orca/guilabels.py:1550
 msgctxt "user extensions"
 msgid "Approve"
 msgstr "Odobri"
@@ -7904,14 +7945,14 @@ msgstr "Odobri"
 #. Translators: This is a button label in the User Extensions preferences page.
 #. It is shown when a previously-approved extension has changed on disk and must
 #. be approved again before Orca will load and run it.
-#: src/orca/guilabels.py:1531
+#: src/orca/guilabels.py:1555
 msgctxt "user extensions"
 msgid "Re-approve"
 msgstr "Ponovno odobri"
 
 #. Translators: This is a button label in the User Extensions preferences page.
 #. Pressing this button removes Orca's approval for the selected user extension.
-#: src/orca/guilabels.py:1535
+#: src/orca/guilabels.py:1559
 msgctxt "user extensions"
 msgid "Revoke"
 msgstr "Prekliči odobritev"
@@ -7922,14 +7963,14 @@ msgstr "Prekliči odobritev"
 #. Translators: This is a button label in the generated settings dialog for a
 #. user extension. The button removes one item from a list setting exposed by the
 #. extension, for instance a list of application names.
-#: src/orca/guilabels.py:1540 src/orca/guilabels.py:1583
+#: src/orca/guilabels.py:1564 src/orca/guilabels.py:1607
 msgctxt "user extensions"
 msgid "Delete"
 msgstr "Izbriši"
 
 #. Translators: This is the title of a confirmation dialog shown before deleting
 #. a user extension file or package directory from ~/.local/share/orca/extensions.
-#: src/orca/guilabels.py:1544
+#: src/orca/guilabels.py:1568
 msgctxt "user extensions"
 msgid "Delete user extension?"
 msgstr "Ali želite izbrisati uporabniško razširitev?"
@@ -7937,7 +7978,7 @@ msgstr "Ali želite izbrisati uporabniško razširitev?"
 #. Translators: This is the message in a confirmation dialog shown before deleting
 #. a user extension file or package directory from ~/.local/share/orca/extensions.
 #. The string substitution is the display name of the extension.
-#: src/orca/guilabels.py:1551
+#: src/orca/guilabels.py:1575
 #, python-format
 msgctxt "user extensions"
 msgid ""
@@ -7950,7 +7991,7 @@ msgstr ""
 #. Translators: This message is presented when Orca fails to delete a user
 #. extension file or package directory from ~/.local/share/orca/extensions. The
 #. string substitution is the display name of the extension.
-#: src/orca/guilabels.py:1558
+#: src/orca/guilabels.py:1582
 #, python-format
 msgctxt "user extensions"
 msgid "Could not delete: %s."
@@ -7959,7 +8000,7 @@ msgstr "Ni možno izbrisati: %s."
 #. Translators: This is a button label in the User Extensions preferences page.
 #. Pressing this button opens a dialog with metadata about the selected extension,
 #. such as its author, version, and web page.
-#: src/orca/guilabels.py:1563
+#: src/orca/guilabels.py:1587
 msgctxt "user extensions"
 msgid "Info"
 msgstr "Podatki"
@@ -7967,7 +8008,7 @@ msgstr "Podatki"
 #. Translators: This is a button label in the User Extensions preferences page.
 #. Pressing this button opens a dialog with settings provided by the selected
 #. user extension.
-#: src/orca/guilabels.py:1568
+#: src/orca/guilabels.py:1592
 msgctxt "user extensions"
 msgid "Settings"
 msgstr "Nastavitve"
@@ -7975,7 +8016,7 @@ msgstr "Nastavitve"
 #. Translators: This is a button label in the generated settings dialog for a
 #. user extension. The button adds one item to a list setting exposed by the
 #. extension, for instance a list of application names.
-#: src/orca/guilabels.py:1573
+#: src/orca/guilabels.py:1597
 msgctxt "user extensions"
 msgid "New item"
 msgstr "Nov element"
@@ -7983,7 +8024,7 @@ msgstr "Nov element"
 #. Translators: This is a button label in the generated settings dialog for a
 #. user extension. The button opens a file chooser so the user can choose a file
 #. or folder path for a setting exposed by the extension.
-#: src/orca/guilabels.py:1578
+#: src/orca/guilabels.py:1602
 msgctxt "user extensions"
 msgid "Browse..."
 msgstr "Prebrskaj ..."
@@ -7991,7 +8032,7 @@ msgstr "Prebrskaj ..."
 #. Translators: This error message appears in the generated settings dialog for a
 #. user extension when the user enters an invalid item in a list setting. The
 #. exact list setting depends on the extension.
-#: src/orca/guilabels.py:1588
+#: src/orca/guilabels.py:1612
 msgctxt "user extensions"
 msgid "Invalid item."
 msgstr "Neveljaven element."
@@ -7999,7 +8040,7 @@ msgstr "Neveljaven element."
 #. Translators: This error message appears in the generated settings dialog for a
 #. user extension when the user enters an item that is already present in the same
 #. list setting.
-#: src/orca/guilabels.py:1593
+#: src/orca/guilabels.py:1617
 msgctxt "user extensions"
 msgid "Item already exists."
 msgstr "Element že obstaja."
@@ -8009,7 +8050,7 @@ msgstr "Element že obstaja."
 #. when the extension does not provide a more specific label.
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by the user-visible name of the extension.
-#: src/orca/guilabels.py:1598 src/orca/guilabels.py:1634
+#: src/orca/guilabels.py:1622 src/orca/guilabels.py:1658
 msgctxt "user extensions"
 msgid "Name"
 msgstr "Ime"
@@ -8017,7 +8058,7 @@ msgstr "Ime"
 #. Translators: This is a fallback label in the generated settings dialog for a
 #. user extension. It is used for the second field in a dictionary entry editor
 #. when the extension does not provide a more specific label.
-#: src/orca/guilabels.py:1603
+#: src/orca/guilabels.py:1627
 msgctxt "user extensions"
 msgid "Value"
 msgstr "Vrednost"
@@ -8025,14 +8066,14 @@ msgstr "Vrednost"
 #. Translators: This error message appears in the generated settings dialog for a
 #. user extension when the user enters an invalid value in a dictionary setting.
 #. The exact dictionary setting depends on the extension.
-#: src/orca/guilabels.py:1608
+#: src/orca/guilabels.py:1632
 msgctxt "user extensions"
 msgid "Invalid value."
 msgstr "Neveljavna vrednost."
 
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by the name of the person or people who wrote the extension.
-#: src/orca/guilabels.py:1612
+#: src/orca/guilabels.py:1636
 msgctxt "user extensions"
 msgid "Author"
 msgstr "Avtor"
@@ -8040,7 +8081,7 @@ msgstr "Avtor"
 #. Translators: This is a label in the user extension information dialog. It
 #. refers to the company, project, or similar entity associated with the
 #. extension.
-#: src/orca/guilabels.py:1617
+#: src/orca/guilabels.py:1641
 msgctxt "user extensions"
 msgid "Organization"
 msgstr "Organizacija"
@@ -8048,21 +8089,21 @@ msgstr "Organizacija"
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by a copyright holder or copyright notice supplied by the extension
 #. author.
-#: src/orca/guilabels.py:1622
+#: src/orca/guilabels.py:1646
 msgctxt "user extensions"
 msgid "Copyright"
 msgstr "Avtorske pravice"
 
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by a short explanation of what the extension does.
-#: src/orca/guilabels.py:1626
+#: src/orca/guilabels.py:1650
 msgctxt "user extensions"
 msgid "Description"
 msgstr "Opis"
 
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by the filesystem path to the extension file or package directory.
-#: src/orca/guilabels.py:1630
+#: src/orca/guilabels.py:1654
 msgctxt "user extensions"
 msgid "Location"
 msgstr "Kraj"
@@ -8070,7 +8111,7 @@ msgstr "Kraj"
 #. Translators: This note is shown for an enabled user extension when one or more
 #. of its commands could not use their requested keyboard shortcuts because those
 #. shortcuts are already used by other Orca commands.
-#: src/orca/guilabels.py:1641
+#: src/orca/guilabels.py:1665
 msgctxt "user extensions"
 msgid "Some commands were unbound due to conflicts."
 msgstr "Nekateri ukazi so nevezani zaradi sporov."
@@ -8078,21 +8119,21 @@ msgstr "Nekateri ukazi so nevezani zaradi sporov."
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by whether the extension is approved, not approved, disabled, invalid,
 #. or needs to be approved again.
-#: src/orca/guilabels.py:1647
+#: src/orca/guilabels.py:1671
 msgctxt "user extensions"
 msgid "Status"
 msgstr "Stanje"
 
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by the extension version supplied by the extension author.
-#: src/orca/guilabels.py:1651
+#: src/orca/guilabels.py:1675
 msgctxt "user extensions"
 msgid "Version"
 msgstr "Različica"
 
 #. Translators: This is a label in the user extension information dialog. It is
 #. followed by a URL for the extension or its author.
-#: src/orca/guilabels.py:1655
+#: src/orca/guilabels.py:1679
 msgctxt "user extensions"
 msgid "Website"
 msgstr "Spletišče"
@@ -8100,7 +8141,7 @@ msgstr "Spletišče"
 #. Translators: This is a status label in the User Extensions preferences page and
 #. in the user extension information dialog. It means Orca found a Python file or
 #. package, but it does not contain a valid Orca extension.
-#: src/orca/guilabels.py:1660
+#: src/orca/guilabels.py:1684
 msgctxt "user extensions"
 msgid "Invalid"
 msgstr "Neveljavno"
@@ -8108,7 +8149,7 @@ msgstr "Neveljavno"
 #. Translators: This is a status label in the User Extensions preferences page and
 #. in the user extension information dialog. It means the user has approved this
 #. extension and Orca is allowed to load and run it.
-#: src/orca/guilabels.py:1665
+#: src/orca/guilabels.py:1689
 msgctxt "user extensions"
 msgid "Approved"
 msgstr "Odobreno"
@@ -8116,7 +8157,7 @@ msgstr "Odobreno"
 #. Translators: This is a status label in the User Extensions preferences page and
 #. in the user extension information dialog. It means the extension has been
 #. approved, but the user has currently turned it off.
-#: src/orca/guilabels.py:1670
+#: src/orca/guilabels.py:1694
 msgctxt "user extensions"
 msgid "Disabled"
 msgstr "Onemogočeno"
@@ -8124,7 +8165,7 @@ msgstr "Onemogočeno"
 #. Translators: This is a status label in the User Extensions preferences page and
 #. in the user extension information dialog. It means the user has not yet
 #. approved this extension, so Orca will not load or run it.
-#: src/orca/guilabels.py:1675
+#: src/orca/guilabels.py:1699
 msgctxt "user extensions"
 msgid "Not approved"
 msgstr "Ni odobreno"
@@ -8133,13 +8174,13 @@ msgstr "Ni odobreno"
 #. in the user extension information dialog. It means the extension was approved
 #. previously, but its file or package contents have changed and must be approved
 #. again before Orca will load and run it.
-#: src/orca/guilabels.py:1681
+#: src/orca/guilabels.py:1705
 msgctxt "user extensions"
 msgid "Modified; re-approval required"
 msgstr "Spremenjeno; zahtevana je ponovna odobritev"
 
 #. Translators: This is the label for a widget in the preferences dialog.
-#: src/orca/guilabels.py:1684
+#: src/orca/guilabels.py:1708
 msgid "Save _As"
 msgstr "Shrani _kot"
 
@@ -8147,82 +8188,82 @@ msgstr "Shrani _kot"
 #. the label for the setting which determines whether or not key echo is enabled.
 #. If it is enabled, the user can then choose which types of keys they want to
 #. hear. See the strings which follow this one.
-#: src/orca/guilabels.py:1690
+#: src/orca/guilabels.py:1714
 msgid "Key echo"
 msgstr "Odmev tipk"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not alphabetic keys will
 #. be spoken when pressed.
-#: src/orca/guilabels.py:1695
+#: src/orca/guilabels.py:1719
 msgid "Alphabetic keys"
 msgstr "Tipke črk"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not numeric keys will
 #. be spoken when pressed.
-#: src/orca/guilabels.py:1700
+#: src/orca/guilabels.py:1724
 msgid "Numeric keys"
 msgstr "Številske tipke"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not punctuation keys will
 #. be spoken when pressed.
-#: src/orca/guilabels.py:1705
+#: src/orca/guilabels.py:1729
 msgid "Punctuation keys"
 msgstr "Tipke ločil"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not function keys (F1, F2,
 #. etc.) will be spoken when pressed.
-#: src/orca/guilabels.py:1710
+#: src/orca/guilabels.py:1734
 msgid "Function keys"
 msgstr "Funkcijske tipke"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not diacritical keys will
 #. be spoken when pressed.
-#: src/orca/guilabels.py:1715
+#: src/orca/guilabels.py:1739
 msgid "Diacritical keys"
 msgstr "Tipke za razločevalne znake"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not modifier keys (Shift,
 #. Control, Alt, etc.) will be spoken when pressed.
-#: src/orca/guilabels.py:1720
+#: src/orca/guilabels.py:1744
 msgid "Modifier keys"
 msgstr "Spremenilne tipke"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not navigation keys (Arrows,
 #. Home, End, etc.) will be spoken when pressed.
-#: src/orca/guilabels.py:1725
+#: src/orca/guilabels.py:1749
 msgid "Navigation keys"
 msgstr "Krmilne tipke"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not the space bar will
 #. be spoken when pressed.
-#: src/orca/guilabels.py:1730
+#: src/orca/guilabels.py:1754
 msgid "Space"
 msgstr "Preslednica"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not action keys such as
 #. Enter, Escape, Tab, Backspace, etc. will be spoken when pressed.
-#: src/orca/guilabels.py:1735
+#: src/orca/guilabels.py:1759
 msgid "Action keys"
 msgstr "Tipke dejanj"
 
 #. Translators: This is the label for a group of settings on the Echo preferences
 #. page. It groups the types of keys that will be spoken when pressed.
-#: src/orca/guilabels.py:1739
+#: src/orca/guilabels.py:1763
 msgid "Keys to Echo"
 msgstr "Tipke z odmevom"
 
 #. Translators: This is the label for a group of settings on the Echo preferences
 #. page. It groups the text echo options (character, word, sentence).
-#: src/orca/guilabels.py:1743
+#: src/orca/guilabels.py:1767
 msgid "Typing Echo"
 msgstr "Odmev tipkanja"
 
@@ -8230,7 +8271,7 @@ msgstr "Odmev tipkanja"
 #. by the user. While Orca's "key echo" options present the actual keyboard keys
 #. being pressed, "character echo" presents the character/string of length 1 that
 #. is inserted as a result of the keypress.
-#: src/orca/guilabels.py:1749
+#: src/orca/guilabels.py:1773
 msgctxt "Typing echo"
 msgid "Character"
 msgstr "Znak"
@@ -8238,7 +8279,7 @@ msgstr "Znak"
 #. Translators: Orca has an "echo" feature to present text as it is being written
 #. by the user. While Orca's "key echo" options present the actual keyboard keys
 #. being pressed, "sentence echo" presents the sentence that was just completed.
-#: src/orca/guilabels.py:1754
+#: src/orca/guilabels.py:1778
 msgctxt "Typing echo"
 msgid "Sentence"
 msgstr "Stavek"
@@ -8246,7 +8287,7 @@ msgstr "Stavek"
 #. Translators: Orca has an "echo" feature to present text as it is being written
 #. by the user. While Orca's "key echo" options present the actual keyboard keys
 #. being pressed, "word echo" presents the word that was just completed.
-#: src/orca/guilabels.py:1759
+#: src/orca/guilabels.py:1783
 msgctxt "Typing echo"
 msgid "Word"
 msgstr "Beseda"
@@ -8254,7 +8295,7 @@ msgstr "Beseda"
 #. Translators: This is a label for a widget that allows the user to select which
 #. settings profile should be active. A profile is a collection of settings which
 #. can be saved and later loaded.
-#: src/orca/guilabels.py:1764
+#: src/orca/guilabels.py:1788
 msgid "Active _Profile:"
 msgstr "_Dejavni profil:"
 
@@ -8263,7 +8304,7 @@ msgstr "_Dejavni profil:"
 #. this widget is enabled, Orca will announce that a form has been entered
 #. before speaking the contents of that form. At the end of the form, Orca will
 #. announce that the form is being exited.
-#: src/orca/guilabels.py:1771
+#: src/orca/guilabels.py:1795
 msgid "Announce _forms in Say All"
 msgstr "Oznani _obrazce v načinu polne izgovorjave"
 
@@ -8273,7 +8314,7 @@ msgstr "Oznani _obrazce v načinu polne izgovorjave"
 #. before speaking the new location. At the end of the panel contents, Orca will
 #. announce that the panel is being exited. A panel is a generic container of
 #. objects, such as a group of related form fields.
-#: src/orca/guilabels.py:1779
+#: src/orca/guilabels.py:1803
 msgid "Announce _panels in Say All"
 msgstr "Oznani _polja v načinu polne izgovorjave"
 
@@ -8282,7 +8323,7 @@ msgstr "Oznani _polja v načinu polne izgovorjave"
 #. this widget is enabled, Orca will announce that a table with x rows and y
 #. columns has been entered before speaking the content of that table. At the
 #. end of the table content, Orca will announce that the table is being exited.
-#: src/orca/guilabels.py:1786
+#: src/orca/guilabels.py:1810
 msgid "Announce _tables in Say All"
 msgstr "Oznani _razpredelnice v načinu polne izgovorjave"
 
@@ -8291,7 +8332,7 @@ msgstr "Oznani _razpredelnice v načinu polne izgovorjave"
 #. this widget is enabled, Orca will announce that a blockquote has been
 #. entered before speaking the text. At the end of the text, Orca will announce
 #. that the blockquote is being exited.
-#: src/orca/guilabels.py:1793
+#: src/orca/guilabels.py:1817
 msgid "Announce block_quotes in Say All"
 msgstr "Oznani _navedke v načinu polne izgovorjave"
 
@@ -8301,7 +8342,7 @@ msgstr "Oznani _navedke v načinu polne izgovorjave"
 #. entered or exited. ARIA landmarks are the W3C defined HTML tag attribute
 #. 'role' used to identify important part of webpage like banners, main context,
 #. search, etc.
-#: src/orca/guilabels.py:1801
+#: src/orca/guilabels.py:1825
 msgid "Announce land_marks in Say All"
 msgstr "Oznani _mestne oznake v načinu polne izgovorjave"
 
@@ -8310,14 +8351,14 @@ msgstr "Oznani _mestne oznake v načinu polne izgovorjave"
 #. this widget is enabled, Orca will announce that a list with x items has
 #. been entered before speaking the content of that list. At the end of the list
 #. content, Orca will announce that the list is being exited.
-#: src/orca/guilabels.py:1808
+#: src/orca/guilabels.py:1832
 msgid "Announce li_sts in Say All"
 msgstr "Oznani _sezname v načinu polne izgovorjave"
 
 #. Translators: Orca has a setting which determines which progress bar updates
 #. should be announced. The options are all progress bars, only progress bars in
 #. the active application, or only progress bars in the current window.
-#: src/orca/guilabels.py:1813
+#: src/orca/guilabels.py:1837
 msgid "Applies to:"
 msgstr "Uveljavljen za:"
 
@@ -8325,7 +8366,7 @@ msgstr "Uveljavljen za:"
 #. should be announced. The options are all progress bars, only progress bars in
 #. the active application, or only progress bars in the current window. This
 #. label is for the second option.
-#: src/orca/guilabels.py:1819
+#: src/orca/guilabels.py:1843
 msgid "Application"
 msgstr "Program"
 
@@ -8333,7 +8374,7 @@ msgstr "Program"
 #. should be announced. The options are all progress bars, only progress bars in
 #. the active application, or only progress bars in the current window. This
 #. label is for the third option.
-#: src/orca/guilabels.py:1825
+#: src/orca/guilabels.py:1849
 msgid "Window"
 msgstr "Okno"
 
@@ -8341,19 +8382,19 @@ msgstr "Okno"
 #. presentation of progress bar updates. If this widget is enabled, Orca will
 #. periodically emit beeps which increase in pitch as the value of the progress
 #. bar increases.
-#: src/orca/guilabels.py:1831
+#: src/orca/guilabels.py:1855
 msgid "Bee_p updates"
 msgstr "Zapiskaj ob _posodobitvah"
 
 #. Translators: This is a label for the setting which controls how Orca will
 #. present the date.
-#: src/orca/guilabels.py:1835
+#: src/orca/guilabels.py:1859
 msgid "Dat_e format:"
 msgstr "Oblika zapisa _datuma:"
 
 #. Translators: This is a label for the setting which controls how Orca will
 #. present the time.
-#: src/orca/guilabels.py:1839
+#: src/orca/guilabels.py:1863
 msgid "_Time format:"
 msgstr "Oblika zapisa _časa:"
 
@@ -8362,13 +8403,13 @@ msgstr "Oblika zapisa _časa:"
 #. text written in English using an English-language speech synthesizer and
 #. braille rules, and a similar 'Spanish' profile for reading Spanish text. The
 #. following string is the label for the profiles sidebar item.
-#: src/orca/guilabels.py:1846
+#: src/orca/guilabels.py:1870
 msgid "Profiles"
 msgstr "Profili"
 
 #. Translators: This is the heading shown at the top of the profiles preferences
 #. page, indicating which profile is currently selected and being edited.
-#: src/orca/guilabels.py:1850
+#: src/orca/guilabels.py:1874
 msgid "Current Profile"
 msgstr "Trenutni profil"
 
@@ -8376,7 +8417,7 @@ msgstr "Trenutni profil"
 #. preferences page. It explains to the user what profiles are and how they work.
 #. The quoted profile name is `PROFILE_DEFAULT = C_("Profile", "Default")` defined
 #. earlier in this file.
-#: src/orca/guilabels.py:1858
+#: src/orca/guilabels.py:1882
 #, python-format
 msgid ""
 "Profiles are collections of settings. The \"%s\" profile is loaded at "
@@ -8389,16 +8430,29 @@ msgstr ""
 "drugih straneh. Za preimenovanje ali izbris izbranega profila uporabite "
 "tabulatorko za krmarjenje do pripadajočih gumbov."
 
+#. Translators: A profile is a named collection of Orca settings. The following
+#. message appears at the top of the Profiles page in Orca's preferences
+#. for a particular application. Users can select an existing profile here,
+#. but must open Orca's global preferences to create, rename, or remove one.
+#: src/orca/guilabels.py:1895
+msgid ""
+"Select the profile in which to save settings for this application. To "
+"create, rename, or remove profiles, use Orca's global preferences."
+msgstr ""
+"Izberite profil, v katerem želite shraniti nastavitve za ta program. Za "
+"ustvarjanje, preimenovanje ali odstranjevanje profilov uporabite splošne "
+"nastavitve Orke."
+
 #. Translators: This is a label in the Preferences dialog box. It applies to
 #. several options related to which progress bars Orca should speak and how
 #. often Orca should speak them.
-#: src/orca/guilabels.py:1869
+#: src/orca/guilabels.py:1902
 msgid "Progress Bars"
 msgstr "Kazalniki napredka"
 
 #. Translators: Orca has a Say All feature which speaks the entire document.
 #. This is the label for the group of settings related to Say All.
-#: src/orca/guilabels.py:1873
+#: src/orca/guilabels.py:1906
 msgid "Say All"
 msgstr "Izgovori vse"
 
@@ -8409,14 +8463,14 @@ msgstr "Izgovori vse"
 #. fiction, it would probably be best to do say all by sentence so it sounds
 #. more natural. If Orca were speaking something like a page of computer
 #. commands, doing a say all by line would work better.
-#: src/orca/guilabels.py:1882
+#: src/orca/guilabels.py:1915
 msgid "Say All By"
 msgstr "Izgovori vse v"
 
 #. Translators: This is an informational message on the Say All preferences page
 #. explaining what Say All does. Please translate this message consistent with the
 #. strings in `GENERAL_SAY_ALL = _("Say All")` and SAY_ALL_BY = _("Say All By")`
-#: src/orca/guilabels.py:1888
+#: src/orca/guilabels.py:1921
 msgid ""
 "Say All reads from the current location to the end of the document, pausing "
 "after each sentence or line based on the \"Say All By\" value."
@@ -8429,7 +8483,7 @@ msgstr ""
 #. `SAY_ALL_REWIND_AND_FAST_FORWARD_BY = _("Rewind and Fast Forward By")`
 #. Please translate "structural navigation" using terminology consistent with
 #. `KB_GROUP_STRUCTURAL_NAVIGATION = _("Structural navigation")`
-#: src/orca/guilabels.py:1898
+#: src/orca/guilabels.py:1931
 msgid ""
 "If enabled, you can use the arrow keys and/or structural navigation commands "
 "to move within the document while Say All is active."
@@ -8441,7 +8495,7 @@ msgstr ""
 #. Translators: This is an informational message on the Say All preferences page.
 #. It explains that the settings under Change Announcements and Container
 #. Announcements control which additional details are spoken during Say All.
-#: src/orca/guilabels.py:1906
+#: src/orca/guilabels.py:1939
 msgid ""
 "The announcement settings determine which document changes, text formatting "
 "changes, and container boundaries will be announced as Say All moves through "
@@ -8451,7 +8505,7 @@ msgstr ""
 "oblikovanja besedila in meja vsebnikov bodo objavljene, ko se Izgovori vse "
 "pomika skozi dokument."
 
-#: src/orca/guilabels.py:1911
+#: src/orca/guilabels.py:1944
 msgid "Speak object under mo_use"
 msgstr "Govorni predmet pod _miško"
 
@@ -8461,42 +8515,42 @@ msgstr "Govorni predmet pod _miško"
 #. braille rules, and a similar 'Spanish' profile for reading Spanish text. The
 #. following string is the label for the widget from which the user can select
 #. which profile should be loaded when Orca starts up.
-#: src/orca/guilabels.py:1919
+#: src/orca/guilabels.py:1952
 msgid "Start-up Profile:"
 msgstr "Začetni profil:"
 
 #. Translators: This is an option in the Preferences dialog box related to the
 #. presentation of progress bar updates. If this widget is enabled, Orca will
 #. periodically display the current percentage in braille.
-#: src/orca/guilabels.py:1924
+#: src/orca/guilabels.py:1957
 msgid "_Braille updates"
 msgstr "Izgovori _Brajeve posodobitve"
 
 #. This button will load the selected settings profile in the application.
-#: src/orca/guilabels.py:1928
+#: src/orca/guilabels.py:1961
 msgid "_Load"
 msgstr "_Naloži"
 
-#: src/orca/guilabels.py:1930
+#: src/orca/guilabels.py:1963
 msgid "_Present tooltips"
 msgstr "_Uporabi namige"
 
 #. Translators: This is the label for a button in a dialog.
-#: src/orca/guilabels.py:1933
+#: src/orca/guilabels.py:1966
 msgid "_Remove"
 msgstr "_Odstrani"
 
 #. Translators: This is an option in the Preferences dialog box related to the
 #. presentation of progress bar updates. If this widget is enabled, Orca will
 #. periodically speak the current percentage.
-#: src/orca/guilabels.py:1938
+#: src/orca/guilabels.py:1971
 msgid "_Speak updates"
 msgstr "_Izgovori posodobitve"
 
 #. Translators: Here this is a label for a spin button through which a user can
 #. customize the frequency in seconds an announcement should be made regarding
 #. the current value of a progress bar.
-#: src/orca/guilabels.py:1943
+#: src/orca/guilabels.py:1976
 msgctxt "ProgressBar"
 msgid "Frequency (secs):"
 msgstr "Frekvenca (sek):"
@@ -8505,29 +8559,29 @@ msgstr "Frekvenca (sek):"
 #. The default Orca modifier is KP_Insert for the "desktop" keyboard layout and
 #. Caps Lock for the "laptop" keyboard layout. This string is a label for choosing
 #. which key(s) should be used as the Orca modifier.
-#: src/orca/guilabels.py:1949
+#: src/orca/guilabels.py:1982
 msgid "Screen Reader Modifier Keys"
 msgstr "Spremenilne tipke zaslonskega bralnika"
 
 #. Translators: This refers to the Insert key being used as the Orca modifier.
-#: src/orca/guilabels.py:1952
+#: src/orca/guilabels.py:1985
 msgid "Insert"
 msgstr "Vstavljavka"
 
 #. Translators: This refers to the keypad Insert key being used as the Orca modifier.
 #. It is important that the translation be different from the one for "Insert" so
 #. that users can distinguish between the two keys.
-#: src/orca/guilabels.py:1957
+#: src/orca/guilabels.py:1990
 msgid "Keypad Insert"
 msgstr "Vstavi na številski tipkovnici"
 
 #. Translators: This refers to the Caps Lock key being used as the Orca modifier.
-#: src/orca/guilabels.py:1960
+#: src/orca/guilabels.py:1993
 msgid "Caps Lock"
 msgstr "Tipka zaklepa črk"
 
 #. Translators: This refers to the Shift Lock key being used as the Orca modifier.
-#: src/orca/guilabels.py:1963
+#: src/orca/guilabels.py:1996
 msgid "Shift Lock"
 msgstr "Tipka zaklepa dvigalke"
 
@@ -8537,7 +8591,7 @@ msgstr "Tipka zaklepa dvigalke"
 #. arrows into it and before speaking the new location. Upon navigating out of
 #. the form, Orca will announce that the form has been exited prior to speaking
 #. the new location.
-#: src/orca/guilabels.py:1971
+#: src/orca/guilabels.py:2004
 msgid "Announce _forms during navigation"
 msgstr "Oznani _obrazce med krmarjenjem"
 
@@ -8547,7 +8601,7 @@ msgstr "Oznani _obrazce med krmarjenjem"
 #. entered as the user arrows into it and before speaking the list content. Upon
 #. navigating out of the list, Orca will announce that the list has been exited
 #. prior to speaking the new location.
-#: src/orca/guilabels.py:1979
+#: src/orca/guilabels.py:2012
 msgid "Announce _lists during navigation"
 msgstr "Oznani _sezname med krmarjenjem"
 
@@ -8558,7 +8612,7 @@ msgstr "Oznani _sezname med krmarjenjem"
 #. of the panel, Orca will announce that the panel has been exited prior to
 #. speaking the new location. A panel is a generic container of objects, such as
 #. a group of related form fields.
-#: src/orca/guilabels.py:1988
+#: src/orca/guilabels.py:2021
 msgid "Announce _panels during navigation"
 msgstr "Oznani _polja v načinu polne izgovorjave"
 
@@ -8568,7 +8622,7 @@ msgstr "Oznani _polja v načinu polne izgovorjave"
 #. columns has been entered as the user arrows into it and before speaking the
 #. table content. Upon navigating out of the table, Orca will announce that the
 #. table has been exited prior to speaking the new location.
-#: src/orca/guilabels.py:1996
+#: src/orca/guilabels.py:2029
 msgid "Announce _tables during navigation"
 msgstr "Oznani _razpredelnice med krmarjenjem"
 
@@ -8578,7 +8632,7 @@ msgstr "Oznani _razpredelnice med krmarjenjem"
 #. the user arrows into it and before speaking the text. Upon navigating out of
 #. the blockquote, Orca will announce that the blockquote has been exited prior
 #. to speaking the new location.
-#: src/orca/guilabels.py:2004
+#: src/orca/guilabels.py:2037
 msgid "Announce block_quotes during navigation"
 msgstr "Oznani _navedke med krmarjenjem"
 
@@ -8590,7 +8644,7 @@ msgstr "Oznani _navedke med krmarjenjem"
 #. exited prior to speaking the new location. ARIA landmarks are the W3C defined
 #. HTML tag attribute 'role' used to identify important part of webpage like
 #. banners, main context, search, etc.
-#: src/orca/guilabels.py:2014
+#: src/orca/guilabels.py:2047
 msgid "Announce land_marks during navigation"
 msgstr "Oznani _mestne oznake med krmarjenjem"
 
@@ -8600,7 +8654,7 @@ msgstr "Oznani _mestne oznake med krmarjenjem"
 #. indicate the presence of red squiggly spelling error lines -- things which
 #. Orca normally speaks. This setting is primarily intended for low vision users
 #. and sighted users with a learning disability.
-#: src/orca/guilabels.py:2022
+#: src/orca/guilabels.py:2055
 msgid "Only speak displayed text"
 msgstr "Izgovori le prikazano besedilo"
 
@@ -8608,14 +8662,14 @@ msgstr "Izgovori le prikazano besedilo"
 #. including foreground and background color. The setting associated with this
 #. widget determines how Orca will speak colors: As rgb values or as names
 #. (e.g. light blue).
-#: src/orca/guilabels.py:2028
+#: src/orca/guilabels.py:2061
 msgid "S_peak colors as names"
 msgstr "Izgovori _barve z imeni"
 
 #. Translators: This is a label for a widget associated with whether Orca will
 #. present the mnemonic (underlined character) of an object, such as a button or
 #. menu item, when it becomes focused/selected.
-#: src/orca/guilabels.py:2033
+#: src/orca/guilabels.py:2066
 msgid "Mnemonics"
 msgstr "Pospeševalniki"
 
@@ -8625,20 +8679,20 @@ msgstr "Pospeševalniki"
 #. contents of the accessible description tend to be longer, e.g. matching the
 #. text of the tooltip, and are sometimes redundant to the accessible name.
 #. Therefore, we allow the user to opt out of this additional information.
-#: src/orca/guilabels.py:2041
+#: src/orca/guilabels.py:2074
 msgid "Description"
 msgstr "Opis"
 
 #. Translators: This is a label for a widget associated with whether Orca will
 #. speak indentation information for text content.
-#: src/orca/guilabels.py:2045
+#: src/orca/guilabels.py:2078
 msgid "Indentation"
 msgstr "Zamikanje"
 
 #. Translators: This is the label for a widget on the Speech preferences page.
 #. When checked, indentation will only be announced when it has changed from
 #. the previous line.
-#: src/orca/guilabels.py:2050
+#: src/orca/guilabels.py:2083
 msgid "Only speak indentation if changed"
 msgstr "Izgovori zamike le ob spremembi"
 
@@ -8647,45 +8701,45 @@ msgstr "Izgovori zamike le ob spremembi"
 #. is enabled, when a user first moves into a word with this indicator, or types
 #. a misspelled word causing this indicator to appear, Orca will announce that
 #. the word is misspelled.
-#: src/orca/guilabels.py:2057
+#: src/orca/guilabels.py:2090
 msgid "Misspelled-word indicator"
 msgstr "Pokazatelj napačno črkovane besede"
 
 #. Translators: This is a label for a widget associated with when Orca will
 #. announce text formatting changes (e.g. bold, italic) when navigating.
-#: src/orca/guilabels.py:2061
+#: src/orca/guilabels.py:2094
 msgid "Text attribute changes"
 msgstr "Spremembe atributov besedila"
 
 #. Translators: This is an option for the text attribute changes setting.
-#: src/orca/guilabels.py:2064
+#: src/orca/guilabels.py:2097
 msgctxt "text attribute changes"
 msgid "Off"
 msgstr "Onemogočeno"
 
 #. Translators: This is an option for the text attribute changes setting.
 #. When selected, formatting changes are only announced in editable content.
-#: src/orca/guilabels.py:2068
+#: src/orca/guilabels.py:2101
 msgctxt "text attribute changes"
 msgid "Editable text only"
 msgstr "Samo besedilo za urejanje"
 
 #. Translators: This is an option for the text attribute changes setting.
 #. When selected, formatting changes are always announced.
-#: src/orca/guilabels.py:2072
+#: src/orca/guilabels.py:2105
 msgctxt "text attribute changes"
 msgid "Always"
 msgstr "Vedno"
 
 #. Translators: This is a label for a widget associated with whether Orca will
 #. speak blank lines when navigating in document content.
-#: src/orca/guilabels.py:2076
+#: src/orca/guilabels.py:2109
 msgid "Blank lines"
 msgstr "Prazne vrstice"
 
 #. Translators: This widget toggles whether or not Orca says the child
 #. position (e.g., item 6 of 7).
-#: src/orca/guilabels.py:2080
+#: src/orca/guilabels.py:2113
 msgid "Position in set"
 msgstr "Položaj v množici"
 
@@ -8695,7 +8749,7 @@ msgstr "Položaj v množici"
 #. and web content, and spreadsheet tables such as those found in Calc are not
 #. considered GUI tables. If this setting is enabled, Orca will speak the entire
 #. row; if it is disabled, Orca will only speak the cell with focus.
-#: src/orca/guilabels.py:2088
+#: src/orca/guilabels.py:2121
 msgid "Speak full row in _GUI tables"
 msgstr "Izgovori celotno vrstico v _razpredelnicah vmesnika"
 
@@ -8706,7 +8760,7 @@ msgstr "Izgovori celotno vrstico v _razpredelnicah vmesnika"
 #. spreadsheet tables such as found in Calc. If this setting is enabled, Orca
 #. will speak the entire row; if it is disabled, Orca will only speak the cell
 #. with focus.
-#: src/orca/guilabels.py:2097
+#: src/orca/guilabels.py:2130
 msgid "Speak full row in _document tables"
 msgstr "Izgovori celotno vrstico v _razpredelnici dokumenta"
 
@@ -8714,26 +8768,26 @@ msgstr "Izgovori celotno vrstico v _razpredelnici dokumenta"
 #. what happens if a user presses Up or Down arrow to move row by row in a
 #. spreadsheet. If this setting is enabled, Orca will speak the entire row; if
 #. it is disabled, Orca will only speak the cell with focus.
-#: src/orca/guilabels.py:2103
+#: src/orca/guilabels.py:2136
 msgid "Speak full row in sp_readsheets"
 msgstr "Izgovori celotno vrstico v _preglednici"
 
 #. Translators: This is a label for a widget associated with whether Orca speaks
 #. tutorial messages / "help text".
-#: src/orca/guilabels.py:2107
+#: src/orca/guilabels.py:2140
 msgid "Tutorial messages"
 msgstr "Sporočila vodnika"
 
 #. Translators: This is the label for a group of settings on the Speech
 #. preferences page. It groups settings related to how objects are presented
 #. via speech (descriptions, mnemonics, child position).
-#: src/orca/guilabels.py:2112
+#: src/orca/guilabels.py:2145
 msgid "Spoken Object Details"
 msgstr "Izgovorjen podrobnosti predmeta"
 
 #. Translators: This is a setting in the Speech and Braille preferences pages.
 #. When enabled, Orca will provide detailed/verbose object descriptions.
-#: src/orca/guilabels.py:2116
+#: src/orca/guilabels.py:2149
 msgid "Object presentation is detailed"
 msgstr "Predstavitev predmetov je podrobna"
 
@@ -8741,7 +8795,7 @@ msgstr "Predstavitev predmetov je podrobna"
 #. When checked, Orca will apply the user's pronunciation dictionary when speaking.
 #. The pronunciation dictionary allows users to customize how specific words or
 #. character sequences are spoken by the speech synthesizer.
-#: src/orca/guilabels.py:2122
+#: src/orca/guilabels.py:2155
 msgid "Use pronunciation dictionary"
 msgstr "Uporabi slovar izgovorjav"
 
@@ -8749,13 +8803,13 @@ msgstr "Uporabi slovar izgovorjav"
 #. chose what is and is not spoken by Orca during navigation or Say All. For
 #. instance, when the user first navigates into a table, should Orca speak the
 #. table details or just the newly focused/selected cell?
-#: src/orca/guilabels.py:2128
+#: src/orca/guilabels.py:2161
 msgid "Spoken Context"
 msgstr "Vsebina izgovorjave"
 
 #. Translators: This is the label for a widget in the preferences dialog.
 #. If selected speech support will be enabled.
-#: src/orca/guilabels.py:2132
+#: src/orca/guilabels.py:2165
 msgid "Speech support"
 msgstr "Govorna podpora"
 
@@ -8766,7 +8820,7 @@ msgstr "Govorna podpora"
 #. the message to be displayed is long/detailed, Orca provides a brief
 #. alternative. Users who prefer that brief alternative can uncheck this
 #. widget.
-#: src/orca/guilabels.py:2141
+#: src/orca/guilabels.py:2174
 msgid "_System messages are detailed"
 msgstr "_Sistemska sporočila so podrobna"
 
@@ -8775,7 +8829,7 @@ msgstr "_Sistemska sporočila so podrobna"
 #. including the braille dots and the text characters they correspond to. It is
 #. primarily used by developers and testers who may not have a physical braille
 #. display.
-#: src/orca/guilabels.py:2148
+#: src/orca/guilabels.py:2181
 msgid "On-screen braille"
 msgstr "Brajica na zaslonu"
 
@@ -8783,26 +8837,26 @@ msgstr "Brajica na zaslonu"
 #. scrolling log of all text spoken by the screen reader. It is primarily used by
 #. developers and testers to verify what is being spoken without having to listen
 #. to the audio.
-#: src/orca/guilabels.py:2154
+#: src/orca/guilabels.py:2187
 msgid "On-screen speech"
 msgstr "Govor na zaslonu"
 
 #. Translators: This is the title of the on-screen display settings category in the
 #. Orca Preferences dialog. These settings control the appearance of the on-screen
 #. braille and speech monitor windows.
-#: src/orca/guilabels.py:2159
+#: src/orca/guilabels.py:2192
 msgid "On-Screen Display"
 msgstr "Prikaz na zaslonu"
 
 #. Translators: This is the label of a spin button that controls the number of braille
 #. cells displayed in the on-screen braille monitor.
-#: src/orca/guilabels.py:2163
+#: src/orca/guilabels.py:2196
 msgid "Cell count"
 msgstr "Števec celic"
 
 #. Translators: This is the label of a checkbox that controls whether the on-screen
 #. braille monitor shows Unicode braille dot patterns instead of text characters.
-#: src/orca/guilabels.py:2167
+#: src/orca/guilabels.py:2200
 msgid "Show braille dot patterns"
 msgstr "Pokaži vzorce brajice"
 
@@ -8810,7 +8864,7 @@ msgstr "Pokaži vzorce brajice"
 #. in the on-screen braille monitor.
 #. Translators: This is the label of a color button that controls the text color
 #. in the on-screen speech monitor.
-#: src/orca/guilabels.py:2171 src/orca/guilabels.py:2183
+#: src/orca/guilabels.py:2204 src/orca/guilabels.py:2216
 msgid "Text color"
 msgstr "Barva besedila"
 
@@ -8818,19 +8872,19 @@ msgstr "Barva besedila"
 #. in the on-screen braille monitor.
 #. Translators: This is the label of a color button that controls the background color
 #. in the on-screen speech monitor.
-#: src/orca/guilabels.py:2175 src/orca/guilabels.py:2187
+#: src/orca/guilabels.py:2208 src/orca/guilabels.py:2220
 msgid "Background color"
 msgstr "Barva ozadja"
 
 #. Translators: This is the label of a spin button that controls the font size of
 #. text in the on-screen speech monitor.
-#: src/orca/guilabels.py:2179
+#: src/orca/guilabels.py:2212
 msgid "Font size"
 msgstr "Velikost pisave"
 
 #. Translators: This is an informational message displayed at the top of the on-screen
 #. speech display preferences page, briefly explaining the feature and how to toggle it.
-#: src/orca/guilabels.py:2192
+#: src/orca/guilabels.py:2225
 msgid ""
 "The on-screen speech display is a window that shows what the screen reader "
 "is speaking. The default keybinding to show or hide it is Orca+Shift+d. This "
@@ -8842,7 +8896,7 @@ msgstr ""
 
 #. Translators: This is an informational message displayed at the top of the on-screen
 #. braille display preferences page, briefly explaining the feature and how to toggle it.
-#: src/orca/guilabels.py:2200
+#: src/orca/guilabels.py:2233
 msgid ""
 "The on-screen braille display is a window intended for developers that shows "
 "what would be presented on a braille display. To show or hide it, assign a "
@@ -8853,32 +8907,32 @@ msgstr ""
 "tipko v ukazih."
 
 #. Translators: This is the label of the Braille page in the Orca Preferences dialog.
-#: src/orca/guilabels.py:2206
+#: src/orca/guilabels.py:2239
 msgid "Braille"
 msgstr "Brajeva pisava"
 
 #. Translators: This string is a label for a preferences page containing settings
 #. that apply when the user is navigating using the application's native navigation
 #. (e.g., arrow keys handled by the app) rather than the screen reader's browse mode.
-#: src/orca/guilabels.py:2216
+#: src/orca/guilabels.py:2249
 msgid "Native navigation"
 msgstr "Domorodno krmarjenje"
 
 #. Translators: This string is a label for a group of settings related to what
 #. happens when a document or web page finishes loading.
-#: src/orca/guilabels.py:2220
+#: src/orca/guilabels.py:2253
 msgid "Page load"
 msgstr "Nalaganje strani"
 
 #. Translators: This is the label for a group of settings related to what Orca
 #. announces when entering/exiting different types of containers/ancestors.
-#: src/orca/guilabels.py:2224
+#: src/orca/guilabels.py:2257
 msgid "Container Announcements"
 msgstr "Obvestila o vsebnikih"
 
 #. Translators: This is the label for a group of settings which control
 #. announcements of document revision markup and text formatting changes.
-#: src/orca/guilabels.py:2228
+#: src/orca/guilabels.py:2261
 msgid "Change Announcements"
 msgstr "Obvestila o spremembah"
 
@@ -8886,21 +8940,21 @@ msgstr "Obvestila o spremembah"
 #. whether Orca announces entering a type of container (e.g. blockquotes, forms,
 #. landmarks, lists, panels, tables). The full meaning is "Announce when entering
 #. [container type]" where the container types are listed below this heading.
-#: src/orca/guilabels.py:2234
+#: src/orca/guilabels.py:2267
 msgid "Announce when entering"
 msgstr "Oznani ob vstopu"
 
 #. Translators: This is the label of the Echo page in the Orca Preferences dialog.
 #. On that page there are a variety of settings related to what Orca will echo
 #. as the user types on the keyboard.
-#: src/orca/guilabels.py:2239
+#: src/orca/guilabels.py:2272
 msgid "Echo"
 msgstr "Odmev"
 
 #. Translators: This text appears at the top of the Echo preferences page. It explains
 #. the difference between key echo (speaking the key pressed) and typing echo (speaking
 #. what was inserted as a result of typing).
-#: src/orca/guilabels.py:2245
+#: src/orca/guilabels.py:2278
 msgid ""
 "Key echo speaks the key you pressed. Typing echo speaks what was inserted "
 "into the document as a result of your typing."
@@ -8911,21 +8965,21 @@ msgstr ""
 #. Translators: This is the label of the General page in the Orca Preferences
 #. dialog. On that page there are a variety of general Orca settings which do
 #. not fit well into any of the other pages.
-#: src/orca/guilabels.py:2252
+#: src/orca/guilabels.py:2285
 msgid "General"
 msgstr "Splošno"
 
 #. Translators: This is the label of the Key Bindings page in the Orca Preferences
 #. dialog. On that page there is a list of all Orca commands and the keystrokes
 #. associated with them. The user can customize the keystrokes for any command.
-#: src/orca/guilabels.py:2257
+#: src/orca/guilabels.py:2290
 msgid "Key Bindings"
 msgstr "Tipkovne povezave"
 
 #. Translators: This is the label of the Commands page in the Orca Preferences
 #. dialog. On that page there is a list of all Orca commands and the keystrokes
 #. associated with them. The user can customize the keystrokes for any command.
-#: src/orca/guilabels.py:2262
+#: src/orca/guilabels.py:2295
 msgid "Commands"
 msgstr "Ukazi"
 
@@ -8933,7 +8987,7 @@ msgstr "Ukazi"
 #. preferences page. Mouse review features may not work properly on
 #. Wayland because Wayland restricts applications from monitoring the
 #. mouse pointer.
-#: src/orca/guilabels.py:2273
+#: src/orca/guilabels.py:2306
 msgid "These settings may not work on Wayland."
 msgstr "Te nastavitve na Waylandu morda ne bodo delovale."
 
@@ -8942,58 +8996,58 @@ msgstr "Te nastavitve na Waylandu morda ne bodo delovale."
 #. to the speech synthesizer. For instance "idk" can be sent to the speech server
 #. as "I don't know" or "I D K" or "eye dee kay" or whatever causes the user's
 #. speech synthesizer to say what the user finds most helpful.
-#: src/orca/guilabels.py:2280
+#: src/orca/guilabels.py:2313
 msgid "Pronunciation"
 msgstr "Izgovorjava"
 
 #. Translators: This is the title of the math presentation settings. Math here refers
 #. to mathematical expressions such as equations, fractions, and formulas encountered
 #. in documents and web pages. Presentation refers to how they are spoken and brailled.
-#: src/orca/guilabels.py:2285
+#: src/orca/guilabels.py:2318
 msgid "Math presentation"
 msgstr "Predstavljanje matematičnih znakov"
 
 #. Translators: This refers to a human language such as English, Spanish, or German.
-#: src/orca/guilabels.py:2288
+#: src/orca/guilabels.py:2321
 msgid "Language:"
 msgstr "Jezik:"
 
 #. Translators: This is the style used when speaking mathematical expressions.
 #. "ClearSpeak" produces natural-sounding speech (e.g. "x squared") while
 #. "SimpleSpeak" is more literal and structured (e.g. "x superscript 2 end superscript").
-#: src/orca/guilabels.py:2293
+#: src/orca/guilabels.py:2326
 msgid "Speech style:"
 msgstr "Govorni slog:"
 
 #. Translators: This is a verbosity level for speaking mathematical expressions.
 #. "Terse" provides minimal information, for example "square root x" instead of
 #. "the square root of x".
-#: src/orca/guilabels.py:2298
+#: src/orca/guilabels.py:2331
 msgid "Terse"
 msgstr "Jedrnato"
 
 #. Translators: This is a verbosity level for speaking mathematical expressions.
 #. "Medium" is the default and provides a moderate amount of detail.
-#: src/orca/guilabels.py:2302
+#: src/orca/guilabels.py:2335
 msgid "Medium"
 msgstr "Srednje"
 
 #. Translators: This is a verbosity level for speaking mathematical expressions.
 #. "Verbose" provides the most detail, for example "the square root of x" instead
 #. of "square root x".
-#: src/orca/guilabels.py:2307
+#: src/orca/guilabels.py:2340
 msgid "Verbose"
 msgstr "Podrobno"
 
 #. Translators: This is the braille code used to represent mathematical expressions.
 #. Examples include "Nemeth" (common in the US) and "UEB" (Unified English Braille).
-#: src/orca/guilabels.py:2311
+#: src/orca/guilabels.py:2344
 msgid "Braille code:"
 msgstr "Brajična koda:"
 
 #. Translators: This is the format used when copying math content to the clipboard.
 #. Options include MathML, LaTeX, ASCIIMath, and Speech.
-#: src/orca/guilabels.py:2315
+#: src/orca/guilabels.py:2348
 msgid "Copy format:"
 msgstr "Kopiraj obliko:"
 
@@ -9002,7 +9056,7 @@ msgstr "Kopiraj obliko:"
 #. mode, MathCAT groups related items (e.g. treating "x+1" as one unit). In
 #. Simple mode, each element is visited individually. In Character mode,
 #. individual symbols are visited one at a time.
-#: src/orca/guilabels.py:2322
+#: src/orca/guilabels.py:2355
 msgid "Navigation mode:"
 msgstr "Način krmarjenja:"
 
@@ -9011,7 +9065,7 @@ msgstr "Način krmarjenja:"
 #. on a braille display during math navigation. Dots 7 and 8 are used to mark
 #. the position. The options control which cells get those dots: none, only the
 #. first character, the first and last characters, or all characters.
-#: src/orca/guilabels.py:2329
+#: src/orca/guilabels.py:2362
 msgid "Braille navigation highlight:"
 msgstr "Poudarki krmarjenja v brajici:"
 
@@ -9019,35 +9073,35 @@ msgstr "Poudarki krmarjenja v brajici:"
 #. setting is enabled, navigating past the edge of a 2D structure like a matrix
 #. or table automatically moves back to the containing expression rather than
 #. staying inside the structure.
-#: src/orca/guilabels.py:2335
+#: src/orca/guilabels.py:2368
 msgid "Automatically exit 2D math structures"
 msgstr "Samodejno izstopi iz 2D-matematičnih struktur"
 
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the navigation granularity options. In Enhanced mode, MathCAT groups
 #. related items together for faster navigation.
-#: src/orca/guilabels.py:2340
+#: src/orca/guilabels.py:2373
 msgid "Enhanced"
 msgstr "Izboljšano"
 
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the navigation granularity options. In Simple mode, each math
 #. element is visited individually.
-#: src/orca/guilabels.py:2345
+#: src/orca/guilabels.py:2378
 msgid "Simple"
 msgstr "Enostavno"
 
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the navigation granularity options. In Character mode, individual
 #. symbols are visited one at a time.
-#: src/orca/guilabels.py:2350
+#: src/orca/guilabels.py:2383
 msgid "Character"
 msgstr "Znak"
 
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the braille highlight options. When set to None, the current position
 #. during math navigation is not highlighted on the braille display.
-#: src/orca/guilabels.py:2355
+#: src/orca/guilabels.py:2388
 msgctxt "braille nav highlight"
 msgid "None"
 msgstr "Brez"
@@ -9055,39 +9109,39 @@ msgstr "Brez"
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the braille highlight options. When set to First character, only the
 #. first cell of the current math item is highlighted with dots 7 and 8.
-#: src/orca/guilabels.py:2360
+#: src/orca/guilabels.py:2393
 msgid "First character"
 msgstr "Prvi znak"
 
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the braille highlight options. When set to End points, the first and
 #. last cells of the current math item are highlighted with dots 7 and 8.
-#: src/orca/guilabels.py:2365
+#: src/orca/guilabels.py:2398
 msgid "End points"
 msgstr "Končne točke"
 
 #. Translators: Orca has a math navigation mode powered by MathCAT. This is
 #. one of the braille highlight options. When set to All cells, every cell of
 #. the current math item is highlighted with dots 7 and 8.
-#: src/orca/guilabels.py:2370
+#: src/orca/guilabels.py:2403
 msgid "All cells"
 msgstr "Vse celice"
 
 #. Translators: This is the label of the Sound page in the Orca Preferences dialog.
 #. On that page there are settings related to sound output, including volume
 #. and progress bar beep notifications.
-#: src/orca/guilabels.py:2375
+#: src/orca/guilabels.py:2408
 msgid "Sound"
 msgstr "Zvok"
 
 #. Translators: This is the label for a widget in the preferences dialog which
 #. turns sound support on or off.
-#: src/orca/guilabels.py:2379
+#: src/orca/guilabels.py:2412
 msgid "Sound support"
 msgstr "Podpora za zvok"
 
 #. Translators: This is the label for the volume control in the Sound preferences.
-#: src/orca/guilabels.py:2382
+#: src/orca/guilabels.py:2415
 msgid "Volume"
 msgstr "Glasnost"
 
@@ -9095,24 +9149,24 @@ msgstr "Glasnost"
 #. dialog. On that page there are settings related to table navigation, such as
 #. whether to speak table cell coordinates, row and column headers, and whether
 #. to read tables cell by cell or by full rows.
-#: src/orca/guilabels.py:2388
+#: src/orca/guilabels.py:2421
 msgid "Tables"
 msgstr "Razpredelnice"
 
 #. Translators: This is the label of the Time and Date page in the Orca Preferences
 #. dialog.
-#: src/orca/guilabels.py:2392
+#: src/orca/guilabels.py:2425
 msgid "Time and Date"
 msgstr "Čas in datum"
 
 #. Translators: This is the label of the Speech page in the Orca Preferences dialog.
-#: src/orca/guilabels.py:2395
+#: src/orca/guilabels.py:2428
 msgid "Speech"
 msgstr "Govor"
 
 #. Translators: This is the label of the Text Attributes page in the Orca Preferences
 #. dialog.
-#: src/orca/guilabels.py:2399
+#: src/orca/guilabels.py:2432
 msgid "Text Attributes"
 msgstr "Atributi besedila"
 
@@ -9120,7 +9174,7 @@ msgstr "Atributi besedila"
 #. page. It explains that users can configure which text formatting attributes
 #. (such as bold, italic, underline) should be announced via speech and/or braille,
 #. and that the order of the attributes controls the order in which they are presented.
-#: src/orca/guilabels.py:2406
+#: src/orca/guilabels.py:2439
 msgid ""
 "Configure which text attributes are spoken and/or marked in braille, and the "
 "order in which they are presented."
@@ -9130,26 +9184,26 @@ msgstr ""
 
 #. Translators: This is the label of the Voice page in the Orca Preferences
 #. dialog.
-#: src/orca/guilabels.py:2412
+#: src/orca/guilabels.py:2445
 msgid "Voice"
 msgstr "Glas"
 
 #. Translators: This is the label for a section in the Voice Sets preferences
 #. page where users can select and manage voice sets for different languages.
-#: src/orca/guilabels.py:2416
+#: src/orca/guilabels.py:2449
 msgid "Voice Sets"
 msgstr "Nabori glasov"
 
 #. Translators: This is a label for a combo box that selects which voice set
 #. to configure. A voice set is a named collection of voice settings, such as
 #. the primary set or a language-specific set (e.g. Italian).
-#: src/orca/guilabels.py:2421
+#: src/orca/guilabels.py:2454
 msgid "Voice set:"
 msgstr "Nabor glasov:"
 
 #. Translators: This is the title of a confirmation dialog shown when the user
 #. is about to delete a voice set. The %s is replaced with the voice set name.
-#: src/orca/guilabels.py:2425
+#: src/orca/guilabels.py:2458
 #, python-format
 msgid "Delete voice set '%s'?"
 msgstr "Ali želite izbrisati nabor glasov »%s«?"
@@ -9157,14 +9211,14 @@ msgstr "Ali želite izbrisati nabor glasov »%s«?"
 #. Translators: This is the label for the global (default) voice set in the
 #. voice set selector combo box. It represents the main voice configuration
 #. for the current profile.
-#: src/orca/guilabels.py:2430
+#: src/orca/guilabels.py:2463
 msgctxt "VoiceSet"
 msgid "Global"
 msgstr "Globalno"
 
 #. Translators: This is the accessible name for a button that creates a new
 #. voice set for a specific language.
-#: src/orca/guilabels.py:2434
+#: src/orca/guilabels.py:2467
 msgid "New Voice Set"
 msgstr "Nov nabor glasov"
 
@@ -9172,7 +9226,7 @@ msgstr "Nov nabor glasov"
 #. Sets page explaining what voice sets are. The "%s" is replaced with the
 #. name of the global voice set, which comes from this localized string above:
 #. `VOICE_SET_GLOBAL = C_("VoiceSet", "Global")`
-#: src/orca/guilabels.py:2442
+#: src/orca/guilabels.py:2475
 #, python-format
 msgid ""
 "Voice sets are collections of voice types (such as default, uppercase, "
@@ -9189,7 +9243,7 @@ msgstr ""
 #. the primary set or a language-specific set (e.g. Italian). When translating
 #. "Commands", please use terminology consistent with that of this localized
 #. string above: `COMMANDS = _("Commands")`
-#: src/orca/guilabels.py:2455
+#: src/orca/guilabels.py:2488
 msgid "You can assign keybindings to any configured voice set in Commands."
 msgstr ""
 "Tipkovne bližnjice lahko dodelite poljubnemu nastavljenemu glasu, "
@@ -9198,14 +9252,14 @@ msgstr ""
 #. Translators: This is the label of the Voice Types page in the Orca
 #. Preferences dialog, where users configure voices for different contexts
 #. (e.g. default, uppercase, hyperlink, system).
-#: src/orca/guilabels.py:2460
+#: src/orca/guilabels.py:2493
 msgid "Voice Types"
 msgstr "Vrste glasu"
 
 #. Translators: This is the label for a group of settings on the Voice preferences
 #. page. It contains widgets that control whether speech is enabled and how
 #. certain content (numbers, colors) is spoken.
-#: src/orca/guilabels.py:2465
+#: src/orca/guilabels.py:2498
 msgid "Speech Settings"
 msgstr "Nastavitve govora"
 
@@ -9214,7 +9268,7 @@ msgstr "Nastavitve govora"
 #. default, hyperlink, uppercase, or system). The button displays only an icon
 #. (a cog/gear), so this label is for screen reader users. The %s is replaced
 #. with the voice type name (e.g., "Default", "Uppercase", "Hyperlink", "System").
-#: src/orca/guilabels.py:2472
+#: src/orca/guilabels.py:2505
 #, python-format
 msgctxt "VoiceType"
 msgid "%s Settings"
@@ -9222,7 +9276,7 @@ msgstr "Nastavitve %s"
 
 #. Translators: This is the heading for a group of language switching settings
 #. in the Voice preferences dialog.
-#: src/orca/guilabels.py:2476
+#: src/orca/guilabels.py:2509
 msgid "Language Switching"
 msgstr "Preklapljanje jezika"
 
@@ -9230,7 +9284,7 @@ msgstr "Preklapljanje jezika"
 #. automatically switch the speech synthesizer's language based on the language
 #. of document content being spoken (e.g. text in a web page or word processor).
 #. It appears under a "Language Switching" group heading.
-#: src/orca/guilabels.py:2482
+#: src/orca/guilabels.py:2515
 msgid "Document content"
 msgstr "Vsebina dokumenta"
 
@@ -9238,7 +9292,7 @@ msgstr "Vsebina dokumenta"
 #. automatically switch the speech synthesizer's language based on the language
 #. of UI elements being spoken (e.g. buttons, labels, and menus).
 #. It appears under a "Language Switching" group heading.
-#: src/orca/guilabels.py:2488
+#: src/orca/guilabels.py:2521
 msgid "UI elements"
 msgstr "Elementi up. vmesnika"
 
@@ -9246,7 +9300,7 @@ msgstr "Elementi up. vmesnika"
 #. only switch to languages that the user has explicitly configured a voice for.
 #. When enabled, encountering text in an unconfigured language will not trigger
 #. a voice change. It appears under a "Language Switching" group heading.
-#: src/orca/guilabels.py:2494
+#: src/orca/guilabels.py:2527
 msgid "Limit switching to configured voices"
 msgstr "Omeji preklapljanje na nastavljene glasove"
 
@@ -9254,7 +9308,7 @@ msgstr "Omeji preklapljanje na nastavljene glasove"
 #. pane of the Orca Preferences dialog. On that pane there is a long list of
 #. possible text attributes. The user can select one and then, by using the
 #. Move buttons in this group, adjust when that attribute is spoken by Orca.
-#: src/orca/guilabels.py:2500
+#: src/orca/guilabels.py:2533
 msgid "Adjust selected attribute"
 msgstr "Prilagodi izbrane atribute"
 
@@ -9262,7 +9316,7 @@ msgstr "Prilagodi izbrane atribute"
 #. braille dot or dots should be used to indicate that character(s) being
 #. shown on the braille display have a particular attribute (e.g. bold). The
 #. "indicator" can be chosen from among: None, Dot 7, Dot 8, Dots 7 and 8.
-#: src/orca/guilabels.py:2506
+#: src/orca/guilabels.py:2539
 msgid "Braille Indicator"
 msgstr "Brajev kazalnik"
 
@@ -9272,7 +9326,7 @@ msgstr "Brajev kazalnik"
 #. button, move that attribute down one line in the list. The ordering in the
 #. list is important as Orca will speak the selected text attributes in the
 #. given order.
-#: src/orca/guilabels.py:2514
+#: src/orca/guilabels.py:2547
 msgid "Move down one"
 msgstr "Premakni eno navzdol"
 
@@ -9282,7 +9336,7 @@ msgstr "Premakni eno navzdol"
 #. button, move that attribute up one line in the list. The ordering in the list
 #. is important as Orca will speak the selected text attributes in the given
 #. order.
-#: src/orca/guilabels.py:2522
+#: src/orca/guilabels.py:2555
 msgid "Move up one"
 msgstr "Premakni eno navzgor"
 
@@ -9292,7 +9346,7 @@ msgstr "Premakni eno navzgor"
 #. button, move that attribute to the bottom of the list. The ordering in the
 #. list is important as Orca will speak the selected text attributes in the
 #. given order.
-#: src/orca/guilabels.py:2530
+#: src/orca/guilabels.py:2563
 msgid "Move to bottom"
 msgstr "Premakni na dno"
 
@@ -9302,31 +9356,31 @@ msgstr "Premakni na dno"
 #. button, move that attribute to the top of the list. The ordering in the list
 #. is important as Orca will speak the selected text attributes in the given
 #. order.
-#: src/orca/guilabels.py:2538
+#: src/orca/guilabels.py:2571
 msgid "Move to top"
 msgstr "Premakni na vrh"
 
 #. Translators: This is a label for a group of widgets associated with how Orca
 #. will present text attributes such as bold, underline, italic, font size,
-#: src/orca/guilabels.py:2542
+#: src/orca/guilabels.py:2575
 msgid "Text attributes"
 msgstr "Atributi besedila"
 
 #. Translators: This is the accessible name for a widget in the preferences dialog
 #. that allows the user to reorder text attributes in the list.
-#: src/orca/guilabels.py:2546
+#: src/orca/guilabels.py:2579
 msgid "Reorder"
 msgstr "Prerazvrsti"
 
 #. Translators: This refers to the amount of information Orca provides about a
 #. particular object that receives focus. The choices are Brief and Verbose.
-#: src/orca/guilabels.py:2550
+#: src/orca/guilabels.py:2583
 msgid "Verbosity"
 msgstr "Razločnost"
 
 #. Translators: This refers to the amount of information Orca provides about a
 #. particular object that receives focus.
-#: src/orca/guilabels.py:2554
+#: src/orca/guilabels.py:2587
 msgid "Ver_bose"
 msgstr "_Podrobno"
 
@@ -9334,14 +9388,14 @@ msgstr "_Podrobno"
 #. will speak regardless of which voice (Default, Hyperlink, System, Uppercase)
 #. is being used. For instance, Orca can speak numbers as individual digits
 #. (e.g. 123 as 1 2 3) or as a whole (e.g. 123 as one hundred and twenty three).
-#: src/orca/guilabels.py:2560
+#: src/orca/guilabels.py:2593
 msgid "Global Voice Settings"
 msgstr "Splošne nastavitve glasu"
 
 #. Translators: If this setting is enabled, 123 will be spoken as the individual
 #. digits 1 2 3; otherwise, it will be sent to the synthesizer and (likely)
 #. spoken as one hundred and twenty three.
-#: src/orca/guilabels.py:2565
+#: src/orca/guilabels.py:2598
 msgid "Speak _numbers as digits"
 msgstr "Izgovori _števila kot števke"
 
@@ -9353,21 +9407,21 @@ msgstr "Izgovori _števila kot števke"
 #. system -- each of which can be configured by the user to sound the way he/she
 #. finds most helpful. This string is displayed in the label for the group of
 #. all of the controls associated with configuring a particular voice type.
-#: src/orca/guilabels.py:2575
+#: src/orca/guilabels.py:2608
 msgid "Voice Type Settings"
 msgstr "Nastavitve vrste glasu"
 
 #. Translators: This is the label for a widget from which the user can select
 #. which speech synthesis system Orca should use. Examples of speech synthesis
 #. systems include Speech Dispatcher and Spiel.
-#: src/orca/guilabels.py:2580
+#: src/orca/guilabels.py:2613
 msgid "Speech _system:"
 msgstr "Govorni _sistem:"
 
 #. Translators: This is the label for a widget from which the user can select
 #. which speech synthesizer Orca should use. Examples of speech synthesizers
 #. include eSpeak, Festival, and Pico.
-#: src/orca/guilabels.py:2585
+#: src/orca/guilabels.py:2618
 msgid "Speech synthesi_zer:"
 msgstr "Sinte_za govora:"
 
@@ -9378,45 +9432,45 @@ msgstr "Sinte_za govora:"
 #. or play a tone (which Speech Dispatcher refers to as a sound 'icon'). Orca
 #. refers to these things as 'capitalization style'. This string is the text of
 #. the label through which users can choose which of style they would prefer.
-#: src/orca/guilabels.py:2594
+#: src/orca/guilabels.py:2627
 msgid "Capitalization style"
 msgstr "Slog velikih začetnic"
 
 #. Translators: This is the label for a widget from which the user can select
 #. the language of the speech synthesizer.
-#: src/orca/guilabels.py:2598
+#: src/orca/guilabels.py:2631
 msgid "_Language:"
 msgstr "_Jezik:"
 
 #. Translators: This is the label for a widget from which the user can select
 #. which voice from the current speech synthesizer should be used. Often voices
 #. have human names such as "Allison". Hence the use of the term person.
-#: src/orca/guilabels.py:2603
+#: src/orca/guilabels.py:2636
 msgid "_Person:"
 msgstr "_Oseba:"
 
 #. Translators: This is the label for a widget from which the user can set the
 #. speaking rate of the current voice.
-#: src/orca/guilabels.py:2607
+#: src/orca/guilabels.py:2640
 msgid "_Rate:"
 msgstr "Hit_rost:"
 
 #. Translators: This is the label for a widget from which the user can set the
 #. pitch of the current voice.
-#: src/orca/guilabels.py:2611
+#: src/orca/guilabels.py:2644
 msgid "Pi_tch:"
 msgstr "_Višina:"
 
 #. Translators: This is the label for a widget from which the user can set the
 #. volume of the current voice.
-#: src/orca/guilabels.py:2615
+#: src/orca/guilabels.py:2648
 msgid "Vo_lume:"
 msgstr "G_lasnost:"
 
 #. Translators: This is the label for a widget from which the user can set the
 #. inflection (pitch range) of the current voice. More inflection means the voice
 #. varies its pitch more when speaking; less inflection means it sounds more monotone.
-#: src/orca/guilabels.py:2620
+#: src/orca/guilabels.py:2653
 msgid "_Inflection:"
 msgstr "_Intonacija:"
 
@@ -9428,18 +9482,18 @@ msgstr "_Intonacija:"
 #. system -- each of which can be configured by the user to sound the way he/she
 #. finds most helpful. This string is displayed in the label for the combo box
 #. in which the user selects a voice type to configure.
-#: src/orca/guilabels.py:2630
+#: src/orca/guilabels.py:2663
 msgid "_Voice type:"
 msgstr "Vrsta _glasu:"
 
 #. Translators: This refers to the voice used by Orca by default.
-#: src/orca/guilabels.py:2633
+#: src/orca/guilabels.py:2666
 msgid "Default"
 msgstr "Privzeto"
 
 #. Translators: This refers to the voice used by Orca when presenting one or more
 #. characters which are part of a hyperlink.
-#: src/orca/guilabels.py:2637
+#: src/orca/guilabels.py:2670
 msgid "Hyperlink"
 msgstr "Hiperpovezava"
 
@@ -9449,13 +9503,13 @@ msgstr "Hiperpovezava"
 #. indicate the presence of the red squiggly line found under a spelling error;
 #. Orca might say "3 of 6" when a user Tabs into a list of six items and the
 #. third item is selected. And so on.
-#: src/orca/guilabels.py:2645
+#: src/orca/guilabels.py:2678
 msgid "System"
 msgstr "Sistem"
 
 #. Translators: This refers to the voice used by Orca when presenting one or more
 #. characters which is written in uppercase.
-#: src/orca/guilabels.py:2649
+#: src/orca/guilabels.py:2682
 msgid "Uppercase"
 msgstr "Velike črke"
 
@@ -9464,7 +9518,7 @@ msgstr "Velike črke"
 #. Super+M, but it works in all desktop environments. This string is the title
 #. of the dialog that contains the list of notification messages. The string
 #. substitution is for the number of messages in the list.
-#: src/orca/guilabels.py:2660
+#: src/orca/guilabels.py:2693
 #, python-format
 msgid "%d notification"
 msgid_plural "%d notifications"
@@ -12330,16 +12384,23 @@ msgstr "Nekatera"
 msgid "Punctuation level set to some."
 msgstr "Izgovarjanje ločil je omejeno na izgovorjavo nekaterih."
 
+#. Translators: Orca lets users customize screen reader settings for a specific
+#. application. This message is presented when the user asks to open those
+#. preferences but Orca cannot identify the current application.
+#: src/orca/messages.py:1870
+msgid "Cannot open preferences for an unknown application."
+msgstr "Nastavitev za neznani program ni možno odpreti."
+
 #. Translators: This message is presented to the user when Orca's preferences
 #. have been reloaded.
-#: src/orca/messages.py:1869
+#: src/orca/messages.py:1874
 msgid "Screen reader settings reloaded."
 msgstr "Nastavitve zaslonskega bralnika so ponovno naložene."
 
 #. Translators: Orca has a dedicated command to speak the currently-selected
 #. text. This message is spoken by Orca before speaking the text which is
 #. selected. The string substitution is for the selected text.
-#: src/orca/messages.py:1874
+#: src/orca/messages.py:1879
 #, python-format
 msgid "Selected text is: %s"
 msgstr "Izbrano besedilo je: %s"
@@ -12349,7 +12410,7 @@ msgstr "Izbrano besedilo je: %s"
 #. large string. Therefore, if the text which has just been deleted from a
 #. document matches the previously-selected contents, Orca will indicate that
 #. fact instead of presenting the full string which was just deleted.
-#: src/orca/messages.py:1881
+#: src/orca/messages.py:1886
 msgid "Selection deleted."
 msgstr "Izbira je izbrisana."
 
@@ -12361,14 +12422,14 @@ msgstr "Izbira je izbrisana."
 #. and then pressed Ctrl+Z to undo that deletion). In this instance, Orca
 #. will indicate the restoration rather than presenting the full string
 #. which was just inserted.
-#: src/orca/messages.py:1891
+#: src/orca/messages.py:1896
 msgid "Selection restored."
 msgstr "Izbira je obnovljena."
 
 #. Translators: This message is presented to the user when text had been
 #. selected in a document and no longer is, e.g. as the result of navigating
 #. without holding down the shift key.
-#: src/orca/messages.py:1896
+#: src/orca/messages.py:1901
 msgid "Text unselected."
 msgstr "Neizbrano besedilo."
 
@@ -12376,7 +12437,7 @@ msgstr "Neizbrano besedilo."
 #. current object in pixels. This string refers to the brief/non-verbose output
 #. presented in response to the command. The string substitutions are all for
 #. quantities (in pixels).
-#: src/orca/messages.py:1902
+#: src/orca/messages.py:1907
 #, python-format
 msgid "Size: %d, %d. Location: %d, %d."
 msgstr "Velikost: %d, %d. Mesto: %d, %d."
@@ -12385,20 +12446,20 @@ msgstr "Velikost: %d, %d. Mesto: %d, %d."
 #. current object in pixels. This string refers to the full/verbose output
 #. presented in response to the command. The string substitutions are all for
 #. quantities (in pixels).
-#: src/orca/messages.py:1908
+#: src/orca/messages.py:1913
 #, python-format
 msgid "Width: %d. Height: %d. %d from left. %d from top."
 msgstr "Širina: %d. Višina: %d. %d z leve. %d od vrha."
 
 #. Translators: This message is presented to the user when speech synthesis
 #. has been temporarily turned off.
-#: src/orca/messages.py:1912
+#: src/orca/messages.py:1917
 msgid "Speech disabled."
 msgstr "Govor je onemogočen."
 
 #. Translators: This message is presented to the user when speech synthesis
 #. has been turned back on.
-#: src/orca/messages.py:1916
+#: src/orca/messages.py:1921
 msgid "Speech enabled."
 msgstr "Govor je omogočen."
 
@@ -12407,7 +12468,7 @@ msgstr "Govor je omogočen."
 #. including the braille dots and the text characters they correspond to. This
 #. message is presented to the user when the on-screen braille display has been
 #. turned on.
-#: src/orca/messages.py:1923
+#: src/orca/messages.py:1928
 msgid "On-screen braille enabled."
 msgstr "Brajica na zalonu je omogočena."
 
@@ -12416,21 +12477,21 @@ msgstr "Brajica na zalonu je omogočena."
 #. including the braille dots and the text characters they correspond to. This
 #. message is presented to the user when the on-screen braille display has been
 #. turned off.
-#: src/orca/messages.py:1930
+#: src/orca/messages.py:1935
 msgid "On-screen braille disabled."
 msgstr "Brajica na zalonu je onemogočena."
 
 #. Translators: The on-screen speech display is a graphical window that displays a
 #. scrolling log of all text spoken by the screen reader. This message is presented
 #. to the user when the on-screen speech display has been turned on.
-#: src/orca/messages.py:1935
+#: src/orca/messages.py:1940
 msgid "On-screen speech enabled."
 msgstr "Prikaz govora na zaslonu je omogočen."
 
 #. Translators: The on-screen speech display is a graphical window that displays a
 #. scrolling log of all text spoken by the screen reader. This message is presented
 #. to the user when the on-screen speech display has been turned off.
-#: src/orca/messages.py:1940
+#: src/orca/messages.py:1945
 msgid "On-screen speech disabled."
 msgstr "Prikaz govora na zaslonu je onemogočen."
 
@@ -12447,7 +12508,7 @@ msgstr "Prikaz govora na zaslonu je onemogočen."
 #. resume working. This string is the message Orca presents when sleep mode is
 #. disabled by the user. The string substitution is the name of the application.
 #. For example "Sleep mode disabled for VirtualBox."
-#: src/orca/messages.py:1955
+#: src/orca/messages.py:1960
 #, python-format
 msgid "Sleep mode disabled for %s."
 msgstr "Za program %s je nedejaven način onemogočen."
@@ -12465,48 +12526,82 @@ msgstr "Za program %s je nedejaven način onemogočen."
 #. resume working. This string is the message Orca presents when sleep mode is
 #. enabled by the user. The string substitution is the name of the application.
 #. For example "Sleep mode enabled for VirtualBox."
-#: src/orca/messages.py:1970
+#: src/orca/messages.py:1975
 #, python-format
 msgid "Sleep mode enabled for %s."
 msgstr "Za program %s je nedejaven način omogočen."
 
+#. Translators: Orca has a sleep mode which causes Orca to essentially behave as
+#. if it were not running for a given application. Some use cases include self-
+#. voicing apps with associated commands (e.g. ChromeVox) and VMs. In the former
+#. case, the self-voicing app is expected to provide all needed commands as well
+#. as speech and braille. In the latter case, we want to ensure that Orca's
+#. commands and speech/braille do not interfere with that of the VM and any
+#. screen reader being used in that VM. Thus when an application is being used
+#. in sleep mode, nearly all Orca commands become unbound/free, and nothing is
+#. spoken or brailled. But if the user toggles sleep mode off or switches to
+#. another application window, Orca commands, speech, and braille immediately
+#. resume working. This string is the message Orca presents when sleep mode is
+#. disabled by the user and Orca cannot identify the application because it
+#. provides no accessibility information.
+#: src/orca/messages.py:1990
+msgid "Sleep mode disabled for an unknown application."
+msgstr "Za neznan program je nedejaven način onemogočen."
+
+#. Translators: Orca has a sleep mode which causes Orca to essentially behave as
+#. if it were not running for a given application. Some use cases include self-
+#. voicing apps with associated commands (e.g. ChromeVox) and VMs. In the former
+#. case, the self-voicing app is expected to provide all needed commands as well
+#. as speech and braille. In the latter case, we want to ensure that Orca's
+#. commands and speech/braille do not interfere with that of the VM and any
+#. screen reader being used in that VM. Thus when an application is being used
+#. in sleep mode, nearly all Orca commands become unbound/free, and nothing is
+#. spoken or brailled. But if the user toggles sleep mode off or switches to
+#. another application window, Orca commands, speech, and braille immediately
+#. resume working. This string is the message Orca presents when sleep mode is
+#. enabled by the user and Orca cannot identify the application because it
+#. provides no accessibility information.
+#: src/orca/messages.py:2005
+msgid "Sleep mode enabled for an unknown application."
+msgstr "Za neznan program je nedejaven način omogočen."
+
 #. Translators: This string announces speech rate change.
-#: src/orca/messages.py:1973
+#: src/orca/messages.py:2008
 msgid "faster."
 msgstr "hitreje."
 
 #. Translators: This string announces speech rate change.
-#: src/orca/messages.py:1976
+#: src/orca/messages.py:2011
 msgid "slower."
 msgstr "počasneje."
 
 #. Translators: This string announces speech pitch change.
-#: src/orca/messages.py:1979
+#: src/orca/messages.py:2014
 msgid "higher."
 msgstr "višje."
 
 #. Translators: This string announces speech pitch change.
-#: src/orca/messages.py:1982
+#: src/orca/messages.py:2017
 msgid "lower."
 msgstr "nižje."
 
 #. Translators: This string announces speech volume change.
-#: src/orca/messages.py:1985
+#: src/orca/messages.py:2020
 msgid "louder."
 msgstr "glasneje."
 
 #. Translators: This string announces speech volume change.
-#: src/orca/messages.py:1988
+#: src/orca/messages.py:2023
 msgid "softer."
 msgstr "tišje."
 
 #. Translators: This string announces speech inflection (pitch range) change.
-#: src/orca/messages.py:1991
+#: src/orca/messages.py:2026
 msgid "more inflection."
 msgstr "Višja intonacija."
 
 #. Translators: This string announces speech inflection (pitch range) change.
-#: src/orca/messages.py:1994
+#: src/orca/messages.py:2029
 msgid "less inflection."
 msgstr "Nižja intonacija."
 
@@ -12515,7 +12610,7 @@ msgstr "Nižja intonacija."
 #. applications and reads content. The two levels are "brief" and "verbose".
 #. The following string is a message spoken to the user upon toggling
 #. this setting via command.
-#: src/orca/messages.py:2001
+#: src/orca/messages.py:2036
 msgctxt "Speech"
 msgid "Verbosity level: brief"
 msgstr "Raven podrobnosti: kratko"
@@ -12525,25 +12620,25 @@ msgstr "Raven podrobnosti: kratko"
 #. applications and reads content. The two levels are "brief" and "verbose".
 #. The following string is a message spoken to the user upon toggling
 #. this setting via command.
-#: src/orca/messages.py:2008
+#: src/orca/messages.py:2043
 msgctxt "Speech"
 msgid "Verbosity level: verbose"
 msgstr "Raven podrobnosti: podrobno"
 
 #. Translators: This message is presented to the user when Orca is launched.
-#: src/orca/messages.py:2011
+#: src/orca/messages.py:2046
 msgid "Screen reader on."
 msgstr "Zaslonski bralnik je omogočen."
 
 #. Translators: This message is presented to the user when Orca is quit.
-#: src/orca/messages.py:2014
+#: src/orca/messages.py:2049
 msgid "Screen reader off."
 msgstr "Zaslonski bralnik je onemogočen."
 
 #. Translators: Orca has a command to present the contents of the status bar.
 #. This is a brief message which will be presented if Orca cannot find the
 #. status bar (e.g. because there isn't one).
-#: src/orca/messages.py:2019
+#: src/orca/messages.py:2054
 msgctxt "status bar"
 msgid "Not found"
 msgstr "Ni mogoče najti"
@@ -12551,7 +12646,7 @@ msgstr "Ni mogoče najti"
 #. Translators: Orca has a command to present the contents of the status bar.
 #. This is a detailed message which will be presented if Orca cannot find the
 #. status bar (e.g. because there isn't one).
-#: src/orca/messages.py:2024
+#: src/orca/messages.py:2059
 msgid "Status bar not found"
 msgstr "Vrstice stanja ni mogoče najti"
 
@@ -12559,7 +12654,7 @@ msgstr "Vrstice stanja ni mogoče najti"
 #. window and then move focus to that text.  For example, they may want to find
 #. the "OK" button.  This message lets them know a string they were searching
 #. for was not found.
-#: src/orca/messages.py:2030
+#: src/orca/messages.py:2065
 msgid "string not found"
 msgstr "niza ni mogoče najti"
 
@@ -12567,7 +12662,7 @@ msgstr "niza ni mogoče najti"
 #. a document or other container by object type. H moves you to the next heading,
 #. Shift H to the previous heading, T to the next table, and so on. This message
 #. is presented when the user disables the structural navigation feature of Orca.
-#: src/orca/messages.py:2036
+#: src/orca/messages.py:2071
 msgid "Structural navigation disabled"
 msgstr "Strukturno krmarjenje onemogočeno"
 
@@ -12576,7 +12671,7 @@ msgstr "Strukturno krmarjenje onemogočeno"
 #. Shift H to the previous heading, T to the next table, and so on. This message
 #. is presented when the user enables the structural navigation feature for
 #. navigating within the current document.
-#: src/orca/messages.py:2043
+#: src/orca/messages.py:2078
 msgid "Document mode"
 msgstr "Način dokumenta"
 
@@ -12585,7 +12680,7 @@ msgstr "Način dokumenta"
 #. Shift H to the previous heading, T to the next table, and so on. This message
 #. is presented when the user enables the structural navigation feature for
 #. navigating within the GUI of the current application.
-#: src/orca/messages.py:2050
+#: src/orca/messages.py:2085
 msgid "GUI mode"
 msgstr "Način grafičnega vmesnika"
 
@@ -12595,7 +12690,7 @@ msgstr "Način grafičnega vmesnika"
 #. type, such as from link to link, or from heading to heading, or from form
 #. field to form field. This is a brief message which will be presented to the
 #. user if the desired structural navigation object could not be found.
-#: src/orca/messages.py:2058
+#: src/orca/messages.py:2093
 msgctxt "structural navigation"
 msgid "Not found"
 msgstr "Predmeta ni mogoče najti"
@@ -12608,7 +12703,7 @@ msgstr "Predmeta ni mogoče najti"
 #. the AtspiCollection interface. If an object claims to not support that
 #. interface, Orca will present this message to the user to indicate that
 #. structural navigation is not available. This is the detailed version.
-#: src/orca/messages.py:2068
+#: src/orca/messages.py:2103
 msgid "Not supported for this location."
 msgstr "Za to lokacijo ni podprto."
 
@@ -12620,13 +12715,13 @@ msgstr "Za to lokacijo ni podprto."
 #. the AtspiCollection interface. If an object claims to not support that
 #. interface, Orca will present this message to the user to indicate that
 #. structural navigation is not available. This is the brief version.
-#: src/orca/messages.py:2078
+#: src/orca/messages.py:2113
 msgctxt "structural navigation"
 msgid "Not supported"
 msgstr "Ni podprto"
 
 #. Translators: This message describes the (row, col) position of a table cell.
-#: src/orca/messages.py:2081
+#: src/orca/messages.py:2116
 #, python-format
 msgid "Row %(row)d, column %(column)d."
 msgstr "Vrstica %(row)d, stolpec %(column)d."
@@ -12634,93 +12729,93 @@ msgstr "Vrstica %(row)d, stolpec %(column)d."
 #. Translators: When users are navigating a table, they sometimes want the entire
 #. row of a table read; other times they want just the current cell presented.
 #. This string is a message presented to the user when this setting is toggled.
-#: src/orca/messages.py:2086
+#: src/orca/messages.py:2121
 msgid "Speak cell"
 msgstr "Izgovori celico"
 
 #. Translators: When users are navigating a table, they sometimes want the entire
 #. row of a table read; other times they want just the current cell presented.
 #. This string is a message presented to the user when this setting is toggled.
-#: src/orca/messages.py:2091
+#: src/orca/messages.py:2126
 msgid "Speak row"
 msgstr "Izgovori vrstico"
 
 #. Translators: a uniform table is one in which each table cell occupies one row
 #. and one column (i.e. a perfect grid). In contrast, a non-uniform table is one
 #. in which at least one table cell occupies more than one row and/or column.
-#: src/orca/messages.py:2096
+#: src/orca/messages.py:2131
 msgid "Non-uniform"
 msgstr "Neenotna razpredelnica"
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. If the user gives a table navigation command but is not in a
 #. table, presents this message.
-#: src/orca/messages.py:2101
+#: src/orca/messages.py:2136
 msgid "Not in a table."
 msgstr "Ni v razpredelnici."
 
 #. Translators: Orca has commands for navigating within a table, e.g. to the
 #. next cell in a given direction. This string is the message that will be
 #. presented when those commands are disabled.
-#: src/orca/messages.py:2106
+#: src/orca/messages.py:2141
 msgid "Table navigation disabled."
 msgstr "Krmarjenje po razpredelnici je onemogočeno."
 
 #. Translators: Orca has commands for navigating within a table, e.g. to the
 #. next cell in a given direction. This string is the message that will be
 #. presented when those commands are enabled.
-#: src/orca/messages.py:2111
+#: src/orca/messages.py:2146
 msgid "Table navigation enabled."
 msgstr "Krmarjenje po razpredelnici je omogočeno."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This string is presented when entering that mode.
-#: src/orca/messages.py:2115
+#: src/orca/messages.py:2150
 msgid "MathCAT on."
 msgstr "MathCAT vključen."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This string is presented when leaving that mode.
-#: src/orca/messages.py:2119
+#: src/orca/messages.py:2154
 msgid "MathCAT off."
 msgstr "MathCAT izključen."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This is presented when the user tries to enter
 #. math navigation but is not on a math element.
-#: src/orca/messages.py:2124
+#: src/orca/messages.py:2159
 msgid "Not in math."
 msgstr "Ni v matematiki."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This hint is presented when the user reaches the
 #. edge of the expression and cannot move further in the current direction.
-#: src/orca/messages.py:2129
+#: src/orca/messages.py:2164
 msgid "Press Escape to exit."
 msgstr " Za izhod pritisnite ubežnico (tipko Esc)."
 
 #. Translators: This is a message presented to users when the columns in a table
 #. have been reordered.
-#: src/orca/messages.py:2133
+#: src/orca/messages.py:2168
 msgid "Columns reordered"
 msgstr "Stolpci so prerazporejeni"
 
 #. Translators: This is a message presented to users when the rows in a table
 #. have been reordered.
-#: src/orca/messages.py:2137
+#: src/orca/messages.py:2172
 msgid "Rows reordered"
 msgstr "Vrstice so prerazporejene"
 
 #. Translators: this is in reference to a column in a table. The substitution
 #. is the index (e.g. the first column is "column 1").
-#: src/orca/messages.py:2141
+#: src/orca/messages.py:2176
 #, python-format
 msgid "column %d"
 msgstr "stolpec %d"
 
 #. Translators: this is in reference to a column in a table. If the user is in
 #. the first column of a table with five columns, the position is "column 1 of 5"
-#: src/orca/messages.py:2145
+#: src/orca/messages.py:2180
 #, python-format
 msgid "column %(index)d of %(total)d"
 msgstr "stolpec %(index)d od %(total)d"
@@ -12728,21 +12823,21 @@ msgstr "stolpec %(index)d od %(total)d"
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the cell below the current cell and is already in the last row.
-#: src/orca/messages.py:2150
+#: src/orca/messages.py:2185
 msgid "Bottom of column."
 msgstr "Dno stolpca."
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the cell above the current cell and is already in the first row.
-#: src/orca/messages.py:2155
+#: src/orca/messages.py:2190
 msgid "Top of column."
 msgstr "Vrh stolpca."
 
 #. Translators: this message is spoken to announce that a table column just became
 #. selected (e.g as a result of navigation via Shift + Arrows). The string substitution
 #. is the column label (e.g. "B").
-#: src/orca/messages.py:2160
+#: src/orca/messages.py:2195
 #, python-format
 msgid "Column %s selected"
 msgstr "Stolpec %s je izbran"
@@ -12752,7 +12847,7 @@ msgstr "Stolpec %s je izbran"
 #. string substitution is the label of the first column in the range. The second string
 #. substitution is the label in the last column in the range. An example message for
 #. Calc would be "Columns B through F selected".
-#: src/orca/messages.py:2167
+#: src/orca/messages.py:2202
 #, python-format
 msgid "Columns %s through %s selected"
 msgstr "Stolpci med %s in %s so izbrani"
@@ -12762,7 +12857,7 @@ msgstr "Stolpci med %s in %s so izbrani"
 #. string substitution is the label of the first column in the range. The second string
 #. substitution is the label in the last column in the range. An example message for
 #. Calc would be "Columns B through F unselected".
-#: src/orca/messages.py:2174
+#: src/orca/messages.py:2209
 #, python-format
 msgid "Columns %s through %s unselected"
 msgstr "Stolpci med %s in %s sedaj niso izbrani"
@@ -12770,21 +12865,21 @@ msgstr "Stolpci med %s in %s sedaj niso izbrani"
 #. Translators: this message is spoken to announce that a table column just became
 #. unselected (e.g as a result of navigation via Shift + Arrows). The string substitution
 #. is the column label (e.g. "B").
-#: src/orca/messages.py:2179
+#: src/orca/messages.py:2214
 #, python-format
 msgid "Column %s unselected"
 msgstr "Stolpec %s sedaj ni izbran"
 
 #. Translators: this is in reference to a row in a table. The substitution is
 #. the index (e.g. the first row is "row 1").
-#: src/orca/messages.py:2183
+#: src/orca/messages.py:2218
 #, python-format
 msgid "row %d"
 msgstr "vrstica %d"
 
 #. Translators: this is in reference to a row in a table. If the user is in the
 #. the first row of a table with five rows, the position is "row 1 of 5"
-#: src/orca/messages.py:2187
+#: src/orca/messages.py:2222
 #, python-format
 msgid "row %(index)d of %(total)d"
 msgstr "vrstica %(index)d od %(total)d"
@@ -12792,46 +12887,46 @@ msgstr "vrstica %(index)d od %(total)d"
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the left of the current cell and is already in the first column.
-#: src/orca/messages.py:2192
+#: src/orca/messages.py:2227
 msgid "Beginning of row."
 msgstr "Začetek vrstice."
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the right of the current cell and is already in the last column.
-#: src/orca/messages.py:2197
+#: src/orca/messages.py:2232
 msgid "End of row."
 msgstr "Konec vrstice."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. deleted a table row.
-#: src/orca/messages.py:2201
+#: src/orca/messages.py:2236
 msgid "Row deleted."
 msgstr "Vrstica je izbrisana."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. deleted the last row of a table.
-#: src/orca/messages.py:2205
+#: src/orca/messages.py:2240
 msgid "Last row deleted."
 msgstr "Zadnja vrstica je izbrisana."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. inserted a table row.
-#: src/orca/messages.py:2209
+#: src/orca/messages.py:2244
 msgid "Row inserted."
 msgstr "Vrstica je vstavljena."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. inserted a table row at the end of the table. This typically happens when the
 #. user presses Tab from within the last cell of the table.
-#: src/orca/messages.py:2214
+#: src/orca/messages.py:2249
 msgid "Row inserted at the end of the table."
 msgstr "Vrstica je vstavljena na koncu razpredelnice."
 
 #. Translators: this message is spoken to announce that a table row just became selected
 #. (e.g as a result of navigation via Shift + Arrows). The string substitution is the row
 #. label (e.g. "2").
-#: src/orca/messages.py:2219
+#: src/orca/messages.py:2254
 #, python-format
 msgid "Row %s selected"
 msgstr "Vrstica %s je izbrana"
@@ -12841,7 +12936,7 @@ msgstr "Vrstica %s je izbrana"
 #. string substitution is the label of the first row in the range. The second string
 #. substitution is the label of the last row in the range. An example message for
 #. Calc would be "Rows 2 through 10 selected".
-#: src/orca/messages.py:2226
+#: src/orca/messages.py:2261
 #, python-format
 msgid "Rows %s through %s selected"
 msgstr "Vrstice med %s in %s so izbrane"
@@ -12851,7 +12946,7 @@ msgstr "Vrstice med %s in %s so izbrane"
 #. string substitution is the label of the first row in the range. The second string
 #. substitution is the label of the last row in the range. An example message for
 #. Calc would be "Rows 2 through 10 unselected".
-#: src/orca/messages.py:2233
+#: src/orca/messages.py:2268
 #, python-format
 msgid "Rows %s through %s unselected"
 msgstr "Vrstice med %s in %s sedaj niso izbrane"
@@ -12859,21 +12954,21 @@ msgstr "Vrstice med %s in %s sedaj niso izbrane"
 #. Translators: this message is spoken to announce that a table row just became
 #. unselected (e.g as a result of navigation via Shift + Arrows). The string
 #. substitution is the row label (e.g. "2").
-#: src/orca/messages.py:2238
+#: src/orca/messages.py:2273
 #, python-format
 msgid "Row %s unselected"
 msgstr "Vrstica %s sedaj ni izbrana"
 
 #. Translators: when the user selects (highlights) text in a document, Orca lets
 #. them know.
-#: src/orca/messages.py:2242
+#: src/orca/messages.py:2277
 msgctxt "text"
 msgid "selected"
 msgstr "izbrano"
 
 #. Translators: when the user unselects (un-highlights) text in a document, Orca
 #. lets them know.
-#: src/orca/messages.py:2246
+#: src/orca/messages.py:2281
 msgctxt "text"
 msgid "unselected"
 msgstr "neizbrano"
@@ -12881,47 +12976,47 @@ msgstr "neizbrano"
 #. Translators: Orca has a feature to speak the time when the user presses a
 #. shortcut key. This is one of the alternative formats that the user may wish
 #. it to be presented with.
-#: src/orca/messages.py:2251
+#: src/orca/messages.py:2286
 msgid "%H hours, %M minutes and %S seconds"
 msgstr "%H ur, %M minut in %S sekund"
 
 #. Translators: Orca has a feature to speak the time when the user presses a
 #. shortcut key. This is one of the alternative formats that the user may wish
 #. it to be presented with.
-#: src/orca/messages.py:2256
+#: src/orca/messages.py:2291
 msgid "%H hours and %M minutes"
 msgstr "%H ur in %M minut"
 
 #. Translators: this is information about a unicode character reported to the
 #. user.  The value is the unicode number value of this character in hex.
-#: src/orca/messages.py:2260
+#: src/orca/messages.py:2295
 #, python-format
 msgid "Unicode %s"
 msgstr "Unicode %s"
 
 #. Translators: This string is presented when an application's undo command is
 #. used in a document resulting in a change to that document's contents.
-#: src/orca/messages.py:2264
+#: src/orca/messages.py:2299
 msgctxt "command"
 msgid "undo"
 msgstr "razveljavi"
 
 #. Translators: This string is presented when an application's redo command is
 #. used in a document resulting in a change to that document's contents.
-#: src/orca/messages.py:2268
+#: src/orca/messages.py:2303
 msgctxt "command"
 msgid "redo"
 msgstr "ponovno uveljavi"
 
 #. Translators: This message presents the Orca version number.
-#: src/orca/messages.py:2271
+#: src/orca/messages.py:2306
 #, python-format
 msgid "Screen reader version %s."
 msgstr "Različica zaslonskega bralnika %s"
 
 #. Translators: This is presented when the user has navigated to a line with only
 #. whitespace characters (space, tab, etc.) on it.
-#: src/orca/messages.py:2275
+#: src/orca/messages.py:2310
 msgid "white space"
 msgstr "prazen prostor"
 
@@ -12929,7 +13024,7 @@ msgstr "prazen prostor"
 #. top of a page or list is reached without that object being found, we "wrap" to
 #. the bottom and continue looking upwards. We need to inform the user when this
 #. is taking place.
-#: src/orca/messages.py:2281
+#: src/orca/messages.py:2316
 msgid "Wrapping to bottom."
 msgstr "Prelom na dnu."
 
@@ -12937,21 +13032,21 @@ msgstr "Prelom na dnu."
 #. bottom of a page or list is reached without that object being found, we "wrap"
 #. to the top and continue looking downwards. We need to inform the user when
 #. this is taking place.
-#: src/orca/messages.py:2287
+#: src/orca/messages.py:2322
 msgid "Wrapping to top."
 msgstr "Prelom na vrhu."
 
 #. Translators, normally layered panes and tables have items in them. Thus it is
 #. noteworthy when this is not the case. This message is presented to the user to
 #. indicate the current layered pane or table contains zero items.
-#: src/orca/messages.py:2292
+#: src/orca/messages.py:2327
 msgid "0 items"
 msgstr "0 predmetov"
 
 #. Translators: The cell here refers to a cell within a table within a
 #. document. We need to announce when the cell occupies or "spans" more
 #. than a single row and/or column.
-#: src/orca/messages.py:2303 src/orca/messages.py:2316
+#: src/orca/messages.py:2338 src/orca/messages.py:2351
 #, python-format
 msgid "Cell spans %d row"
 msgid_plural "Cell spans %d rows"
@@ -12961,7 +13056,7 @@ msgstr[2] "Celica je razširjena preko %d vrstic"
 msgstr[3] "Celica je razširjena preko %d vrstic"
 
 #. Translators: this represents the number of columns in a table.
-#: src/orca/messages.py:2306
+#: src/orca/messages.py:2341
 #, python-format
 msgid " %d column"
 msgid_plural " %d columns"
@@ -12973,7 +13068,7 @@ msgstr[3] "%d stolpci"
 #. Translators: The cell here refers to a cell within a table within a
 #. document. We need to announce when the cell occupies or "spans" more
 #. than a single row and/or column.
-#: src/orca/messages.py:2311
+#: src/orca/messages.py:2346
 #, python-format
 msgid "Cell spans %d column"
 msgid_plural "Cell spans %d columns"
@@ -12983,7 +13078,7 @@ msgstr[2] "Celica je razširjena preko %d stolpcev"
 msgstr[3] "Celica je razširjena preko %d stolpcev"
 
 #. Translators: This message describes the number of characters in a string.
-#: src/orca/messages.py:2325
+#: src/orca/messages.py:2360
 #, python-format
 msgid "%d characters"
 msgid_plural "%d characters"
@@ -12994,7 +13089,7 @@ msgstr[3] "%d znaki"
 
 #. Translators: This message describes the number of characters that were just
 #. selected in a body of text.
-#: src/orca/messages.py:2333
+#: src/orca/messages.py:2368
 #, python-format
 msgid "%d character selected"
 msgid_plural "%d characters selected"
@@ -13005,7 +13100,7 @@ msgstr[3] "Izbrani so %d znaki"
 
 #. Translators: This message describes the number of characters that were just
 #. unselected in a body of text.
-#: src/orca/messages.py:2341
+#: src/orca/messages.py:2376
 #, python-format
 msgid "%d character unselected"
 msgid_plural "%d characters unselected"
@@ -13017,7 +13112,7 @@ msgstr[3] "%d znaki niso izbrani"
 #. Translators: People can enter a string of text that is too wide to be
 #. fully displayed in a spreadsheet cell. This message will be spoken if
 #. such a cell is encountered.
-#: src/orca/messages.py:2350
+#: src/orca/messages.py:2385
 #, python-format
 msgid "%d character too long"
 msgid_plural "%d characters too long"
@@ -13029,7 +13124,7 @@ msgstr[3] "%d znaki predolgo"
 #. Translators: This message informs the user how many unfocused alert and
 #. dialog windows a newly (re)focused application has. It is added at the
 #. end of a braille message containing the app which just claimed focus.
-#: src/orca/messages.py:2359
+#: src/orca/messages.py:2394
 #, python-format
 msgid "(%d dialog)"
 msgid_plural "(%d dialogs)"
@@ -13041,7 +13136,7 @@ msgstr[3] "(%d pogovorna okna)"
 #. Translators: This message informs the user how many unfocused alert and
 #. dialog windows a newly (re)focused application has. It is added at the
 #. end of a spoken message containing the app which just claimed focus.
-#: src/orca/messages.py:2368
+#: src/orca/messages.py:2403
 #, python-format
 msgid "%d unfocused dialog"
 msgid_plural "%d unfocused dialogs"
@@ -13051,7 +13146,7 @@ msgstr[2] "%d pogovorni okni brez pozornosti"
 msgstr[3] "%d pogovorna okna brez pozornosti"
 
 #. Translators: This is the size of a file in bytes
-#: src/orca/messages.py:2375
+#: src/orca/messages.py:2410
 #, python-format
 msgid "%d byte"
 msgid_plural "%d bytes"
@@ -13062,7 +13157,7 @@ msgstr[3] "%d bajti"
 
 #. Translators: This message informs the user hoq many files were found as
 #. a result of a search.
-#: src/orca/messages.py:2383
+#: src/orca/messages.py:2418
 #, python-format
 msgid "%d file found"
 msgid_plural "%d files found"
@@ -13072,7 +13167,7 @@ msgstr[2] "%d najdeni datoteki"
 msgstr[3] "%d najdene datoteke"
 
 #. Translators: This message presents the number of forms in a document.
-#: src/orca/messages.py:2393
+#: src/orca/messages.py:2428
 #, python-format
 msgid "%d form"
 msgid_plural "%d forms"
@@ -13082,7 +13177,7 @@ msgstr[2] "%d obrazca"
 msgstr[3] "%d obrazci"
 
 #. Translators: This message presents the number of headings in a document.
-#: src/orca/messages.py:2403
+#: src/orca/messages.py:2438
 #, python-format
 msgid "%d heading"
 msgid_plural "%d headings"
@@ -13093,7 +13188,7 @@ msgstr[3] "%d naslovi"
 
 #. Translators: This message presents the number of items in a layered pane
 #. or table.
-#: src/orca/messages.py:2411
+#: src/orca/messages.py:2446
 #, python-format
 msgid "%d item"
 msgid_plural "%d items"
@@ -13105,7 +13200,7 @@ msgstr[3] "%d predmeti"
 #. Translators: This message presents the number of landmarks in a document.
 #. ARIA role landmarks are the W3C defined HTML tag attribute 'role' used to
 #. identify important part of webpage like banners, main context, search etc.
-#: src/orca/messages.py:2423
+#: src/orca/messages.py:2458
 #, python-format
 msgid "%d landmark"
 msgid_plural "%d landmarks"
@@ -13117,7 +13212,7 @@ msgstr[3] "%d mestne oznake"
 #. Translators: Orca has several commands that search for, and present a list
 #. of, objects based on one or more criteria. This is a message that will be
 #. presented to the user to indicate how many matching items were found.
-#: src/orca/messages.py:2432
+#: src/orca/messages.py:2467
 #, python-format
 msgid "%d item found"
 msgid_plural "%d items found"
@@ -13129,7 +13224,7 @@ msgstr[3] "%d najdeni predmeti"
 #. Translators: This message is presented when a user is navigating within a
 #. series of nested blockquotes, such as can be seen in deep email threads,
 #. and then navigates out of several levels at once.
-#: src/orca/messages.py:2441
+#: src/orca/messages.py:2476
 #, python-format
 msgid "Leaving %d blockquote."
 msgid_plural "Leaving %d blockquotes."
@@ -13140,7 +13235,7 @@ msgstr[3] "Konec %d navedkov."
 
 #. Translators: This message is presented when a user is navigating within a
 #. series of nested lists and then navigates out of several levels at once.
-#: src/orca/messages.py:2449
+#: src/orca/messages.py:2484
 #, python-format
 msgid "Leaving %d list."
 msgid_plural "Leaving %d lists."
@@ -13155,12 +13250,12 @@ msgstr[3] "Konec %d seznamov."
 #. you're currently viewing messages 1-100 out of some huge, unspecified
 #. number. Normally Orca announces "list with n items" when the count is
 #. known. This is the corresponding message for the unknown-count scenario.
-#: src/orca/messages.py:2462
+#: src/orca/messages.py:2497
 msgid "List of unknown size"
 msgstr "Seznam neznane velikosti"
 
 #. Translators: This message describes a bulleted or numbered list.
-#: src/orca/messages.py:2465
+#: src/orca/messages.py:2500
 #, python-format
 msgid "List with %d item"
 msgid_plural "List with %d items"
@@ -13172,7 +13267,7 @@ msgstr[3] "Seznam s skupno %d predmeti"
 #. Translators: This message describes the number of available items in a list which
 #. also contains unavailable items. Available items are those which the user can
 #. navigate to and interact with; unavailable items are insensitive.
-#: src/orca/messages.py:2474
+#: src/orca/messages.py:2509
 #, python-format
 msgid "List with %d available item"
 msgid_plural "List with %d available items"
@@ -13183,7 +13278,7 @@ msgstr[3] "Seznam s %d razpoložljivimi predmeti"
 
 #. Translators: This message describes the number of items of a bulleted or numbered list
 #. that is inside of another list.
-#: src/orca/messages.py:2482
+#: src/orca/messages.py:2517
 #, python-format
 msgid "Nested list with %d item"
 msgid_plural "Nested list with %d items"
@@ -13197,13 +13292,13 @@ msgstr[3] "Gnezden seznam s skupno %d predmeti"
 #. scrolling, adding and/or removing items as the user moves up or down.
 #. Normally Orca announces "feed with n articles" when the count is known.
 #. This is the corresponding message for the unknown-count scenario.
-#: src/orca/messages.py:2494
+#: src/orca/messages.py:2529
 msgid "Feed of unknown size"
 msgstr "Vir neznane velikosti"
 
 #. Translators: This message describes the number of articles (news items,
 #. social media posts, etc.) in a feed.
-#: src/orca/messages.py:2498
+#: src/orca/messages.py:2533
 #, python-format
 msgid "Feed with %d article"
 msgid_plural "Feed with %d articles"
@@ -13212,7 +13307,7 @@ msgstr[1] "Vir s skupno %d prispevkom"
 msgstr[2] "Vir s skupno %d prispevkoma"
 msgstr[3] "Vir s skupno %d prispevki"
 
-#: src/orca/messages.py:2508
+#: src/orca/messages.py:2543
 #, python-format
 msgid "Description list with %d term"
 msgid_plural "Description list with %d terms"
@@ -13223,7 +13318,7 @@ msgstr[3] "Seznam opisov s skupno %d vnosi"
 
 #. Translators: A GtkNotebook (https://docs.gtk.org/gtk4/class.Notebook.html) is an
 #. example of a "tab list". This message describes the tab list to the user.
-#: src/orca/messages.py:2517
+#: src/orca/messages.py:2552
 #, python-format
 msgid "Tab list with %d tab"
 msgid_plural "Tab list with %d tabs"
@@ -13236,7 +13331,7 @@ msgstr[3] "Seznam zavihkov s %d zavihki"
 #. A given term ("dt" element) can have 0 or more values ("dd" elements).
 #. This message presents the number values a particular term has.
 #. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dl
-#: src/orca/messages.py:2527
+#: src/orca/messages.py:2562
 #, python-format
 msgid "%d value"
 msgid_plural "%d values"
@@ -13247,7 +13342,7 @@ msgstr[3] "%d vrednosti"
 
 #. Translators: this represents the number of rows in a mathematical table.
 #. See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-#: src/orca/messages.py:2535
+#: src/orca/messages.py:2570
 #, python-format
 msgid "math table with %d row"
 msgid_plural "math table with %d rows"
@@ -13262,8 +13357,8 @@ msgstr[3] "matematična razpredelnica  %d vrsticami"
 #. which is nested inside another mathematical table.
 #. See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
 #. Translators: this represents the number of columns in a table.
-#: src/orca/messages.py:2538 src/orca/messages.py:2554
-#: src/orca/messages.py:2695
+#: src/orca/messages.py:2573 src/orca/messages.py:2589
+#: src/orca/messages.py:2730
 #, python-format
 msgid "%d column"
 msgid_plural "%d columns"
@@ -13272,7 +13367,7 @@ msgstr[1] "%d stolpec"
 msgstr[2] "%d stolpca"
 msgstr[3] "%d stolpci"
 
-#: src/orca/messages.py:2549
+#: src/orca/messages.py:2584
 #, python-format
 msgid "nested math table with %d row"
 msgid_plural "nested math table with %d rows"
@@ -13283,7 +13378,7 @@ msgstr[3] "gnezdena matematična razpredelnica z %d vrsticami"
 
 #. Translators: This message is presented to inform the user of the number of
 #. messages in a list.
-#: src/orca/messages.py:2564
+#: src/orca/messages.py:2599
 #, python-format
 msgid "%d message.\n"
 msgid_plural "%d messages.\n"
@@ -13294,7 +13389,7 @@ msgstr[3] "%d sporočila.\n"
 
 #. Translators: This message is presented to inform the user of the value of
 #. a slider, progress bar, or other such component.
-#: src/orca/messages.py:2572
+#: src/orca/messages.py:2607
 #, python-format
 msgid "%d percent."
 msgid_plural "%d percent."
@@ -13306,7 +13401,7 @@ msgstr[3] "%d odstotki."
 #. Translators: This message announces the percentage of the document that
 #. has been read. The value is calculated by knowing the index of the current
 #. position divided by the total number of objects on the page.
-#: src/orca/messages.py:2581
+#: src/orca/messages.py:2616
 #, python-format
 msgid "%d percent of document read"
 msgid_plural "%d percent of document read"
@@ -13317,7 +13412,7 @@ msgstr[3] "Prebrani so %d odstotki dokumenta"
 
 #. Translators: this represents a text attribute expressed in pixels, such as
 #. a margin, indentation, font size, etc.
-#: src/orca/messages.py:2589
+#: src/orca/messages.py:2624
 #, python-format
 msgid "%d pixel"
 msgid_plural "%d pixels"
@@ -13329,7 +13424,7 @@ msgstr[3] "%d točke"
 #. Translators: Orca will tell you how many characters are repeated on a line
 #. of text. For example: "22 space characters". The %d is the number and the
 #. %s is the spoken word for the character.
-#: src/orca/messages.py:2599
+#: src/orca/messages.py:2634
 #, python-format
 msgid "%(count)d %(repeatChar)s character"
 msgid_plural "%(count)d %(repeatChar)s characters"
@@ -13340,7 +13435,7 @@ msgstr[3] "%(repeatChar)s %(count)d ponovitve"
 
 #. Translators: This message is presented to indicate the number of selected
 #. objects (e.g. icons) and the total number of those objects.
-#: src/orca/messages.py:2611
+#: src/orca/messages.py:2646
 #, python-format
 msgid "%(index)d of %(total)d item selected"
 msgid_plural "%(index)d of %(total)d items selected"
@@ -13349,7 +13444,7 @@ msgstr[1] "%(index)d od %(total)d izbranega predmeta"
 msgstr[2] "%(index)d od %(total)d izbranih predmetov"
 msgstr[3] "%(index)d od %(total)d izbranih predmetov"
 
-#: src/orca/messages.py:2624
+#: src/orca/messages.py:2659
 #, python-format
 msgid "%d Screen reader command found."
 msgid_plural "%d Screen reader commands found."
@@ -13360,7 +13455,7 @@ msgstr[3] "Najdeni so %d ukazi zaslonskega bralnika."
 
 #. Translators: This message is presented to inform the user of the number of
 #. space characters in a string.
-#: src/orca/messages.py:2634
+#: src/orca/messages.py:2669
 #, python-format
 msgid "%d space"
 msgid_plural "%d spaces"
@@ -13371,7 +13466,7 @@ msgstr[3] "%d presledki"
 
 #. Translators: This message is presented to inform the user of the number of
 #. tab characters in a string.
-#: src/orca/messages.py:2642
+#: src/orca/messages.py:2677
 #, python-format
 msgid "%d tab"
 msgid_plural "%d tabs"
@@ -13381,7 +13476,7 @@ msgstr[2] "%d tabulatorja"
 msgstr[3] "%d tabulatorji"
 
 #. Translators: This message presents the number of tables in a document.
-#: src/orca/messages.py:2652
+#: src/orca/messages.py:2687
 #, python-format
 msgid "%d table"
 msgid_plural "%d tables"
@@ -13394,14 +13489,14 @@ msgstr[3] "%d razpredelnice"
 #. number of rows and the number of columns are unknown. Normally
 #. Orca announces the table dimensions (e.g. "table with 100 rows
 #. 15 columns"). When both counts are unknown, it presents this.
-#: src/orca/messages.py:2664
+#: src/orca/messages.py:2699
 msgid "table of unknown size"
 msgstr "kazalo neznane velikosti"
 
 #. Translators: This message describes a table for which the number of
 #. rows is unknown, but the number of columns is known. This might occur
 #. in a vertically infinitely scrollable table or grid on the web.
-#: src/orca/messages.py:2671
+#: src/orca/messages.py:2706
 #, python-format
 msgid "table with %d column, row count unknown"
 msgid_plural "table with %d columns, row count unknown"
@@ -13413,7 +13508,7 @@ msgstr[3] "razpredelnica s skupno %d stolpci, število vrstic ni znano"
 #. Translators: This message describes a table for which the number of
 #. columns is unknown, but the number of rows is known. This might occur
 #. in a horizontally infinitely scrollable table or grid on the web.
-#: src/orca/messages.py:2684
+#: src/orca/messages.py:2719
 #, python-format
 msgid "table with %d row, column count unknown"
 msgid_plural "table with %d rows, column count unknown"
@@ -13423,7 +13518,7 @@ msgstr[2] "razpredelnica s skupno %d vrsticama, število stolpcev ni znano"
 msgstr[3] "razpredelnica s skupno %d vrsticami, število stolpcev ni znano"
 
 #. Translators: this represents the number of rows in a table.
-#: src/orca/messages.py:2692
+#: src/orca/messages.py:2727
 #, python-format
 msgid "table with %d row"
 msgid_plural "table with %d rows"
@@ -13434,7 +13529,7 @@ msgstr[3] "razpredelnica s skupno %d vrsticami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of seconds.
-#: src/orca/messages.py:2705
+#: src/orca/messages.py:2740
 #, python-format
 msgid "%d second ago"
 msgid_plural "%d seconds ago"
@@ -13445,7 +13540,7 @@ msgstr[3] "Pred %d sekundami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of minutes.
-#: src/orca/messages.py:2713
+#: src/orca/messages.py:2748
 #, python-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
@@ -13456,7 +13551,7 @@ msgstr[3] "Pred %d minutami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of hours.
-#: src/orca/messages.py:2721
+#: src/orca/messages.py:2756
 #, python-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
@@ -13467,7 +13562,7 @@ msgstr[3] "Pred %d urami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of days.
-#: src/orca/messages.py:2729
+#: src/orca/messages.py:2764
 #, python-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
@@ -13478,21 +13573,21 @@ msgstr[3] "Pred %d dnevi"
 
 #. Translators: Orca has a command to report CPU and memory usage levels. This
 #. message presents the amount of memory used and total amount in GB.
-#: src/orca/messages.py:2737
+#: src/orca/messages.py:2772
 #, python-format
 msgid "%(used).1f of %(total).1f GB used."
 msgstr "Uporabljeno %(used).1f od %(total).1f GB."
 
 #. Translators: Orca has a command to report CPU and memory usage levels. This
 #. message presents the amount of memory used and total amount in MB.
-#: src/orca/messages.py:2745
+#: src/orca/messages.py:2780
 #, python-format
 msgid "%(used).1f of %(total).1f MB used."
 msgstr "Uporabljeno %(used).1f od %(total).1f MB."
 
 #. Translators: This message presents the number of unvisited links in a
 #. document.
-#: src/orca/messages.py:2756
+#: src/orca/messages.py:2791
 #, python-format
 msgid "%d unvisited link"
 msgid_plural "%d unvisited links"
@@ -13503,7 +13598,7 @@ msgstr[3] "%d neobiskane povezave"
 
 #. Translators: This message presents the number of visited links in a
 #. document.
-#: src/orca/messages.py:2767
+#: src/orca/messages.py:2802
 #, python-format
 msgid "%d visited link"
 msgid_plural "%d visited links"
