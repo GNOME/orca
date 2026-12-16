@@ -224,11 +224,6 @@ def test_alt_key_echo(xterm: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Holding Ctrl suppresses action key echo.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_ctrl_action_key_echo(xterm: NativeAppSession) -> None:
     """Orca echoes action keys pressed with Ctrl, including Ctrl+Shift+Tab."""
 
@@ -250,11 +245,6 @@ def test_ctrl_action_key_echo(xterm: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Holding Ctrl suppresses navigation key echo.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_ctrl_navigation_key_echo(xterm: NativeAppSession) -> None:
     """Orca echoes arrows, Home and End pressed with Ctrl."""
 
@@ -289,11 +279,6 @@ def test_shift_tab_without_action_echo(xterm: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("modifier_echo", [False, True])
-@pytest.mark.xfail(
-    reason="Shift+Tab is not recognized as an action key.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_shift_tab_echo(xterm: NativeAppSession, modifier_echo: bool) -> None:
     """Orca says left tab when pressing Shift+Tab with or without modifier echo."""
 

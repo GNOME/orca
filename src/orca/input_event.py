@@ -139,6 +139,7 @@ class KeyboardEvent(InputEvent):
                 Gdk.KEY_BackSpace,
                 Gdk.KEY_Delete,
                 Gdk.KEY_Escape,
+                Gdk.KEY_ISO_Left_Tab,
                 Gdk.KEY_KP_Enter,
                 Gdk.KEY_Page_Down,
                 Gdk.KEY_Page_Up,

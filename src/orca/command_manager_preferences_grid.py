@@ -707,12 +707,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         """Process a captured key press event."""
 
         event_string = keymap.get_keymap().get_key_name(event.hardware_keycode)
-        event_state = event.state
 
         orca_mods = orca_modifier_manager.get_manager().get_orca_modifier_keys()
         if event_string in orca_mods:
             self._orca_modifier_pressed_during_capture = True
-            self._captured_key = ("", keybindings.ORCA_MODIFIER_MASK, 0)
             return False
 
         modifier_keys = [
@@ -734,32 +732,19 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         if event_string in modifier_keys:
             return False
 
-        event_state = event_state & keybindings.NON_LOCKING_MODIFIER_MASK
-
         # Return and Escape are used to confirm/cancel editing, not as captured keys
         # Return False to let GTK process them normally
         if event_string in ["Return", "Escape"] and not self._orca_modifier_pressed_during_capture:
             return False
 
-        if not self._captured_key[0]:
-            # Preserve Orca modifier if it was already captured.
-            if self._captured_key[1] & keybindings.ORCA_MODIFIER_MASK:
-                event_state |= keybindings.ORCA_MODIFIER_MASK
-            self._captured_key = (event_string, event_state, 1)
-            return True
+        modifiers = event.state & keybindings.NON_LOCKING_MODIFIER_MASK
+        if self._orca_modifier_pressed_during_capture:
+            modifiers |= keybindings.ORCA_MODIFIER_MASK
 
-        string, modifiers, click_count = self._captured_key
-
-        # Preserve Orca modifier from previous key if present before comparing
-        if modifiers & keybindings.ORCA_MODIFIER_MASK:
-            event_state |= keybindings.ORCA_MODIFIER_MASK
-
-        if string != event_string or modifiers != event_state:
-            self._captured_key = (event_string, event_state, 1)
-            return True
-
-        # Same key pressed again - increment click count
-        self._captured_key = (event_string, event_state, click_count + 1)
+        last_key, last_modifiers, count = self._captured_key
+        if event_string != last_key or modifiers != last_modifiers or count == 3:
+            count = 0
+        self._captured_key = (event_string, modifiers, count + 1)
         return True
 
     # pylint: enable=no-member

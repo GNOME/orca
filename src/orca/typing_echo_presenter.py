@@ -36,6 +36,7 @@ from . import (
     gsettings_registry,
     guilabels,
     input_event,
+    keybindings,
     messages,
     presentation_manager,
     speech_presenter,
@@ -741,11 +742,18 @@ class TypingEchoPresenter(Extension):
         if event.is_orca_modifier():
             return self._should_echo_orca_modifier(event)
 
-        # Treat all command modifiers the same and suppress echo.
-        if event.is_alt_control_or_orca_modified() or self.is_character_echoable(event):
-            reason = "modifier" if event.is_alt_control_or_orca_modified() else "character echoable"
-            tokens = ["TYPING ECHO PRESENTER: Not echoing keyboard event:", reason, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        if event.is_alt_control_or_orca_modified():
+            if (
+                event.modifiers & keybindings.ORCA_MODIFIER_MASK
+                or event.modifiers & keybindings.ALT_MODIFIER_MASK
+                or not (event.is_action_key() or event.is_navigation_key())
+            ):
+                msg = "TYPING ECHO PRESENTER: Not echoing keyboard event: modifier."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return False
+        elif self.is_character_echoable(event):
+            msg = "TYPING ECHO PRESENTER: Not echoing keyboard event: character echoable."
+            debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
         if event.is_locking_key():

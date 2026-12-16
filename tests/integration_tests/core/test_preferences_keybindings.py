@@ -169,11 +169,6 @@ def test_capture_modified_delete(preferences: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Key capture continues counting past a triple click.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_capture_after_triple_click(preferences: NativeAppSession) -> None:
     """The fifth press of F9 presents and assigns a double click."""
 
@@ -190,11 +185,6 @@ def test_capture_after_triple_click(preferences: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Key capture includes the Orca modifier after it has been released.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_capture_after_releasing_orca_modifier(preferences: NativeAppSession) -> None:
     """After releasing Orca+F8, pressing F9 presents and assigns F9 alone."""
 
