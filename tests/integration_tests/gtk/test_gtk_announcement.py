@@ -45,11 +45,6 @@ def test_announcement_with_focus_change(gtk_announcement: NativeAppSession) -> N
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Moving focus to the button interrupts the undo announcement.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_undo_with_focus_change(gtk_announcement: NativeAppSession) -> None:
     """Orca announces undo before presenting the button that gains focus."""
 

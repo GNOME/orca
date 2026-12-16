@@ -72,11 +72,6 @@ def test_undo_redo_cut(writer: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Writer reports two clipboard changes for one copy, and we announce both.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_undo_redo_paste(writer: NativeAppSession) -> None:
     """Orca announces each copy once and presents the pasted word on redo."""
 

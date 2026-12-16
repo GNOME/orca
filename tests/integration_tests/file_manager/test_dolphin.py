@@ -510,11 +510,6 @@ def test_return_to_parent(dolphin: FileManagerSession, parent: str) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Focus on the empty folder interrupts the undo announcement.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_icon_clipboard(dolphin: FileManagerSession) -> None:
     """Orca presents copy, cut, and paste and the result of undoing and redoing the move."""
 

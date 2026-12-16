@@ -569,11 +569,6 @@ def test_range_to_all_files(caja: FileManagerSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Focus on the pasted icon interrupts the paste announcement.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_icon_clipboard(caja: FileManagerSession) -> None:
     """Orca presents copy, cut, and paste and the result of undoing and redoing the move."""
 

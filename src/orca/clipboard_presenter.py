@@ -24,7 +24,6 @@
 from __future__ import annotations
 
 import re
-import time
 from typing import TYPE_CHECKING
 
 from . import (
@@ -55,11 +54,6 @@ class ClipboardPresenter(Extension):
 
     GROUP_LABEL = guilabels.KB_GROUP_CLIPBOARD
     _EVENT_TYPES = ("object:text-changed:insert", "object:text-changed:delete")
-
-    def __init__(self) -> None:
-        self._last_clipboard_update_text: str = ""
-        self._last_clipboard_update_time: float = time.time()
-        super().__init__()
 
     def _get_commands(self) -> list[Command]:
         return clipboard_presenter_command_definitions.get_commands(self)
@@ -144,47 +138,11 @@ class ClipboardPresenter(Extension):
         words_match = bool(re.search(r"\w", event.any_data)) == bool(re.search(r"\w", contents))
         return words_match and contents.startswith(event.any_data.rstrip())
 
-    def _present_clipboard_contents_change(self, string: str) -> None:
-        """Presents the clipboard contents change."""
+    def _present_clipboard_contents_change(self, _string: str) -> None:
+        """Announces the command that changed the clipboard."""
 
-        tokens = ["CLIPBOARD PRESENTER: Contents changed to: '", string, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
-        if (
-            string == self._last_clipboard_update_text
-            and time.time() - self._last_clipboard_update_time < 1
-        ):
-            msg = "CLIPBOARD PRESENTER: Not presenting change: likely duplicate."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return
-
-        self._last_clipboard_update_text = string
-        self._last_clipboard_update_time = time.time()
-        script = script_manager.get_manager().get_active_script()
-        if script is None:
-            return
-
-        manager = input_event_manager.get_manager()
-        if manager.last_event_was_cut():
-            presentation_manager.get_manager().present_message(
-                messages.CLIPBOARD_CUT_FULL,
-                messages.CLIPBOARD_CUT_BRIEF,
-            )
-            return
-
-        if manager.last_event_was_copy():
-            presentation_manager.get_manager().present_message(
-                messages.CLIPBOARD_COPIED_FULL,
-                messages.CLIPBOARD_COPIED_BRIEF,
-            )
-            return
-
-        if manager.last_event_was_paste():
-            presentation_manager.get_manager().present_command_announcement()
-            return
-
-        msg = "CLIPBOARD PRESENTER: Not presenting change: is not cut, copy, or paste"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        if script_manager.get_manager().get_active_script() is not None:
+            presentation_manager.get_manager().present_command_announcement(clipboard_changed=True)
 
     def _on_text_changed(self, event: Atspi.Event) -> None:
         """Presents a text change associated with the clipboard."""

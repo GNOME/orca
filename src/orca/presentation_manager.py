@@ -67,6 +67,8 @@ class _Command(enum.Enum):
 
     UNDO = enum.auto()
     REDO = enum.auto()
+    CUT = enum.auto()
+    COPY = enum.auto()
     PASTE = enum.auto()
 
 
@@ -194,27 +196,37 @@ class PresentationManager:
     _announced_command: _Command | None = None
     _last_announcement_time: float = 0.0
 
-    def present_announcement(self, announcement: str) -> None:
-        """Presents an announcement made by the application."""
+    def present_announcement(self, announcement: str, brief: str | None = None) -> None:
+        """Presents an announcement without letting a subsequent focus change cut it off."""
 
         self._last_announcement_time = time.monotonic()
-        self.present_message(announcement)
+        self.present_message(announcement, brief)
 
-    def present_command_announcement(self) -> None:
-        """Presents undo/redo/paste announcement once per command."""
+    def present_command_announcement(self, *, clipboard_changed: bool = False) -> None:
+        """Announces each command once, requiring a clipboard change for cut and copy."""
 
         manager = input_event_manager.get_manager()
-        if manager.last_event_was_undo():
+        if clipboard_changed and manager.last_event_was_cut():
+            if self._announced_command != _Command.CUT:
+                self.present_announcement(messages.CLIPBOARD_CUT_FULL, messages.CLIPBOARD_CUT_BRIEF)
+                self._announced_command = _Command.CUT
+        elif clipboard_changed and manager.last_event_was_copy():
+            if self._announced_command != _Command.COPY:
+                self.present_announcement(
+                    messages.CLIPBOARD_COPIED_FULL, messages.CLIPBOARD_COPIED_BRIEF
+                )
+                self._announced_command = _Command.COPY
+        elif not clipboard_changed and manager.last_event_was_undo():
             if self._announced_command != _Command.UNDO:
-                self.present_message(messages.UNDO)
+                self.present_announcement(messages.UNDO)
                 self._announced_command = _Command.UNDO
-        elif manager.last_event_was_redo():
+        elif not clipboard_changed and manager.last_event_was_redo():
             if self._announced_command != _Command.REDO:
-                self.present_message(messages.REDO)
+                self.present_announcement(messages.REDO)
                 self._announced_command = _Command.REDO
         elif manager.last_event_was_paste():
             if self._announced_command != _Command.PASTE:
-                self.present_message(
+                self.present_announcement(
                     messages.CLIPBOARD_PASTED_FULL, messages.CLIPBOARD_PASTED_BRIEF
                 )
                 self._announced_command = _Command.PASTE
