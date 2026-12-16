@@ -93,6 +93,37 @@ def _assert_text(
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(("start", "end"), [(7, 10), (10, 7)], ids=["forward", "backward"])
+def test_braille_copy(qt_two_entries: NativeAppSession, start: int, end: int) -> None:
+    """Selecting in either direction with braille keys copies the same word."""
+
+    session = qt_two_entries
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+    session.orca.press_braille_key("CUTBEGIN", start)
+    _assert_text(session, [], "Apple pie recipe", start)
+    helpers.check_braille_copy(session, end)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Completing a selection with braille keys leaves the selected cells unmarked",
+    strict=True,
+    raises=AssertionError,
+)
+def test_braille_selection_indicator(qt_two_entries: NativeAppSession) -> None:
+    """Selecting a word with braille keys marks its three letters on the display."""
+
+    session = qt_two_entries
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+    session.orca.press_braille_key("CUTBEGIN", 7)
+    helpers.capture(session)
+    session.orca.press_braille_key("CUTLINE", 10)
+    _assert_text(session, [], "Apple pie recipe", 10, (6, 9))
+
+
+@pytest.mark.native_app
 def test_cut(qt_two_entries: NativeAppSession) -> None:
     """Tests cutting selected text and presenting its clipboard contents."""
     session = qt_two_entries

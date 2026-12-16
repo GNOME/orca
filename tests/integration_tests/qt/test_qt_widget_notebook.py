@@ -115,6 +115,20 @@ def test_button_state_changes(qt_widget_notebook: NativeAppSession, tabs: int) -
 
 
 @pytest.mark.native_app
+def test_object_navigator_action(qt_widget_notebook: NativeAppSession) -> None:
+    """Activating the check box with Ctrl+Orca+Enter presents each new state."""
+
+    session = qt_widget_notebook
+    _prepare(session, 2)
+    for state, line in (
+        ("checked", "<x> Enabled check box"),
+        ("not checked", "< > Enabled check box"),
+    ):
+        session.orca.press_orca_key(keyboard.KEYSYM_RETURN, [keyboard.KEYSYM_CONTROL_L])
+        _assert(session, [state], line)
+
+
+@pytest.mark.native_app
 @pytest.mark.xfail(
     reason=(
         "Qt's AT-SPI adaptor omits indeterminate state-change events for QCheckBox: "
@@ -268,6 +282,35 @@ def test_label_for(qt_widget_notebook: NativeAppSession) -> None:
         ["Volume horizontal slider 0 0 percent.", "Alt+V"],
         "Volume 0 horizontal slider Alt+V",
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="We present the scroll bar's numeric description as its name.",
+    strict=True,
+    raises=AssertionError,
+)
+def test_scroll_bar(qt_widget_notebook: NativeAppSession) -> None:
+    """Tab and arrow keys present the scroll bar's current value."""
+
+    session = qt_widget_notebook
+    _prepare(session, 11)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    helpers.tab_and_swallow_presentation(session)
+    role = "scroll bar" if qt.is_qt5() else "vertical scroll bar"
+    for key, speech, value in (
+        (keyboard.KEYSYM_TAB, f"{role} 3 30 percent.", 3),
+        (keyboard.KEYSYM_DOWN, "4", 4),
+        (keyboard.KEYSYM_UP, "3", 3),
+    ):
+        keyboard.tap_key(key)
+        line = f"{value} {role}"
+        assert helpers.capture(session) == (
+            [speech],
+            [helpers.BrailleLine(1, line, line, "\x00" * len(line))],
+        )
 
 
 @pytest.mark.native_app

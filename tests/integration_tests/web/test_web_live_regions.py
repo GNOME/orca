@@ -112,11 +112,18 @@ def test_caret_navigation_bottom_to_top_layout_off(web_live_regions: BrowserSess
         assert helpers.speech(session) == expected
 
 
+def _tab_to_button(session: BrowserSession, name: str) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [name, "button"]
+    assert brailled[-1].full == f"{name} button"
+
+
 def _check_message(session: BrowserSession, *messages: str) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == list(messages)
     message = messages[-1]
-    assert brailled[-1] == helpers.BrailleLine(0, message, message, "\x00" * len(message))
+    assert brailled[-1] == helpers.BrailleLine(0, message, message[:32], "\x00" * len(message))
 
 
 @pytest.mark.native_app
@@ -142,6 +149,27 @@ def test_live_region_monitoring(web_live_regions: BrowserSession) -> None:
         finally:
             session.orca.press_orca_key(keyboard.KEYSYM_BACKSLASH)
         _check_message(session, "Live regions enabled")
+
+
+@pytest.mark.native_app
+def test_cycle_live_region_politeness(web_live_regions: BrowserSession) -> None:
+    """Orca announces each new politeness level for the current live region."""
+
+    session = web_live_regions
+    helpers.reset_web_state(session)
+    for name in ("Save", "Break", "Quiet", "Status", "Remove"):
+        _tab_to_button(session, name)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Removable"]
+    assert brailled[-1].full == "Removable"
+
+    ((advance, modifiers),) = session.orca.available_keybindings(1)
+    with session.orca.bound_command("advance_live_politeness", advance, modifiers):
+        for level in ("assertive", "off", "polite"):
+            session.orca.press_bound_key(advance)
+            _check_message(session, f"setting live region to {level}")
 
 
 @pytest.mark.native_app
@@ -277,3 +305,63 @@ def test_live_region_inserted_empty_and_then_filled(web_live_regions: BrowserSes
 
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     assert helpers.speech(session, wait_async=True) == ["Message read"]
+
+
+def _reload(session: BrowserSession) -> None:
+    """Clears earlier updates so the buttons change the contents of their live regions."""
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    session.reader.drain(quiescence_timeout=0.5, overall_timeout=3.0)
+    helpers.reset_web_state(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Y speaks the last live region without updating braille.",
+)
+def test_last_live_region(web_live_regions: BrowserSession) -> None:
+    """Y moves to the last live region and presents its contents."""
+
+    session = web_live_regions
+    _reload(session)
+    _tab_to_button(session, "Save")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Changes saved"]
+    assert brailled == [helpers.BrailleLine(0, "Changes saved", "Changes saved", "\x00" * 13)]
+
+    _tab_to_button(session, "Break")
+    keyboard.tap_key(keyboard.KEYSYM_Y)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["y", "Changes saved"]
+    assert brailled == [helpers.BrailleLine(1, "Changes saved", "Changes saved", "\x00" * 13)]
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    strict=True, raises=AssertionError, reason="Restoring live regions leaves their politeness off."
+)
+def test_restore_live_regions(web_live_regions: BrowserSession) -> None:
+    """Orca suppresses live updates until the user restores the politeness levels."""
+
+    session = web_live_regions
+    _reload(session)
+    ((toggle, modifiers),) = session.orca.available_keybindings(1)
+    with session.orca.bound_command("toggle_live_region_presentation", toggle, modifiers):
+        session.orca.press_bound_key(toggle)
+        try:
+            _check_message(session, "All live regions set to off")
+            _tab_to_button(session, "Save")
+            keyboard.tap_key(keyboard.KEYSYM_SPACE)
+            assert helpers.capture(session, wait_async=True, overall=1.0) == ([], [])
+        finally:
+            session.orca.press_bound_key(toggle)
+        _check_message(session, "live regions politeness levels restored")
+
+    _tab_to_button(session, "Break")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Connection lost"]
+    assert brailled == [helpers.BrailleLine(0, "Connection lost", "Connection lost", "\x00" * 15)]

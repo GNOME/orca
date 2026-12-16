@@ -595,9 +595,10 @@ def test_where_am_i_preserves_caret_position(web_basic: BrowserSession, click_co
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER, click_count=click_count)
     spoken, brailled = helpers.capture(session)
-    assert "Welcome" in spoken
+    assert spoken == ["Welcome", "heading 1"]
     assert brailled[-1] == helpers.BrailleLine(3, "Welcome h1", "Welcome h1", "\x00" * 10)
 
     keyboard.tap_key(keyboard.KEYSYM_RIGHT)
-    spoken, _brailled = helpers.capture(session)
+    spoken, brailled = helpers.capture(session)
     assert spoken == ["c"]
+    assert brailled[-1] == helpers.BrailleLine(4, "Welcome h1", "Welcome h1", "\x00" * 10)

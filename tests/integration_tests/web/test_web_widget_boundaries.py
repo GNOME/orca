@@ -73,30 +73,61 @@ def test_caret_navigation_through_widgets(
         session.orca.call("DocumentPresenter", "EnableStickyBrowseMode", True)
         helpers.speech(session)
 
-    lines = [
-        "Widget boundaries",
-        "Before colors.",
-        *(["Red", "Green", "Blue"] if sticky else ["Colors Red"]),
-        "After colors.",
-        "Before animals.",
-        *(["Cat", "Dog", "Bird"] if sticky else ["Animals Cat"]),
-        "After animals.",
-        "Before food.",
-        *(["Fruits", "Apple", "Banana", "Vegetables"] if sticky else ["Food"]),
-        "After food.",
-        "Before cities.",
-        *(["Oslo", "Lima", "Rome"] if sticky else ["Cities Oslo"]),
-        "After cities.",
-        "End of page.",
-    ]
-    for key, expected_lines in (
-        (keyboard.KEYSYM_DOWN, lines[1:]),
-        (keyboard.KEYSYM_UP, list(reversed(lines[:-1]))),
-    ):
-        for expected in expected_lines:
+    items = "List with 3 items"
+    animals = f"multi-select {items}"
+    fruits = helpers.expected_for_browser(
+        session, ("Fruits TREE LEVEL 1", 1), firefox=("Fruits Fruits  TREE LEVEL 1", 8)
+    )
+    for key in (keyboard.KEYSYM_DOWN, keyboard.KEYSYM_UP):
+        down = key == keyboard.KEYSYM_DOWN
+        colors = [(["Colors Red", items], "Colors Red list box", 8)]
+        pets = [(["Animals Cat", animals], "Animals Cat list box", 9)]
+        food = [(["Food", "tree"], "Food tree", 1)]
+        cities = [(["Cities Oslo", items], "Cities Oslo list box", 8)]
+        if sticky:
+            colors = [
+                (["Colors", items, "Red"] if down else ["Red"], "Red", 1),
+                (["Green"], "Green", 1),
+                (["Blue"] if down else ["Colors", items, "Blue"], "Blue", 1),
+            ]
+            pets = [
+                (["Animals", animals, "Cat"] if down else ["Cat"], "Cat", 1),
+                (["Dog"], "Dog", 1),
+                (["Bird"] if down else ["Animals", animals, "Bird"], "Bird", 1),
+            ]
+            food = [
+                (["Fruits", "expanded", "tree level 1"], *fruits),
+                (["Apple", "tree level 2"] if down else ["Apple"], "Apple TREE LEVEL 2", 1),
+                (["Banana"] if down else ["Banana", "tree level 2"], "Banana TREE LEVEL 2", 1),
+                (["Vegetables", "tree level 1"], "Vegetables TREE LEVEL 1", 1),
+            ]
+            cities = [
+                (["Cities", items, "Oslo"] if down else ["Oslo"], "Oslo", 1),
+                (["Lima"], "Lima", 1),
+                (["Rome"] if down else ["Cities", items, "Rome"], "Rome", 1),
+            ]
+
+        lines = [
+            (["Widget boundaries", "heading 1"], "Widget boundaries h1", 1),
+            (["Before colors."], "Before colors.", 1),
+            *colors,
+            (["After colors."], "After colors.", 1),
+            (["Before animals."], "Before animals.", 1),
+            *pets,
+            (["After animals."], "After animals.", 1),
+            (["Before food."], "Before food.", 1),
+            *food,
+            (["After food."], "After food.", 1),
+            (["Before cities."], "Before cities.", 1),
+            *cities,
+            (["After cities."], "After cities.", 1),
+            (["End of page."], "End of page.", 1),
+        ]
+        for speech, text, cursor in lines[1:] if down else lines[-2::-1]:
             keyboard.tap_key(key)
-            spoken = helpers.speech(session)
-            assert expected in " ".join(spoken), (expected, spoken)
+            spoken, brailled = helpers.capture(session)
+            assert spoken == speech
+            assert brailled[-1] == helpers.BrailleLine(cursor, text, text, "\x00" * len(text))
             assert not session.orca.get("DocumentPresenter", "InFocusMode")
             assert session.orca.get("DocumentPresenter", "BrowseModeIsSticky") == sticky
 

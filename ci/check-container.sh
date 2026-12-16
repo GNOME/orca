@@ -14,6 +14,8 @@ rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' dejavu-fonts liblouis-dat
     terminfo-base typelib-1_0-Gtk-3_0 typelib-1_0-Gtk-4_0 typelib-1_0-Pango-1_0 \
     typelib-1_0-Vte-2_91 typelib-1_0-Vte-3_91
 test -x /usr/libexec/notification-daemon
+test -r /usr/share/hunspell/en_US.aff
+test -r /usr/share/hunspell/en_US.dic
 dconf_service=$(sed -n 's/^Exec=//p' /usr/share/dbus-1/services/ca.desrt.dconf.service)
 test -x "$dconf_service"
 # Without the dconf backend, GSettings quietly stores settings in memory.

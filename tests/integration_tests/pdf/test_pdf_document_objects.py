@@ -94,17 +94,19 @@ def test_jump_to_inline_objects(garden_pdf: NativeAppSession, key: int) -> None:
     helpers.move_to_top(session)
     for modifiers, link in (([], "seed list"), ([keyboard.KEYSYM_SHIFT_L], "pond")):
         spoken, brailled = _press(session, key, *modifiers)
+        echo = chr(key).upper() if modifiers else chr(key)
         if pdf_viewer.is_papers() or (key == keyboard.KEYSYM_G and modifiers):
             message = "No more links." if key == keyboard.KEYSYM_K else "No more images."
-            assert spoken[-1:] == [message]
+            assert spoken == [echo, message]
             assert brailled[-1].full == message
         elif key == keyboard.KEYSYM_K:
-            assert spoken[-1:] == [link + " link"]
+            wrap = "Wrapping to bottom." if modifiers else "Wrapping to top."
+            assert spoken == [echo, wrap, f"{link} link"]
             assert brailled[-1].full == link
             assert brailled[-1].mask == "\xc0" * len(link)
         else:
-            assert spoken[-1].split()[-1] == "image"
-            assert brailled[-1].full.split()[-1] == "image"
+            assert spoken == [echo, "Wrapping to top.", "image"]
+            assert brailled[-1].full == "image"
 
 
 def test_table_navigation(garden_pdf: NativeAppSession) -> None:
@@ -115,13 +117,20 @@ def test_table_navigation(garden_pdf: NativeAppSession) -> None:
     helpers.move_to_top(session)
     for modifiers in ([], [keyboard.KEYSYM_SHIFT_L]):
         spoken, brailled = _press(session, keyboard.KEYSYM_T, *modifiers)
-        assert spoken[-1:] == ["No more tables."]
+        assert spoken == ["T" if modifiers else "t", "No more tables."]
         assert brailled[-1].full == "No more tables."
 
-    for line in ("Read the seed list today.", "By", "see the pond.", "Planting dates", "Crop"):
+    role = "" if pdf_viewer.is_papers() else " link"
+    for speech, line in (
+        (f"Read the seed list{role} today.", "Read the seed list today."),
+        ("By", "By"),
+        (f"see the pond{role}.", "see the pond."),
+        ("Planting dates", "Planting dates"),
+        ("Crop", "Crop"),
+    ):
         spoken, brailled = _press(session, keyboard.KEYSYM_DOWN)
+        assert spoken == [speech + "\n"]
         assert brailled[-1].full == line
-    assert spoken == ["Crop\n"]
     spoken, brailled = _press(
         session, keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L
     )

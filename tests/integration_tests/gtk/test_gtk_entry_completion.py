@@ -68,7 +68,7 @@ def test_popup_navigation(gtk_entry_completion: NativeAppSession) -> None:
         spoken, brailled = helpers.capture(session)
         if name is not None:
             assert spoken == [name]
-            assert brailled and name in brailled[-1].full
+            assert brailled[-1] == helpers.BrailleLine(1, name, name, "\x00" * len(name))
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     assert helpers.capture(session) == ([], [])
 

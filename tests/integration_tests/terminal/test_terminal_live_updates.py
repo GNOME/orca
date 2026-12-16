@@ -140,20 +140,50 @@ def test_flat_review_location_survives_terminal_live_update(
     helpers.capture(session)
     try:
         session.orca.press_orca_key(keyboard.KEYSYM_U)
-        spoken, brailled = helpers.capture(session)
-        assert spoken == ["anchor\n"]
-        assert helpers.BrailleLine(1, "anchor $l", "anchor $l", "\x00" * 9) in brailled
+        anchor = (["anchor\n"], [helpers.BrailleLine(1, "anchor $l", "anchor $l", "\x00" * 9)])
+        assert helpers.capture(session) == anchor
 
         helpers.capture(session, wait_async=True, overall=6.0)
         session.reader.reset()
         session.orca.call("FlatReviewPresenter", "PresentLine", True)
-        assert helpers.capture(session) == (
-            ["anchor\n"],
-            [helpers.BrailleLine(1, "anchor $l", "anchor $l", "\x00" * 9)],
-        )
+        assert helpers.capture(session) == anchor
     finally:
         session.orca.press_orca_key(keyboard.KEYSYM_P)
         helpers.capture(session)
         session.orca.set("FlatReviewPresenter", "FocusTracking", 1)
         if original_layout:
             session.orca.call("CommandManager", "ToggleKeyboardLayout", False)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    terminal.selected_toolkit() != "konsole",
+    strict=True,
+    raises=AssertionError,
+    reason="Flat review does not refresh the line after a braille command.",
+)
+def test_braille_line_down_live_update(terminal_flatrev: NativeAppSession) -> None:
+    """Line Down shows the changing terminal line and braille follows its update silently."""
+
+    session = terminal_flatrev
+    terminal_helpers.settle(session)
+    terminal_helpers.type_text("bash t.sh")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("c1")
+    session.reader.drain()
+
+    session.orca.press_braille_key("TOP_LEFT")
+    helpers.capture(session)
+    if terminal.selected_toolkit() == "konsole":
+        session.orca.press_braille_key("LNDN")
+        helpers.capture(session)
+    session.orca.press_braille_key("LNDN")
+    assert helpers.capture(session) == (
+        [],
+        [helpers.BrailleLine(1, "c1 $l", "c1 $l", "\x00" * 5)],
+    )
+
+    spoken, brailled = helpers.capture(session, wait_async=True, overall=5.0)
+    assert spoken == []
+    expected_line = helpers.BrailleLine(1, "c2 $l", "c2 $l", "\x00" * 5)
+    assert brailled in ([expected_line], [expected_line, expected_line])

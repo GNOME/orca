@@ -1,0 +1,279 @@
+# Orca
+#
+# Copyright 2026 Igalia, S.L.
+# Author: Joanmarie Diggs <jdiggs@igalia.com>
+#
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+#
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the
+# Free Software Foundation, Inc., Franklin Street, Fifth Floor,
+# Boston MA  02110-1301 USA.
+
+"""Tests managing user extensions in Orca preferences."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.integration_tests import helpers, orca_fixtures, preferences_helpers
+from tests.integration_tests.harness import keyboard
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from tests.integration_tests.orca_fixtures import NativeAppSession
+
+_EXTENSION = """
+from orca.extension import Extension
+from orca.extension_preferences import ExtensionPreference
+
+
+class Sample(Extension):
+    GROUP_LABEL = "Sample"
+    DESCRIPTION = "Example settings"
+    VERSION = "1.0"
+
+    def get_preferences(self):
+        return [
+            ExtensionPreference.boolean("details", "Show details"),
+            ExtensionPreference.integer("limit", "Limit", 3),
+            ExtensionPreference.string("prefix", "Prefix", "Note"),
+        ]
+"""
+
+
+@pytest.fixture
+def extensions(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+    """Opens the User Extensions page with one unapproved extension."""
+
+    with orca_fixtures.text_view_with_dconf(tmp_path_factory, extension=_EXTENSION) as session:
+        preferences_helpers.open_preferences(session)
+        preferences_helpers.go_to_page(session, "User Extensions")
+        yield session
+
+
+_FRAME = "orca application Screen Reader Preferences, User Extensions, Default frame"
+_ROW = f"{_FRAME} viewport viewport User Extensions list box "
+_DIALOG = "orca application Sample dialog viewport list box "
+
+
+def _check(
+    session: NativeAppSession, speech: list[str], text: str, *, prefix: str = _ROW, cursor: int = 1
+) -> None:
+    spoken, brailled = helpers.capture(session)
+    assert spoken == speech
+    full = f"{prefix} {text}"
+    assert brailled[-1] == helpers.BrailleLine(cursor, full, text, "\x00" * len(full))
+
+
+def _tab_to_button(session: NativeAppSession, count: int, name: str) -> None:
+    for _ in range(count):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech(f"{name} button")
+    session.reader.drain()
+
+
+def _approve(session: NativeAppSession) -> None:
+    _tab_to_button(session, 5, "Approve")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["Revoke"], "Revoke button")
+
+
+@pytest.mark.native_app
+def test_extension_approval(extensions: NativeAppSession) -> None:
+    """Tab reaches Settings only while the extension is approved and enabled."""
+
+    session = extensions
+    _approve(session)
+    for button in ("Delete button", "Settings button", "Info button"):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    _check(session, ["on switch"], "&=y switch")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["off"], "& y switch")
+    for button in ("Info button", "Delete button"):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    _check(session, ["Info button"], "Info button")
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    _check(session, ["off switch"], "& y switch")
+
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["on"], "&=y switch")
+    for button in ("Info button", "Settings button", "Delete button", "Revoke button"):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["Approve"], "Approve button")
+    for button in ("Delete button", "Info button"):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+
+
+def _open_settings(session: NativeAppSession, enabled: bool) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    state = "on" if enabled else "off"
+    indicator = "&=y" if enabled else "& y"
+    _check(
+        session,
+        ["Sample dialog", "List with 3 items", f"Show details {state} switch"],
+        f"{indicator} Show details switch",
+        prefix=_DIALOG,
+    )
+
+
+def _check_saved_fields(session: NativeAppSession) -> None:
+    for label, speech, value in (
+        ("Limit", ["Limit spin button", "4"], "4"),
+        ("Prefix", ["Prefix text", "New", "selected"], "New"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == speech
+        text = f"{label} {value} $l"
+        full = f"{_DIALOG} {text}"
+        mask = "\x00" * full.index(value) + "\xc0" * len(value) + "\x00" * 3
+        assert brailled[-1] == helpers.BrailleLine(
+            text.index(value) + len(value) + 1, full, text, mask
+        )
+
+
+@pytest.mark.native_app
+def test_extension_settings(extensions: NativeAppSession) -> None:
+    """Reopening Settings presents the saved values. Escape discards subsequent changes."""
+
+    session = extensions
+    _approve(session)
+    for _ in range(2):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Settings button")
+    session.reader.drain()
+    _open_settings(session, enabled=False)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["on"], "&=y Show details switch", prefix=_DIALOG)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Limit spin button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    _check(session, ["4"], "Limit 4 $l", prefix=_DIALOG, cursor=7)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("selected")
+    keyboard.type_text("New")
+    session.reader.drain()
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_O)
+    session.reader.wait_for_speech("Settings button")
+    session.reader.drain()
+
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_page(session, "User Extensions")
+    _tab_to_button(session, 5, "Settings")
+    _open_settings(session, enabled=True)
+    _check_saved_fields(session)
+    keyboard.type_text("Other")
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Settings button")
+    session.reader.drain()
+    _open_settings(session, enabled=True)
+    _check_saved_fields(session)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+def _request_deletion(session: NativeAppSession) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    _check(
+        session,
+        [
+            "alert Warning",
+            (
+                "Delete user extension? The following extension will be permanently deleted "
+                "from your user extensions folder: Sample. Do you want to continue?"
+            ),
+            "No button",
+            "Alt+N",
+        ],
+        "No button Alt+N",
+        prefix="orca application Warning alert",
+    )
+
+
+def _check_empty_list(session: NativeAppSession, *, after_deletion: bool) -> None:
+    message = "No user extensions found."
+    speech = ["User Extensions list box", message]
+    if after_deletion:
+        speech.insert(0, "Screen Reader Preferences, User Extensions, Default")
+    spoken, brailled = helpers.capture(session)
+    assert spoken == speech
+    assert brailled[-1] == helpers.BrailleLine(26, message + " ", message + " ")
+
+
+@pytest.mark.native_app
+def test_extension_info_and_deletion(extensions: NativeAppSession) -> None:
+    """Info presents the extension's details. Deleting it requires confirmation."""
+
+    session = extensions
+    _tab_to_button(session, 3, "Info")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    info = "orca application Sample dialog list box"
+    _check(
+        session, ["Sample dialog", "List with 5 items", "Name: Sample"], "Name: Sample", prefix=info
+    )
+    for key, text in (
+        (keyboard.KEYSYM_DOWN, "Description: Example settings"),
+        (keyboard.KEYSYM_END, "Version: 1.0"),
+        (keyboard.KEYSYM_UP, "Status: Not approved"),
+    ):
+        keyboard.tap_key(key)
+        _check(session, [text], text, prefix=info)
+
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Info button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check(session, ["Delete button"], "Delete button")
+    _request_deletion(session)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Delete button")
+    session.reader.drain()
+    _request_deletion(session)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
+    session.reader.wait_for_speech("Screen Reader Preferences")
+    session.reader.drain()
+    preferences_helpers.go_to_page(session, "User Extensions")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check_empty_list(session, after_deletion=False)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Deleting the last extension leaves focus on the preferences window.",
+    strict=True,
+    raises=AssertionError,
+)
+def test_delete_last_extension_focus(extensions: NativeAppSession) -> None:
+    """Deleting the last extension presents the message that no extensions were found."""
+
+    session = extensions
+    _tab_to_button(session, 4, "Delete")
+    _request_deletion(session)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
+    session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
+    _check_empty_list(session, after_deletion=True)

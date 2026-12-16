@@ -27,10 +27,19 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
+from tests.integration_tests.apps import qt
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
+
+
+@pytest.mark.native_app
+def test_braille_home(qt_text_view: NativeAppSession) -> None:
+    """Pressing Home after panning brings the caret back onto the braille display."""
+
+    line = "Line two has additional words to make it long enough that"
+    helpers.check_braille_home(qt_text_view, line if qt.is_qt5() else line + " the")
 
 
 @pytest.mark.native_app

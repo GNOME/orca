@@ -60,6 +60,20 @@ def _move_to_wide_line(session: NativeAppSession) -> None:
         helpers.capture(session)
 
 
+def test_toggle_braille_translation(qt_braille_text_view: NativeAppSession) -> None:
+    """Toggling translation shows the current line without and then with contractions."""
+
+    session = qt_braille_text_view
+    _configure(session, contracted=True)
+    _move_to_wide_line(session)
+    text = "Line two has additional words to make it long enough that"
+    contracted = ",l9e two has a4i;nal ~ws 6make x l;g 5 t"
+    if not qt.is_qt5():
+        text += " the"
+        contracted += " !"
+    helpers.check_braille_translation(session, text + " $l", contracted + " $l")
+
+
 @pytest.mark.parametrize("selected", [False, True], ids=["no-selection", "selection"])
 @pytest.mark.parametrize(
     ("contracted", "expand", "word", "previous"),
@@ -113,13 +127,14 @@ def test_routing_expands_the_word_at_the_new_caret(qt_braille_text_view: NativeA
     session = qt_braille_text_view
     _configure(session, contracted=True, expand=True)
     _move_to_wide_line(session)
-    for cell, cursor, start in (
-        (15, 14, ",l9e two has additional"),
-        (1, 1, "_line two has a4i;nal"),
+    for cell, cursor, visible in (
+        (15, 14, ",l9e two has additional ~ws 6mak"),
+        (1, 1, "_line two has a4i;nal ~ws 6make "),
     ):
         session.orca.press_routing_key(cell)
-        _, brailled = helpers.capture(session)
-        assert brailled[-1].visible.startswith(start)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == []
+        assert brailled[-1].visible == visible
         assert brailled[-1].cursor_cell == cursor
 
 

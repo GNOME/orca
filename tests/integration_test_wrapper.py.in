@@ -248,6 +248,7 @@ def _setup(children: list[subprocess.Popen]) -> dict[str, str] | None:
     # 1. Nested X server for isolation from the caller's desktop.
     display_num = _start_xvfb(children, stack_env)
     stack_env["DISPLAY"] = f":{display_num}"
+    stack_env["ORCA_TEST_XVFB_DISPLAY"] = stack_env["DISPLAY"]
 
     # 2. at-spi-bus-launcher on our private session bus.
     launcher = subprocess.Popen(

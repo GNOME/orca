@@ -57,9 +57,11 @@ def test_cancel_close_with_unsaved_changes(preferences: NativeAppSession) -> Non
         "Screen Reader Modifier Keys List with 3 items",
         "Keypad Insert off switch",
     ]
-    assert brailled[-1].full.endswith(
-        "Screen Reader Modifier Keys list box  & y Keypad Insert switch"
-    )
+    frame = "orca application Screen Reader Preferences, Commands, Default frame"
+    assert [line.full for line in brailled] == [
+        frame,
+        f"{frame} viewport Screen Reader Modifier Keys list box  & y Keypad Insert switch",
+    ]
 
 
 @pytest.mark.native_app
@@ -76,12 +78,21 @@ def test_tab_past_empty_synthesizer(preferences: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Punctuation Level Most combo box"]
-    assert brailled[-1].full.endswith("Punctuation Level Most combo box")
+    group = (
+        "orca application Screen Reader Preferences, Global Voice Settings, Default frame "
+        "viewport Global Voice Settings list box"
+    )
+    text = "Punctuation Level Most combo box"
+    full = f"{group}  {text}"
+    assert brailled == [helpers.BrailleLine(19, full, text, "\x00" * len(full))]
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == [system, "Alt+S"]
-    assert brailled[-1].full.endswith(f"{system} Alt+S")
+    full = f"{group}  {system} Alt+S"
+    assert brailled == [
+        helpers.BrailleLine(16, full, "Speech system: Speech Dispatcher", "\x00" * len(full))
+    ]
 
 
 @pytest.mark.native_app
@@ -98,12 +109,19 @@ def test_voice_sets(preferences: NativeAppSession) -> None:
     )
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken == [description]
-    assert brailled[-1].full == f"{description} "
+    assert brailled[-1] == helpers.BrailleLine(10, description + " ", "Commands. ")
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    assert helpers.capture(session) == (
+        [description],
+        [helpers.BrailleLine(10, description + " ", "Commands. ")],
+    )
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     spoken, brailled = helpers.capture(session)
-    assert spoken[-2:] == ["Voice Sets", "button"]
-    assert brailled[-1].full.endswith("Voice Sets button")
+    assert spoken == ["List with 7 items", "Voice Sets", "button"]
+    frame = "orca application Screen Reader Preferences, Speech, Default frame"
+    full = f"{frame} viewport list box Voice Sets button"
+    assert brailled[-1] == helpers.BrailleLine(1, full, "Voice Sets button", "\x00" * len(full))
 
 
 @pytest.mark.native_app
@@ -116,7 +134,13 @@ def test_new_voice_set_without_babel(preferences: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["List with 1 item", "Voice set: aa combo box"]
-    assert brailled[-1].full.endswith("Voice set: aa combo box")
+    assert brailled[-1] == _voice_set_line("aa")
+
+
+def _language_line(language: str) -> helpers.BrailleLine:
+    text = f"Language: {language} combo box Alt+L"
+    full = f"orca application Voice Sets dialog list box  {text}"
+    return helpers.BrailleLine(11, full, text, "\x00" * len(full))
 
 
 @pytest.mark.native_app
@@ -132,16 +156,241 @@ def test_voice_set_language_navigation(preferences: NativeAppSession) -> None:
         session.reader.wait_for_speech("Cancel button")
         session.reader.reset()
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
-        spoken, brailled = helpers.capture(session)
-        assert "Language: aa combo box" in spoken
-        assert brailled[-1].full.endswith("Language: aa combo box Alt+L")
+        assert helpers.capture(session) == (
+            ["List with 1 item", "Language: aa combo box", "Alt+L"],
+            [_language_line("aa")],
+        )
 
     keyboard.tap_key(keyboard.KEYSYM_B)
-    spoken, brailled = helpers.capture(session)
-    assert spoken[-1] == "be"
-    assert brailled[-1].full.endswith("Language: be combo box Alt+L")
+    assert helpers.capture(session) == (["b", "be"], [_language_line("be")])
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_A)
+    assert helpers.capture(session) == (["A", "aa"], [_language_line("aa")])
+
+
+def _go_to_voice_set(session: NativeAppSession) -> None:
+    preferences_helpers.open_voice_sets(session)
+    session.reader.wait_for_speech("Voice sets are collections of voice types")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Voice set: Global")
+    session.reader.drain()
+
+
+def _voice_set_line(language: str) -> helpers.BrailleLine:
+    frame = "orca application Screen Reader Preferences, Voice Sets, Default frame"
+    text = f"Voice set: {language} combo box"
+    full = f"{frame} viewport list box  {text}"
+    return helpers.BrailleLine(12, full, text, "\x00" * len(full))
+
+
+def _request_voice_set_deletion(session: NativeAppSession) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Delete button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+
+
+@pytest.mark.native_app
+@pytest.mark.usefixtures("_without_babel")
+@pytest.mark.parametrize(
+    "preferences",
+    [
+        (
+            "[default/voice-sets/fr/default]\nestablished=true\n"
+            "[default/voice-sets/it/default]\nestablished=true\n"
+        )
+    ],
+    indirect=True,
+    ids=["two-sets"],
+)
+def test_delete_voice_set(preferences: NativeAppSession) -> None:
+    """Escape keeps Italian selected. After deleting it and saving, End presents French."""
+
+    session = preferences
+    _go_to_voice_set(session)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    assert helpers.capture(session) == (["it"], [_voice_set_line("it")])
+
+    _request_voice_set_deletion(session)
     spoken, brailled = helpers.capture(session)
-    assert spoken[-1] == "aa"
-    assert brailled[-1].full.endswith("Language: aa combo box Alt+L")
+    assert spoken == ["alert Warning", "Delete voice set 'it'?", "No button", "Alt+N"]
+    assert brailled[-1] == helpers.BrailleLine(
+        1, "orca application Warning alert No button Alt+N", "No button Alt+N", "\x00" * 46
+    )
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Delete button")
+    session.reader.drain()
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    assert helpers.capture(session) == (["Voice set: it combo box"], [_voice_set_line("it")])
+
+    _request_voice_set_deletion(session)
+    session.reader.wait_for_speech("No button")
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Screen Reader Preferences")
+    session.reader.drain()
+    preferences_helpers.save_and_reopen(session)
+    _go_to_voice_set(session)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    assert helpers.capture(session) == (["fr"], [_voice_set_line("fr")])
+
+
+@pytest.mark.native_app
+@pytest.mark.usefixtures("_without_babel")
+@pytest.mark.xfail(
+    reason="Disabling Delete leaves focus on the preferences window.",
+    strict=True,
+    raises=AssertionError,
+)
+def test_delete_voice_set_focus(preferences: NativeAppSession) -> None:
+    """After deleting the only additional voice set, Orca presents the Global voice set."""
+
+    session = preferences
+    preferences_helpers.add_first_voice_set(session)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Voice set: aa combo box")
+    _request_voice_set_deletion(session)
+    session.reader.wait_for_speech("No button")
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
+    session.reader.drain()
+    helpers.focus_window("Screen Reader")
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [
+        "Screen Reader Preferences, Voice Sets, Default",
+        "List with 1 item",
+        "Voice set: Global combo box",
+    ]
+    assert brailled[-1] == _voice_set_line("Global")
+
+
+def _open_default_voice(session: NativeAppSession, *, additional: bool = False) -> None:
+    _go_to_voice_set(session)
+    if additional:
+        keyboard.tap_key(keyboard.KEYSYM_END)
+        session.reader.wait_for_speech("aa")
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Default Settings button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Default")
+
+
+def _voice_control(title: str, text: str, cursor: int) -> helpers.BrailleLine:
+    full = f"orca application {title} dialog list box  {text}"
+    return helpers.BrailleLine(cursor, full, text[:32], "\x00" * len(full))
+
+
+@pytest.mark.native_app
+@pytest.mark.usefixtures("_without_babel")
+@pytest.mark.parametrize("additional", [False, True], ids=["global", "additional"])
+def test_voice_dialog_save_and_cancel(preferences: NativeAppSession, additional: bool) -> None:
+    """After cancelling a second edit, Orca uses the saved voice and rate on reopening."""
+
+    session = preferences
+    title = "Default (aa)" if additional else "Default"
+
+    def check(speech: list[str], text: str, cursor: int, voice: str, rate: int) -> None:
+        spoken, brailled = helpers.capture_records(session)
+        assert [(r.text, r.voice_name, r.rate) for r in spoken] == [
+            (message, voice, rate) for message in speech
+        ]
+        assert brailled[-1] == _voice_control(title, text, cursor)
+
+    if additional:
+        preferences_helpers.add_first_voice_set(session)
+        session.reader.drain()
+        for _ in range(3):
+            keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.wait_for_speech("Default Settings button")
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        helpers.focus_window("Default")
+    else:
+        _open_default_voice(session)
+    session.reader.wait_for_speech("Language: en-GB combo box")
+    session.reader.drain()
+
+    first = "Test Italian voice"
+    second = "Test second Italian voice"
+    language = "Language: it-IT combo box"
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    check(["it-IT"], f"{language} Alt+L", 11, first, 50)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    person = f"Person: {first} combo box"
+    check([person, "Alt+P"], f"{person} Alt+P", 9, first, 50)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    person = f"Person: {second} combo box"
+    check([second], f"{person} Alt+P", 9, second, 50)
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Rate:")
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    session.reader.wait_for_speech("51")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.drain()
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Default Settings button")
+    session.reader.drain()
+
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Default")
+    session.reader.wait_for_speech(language)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    session.reader.wait_for_speech("en-GB")
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_R)
+    session.reader.wait_for_speech("Rate:")
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    session.reader.wait_for_speech("52")
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Default Settings button")
+
+    preferences_helpers.save_and_reopen(session)
+    _open_default_voice(session, additional=additional)
+    check(
+        [f"{title} dialog", "List with 6 items", language, "Alt+L"],
+        f"{language} Alt+L",
+        11,
+        second,
+        51,
+    )
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    check([person, "Alt+P"], f"{person} Alt+P", 9, second, 51)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "mnemonic, name, arrow, value",
+    [
+        (keyboard.KEYSYM_R, "Rate", keyboard.KEYSYM_RIGHT, "51"),
+        (keyboard.KEYSYM_T, "Pitch", keyboard.KEYSYM_LEFT, "4.9"),
+    ],
+    ids=["rate", "pitch"],
+)
+@pytest.mark.xfail(
+    reason="Orca includes the slider's numeric description alongside its current value.",
+    strict=True,
+    raises=AssertionError,
+)
+def test_voice_dialog_slider(
+    preferences: NativeAppSession, mnemonic: int, name: str, arrow: int, value: str
+) -> None:
+    """Arrowing a voice slider speaks the new value and shows it once in braille."""
+
+    session = preferences
+    _open_default_voice(session)
+    session.reader.wait_for_speech("Language:")
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], mnemonic)
+    session.reader.wait_for_speech(f"{name}:")
+    session.reader.drain()
+
+    keyboard.tap_key(arrow)
+    assert helpers.capture(session) == (
+        [value],
+        [_voice_control("Default", f"{name}: {value} horizontal slider", 1)],
+    )

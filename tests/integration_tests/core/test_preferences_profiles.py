@@ -34,6 +34,24 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
+def _check_quit_command(session: NativeAppSession, profile: str, binding: str = "") -> None:
+    """Checks the Quit command and its binding in the selected profile."""
+
+    preferences_helpers.go_to_first_command(session)
+    spoken, brailled = helpers.capture(session)
+    command = "Quit the screen reader application"
+    speech = ["Screen Reader Management List with 3 items", command]
+    if binding:
+        speech.append(binding)
+        command = f"{command} {binding}"
+    assert spoken == speech
+    frame = f"orca application Screen Reader Preferences, Screen Reader Management, {profile} frame"
+    assert (
+        brailled[-1].full
+        == f"{frame} viewport viewport Screen Reader Management list box {command}"
+    )
+
+
 @pytest.mark.native_app
 @pytest.mark.parametrize("rename_to", [None, "Home"], ids=["new", "renamed"])
 def test_save_profile(preferences: NativeAppSession, rename_to: str | None) -> None:
@@ -49,14 +67,21 @@ def test_save_profile(preferences: NativeAppSession, rename_to: str | None) -> N
     preferences_helpers.save_and_reopen(session)
     name = rename_to or "Work"
     title = f"Screen Reader Preferences, Profiles, {name}"
-    assert title in session.reader.wait_for_speech("Screen Reader Preferences, Profiles").text
-    session.reader.wait_for_braille(title)
+    spoken, brailled = helpers.capture(session)
+    frame = f"orca application {title} frame"
+    assert spoken == [title, "Categories List with 17 items", "Profiles"]
+    assert [line.full for line in brailled[-2:]] == [
+        frame,
+        f"{frame} viewport Categories list box Profiles",
+    ]
     preferences_helpers.go_to_profile_list(session)
     session.reader.wait_for_speech("Default not selected radio button")
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == [f"{name} selected radio button"]
-    assert brailled[-1].full.endswith(f"&=y {name} radio button")
+    text = f"&=y {name} radio button"
+    full = f"{frame} viewport viewport  Current Profile list box  {text}"
+    assert brailled[-1] == helpers.BrailleLine(1, full, text, "\x00" * len(full))
 
 
 def _open_with_profile(session: NativeAppSession, name: str) -> None:
@@ -260,12 +285,12 @@ def test_rename_profile_case(preferences: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["ITALIAN selected radio button"]
-    assert brailled[-1].full.endswith("&=y ITALIAN radio button")
-    preferences_helpers.go_to_first_command(session)
-    spoken, brailled = helpers.capture(session)
-    command = "Quit the screen reader application"
-    assert spoken[-2:] == [command, "F8"]
-    assert brailled[-1].full.endswith(f"{command} F8")
+    frame = "orca application Screen Reader Preferences, Profiles, ITALIAN frame"
+    assert (
+        brailled[-1].full
+        == f"{frame} viewport viewport  Current Profile list box  &=y ITALIAN radio button"
+    )
+    _check_quit_command(session, "ITALIAN", "F8")
 
 
 def _dismiss_profile_name_conflict(
@@ -293,6 +318,31 @@ def _dismiss_profile_name_conflict(
         f"orca application {title}",
         f"orca application {title} Profile Name: {name} $l Alt+P",
     ]
+
+
+@pytest.mark.native_app
+def test_default_button_in_new_profile(preferences: NativeAppSession) -> None:
+    """Orca+E reports whether OK is available as the user enters and clears a name."""
+
+    session = preferences
+    preferences_helpers.open_new_profile_dialog(session)
+    session.reader.wait_for_speech("Profile Name")
+    disabled = "Default button is OK. Grayed"
+    for key, message in (
+        (None, disabled),
+        (keyboard.KEYSYM_A, "Default button is OK"),
+        (keyboard.KEYSYM_BACKSPACE, disabled),
+    ):
+        if key is not None:
+            keyboard.tap_key(key)
+        session.reader.drain()
+        session.orca.press_orca_key(keyboard.KEYSYM_E)
+        assert helpers.capture(session) == (
+            [message],
+            [helpers.BrailleLine(0, message, message, "\x00" * len(message))],
+        )
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("New Profile button")
 
 
 @pytest.mark.native_app
@@ -442,26 +492,23 @@ def test_profile_keybinding(preferences: NativeAppSession) -> None:
 
     preferences_helpers.go_to_profile_list(session)
     spoken, brailled = helpers.capture(session)
-    assert spoken[-1] == "Default not selected radio button"
-    assert brailled[-1].full.endswith("& y Default radio button")
+    assert spoken == [" Current Profile List with 2 items", "Default not selected radio button"]
+    frame = "orca application Screen Reader Preferences, Profiles, Work frame"
+    assert (
+        brailled[-1].full
+        == f"{frame} viewport viewport  Current Profile list box  & y Default radio button"
+    )
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     session.reader.wait_for_speech("Work selected radio button")
     keyboard.tap_key(keyboard.KEYSYM_UP)
     session.reader.wait_for_speech("Default selected radio button")
-    preferences_helpers.go_to_first_command(session)
-    spoken, brailled = helpers.capture(session)
-    command = "Quit the screen reader application"
-    assert spoken[-1] == command
-    assert brailled[-1].full.endswith(command)
+    _check_quit_command(session, "Default")
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     session.reader.wait_for_speech("Screen Reader Management")
     preferences_helpers.select_first_custom_profile(session)
     session.reader.wait_for_speech("Work selected radio button")
-    preferences_helpers.go_to_first_command(session)
-    spoken, brailled = helpers.capture(session)
-    assert spoken[-2:] == [command, "F8"]
-    assert brailled[-1].full.endswith(f"{command} F8")
+    _check_quit_command(session, "Work", "F8")
 
 
 def _check_spell_settings(

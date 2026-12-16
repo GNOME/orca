@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -107,3 +108,88 @@ def test_exit_learn_mode_after_closing_preferences(gtk_text_view: NativeAppSessi
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     session.reader.wait_for_speech("Exiting learn mode")
     session.reader.wait_for_braille("Exiting learn mode")
+
+
+@pytest.mark.native_app
+def test_list_shortcuts(gtk_text_view: NativeAppSession) -> None:
+    """F2 exits learn mode and lists commands and their key bindings."""
+
+    session = gtk_text_view
+    session.orca.press_orca_key(keyboard.KEYSYM_H)
+    session.reader.wait_for_braille("Learn mode")
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_F2)
+    title_pattern = r"[1-9]\d* Screen reader commands found\."
+    helpers.focus_window(re.compile(title_pattern))
+    try:
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        title = spoken[2]
+        assert re.fullmatch(f"{title_pattern} dialog", title)
+        assert spoken == [
+            "F2",
+            "Exiting learn mode.",
+            title,
+            "Screen Reader Management expanded 3 items",
+            "tree level 1",
+        ]
+        assert [line.full for line in brailled] == [
+            "Exiting learn mode.",
+            f"orca application {title}",
+            " Command column header Screen Reader Management expanded TREE LEVEL 1 ",
+        ]
+
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [
+            "Display the application preferences window",
+            "tree level 2 Orca+Control+space",
+        ]
+        assert brailled[-1].full == (
+            " Command column header Display the application preferences window"
+            " TREE LEVEL 2 Orca+Control+space"
+        )
+
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Key Binding column header Orca+Control+space"]
+        assert brailled[-1].full == " Key Binding column header Orca+Control+space"
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+@pytest.mark.native_app
+def test_braille_keys_in_learn_mode(gtk_text_view: NativeAppSession) -> None:
+    """Learn mode describes the braille keys and lets the user pan through the description."""
+
+    session = gtk_text_view
+    session.orca.press_orca_key(keyboard.KEYSYM_H)
+    session.reader.wait_for_braille("Learn mode")
+    session.reader.reset()
+    above = "Move flat review to the word above the current word"
+    below = "Move flat review to the word below the current word"
+    try:
+        for key, speech, text, visible in (
+            ("LNUP", [above], above, above[:32]),
+            ("FWINRT", [], above, "above the current word"),
+            ("FWINLT", [], above, above[:32]),
+            ("LNDN", [below], below, below[:32]),
+        ):
+            session.orca.press_braille_key(key)
+            assert helpers.capture(session) == (
+                speech,
+                [helpers.BrailleLine(0, text, visible, "\x00" * len(text))],
+            )
+        for key, cell, text in (
+            ("HOME", 0, "Return to object with keyboard focus"),
+            ("ROUTE", 3, "Process a cursor routing key"),
+            ("CUTBEGIN", 5, "Mark the beginning of a text selection"),
+            ("CUTLINE", 8, "Mark the end of a text selection"),
+        ):
+            session.orca.press_braille_key(key, cell)
+            assert helpers.capture(session) == (
+                [text],
+                [helpers.BrailleLine(0, text, text[:32], "\x00" * len(text))],
+            )
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        session.reader.wait_for_speech("Exiting learn mode")

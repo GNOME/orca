@@ -45,11 +45,13 @@ def test_navigate_during_say_all(gtk_text_view: NativeAppSession, key: int) -> N
     session.orca.set("SayAllPresenter", "Style", "line")
     session.orca.set("SayAllPresenter", "OnlySpeakDisplayedText", True)
     spoken, brailled = helpers.navigate_during_say_all(session, "Line three.", key)
-    expected = (
-        "the text view wraps it."
-        if key == keyboard.KEYSYM_UP
-        else "Line four also has extra words to push it past the wrap"
-    )
-    assert spoken[0].strip() == expected
-    assert spoken[-1] == "Last line."
-    assert brailled[-1].full == "Last line. $l"
+    newline = helpers.expected_for_gtk("\n", gtk4="")
+    lines = [
+        "Line four also has extra words to push it past the wrap ",
+        f"boundary in the view.{newline}",
+        "Last line.",
+    ]
+    if key == keyboard.KEYSYM_UP:
+        lines = [f"the text view wraps it.{newline}", f"Line three.{newline}", *lines]
+    assert spoken == lines
+    assert [line.full for line in brailled] == [text.rstrip("\n") + " $l" for text in lines]

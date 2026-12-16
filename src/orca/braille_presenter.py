@@ -439,16 +439,17 @@ class BraillePresenter(Extension):
         return True
 
     @dbus_service.testing_command
-    def press_routing_key_for_testing(
+    def press_braille_key_for_testing(
         self,
         token: str = "",  # pylint: disable=unused-argument
-        cell: int = 1,
+        key: str = "",
+        cell: int = 0,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
     ) -> bool:
-        """Presses the routing key at the given one-based display cell (test-only)."""
+        """Presses a braille key, optionally at a one-based display cell (test-only)."""
 
-        return braille.press_routing_key_for_testing(cell)
+        return braille.press_braille_key_for_testing(key, cell)
 
     @dbus_service.testing_command
     def set_log_file_for_testing(

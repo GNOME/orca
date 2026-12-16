@@ -62,11 +62,12 @@ def test_say_all_after_vim_page_forward(
     session.orca.set("SayAllPresenter", "Style", "line")
     if run_say_all:
         keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-        spoken = helpers.speech(session, quiescence=0.5, overall=10.0)
-        assert spoken[:7] == [f"line {number:02d}\n" for number in range(1, 8)]
+        page = [f"line {number:02d}\n" for number in range(1, 8)]
+        page.append('"doc.txt" 20 lines, 160 bytes\n')
+        assert helpers.capture(session, quiescence=0.5, overall=10.0) == (page, [])
 
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
     terminal_helpers.settle(session)
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    actual = helpers.speech(session, quiescence=0.5, overall=10.0)
-    assert actual == [f"line {number:02d}\n" for number in range(6, 13)]
+    page = [f"line {number:02d}\n" for number in range(6, 13)]
+    assert helpers.capture(session, quiescence=0.5, overall=10.0) == (page, [])

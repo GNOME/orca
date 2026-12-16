@@ -85,6 +85,17 @@ def _select_word(session: NativeAppSession) -> tuple[list[str], helpers.BrailleL
 
 @pytest.mark.native_app
 @version_helpers.requires_gtk_version("4.0", 4, 24, when=gtk.is_gtk4())
+def test_toggle_braille_translation(gtk_braille_text_view: NativeAppSession) -> None:
+    """Toggling translation shows the current line without and then with contractions."""
+
+    session = gtk_braille_text_view
+    _configure_braille(session, table="en-us-g2")
+    _move_to_wide_line(session)
+    helpers.check_braille_translation(session, _LINE_COMPUTER, _LINE_CONTRACTED)
+
+
+@pytest.mark.native_app
+@version_helpers.requires_gtk_version("4.0", 4, 24, when=gtk.is_gtk4())
 def test_selection_mask_uncontracted(gtk_braille_text_view: NativeAppSession) -> None:
     """Tests that the selection underline spans the verbatim cells of each selected word."""
 

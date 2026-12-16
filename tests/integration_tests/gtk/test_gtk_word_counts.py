@@ -48,5 +48,11 @@ def test_label_order(gtk_word_counts: NativeAppSession) -> None:
     ):
         keyboard.press_chord(modifiers, keyboard.KEYSYM_TAB)
         spoken, brailled = helpers.capture(session)
-        assert spoken[0].startswith(expected)
-        assert brailled[-1].full.startswith(expected)
+        if gtk.is_gtk4():
+            assert spoken == [f"{expected} selected opens popup"]
+            full = expected
+        else:
+            assert spoken == [f"{expected} selected"]
+            full = f"{expected} {expected[-2:]}"
+        mask = "\x00" * (len(full) - 2) + "\xc0\xc0"
+        assert brailled[-1] == helpers.BrailleLine(len(full) + 1, full, full, mask)

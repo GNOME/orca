@@ -33,13 +33,17 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-def _check_entry(session: NativeAppSession, phrase: str, replacement: str) -> None:
+def _check_entry(
+    session: NativeAppSession, phrase: str, replacement: str, profile: str = "Default"
+) -> None:
     """Tabs from New entry to the pronunciation and checks both strings and actions."""
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["List with 1 item", phrase, replacement, "Delete button", "Edit button"]
-    assert brailled[-1].full.endswith(f"{phrase} {replacement} Delete button Edit button")
+    frame = f"orca application Screen Reader Preferences, Pronunciation, {profile} frame"
+    row = f"{phrase} {replacement} Delete button Edit button"
+    assert brailled[-1].full == f"{frame} viewport viewport list box {row}"
 
 
 @pytest.mark.native_app
@@ -191,7 +195,7 @@ def test_inherited_pronunciation(preferences: NativeAppSession, replace: bool) -
     preferences_helpers.save_and_reopen(session)
     preferences_helpers.go_to_pronunciations(session)
     session.reader.drain()
-    _check_entry(session, "read", "reed")
+    _check_entry(session, "read", "reed", "Reading")
     preferences_helpers.delete_pronunciation(session)
     session.reader.wait_for_speech("read deleted")
 
@@ -234,7 +238,7 @@ def test_delete_pronunciation_override(preferences: NativeAppSession) -> None:
         preferences_helpers.save_and_reopen(session)
         preferences_helpers.go_to_pronunciations(session)
         session.reader.drain()
-        _check_entry(session, "read", replacement)
+        _check_entry(session, "read", replacement, "Reading")
 
     preferences_helpers.create_profile(session, "Reading")
     save_and_check("reed")

@@ -145,8 +145,8 @@ def test_route_to_end_of_line(writer: NativeAppSession, pan: bool, show_eol: boo
             writer.orca.press_bound_key(right)
             spoken, brailled = helpers.capture(writer)
         assert spoken == []
-        assert brailled[-1].visible.endswith(suffix)
-        writer.orca.press_routing_key(len(brailled[-1].visible) - len(suffix) + 1)
+        assert brailled[-1].visible == "morn+4" + suffix
+        writer.orca.press_routing_key(7)
     else:
         assert brailled[-1].visible == _CONTRACTED + " "
         writer.orca.press_routing_key(13)
@@ -154,8 +154,9 @@ def test_route_to_end_of_line(writer: NativeAppSession, pan: bool, show_eol: boo
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(writer)
     assert spoken == ["."]
-    assert brailled[-1].cursor_cell > 0
-    assert brailled[-1].visible[brailled[-1].cursor_cell - 1] == "4"
+    full = _CONTRACTED + suffix
+    visible = "morn+4" + suffix if pan else _CONTRACTED + " "
+    assert brailled[-1] == helpers.BrailleLine(6 if pan else 12, full, visible, "\x00" * len(full))
 
 
 @pytest.mark.parametrize("browse", [False, True], ids=["focus", "browse"])

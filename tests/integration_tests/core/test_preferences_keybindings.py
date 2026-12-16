@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from itertools import groupby
 from typing import TYPE_CHECKING
 
 import pytest
@@ -31,6 +32,19 @@ from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
+
+
+_GROUP = (
+    "orca application Screen Reader Preferences, Screen Reader Management, Default frame "
+    "viewport viewport Screen Reader Management list box"
+)
+_QUIT = "Quit the screen reader application"
+
+
+def _quit_line(binding: str = "") -> helpers.BrailleLine:
+    text = f"{_QUIT} {binding}" if binding else _QUIT
+    full = f"{_GROUP} {text}"
+    return helpers.BrailleLine(1, full, text[:32], "\x00" * len(full))
 
 
 @pytest.mark.native_app
@@ -47,9 +61,8 @@ def test_edit_keybinding(preferences: NativeAppSession, confirm: bool) -> None:
 
     keyboard.tap_key(keyboard.KEYSYM_RETURN if confirm else keyboard.KEYSYM_ESCAPE)
     spoken, brailled = helpers.capture(session)
-    command = "Quit the screen reader application"
-    assert spoken == ([command, "F8"] if confirm else [command])
-    assert brailled[-1].full.endswith(command + (" F8" if confirm else ""))
+    assert spoken == ([_QUIT, "F8"] if confirm else [_QUIT])
+    assert brailled[-1] == _quit_line("F8" if confirm else "")
 
 
 def _confirm_captured_binding(session: NativeAppSession, binding: str) -> None:
@@ -57,13 +70,17 @@ def _confirm_captured_binding(session: NativeAppSession, binding: str) -> None:
 
     spoken, brailled = helpers.capture(session)
     message = f"Key captured: {binding}. Press enter to confirm."
-    assert message in spoken
-    assert any(line.full == message for line in brailled)
+    assert spoken == [message]
+    field = f"{_GROUP}  {binding} $l"
+    assert [text for text, _ in groupby(line.full for line in brailled)] == [message, field]
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     spoken, brailled = helpers.capture(session)
-    command = "Quit the screen reader application"
-    assert spoken == [command, binding]
-    assert brailled[-1].full.endswith(f"{command} {binding}")
+    assert spoken == [_QUIT, binding]
+    assert [line.full for line in brailled] == [
+        f"The new key is: {binding}",
+        field,
+        _quit_line(binding).full,
+    ]
 
 
 def _bind_quit_to_f8(session: NativeAppSession) -> None:
@@ -88,12 +105,15 @@ def _return_to_quit(session: NativeAppSession) -> None:
     session.reader.wait_for_speech("Quit the screen reader application", consume=False)
 
 
-def _check_quit_binding(session: NativeAppSession) -> None:
+def _check_quit_binding(session: NativeAppSession, *, entering: bool = True) -> None:
     """Checks that Quit is presented with F8."""
 
     spoken, brailled = helpers.capture(session)
-    assert spoken[-2:] == ["Quit the screen reader application", "F8"]
-    assert brailled[-1].full.endswith("Quit the screen reader application F8")
+    expected = [_QUIT, "F8"]
+    if entering:
+        expected.insert(0, "Screen Reader Management List with 3 items")
+    assert spoken == expected
+    assert brailled[-1] == _quit_line("F8")
 
 
 @pytest.mark.native_app
@@ -112,7 +132,7 @@ def test_confirm_after_binding_conflict(preferences: NativeAppSession) -> None:
     session.reader.wait_for_braille(conflict)
     session.reader.reset()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
-    _check_quit_binding(session)
+    _check_quit_binding(session, entering=False)
 
 
 @pytest.mark.native_app
@@ -124,10 +144,8 @@ def test_confirm_empty_binding(preferences: NativeAppSession) -> None:
     session.reader.reset()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     spoken, brailled = helpers.capture(session)
-    command = "Quit the screen reader application"
-    assert spoken == [command]
-    assert brailled[-1].full.endswith(command)
-    assert all("The keybinding has been removed." not in line.full for line in brailled)
+    assert spoken == [_QUIT]
+    assert brailled == [_quit_line()]
 
 
 @pytest.mark.native_app
@@ -148,10 +166,12 @@ def test_remove_keybinding(preferences: NativeAppSession, key: int) -> None:
     session.reader.reset()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     spoken, brailled = helpers.capture(session)
-    command = "Quit the screen reader application"
-    assert spoken == [command]
-    assert any(line.full == "The keybinding has been removed." for line in brailled)
-    assert brailled[-1].full.endswith(command)
+    assert spoken == [_QUIT]
+    assert [line.full for line in brailled] == [
+        "The keybinding has been removed.",
+        " $l",
+        _quit_line().full,
+    ]
 
 
 @pytest.mark.native_app
@@ -164,6 +184,7 @@ def test_capture_modified_delete(preferences: NativeAppSession) -> None:
     session.reader.wait_for_speech("F8 selected")
     keyboard.tap_key(keyboard.KEYSYM_DELETE)
     session.reader.wait_for_speech("Key binding deleted. Press enter to confirm.")
+    session.reader.drain()
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_DELETE)
     _confirm_captured_binding(session, "Control+Delete")
 
@@ -254,4 +275,4 @@ def test_unsaved_binding_after_layout_change(
     spoken, brailled = helpers.capture(session)
     conflict = "The key entered is already bound to Quit the screen reader application"
     assert spoken == [conflict]
-    assert any(line.full == conflict for line in brailled)
+    assert [line.full for line in brailled] == [conflict, " $l"]

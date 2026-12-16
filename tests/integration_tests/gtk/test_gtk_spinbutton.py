@@ -331,8 +331,9 @@ def test_programmatic_change_focus_on_spinbutton(
     keyboard.tap_key(keyboard.KEYSYM_TAB)
 
     all_selected = "\x00" * 9 + "\xc0\xc0" + "\x00" * 3
-    _spoken, brailled = helpers.capture(session)
-    assert helpers.BrailleLine(12, "Quantity 75 $l", "Quantity 75 $l", all_selected) in brailled
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Quantity spin button", "75"]
+    assert brailled[-1] == helpers.BrailleLine(12, "Quantity 75 $l", "Quantity 75 $l", all_selected)
 
     keyboard.tap_key(keyboard.KEYSYM_F5)
     quantity_76 = helpers.BrailleLine(10, "Quantity 76 $l", "Quantity 76 $l", "\x00" * 14)

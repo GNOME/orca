@@ -103,17 +103,22 @@ def test_jump_to_table(writer: NativeAppSession) -> None:
         "Find Values Please press enter to go into child control for more operations panel",
         "editable combo box",
     ]
-    assert line.endswith("Find Values panel combo box")
+    title = "navigation.fodt \u2014 LibreOffice Writer"
+    assert line == (
+        f"soffice application {title} frame {title} root pane Find tool bar "
+        "Please press enter to go into child control for more operations "
+        "Find Values panel combo box"
+    )
     _move(writer, keyboard.KEYSYM_F6, keyboard.KEYSYM_CONTROL_L)
     _start(writer)
     spoken, line = _move(writer, ord("t"))
     assert spoken == ["t", "Planting-1", "table with 2 rows 2 columns", "Beans", "A1 April", "B1"]
     assert line == "Beans $l April $l"
     spoken, line = _move(writer, ord("p"))
-    assert spoken[-2:] == ["column 2", "April"]
+    assert spoken == ["p", "column 2", "April"]
     assert line == "April $l"
     spoken, line = _move(writer, ord("t"), keyboard.KEYSYM_SHIFT_L)
-    assert spoken[-3:] == ["Wrapping to bottom.", "Beans", "A1"]
+    assert spoken == ["T", "Wrapping to bottom.", "Beans", "A1"]
     assert line == "Beans $l"
 
 
@@ -177,9 +182,7 @@ def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
         spoken, brailled = helpers.capture(writer, wait_async=True)
         assert spoken == [f"{header} March", "Row 2, column 2."]
         end = "" if read_only else " $l"
-        assert f"Peas row header April column header March{end}" in [
-            line.full.strip() for line in brailled
-        ]
+        assert brailled[-1].full == f" Peas row header April column header March{end}"
 
 
 @pytest.mark.parametrize("read_only", [True], ids=["read-only"], indirect=True)
@@ -203,7 +206,7 @@ def test_move_between_cells(writer: NativeAppSession, browse: bool) -> None:
     _start(writer, browse=False)
     _move_to_heading_before_table(writer)
     spoken, line = _move(writer, keyboard.KEYSYM_DOWN)
-    assert spoken[-1] == "Beans"
+    assert spoken == ["Planting-1", "table with 2 rows 2 columns", "row 1", "column 1", "Beans"]
     assert line == "Beans $l"
     if browse:
         writer.orca.press_orca_key(keyboard.KEYSYM_A)
@@ -223,7 +226,7 @@ def test_first_and_last_cell(writer: NativeAppSession) -> None:
     _start(writer, browse=False)
     _move_to_heading_before_table(writer)
     spoken, line = _move(writer, keyboard.KEYSYM_DOWN)
-    assert spoken[-1] == "Beans"
+    assert spoken == ["Planting-1", "table with 2 rows 2 columns", "row 1", "column 1", "Beans"]
     assert line == "Beans $l"
     for key, cell, location in (
         (keyboard.KEYSYM_END, "March", "Row 2, column 2."),

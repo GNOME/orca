@@ -109,6 +109,55 @@ def test_cells_and_sheets(calc: NativeAppSession) -> None:
     )
 
 
+@pytest.mark.parametrize("full_range", [False, True], ids=["changes", "range"])
+def test_selected_cells(calc: NativeAppSession, full_range: bool) -> None:
+    """Shift+Arrow announces the changed cells or the entire selected range."""
+
+    _start(calc)
+    calc.orca.set("SpeechPresenter", "AlwaysAnnounceSelectedRangeInSpreadsheet", full_range)
+    for key, change, selection in (
+        (keyboard.KEYSYM_RIGHT, "April B1 selected", "Crop A1 through April B1 selected"),
+        (keyboard.KEYSYM_DOWN, "Beans A2 through 12 B2 selected", "Crop A1 through 12 B2 selected"),
+        (
+            keyboard.KEYSYM_LEFT,
+            "April B1 through 12 B2 unselected",
+            "Crop A1 through Beans A2 selected",
+        ),
+        (keyboard.KEYSYM_UP, "Beans A2 unselected", "Crop A1 selected"),
+        (keyboard.KEYSYM_DOWN, "Beans A2 selected", "Crop A1 through Beans A2 selected"),
+        (
+            keyboard.KEYSYM_RIGHT,
+            "April B1 through 12 B2 selected",
+            "Crop A1 through 12 B2 selected",
+        ),
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], key)
+        assert helpers.capture(calc, wait_async=True) == ([selection if full_range else change], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    assert helpers.capture(calc, wait_async=True) == (
+        ["April", "B1"],
+        [helpers.BrailleLine(1, "April B1", "April B1", "\x00" * 8)],
+    )
+
+
+def test_select_rows(calc: NativeAppSession) -> None:
+    """Shift+Space selects a row and Shift+Down adds each subsequent row."""
+
+    _start(calc)
+    for row, key in enumerate(
+        (keyboard.KEYSYM_SPACE, keyboard.KEYSYM_DOWN, keyboard.KEYSYM_DOWN), 1
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], key)
+        assert helpers.capture(calc, wait_async=True) == ([f"Row {row} selected"], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    assert helpers.capture(calc, wait_async=True) == (
+        ["Rows 1 through 3 unselected"],
+        [helpers.BrailleLine(1, "April B1", "April B1", "\x00" * 8)],
+    )
+
+
 def _set_headers(calc: NativeAppSession) -> None:
     assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
     helpers.check_dynamic_header_command(

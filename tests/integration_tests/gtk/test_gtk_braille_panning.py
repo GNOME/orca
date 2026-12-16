@@ -48,6 +48,14 @@ def _reset(session: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @version_helpers.requires_gtk_version("4.0", 4, 24, when=gtk.is_gtk4())
+def test_braille_home(gtk_text_view: NativeAppSession) -> None:
+    """Pressing Home after panning brings the caret back onto the braille display."""
+
+    helpers.check_braille_home(gtk_text_view, _LINE_TWO.removesuffix(" $l"))
+
+
+@pytest.mark.native_app
+@version_helpers.requires_gtk_version("4.0", 4, 24, when=gtk.is_gtk4())
 def test_pan_braille_reveals_ancestry(gtk_text_view: NativeAppSession) -> None:
     """Tests that pan-left brings the off-web ancestry prefix into the visible window."""
 

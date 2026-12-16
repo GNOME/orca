@@ -131,17 +131,22 @@ def test_table_rows(qt_item_views: NativeAppSession) -> None:
 
     session = qt_item_views
     _prepare(session, "table")
-    for key, row in (
-        (keyboard.KEYSYM_DOWN, ("Grace", "Admiral", "Boston")),
-        (keyboard.KEYSYM_DOWN, ("Alan", "Analyst", "Manchester")),
-        (keyboard.KEYSYM_UP, ("Grace", "Admiral", "Boston")),
+    grace = ["Grace", "Admiral", "Boston", "check box checked"]
+    grace_line = " 2 row header Name column header Grace Admiral Boston <x> check box"
+    alan = ["Alan", "Analyst", "Manchester"]
+    alan_line = "Alan Analyst Manchester "
+    if not qt.is_qt5():
+        alan.append("check box not checked")
+        alan_line = " 3 row header Name column header Alan Analyst Manchester < > check box"
+    for key, speech, line in (
+        (keyboard.KEYSYM_DOWN, grace, grace_line),
+        (keyboard.KEYSYM_DOWN, alan, alan_line),
+        (keyboard.KEYSYM_UP, grace, grace_line),
     ):
         keyboard.tap_key(key)
         spoken, brailled = helpers.capture(session)
-        assert spoken[:3] == list(row)
-        assert brailled
-        for value in row:
-            assert value in brailled[-1].full
+        assert spoken == speech
+        assert brailled[-1].full == line
 
 
 @pytest.mark.native_app
@@ -260,6 +265,12 @@ def test_table_cell_reading_mode(qt_item_views: NativeAppSession) -> None:
         helpers.capture(session)
 
 
+def _check_download(session: NativeAppSession, name: str) -> None:
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [name, "Complete"]
+    assert brailled[-1].full == f" Name column header {name} Complete"
+
+
 @pytest.mark.native_app
 @pytest.mark.xfail(
     reason=("Qt does not identify QTreeView's focused cell in a focus or active-descendant event"),
@@ -282,9 +293,7 @@ def test_tree_focus(qt_item_views: NativeAppSession, return_to_tree: bool, item_
         keyboard.tap_key(keyboard.KEYSYM_TAB)
         helpers.capture(session)
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
-    spoken, brailled = helpers.capture(session)
-    assert "Readme.txt" in " ".join(spoken)
-    assert brailled and "Readme.txt" in brailled[-1].full
+    _check_download(session, "Readme.txt")
 
 
 @pytest.mark.native_app
@@ -303,17 +312,11 @@ def test_tree_focus_after_navigation(qt_item_views: NativeAppSession) -> None:
     helpers.capture(session)
     for key, name in ((keyboard.KEYSYM_DOWN, "Notes.txt"), (keyboard.KEYSYM_UP, "Readme.txt")):
         keyboard.tap_key(key)
-        spoken, brailled = helpers.capture(session)
-        assert spoken == [name, "Complete"]
-        assert brailled and name in brailled[-1].full
-        assert "Complete" in brailled[-1].full
+        _check_download(session, name)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     helpers.capture(session)
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
-    spoken, brailled = helpers.capture(session)
-    assert spoken == ["Readme.txt", "Complete"]
-    assert brailled and "Readme.txt" in brailled[-1].full
-    assert "Complete" in brailled[-1].full
+    _check_download(session, "Readme.txt")
     session.orca.call("SpeechPresenter", "ToggleTableCellReadingMode", True)
     helpers.capture(session)
     try:
@@ -344,10 +347,7 @@ def test_select_only_tree_row(qt_item_views: NativeAppSession) -> None:
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
         helpers.capture(session)
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    spoken, brailled = helpers.capture(session)
-    assert spoken == ["Readme.txt", "Complete"]
-    assert brailled and "Readme.txt" in brailled[-1].full
-    assert "Complete" in brailled[-1].full
+    _check_download(session, "Readme.txt")
 
 
 @pytest.mark.native_app
@@ -367,11 +367,11 @@ def test_tree_expansion(qt_item_views: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_RIGHT)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["expanded", "2 items"]
-    assert brailled and "expanded" in brailled[-1].full
+    assert brailled[-1].full == " Projects column header Work expanded"
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["collapsed"]
-    assert brailled and "collapsed" in brailled[-1].full
+    assert brailled[-1].full == " Projects column header Work collapsed"
 
 
 @pytest.mark.native_app
@@ -385,12 +385,13 @@ def test_tree_navigation(qt_item_views: NativeAppSession) -> None:
     for key, name in ((keyboard.KEYSYM_DOWN, "Report"), (keyboard.KEYSYM_DOWN, "Notes")):
         keyboard.tap_key(key)
         spoken, brailled = helpers.capture(session)
-        assert name in spoken
-        assert brailled and name in brailled[-1].full
+        speech = ["OrcaItemViews", name] if name == "Report" and not qt.is_qt5() else [name]
+        assert spoken == speech
+        assert brailled[-1].full == f" Projects column header {name}"
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Work expanded"]
-    assert brailled and "Work" in brailled[-1].full
+    assert brailled[-1].full == " Projects column header Work expanded"
 
 
 @pytest.mark.native_app

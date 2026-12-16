@@ -32,9 +32,25 @@ from tests.integration_tests.harness import keyboard
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
-# Chromium names the alt-less image with a version-dependent "missing image
-# descriptions" annotation, so these tests pin Orca's stable role labels and the
-# braille link mask rather than that name. Firefox supplies no image role description.
+
+def _image_name(session: BrowserSession, line: helpers.BrailleLine) -> str:
+    """Returns the expected name using braille for Chromium's version-dependent description."""
+
+    if session.browser == "firefox":
+        return "logo"
+    name = line.full.removesuffix(" Unlabeled image")
+    assert name
+    return name
+
+
+def _check_linked_image(session: BrowserSession, *, shortcut: bool = False) -> None:
+    spoken, brailled = helpers.capture(session)
+    name = _image_name(session, brailled[0])
+    role = helpers.expected_for_browser(session, "Unlabeled image", firefox="image link")
+    full = helpers.expected_for_browser(session, f"{name} {role}", firefox="logo image")
+    speech = ["g", name, role] if shortcut else [name, role]
+    assert spoken == speech
+    assert brailled == [helpers.BrailleLine(1, full, full[:32], "\xc0" * len(full))]
 
 
 @pytest.mark.native_app
@@ -51,9 +67,10 @@ def test_tab_presents_image_only_link_as_a_link(web_image_link: BrowserSession) 
     )
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    speech, braille = helpers.capture(session)
-    assert speech[-1] == "link"
-    assert set(braille[0].mask) == {"\xc0"}
+    spoken, brailled = helpers.capture(session)
+    name = _image_name(session, brailled[0])
+    assert spoken == [name, "link"]
+    assert brailled == [helpers.BrailleLine(1, name, name[:32], "\xc0" * len(name))]
 
 
 @pytest.mark.native_app
@@ -64,11 +81,7 @@ def test_next_image_reaches_the_alt_less_image(web_image_link: BrowserSession) -
     helpers.move_to_top(session)
 
     keyboard.tap_key(keyboard.KEYSYM_G)
-    speech, _braille = helpers.capture(session)
-    assert speech[0] == "g"
-    assert speech[-1] == helpers.expected_for_browser(
-        session, "Unlabeled image", firefox="image link"
-    )
+    _check_linked_image(session, shortcut=True)
 
 
 @pytest.mark.native_app
@@ -96,11 +109,7 @@ def test_small_standalone_image_is_filtered_from_content(
     )
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    speech, braille = helpers.capture(session)
-    assert speech[-1] == helpers.expected_for_browser(
-        session, "Unlabeled image", firefox="image link"
-    )
-    assert set(braille[0].mask) == {"\xc0"}
+    _check_linked_image(session)
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     image_role = helpers.expected_for_browser(session, "Unlabeled image", firefox="image")
@@ -146,9 +155,33 @@ def test_say_all_skips_the_useless_image(web_image_link: BrowserSession) -> None
 
     helpers.move_to_top(web_image_link)
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    spoken = helpers.speech(web_image_link)
-    # The linked and large standalone images are presented; the tiny one is omitted.
-    image_role = helpers.expected_for_browser(web_image_link, "Unlabeled image", firefox="image")
-    assert spoken.count(image_role) == 2
-    assert "Intro paragraph." in spoken
-    assert "Closing paragraph." in spoken
+    spoken, brailled = helpers.capture(web_image_link)
+    name = _image_name(web_image_link, brailled[4])
+    image = helpers.expected_for_browser(web_image_link, "Unlabeled image", firefox="image")
+    linked = helpers.expected_for_browser(
+        web_image_link, [name, image], firefox=[name, "image", "link"]
+    )
+    cart = "Your shopping cart contains 0 items"
+    assert spoken == [
+        "Image link",
+        "Intro paragraph.",
+        "Home page",
+        "link",
+        *linked,
+        image,
+        "Closing paragraph.",
+        cart,
+        "link",
+    ]
+    linked_text = f"{name} {image}"
+    assert [line.full for line in brailled] == [
+        "Image link h1",
+        "Intro paragraph.",
+        "Home page",
+        "Home page",
+        *([linked_text] * len(linked)),
+        image,
+        "Closing paragraph.",
+        cart,
+        cart,
+    ]

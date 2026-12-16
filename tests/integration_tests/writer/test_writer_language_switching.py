@@ -135,10 +135,10 @@ def test_lines_in_several_languages_when_disabled(writer: NativeAppSession) -> N
 def test_characters_each_in_a_different_language(writer: NativeAppSession) -> None:
     """Tests moving by character when each character is in a different language."""
 
-    for _ in range(3):
+    for _ in range(2):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    spoken, cursor, line = _presented(writer)
-    assert (spoken[-3:], cursor, line) == (_LANGUAGE_PER_CHARACTER_LINE, 1, "aey $l")
+    writer.reader.drain()
+    assert _press(writer, keyboard.KEYSYM_DOWN) == (_LANGUAGE_PER_CHARACTER_LINE, 1, "aey $l")
     for key, character, cell in (
         (keyboard.KEYSYM_RIGHT, 1, 2),
         (keyboard.KEYSYM_RIGHT, 2, 3),

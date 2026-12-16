@@ -108,6 +108,11 @@ def main():
     label.setBuddy(volume)
     box.addWidget(label)
     box.addWidget(volume)
+    scroll = QtWidgets.QScrollBar(QtCore.Qt.Orientation.Vertical)
+    scroll.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
+    scroll.setRange(0, 10)
+    scroll.setAccessibleDescription("3")
+    box.addWidget(scroll)
     tabs.addTab(labels, "Labels")
 
     files = QtWidgets.QListWidget()
@@ -131,6 +136,7 @@ def main():
         city.setText("Madrid")
         radios[0].setChecked(True)
         level.setValue(3)
+        scroll.setValue(3)
         mixed.setCheckState(QtCore.Qt.CheckState.Unchecked)
         save.setFocus()
 

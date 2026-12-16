@@ -115,8 +115,12 @@ def test_routing_while_leaving_flat_review(
     helpers.toggle_flat_review(session)
     route.set()
     keyboard.tap_key(keyboard.KEYSYM_KP_SUBTRACT)
-    _, brailled = helpers.capture(session, wait_async=True)
-    assert brailled[-1].visible.startswith("Line one.")
-    assert brailled[-1].cursor_cell == 4
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    text = "Line one. $l"
+    assert spoken == []
+    assert brailled[-1] == helpers.BrailleLine(4, text, text, "\x00" * len(text))
     keyboard.tap_key(keyboard.KEYSYM_LEFT)
-    assert helpers.speech(session) == ["n"]
+    assert helpers.capture(session) == (
+        ["n"],
+        [helpers.BrailleLine(3, text, text, "\x00" * len(text))],
+    )

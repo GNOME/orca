@@ -440,6 +440,24 @@ def test_toggle_button_state_changes(gtk_widget_notebook: NativeAppSession) -> N
 
 
 @pytest.mark.native_app
+def test_object_navigator_action(gtk_widget_notebook: NativeAppSession) -> None:
+    """Activating the toggle button with Ctrl+Orca+Enter presents each new state."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    _tab_to(session, 1)
+    for state, line in (
+        ("pressed", "&=y Bold toggle button"),
+        ("not pressed", "& y Bold toggle button"),
+    ):
+        session.orca.press_orca_key(keyboard.KEYSYM_RETURN, [keyboard.KEYSYM_CONTROL_L])
+        assert helpers.capture(session, wait_async=gtk.is_gtk4()) == (
+            [state],
+            [helpers.BrailleLine(1, line, line, "\x00" * len(line))],
+        )
+
+
+@pytest.mark.native_app
 def test_check_button_state_changes(gtk_widget_notebook: NativeAppSession) -> None:
     """Tests that pressing Space on a check box announces the checked state."""
 

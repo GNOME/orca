@@ -149,8 +149,10 @@ def test_code_punctuation(
                 content = [r for r in spoken if r.voice_type != "system"]
                 assert [(r.text, r.punctuation) for r in content] == [(lines[index], override)]
                 assert all(r.punctuation == "" for r in spoken if r.voice_type == "system")
+                expected = ["code"] if index == indices[0] else []
                 if indentation and index == 1:
-                    assert "4 spaces" in [r.text.strip() for r in spoken]
+                    expected.append("4 spaces ")
+                assert [r.text for r in spoken] == [*expected, lines[index]]
                 brailled = [r for r in records if isinstance(r, BrailleRecord)]
                 assert brailled[-1].full == lines[index] + " $l"
 
@@ -158,7 +160,9 @@ def test_code_punctuation(
             records = session.reader.drain()
             spoken = [r for r in records if isinstance(r, SpeechRecord)]
             after = "After punctuation." if key == keyboard.KEYSYM_DOWN else "After standalone."
-            assert after in [r.text for r in spoken]
+            assert [r.text for r in spoken] == ["leaving code.", after]
+            brailled = [r for r in records if isinstance(r, BrailleRecord)]
+            assert brailled[-1].full == after
             assert all(r.punctuation == "" for r in spoken)
         assert session.orca.get("SpeechManager", "PunctuationLevel") == punctuation
     finally:

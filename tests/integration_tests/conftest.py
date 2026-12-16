@@ -197,6 +197,7 @@ from .orca_fixtures import (  # noqa: F401
     _web_pain_slider_no_valuenow,
     _web_plain_text,
     _web_preformatted_blank_lines,
+    _web_progress_updates,
     _web_radio_button_lines,
     _web_range_widgets,
     _web_redundant_content,

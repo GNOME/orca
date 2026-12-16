@@ -294,3 +294,30 @@ def test_flat_review_final_blank_line(gtk_text_view: NativeAppSession) -> None:
         helpers.toggle_flat_review(session)
         keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
         helpers.capture(session)
+
+
+@pytest.mark.native_app
+def test_find_regular_expression(gtk_text_view: NativeAppSession) -> None:
+    """Find Next and Find Previous present matching words on different lines."""
+
+    helpers.check_flat_review_find(gtk_text_view, newline=helpers.expected_for_gtk("\n", gtk4=""))
+
+
+@pytest.mark.native_app
+def test_flat_review_panning(gtk_text_view: NativeAppSession) -> None:
+    """Orca reviews the word at the new braille position after panning right and left."""
+
+    helpers.check_flat_review_panning(
+        gtk_text_view,
+        "Line two has additional words to make it long enough that ",
+        "the text view wraps it.",
+        "that ",
+        28,
+    )
+
+
+@pytest.mark.native_app
+def test_braille_line_navigation(gtk_text_view: NativeAppSession) -> None:
+    """Line Up from the final blank line shows the last text line and Line Down returns."""
+
+    helpers.check_braille_line_navigation(gtk_text_view)

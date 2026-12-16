@@ -46,13 +46,6 @@ pytestmark = pytest.mark.xfail(
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    terminal.selected_toolkit() == "gtk4",
-    reason="GTK4 VTE intermittently exposes stale text: "
-    "https://gitlab.gnome.org/GNOME/vte/-/work_items/2972",
-    raises=AssertionError,
-    strict=True,
-)
 def test_pager_up_speaks_new_top_line(terminal_pager: NativeAppSession) -> None:
     """Tests that Up speaks newly revealed content while the caret stays on the status line."""
 
@@ -66,4 +59,9 @@ def test_pager_up_speaks_new_top_line(terminal_pager: NativeAppSession) -> None:
         keyboard.tap_key(keyboard.KEYSYM_UP)
         spoken, brailled = helpers.capture(session)
         assert brailled[-1] == helpers.BrailleLine(2, ":", ":", "\x00")
+        if terminal.selected_toolkit() == "gtk4" and spoken == [":\n"]:
+            pytest.xfail(
+                "GTK4 VTE intermittently exposes the prompt instead of the new line "
+                "(https://gitlab.gnome.org/GNOME/vte/-/work_items/2972)"
+            )
         assert spoken == [f"line {number:02d}\n"]

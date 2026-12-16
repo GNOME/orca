@@ -46,9 +46,13 @@ def test_navigate_during_say_all(qt_text_view: NativeAppSession, key: int) -> No
     session.orca.set("SayAllPresenter", "Style", "line")
     session.orca.set("SayAllPresenter", "OnlySpeakDisplayedText", True)
     spoken, brailled = helpers.navigate_during_say_all(session, "Line three.", key)
-    expected = "Line four also has extra words to push it past the wrap"
+    lines = [
+        "Line four also has extra words to push it past the wrap",
+        "boundary in the view.",
+        "Last line.",
+    ]
     if key == keyboard.KEYSYM_UP:
-        expected = "the text view wraps it." if qt.is_qt5() else "text view wraps it."
-    assert spoken[0].strip() == expected
-    assert spoken[-1] == "Last line."
-    assert brailled[-1].full == "Last line. $l"
+        wrapped = "the text view wraps it." if qt.is_qt5() else "text view wraps it."
+        lines = [wrapped, "Line three.", *lines]
+    assert spoken == lines
+    assert [line.full for line in brailled] == [text + " $l" for text in lines]

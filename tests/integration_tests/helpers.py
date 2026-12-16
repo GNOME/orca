@@ -25,6 +25,7 @@ from __future__ import annotations
 import contextlib
 import glob
 import os
+import re
 import shutil
 import subprocess
 import time
@@ -249,11 +250,13 @@ def move_to_top(
     session.reader.reset()
 
 
-def focus_window(title_prefix: str, *, dialog: bool = False) -> None:
-    """Focuses a window by title prefix, or its dialog if requested."""
+def focus_window(title_prefix: str | re.Pattern[str], *, dialog: bool = False) -> None:
+    """Focuses a window by title prefix or pattern, or its dialog if requested."""
 
     from Xlib import X, display, error  # type: ignore[import-untyped]
 
+    if isinstance(title_prefix, str):
+        title_prefix = re.compile(re.escape(title_prefix))
     connection = display.Display()
     try:
         name_atom = connection.intern_atom("_NET_WM_NAME")
@@ -266,7 +269,7 @@ def focus_window(title_prefix: str, *, dialog: bool = False) -> None:
                     if not target:
                         continue
                     title = target.get_wm_name() or target.get_full_text_property(name_atom, utf8)
-                    if not title or not title.startswith(title_prefix):
+                    if not title or not title_prefix.match(title):
                         continue
                     if window.get_attributes().map_state != X.IsViewable:
                         continue
@@ -337,6 +340,151 @@ def bound_pan_keys(session: NativeAppSession) -> Iterator[tuple[str, str]]:
         session.orca.unbind_command(PAN_LEFT_COMMAND)
         session.orca.unbind_command(PAN_RIGHT_COMMAND)
         session.orca.refresh_keybindings()
+
+
+def check_braille_line_navigation(session: NativeAppSession) -> None:
+    """Reviews the lines above a final blank line and returns to it using braille."""
+
+    move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    capture(session)
+    try:
+        for key, text in (
+            ("LNUP", "Last line. $l"),
+            ("LNUP", "boundary in the view. $l"),
+            ("LNDN", "Last line. $l"),
+            ("LNDN", " $l"),
+        ):
+            session.orca.press_braille_key(key)
+            assert capture(session) == ([], [BrailleLine(1, text, text, "\x00" * len(text))])
+    finally:
+        session.orca.press_braille_key("HOME")
+        keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
+        capture(session)
+
+
+def check_braille_copy(session: NativeAppSession, end: int) -> None:
+    """Completes the selection and presents the selected word and clipboard contents."""
+
+    session.orca.press_braille_key("CUTLINE", end)
+    session.reader.drain()
+    session.orca.press_orca_key(keyboard.KEYSYM_UP, [keyboard.KEYSYM_SHIFT_L])
+    assert capture(session) == (["Selected text is:  pie"], [])
+    session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
+    message = "Clipboard contains: pie"
+    assert capture(session) == (
+        [message],
+        [BrailleLine(0, message, message, "\x00" * len(message))],
+    )
+
+
+def check_braille_translation(session: NativeAppSession, plain: str, contracted: str) -> None:
+    """Turns contractions off and back on without moving the caret."""
+
+    key, modifiers = session.orca.available_keybindings()[0]
+    with session.orca.bound_command("contractedBrailleHandler", key, modifiers):
+        for line in (plain, contracted):
+            session.orca.press_bound_key(key)
+            assert capture(session) == (
+                [],
+                [BrailleLine(1, line, line[:32], "\x00" * len(line))],
+            )
+
+
+def check_braille_home(session: NativeAppSession, line: str) -> None:
+    """Pans past the caret and returns to it with the braille Home key."""
+
+    move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    full = line + " $l"
+    mask = "\x00" * len(full)
+    initial = BrailleLine(1, full, full[:32], mask)
+    assert capture(session) == ([line], [initial])
+
+    session.orca.press_braille_key("FWINRT")
+    visible = full.removeprefix("Line two has additional words ")[:32]
+    assert capture(session) == ([], [BrailleLine(0, full, visible, mask)])
+
+    session.orca.press_braille_key("HOME")
+    assert capture(session) == ([], [initial])
+
+
+def check_flat_review_panning(
+    session: NativeAppSession, line: str, continuation: str, last_word: str, end_cell: int
+) -> None:
+    """Pans across a wrapped line and reviews the current word after each pan."""
+
+    move_to_top(session)
+    full = line + " $l"
+    start = full[:32]
+    end = full.removeprefix("Line two has additional words ")[:32]
+    wrapped = continuation + " $l"
+    keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_UP)
+    try:
+        assert capture(session) == (
+            [line],
+            [BrailleLine(1, full, start, "\x00" * len(full))],
+        )
+        for key, text, visible, cursor, word in (
+            ("FWINRT", full, end, 0, "to "),
+            ("FWINRT", wrapped, wrapped, 1, continuation.partition(" ")[0] + " "),
+            ("FWINLT", full, end, end_cell, last_word),
+            ("FWINLT", full, start, 0, "Line "),
+        ):
+            session.orca.press_braille_key(key)
+            spoken, brailled = capture(session)
+            assert spoken == []
+            assert brailled[-1] == BrailleLine(cursor, text, visible, "\x00" * len(text))
+
+            keyboard.tap_key(keyboard.KEYSYM_KP_BEGIN)
+            assert capture(session) == (
+                [word],
+                [BrailleLine(cursor or 1, text, visible, "\x00" * len(text))],
+            )
+    finally:
+        toggle_flat_review(session)
+
+
+def check_flat_review_find(session: NativeAppSession, *, newline: str = "") -> None:
+    """Searches for "one|three" and reviews both matches."""
+
+    move_to_top(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_DELETE)
+    focus_window("Find")
+    session.reader.drain()
+    keyboard.type_text("one")
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_BACKSLASH)
+    keyboard.type_text("three")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.drain()
+    focus_window("OrcaTextView")
+
+    first = "Line one. $l"
+    third = "Line three. $l"
+    spoken, brailled = capture(session)
+    assert spoken == ["one." + newline]
+    assert brailled[-1] == BrailleLine(6, first, first, "\x00" * len(first))
+
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_DELETE)
+    assert capture(session) == (
+        ["three." + newline],
+        [BrailleLine(6, third, third, "\x00" * len(third))],
+    )
+
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_DELETE, [keyboard.KEYSYM_SHIFT_L])
+    assert capture(session) == (
+        ["one." + newline],
+        [BrailleLine(9 + len(newline), first, first, "\x00" * len(first))],
+    )
+
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_DELETE, [keyboard.KEYSYM_SHIFT_L])
+    message = "string not found"
+    assert capture(session) == (
+        [message],
+        [BrailleLine(0, message, message, "\x00" * len(message))],
+    )
+    toggle_flat_review(session)
 
 
 def check_object_navigation(

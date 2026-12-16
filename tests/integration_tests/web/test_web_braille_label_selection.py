@@ -48,11 +48,12 @@ def test_selection_mask_contracted_label(web_labelled_braille: BrowserSession) -
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
     session.reader.reset()
-    for _ in range(7):
+    for _ in range(6):
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
-    _, brailled = helpers.capture(session)
-    line = brailled[-1]
-    assert line.full.startswith(',"n3 & ! p}son is gd')
-    expected = "\x00" * 5 + "\xc0" * 3
-    expected += "\x00" * (len(line.full) - len(expected))
-    assert line.mask == expected
+    session.reader.drain()
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["e", "selected"]
+    full = ',"n3 & ! p}son is gd $l'
+    mask = "\x00" * 5 + "\xc0" * 3 + "\x00" * (len(full) - 8)
+    assert brailled[-1] == helpers.BrailleLine(9, full, full, mask)

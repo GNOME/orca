@@ -682,7 +682,7 @@ def _gtk_text_view_with_voice_sets(
 ) -> Iterator[NativeAppSession]:
     """Runs the text view under an Orca whose settings, with an Italian voice set, are in dconf."""
 
-    with _text_view_with_dconf(tmp_path_factory, _VOICE_SETS) as session:
+    with text_view_with_dconf(tmp_path_factory, _VOICE_SETS) as session:
         yield session
 
 
@@ -703,14 +703,14 @@ def _preferences(
 ) -> Iterator[NativeAppSession]:
     """Opens Orca's preferences with a fresh profile database for each test."""
 
-    with _text_view_with_dconf(tmp_path_factory, getattr(request, "param", "")) as session:
+    with text_view_with_dconf(tmp_path_factory, getattr(request, "param", "")) as session:
         preferences_helpers.open_preferences(session)
         yield session
 
 
 @contextlib.contextmanager
-def _text_view_with_dconf(
-    tmp_path_factory: pytest.TempPathFactory, settings: str = ""
+def text_view_with_dconf(
+    tmp_path_factory: pytest.TempPathFactory, settings: str = "", *, extension: str = ""
 ) -> Iterator[NativeAppSession]:
     """Runs the text view with a private dconf service."""
 
@@ -726,6 +726,10 @@ def _text_view_with_dconf(
 
     sandbox_dir = tmp_path_factory.mktemp("orca-dconf")
     env = sandbox.build_sandbox_env(sandbox_dir, use_dconf=True)
+    if extension:
+        directory = Path(env["XDG_DATA_HOME"]) / "orca" / "extensions"
+        directory.mkdir(parents=True)
+        (directory / "sample.py").write_text(extension, encoding="utf-8")
     dconf = SandboxedDconf(env)
     try:
         _wait_for_bus_name(dconf.start(), SandboxedDconf.get_service_name())
@@ -1283,6 +1287,7 @@ _web_mixed_lists = _make_web_fixture("web_mixed_lists.html")
 _web_sister_projects = _make_web_fixture("web_sister_projects.html")
 _web_sister_projects_2 = _make_web_fixture("web_sister_projects_2.html")
 _web_weird_headings = _make_web_fixture("web_weird_headings.html")
+_web_progress_updates = _make_web_fixture("web_progress_updates.html")
 _web_range_widgets = _make_web_fixture("web_range_widgets.html")
 _web_text_attributes = _make_web_fixture("web_text_attributes.html")
 _web_tree = _make_web_fixture("web_tree.html")

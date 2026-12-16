@@ -68,10 +68,8 @@ def test_read_linked_lines_and_words(writer: NativeAppSession, browse: bool) -> 
     assert brailled[-1].full == "Read the seed list today. $l"
     _assert_link_mask(brailled[-1], "seed list")
     spoken, brailled = _press(writer, keyboard.KEYSYM_DOWN)
-    assert " ".join(spoken).startswith("By ")
-    assert " ".join(spoken).endswith(" see the pond link.")
-    assert brailled[-1].full.startswith("By ")
-    assert brailled[-1].full.endswith(" see the pond. $l")
+    assert spoken == ["By  see the pond link."]
+    assert brailled[-1].full == "By   see the pond. $l"
     _assert_link_mask(brailled[-1], "pond")
     spoken, brailled = _press(writer, keyboard.KEYSYM_UP)
     assert spoken == ["Read the seed list link today."]
@@ -113,7 +111,7 @@ def test_read_inline_image_by_character(writer: NativeAppSession, browse: bool) 
             image_presentations.append((spoken, brailled[-1]))
         else:
             assert spoken == [character]
-            assert brailled[-1].full.endswith(" see the pond. $l")
+            assert brailled[-1].full == "By   see the pond. $l"
             assert brailled[-1].cursor_cell == cell
     if all(
         spoken == ["\ufffc"] and line.full == "By   see the pond. $l" and line.cursor_cell == 4
@@ -121,21 +119,20 @@ def test_read_inline_image_by_character(writer: NativeAppSession, browse: bool) 
     ):
         pytest.xfail("Writer exposes the object replacement character (tdf#77679)")
     for spoken, line in image_presentations:
-        assert "Green leaf image" in " ".join(spoken)
-        assert "Green leaf" in line.full
+        assert spoken == ["Green leaf image"]
+        assert line.full == "Green leaf image"
 
 
 def test_jump_to_image(writer: NativeAppSession) -> None:
     """Reads the named image, then reports no more images when navigating backward."""
 
     _start(writer, browse=True)
-    for modifiers, expected in (
-        ([], "Green leaf image"),
-        ([keyboard.KEYSYM_SHIFT_L], "No more images."),
-    ):
-        spoken, brailled = _press(writer, keyboard.KEYSYM_G, *modifiers)
-        assert spoken[-1:] == [expected]
-        assert brailled[-1].full == expected
+    spoken, brailled = _press(writer, keyboard.KEYSYM_G)
+    assert spoken == ["g", "By  see the pond link.", "Green leaf image"]
+    assert brailled[-1].full == "Green leaf image"
+    spoken, brailled = _press(writer, keyboard.KEYSYM_G, keyboard.KEYSYM_SHIFT_L)
+    assert spoken == ["G", "No more images."]
+    assert brailled[-1].full == "No more images."
 
 
 @pytest.mark.parametrize("backward", [False, True], ids=["next", "previous"])
@@ -145,8 +142,9 @@ def test_jump_to_link(writer: NativeAppSession, backward: bool) -> None:
     _start(writer, browse=True)
     modifiers = [keyboard.KEYSYM_SHIFT_L] if backward else []
     spoken, brailled = _press(writer, keyboard.KEYSYM_K, *modifiers)
-    if spoken[-1:] == ["No more links."] and brailled[-1].full == "No more links.":
+    echo = "K" if backward else "k"
+    if spoken == [echo, "No more links."] and brailled[-1].full == "No more links.":
         pytest.xfail("Writer does not expose the links for structural navigation (tdf#35107)")
     link = "pond" if backward else "seed list"
-    assert spoken[-1:] == [link + " link"]
-    assert link in brailled[-1].full
+    assert spoken == [echo, f"{link} link"]
+    assert brailled[-1].full == f"{link} link"

@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
+from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -137,3 +138,50 @@ def test_reviewing_with_no_notifications(notification_daemon: NativeAppSession) 
             assert brailled[-1] == helpers.BrailleLine(
                 0, "No notification messages", "No notification messages", "\x00" * 24
             )
+
+
+def _check_notification_row(session: NativeAppSession, message: str, *context: str) -> None:
+    spoken, brailled = helpers.capture(session)
+    age = spoken[-1]
+    assert _AGE.fullmatch(f" {age}")
+    assert spoken == [*context, message, age]
+    assert brailled[-1].full == f" Notifications column header {message} {age}"
+
+
+@pytest.mark.native_app
+def test_list_notifications(notification_daemon: NativeAppSession) -> None:
+    """Orca lists the newest notification first and announces when the user clears the list."""
+
+    session = notification_daemon
+    for name in ("Morning", "Evening"):
+        _send_notification(name, "Reminder")
+        spoken, brailled = helpers.capture(session, wait_async=True, overall=5.0)
+        assert spoken == [f"Notification {name} Reminder"]
+        assert brailled[-1].full == f"Notification {name} Reminder"
+
+    with _bound_commands(session) as (last, _, _, show):
+        session.orca.press_bound_key(show)
+        helpers.focus_window("2 notifications")
+        _check_notification_row(
+            session,
+            "Notification Evening Reminder",
+            "2 notifications dialog",
+            "table with 2 rows 2 columns",
+        )
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        _check_notification_row(session, "Notification Morning Reminder")
+
+        keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_C)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Clear button", "Alt+C"]
+        assert brailled[-1].full == "orca application 2 notifications dialog Clear button Alt+C"
+
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == ["No notification messages"]
+        assert brailled[-1].full == "No notification messages"
+
+        session.orca.press_bound_key(last)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == ["No notification messages"]
+        assert brailled[-1].full == "No notification messages"

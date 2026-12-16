@@ -62,3 +62,30 @@ def test_review_wrapped_line(qt_text_view: NativeAppSession) -> None:
             [text],
             [helpers.BrailleLine(1, full, full[:32], "\x00" * len(full))],
         )
+
+
+@pytest.mark.native_app
+def test_find_regular_expression(qt_text_view: NativeAppSession) -> None:
+    """Find Next and Find Previous present matching words on different lines."""
+
+    helpers.check_flat_review_find(qt_text_view)
+
+
+@pytest.mark.native_app
+def test_flat_review_panning(qt_text_view: NativeAppSession) -> None:
+    """Orca reviews the word at the new braille position after panning right and left."""
+
+    line = "Line two has additional words to make it long enough that"
+    if qt.is_qt5():
+        helpers.check_flat_review_panning(qt_text_view, line, "the text view wraps it.", "that", 27)
+    else:
+        helpers.check_flat_review_panning(
+            qt_text_view, line + " the", "text view wraps it.", "the", 31
+        )
+
+
+@pytest.mark.native_app
+def test_braille_line_navigation(qt_text_view: NativeAppSession) -> None:
+    """Line Up from the final blank line shows the last text line and Line Down returns."""
+
+    helpers.check_braille_line_navigation(qt_text_view)

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca Web Progress Updates ready</title>
+</head>
+<body>
+<h1>Downloads</h1>
+<button aria-details="info" onclick="advance()">Download</button>
+<p id="info">Download the report in four parts.</p>
+<progress id="download" max="100" value="0"></progress>
+<script>
+function advance() {
+  const bar = document.getElementById("download");
+  bar.value = bar.value === 100 ? 25 : bar.value + 25;
+}
+</script>
+</body>
+</html>

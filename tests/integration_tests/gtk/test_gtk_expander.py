@@ -69,42 +69,32 @@ def _assert_line(
 
 
 @pytest.mark.native_app
-@pytest.mark.parametrize("expand", [True, False], ids=["expand", "collapse"])
-def test_state_change(gtk_expander: NativeAppSession, expand: bool) -> None:
-    """Speaks the new state once when opening or closing Details."""
-
-    session = gtk_expander
-    _focus_expander(session)
-    if not expand:
-        keyboard.tap_key(keyboard.KEYSYM_SPACE)
-        helpers.capture(session)
-    keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    spoken, brailled = helpers.capture(session)
-    state = "expanded" if expand else "collapsed"
-    assert spoken[:1] == [state]
-    assert spoken.count(state) == 1
-    line = helpers.expected_for_gtk(
-        f"{'&=y' if expand else '& y'} Details {state} toggle button",
-        gtk4=f"Details {state} button",
-    )
-    _assert_line(brailled, line)
-
-
-@pytest.mark.native_app
-def test_disclosed_text(gtk_expander: NativeAppSession) -> None:
+def test_state_change(gtk_expander: NativeAppSession) -> None:
     """Reads the disclosed text on expansion and only the state on collapse."""
 
     session = gtk_expander
     _focus_expander(session)
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    spoken, _ = helpers.capture(session)
+    spoken, brailled = helpers.capture(session)
     expected = ["expanded", "Hello world", _SELECTABLE, "\n".join(_TERMS)]
     if gtk.is_gtk4():
         expected.append(_AGREEMENT)
     assert spoken == expected
+    _assert_line(
+        brailled,
+        helpers.expected_for_gtk(
+            "&=y Details expanded toggle button", gtk4="Details expanded button"
+        ),
+    )
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    spoken, _ = helpers.capture(session)
+    spoken, brailled = helpers.capture(session)
     assert spoken == ["collapsed"]
+    _assert_line(
+        brailled,
+        helpers.expected_for_gtk(
+            "& y Details collapsed toggle button", gtk4="Details collapsed button"
+        ),
+    )
 
 
 @pytest.mark.native_app

@@ -2839,14 +2839,21 @@ def _process_braille_event(event: Any) -> None:
             debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
 
 
-def press_routing_key_for_testing(cell: int) -> bool:
-    """Presses the routing key at the given one-based display cell."""
+def press_braille_key_for_testing(key: str, cell: int) -> bool:
+    """Processes a BrlAPI command, optionally at a one-based display cell."""
 
-    if not 1 <= cell <= _STATE.display_size[0] or _STATE.callback is None:
+    if BRLAPI is None or BRLAPI_KEY_TYPE_CMD is None or _STATE.callback is None:
         return False
-    if BRLAPI_KEY_CMD_ROUTE is None:
+    command = getattr(BRLAPI, f"KEY_CMD_{key}", None)
+    if command is None:
         return False
-    _process_braille_event({"command": BRLAPI_KEY_CMD_ROUTE, "argument": cell - 1})
+    if key in ("ROUTE", "CUTBEGIN", "CUTLINE"):
+        if not 1 <= cell <= _STATE.display_size[0]:
+            return False
+        command |= cell - 1
+    elif cell:
+        return False
+    _process_braille_event(BRLAPI.expandKeyCode(BRLAPI_KEY_TYPE_CMD | command))
     return True
 
 

@@ -85,10 +85,42 @@ def _assert_text(
     start, end = selection
     mask = "\x00" * (len(prefix) + start) + "\xc0" * (end - start)
     mask += "\x00" * (len(full) - len(mask))
+    assert brailled
     assert brailled[-1] == helpers.BrailleLine(
         cursor, full, text + " $l" if visible is None else visible, mask
     )
     assert actual_speech == spoken
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(("start", "end"), [(7, 10), (10, 7)], ids=["forward", "backward"])
+def test_braille_copy(gtk_two_entries: NativeAppSession, start: int, end: int) -> None:
+    """Selecting in either direction with braille keys copies the same word."""
+
+    session = gtk_two_entries
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+    session.orca.press_braille_key("CUTBEGIN", start)
+    _assert_text(session, [], "Apple pie recipe", start)
+    helpers.check_braille_copy(session, end)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Completing a selection with braille keys leaves the selected cells unmarked",
+    strict=True,
+    raises=AssertionError,
+)
+def test_braille_selection_indicator(gtk_two_entries: NativeAppSession) -> None:
+    """Selecting a word with braille keys marks its three letters on the display."""
+
+    session = gtk_two_entries
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+    session.orca.press_braille_key("CUTBEGIN", 7)
+    helpers.capture(session)
+    session.orca.press_braille_key("CUTLINE", 10)
+    _assert_text(session, [], "Apple pie recipe", 10, (6, 9))
 
 
 @pytest.mark.native_app

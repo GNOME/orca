@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -33,15 +34,31 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
+def _viewport(page: str, profile: str = "Default") -> str:
+    return f"orca application Screen Reader Preferences, {page}, {profile} frame viewport"
+
+
+def _settings(page: str) -> str:
+    return f"{_viewport(page)} viewport {page} list box"
+
+
+_MODIFIERS = f"{_viewport('Commands')} Screen Reader Modifier Keys list box"
+
+
 def _check_move(
-    session: NativeAppSession, key: int, speech: list[str], braille: str, *, shift: bool = False
+    session: NativeAppSession,
+    key: int,
+    speech: list[str],
+    braille: str,
+    *,
+    shift: bool = False,
 ) -> None:
     """Checks the speech and final braille for one keypress."""
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L] if shift else [], key)
     spoken, brailled = helpers.capture(session, quiescence=0.2)
     assert spoken == speech
-    assert brailled[-1].full.endswith(braille)
+    assert brailled[-1].full == braille
 
 
 def _check_return_to_sidebar(session: NativeAppSession, category: str) -> None:
@@ -51,19 +68,29 @@ def _check_return_to_sidebar(session: NativeAppSession, category: str) -> None:
         session,
         keyboard.KEYSYM_LEFT,
         ["Categories List with 17 items", category],
-        f"Categories list box {category}",
+        f"{_viewport(category)} Categories list box {category}",
     )
 
 
 def _check_switch(
-    session: NativeAppSession, key: int, label: str, enabled: bool, *, shift: bool = False
+    session: NativeAppSession,
+    key: int,
+    group: str,
+    label: str,
+    enabled: bool,
+    *,
+    shift: bool = False,
 ) -> None:
     """Checks the name and state of the switch reached with the given key."""
 
     state = "on" if enabled else "off"
     indicator = "&=y" if enabled else "& y"
     _check_move(
-        session, key, [f"{label} {state} switch"], f"{indicator} {label} switch", shift=shift
+        session,
+        key,
+        [f"{label} {state} switch"],
+        f"{group}  {indicator} {label} switch",
+        shift=shift,
     )
 
 
@@ -77,15 +104,16 @@ def test_tab_through_switches(preferences: NativeAppSession) -> None:
         session,
         keyboard.KEYSYM_TAB,
         ["List with 1 item", "Braille support on switch"],
-        "&=y Braille support switch",
+        f"{_viewport('Braille')} list box  &=y Braille support switch",
     )
+    button = f"{_viewport('Braille')} list box Verbosity button"
     category = ["List with 5 items", "Verbosity", "button"]
-    _check_move(session, keyboard.KEYSYM_TAB, category, "Verbosity button")
+    _check_move(session, keyboard.KEYSYM_TAB, category, button)
     _check_move(
         session,
         keyboard.KEYSYM_RIGHT,
         ["Verbosity List with 4 items", "Object presentation is detailed on switch"],
-        "&=y Object presentation is detailed switch",
+        f"{_settings('Verbosity')}  &=y Object presentation is detailed switch",
     )
 
     for label, enabled, backward in (
@@ -96,9 +124,11 @@ def test_tab_through_switches(preferences: NativeAppSession) -> None:
         ("Show context (ancestors)", True, True),
         ("Object presentation is detailed", True, True),
     ):
-        _check_switch(session, keyboard.KEYSYM_TAB, label, enabled, shift=backward)
+        _check_switch(
+            session, keyboard.KEYSYM_TAB, _settings("Verbosity"), label, enabled, shift=backward
+        )
 
-    _check_move(session, keyboard.KEYSYM_LEFT, category, "Verbosity button")
+    _check_move(session, keyboard.KEYSYM_LEFT, category, button)
     _check_return_to_sidebar(session, "Braille")
 
 
@@ -113,20 +143,23 @@ def test_sidebar_and_options(preferences: NativeAppSession) -> None:
         "application's spell check dialog."
     )
     first = ["Spell Check List with 3 items", "Spell error on switch"]
+    frame = "orca application Screen Reader Preferences, Spell Check, Default frame"
+    sidebar = f"{frame} viewport Categories list box Spell Check"
+    switch = f"{_settings('Spell Check')}  &=y Spell error switch"
     _check_move(session, keyboard.KEYSYM_TAB, [info], info + " ")
-    _check_move(session, keyboard.KEYSYM_TAB, first, "&=y Spell error switch")
+    _check_move(session, keyboard.KEYSYM_TAB, first, switch)
     _check_move(session, keyboard.KEYSYM_TAB, [info], info + " ", shift=True)
-    _check_move(session, keyboard.KEYSYM_TAB, first, "&=y Spell error switch")
+    _check_move(session, keyboard.KEYSYM_TAB, first, switch)
     category = ["Categories List with 17 items", "Spell Check"]
-    _check_move(session, keyboard.KEYSYM_LEFT, category, "Categories list box Spell Check")
+    _check_move(session, keyboard.KEYSYM_LEFT, category, sidebar)
     _check_move(
         session,
         keyboard.KEYSYM_TAB,
         ["Options toggle button not pressed"],
-        "& y Options toggle button",
+        f"{frame} & y Options toggle button",
         shift=True,
     )
-    _check_move(session, keyboard.KEYSYM_TAB, category, "Categories list box Spell Check")
+    _check_move(session, keyboard.KEYSYM_TAB, category, sidebar)
     _check_move(session, keyboard.KEYSYM_TAB, [info], info + " ")
 
 
@@ -150,7 +183,7 @@ def test_shift_tab_after_changing_voice_sets(preferences: NativeAppSession) -> N
         session,
         keyboard.KEYSYM_TAB,
         ["List with 1 item", "Voice set: Global combo box"],
-        "Voice set: Global combo box",
+        f"{_viewport('Voice Sets')} list box  Voice set: Global combo box",
         shift=True,
     )
 
@@ -161,6 +194,7 @@ def test_tab_skips_disabled_switch(preferences: NativeAppSession) -> None:
 
     session = preferences
     preferences_helpers.go_to_page(session, "Chat")
+    chat = _settings("Chat")
     first = "Speak room name"
     second = "Speak room name last"
     third = "Announce when your buddies are typing"
@@ -168,14 +202,14 @@ def test_tab_skips_disabled_switch(preferences: NativeAppSession) -> None:
         session,
         keyboard.KEYSYM_TAB,
         ["Chat List with 4 available items", f"{first} off switch"],
-        f"& y {first} switch",
+        f"{chat}  & y {first} switch",
     )
-    _check_move(session, keyboard.KEYSYM_SPACE, ["on"], f"&=y {first} switch")
-    _check_switch(session, keyboard.KEYSYM_TAB, second, False)
-    _check_switch(session, keyboard.KEYSYM_TAB, first, True, shift=True)
-    _check_move(session, keyboard.KEYSYM_SPACE, ["off"], f"& y {first} switch")
-    _check_switch(session, keyboard.KEYSYM_TAB, third, False)
-    _check_switch(session, keyboard.KEYSYM_TAB, first, False, shift=True)
+    _check_move(session, keyboard.KEYSYM_SPACE, ["on"], f"{chat}  &=y {first} switch")
+    _check_switch(session, keyboard.KEYSYM_TAB, chat, second, False)
+    _check_switch(session, keyboard.KEYSYM_TAB, chat, first, True, shift=True)
+    _check_move(session, keyboard.KEYSYM_SPACE, ["off"], f"{chat}  & y {first} switch")
+    _check_switch(session, keyboard.KEYSYM_TAB, chat, third, False)
+    _check_switch(session, keyboard.KEYSYM_TAB, chat, first, False, shift=True)
 
 
 @pytest.mark.native_app
@@ -184,36 +218,43 @@ def test_adjust_sound_settings(preferences: NativeAppSession) -> None:
 
     session = preferences
     preferences_helpers.go_to_page(session, "Sound")
+    sound = f"{_viewport('Sound')} list box"
+    progress = _settings("Progress Bars")
     _check_move(
         session,
         keyboard.KEYSYM_TAB,
         ["List with 1 item", "Sound support on switch"],
-        "&=y Sound support switch",
+        f"{sound}  &=y Sound support switch",
     )
     _check_move(
         session,
         keyboard.KEYSYM_TAB,
         ["List with 1 item", "Volume 0.5 horizontal slider 0.5 50 percent."],
-        "0.5 horizontal slider",
+        f"{sound}  Volume 0.5 0.5 horizontal slider",
     )
-    _check_move(session, keyboard.KEYSYM_LEFT, ["0.4"], "0.4 horizontal slider")
-    _check_move(session, keyboard.KEYSYM_RIGHT, ["0.5"], "0.5 horizontal slider")
+    _check_move(
+        session, keyboard.KEYSYM_LEFT, ["0.4"], f"{sound}  Volume 0.5 0.4 horizontal slider"
+    )
+    _check_move(
+        session, keyboard.KEYSYM_RIGHT, ["0.5"], f"{sound}  Volume 0.5 0.5 horizontal slider"
+    )
     category = ["List with 1 item", "Progress Bars", "button"]
-    _check_move(session, keyboard.KEYSYM_TAB, category, "Progress Bars button")
+    _check_move(session, keyboard.KEYSYM_TAB, category, f"{sound} Progress Bars button")
     _check_move(
         session,
         keyboard.KEYSYM_RIGHT,
         ["Progress Bars List with 3 items", "Beep updates off switch"],
-        "& y Beep updates switch",
+        f"{progress}  & y Beep updates switch",
     )
     frequency = "Frequency (secs):"
-    _check_move(session, keyboard.KEYSYM_TAB, [f"{frequency} spin button 0"], f"{frequency} 0 $l")
-    _check_move(session, keyboard.KEYSYM_LEFT, ["Text unselected.", "0"], f"{frequency} 0 $l")
-    _check_move(session, keyboard.KEYSYM_RIGHT, ["blank"], f"{frequency} 0 $l")
-    _check_move(session, keyboard.KEYSYM_UP, ["1"], f"{frequency} 1 $l")
-    _check_move(session, keyboard.KEYSYM_DOWN, ["0"], f"{frequency} 0 $l")
-    _check_switch(session, keyboard.KEYSYM_TAB, "Beep updates", False, shift=True)
-    _check_move(session, keyboard.KEYSYM_ESCAPE, category, "Progress Bars button")
+    zero = f"{progress}  {frequency} 0 $l"
+    _check_move(session, keyboard.KEYSYM_TAB, [f"{frequency} spin button 0"], zero)
+    _check_move(session, keyboard.KEYSYM_LEFT, ["Text unselected.", "0"], zero)
+    _check_move(session, keyboard.KEYSYM_RIGHT, ["blank"], zero)
+    _check_move(session, keyboard.KEYSYM_UP, ["1"], f"{progress}  {frequency} 1 $l")
+    _check_move(session, keyboard.KEYSYM_DOWN, ["0"], zero)
+    _check_switch(session, keyboard.KEYSYM_TAB, progress, "Beep updates", False, shift=True)
+    _check_move(session, keyboard.KEYSYM_ESCAPE, category, f"{sound} Progress Bars button")
 
 
 def _go_to_modifier_keys(session: NativeAppSession) -> None:
@@ -246,7 +287,7 @@ def test_move_between_modifier_keys(preferences: NativeAppSession) -> None:
         (keyboard.KEYSYM_UP, "Keypad Insert", True),
         (keyboard.KEYSYM_PAGE_UP, "Insert", True),
     ):
-        _check_switch(session, key, label, enabled)
+        _check_switch(session, key, _MODIFIERS, label, enabled)
 
 
 @pytest.mark.native_app
@@ -269,7 +310,7 @@ def test_arrow_after_tab(
     session.reader.wait_for_speech("Keypad Insert on switch")
     session.reader.wait_for_braille("Keypad Insert switch")
     session.reader.drain()
-    _check_move(session, key, [speech], braille)
+    _check_move(session, key, [speech], f"{_MODIFIERS}  {braille}")
 
 
 @pytest.mark.native_app
@@ -282,6 +323,10 @@ def test_profile_actions(preferences: NativeAppSession) -> None:
     preferences_helpers.go_to_profile_list(session)
     session.reader.wait_for_speech("Default not selected radio button")
     session.reader.drain()
+
+    def profiles(profile: str) -> str:
+        return f"{_viewport('Profiles', profile)} viewport  Current Profile list box"
+
     for label, braille, backward in (
         ("Reading selected radio button", "&=y Reading radio button", False),
         ("Rename... button", "Rename... button", False),
@@ -290,20 +335,34 @@ def test_profile_actions(preferences: NativeAppSession) -> None:
         ("Reading selected radio button", "&=y Reading radio button", True),
         ("Default not selected radio button", "& y Default radio button", True),
     ):
-        _check_move(session, keyboard.KEYSYM_TAB, [label], braille, shift=backward)
+        _check_move(
+            session,
+            keyboard.KEYSYM_TAB,
+            [label],
+            f"{profiles('Reading')}  {braille}",
+            shift=backward,
+        )
 
     for key in (keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN):
         for profile in ("Reading", "Default"):
             _check_move(
-                session, key, [f"{profile} selected radio button"], f"&=y {profile} radio button"
+                session,
+                key,
+                [f"{profile} selected radio button"],
+                f"{profiles(profile)}  &=y {profile} radio button",
             )
     _check_move(
         session,
         keyboard.KEYSYM_TAB,
         ["Reading not selected radio button"],
-        "& y Reading radio button",
+        f"{profiles('Default')}  & y Reading radio button",
     )
-    _check_move(session, keyboard.KEYSYM_TAB, ["Rename... button"], "Rename... button")
+    _check_move(
+        session,
+        keyboard.KEYSYM_TAB,
+        ["Rename... button"],
+        f"{profiles('Default')}  Rename... button",
+    )
     _check_return_to_sidebar(session, "Profiles")
 
 
@@ -315,14 +374,23 @@ def test_voice_type_buttons(preferences: NativeAppSession) -> None:
     preferences_helpers.open_voice_sets(session)
     session.reader.wait_for_speech("Voice sets are collections of voice types")
     session.reader.drain()
-    _check_move(session, keyboard.KEYSYM_TAB, ["New Voice Set button"], "New Voice Set button")
+    page = _viewport("Voice Sets")
+    settings = f"{page} Voice Type Settings list box"
+    _check_move(
+        session, keyboard.KEYSYM_TAB, ["New Voice Set button"], f"{page} New Voice Set button"
+    )
     voice_set = "Voice set: Global combo box"
-    _check_move(session, keyboard.KEYSYM_TAB, ["List with 1 item", voice_set], voice_set)
+    _check_move(
+        session,
+        keyboard.KEYSYM_TAB,
+        ["List with 1 item", voice_set],
+        f"{page} list box  {voice_set}",
+    )
     _check_move(
         session,
         keyboard.KEYSYM_TAB,
         ["Voice Type Settings List with 4 items", "Default Settings button"],
-        "Default Settings button",
+        f"{settings}  Default Settings button",
     )
     for voice, backward in (
         ("Uppercase", False),
@@ -331,22 +399,40 @@ def test_voice_type_buttons(preferences: NativeAppSession) -> None:
         ("Default", True),
     ):
         label = f"{voice} Settings button"
-        _check_move(session, keyboard.KEYSYM_TAB, [label], label, shift=backward)
+        _check_move(session, keyboard.KEYSYM_TAB, [label], f"{settings}  {label}", shift=backward)
     _check_move(
-        session, keyboard.KEYSYM_TAB, ["List with 1 item", voice_set], voice_set, shift=True
+        session,
+        keyboard.KEYSYM_TAB,
+        ["List with 1 item", voice_set],
+        f"{page} list box  {voice_set}",
+        shift=True,
     )
     _check_move(
-        session, keyboard.KEYSYM_TAB, ["New Voice Set button"], "New Voice Set button", shift=True
+        session,
+        keyboard.KEYSYM_TAB,
+        ["New Voice Set button"],
+        f"{page} New Voice Set button",
+        shift=True,
     )
 
 
-def _check_group(session: NativeAppSession, key: int, group: str, *, alt: bool = False) -> None:
+def _check_group(
+    session: NativeAppSession, key: int, page: str, group: str, *, alt: bool = False
+) -> None:
     """Checks the focused group even when the number of available groups varies."""
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L] if alt else [], key)
     spoken, brailled = helpers.capture(session, quiescence=0.2)
-    assert spoken[-2:] == [group, "button"]
-    assert brailled[-1].full.endswith(f"list box {group} button")
+    if key not in (keyboard.KEYSYM_UP, keyboard.KEYSYM_DOWN):
+        count, *spoken = spoken
+        if page == "Commands":
+            assert re.fullmatch(r"Commands List with [1-9][0-9]* items", count)
+        else:
+            groups = 5 if helpers.mathcat_is_installed() else 4
+            assert count == f"List with {groups} items"
+    assert spoken == [group, "button"]
+    group_list = _settings(page) if page == "Commands" else f"{_viewport(page)} list box"
+    assert brailled[-1].full == f"{group_list} {group} button"
 
 
 @pytest.mark.native_app
@@ -355,9 +441,9 @@ def test_document_groups(preferences: NativeAppSession) -> None:
 
     session = preferences
     preferences_helpers.go_to_page(session, "Documents")
-    _check_group(session, keyboard.KEYSYM_TAB, "Caret navigation")
-    _check_group(session, keyboard.KEYSYM_DOWN, "Structural navigation")
-    _check_group(session, keyboard.KEYSYM_DOWN, "Table navigation")
+    _check_group(session, keyboard.KEYSYM_TAB, "Documents", "Caret navigation")
+    _check_group(session, keyboard.KEYSYM_DOWN, "Documents", "Structural navigation")
+    _check_group(session, keyboard.KEYSYM_DOWN, "Documents", "Table navigation")
 
     for enter, leave, alt in (
         (keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_LEFT, False),
@@ -368,19 +454,19 @@ def test_document_groups(preferences: NativeAppSession) -> None:
             session,
             enter,
             ["Table navigation List with 2 items", "Table navigation on switch"],
-            "&=y Table navigation switch",
+            f"{_settings('Table navigation')}  &=y Table navigation switch",
         )
         if enter == keyboard.KEYSYM_RIGHT:
             _check_move(
                 session,
                 keyboard.KEYSYM_TAB,
                 ["Skip blank cells off switch"],
-                "& y Skip blank cells switch",
+                f"{_settings('Table navigation')}  & y Skip blank cells switch",
             )
-        _check_group(session, leave, "Table navigation", alt=alt)
+        _check_group(session, leave, "Documents", "Table navigation", alt=alt)
 
-    _check_group(session, keyboard.KEYSYM_UP, "Structural navigation")
-    _check_group(session, keyboard.KEYSYM_DOWN, "Table navigation")
+    _check_group(session, keyboard.KEYSYM_UP, "Documents", "Structural navigation")
+    _check_group(session, keyboard.KEYSYM_DOWN, "Documents", "Table navigation")
     _check_return_to_sidebar(session, "Documents")
 
 
@@ -389,28 +475,32 @@ def test_command_groups(preferences: NativeAppSession) -> None:
     """Left, Escape and Alt+Left return from a command to its group."""
 
     session = preferences
+    management = _settings("Screen Reader Management")
     preferences_helpers.go_to_commands(session)
     session.reader.drain()
     _check_move(
         session,
         keyboard.KEYSYM_RIGHT,
-        ["Screen Reader Management List with 3 items", "Quit the screen reader application"],
-        "Screen Reader Management list box Quit the screen reader application",
+        [
+            "Screen Reader Management List with 3 items",
+            "Quit the screen reader application",
+        ],
+        f"{management} Quit the screen reader application",
     )
     _check_move(
         session,
         keyboard.KEYSYM_DOWN,
         ["Display the preferences window", "Orca+space"],
-        "Display the preferences window Orca+space",
+        f"{management} Display the preferences window Orca+space",
     )
-    _check_group(session, keyboard.KEYSYM_LEFT, "Screen Reader Management")
-    _check_group(session, keyboard.KEYSYM_DOWN, "Actions")
+    _check_group(session, keyboard.KEYSYM_LEFT, "Commands", "Screen Reader Management")
+    _check_group(session, keyboard.KEYSYM_DOWN, "Commands", "Actions")
     actions = ["Actions List with 1 item", "Show actions list", "Orca+Shift+a"]
-    binding = "Actions list box Show actions list Orca+Shift+a"
+    binding = f"{_settings('Actions')} Show actions list Orca+Shift+a"
     _check_move(session, keyboard.KEYSYM_RETURN, actions, binding)
-    _check_group(session, keyboard.KEYSYM_ESCAPE, "Actions")
+    _check_group(session, keyboard.KEYSYM_ESCAPE, "Commands", "Actions")
     _check_move(session, keyboard.KEYSYM_SPACE, actions, binding)
-    _check_group(session, keyboard.KEYSYM_LEFT, "Actions", alt=True)
-    _check_group(session, keyboard.KEYSYM_UP, "Screen Reader Management")
-    _check_group(session, keyboard.KEYSYM_DOWN, "Actions")
+    _check_group(session, keyboard.KEYSYM_LEFT, "Commands", "Actions", alt=True)
+    _check_group(session, keyboard.KEYSYM_UP, "Commands", "Screen Reader Management")
+    _check_group(session, keyboard.KEYSYM_DOWN, "Commands", "Actions")
     _check_return_to_sidebar(session, "Commands")

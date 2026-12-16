@@ -89,8 +89,9 @@ def _where_am_i(session: NativeAppSession) -> list[SpeechRecord]:
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
     spoken, brailled = helpers.capture_records(session)
-    assert spoken
-    assert brailled[-1].full.endswith("Line one. $l")
+    assert [record.text for record in spoken] == ["multi-line text", "Line one."]
+    full = "OrcaTextView application frame Line one. $l"
+    assert brailled[-1] == helpers.BrailleLine(1, full, "Line one. $l", "\x00" * len(full))
     return spoken
 
 

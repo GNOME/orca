@@ -68,7 +68,7 @@ def test_popup_navigation(qt_entry_completion: NativeAppSession) -> None:
         keyboard.tap_key(key)
         spoken, brailled = helpers.capture(session)
         assert spoken == (["OrcaEntryCompletion List with 3 items", name] if index == 0 else [name])
-        assert brailled and name in brailled[-1].full
+        assert brailled[-1] == helpers.BrailleLine(1, name, name, "\x00" * len(name))
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     helpers.capture(session)
 
