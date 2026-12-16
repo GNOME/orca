@@ -2222,6 +2222,8 @@ class SpeechPresenter(Extension):
                 server.speak_key_event(event, acss)
             else:
                 server.speak(text, acss)
+        if self._output_recorder.is_open():
+            self._record_speech(text, acss)
         self.write_key_to_monitor(text)
 
     def speak_accessible_text(

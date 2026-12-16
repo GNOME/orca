@@ -110,6 +110,7 @@ class FileManagerSession(NativeAppSession):
     """A file-manager session and its configured view."""
 
     view: str
+    folder: Path
 
 
 @dataclass
@@ -218,7 +219,7 @@ def _run_file_manager(
         ready_predicate=ready,
         prepare_window=file_manager.prepare_window,
     ):
-        yield FileManagerSession(session.orca, session.reader, view)
+        yield FileManagerSession(session.orca, session.reader, view, folder)
 
 
 @pytest.fixture(name="caja")

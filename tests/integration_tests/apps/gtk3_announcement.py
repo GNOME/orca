@@ -52,6 +52,11 @@ def main() -> int:
         undo.grab_focus()
 
     delete.connect("clicked", on_delete_clicked)
+    undo.connect("clicked", lambda _button: delete.grab_focus())
+    accelerators = Gtk.AccelGroup()
+    window.add_accel_group(accelerators)
+    key, modifiers = Gtk.accelerator_parse("<Control>z")
+    undo.add_accelerator("clicked", accelerators, key, modifiers, Gtk.AccelFlags.VISIBLE)
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     for button in (delete, undo):

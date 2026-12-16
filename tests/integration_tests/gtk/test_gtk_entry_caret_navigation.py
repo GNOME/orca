@@ -22,6 +22,8 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -224,3 +226,47 @@ def test_num_lock_turned_on_while_orca_modifier_is_held(gtk_two_entries: NativeA
         assert helpers.speech(session) == ["v"]
     finally:
         keyboard.tap_key(keyboard.KEYSYM_NUM_LOCK)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "reload_keymap",
+    [
+        pytest.param(False, id="original"),
+        pytest.param(
+            True,
+            id="reloaded",
+            marks=pytest.mark.xfail(
+                reason="https://gitlab.gnome.org/GNOME/orca/-/work_items/791",
+                raises=AssertionError,
+                strict=True,
+            ),
+        ),
+    ],
+)
+def test_caps_lock_as_orca_modifier(gtk_two_entries: NativeAppSession, reload_keymap: bool) -> None:
+    """With the laptop layout, tapping Caps Lock then F presents a lowercase f."""
+
+    session = gtk_two_entries
+    display = os.environ["DISPLAY"]
+    keymap = (
+        subprocess.check_output(["xkbcomp", display, "-"], timeout=5) if reload_keymap else None
+    )
+    session.orca.call("CommandManager", "ToggleKeyboardLayout", False)
+    if keymap is not None:
+        subprocess.run(["xkbcomp", "-w0", "-", display], input=keymap, check=True, timeout=5)
+
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    session.reader.drain()
+
+    keyboard.tap_key(keyboard.KEYSYM_CAPS_LOCK)
+    assert helpers.capture(session) == ([], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_F)
+    spoken, brailled = helpers.capture(session)
+    line = "fApple pie recipe $l"
+    assert (spoken, brailled[-1:]) == (
+        ["f"],
+        [helpers.BrailleLine(2, line, line, "\x00" * len(line))],
+    )

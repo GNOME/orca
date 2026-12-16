@@ -512,3 +512,39 @@ def test_range_to_all_files(nautilus: FileManagerSession) -> None:
     _assert_item(session, file_manager_helpers.LONG_NAME)
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
     _assert_item(session, "01 Empty")
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Focus on the pasted icon interrupts the paste announcement.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_icon_clipboard(nautilus: FileManagerSession) -> None:
+    """Orca presents copy, cut, and paste and the result of undoing and redoing the move."""
+
+    session = nautilus
+    icon = _item_braille(session, "bravo.txt", "01 Empty")
+    file_manager_helpers.check_icon_clipboard(session, ["bravo.txt. File"], icon)
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
+    toast = (
+        "A toast appeared: Moved \u201cbravo.txt\u201d to \u201cTest Files\u201d, "
+        "has a button: Open Folder"
+    )
+    assert spoken == [toast, "undo", "Folder is Empty grouping", "scroll pane"]
+    full = (
+        "org.gnome.Nautilus application 01 Empty frame 01 Empty panel "
+        "Folder is Empty grouping scroll pane"
+    )
+    assert brailled[-3:] == [
+        file_manager_helpers.flash(toast),
+        file_manager_helpers.flash("undo"),
+        helpers.BrailleLine(1, full, "scroll pane", "\x00" * len(full)),
+    ]
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_Z)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
+    assert spoken == ["redo", "bravo.txt. File", "not selected"]
+    assert brailled[-2:] == [file_manager_helpers.flash("redo"), icon]

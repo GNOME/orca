@@ -98,6 +98,7 @@ KEYSYM_F10 = 0xFFC7
 KEYSYM_F11 = 0xFFC8
 KEYSYM_F12 = 0xFFC9
 KEYSYM_MENU = 0xFF67
+KEYSYM_DEAD_ACUTE = 0xFE51
 
 
 def press_key(keysym: int) -> None:
@@ -116,6 +117,10 @@ def tap_key(keysym: int, click_count: int = 1) -> None:
     """Presses and releases keysym, repeated click_count times for multi-click commands."""
 
     for _ in range(click_count):
+        if keysym == KEYSYM_DEAD_ACUTE:
+            # The default Xvfb keymap has no dead keys. Let AT-SPI map the symbol temporarily.
+            Atspi.generate_keyboard_event(keysym, None, Atspi.KeySynthType.SYM)
+            continue
         press_key(keysym)
         time.sleep(_PRESS_RELEASE_GAP_SECONDS)
         release_key(keysym)

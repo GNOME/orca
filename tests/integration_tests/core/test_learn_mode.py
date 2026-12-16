@@ -67,7 +67,7 @@ def test_learn_mode_letter_and_double_press(gtk_text_view: NativeAppSession) -> 
 
         session.orca.press_orca_key(keyboard.KEYSYM_KP_ENTER, click_count=2)
         spoken, brailled = helpers.capture(session)
-        assert spoken == ["Present the status bar"]
+        assert spoken == ["enter", "Present the status bar"]
         assert brailled[-1].full == "Present the status bar"
     finally:
         keyboard.tap_key(keyboard.KEYSYM_ESCAPE)

@@ -42,3 +42,24 @@ def test_announcement_with_focus_change(gtk_announcement: NativeAppSession) -> N
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     spoken, _brailled = helpers.capture(session, wait_async=True)
     assert spoken == ["Event deleted", "Undo button"]
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Moving focus to the button interrupts the undo announcement.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_undo_with_focus_change(gtk_announcement: NativeAppSession) -> None:
+    """Orca announces undo before presenting the button that gains focus."""
+
+    session = gtk_announcement
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["undo", "Delete button"]
+    assert [line.full for line in brailled] == [
+        "undo",
+        "OrcaAnnouncement application frame Delete button",
+    ]

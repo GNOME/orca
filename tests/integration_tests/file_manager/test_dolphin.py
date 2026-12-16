@@ -507,3 +507,46 @@ def test_return_to_parent(dolphin: FileManagerSession, parent: str) -> None:
     spoken, brailled = helpers.capture(session, quiescence=0.5)
     assert spoken == [f"{parent} \u2014 Dolphin", "Child", ", Folder"]
     assert brailled[-1] == _item_braille(session, "Child", parent)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Focus on the empty folder interrupts the undo announcement.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_icon_clipboard(dolphin: FileManagerSession) -> None:
+    """Orca presents copy, cut, and paste and the result of undoing and redoing the move."""
+
+    session = dolphin
+    icon = _item_braille(session, "bravo.txt", "01 Empty")
+    file_manager_helpers.check_icon_clipboard(
+        session,
+        ["bravo.txt", ", Plain text document"],
+        icon,
+        selection_message="Selection mode disabled",
+    )
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
+    empty = f"Folder is empty at location file://{session.folder}/01 Empty"
+    assert spoken == [
+        "undo",
+        "01 Empty \u2014 Dolphin",
+        "Location View 0 items",
+        f"01 Empty {empty}",
+    ]
+    label = f"01 Empty list {empty}"
+    full = (
+        "dolphin application 01 Empty \u2014 Dolphin frame Location View layered pane "
+        f"split pane {label}"
+    )
+    assert brailled[-2:] == [
+        file_manager_helpers.flash("undo"),
+        helpers.BrailleLine(1, full, label[:32], "\x00" * len(full)),
+    ]
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_Z)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
+    assert spoken == ["redo", "bravo.txt", "not selected", ", Plain text document"]
+    assert brailled[-2:] == [file_manager_helpers.flash("redo"), icon]

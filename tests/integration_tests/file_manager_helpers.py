@@ -39,3 +39,47 @@ def start_at_first_file(session: FileManagerSession) -> None:
     for key in (keyboard.KEYSYM_END, keyboard.KEYSYM_HOME):
         keyboard.tap_key(key)
         helpers.capture(session)
+
+
+def flash(message: str) -> helpers.BrailleLine:
+    """Returns the braille displayed for a message."""
+
+    return helpers.BrailleLine(0, message, message[:32], "\x00" * len(message))
+
+
+def check_icon_clipboard(
+    session: FileManagerSession,
+    file_speech: list[str],
+    file_braille: helpers.BrailleLine,
+    *,
+    selection_message: str = "",
+) -> None:
+    """Checks copying one icon, cutting the next, and pasting it into an empty folder."""
+
+    start_at_first_file(session)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        helpers.capture(session)
+
+    for key, message in (
+        (keyboard.KEYSYM_C, "Copied selection to clipboard."),
+        (keyboard.KEYSYM_X, "Cut selection to clipboard."),
+    ):
+        if key == keyboard.KEYSYM_X:
+            keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+            helpers.capture(session)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
+        spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.3)
+        expected = [selection_message, message] if selection_message else [message]
+        assert spoken == expected
+        assert brailled[-len(expected) :] == [flash(text) for text in expected]
+
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    helpers.capture(session, wait_async=True, quiescence=0.5)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_V)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
+    message = "Pasted contents from clipboard."
+    assert spoken == [message, *file_speech]
+    assert brailled[-2:] == [flash(message), file_braille]

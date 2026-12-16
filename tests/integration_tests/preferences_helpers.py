@@ -188,9 +188,8 @@ def accept_profile_name(session: NativeAppSession, name: str) -> None:
     """Submits a unique name and returns focus to preferences."""
 
     _submit_profile_name(session, name)
-    session.reader.drain()
-    helpers.focus_window("Screen Reader")
     session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
+    helpers.focus_window("Screen Reader")
 
 
 def open_new_profile_dialog(session: NativeAppSession) -> None:

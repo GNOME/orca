@@ -54,6 +54,15 @@ def main() -> int:
         undo.grab_focus()
 
     delete.connect("clicked", on_delete_clicked)
+    undo.connect("clicked", lambda _button: delete.grab_focus())
+    shortcuts = Gtk.ShortcutController()
+    shortcuts.set_scope(Gtk.ShortcutScope.GLOBAL)
+    shortcuts.add_shortcut(
+        Gtk.Shortcut.new(
+            Gtk.ShortcutTrigger.parse_string("<Control>z"), Gtk.SignalAction.new("clicked")
+        )
+    )
+    undo.add_controller(shortcuts)
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     for button in (delete, undo):

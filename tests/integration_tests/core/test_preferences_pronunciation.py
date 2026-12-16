@@ -220,6 +220,35 @@ def test_inherited_pronunciation(preferences: NativeAppSession, replace: bool) -
 
 @pytest.mark.native_app
 @pytest.mark.parametrize(
+    "preferences",
+    ['[default/pronunciations]\nentries={"read": "reed"}\n'],
+    indirect=True,
+    ids=["inherited"],
+)
+def test_delete_pronunciation_override(preferences: NativeAppSession) -> None:
+    """Orca presents Default's pronunciation after deleting a saved profile override."""
+
+    session = preferences
+
+    def save_and_check(replacement: str) -> None:
+        preferences_helpers.save_and_reopen(session)
+        preferences_helpers.go_to_pronunciations(session)
+        session.reader.drain()
+        _check_entry(session, "read", replacement)
+
+    preferences_helpers.create_profile(session, "Reading")
+    save_and_check("reed")
+    preferences_helpers.edit_pronunciation(session, "read", "red")
+    session.reader.wait_for_speech("Edit button")
+    save_and_check("red")
+
+    preferences_helpers.delete_pronunciation(session)
+    session.reader.wait_for_speech("read deleted")
+    save_and_check("reed")
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
     "preferences, edit",
     [
         ('[default/pronunciations]\nentries={"read": "reed"}\n', False),

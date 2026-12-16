@@ -166,3 +166,112 @@ def test_capture_modified_delete(preferences: NativeAppSession) -> None:
     session.reader.wait_for_speech("Key binding deleted. Press enter to confirm.")
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_DELETE)
     _confirm_captured_binding(session, "Control+Delete")
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Key capture continues counting past a triple click.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_capture_after_triple_click(preferences: NativeAppSession) -> None:
+    """The fifth press of F9 presents and assigns a double click."""
+
+    session = preferences
+    preferences_helpers.start_keybinding_capture(session)
+    for binding in ("F9", "F9 (double click)", "F9 (triple click)", "F9"):
+        keyboard.tap_key(keyboard.KEYSYM_F9)
+        message = f"Key captured: {binding}. Press enter to confirm."
+        session.reader.wait_for_speech(message)
+        session.reader.wait_for_braille(message)
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_F9)
+    _confirm_captured_binding(session, "F9 (double click)")
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Key capture includes the Orca modifier after it has been released.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_capture_after_releasing_orca_modifier(preferences: NativeAppSession) -> None:
+    """After releasing Orca+F8, pressing F9 presents and assigns F9 alone."""
+
+    session = preferences
+    preferences_helpers.start_keybinding_capture(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_F8)
+    session.reader.wait_for_speech("Key captured: Orca+F8")
+    session.reader.wait_for_braille("Key captured: Orca+F8")
+    session.reader.reset()
+    keyboard.tap_key(keyboard.KEYSYM_F9)
+    _confirm_captured_binding(session, "F9")
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Returning to Commands discards unsaved keybindings.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_unsaved_binding_after_page_change(preferences: NativeAppSession) -> None:
+    """Orca presents F8 on Quit after visiting Speech and after saving and reopening."""
+
+    session = preferences
+    _bind_quit_to_f8(session)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Screen Reader Management")
+    preferences_helpers.go_to_page(session, "Speech")
+    preferences_helpers.go_to_commands(session)
+    _return_to_quit(session)
+    _check_quit_binding(session)
+
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_first_command(session)
+    _check_quit_binding(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Switching keyboard layouts hides pending changes to bindings.",
+    raises=AssertionError,
+    strict=True,
+)
+@pytest.mark.parametrize("check_conflict", [False, True], ids=["binding", "conflict"])
+def test_unsaved_binding_after_layout_change(
+    preferences: NativeAppSession, check_conflict: bool
+) -> None:
+    """Returning to Desktop presents F8 on Quit and reports a conflict if F8 is reused."""
+
+    session = preferences
+    _bind_quit_to_f8(session)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Screen Reader Management")
+    session.reader.drain(quiescence_timeout=0.25)
+    for _ in range(4):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Keyboard Layout Desktop combo box")
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.wait_for_speech("Laptop")
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    session.reader.wait_for_speech("Desktop")
+    for _ in range(4):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Screen Reader Management")
+    _return_to_quit(session)
+    if not check_conflict:
+        _check_quit_binding(session)
+        return
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.wait_for_speech("Display the preferences window")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("Orca+space selected")
+    keyboard.tap_key(keyboard.KEYSYM_F8)
+    session.reader.wait_for_speech("Key captured: F8")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session)
+    conflict = "The key entered is already bound to Quit the screen reader application"
+    assert spoken == [conflict]
+    assert any(line.full == conflict for line in brailled)

@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests the sleep-mode toggle command for an application."""
+"""Tests sleep mode and bypass mode in a text view."""
 
 from __future__ import annotations
 
@@ -62,3 +62,34 @@ def test_toggle_sleep_mode_for_application(gtk_text_view: NativeAppSession) -> N
     keyboard.tap_key(keyboard.KEYSYM_A)
     assert helpers.capture(session) == ([], [])
     assert _toggle_sleep_mode(session) == ["Sleep mode disabled for OrcaTextView."]
+
+
+@pytest.mark.native_app
+def test_toggle_bypass_mode_for_application(gtk_text_view: NativeAppSession) -> None:
+    """Orca reads text in bypass mode and responds to Orca+V after leaving it."""
+
+    session = gtk_text_view
+    helpers.move_to_bottom(session)
+
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_BACKSPACE)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Orca command keys off."]
+    assert [line.full for line in brailled] == spoken
+
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["."]
+    assert brailled[-1] == helpers.BrailleLine(10, "Last line. $l", "Last line. $l", "\x00" * 13)
+
+    session.orca.press_orca_key(keyboard.KEYSYM_V)
+    assert helpers.capture(session) == ([], [])
+
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_BACKSPACE)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Orca command keys on."]
+    assert [line.full for line in brailled] == spoken
+
+    session.orca.press_orca_key(keyboard.KEYSYM_V)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Verbosity level: brief"]
+    assert brailled[-1].full == "Verbosity level: brief"

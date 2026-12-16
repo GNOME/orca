@@ -97,6 +97,8 @@ class TypingEchoPresenter(Extension):
         self._delayed_terminal_press: input_event.KeyboardEvent | None = None
         self._present_locking_keys: bool | None = None
         self._key_echo_suspended: bool = False
+        # Integration tests opt in to key names separately from typed characters.
+        self._echo_key_names_by_default = not dbus_service.get_testing_secret()
         super().__init__()
 
     def _get_commands(self) -> list[Command]:
@@ -461,7 +463,7 @@ class TypingEchoPresenter(Extension):
     def get_space_enabled(self) -> bool:
         """Returns whether space key will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_SPACE, True)
+        return self._get_setting(TypingEchoSettings.KEY_SPACE, self._echo_key_names_by_default)
 
     @dbus_service.setter
     def set_space_enabled(self, value: bool) -> bool:
@@ -486,7 +488,9 @@ class TypingEchoPresenter(Extension):
     def get_modifier_keys_enabled(self) -> bool:
         """Returns whether modifier keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_MODIFIER_KEYS, True)
+        return self._get_setting(
+            TypingEchoSettings.KEY_MODIFIER_KEYS, self._echo_key_names_by_default
+        )
 
     @dbus_service.setter
     def set_modifier_keys_enabled(self, value: bool) -> bool:
@@ -511,7 +515,9 @@ class TypingEchoPresenter(Extension):
     def get_function_keys_enabled(self) -> bool:
         """Returns whether function keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_FUNCTION_KEYS, True)
+        return self._get_setting(
+            TypingEchoSettings.KEY_FUNCTION_KEYS, self._echo_key_names_by_default
+        )
 
     @dbus_service.setter
     def set_function_keys_enabled(self, value: bool) -> bool:
@@ -536,7 +542,9 @@ class TypingEchoPresenter(Extension):
     def get_action_keys_enabled(self) -> bool:
         """Returns whether action keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_ACTION_KEYS, True)
+        return self._get_setting(
+            TypingEchoSettings.KEY_ACTION_KEYS, self._echo_key_names_by_default
+        )
 
     @dbus_service.setter
     def set_action_keys_enabled(self, value: bool) -> bool:

@@ -140,6 +140,30 @@ def test_item_count_on_expansion(caja: FileManagerSession) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize("caja", ["list"], indirect=True)
+@pytest.mark.xfail(
+    reason="The cached child list still contains the loading placeholder.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_item_count_after_loading(caja: FileManagerSession) -> None:
+    """Orca announces the loaded item count when returning to an expanded folder."""
+
+    file_manager_helpers.start_at_first_file(caja)
+    for name in ("02 Nested", "03 Scrolling"):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        _assert_item(caja, name)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(caja, quiescence=0.5)
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    _assert_item(caja, "02 Nested")
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(caja)
+    assert spoken == ["03 Scrolling expanded 60 items"]
+    assert brailled[-1] == _item_braille(caja, "03 Scrolling", expanded=True)
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize("control", [False, True])
 @pytest.mark.parametrize("caja", ["icon", "list"], indirect=True)
 def test_arrow_navigation(caja: FileManagerSession, control: bool) -> None:
@@ -542,3 +566,28 @@ def test_range_to_all_files(caja: FileManagerSession) -> None:
     _assert_item(session, file_manager_helpers.LONG_NAME)
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
     _assert_item(session, "01 Empty")
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Focus on the pasted icon interrupts the paste announcement.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_icon_clipboard(caja: FileManagerSession) -> None:
+    """Orca presents copy, cut, and paste and the result of undoing and redoing the move."""
+
+    session = caja
+    icon = _item_braille(session, "bravo.txt", "01 Empty")
+    file_manager_helpers.check_icon_clipboard(session, ["bravo.txt Plain text document"], icon)
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
+    assert spoken == ["undo"]
+    assert brailled[-1] == file_manager_helpers.flash("undo")
+
+    # Caja does not focus the restored icon until we navigate to it.
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Y)
+    helpers.capture(session, quiescence=0.5)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    _assert_item(session, "bravo.txt", folder="01 Empty")
