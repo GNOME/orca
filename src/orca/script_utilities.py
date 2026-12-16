@@ -95,7 +95,8 @@ class Utilities:
         if table is None:
             return []
 
-        nodes = AXUtilities.get_is_node_parent_of(obj)
+        # A newly expanded node may have only a loading placeholder.
+        nodes = AXUtilities.get_is_node_parent_of(obj, min_cached_targets=2)
         tokens = ["SCRIPT UTILITIES:", len(nodes), "child nodes for", obj, "via node-parent-of"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         if nodes:

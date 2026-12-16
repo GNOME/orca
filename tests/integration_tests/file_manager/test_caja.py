@@ -141,11 +141,6 @@ def test_item_count_on_expansion(caja: FileManagerSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("caja", ["list"], indirect=True)
-@pytest.mark.xfail(
-    reason="The cached child list still contains the loading placeholder.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_item_count_after_loading(caja: FileManagerSession) -> None:
     """Orca announces the loaded item count when returning to an expanded folder."""
 

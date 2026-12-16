@@ -167,16 +167,20 @@ class AXUtilitiesRelation:
     def _get_relation_targets(
         obj: Atspi.Accessible,
         relation_type: Atspi.RelationType,
+        min_cached_targets: int = 0,
     ) -> list[Atspi.Accessible]:
         """Returns the list of targets with the specified relation type to obj."""
 
         use_cache = relation_type not in AXUtilitiesRelation._DYNAMIC_RELATION_TYPES
+        use_cached_relations = use_cache
         if use_cache:
             cached_targets = AXUtilitiesRelation._CACHE.get_targets(obj, relation_type)
             if cached_targets is not None:
-                return cached_targets
+                if len(cached_targets) >= min_cached_targets:
+                    return cached_targets
+                use_cached_relations = False
 
-        relation = AXUtilitiesRelation._get_relation(obj, relation_type, use_cache)
+        relation = AXUtilitiesRelation._get_relation(obj, relation_type, use_cached_relations)
         if relation is None:
             if use_cache:
                 AXUtilitiesRelation._CACHE.set_targets(obj, relation_type, [])
@@ -373,10 +377,14 @@ class AXUtilitiesRelation:
         return result
 
     @staticmethod
-    def get_is_node_parent_of(obj: Atspi.Accessible) -> list[Atspi.Accessible]:
+    def get_is_node_parent_of(
+        obj: Atspi.Accessible, *, min_cached_targets: int = 0
+    ) -> list[Atspi.Accessible]:
         """Returns a list of accessible objects that obj is the node parent of."""
 
-        result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.NODE_PARENT_OF)
+        result = AXUtilitiesRelation._get_relation_targets(
+            obj, Atspi.RelationType.NODE_PARENT_OF, min_cached_targets
+        )
         tokens = ["AXUtilitiesRelation:", obj, "is node parent of:", result]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return result
