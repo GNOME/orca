@@ -42,7 +42,7 @@ from .enums import ActivePresentationMode
 from .extension import Extension
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
     import gi
 
@@ -130,25 +130,16 @@ class ObjectNavigator(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return False
 
-    def _children(self, script: default.Script, obj: Atspi.Accessible) -> list[Atspi.Accessible]:
-        """Returns a list of children for obj, taking simple navigation into account."""
+    def _iter_children(
+        self, script: default.Script, obj: Atspi.Accessible
+    ) -> Iterator[Atspi.Accessible]:
+        """Yields the children of obj, taking simple navigation into account."""
 
-        if not AXObject.get_child_count(obj):
-            return []
-
-        children = list(AXObject.iter_children(obj))
-        if not self._simplify:
-            return children
-
-        # Add the children of excluded objects to our list of children.
-        functional_children = []
-        for child in children:
-            if self._exclude_from_simple_navigation(script, child):
-                functional_children.extend(self._children(script, child))
+        for child in AXObject.iter_children(obj):
+            if self._simplify and self._exclude_from_simple_navigation(script, child):
+                yield from self._iter_children(script, child)
             else:
-                functional_children.append(child)
-
-        return functional_children
+                yield child
 
     def _parent(self, script: default.Script, obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the parent for obj, taking simple navigation into account."""
@@ -217,13 +208,13 @@ class ObjectNavigator(Extension):
         """Moves the navigator focus to the first child of the current focus."""
 
         self._update()
-        children = self._children(script, self._navigator_focus)
-        if not children:
+        child = next(self._iter_children(script, self._navigator_focus), None)
+        if child is None:
             if notify_user:
                 presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_CHILDREN)
             return
 
-        self._set_navigator_focus(children[0])
+        self._set_navigator_focus(child)
         self._present(script, notify_user)
 
     @dbus_service.command
@@ -238,11 +229,11 @@ class ObjectNavigator(Extension):
                 presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_NEXT)
             return
 
-        siblings = self._children(script, parent)
+        siblings = self._iter_children(script, parent)
         if self._navigator_focus in siblings:
-            index = siblings.index(self._navigator_focus)
-            if index < len(siblings) - 1:
-                self._set_navigator_focus(siblings[index + 1])
+            sibling = next(siblings, None)
+            if sibling is not None:
+                self._set_navigator_focus(sibling)
                 self._present(script, notify_user)
             elif notify_user:
                 presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_NEXT)
@@ -262,17 +253,21 @@ class ObjectNavigator(Extension):
                 presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_PREVIOUS)
             return
 
-        siblings = self._children(script, parent)
-        if self._navigator_focus in siblings:
-            index = siblings.index(self._navigator_focus)
-            if index > 0:
-                self._set_navigator_focus(siblings[index - 1])
-                self._present(script, notify_user)
-            elif notify_user:
-                presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_PREVIOUS)
-        else:
-            self._set_navigator_focus(parent)
-            self._present(script, notify_user)
+        previous = None
+        for sibling in self._iter_children(script, parent):
+            if sibling == self._navigator_focus:
+                if previous is not None:
+                    self._set_navigator_focus(previous)
+                    self._present(script, notify_user)
+                elif notify_user:
+                    presentation_manager.get_manager().present_message(
+                        messages.NAVIGATOR_NO_PREVIOUS
+                    )
+                return
+            previous = sibling
+
+        self._set_navigator_focus(parent)
+        self._present(script, notify_user)
 
     @dbus_service.command
     def toggle_simplify(
