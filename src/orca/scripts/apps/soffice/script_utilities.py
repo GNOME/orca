@@ -52,8 +52,6 @@ class Utilities(script_utilities.Utilities):
     def __init__(self, script: default.Script) -> None:
         super().__init__(script)
         self._calc_selected_cells: list[tuple[int, int]] = []
-        self._calc_selected_rows: list[int] = []
-        self._calc_selected_columns: list[int] = []
 
     def is_cell_being_edited(self, obj: Atspi.Accessible) -> str | bool:
         """Returns True if obj is a cell being edited."""
@@ -178,88 +176,6 @@ class Utilities(script_utilities.Utilities):
                 obj, *selected[-1], include_contents=True
             )
             msgs.append(messages.CELL_RANGE_SELECTED % (cell1, cell2))
-
-        if msgs:
-            presentation_manager.get_manager().interrupt_presentation()
-
-        for msg in msgs:
-            presentation_manager.get_manager().speak_message(msg)
-
-        return bool(msgs)
-
-    @staticmethod
-    def _build_selection_change_messages(
-        selected: list[str],
-        unselected: list[str],
-        selected_msgs: tuple[str, str],
-        unselected_msgs: tuple[str, str],
-    ) -> list[str]:
-        """Builds messages for a set of selected/unselected items."""
-
-        result: list[str] = []
-        if len(unselected) == 1:
-            result.append(unselected_msgs[0] % unselected[0])
-        elif len(unselected) > 1:
-            result.append(unselected_msgs[1] % (unselected[0], unselected[-1]))
-        if len(selected) == 1:
-            result.append(selected_msgs[0] % selected[0])
-        elif len(selected) > 1:
-            result.append(selected_msgs[1] % (selected[0], selected[-1]))
-        return result
-
-    def handle_row_and_column_selection_change(self, obj: Atspi.Accessible) -> bool:
-        """Presents the selection change for obj."""
-
-        if not (AXObject.supports_table(obj) and AXObject.supports_selection(obj)):
-            return True
-
-        cols = set(AXTable.get_selected_columns(obj))
-        rows = set(AXTable.get_selected_rows(obj))
-
-        selected_col_labels = [
-            AXUtilities.get_column_label(obj, c)
-            for c in sorted(cols.difference(set(self._calc_selected_columns)))
-        ]
-        unselected_col_labels = [
-            AXUtilities.get_column_label(obj, c)
-            for c in sorted(set(self._calc_selected_columns).difference(cols))
-        ]
-
-        selected_row_labels = [
-            AXUtilities.get_row_label(obj, r)
-            for r in sorted(rows.difference(set(self._calc_selected_rows)))
-        ]
-        unselected_row_labels = [
-            AXUtilities.get_row_label(obj, r)
-            for r in sorted(set(self._calc_selected_rows).difference(rows))
-        ]
-
-        self._calc_selected_columns = list(cols)
-        self._calc_selected_rows = list(rows)
-
-        column_count = AXTable.get_column_count(obj)
-        if len(cols) == column_count:
-            presentation_manager.get_manager().speak_message(messages.DOCUMENT_SELECTED_ALL)
-            return True
-
-        if not cols and len(unselected_col_labels) == column_count:
-            presentation_manager.get_manager().speak_message(messages.DOCUMENT_UNSELECTED_ALL)
-            return True
-
-        msgs = self._build_selection_change_messages(
-            selected_col_labels,
-            unselected_col_labels,
-            (messages.TABLE_COLUMN_SELECTED, messages.TABLE_COLUMN_RANGE_SELECTED),
-            (messages.TABLE_COLUMN_UNSELECTED, messages.TABLE_COLUMN_RANGE_UNSELECTED),
-        )
-        msgs.extend(
-            self._build_selection_change_messages(
-                selected_row_labels,
-                unselected_row_labels,
-                (messages.TABLE_ROW_SELECTED, messages.TABLE_ROW_RANGE_SELECTED),
-                (messages.TABLE_ROW_UNSELECTED, messages.TABLE_ROW_RANGE_UNSELECTED),
-            )
-        )
 
         if msgs:
             presentation_manager.get_manager().interrupt_presentation()

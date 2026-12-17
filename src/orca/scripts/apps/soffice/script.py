@@ -351,6 +351,23 @@ class Script(default.Script):
 
         return super()._on_selected_changed(event)
 
+    def _present_row_and_column_selection_change(self, table: Atspi.Accessible) -> bool:
+        """Announces changes to the selection of entire rows or columns."""
+
+        if not (AXObject.supports_table(table) and AXObject.supports_selection(table)):
+            return True
+
+        changes, whole_table = AXUtilities.get_table_selection_change_messages(table)
+        if not changes:
+            return False
+
+        presenter = presentation_manager.get_manager()
+        if not whole_table:
+            presenter.interrupt_presentation()
+        for change in changes:
+            presenter.speak_message(change)
+        return True
+
     def _on_selection_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:selection-changed accessibility events."""
 
@@ -367,7 +384,7 @@ class Script(default.Script):
             if presenter.get_always_announce_selected_range_in_spreadsheet():
                 self.utilities.speak_selected_cell_range(event.source)
                 return True
-            if self.utilities.handle_row_and_column_selection_change(event.source):
+            if self._present_row_and_column_selection_change(event.source):
                 return True
             self.utilities.handle_cell_selection_change(event.source)
             return True

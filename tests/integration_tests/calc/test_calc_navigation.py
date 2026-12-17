@@ -158,6 +158,50 @@ def test_select_rows(calc: NativeAppSession) -> None:
     )
 
 
+def test_select_columns(calc: NativeAppSession) -> None:
+    """Ctrl+Space selects a column and Ctrl+Shift+Right announces the added columns."""
+
+    _start(calc)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_SPACE)
+    assert helpers.capture(calc, wait_async=True) == (["Column A selected"], [])
+
+    keyboard.press_chord(
+        [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT
+    )
+    assert helpers.capture(calc, wait_async=True) == (["Columns B through C selected"], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.capture(calc, wait_async=True) == (
+        ["Columns A through C unselected"],
+        [helpers.BrailleLine(1, "Beans A2", "Beans A2", "\x00" * 8)],
+    )
+
+
+def test_select_columns_after_switching_sheets(calc: NativeAppSession) -> None:
+    """Ctrl+Space announces the selected column on the new sheet."""
+
+    _start(calc)
+    ctrl = keyboard.KEYSYM_CONTROL_L
+    keyboard.press_chord([ctrl], keyboard.KEYSYM_PAGE_DOWN)
+    helpers.capture(calc, wait_async=True)
+    helpers.move_to_top(calc)
+    keyboard.press_chord([ctrl], keyboard.KEYSYM_SPACE)
+    assert helpers.capture(calc, wait_async=True) == (["Column A selected"], [])
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
+    assert helpers.capture(calc, wait_async=True) == (["Column B selected"], [])
+
+    keyboard.press_chord([ctrl], keyboard.KEYSYM_PAGE_UP)
+    assert helpers.capture(calc, wait_async=True) == (
+        ["Sheet Spring", "Crop", "A1"],
+        [
+            helpers.BrailleLine(1, "Sheet Spring table", "Sheet Spring table", "\x00" * 18),
+            helpers.BrailleLine(1, "Crop A1", "Crop A1", "\x00" * 7),
+        ],
+    )
+    keyboard.press_chord([ctrl], keyboard.KEYSYM_SPACE)
+    assert helpers.capture(calc, wait_async=True) == (["Column A selected"], [])
+
+
 def _set_headers(calc: NativeAppSession) -> None:
     assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
     helpers.check_dynamic_header_command(

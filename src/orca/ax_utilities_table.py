@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from . import debug, messages, object_properties
+from . import ax_cache_manager, debug, messages, object_properties
 from .ax_component import AXComponent
 from .ax_object import AXObject
 from .ax_selection import AXSelection
@@ -41,7 +41,7 @@ from .ax_utilities_role import AXUtilitiesRole
 from .ax_utilities_state import AXUtilitiesState
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
     from typing import ClassVar
 
     import gi
@@ -50,8 +50,45 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
 
+class _AXUtilitiesTableCache:
+    """Tracks selected columns and rows for each table."""
+
+    SELECTION = "AXUtilitiesTable.selection"
+
+    def __init__(self) -> None:
+        manager = ax_cache_manager.get_manager()
+        manager.register_cache(
+            self,
+            self.SELECTION,
+            lifetime=ax_cache_manager.Lifetime.PROCESS,
+            clear_on_demand=ax_cache_manager.ClearPolicy.PRESERVE,
+            clear_interval_seconds=None,
+        )
+        self._selection = manager.get_cache(self, self.SELECTION)
+
+    def update_selection(
+        self, table: Atspi.Accessible, columns: set[int], rows: set[int]
+    ) -> tuple[set[int], set[int]] | None:
+        """Stores the current selection and returns the previous columns and rows."""
+
+        if self._selection is None:
+            return None
+
+        key = ax_cache_manager.get_object_key(table)
+        previous = self._selection.get(key, None)
+        if previous is None:
+            if not columns and not rows:
+                return None
+            # The Python wrapper can go away while the AT-SPI table is still in use.
+            table.weak_ref(self._selection.discard, key)
+        self._selection.put(key, (columns, rows))
+        return previous
+
+
 class AXUtilitiesTable:
     """Utilities for accessible tables."""
+
+    _CACHE = _AXUtilitiesTableCache()
 
     DYNAMIC_COLUMN_HEADERS_ROW: ClassVar[dict[int, int]] = {}
     DYNAMIC_ROW_HEADERS_COLUMN: ClassVar[dict[int, int]] = {}
@@ -698,6 +735,66 @@ class AXUtilitiesTable:
                         cell = child
                         break
                 yield cell
+
+    @staticmethod
+    def get_table_selection_change_messages(table: Atspi.Accessible) -> tuple[list[str], bool]:
+        """Returns selection change messages and whether they apply to the entire table."""
+
+        columns = set(AXTable.get_selected_columns(table))
+        rows = set(AXTable.get_selected_rows(table))
+        previous = AXUtilitiesTable._CACHE.update_selection(table, columns, rows)
+        if previous is None and not columns and not rows:
+            return [], False
+
+        old_columns, old_rows = previous or (set(), set())
+        if columns or old_columns:
+            column_count = AXTable.get_column_count(table)
+            if len(columns) == column_count:
+                return [messages.DOCUMENT_SELECTED_ALL], True
+            if not columns and len(old_columns) == column_count:
+                return [messages.DOCUMENT_UNSELECTED_ALL], True
+
+        changes = AXUtilitiesTable._get_selection_change_messages(
+            table, old_columns, columns, is_row=False
+        )
+        changes.extend(
+            AXUtilitiesTable._get_selection_change_messages(table, old_rows, rows, is_row=True)
+        )
+        return changes, False
+
+    @staticmethod
+    def _get_selection_change_messages(
+        table: Atspi.Accessible, previous: set[int], current: set[int], *, is_row: bool
+    ) -> list[str]:
+        """Returns messages for newly unselected and selected rows or columns."""
+
+        if previous == current:
+            return []
+
+        get_label: Callable[[Atspi.Accessible, int], str]
+        if is_row:
+            get_label = AXUtilitiesTable.get_row_label
+            unselected = messages.TABLE_ROW_UNSELECTED, messages.TABLE_ROW_RANGE_UNSELECTED
+            selected = messages.TABLE_ROW_SELECTED, messages.TABLE_ROW_RANGE_SELECTED
+        else:
+            get_label = AXUtilitiesTable.get_column_label
+            unselected = messages.TABLE_COLUMN_UNSELECTED, messages.TABLE_COLUMN_RANGE_UNSELECTED
+            selected = messages.TABLE_COLUMN_SELECTED, messages.TABLE_COLUMN_RANGE_SELECTED
+
+        result = []
+        for indices, (single, multiple) in (
+            (previous - current, unselected),
+            (current - previous, selected),
+        ):
+            if not indices:
+                continue
+            first = get_label(table, min(indices))
+            if len(indices) == 1:
+                result.append(single % first)
+            else:
+                last = get_label(table, max(indices))
+                result.append(multiple % (first, last))
+        return result
 
     @staticmethod
     def get_selected_cell_coordinates_range(
