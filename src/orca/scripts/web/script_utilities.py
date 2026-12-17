@@ -292,9 +292,6 @@ class Utilities(script_utilities.Utilities):
             is_boundary=self.is_top_level_document,
             is_text_block_element=self.is_text_block_element,
         )
-        self._valid_child_roles: dict[Atspi.Role, list[Atspi.Role]] = {
-            Atspi.Role.LIST: [Atspi.Role.LIST_ITEM],
-        }
 
     def get_caret_root_key(self, root: Atspi.Accessible) -> int:
         """Uses the document parent so a replacement document can recover the position."""
@@ -2010,10 +2007,12 @@ class Utilities(script_utilities.Utilities):
         if not (obj and self.in_document_content(obj)):
             return False
 
-        if AXUtilities.is_description_list(obj):
+        role = AXObject.get_role(obj)
+        if AXUtilities.is_description_list(obj, role):
             return False
 
-        if AXUtilities.is_list(obj) and offset is not None:
+        is_list = AXUtilities.is_list(obj, role)
+        if is_list and offset is not None:
             string = AXText.get_substring(obj, offset, offset + 1)
             if string and string != "\ufffc":
                 return True
@@ -2023,33 +2022,10 @@ class Utilities(script_utilities.Utilities):
         if cached is not ax_cache_manager.MISSING:
             return cached
 
-        child_count = AXObject.get_child_count(obj)
-        if AXUtilities.is_panel(obj) and not child_count:
+        if AXUtilities.is_panel(obj, role) and not AXObject.get_child_count(obj):
             return True
 
-        rv = False
-
-        valid_roles = self._valid_child_roles.get(AXObject.get_role(obj))
-        if valid_roles:
-            if not child_count:
-                rv = True
-            else:
-
-                def pred1(x):
-                    return x is not None and AXObject.get_role(x) in valid_roles
-
-                rv = next(AXObject.iter_children(obj, pred1), None) is None
-
-        if not rv:
-            parent = AXObject.get_parent(obj)
-            valid_roles = self._valid_child_roles.get(parent)
-            if valid_roles:
-
-                def pred2(x):
-                    return x is not None and AXObject.get_role(x) in valid_roles
-
-                rv = next(AXObject.iter_children(parent, pred2), None) is None
-
+        rv = is_list and next(AXObject.iter_children(obj, AXUtilities.is_list_item), None) is None
         self._cache.set_for_object(namespace, obj, rv)
         return rv
 
