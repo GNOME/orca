@@ -1954,24 +1954,12 @@ class StructuralNavigator(Extension):
     ########################
 
     def _get_all_paragraphs(self, script: default.Script) -> list[Atspi.Accessible]:
-        def has_at_least_three_characters(obj):
-            if AXUtilities.is_heading(obj):
-                return True
-            # We're choosing 3 characters as the minimum because some paragraphs contain a single
-            # image or link and a text of length 2: An embedded object character and a space.
-            # We want to skip these.
-            return AXText.get_character_count(obj) > 2
-
-        def pred(x):
-            if self.get_mode(script) == StructuralNavigationMode.GUI:
-                return self._is_non_document_object(x)
-            return has_at_least_three_characters(x)
+        pred = None
+        if self.get_mode(script) == StructuralNavigationMode.GUI:
+            pred = self._is_non_document_object
 
         root = self._determine_root_container(script)
-        limit = 2500 if self.get_mode(script) == StructuralNavigationMode.DOCUMENT else None
-        return AXUtilities.find_all_paragraphs(
-            root, True, pred=pred, max_matches_for_predicate=limit
-        )
+        return AXUtilities.find_all_paragraphs(root, True, pred=pred)
 
     @dbus_service.command
     @navigation_command

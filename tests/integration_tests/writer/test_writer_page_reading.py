@@ -76,6 +76,21 @@ def test_read_across_page_break_in_focus_mode(writer: NativeAppSession) -> None:
     _read_line(writer, keyboard.KEYSYM_UP, _BEFORE_BREAK)
 
 
+def test_navigate_to_empty_paragraph(writer: NativeAppSession) -> None:
+    """P and Shift+P announce a blank paragraph in both directions."""
+
+    _start(writer, browse=True)
+    _press(writer, keyboard.KEYSYM_P)
+    blank = helpers.BrailleLine(1, " $l", " $l", None)
+    assert _press(writer, keyboard.KEYSYM_P) == (["p", "blank"], [blank])
+    line = _BEFORE_BREAK + " $l"
+    assert _press(writer, keyboard.KEYSYM_P) == (
+        ["p", _BEFORE_BREAK],
+        [helpers.BrailleLine(1, line, line, "\x00" * len(line))],
+    )
+    assert _press(writer, keyboard.KEYSYM_P, keyboard.KEYSYM_SHIFT_L) == (["P", "blank"], [blank])
+
+
 @pytest.mark.parametrize("forward", [True, False], ids=["down", "up"])
 def test_browse_across_page_break(writer: NativeAppSession, forward: bool) -> None:
     """Reads the adjoining body paragraph when arrowing across a page break."""

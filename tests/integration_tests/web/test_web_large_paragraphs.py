@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests paragraph navigation across the full-filtering cutoff."""
+"""Tests paragraph navigation and the paragraphs dialog in a large document."""
 
 from __future__ import annotations
 
@@ -49,11 +49,10 @@ def _row_braille(text: str) -> helpers.BrailleLine:
 
 
 @pytest.mark.native_app
-def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
-    """Tests navigation and dialog rows across the 2500-candidate cutoff."""
+def test_short_and_blank_paragraphs(web_large_paragraphs: BrowserSession) -> None:
+    """P and Shift+P present short and blank paragraphs. The dialog omits blank rows."""
 
     session = web_large_paragraphs
-    # Key echo can be interrupted while the full paragraph filter runs.
     session.orca.set("TypingEchoPresenter", "KeyEchoEnabled", False)
     helpers.move_to_top(session)
 
@@ -62,15 +61,11 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
         [helpers.BrailleLine(1, "First valid paragraph.", "First valid paragraph.", "\x00" * 22)],
     )
 
-    assert _next(session, keyboard.KEYSYM_P) == (
-        ["After short paragraphs."],
-        [helpers.BrailleLine(1, "After short paragraphs.", "After short paragraphs.", "\x00" * 23)],
-    )
-
-    assert _previous(session, keyboard.KEYSYM_P) == (
-        ["First valid paragraph."],
-        [helpers.BrailleLine(1, "First valid paragraph.", "First valid paragraph.", "\x00" * 22)],
-    )
+    x = (["x"], [helpers.BrailleLine(1, "x", "x", "\x00")])
+    xy = (["xy"], [helpers.BrailleLine(1, "xy", "xy", "\x00" * 2)])
+    assert _next(session, keyboard.KEYSYM_P) == x
+    assert _next(session, keyboard.KEYSYM_P) == xy
+    assert _previous(session, keyboard.KEYSYM_P) == x
 
     assert _next(session, keyboard.KEYSYM_U) == (
         ["Link in short paragraph", "link"],
@@ -100,25 +95,19 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
         [helpers.BrailleLine(1, "First valid paragraph.", "First valid paragraph.", "\x00" * 22)],
     )
 
-    assert _next(session, keyboard.KEYSYM_P) == (
-        ["x"],
-        [helpers.BrailleLine(1, "x", "x", "\x00")],
-    )
-
-    assert _next(session, keyboard.KEYSYM_P) == (
-        ["xy"],
-        [helpers.BrailleLine(1, "xy", "xy", "\x00" * 2)],
-    )
+    blank = (["blank"], [helpers.BrailleLine(1, "", "", None)])
+    assert _next(session, keyboard.KEYSYM_P) == blank
+    assert _next(session, keyboard.KEYSYM_P) == x
+    assert _previous(session, keyboard.KEYSYM_P) == blank
+    assert _next(session, keyboard.KEYSYM_P) == x
+    assert _next(session, keyboard.KEYSYM_P) == xy
 
     assert _next(session, keyboard.KEYSYM_U) == (
         ["Link in short paragraph", "link"],
         [helpers.BrailleLine(1, "Link in short paragraph", "Link in short paragraph", "\xc0" * 23)],
     )
 
-    assert _previous(session, keyboard.KEYSYM_P) == (
-        ["xy"],
-        [helpers.BrailleLine(1, "xy", "xy", "\x00" * 2)],
-    )
+    assert _previous(session, keyboard.KEYSYM_P) == xy
 
     assert _next(session, keyboard.KEYSYM_U) == (
         ["Link in short paragraph", "link"],
@@ -156,16 +145,16 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
 
     assert helpers.capture(session, wait_async=True) == (
         [
-            "Paragraphs: 2500 items found dialog",
-            "table with 2500 rows 1 column",
+            "Paragraphs: 2499 items found dialog",
+            "table with 2499 rows 1 column",
             "Visible heading text.",
-            "11 of 2500",
+            "11 of 2499",
         ],
         [
             helpers.BrailleLine(
                 1,
-                "orca application Paragraphs: 2500 items found dialog",
-                "Paragraphs: 2500 items found dia",
+                "orca application Paragraphs: 2499 items found dialog",
+                "Paragraphs: 2499 items found dia",
                 "\x00" * 52,
             ),
             _row_braille("Visible heading text."),
@@ -187,12 +176,12 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
     for position, text in enumerate(rows, 1):
         key = keyboard.KEYSYM_HOME if position == 1 else keyboard.KEYSYM_DOWN
         assert _next(session, key) == (
-            [text, f"{position} of 2500"],
+            [text, f"{position} of 2499"],
             [_row_braille(text)],
         )
 
     assert _next(session, keyboard.KEYSYM_DOWN) == (
-        ["Visible heading text.", "11 of 2500", "selected"],
+        ["Visible heading text.", "11 of 2499", "selected"],
         [
             _row_braille("Visible heading text."),
             helpers.BrailleLine(0, "selected", "selected", "\x00" * 8),
@@ -200,7 +189,7 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
     )
 
     assert _next(session, keyboard.KEYSYM_UP) == (
-        ["Visible paragraph text.", "10 of 2500", "selected"],
+        ["Visible paragraph text.", "10 of 2499", "selected"],
         [
             _row_braille("Visible heading text."),
             _row_braille("Visible paragraph text."),
@@ -209,7 +198,7 @@ def test_paragraph_filter_cutoff(web_large_paragraphs: BrowserSession) -> None:
     )
 
     assert _next(session, keyboard.KEYSYM_UP) == (
-        ["Text after leading spaces.", "9 of 2500", "selected"],
+        ["Text after leading spaces.", "9 of 2499", "selected"],
         [
             _row_braille("Visible paragraph text."),
             _row_braille("Text after leading spaces."),

@@ -39,8 +39,8 @@ for (let i = 7; i < 2500; i++) {
 }
 function addParagraph() {
   const paragraph = document.createElement("p");
-  paragraph.textContent = "Added paragraph.";
-  paragraphs.appendChild(paragraph);
+  paragraph.appendChild(document.createElement("br"));
+  paragraphs.firstElementChild.after(paragraph);
 }
 document.title = "Orca Web Large Paragraphs ready";
 </script>
