@@ -109,6 +109,7 @@ class EventManager:
         self._active: bool = False
         self._paused: bool = False
         self._counter = itertools.count()
+        self._last_focus_gain = -1
         self._event_queue: queue.PriorityQueue[
             tuple[EventPriority, int, Atspi.Event, default.Script]
         ] = queue.PriorityQueue(0)
@@ -265,8 +266,9 @@ class EventManager:
     def _is_obsoleted_by(self, event: Atspi.Event, counter: int = -1) -> Atspi.Event | None:
         """Returns the event which renders this one no longer worthy of being processed."""
 
-        if event.type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
-            key = (event.type, hash(event.source))
+        event_type = event.type
+        if event_type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
+            key = (event_type, hash(event.source))
             latest = self._latest_event.get(key, -1)
             if latest > counter >= 0:
                 tokens = [
@@ -275,7 +277,7 @@ class EventManager:
                     "(#",
                     counter,
                     ") obsoleted: a newer",
-                    event.type,
+                    event_type,
                     "for same source is queued (#",
                     latest,
                     ")",
@@ -283,8 +285,17 @@ class EventManager:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return event
 
-        event_is_skippable_sibling = event.type.startswith(EventManager._SKIPPABLE_SIBLING_PREFIXES)
-        event_is_window = event.type.startswith(EventManager._SKIPPABLE_WINDOW_PREFIXES)
+        # Focus gains have higher priority and already present the combo box's selection.
+        if (
+            event_type == "object:selection-changed"
+            and 0 <= counter < self._last_focus_gain
+            and event.source == focus_manager.get_manager().get_locus_of_focus()
+            and AXUtilities.is_combo_box(event.source)
+        ):
+            return event
+
+        event_is_skippable_sibling = event_type.startswith(EventManager._SKIPPABLE_SIBLING_PREFIXES)
+        event_is_window = event_type.startswith(EventManager._SKIPPABLE_WINDOW_PREFIXES)
 
         if not event_is_skippable_sibling and not event_is_window:
             return None
@@ -300,7 +311,7 @@ class EventManager:
 
         def is_same(x):
             return (
-                x.type == event.type
+                x.type == event_type
                 and x.source == event.source
                 and x.detail1 == event.detail1
                 and x.detail2 == event.detail2
@@ -311,7 +322,7 @@ class EventManager:
             if not event_is_skippable_sibling:
                 return False
             if (
-                x.type != event.type
+                x.type != event_type
                 or x.detail1 != event.detail1
                 or x.detail2 != event.detail2
                 or x.any_data != event.any_data
@@ -1234,13 +1245,16 @@ class EventManager:
         if not self._should_process_event(event, script, active_script):
             return
 
-        callback = self._find_event_callback(script, event.type)
+        event_type = event.type
+        callback = self._find_event_callback(script, event_type)
         if callback is None:
-            tokens = ["EVENT MANAGER: No script callback for event type", event.type]
+            tokens = ["EVENT MANAGER: No script callback for event type", event_type]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return
 
         callback(event)
+        if event_type == "object:state-changed:focused" and event.detail1:
+            self._last_focus_gain = counter
 
 
 _manager: EventManager = EventManager()

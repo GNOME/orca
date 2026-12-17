@@ -241,11 +241,6 @@ def test_delete_voice_set(preferences: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.usefixtures("_without_babel")
-@pytest.mark.xfail(
-    reason="Disabling Delete leaves focus on the preferences window.",
-    strict=True,
-    raises=AssertionError,
-)
 def test_delete_voice_set_focus(preferences: NativeAppSession) -> None:
     """After deleting the only additional voice set, Orca presents the Global voice set."""
 

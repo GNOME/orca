@@ -1234,7 +1234,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._has_unsaved_changes = True
 
         self._refresh_voice_set_combo()
-        self._voice_set_combo.set_active(0)
+        self._voice_set_combo.grab_focus()
 
     def _refresh_voice_set_combo(self) -> None:
         """Refresh the voice set combo with current voice sets."""
