@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca List Scroll ready</title>
+<style>
+ul { list-style: none; padding: 0; }
+li:first-child { margin-bottom: 110vh; }
+body { padding-bottom: 100vh; }
+</style>
+</head>
+<body>
+<h1>Issues</h1>
+<ul>
+  <li><a href="#alpha">Alpha</a></li>
+  <li><a href="#beta">Beta</a></li>
+  <li><a href="#gamma">Gamma</a></li>
+</ul>
+<script>
+window.addEventListener("scroll", function update() {
+  const target = document.querySelector("li:nth-child(2)");
+  if (target.getBoundingClientRect().top >= window.innerHeight) return;
+  window.removeEventListener("scroll", update);
+  target.replaceWith(target.cloneNode(true));
+  // The next link tells us whether the scroll handler ran.
+  document.querySelector("li:last-child a").textContent = "Delta";
+});
+</script>
+</body>
+</html>

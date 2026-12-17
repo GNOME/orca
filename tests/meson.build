@@ -317,6 +317,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_lists.py',
     'integration_tests/web/test_web_mixed_lists.py',
     'integration_tests/web/test_web_list_replacement.py',
+    'integration_tests/web/test_web_list_scroll.py',
     'integration_tests/web/test_web_math.py',
     'integration_tests/web/test_web_math_document_edges.py',
     'integration_tests/web/test_web_button_image.py',

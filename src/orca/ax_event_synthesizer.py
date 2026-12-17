@@ -51,6 +51,7 @@ class _Snapshot(NamedTuple):
 
     name: str
     text: str
+    child_name: str
     role: Atspi.Role
     parent_name: str
     parent_text: str
@@ -61,9 +62,15 @@ class _Snapshot(NamedTuple):
         """Returns a snapshot describing obj and its parent."""
 
         parent = AXObject.get_parent(obj)
+        name = AXObject.get_name(obj)
+        text = AXText.get_all_text(obj)
+        child_name = ""
+        if not name and text == "\ufffc":
+            child_name = AXObject.get_name(AXObject.get_child(obj, 0))
         return cls(
-            name=AXObject.get_name(obj),
-            text=AXText.get_all_text(obj),
+            name=name,
+            text=text,
+            child_name=child_name,
             role=AXObject.get_role(obj),
             parent_name=AXObject.get_name(parent),
             parent_text=AXText.get_all_text(parent),
@@ -418,6 +425,9 @@ class AXEventSynthesizer:
                 return False
             if AXText.get_all_text(x) != snapshot.text:
                 return False
+            if snapshot.child_name and x != obj:
+                if AXObject.get_name(AXObject.get_child(x, 0)) != snapshot.child_name:
+                    return False
             return AXText.get_all_text(parent) == snapshot.parent_text
 
         candidates: list[Atspi.Accessible] | None = None
