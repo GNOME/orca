@@ -521,6 +521,29 @@ def check_object_navigation(
         check(keyboard.KEYSYM_S, [message], message)
 
 
+def check_progress_updates(session: NativeAppSession) -> None:
+    """Ignores an update while the progress bar is hidden and presents the next one."""
+
+    session.orca.set("SpeechPresenter", "ProgressBarSpeechInterval", 0)
+    session.orca.set("BraillePresenter", "ProgressBarBrailleInterval", 0)
+    session.orca.set("SpeechPresenter", "SpeakProgressBarUpdates", True)
+    session.orca.set("BraillePresenter", "BrailleProgressBarUpdates", True)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    assert capture(session, wait_async=True) == ([], [])
+
+    tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    capture(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    text = "50% progress bar 1"
+    assert capture(session, wait_async=True) == (
+        ["Progress bar 1. 50 percent."],
+        [BrailleLine(1, text, text, "\x00" * len(text))],
+    )
+
+
 def check_window_information(session: NativeAppSession, title: str) -> None:
     """Checks the title and what Orca reports when there is no status bar or dialog."""
 

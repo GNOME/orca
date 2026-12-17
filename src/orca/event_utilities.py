@@ -1172,7 +1172,8 @@ class EventUtilities:
             EventUtilities._CACHE.LAST_KNOWN_EXPANDED,
             event.source,
         )
-        new_state = AXUtilitiesState.is_expanded(event.source)
+        states = AXObject.get_state_set(event.source)
+        new_state = AXUtilitiesState.is_expanded(event.source, states)
         if old_state == new_state:
             msg = "EVENT UTILITIES: The new state matches the old state."
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1195,6 +1196,20 @@ class EventUtilities:
             return False
 
         role = AXObject.get_role(event.source)
+        if not AXUtilitiesState.is_showing(event.source, states):
+            if not AXUtilitiesState.is_visible(event.source, states):
+                msg = "EVENT UTILITIES: The event source is hidden."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return False
+            if AXUtilitiesRole.is_table_cell(event.source, role):
+                parent = AXObject.get_parent(event.source)
+                if AXUtilitiesRole.is_tree_or_tree_table(
+                    parent
+                ) and not AXUtilitiesState.is_showing_or_visible(parent):
+                    msg = "EVENT UTILITIES: The tree is hidden."
+                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    return False
+
         if AXUtilitiesRole.is_table_row(event.source, role) or AXUtilitiesRole.is_list_box(
             event.source, role
         ):
@@ -1214,7 +1229,7 @@ class EventUtilities:
         if AXUtilitiesRole.is_combo_box(event.source, role) or AXUtilitiesRole.is_button(
             event.source, role
         ):
-            if not AXUtilitiesState.is_focused(event.source):
+            if not AXUtilitiesState.is_focused(event.source, states):
                 msg = "EVENT UTILITIES: Only presentable for this role if focused."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return False
@@ -1596,6 +1611,13 @@ class EventUtilities:
             return False
 
         if AXUtilitiesRole.is_progress_bar(event.source):
+            if (
+                not AXUtilitiesState.is_showing_or_visible(event.source)
+                and event.source != focus_manager.get_manager().get_locus_of_focus()
+            ):
+                msg = "EVENT UTILITIES: The progress bar is hidden."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return False
             if AXUtilitiesComponent.has_no_size(event.source):
                 tokens = ["EVENT UTILITIES:", event.source, "has no size."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)

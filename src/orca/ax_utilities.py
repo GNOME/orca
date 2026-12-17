@@ -462,12 +462,14 @@ class AXUtilities:
         result: list[str] = []
         for detail in details or controlled:
             if controlled and AXObject.supports_text(detail):
-                texts = [AXText.get_all_text(detail).strip()]
+                candidates = [detail]
             else:
-                texts = [
-                    AXText.get_all_text(d).strip() for d in AXUtilities.get_text_descendants(detail)
-                ]
-            result.extend(t for t in texts if t)
+                candidates = AXUtilities.get_text_descendants(detail)
+            for candidate in candidates:
+                if not AXUtilitiesState.is_showing_or_visible(candidate):
+                    continue
+                if text := AXText.get_all_text(candidate).strip():
+                    result.append(text)
         return result
 
     @staticmethod

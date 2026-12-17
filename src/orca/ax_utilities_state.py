@@ -356,6 +356,18 @@ class AXUtilitiesState:
         )
 
     @staticmethod
+    def is_showing_or_visible(
+        obj: Atspi.Accessible, state_set: Atspi.StateSet | None = None
+    ) -> bool:
+        """Returns true if obj has either the showing or visible state."""
+
+        if state_set is None:
+            state_set = AXObject.get_state_set(obj)
+        return AXObject.has_state(obj, Atspi.StateType.SHOWING, state_set) or AXObject.has_state(
+            obj, Atspi.StateType.VISIBLE, state_set
+        )
+
+    @staticmethod
     def is_single_line(obj: Atspi.Accessible, state_set: Atspi.StateSet | None = None) -> bool:
         """Returns true if obj has the single-line state"""
 

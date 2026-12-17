@@ -323,7 +323,7 @@ class TestEventUtilities:
         test_context.patch_object(
             AXUtilitiesState,
             "is_expanded",
-            side_effect=lambda obj: case["current_state"],
+            return_value=case["current_state"],
         )
 
         result = EventUtilities.is_presentable_expanded_change(mock_event)
@@ -1570,7 +1570,7 @@ class TestEventUtilities:
             test_context.patch_object(
                 AXUtilitiesState,
                 "is_focused",
-                side_effect=lambda obj: case["is_focused"],
+                return_value=case["is_focused"],
             )
 
         result = EventUtilities.is_presentable_expanded_change(mock_event)

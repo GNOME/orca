@@ -143,6 +143,7 @@ orca_integration_tests = {
   'calc': [
     'integration_tests/calc/test_calc_merged_cells.py',
     'integration_tests/calc/test_calc_navigation.py',
+    'integration_tests/calc/test_calc_pivot_table.py',
   ],
   'writer': [
     'integration_tests/writer/test_writer_braille.py',
@@ -196,6 +197,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_combo_box.py',
     'integration_tests/gtk/test_gtk_entry_completion.py',
     'integration_tests/gtk/test_gtk_expander.py',
+    'integration_tests/gtk/test_gtk_hidden_widgets.py',
     'integration_tests/gtk/test_gtk_spinbutton.py',
     'integration_tests/gtk/test_gtk_redundant_names.py',
     'integration_tests/gtk/test_gtk_word_counts.py',
@@ -220,6 +222,7 @@ orca_integration_tests = {
     'integration_tests/qt/test_qt_clipboard.py',
     'integration_tests/qt/test_qt_combo_box.py',
     'integration_tests/qt/test_qt_disclosure.py',
+    'integration_tests/qt/test_qt_progress.py',
     'integration_tests/qt/test_qt_entry_caret_navigation.py',
     'integration_tests/qt/test_qt_entry_completion.py',
     'integration_tests/qt/test_qt_flat_review_focus_tracking.py',
@@ -479,7 +482,10 @@ foreach group, test_files : orca_integration_tests
     endif
     foreach test_file : test_files
       test_name = test_file.split('/')[-1].split('.')[0]
-      if variant == 'gtk4' and test_name in ['test_gtk_combo_box', 'test_gtk_entry_completion']
+      if variant == 'gtk4' and test_name in ['test_gtk_combo_box', 'test_gtk_entry_completion', 'test_gtk_hidden_widgets']
+        continue
+      endif
+      if variant == 'qt5' and test_name == 'test_qt_progress'
         continue
       endif
       # These fixtures embed VTE widgets.

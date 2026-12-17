@@ -745,7 +745,7 @@ class Script(default.Script):
             should_present = False
             msg = "WEB: Not presenting due to settings"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-        elif not (AXUtilities.is_showing(event.source) or AXUtilities.is_visible(event.source)):
+        elif not AXUtilities.is_showing_or_visible(event.source):
             should_present = False
             msg = "WEB: Not presenting because source is not showing or visible"
             debug.print_message(debug.LEVEL_INFO, msg, True)
