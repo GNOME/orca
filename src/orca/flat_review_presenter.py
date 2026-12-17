@@ -240,7 +240,10 @@ class FlatReviewPresenter(Extension):
             return False
 
         manager = input_event_manager.get_manager()
-        result = manager.previous_event_equals_or_is_release_for_event(self._last_input_event)
+        if isinstance(self._last_input_event, input_event.BrailleEvent):
+            result = manager.get_last_input_event() is self._last_input_event
+        else:
+            result = manager.previous_event_equals_or_is_release_for_event(self._last_input_event)
         string = self._last_input_event.as_single_line_string()
 
         tokens = [
@@ -265,7 +268,8 @@ class FlatReviewPresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        last_input_event = input_event_manager.get_manager().get_last_input_event()
+        manager = input_event_manager.get_manager()
+        last_input_event = manager.get_last_input_event()
         if last_input_event is not None and last_input_event is self._context_input_event:
             msg = "FLAT REVIEW PRESENTER: No new input event since context was last validated."
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -286,7 +290,8 @@ class FlatReviewPresenter(Extension):
         # event should not invalidate the context. For instance, the system information presenter
         # and where am I presenter will never trigger scrolling, text changes, etc.
 
-        return self.last_input_event_was_review_command()
+        # The current command is already the last input event. Check what preceded it.
+        return manager.previous_event_equals_or_is_release_for_event(self._last_input_event)
 
     # pylint: disable-next=too-many-locals
     def get_or_create_context(

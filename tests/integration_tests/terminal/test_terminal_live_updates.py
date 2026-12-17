@@ -156,12 +156,6 @@ def test_flat_review_location_survives_terminal_live_update(
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    terminal.selected_toolkit() != "konsole",
-    strict=True,
-    raises=AssertionError,
-    reason="Flat review does not refresh the line after a braille command.",
-)
 def test_braille_line_down_live_update(terminal_flatrev: NativeAppSession) -> None:
     """Line Down shows the changing terminal line and braille follows its update silently."""
 
