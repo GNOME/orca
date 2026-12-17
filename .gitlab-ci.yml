@@ -130,14 +130,7 @@ unit-tests:
       junit: _build/meson-logs/testlog.junit.xml
     expire_in: 1 day
 
-integration-tests-core:
-  extends: .integration-tests
-  allow_failure: false
-  timeout: 2h
-  script:
-    - meson test -C "${MESON_BUILD_DIR}" --suite core --suite preferences --num-processes 1 --timeout-multiplier 2 --print-errorlogs
-
-integration-tests-gtk:
+integration-tests-toolkits:
   extends: .integration-tests
   allow_failure: false
   timeout: 2h
@@ -156,18 +149,11 @@ integration-tests-gtk:
       from gi.repository import Gtk
       print("GTK4:", Gtk.get_major_version(), Gtk.get_minor_version(), Gtk.get_micro_version())
       PY
-    - meson test -C "${MESON_BUILD_DIR}" --suite gtk3 --suite gtk4 --num-processes 1 --timeout-multiplier 2 --print-errorlogs
-
-integration-tests-qt:
-  extends: .integration-tests
-  allow_failure: false
-  timeout: 2h
-  script:
     - python3 -c 'from PyQt5.QtCore import qVersion; print("Qt5", qVersion())'
     - python3 -c 'from PySide6.QtCore import qVersion; print("Qt6", qVersion())'
-    - meson test -C "${MESON_BUILD_DIR}" --suite qt5 --suite qt6 --num-processes 1 --timeout-multiplier 2 --print-errorlogs
+    - meson test -C "${MESON_BUILD_DIR}" --suite gtk --suite qt --num-processes 1 --timeout-multiplier 2 --print-errorlogs
 
-integration-tests-terminal:
+integration-tests-base:
   extends: .integration-tests
   allow_failure: false
   timeout: 2h
@@ -188,7 +174,7 @@ integration-tests-terminal:
       from gi.repository import Vte
       print("VTE (GTK4):", Vte.get_major_version(), Vte.get_minor_version(), Vte.get_micro_version())
       PY
-    - meson test -C "${MESON_BUILD_DIR}" --suite gtk3-terminal --suite gtk4-terminal --suite konsole-terminal --num-processes 1 --timeout-multiplier 2 --print-errorlogs
+    - meson test -C "${MESON_BUILD_DIR}" --suite core --suite preferences --suite terminal --num-processes 1 --timeout-multiplier 2 --print-errorlogs
 
 integration-tests-chromium:
   extends: .integration-tests
