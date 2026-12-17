@@ -34,7 +34,11 @@ if TYPE_CHECKING:
 
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
-_EXTENSION = """
+_CELLS = "\u2813\u2811\u2807\u2807\u2815"
+
+_EXTENSION = f"""
+from orca import keybindings
+from orca.command import KeyboardCommand
 from orca.extension import Extension
 from orca.extension_preferences import ExtensionPreference
 
@@ -43,6 +47,20 @@ class Sample(Extension):
     GROUP_LABEL = "Sample"
     DESCRIPTION = "Example settings"
     VERSION = "1.0"
+
+    def _get_commands(self):
+        return [
+            KeyboardCommand(
+                "display_cells",
+                self.display_cells,
+                self.GROUP_LABEL,
+                "Display braille cells",
+                desktop_keybinding=keybindings.KeyBinding("F9", keybindings.ORCA_MODIFIER_MASK),
+            )
+        ]
+
+    def display_cells(self):
+        return self.controller.present_pretranslated_braille_internal({_CELLS!a})
 
     def get_preferences(self):
         return [
@@ -122,6 +140,18 @@ def test_extension_approval(extensions: NativeAppSession) -> None:
     for button in ("Delete button", "Info button"):
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
         _check(session, [button], button)
+
+
+@pytest.mark.native_app
+def test_extension_pretranslated_braille(extensions: NativeAppSession) -> None:
+    """Orca+F9 displays the extension's braille cells unchanged with contraction enabled."""
+
+    session = extensions
+    _approve(session)
+    session.orca.set("BraillePresenter", "ContractedBrailleIsEnabled", True)
+    session.orca.set("BraillePresenter", "ContractionTable", "en-us-g2")
+    session.orca.press_orca_key(keyboard.KEYSYM_F9)
+    assert helpers.capture(session) == ([], [helpers.BrailleLine(0, _CELLS, _CELLS, "\x00" * 5)])
 
 
 def _open_settings(session: NativeAppSession, enabled: bool) -> None:

@@ -424,6 +424,28 @@ braille display, or the extension displays another string.
 self.controller.display_message_internal("Persistent braille text", persistent=True)
 ```
 
+### `present_pretranslated_braille_internal(cells)` (Added in Orca 52.0)
+
+Pass a single line of pretranslated braille as text produced by liblouis or
+another translator, or as Unicode braille. Orca passes the characters to
+BRLTTY without applying the user's contraction table.
+
+```python
+# Display "hello" in Unicode braille.
+self.controller.present_pretranslated_braille_internal("\u2813\u2811\u2807\u2807\u2815")
+```
+
+```python
+import louis
+
+# Display "knowledge is good" in US English Grade 2 braille.
+cells = louis.translateString(["en-us-g2.ctb"], "knowledge is good")
+self.controller.present_pretranslated_braille_internal(cells)
+```
+
+The line has no cursor or routing target. It stays on the display until the
+next braille update. For ordinary text, use `display_message_internal()`.
+
 ### `play_sound_file_internal(path, interrupt=True, volume=1.0)` (`volume` Added in Orca 51.2)
 
 Plays the sound file at `path`. The path must name an existing file.

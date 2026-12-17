@@ -103,6 +103,11 @@ class RemoteControllerBridge:
 
         presentation_manager.get_manager().display_message(message, persistent=persistent)
 
+    def present_pretranslated_braille(self, cells: str) -> None:
+        """Displays braille cells supplied by a user extension."""
+
+        presentation_manager.get_manager().present_pretranslated_braille(cells)
+
     def play_sound_file(self, path: str, interrupt: bool, volume: float) -> bool:
         """Plays the sound file at path."""
 

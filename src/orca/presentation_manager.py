@@ -336,6 +336,14 @@ class PresentationManager:
         )
 
     @staticmethod
+    def present_pretranslated_braille(cells: str) -> None:
+        """Displays a line of pretranslated braille without a cursor."""
+
+        presenter = braille_presenter.get_presenter()
+        if presenter.use_braille():
+            presenter.present_pretranslated_braille(cells)
+
+    @staticmethod
     def play_sound_file(path: str, interrupt: bool = True, volume: float = 1.0) -> bool:
         """Plays the sound file at path, with volume relative to the sound volume."""
 

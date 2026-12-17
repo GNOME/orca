@@ -777,6 +777,9 @@ class RemoteControllerHandler(Protocol):
     def display_message(self, message: str, persistent: bool) -> None:
         """Displays message in braille."""
 
+    def present_pretranslated_braille(self, cells: str) -> None:
+        """Displays braille cells supplied by a user extension."""
+
     def play_sound_file(self, path: str, interrupt: bool, volume: float) -> bool:
         """Plays the sound file at path."""
 
@@ -1008,6 +1011,17 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             return False
 
         self._handler.display_message(message, persistent)
+        return True
+
+    def present_pretranslated_braille_internal(self, cells: str) -> bool:
+        """Displays pretranslated braille without a D-Bus round-trip."""
+
+        if self._handler is None:
+            msg = "REMOTE CONTROLLER: Cannot present pretranslated braille; no handler."
+            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            return False
+
+        self._handler.present_pretranslated_braille(cells)
         return True
 
     def play_sound_file_internal(
