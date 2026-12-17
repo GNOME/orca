@@ -22,13 +22,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, Gtk
+from gi.repository import Gdk, GObject, Gtk
 
 from . import guilabels
 
@@ -136,7 +136,7 @@ class SpeechMonitor(Gtk.Window):  # pylint: disable=too-many-instance-attributes
         self.connect("delete-event", self._on_delete_event)
         self.connect("key-press-event", self._on_key_press)
 
-    def _on_window_activated(self, _window: Gtk.Window, _pspec: Any) -> None:
+    def _on_window_activated(self, _window: Gtk.Window, _pspec: GObject.ParamSpec) -> None:
         """Grab focus on the text view whenever the window becomes active."""
 
         if self.is_active():

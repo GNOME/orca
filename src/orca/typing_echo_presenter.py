@@ -28,7 +28,7 @@ from __future__ import annotations
 import string
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     dbus_service,
@@ -731,7 +731,11 @@ class TypingEchoPresenter(Extension):
 
         should_obscure = event.should_obscure()
         name = event.get_key_name() if not should_obscure else "(obscured)"
-        tokens: list[Any] = ["TYPING ECHO PRESENTER: should_echo_keyboard_event: '", name, "'?"]
+        tokens: list[str | bool] = [
+            "TYPING ECHO PRESENTER: should_echo_keyboard_event: '",
+            name,
+            "'?",
+        ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if not event.is_pressed_key():

@@ -27,7 +27,7 @@ from __future__ import annotations
 import copy
 import re
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -254,7 +254,7 @@ class FlatReviewFinder(Extension):
     def _do_find(self, query: SearchQuery, context: Context) -> Context | None:
         """Performs the actual search."""
 
-        tokens: list[Any] = ["FLAT REVIEW FINDER: Searching for", query]
+        tokens = ["FLAT REVIEW FINDER: Searching for", query]
         if self._match:
             tokens += [". Last match:", self._match]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)

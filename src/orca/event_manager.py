@@ -31,7 +31,7 @@ import itertools
 import queue
 import threading
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -1219,7 +1219,7 @@ class EventManager:
         if debug.debugLevel <= debug.LEVEL_INFO:
             # The details are still one string. They become tokens when the debug value tree
             # can carry them.
-            tokens: list[Any] = [AXUtilitiesDebugging.object_event_details_as_string(event)]
+            tokens: list[str | bool] = [AXUtilitiesDebugging.object_event_details_as_string(event)]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         script_mgr = script_manager.get_manager()

@@ -42,8 +42,12 @@ if TYPE_CHECKING:
     from . import script
     from .generator_context import GeneratorContext
 
+    _Base = generator.Generator[Icon | Tone, GeneratorContext, Icon | Tone]
+else:
+    _Base = generator.Generator
 
-class SoundGenerator(generator.Generator):
+
+class SoundGenerator(_Base):
     """Takes accessible objects and produces the sound(s) to be played."""
 
     def __init__(self, script: script.Script) -> None:
@@ -51,7 +55,8 @@ class SoundGenerator(generator.Generator):
         prefs_dir = os.path.join(GLib.get_user_data_dir(), "orca")  # pylint: disable=no-value-for-parameter
         self._sounds = os.path.join(prefs_dir, "sounds")
 
-    def _convert_filename_to_icon(self, filename: str) -> Icon | None:
+    def _convert_filename_to_icon(self, filename: str | Icon | Tone) -> Icon | None:
+        assert isinstance(filename, str)
         icon = Icon(self._sounds, filename, sound_presenter.get_presenter().get_sound_volume())
         if icon.is_valid():
             return icon

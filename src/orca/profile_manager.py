@@ -28,7 +28,7 @@
 from __future__ import annotations
 
 import subprocess
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     command_manager,
@@ -231,7 +231,10 @@ class ProfileManager(Extension):
                 ["dconf", "reset", "-f", path],  # noqa: S607 - full path would break across distros
                 check=True,
             )
-            tokens: list[Any] = ["PROFILE MANAGER: Cleared GSettings for profile:", internal_name]
+            tokens: list[str | Exception] = [
+                "PROFILE MANAGER: Cleared GSettings for profile:",
+                internal_name,
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         except (OSError, subprocess.SubprocessError) as e:
             tokens = [

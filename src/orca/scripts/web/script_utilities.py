@@ -170,8 +170,8 @@ class _WebUtilitiesCache:
         }
 
     def get_for_object(
-        self, namespace: str, obj: Atspi.Accessible, default: Any = ax_cache_manager.MISSING
-    ) -> Any:
+        self, namespace: str, obj: Atspi.Accessible, default: object = ax_cache_manager.MISSING
+    ) -> Any:  # orca-rules: type-annotations
         """Returns a cached value for obj, or default on a miss."""
 
         cache = self._caches.get(namespace)

@@ -33,7 +33,7 @@ import math
 import os
 import time
 from collections import deque
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -983,7 +983,7 @@ class MousePresenter(Extension):
         obj, x, y = event
 
         start_time = time.time()
-        tokens: list[Any] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]
+        tokens: list[str | float] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, False)
 
         self.in_mouse_event = True

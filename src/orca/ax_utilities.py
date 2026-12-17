@@ -29,7 +29,7 @@ import functools
 import inspect
 import re
 import urllib.parse
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -59,8 +59,10 @@ from .ax_utilities_text import AXUtilitiesText
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Concatenate, ParamSpec, TypeAlias
 
-    _CollectionResult = Atspi.Accessible | list[Atspi.Accessible] | None
+    _P = ParamSpec("_P")
+    _CollectionResult: TypeAlias = Atspi.Accessible | list[Atspi.Accessible] | None
 
 
 class _AXUtilitiesCache:
@@ -192,7 +194,9 @@ class _AXUtilitiesCache:
         if self._nearest_block_ancestor_cache is not None:
             self._nearest_block_ancestor_cache.put(ax_cache_manager.get_object_key(obj), ancestor)
 
-    def get_embedded_document_frame(self, obj: Atspi.Accessible) -> Any:
+    def get_embedded_document_frame(
+        self, obj: Atspi.Accessible
+    ) -> Atspi.Accessible | ax_cache_manager.CacheMiss | None:
         """Returns the cached embedded document frame for obj, or MISSING on a miss."""
 
         if self._embedded_document_frame_cache is None:
@@ -1983,14 +1987,14 @@ class AXUtilities:
 
 
 def _wrap_collection_search(
-    method: Callable[..., _CollectionResult],
-) -> Callable[..., _CollectionResult]:
+    method: Callable[Concatenate[Atspi.Accessible, _P], _CollectionResult],
+) -> Callable[Concatenate[Atspi.Accessible, _P], _CollectionResult]:
     """Checks Collection support for searches exposed through AXUtilities."""
 
     returns_list = method.__name__.startswith("find_all_")
 
     @functools.wraps(method)
-    def search(root: Atspi.Accessible, *args: Any, **kwargs: Any) -> _CollectionResult:
+    def search(root: Atspi.Accessible, *args: _P.args, **kwargs: _P.kwargs) -> _CollectionResult:
         if not AXObject.supports_collection(root):
             return [] if returns_list else None
         return method(root, *args, **kwargs)

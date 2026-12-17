@@ -31,30 +31,41 @@
 
 from __future__ import annotations
 
+import enum
 import re
 import subprocess
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, NamedTuple, overload
+from typing import TYPE_CHECKING, NamedTuple, overload
 
 from gi.repository import Gio, GLib
 
 from . import ax_cache_manager, debug
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterator, Mapping
     from typing import TypeVar
 
-    _F = TypeVar("_F", bound=Callable[..., Any])
+    from .extension_preferences import PreferenceValue, Scalar
+
+    _DictionaryValue = PreferenceValue | list[list[str]]
+    _Setting = Scalar | list[str] | Mapping[str, _DictionaryValue]
+    _F = TypeVar("_F", bound=Callable[..., object])
     _T = TypeVar("_T")
-    SettingType = TypeVar(
-        "SettingType", bound=bool | int | float | str | list[str] | dict[str, Any]
-    )
+    SettingType = TypeVar("SettingType", bound=_Setting)
     _ProfileValues = dict[Gio.Settings, dict[str, GLib.Variant]]
 
 GSETTINGS_PATH_PREFIX = "/org/gnome/orca/"
 PRIMARY_VOICE_SET = "primary"
 VOICE_TYPES: list[str] = ["default", "uppercase", "hyperlink", "system"]
-_NOT_SET = object()
+
+
+class _Default(enum.Enum):
+    """Distinguishes a missing default from a setting value."""
+
+    NOT_SET = enum.auto()
+
+
+_NOT_SET = _Default.NOT_SET
 
 
 @dataclass
@@ -64,7 +75,7 @@ class SettingDescriptor:
     gsettings_key: str
     schema: str
     gtype: str  # "b", "s", "i", "d", or "" when genum is set
-    default: Any
+    default: _Setting | None
     voice_type: str | None = None
     genum: str | None = None
     migration_key: str | None = None
@@ -79,7 +90,7 @@ class SettingsMapping:
     migration_key: str
     gs_key: str
     gtype: str  # "b", "s", "i", "d", "as"
-    default: Any
+    default: _Setting | None
     enum_map: dict[int, str] | None = None
     string_enum: bool = False
 
@@ -130,7 +141,7 @@ class SettingValue:
 
     __slots__ = ("value",)
 
-    def __init__(self, value: Any) -> None:
+    def __init__(self, value: object) -> None:
         self.value = value
 
     def __str__(self) -> str:
@@ -159,7 +170,7 @@ class _GSettingsRegistryCache:
         if self._lookup_values is not None:
             self._lookup_values.invalidate(log=False)
 
-    def get(self, key: LookupCacheKey) -> Any:
+    def get(self, key: LookupCacheKey) -> _Setting | _Default | ax_cache_manager.CacheMiss:
         """Returns a cached lookup result or ax_cache_manager.MISSING."""
 
         if self._lookup_values is None:
@@ -172,7 +183,7 @@ class _GSettingsRegistryCache:
         if self._lookup_values is not None:
             self._lookup_values.put(key, _NOT_SET)
 
-    def set_value(self, key: LookupCacheKey, value: Any) -> None:
+    def set_value(self, key: LookupCacheKey, value: _Setting) -> None:
         """Stores value unless it is mutable."""
 
         if isinstance(value, (list, dict)):
@@ -194,14 +205,14 @@ class GSettingsRegistry:
         self._enums: dict[str, dict[str, int]] = {}
         self._schemas: dict[str, str] = {}
         self._handles: dict[str, GSettingsSchemaHandle] = {}
-        self._runtime_values: dict[tuple[str, str, str | None, str], Any] = {}
+        self._runtime_values: dict[tuple[str, str, str | None, str], _Setting] = {}
         self._ignore_runtime: bool = False
         self._cache = _GSettingsRegistryCache()
         self._dconf_listings: dict[str, tuple[str, ...]] = {}
         self._profile_change_observers: list[Callable[[str], None]] = []
 
     @staticmethod
-    def _log_registry(schema: str, key: str, reason: str, value: Any) -> None:
+    def _log_registry(schema: str, key: str, reason: str, value: _Setting | None) -> None:
         if debug.debugLevel > debug.LEVEL_INFO:
             return
         tokens = ["GSETTINGS REGISTRY:", SettingPath(schema, key), reason, SettingValue(value)]
@@ -254,7 +265,7 @@ class GSettingsRegistry:
         voice_type: str | None = None,
         app_name: str | None = None,
         sub_path: str = "",
-    ) -> Any | None: ...
+    ) -> _Setting | None: ...
 
     def layered_lookup(
         self,
@@ -265,8 +276,8 @@ class GSettingsRegistry:
         voice_type: str | None = None,
         app_name: str | None = None,
         sub_path: str = "",
-        default: Any = _NOT_SET,
-    ) -> Any | None:
+        default: _Setting | _Default = _NOT_SET,
+    ) -> _Setting | None:
         """Returns a setting value via layered GSettings lookup, default, or None."""
 
         profile = self.get_active_profile()
@@ -296,7 +307,7 @@ class GSettingsRegistry:
         if app_name and handle is not None:
             gs = handle.get_for_app(app_name, self.get_active_profile(), lookup_sub_path)
             if gs is not None and gs.get_user_value(key) is not None:
-                extractors: dict[str, Callable[..., Any]] = {
+                extractors: dict[str, Callable[[str], _Setting]] = {
                     "b": gs.get_boolean,
                     "s": gs.get_string,
                     "i": gs.get_int,
@@ -320,7 +331,7 @@ class GSettingsRegistry:
             self._cache.set_lookup_miss(cache_key)
             return self._use_default(schema, key, default)
 
-        accessors: dict[str, Callable[..., Any | None]] = {
+        accessors: dict[str, Callable[[str, str, str | None], _Setting | None]] = {
             "b": handle.get_boolean,
             "s": handle.get_string,
             "i": handle.get_int,
@@ -344,7 +355,7 @@ class GSettingsRegistry:
         return self._use_default(schema, key, default)
 
     @staticmethod
-    def _use_default(schema: str, key: str, default: Any) -> Any | None:
+    def _use_default(schema: str, key: str, default: _Setting | _Default) -> _Setting | None:
         """Returns default value, or None if no default was provided."""
 
         if default is _NOT_SET:
@@ -400,7 +411,7 @@ class GSettingsRegistry:
         self,
         schema: str,
         key: str,
-        value: Any,
+        value: _Setting,
         voice_type: str | None = None,
         *,
         voice_set: str = PRIMARY_VOICE_SET,
@@ -417,7 +428,7 @@ class GSettingsRegistry:
         voice_type: str | None = None,
         *,
         voice_set: str = PRIMARY_VOICE_SET,
-    ) -> tuple[bool, Any]:
+    ) -> tuple[bool, _Setting | None]:
         """Returns (found, value) for a runtime override."""
 
         rt_key = (schema, key, voice_type, voice_set)
@@ -449,7 +460,7 @@ class GSettingsRegistry:
         schema: str,
         key: str,
         gtype: str,
-        value: dict[str, Any],
+        value: Mapping[str, _DictionaryValue],
         sub_path: str = "",
     ) -> bool:
         """Sets a dict value in dconf for the current profile."""
@@ -464,7 +475,7 @@ class GSettingsRegistry:
         return True
 
     @staticmethod
-    def _variant_for_value(value: Any) -> GLib.Variant:
+    def _variant_for_value(value: _DictionaryValue) -> GLib.Variant:
         """Returns a GLib.Variant for supported extension-setting values."""
 
         if isinstance(value, bool):
@@ -485,7 +496,7 @@ class GSettingsRegistry:
         raise TypeError(f"Unsupported GSettings variant value: {value!r}")
 
     @classmethod
-    def _variant_dict(cls, value: dict[str, Any]) -> dict[str, GLib.Variant]:
+    def _variant_dict(cls, value: Mapping[str, _DictionaryValue]) -> dict[str, GLib.Variant]:
         """Returns a dict suitable for constructing an a{sv} GLib.Variant."""
 
         return {key: cls._variant_for_value(item) for key, item in value.items()}
@@ -573,7 +584,7 @@ class GSettingsRegistry:
         self,
         key: str,
         schema: str,
-        default: Any,
+        default: _Setting | None,
         summary: str,  # pylint: disable=unused-argument
         gtype: str = "",
         genum: str | None = None,
@@ -702,7 +713,7 @@ class GSettingsRegistry:
     def save_schema(
         self,
         schema_name: str,
-        settings: dict[str, Any],
+        settings: Mapping[str, _Setting | Mapping[str, _Setting] | None],
         profile: str,
         app_name: str = "",
         skip_defaults: bool = False,
@@ -726,7 +737,7 @@ class GSettingsRegistry:
             "as": gs.set_strv,
             "a{sv}": lambda k, v: gs.set_value(k, GLib.Variant("a{sv}", self._variant_dict(v))),
         }
-        readers: dict[str, Callable[..., Any]] = {
+        readers: dict[str, Callable[[str], _Setting]] = {
             "b": gs.get_boolean,
             "s": gs.get_string,
             "i": gs.get_int,
@@ -734,7 +745,7 @@ class GSettingsRegistry:
             "as": gs.get_strv,
             "a{sv}": lambda k: gs.get_value(k).unpack(),
         }
-        global_readers: dict[str, Callable[..., Any]] = {}
+        global_readers: dict[str, Callable[[str], _Setting]] = {}
         if global_gs is not None:
             global_readers = {
                 "b": global_gs.get_boolean,
@@ -757,6 +768,7 @@ class GSettingsRegistry:
                 else:
                     enum_data = self._enums.get(setting.genum, {})
                     reverse = {v: k for k, v in enum_data.items()}
+                    assert isinstance(value, (int, float))
                     resolved = reverse.get(int(value))
                     if resolved is None:
                         continue
@@ -1052,7 +1064,7 @@ class GSettingsSchemaHandle:
 
     @staticmethod
     def _log_schema_handle(
-        suffix: str, key: str, value: Any, app: str, profile: str, checked: tuple[str, ...]
+        suffix: str, key: str, value: object, app: str, profile: str, checked: tuple[str, ...]
     ) -> None:
         if debug.debugLevel > debug.LEVEL_INFO:
             return
@@ -1068,10 +1080,10 @@ class GSettingsSchemaHandle:
     def _layered_get(
         self,
         key: str,
-        extractor: Callable[[Gio.Settings, str], Any],
+        extractor: Callable[[Gio.Settings, str], _T],
         sub_path: str = "",
         app_name: str | None = None,
-    ) -> Any | None:
+    ) -> _T | None:
         """Returns the value from layered lookup (app -> profile -> default), or None."""
 
         if not self.has_key(key):
@@ -1153,7 +1165,7 @@ class GSettingsSchemaHandle:
         key: str,
         sub_path: str = "",
         app_name: str | None = None,
-    ) -> dict[str, Any] | None:
+    ) -> dict[str, _DictionaryValue] | None:
         """Returns a merged dict from default-profile, profile, and app layers.
 
         Later layers override earlier ones via dict merge, so profile entries
@@ -1169,7 +1181,7 @@ class GSettingsSchemaHandle:
         profile = registry.get_active_profile()
 
         suffix = self._path_suffix
-        result: dict[str, Any] = {}
+        result: dict[str, _DictionaryValue] = {}
         found_any = False
 
         if profile != "default":
@@ -1196,7 +1208,13 @@ class GSettingsSchemaHandle:
                     found_any = True
 
         if not found_any:
-            tokens: list[Any] = ["GSETTINGS SCHEMA HANDLE:", suffix, "/", key, "no dict values set"]
+            tokens: list[str | int] = [
+                "GSETTINGS SCHEMA HANDLE:",
+                suffix,
+                "/",
+                key,
+                "no dict values set",
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return None
 
@@ -1214,7 +1232,7 @@ class GSettingsSchemaHandle:
 
     def get_dict(
         self, key: str, sub_path: str = "", app_name: str | None = None
-    ) -> dict[str, Any] | None:
+    ) -> dict[str, _DictionaryValue] | None:
         """Returns a merged dict via layered lookup, or None."""
 
         return self._layered_get_dict(key, sub_path, app_name)

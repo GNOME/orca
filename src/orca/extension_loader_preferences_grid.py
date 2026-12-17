@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import os
 import shutil
-from typing import Any
 
 import gi
 
@@ -150,7 +149,10 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._approval_button_size_group = orca_gui_helpers.create_horizontal_size_group()
         self._staged_settings_by_class_name: dict[
             str,
-            tuple[list[extension_preferences.ExtensionPreference], dict[str, Any]],
+            tuple[
+                list[extension_preferences.ExtensionPreference],
+                dict[str, extension_preferences.PreferenceValue],
+            ],
         ] = {}
         self._syncing_filenames: set[str] = set()
         self._build()
@@ -178,10 +180,12 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self.refresh()
 
-    def save_settings(self, _profile: str = "", _app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, _profile: str = "", _app_name: str = ""
+    ) -> dict[str, extension_preferences.PreferenceValue]:
         """Save settings for this grid."""
 
-        result: dict[str, Any] = {}
+        result: dict[str, extension_preferences.PreferenceValue] = {}
         for class_name, (preferences, values) in self._staged_settings_by_class_name.items():
             extension = self._loader.get_loaded_user_extension(class_name)
             if extension is None:
@@ -512,7 +516,9 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._staged_settings_by_class_name[info.class_name] = (staged_preferences, values)
         self._has_unsaved_changes = True
 
-    def _get_staged_settings(self, class_name: str) -> dict[str, Any] | None:
+    def _get_staged_settings(
+        self, class_name: str
+    ) -> dict[str, extension_preferences.PreferenceValue] | None:
         """Return currently staged settings for class_name."""
 
         staged = self._staged_settings_by_class_name.get(class_name)
@@ -598,7 +604,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             return
 
         if not self._is_deletable_extension_path(info.filepath):
-            tokens: list[Any] = [
+            tokens: list[str | OSError] = [
                 "EXTENSION LOADER PREFERENCES: Refusing to delete unexpected path",
                 info.filepath,
             ]

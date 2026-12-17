@@ -42,7 +42,6 @@ from . import debug, guilabels
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
-    from typing import Any
 
 
 @dataclass
@@ -1142,7 +1141,7 @@ def enable_first_letter_nav(combo: Gtk.ComboBoxText) -> None:
 
     shortcut_mask = Gtk.accelerator_get_default_mod_mask() & ~Gdk.ModifierType.SHIFT_MASK
 
-    def on_key_press(_widget: Gtk.Widget, event: Any) -> bool:
+    def on_key_press(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
         if event.state & shortcut_mask:
             return False
 

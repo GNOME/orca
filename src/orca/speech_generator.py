@@ -35,7 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, cast
 
 import gi
 
@@ -88,6 +88,9 @@ class Pause:
 
 if TYPE_CHECKING:
     SpeechItem = str | ACSS | Pause | list["SpeechItem"]
+    _Base = generator.Generator[SpeechItem, SpeechGeneratorContext, SpeechItem]
+else:
+    _Base = generator.Generator
 
 PAUSE = [Pause()]
 
@@ -108,10 +111,8 @@ voice_type = {
 }
 
 
-class SpeechGenerator(generator.Generator):
+class SpeechGenerator(_Base):
     """Produces speech presentation for accessible objects."""
-
-    _context: SpeechGeneratorContext
 
     def __init__(self, script: script.Script) -> None:
         super().__init__(script, GeneratorMode.SPEECH)
@@ -151,7 +152,7 @@ class SpeechGenerator(generator.Generator):
         *,
         role: Atspi.Role | str | None = None,
         include_context: bool = True,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech presentation for obj."""
 
         self._context = context
@@ -169,16 +170,16 @@ class SpeechGenerator(generator.Generator):
         self._in_flat_review = in_flat_review
         generated = self._generate_accessible_name(obj)
         self._in_flat_review = prior
-        if generated:
-            return generated[0]
+        if generated and isinstance(text := generated[0], str):
+            return text
         return ""
 
     def get_error_message(self, obj: Atspi.Accessible) -> str:
         """Returns the generated error message for obj as a string."""
 
         generated = self._generate_state_invalid(obj)
-        if generated:
-            return generated[0]
+        if generated and isinstance(text := generated[0], str):
+            return text
         return ""
 
     def get_localized_role_name(
@@ -209,8 +210,8 @@ class SpeechGenerator(generator.Generator):
         """Returns the generated rolename of obj as a string."""
 
         generated = self._generate_accessible_role(obj)
-        if generated:
-            return generated[0]
+        if generated and isinstance(text := generated[0], str):
+            return text
 
         return ""
 
@@ -218,13 +219,13 @@ class SpeechGenerator(generator.Generator):
         self,
         obj: Atspi.Accessible,
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[list[SpeechItem]]:
         """Returns an array of strings the represents details about the window title for obj."""
 
         self._context = context
         return self._generate_window_title_contents(obj)
 
-    def _generate_window_title_contents(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_window_title_contents(self, obj: Atspi.Accessible) -> list[list[SpeechItem]]:
         result = []
         frame, dialog = self._script.utilities.frame_and_dialog(obj)
         if frame:
@@ -246,7 +247,7 @@ class SpeechGenerator(generator.Generator):
 
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
-            dialogs: list[str | ACSS] = [messages.dialog_count_speech(alert_and_dialog_count)]
+            dialogs: list[SpeechItem] = [messages.dialog_count_speech(alert_and_dialog_count)]
             dialogs.extend(self.voice(DEFAULT, obj=obj))
             result.append(dialogs)
         return result
@@ -256,10 +257,10 @@ class SpeechGenerator(generator.Generator):
             return False
         return self._context.only_displayed_text
 
-    def _generate_result_separator(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_result_separator(self, obj: Atspi.Accessible) -> list[Pause]:
         return PAUSE
 
-    def _generate_pause(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_pause(self, obj: Atspi.Accessible) -> list[Pause]:
         context = self._context
         if context is None:
             return PAUSE
@@ -485,7 +486,7 @@ class SpeechGenerator(generator.Generator):
             for acss in voice:
                 acss[ACSS.PUNCTUATIONS] = "all"
 
-    def utterances_to_string(self, utterances: list[Any]) -> str:
+    def utterances_to_string(self, utterances: list[SpeechItem]) -> str:
         """Converts utterances to a string."""
 
         string = ""
@@ -500,7 +501,7 @@ class SpeechGenerator(generator.Generator):
     ################################# BASIC DETAILS #################################
 
     @log_generator_output
-    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._context.speak_description or self._only_speak_displayed_text():
             return []
 
@@ -513,6 +514,7 @@ class SpeechGenerator(generator.Generator):
 
         result = super()._generate_accessible_description(obj)
         if result:
+            assert isinstance(result[0], str)
             result[0] = speech_presenter.get_presenter().adjust_for_presentation(obj, result[0])
             if self._script.utilities.in_document_content(obj):
                 result.extend(self.voice(DEFAULT, obj=obj))
@@ -521,7 +523,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_accessible_image_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_image_description(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -531,7 +533,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._get_prior_obj() == obj:
             return []
 
@@ -541,7 +543,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         is_layered_pane = AXUtilities.is_layered_pane(obj, self._get_resolved_role())
         if is_layered_pane and self._only_speak_displayed_text():
             return []
@@ -556,18 +558,20 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_accessible_label_and_name(obj)
         if result:
+            assert isinstance(result[0], str)
             result[0] = speech_presenter.get_presenter().adjust_for_presentation(obj, result[0])
             if len(result) == 1:
                 result.extend(self.voice(DEFAULT, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_accessible_placeholder_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_placeholder_text(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_accessible_placeholder_text(obj)
         if result:
+            assert isinstance(result[0], str)
             result[0] = speech_presenter.get_presenter().adjust_for_presentation(obj, result[0])
             result.extend(self.voice(DEFAULT, obj=obj))
         return result
@@ -699,7 +703,7 @@ class SpeechGenerator(generator.Generator):
         return not AXUtilities.is_ancestor(next_obj, obj)
 
     @log_generator_output
-    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._should_speak_role(obj):
             return []
 
@@ -710,7 +714,9 @@ class SpeechGenerator(generator.Generator):
             return self._generate_accessible_role(parent)
 
         if AXUtilities.is_single_line_autocomplete_entry(obj):
-            result: list[Any] = [self.get_localized_role_name(obj, role=Atspi.Role.AUTOCOMPLETE)]
+            result: list[SpeechItem] = [
+                self.get_localized_role_name(obj, role=Atspi.Role.AUTOCOMPLETE)
+            ]
             result.extend(self.voice(SYSTEM, obj=obj))
             return result
 
@@ -728,7 +734,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_tutorial(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tutorial(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Provides the tutorial message for obj."""
 
         if not self._context.speak_tutorial_messages and not self._is_where_am_i():
@@ -741,23 +747,23 @@ class SpeechGenerator(generator.Generator):
         return [text, *self.voice(SYSTEM, obj=obj)]
 
     @log_generator_output
-    def _generate_has_click_action(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_has_click_action(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         return []
 
     @log_generator_output
-    def _generate_has_details(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_has_details(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         return []
 
     @log_generator_output
-    def _generate_details_for(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_details_for(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         return []
 
     @log_generator_output
-    def _generate_all_details(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_all_details(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         return []
 
     @log_generator_output
-    def _generate_new_radio_button_group(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_new_radio_button_group(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not AXUtilities.is_radio_button(obj):
             return []
 
@@ -779,20 +785,22 @@ class SpeechGenerator(generator.Generator):
         return []
 
     @log_generator_output
-    def _generate_term_value_count(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_term_value_count(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_term_value_count(obj)
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text() or not self._context.verbose:
             return []
 
         if AXUtilities.is_tree_or_tree_table_descendant(obj):
             child_nodes = self._script.utilities.child_nodes(obj)
-            result: list[Any] = [messages.item_count(len(child_nodes))] if child_nodes else []
+            result: list[SpeechItem] = (
+                [messages.item_count(len(child_nodes))] if child_nodes else []
+            )
             if result:
                 result.extend(self.voice(SYSTEM, obj=obj))
             return result
@@ -826,7 +834,7 @@ class SpeechGenerator(generator.Generator):
         return []
 
     @log_generator_output
-    def _generate_selected_item_count(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_selected_item_count(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._only_speak_displayed_text():
             return []
 
@@ -849,7 +857,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_selected_items(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_selected_items(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -863,7 +871,7 @@ class SpeechGenerator(generator.Generator):
         return list(map(self._generate_accessible_label_and_name, selected_items))
 
     @log_generator_output
-    def _generate_unfocused_dialog_count(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_unfocused_dialog_count(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1014,7 +1022,7 @@ class SpeechGenerator(generator.Generator):
                 return msg
         return ""
 
-    def _generate_leaving(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_leaving(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._is_leaving():
             return []
 
@@ -1036,7 +1044,7 @@ class SpeechGenerator(generator.Generator):
         role: Atspi.Role | str,
         count: int,
         is_details: bool,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Returns the leaving message for the given object and role."""
 
         simple_role_messages: dict[Atspi.Role | str, str] = {
@@ -1109,12 +1117,12 @@ class SpeechGenerator(generator.Generator):
         ancestor_roles: list[Atspi.Role],
         obj: Atspi.Accessible,
         prior_obj: Atspi.Accessible | None,
-        leaving: Any,
-    ) -> list[Any]:
+        leaving: bool,
+    ) -> list[SpeechItem]:
         """Generates presentations for the collected ancestor chain."""
 
         present_once = [Atspi.Role.BLOCK_QUOTE, Atspi.Role.LIST, "ROLE_CODE_BLOCK"]
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         presented_roles: list[Atspi.Role] = []
         original_context = self._context
         original_leaving_count = self._leaving_count
@@ -1161,7 +1169,7 @@ class SpeechGenerator(generator.Generator):
         skip_roles: list[Atspi.Role | str] | None = None,
         stop_at_roles: list[Atspi.Role | str] | None = None,
         stop_after_roles: list[Atspi.Role | str] | None = None,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         if self._context.active_mode == ActivePresentationMode.FLAT_REVIEW:
             return []
 
@@ -1275,7 +1283,7 @@ class SpeechGenerator(generator.Generator):
         return self._present_ancestor_results(ancestors, ancestor_roles, obj, prior_obj, leaving)
 
     @log_generator_output
-    def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text() or self._script.utilities.in_find_container(
             self._context.focus,
         ):
@@ -1330,7 +1338,7 @@ class SpeechGenerator(generator.Generator):
 
         original_context = self._context
         self._context = replace(original_context, leaving=True)
-        result = []
+        result: list[SpeechItem] = []
         if AXUtilities.is_block_quote(prior_obj):
             self._context = replace(original_context, prior_obj=prior_obj, leaving=True)
             result.append(
@@ -1344,7 +1352,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text() or self._script.utilities.in_find_container(
             self._context.focus,
         ):
@@ -1375,7 +1383,7 @@ class SpeechGenerator(generator.Generator):
 
         return []
 
-    def generate_context(self, obj: Atspi.Accessible) -> list[Any]:
+    def generate_context(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._get_prior_obj() == obj:
             return []
 
@@ -1383,7 +1391,7 @@ class SpeechGenerator(generator.Generator):
         result.append(self._generate_new_ancestors(obj))
         return result
 
-    def _generate_parent_role_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_parent_role_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._get_resolved_role(obj) == Atspi.Role.ICON and (self._is_where_am_i()):
             return [object_properties.ROLE_ICON_PANEL]
 
@@ -1431,11 +1439,11 @@ class SpeechGenerator(generator.Generator):
     ################################### KEYBOARD ###################################
 
     @log_generator_output
-    def _generate_keyboard_accelerator(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_keyboard_accelerator(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         accelerator = AXUtilities.get_accelerator(obj)
         if accelerator:
             result.append(accelerator)
@@ -1444,7 +1452,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_keyboard_mnemonic(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_keyboard_mnemonic(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1465,7 +1473,7 @@ class SpeechGenerator(generator.Generator):
     ##################################### LINK #####################################
 
     @log_generator_output
-    def _generate_link_info(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_link_info(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = []
         link_uri = AXHypertext.get_link_uri(obj)
         if not link_uri:
@@ -1537,8 +1545,8 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_link_file_size(self, obj: Atspi.Accessible) -> list[Any]:
-        result: list[Any] = []
+    def _generate_link_file_size(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        result: list[SpeechItem] = []
         size_string = ""
         uri = AXHypertext.get_link_uri(obj)
         if not uri:
@@ -1677,7 +1685,7 @@ class SpeechGenerator(generator.Generator):
         )
 
     @log_generator_output
-    def _generate_start_of_code(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_start_of_code(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._should_announce_code(obj):
             return []
 
@@ -1690,12 +1698,12 @@ class SpeechGenerator(generator.Generator):
             if self._get_resolved_role(obj) == "ROLE_CODE_BLOCK"
             else object_properties.ROLE_CODE_BLOCK
         )
-        result: list[Any] = [message]
+        result: list[SpeechItem] = [message]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_end_of_code(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_end_of_code(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._should_announce_code(obj):
             return []
 
@@ -1714,12 +1722,12 @@ class SpeechGenerator(generator.Generator):
             if re.search(r"\S\s+\S", text) is None:
                 return []
 
-        result: list[Any] = [messages.CONTENT_CODE_END]
+        result: list[SpeechItem] = [messages.CONTENT_CODE_END]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_start_of_mark(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_start_of_mark(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1727,7 +1735,7 @@ class SpeechGenerator(generator.Generator):
         if start_offset != 0:
             return []
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         role_description = AXObject.get_role_description(obj)
         if role_description:
             result.append(role_description)
@@ -1755,58 +1763,53 @@ class SpeechGenerator(generator.Generator):
 
     ##################################### STATE #####################################
 
-    @log_generator_output
-    def _generate_state_current(self, obj: Atspi.Accessible) -> list[Any]:
-        if self._only_speak_displayed_text():
-            return []
+    def _add_state_voice(
+        self, items: list[str] | list[SpeechItem], obj: Atspi.Accessible, voice: str
+    ) -> list[SpeechItem]:
+        """Adds the voice to the state generated for obj."""
 
-        result = super()._generate_state_current(obj)
+        result = cast("list[SpeechItem]", items)
         if result:
-            result.extend(self.voice(STATE, obj=obj))
+            result.extend(self.voice(voice, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_state_checked(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_current(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_checked(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_current(obj), obj, STATE)
 
     @log_generator_output
-    def _generate_state_checked_for_switch(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_checked_for_switch(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_checked(obj), obj, STATE)
 
     @log_generator_output
-    def _generate_state_checked_if_checkable(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked_for_switch(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_checked_if_checkable(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_checked_for_switch(obj), obj, STATE)
 
     @log_generator_output
-    def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked_if_checkable(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_expanded(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_checked_if_checkable(obj), obj, STATE)
 
     @log_generator_output
-    def _generate_state_has_popup(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        if self._only_speak_displayed_text():
+            return []
+
+        return self._add_state_voice(super()._generate_state_expanded(obj), obj, STATE)
+
+    @log_generator_output
+    def _generate_state_has_popup(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text() or not self._context.verbose:
             return []
 
@@ -1816,74 +1819,55 @@ class SpeechGenerator(generator.Generator):
         return [messages.HAS_POPUP, *self.voice(SYSTEM, obj=obj)]
 
     @log_generator_output
-    def _generate_state_invalid(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_invalid(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_invalid(obj)
-        if result:
-            result.extend(self.voice(SYSTEM, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_invalid(obj), obj, SYSTEM)
 
     @log_generator_output
-    def _generate_state_multiselectable(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_multiselectable(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_multiselectable(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_multiselectable(obj), obj, STATE)
 
     @log_generator_output
-    def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_pressed(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_pressed(obj), obj, STATE)
 
     @log_generator_output
-    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[Any]:
-        result = super()._generate_state_read_only(obj)
-        if result:
-            result.extend(self.voice(SYSTEM, obj=obj))
-        return result
+    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        return self._add_state_voice(super()._generate_state_read_only(obj), obj, SYSTEM)
 
     @log_generator_output
-    def _generate_state_required(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_required(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
         if self._is_minimal():
             return []
 
-        result = super()._generate_state_required(obj)
-        if result:
-            result.extend(self.voice(SYSTEM, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_required(obj), obj, SYSTEM)
 
     @log_generator_output
-    def _generate_state_selected_for_radio_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_selected_for_radio_button(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_selected_for_radio_button(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(
+            super()._generate_state_selected_for_radio_button(obj), obj, STATE
+        )
 
     @log_generator_output
-    def _generate_state_sensitive(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_sensitive(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
-        result = super()._generate_state_sensitive(obj)
-        if result:
-            result.extend(self.voice(STATE, obj=obj))
-        return result
+        return self._add_state_voice(super()._generate_state_sensitive(obj), obj, STATE)
 
     @log_generator_output
     def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[str | ACSS]:
@@ -1921,7 +1905,7 @@ class SpeechGenerator(generator.Generator):
     ################################## POSITION #####################################
 
     @log_generator_output
-    def _generate_nesting_level(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_nesting_level(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_nesting_level(obj)
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -1929,7 +1913,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_tree_item_level(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree_item_level(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1941,11 +1925,11 @@ class SpeechGenerator(generator.Generator):
     ################################ PROGRESS BARS ##################################
 
     @log_generator_output
-    def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[str | ACSS]:
+    def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._is_progress_bar_update():
             return []
 
-        result: list[str | ACSS] = []
+        result: list[SpeechItem] = []
         acc = self._get_most_recent_progress_bar_update()[0]
         if acc != obj:
             number = self._get_progress_bar_number_and_count(obj)[0]
@@ -1955,8 +1939,8 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[Any]:
-        result: list[str | ACSS] = []
+    def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        result: list[SpeechItem] = []
         percent = AXValue.get_value_as_percent(obj)
         if percent is not None:
             result.append(messages.percentage(percent))
@@ -1967,7 +1951,7 @@ class SpeechGenerator(generator.Generator):
     ##################################### TABLE #####################################
 
     @log_generator_output
-    def _generate_table_cell_column_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_column_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._context.announce_cell_headers:
             return []
 
@@ -1989,7 +1973,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_table_cell_row_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_row_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._reading_row:
             return []
 
@@ -2010,7 +1994,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_table_size(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_size(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if (
             self._only_speak_displayed_text()
             or self._is_leaving()
@@ -2033,12 +2017,12 @@ class SpeechGenerator(generator.Generator):
         if (rows < 0 or cols < 0) and not AXUtilities.get_set_size_is_unknown(obj):
             return []
 
-        result: list[str | ACSS] = [messages.table_size(rows, cols)]
+        result: list[SpeechItem] = [messages.table_size(rows, cols)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_table_sort_order(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_sort_order(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_table_sort_order(obj)
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -2083,7 +2067,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_table_cell_coordinates(self, obj: Atspi.Accessible) -> list[str | ACSS]:
+    def _generate_table_cell_coordinates(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._context.announce_cell_coordinates:
             return []
 
@@ -2094,14 +2078,14 @@ class SpeechGenerator(generator.Generator):
         if row == -1 or col == -1:
             return []
 
-        result: list[str | ACSS] = [
+        result: list[SpeechItem] = [
             messages.TABLE_CELL_COORDINATES % {"row": row + 1, "column": col + 1}
         ]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_table_cell_span(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_span(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._context.announce_cell_span:
             return []
 
@@ -2113,7 +2097,7 @@ class SpeechGenerator(generator.Generator):
         if rowspan <= 1 and colspan <= 1:
             return []
 
-        result: list[str | ACSS] = [messages.cell_span(rowspan, colspan)]
+        result: list[SpeechItem] = [messages.cell_span(rowspan, colspan)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2150,13 +2134,13 @@ class SpeechGenerator(generator.Generator):
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
-    def _generate_has_formula(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_has_formula(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         formula = AXUtilities.get_cell_formula(obj)
         if not formula:
             return []
 
         if self._get_reason() == PresentationReason.WHERE_AM_I_BASIC:
-            result: list[Any] = [f"{messages.HAS_FORMULA}. {formula}"]
+            result: list[SpeechItem] = [f"{messages.HAS_FORMULA}. {formula}"]
         else:
             result = [messages.HAS_FORMULA]
 
@@ -2166,7 +2150,7 @@ class SpeechGenerator(generator.Generator):
     ##################################### TEXT ######################################
 
     @log_generator_output
-    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_text_substring(obj)
         if not result:
             return []
@@ -2187,11 +2171,12 @@ class SpeechGenerator(generator.Generator):
 
         presenter = speech_presenter.get_presenter()
         self.adjust_voice_for_presentation(obj, voice)
+        assert isinstance(result[0], str)
         result[0] = presenter.adjust_for_presentation(obj, result[0], self._get_start_offset(obj))
         return result
 
     @log_generator_output
-    def _generate_text_line(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_line(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if (
             self._context.active_mode == ActivePresentationMode.MOUSE_REVIEW
             and AXUtilities.is_editable(obj)
@@ -2264,17 +2249,17 @@ class SpeechGenerator(generator.Generator):
         obj: Atspi.Accessible,
         attr_runs: list[tuple[int, int, dict[str, str]]],
         announce_formatting: bool,
-    ) -> list[list[Any]]:
+    ) -> list[list[SpeechItem]]:
         """Returns the leading annotations to speak before each run's text."""
 
         announce_spelling = self._context is not None and self._context.speak_misspelled_indicator
         system_voice = self.voice(VoiceType.SYSTEM)
-        annotations_per_run: list[list[Any]] = []
+        annotations_per_run: list[list[SpeechItem]] = []
         prev_had_spelling = False
         prev_had_grammar = False
         prev_attrs: dict[str, str] = {}
         for i, (run_start, run_end, attrs) in enumerate(attr_runs):
-            annotations: list[Any] = []
+            annotations: list[SpeechItem] = []
             if i > 0 and announce_formatting:
                 for desc in self._get_attribute_change_descriptions(
                     obj, run_start, run_end, prev_attrs, attrs
@@ -2302,7 +2287,7 @@ class SpeechGenerator(generator.Generator):
         end_offset: int,
         text: str,
         announce_formatting: bool = True,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a text range with inline attribute change annotations."""
 
         presenter = speech_presenter.get_presenter()
@@ -2321,7 +2306,7 @@ class SpeechGenerator(generator.Generator):
         attr_runs = AXUtilities.get_all_text_attributes(obj, start_offset, end_offset)
         annotations_by_run = self._get_run_annotations(obj, attr_runs, announce_formatting)
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         # Language/dialect of the utterance still being built, or None to start a new one.
         open_language_and_dialect: tuple[str, str] | None = None
         for (run_start, run_end, attrs), run_annotations in zip(
@@ -2349,8 +2334,10 @@ class SpeechGenerator(generator.Generator):
 
             # Nothing announced and same voice: append to the open run rather than start a new
             # utterance, which speech.speak() would otherwise separate with a stray space.
-            if open_language_and_dialect == (language, dialect):
-                result[-2] += adjusted
+            if open_language_and_dialect == (language, dialect) and isinstance(
+                previous_text := result[-2], str
+            ):
+                result[-2] = previous_text + adjusted
             else:
                 voice = self.voice(string=string, obj=obj, language=language, dialect=dialect)
                 self.adjust_voice_for_presentation(obj, voice)
@@ -2360,21 +2347,22 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if AXObject.supports_text(obj) and (
             AXUtilities.is_editable(obj) or self._should_announce_attribute_changes(obj)
         ):
             return self._generate_text_line(obj)
 
-        result = self._generate_text_substring(obj)
-        if result and result[0]:
-            return result
+        substring = self._generate_text_substring(obj)
+        if substring and substring[0]:
+            return substring
 
         result = super()._generate_text_content(obj)
         if not (result and result[0]):
             return []
 
         presenter = speech_presenter.get_presenter()
+        assert isinstance(result[0], str)
         result[0] = presenter.adjust_for_presentation(obj, result[0])
         voice = self.voice(DEFAULT, obj=obj)
         self.adjust_voice_for_presentation(obj, voice)
@@ -2394,7 +2382,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_text_indentation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_indentation(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._context.speak_indentation:
             return []
 
@@ -2413,14 +2401,14 @@ class SpeechGenerator(generator.Generator):
         if not description:
             return []
 
-        result: list[Any] = [description]
+        result: list[SpeechItem] = [description]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     ##################################### VALUE #####################################
 
     @log_generator_output
-    def _generate_value(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_value(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_value(obj)
         if result:
             result.extend(self.voice(DEFAULT, obj=obj))
@@ -2428,13 +2416,13 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_value_as_percentage(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_value_as_percentage(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
         percent_value = AXValue.get_value_as_percent(obj)
         if percent_value is not None:
-            result: list[str | ACSS] = [messages.percentage(percent_value)]
+            result: list[SpeechItem] = [messages.percentage(percent_value)]
             result.extend(self.voice(SYSTEM, obj=obj))
             return result
 
@@ -2442,7 +2430,7 @@ class SpeechGenerator(generator.Generator):
 
     ################################### PER-ROLE ###################################
 
-    def _generate_default_prefix(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_default_prefix(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Provides the default/role-agnostic information to present before obj."""
 
         if not self._include_context():
@@ -2460,7 +2448,7 @@ class SpeechGenerator(generator.Generator):
             )
         return []
 
-    def _generate_default_presentation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_default_presentation(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Provides a default/role-agnostic presentation of obj."""
 
         result = self._generate_default_prefix(obj)
@@ -2477,7 +2465,7 @@ class SpeechGenerator(generator.Generator):
 
     def _generate_default_suffix(
         self, obj: Atspi.Accessible, *, include_description: bool = True
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Provides the default/role-agnostic information to present after obj."""
 
         if not self._include_context():
@@ -2521,12 +2509,12 @@ class SpeechGenerator(generator.Generator):
 
         return result
 
-    def _generate_accelerator_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accelerator_label(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the accelerator-label role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_alert(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_alert(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the alert role."""
 
         result = self._generate_default_prefix(obj)
@@ -2536,22 +2524,22 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_accessible_static_text(obj)
         return result
 
-    def _generate_animation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_animation(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the animation role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_application(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_application(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the application role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_arrow(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_arrow(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the arrow role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_article(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_article(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the article role."""
 
         if self._is_leaving():
@@ -2570,7 +2558,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_article_in_feed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_article_in_feed(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the article role when the article is in a feed."""
 
         result = []
@@ -2583,7 +2571,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return self._generate_default_prefix(obj) + result
 
-    def _generate_code_block(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_code_block(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the code block role."""
 
         if self._is_leaving():
@@ -2605,17 +2593,17 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_audio(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_audio(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the audio role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_autocomplete(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_autocomplete(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the autocomplete role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_block_quote(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_block_quote(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the block-quote role."""
 
         if self._is_leaving():
@@ -2635,12 +2623,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_calendar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_calendar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the calendar role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_canvas(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_canvas(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the canvas role."""
 
         result = self._generate_default_prefix(obj)
@@ -2665,7 +2653,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_caption(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_caption(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the caption role."""
 
         result = []
@@ -2677,12 +2665,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return self._generate_default_prefix(obj) + result
 
-    def _generate_chart(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_chart(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the chart role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_check_box(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_check_box(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the check-box role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -2702,7 +2690,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_check_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_check_menu_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the check-menu-item role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -2726,7 +2714,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_color_chooser(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_color_chooser(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the color-chooser role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -2743,7 +2731,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_column_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_column_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the column-header role."""
 
         result = []
@@ -2764,7 +2752,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return self._generate_default_prefix(obj) + result
 
-    def _generate_combo_box(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_combo_box(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the combo-box role."""
 
         result = []
@@ -2800,7 +2788,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return self._generate_default_prefix(obj) + result
 
-    def _generate_comment(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_comment(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the comment role."""
 
         result = self._generate_default_prefix(obj)
@@ -2814,7 +2802,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_content_deletion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_content_deletion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the content-deletion role."""
 
         if self._is_leaving():
@@ -2832,7 +2820,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_content_insertion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_content_insertion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the content-insertion role."""
 
         if self._is_leaving():
@@ -2850,12 +2838,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_date_editor(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_date_editor(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the date-editor role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_definition(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_definition(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the definition role."""
 
         result = self._generate_default_prefix(obj)
@@ -2864,7 +2852,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_description_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_description_list(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the description-list role."""
 
         if self._is_leaving():
@@ -2879,7 +2867,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_description_term(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_description_term(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the description-term role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -2907,7 +2895,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_description_value(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_description_value(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the description-value role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -2929,17 +2917,17 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_desktop_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_desktop_frame(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the desktop-frame role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_desktop_icon(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_desktop_icon(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the desktop-icon role."""
 
         return self._generate_icon(obj)
 
-    def _generate_dial(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_dial(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the dial role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -2957,7 +2945,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_dialog(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_dialog(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the dialog role."""
 
         result = self._generate_default_prefix(obj)
@@ -2972,12 +2960,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj, include_description=False)
         return result
 
-    def _generate_directory_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_directory_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the directory_pane role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_document(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for document-related roles."""
 
         prior_doc = None
@@ -2996,39 +2984,39 @@ class SpeechGenerator(generator.Generator):
             result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_document_email(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_email(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the document-email role."""
 
         return self._generate_document(obj)
 
-    def _generate_document_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_frame(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the document-frame role."""
 
         if self._is_leaving():
             return self._generate_leaving(obj)
         return self._generate_document(obj)
 
-    def _generate_document_presentation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_presentation(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the document-presentation role."""
 
         return self._generate_document(obj)
 
-    def _generate_document_spreadsheet(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_spreadsheet(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the document-spreadsheet role."""
 
         return self._generate_document(obj)
 
-    def _generate_document_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_text(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the document-text role."""
 
         return self._generate_document(obj)
 
-    def _generate_document_web(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_web(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the document-web role."""
 
         return self._generate_document(obj)
 
-    def _generate_dpub(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_dpub(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for a DPUB landmark or section."""
 
         if self._is_leaving():
@@ -3046,12 +3034,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_drawing_area(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_drawing_area(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the drawing-area role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_editbar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_editbar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the editbar role."""
 
         result = self._generate_default_prefix(obj)
@@ -3068,7 +3056,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_embedded(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_embedded(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the embedded role."""
 
         result = self._generate_default_prefix(obj)
@@ -3084,7 +3072,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_entry(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_entry(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the entry role."""
 
         result = self._generate_default_prefix(obj)
@@ -3104,7 +3092,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_feed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_feed(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the feed role."""
 
         if self._is_leaving():
@@ -3121,12 +3109,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_file_chooser(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_file_chooser(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the file-chooser role."""
 
         return self._generate_dialog(obj)
 
-    def _generate_filler(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_filler(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the filler role."""
 
         result = self._generate_default_prefix(obj)
@@ -3135,12 +3123,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_font_chooser(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_font_chooser(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the font-chooser role."""
 
         return self._generate_dialog(obj)
 
-    def _generate_footer(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_footer(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the footer role."""
 
         result = self._generate_default_prefix(obj)
@@ -3149,7 +3137,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_footnote(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_footnote(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the footnote role."""
 
         result = self._generate_default_prefix(obj)
@@ -3158,7 +3146,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_form(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_form(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the form role."""
 
         if self._is_leaving():
@@ -3178,7 +3166,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_frame(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the frame role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3191,12 +3179,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_glass_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_glass_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the glass-pane role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_grouping(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_grouping(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the grouping role."""
 
         if self._is_leaving():
@@ -3216,7 +3204,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the header role."""
 
         result = self._generate_default_prefix(obj)
@@ -3225,7 +3213,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_heading(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_heading(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the heading role."""
 
         result = self._generate_default_prefix(obj)
@@ -3238,12 +3226,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_html_container(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_html_container(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the html-container role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_icon(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_icon(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the icon role."""
 
         result = self._generate_default_prefix(obj)
@@ -3268,7 +3256,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_image(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_image(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the image role."""
 
         result = self._generate_default_prefix(obj)
@@ -3277,7 +3265,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_image_map(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_image_map(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the image-map role."""
 
         result = self._generate_default_prefix(obj)
@@ -3286,7 +3274,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_info_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_info_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the info-bar role."""
 
         result = self._generate_default_prefix(obj)
@@ -3296,12 +3284,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_input_method_window(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_input_method_window(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the input-method-window role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_internal_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_internal_frame(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the internal-frame role."""
 
         result = self._generate_default_prefix(obj)
@@ -3310,7 +3298,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_label(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the label role."""
 
         result = self._generate_default_prefix(obj)
@@ -3321,7 +3309,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_landmark(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_landmark(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the landmark role."""
 
         if AXUtilities.is_dpub(obj):
@@ -3345,7 +3333,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_layered_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_layered_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the layered-pane role."""
 
         result = self._generate_default_prefix(obj)
@@ -3364,7 +3352,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_level_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_level_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the level-bar role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3380,7 +3368,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_link(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_link(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the link role."""
 
         result = self._generate_default_prefix(obj)
@@ -3404,7 +3392,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_list(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the list role."""
 
         if self._is_leaving():
@@ -3425,7 +3413,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_list_box(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_list_box(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the list-box role."""
 
         result = self._generate_default_prefix(obj)
@@ -3442,7 +3430,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_list_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_list_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the list-item role."""
 
         result = self._generate_default_prefix(obj)
@@ -3469,12 +3457,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_log(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_log(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the log role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_mark(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_mark(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the mark role."""
 
         if self._is_leaving():
@@ -3492,22 +3480,22 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_marquee(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_marquee(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the marquee role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_math(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_math(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the math role."""
 
         if speech := math_presenter.get_presenter().expand_embedded_math(obj):
-            result: list[Any] = [speech]
+            result: list[SpeechItem] = [speech]
             result.extend(self.voice(DEFAULT, obj=obj))
             return result
 
         return self._generate_default_presentation(obj)
 
-    def _generate_menu(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_menu(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the menu role."""
 
         result = self._generate_default_prefix(obj)
@@ -3535,7 +3523,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_menu_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_menu_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the menu-bar role."""
 
         result = self._generate_default_prefix(obj)
@@ -3544,7 +3532,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_menu_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the menu-item role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3569,7 +3557,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_notification(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_notification(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the notification role."""
 
         # TODO - JD: Should this instead or also be using the logic in get_notification_content()?
@@ -3583,12 +3571,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_option_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_option_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the option-pane role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_page(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_page(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the page role."""
 
         result = self._generate_default_prefix(obj)
@@ -3599,7 +3587,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_page_tab(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_page_tab(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the page-tab role."""
 
         if self._is_ancestor():
@@ -3620,12 +3608,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_page_tab_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_page_tab_list(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the page-tab-list role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_panel(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_panel(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the panel role."""
 
         if self._is_leaving():
@@ -3645,7 +3633,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_paragraph(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_paragraph(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the paragraph role."""
 
         result = self._generate_default_prefix(obj)
@@ -3663,7 +3651,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_password_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_password_text(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the password-text role."""
 
         result = self._generate_default_prefix(obj)
@@ -3679,15 +3667,15 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_popup_menu(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_popup_menu(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the popup-menu role."""
 
         return self._generate_menu(obj)
 
-    def _generate_progress_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_progress_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the progress-bar role."""
 
-        result = []
+        result: list[SpeechItem] = []
         result += self._generate_progress_bar_index(obj)
         if self._get_prior_obj() != obj:
             result += self._generate_accessible_label_and_name(obj)
@@ -3697,7 +3685,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_push_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_push_button(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the push-button role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3715,12 +3703,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_push_button_menu(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_push_button_menu(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the push-button-menu role."""
 
         return self._generate_push_button(obj)
 
-    def _generate_radio_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_radio_button(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the radio-button role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3747,7 +3735,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_radio_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_radio_menu_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the radio-menu-item role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3771,12 +3759,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_rating(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_rating(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the rating role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_region(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_region(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the region landmark role."""
 
         if self._is_leaving():
@@ -3798,12 +3786,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_root_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_root_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the root-pane role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_row_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_row_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the row-header role."""
 
         result = self._generate_default_prefix(obj)
@@ -3824,12 +3812,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_ruler(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_ruler(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the ruler role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_scroll_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_scroll_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the scroll-bar role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3846,7 +3834,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_scroll_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_scroll_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the scroll-pane role."""
 
         result = self._generate_default_prefix(obj)
@@ -3856,7 +3844,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_section(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_section(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the section role."""
 
         if AXUtilities.is_dpub(obj):
@@ -3879,7 +3867,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_separator(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_separator(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the separator role."""
 
         result = self._generate_default_prefix(obj)
@@ -3899,7 +3887,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_slider(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_slider(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the slider role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -3916,7 +3904,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_spin_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_spin_button(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the spin-button role."""
 
         value = []
@@ -3939,7 +3927,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_split_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_split_pane(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the split-pane role."""
 
         if self._is_minimal():
@@ -3958,7 +3946,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_static(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_static(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the static role."""
 
         result = self._generate_default_prefix(obj)
@@ -3977,7 +3965,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_status_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_status_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the status-bar role."""
 
         result = self._generate_default_prefix(obj)
@@ -3998,7 +3986,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_subscript(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_subscript(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the subscript role."""
 
         result = []
@@ -4007,7 +3995,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_suggestion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_suggestion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the suggestion role."""
 
         if self._is_leaving():
@@ -4021,7 +4009,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_superscript(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_superscript(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the superscript role."""
 
         result = []
@@ -4030,7 +4018,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_switch(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_switch(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the switch role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -4046,7 +4034,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_table(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table role."""
 
         if self._is_leaving():
@@ -4060,7 +4048,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates the core speech for the table-cell role."""
 
         # TODO - JD: There should be separate generators for each type of cell.
@@ -4101,7 +4089,7 @@ class SpeechGenerator(generator.Generator):
 
         return result
 
-    def _generate_table_cell(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-cell role."""
 
         if self._is_minimal():
@@ -4144,7 +4132,7 @@ class SpeechGenerator(generator.Generator):
             result += span
         return result
 
-    def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-column-header role."""
 
         result = self._generate_default_prefix(obj)
@@ -4175,7 +4163,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_table_row(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_row(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-row role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -4192,7 +4180,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_table_row_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_row_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-row-header role."""
 
         result = self._generate_default_prefix(obj)
@@ -4223,12 +4211,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_tearoff_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tearoff_menu_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tearoff-menu-item role."""
 
         return self._generate_menu_item(obj)
 
-    def _generate_terminal(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_terminal(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the terminal role."""
 
         result = self._generate_default_prefix(obj)
@@ -4241,7 +4229,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the text role."""
 
         result = self._generate_default_prefix(obj)
@@ -4262,17 +4250,17 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_timer(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_timer(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the timer role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_title_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_title_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the title-bar role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_toggle_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_toggle_button(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the toggle-button role."""
 
         if self._is_ancestor() or self._is_minimal():
@@ -4292,12 +4280,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_tool_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tool_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tool-bar role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_tool_tip(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tool_tip(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tool-tip role."""
 
         if self._is_leaving():
@@ -4312,12 +4300,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_tree(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tree role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_tree_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tree-item role."""
 
         if self._is_ancestor():
@@ -4349,12 +4337,12 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_tree_table(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree_table(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tree-table role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_unknown(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_unknown(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the unknown role."""
 
         result = self._generate_default_prefix(obj)
@@ -4362,30 +4350,30 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_video(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_video(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the video role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_viewport(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_viewport(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the viewport role."""
 
         return self._generate_default_presentation(obj)
 
-    def _generate_window(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_window(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the window role."""
 
         return self._generate_default_presentation(obj)
 
-    def generate_contents(  # type: ignore[override]
+    def generate_contents(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a list of [obj, start, end, string] contents."""
 
         self._context = context
-        result = []
+        result: list[SpeechItem] = []
         for content in contents:
             obj, start, end, text = content
             if not text:
@@ -4407,13 +4395,14 @@ class SpeechGenerator(generator.Generator):
                     continue
 
             voices = self.voice(obj=obj, string=text)
-            voice = voices[0] if voices and isinstance(voices, list) else voices
             text = speech_presenter.get_presenter().adjust_for_presentation(obj, text, start)
-            result.append([text, voice])
+            result.append([text, *voices])
             if end >= AXText.get_character_count(obj):
                 result.append(self._generate_accessible_role(obj))
 
-        if not result or (len(result) == 1 and result[0][0] == "\n"):
+        if not result or (
+            len(result) == 1 and isinstance(result[0], list) and result[0][0] == "\n"
+        ):
             if self._is_say_all() or not self._context.speak_blank_lines or self._is_ancestor():
                 string = ""
             else:
@@ -4473,7 +4462,7 @@ class SpeechGenerator(generator.Generator):
         end_offset: int,
         line: str,
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a line of text, handling language splitting and voice selection."""
 
         self._context = context
@@ -4498,7 +4487,7 @@ class SpeechGenerator(generator.Generator):
         end_offset: int,
         phrase: str,
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a phrase of text with voice selection and text adjustment."""
 
         self._context = context
@@ -4522,7 +4511,7 @@ class SpeechGenerator(generator.Generator):
         obj: Atspi.Accessible,
         offset: int,
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a word at offset. Overridden by web for DOM-walking."""
 
         return []

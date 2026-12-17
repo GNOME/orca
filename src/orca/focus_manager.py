@@ -28,7 +28,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from . import braille_presenter, debug, extension_loader, script_manager
 from .ax_object import AXObject
@@ -194,7 +194,7 @@ class FocusManager:
             obj.emit("mode-changed::" + mode, 1, "")
 
         if mode != self._active_mode:
-            tokens: list[Any] = [
+            tokens: list[str | int | None] = [
                 "FOCUS MANAGER: Switching mode from",
                 self._active_mode,
                 "to",

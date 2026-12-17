@@ -30,14 +30,14 @@ import time
 from dataclasses import replace
 from difflib import SequenceMatcher
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 import gi
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import ax_cache_manager, braille, debug, messages, object_properties
+from . import ax_cache_manager, debug, messages, object_properties
 from .ax_object import AXObject
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
@@ -46,13 +46,18 @@ from .enums import ActivePresentationMode, PresentationReason
 from .generator_context import ContentItem, ContentPosition, GeneratorContext
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Hashable
-    from typing import ParamSpec, TypeVar
+    from collections.abc import Callable, Hashable, Sequence
+    from typing import ParamSpec
 
     from .script import Script
 
     _P = ParamSpec("_P")
     _R = TypeVar("_R")
+
+
+_Item = TypeVar("_Item")
+_TextItem = TypeVar("_TextItem")
+_Context = TypeVar("_Context", bound=GeneratorContext)
 
 
 class GeneratorMode(Enum):
@@ -125,8 +130,13 @@ class _GeneratorCache:
         }
 
     def get_value(
-        self, namespace: str, key: Hashable, default: Any = None, *, subkey: Hashable | None = None
-    ) -> Any:
+        self,
+        namespace: str,
+        key: Hashable,
+        default: object = None,
+        *,
+        subkey: Hashable | None = None,
+    ) -> Any:  # orca-rules: type-annotations
         """Returns a cached value for key."""
 
         cache = self._caches.get(namespace)
@@ -147,7 +157,7 @@ class _GeneratorCache:
         return value
 
     def set_value(
-        self, namespace: str, key: Hashable, value: Any, *, subkey: Hashable | None = None
+        self, namespace: str, key: Hashable, value: object, *, subkey: Hashable | None = None
     ) -> None:
         """Stores a cached value for key."""
 
@@ -189,7 +199,7 @@ class _GeneratorCache:
                     cache.discard_scoped(scope, key)
 
 
-class Generator:
+class Generator(Generic[_Item, _Context, _TextItem]):
     """Superclass of classes used to generate presentations for objects."""
 
     _CACHE = _GeneratorCache()
@@ -203,11 +213,11 @@ class Generator:
     def __init__(self, script: Script, mode: GeneratorMode) -> None:
         self._mode: GeneratorMode = mode
         self._script: Script = script
-        self._context: GeneratorContext = None  # type: ignore[assignment]
+        self._context: _Context = None  # type: ignore[assignment]
         self._reading_row: bool = False
         self._is_generating_descendants: bool = False
         self._active_progress_bars: dict[Atspi.Accessible, tuple[float, int | None]] = {}
-        self._generators: dict[Atspi.Role | str, Callable[[Atspi.Accessible], list[Any]]] = {
+        self._generators: dict[Atspi.Role | str, Callable[[Atspi.Accessible], list[_Item]]] = {
             Atspi.Role.ALERT: self._generate_alert,
             Atspi.Role.ANIMATION: self._generate_animation,
             Atspi.Role.ARTICLE: self._generate_article,
@@ -340,12 +350,14 @@ class Generator:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return similarity >= threshold
 
-    def generate_contents(self, contents: Any, context: GeneratorContext) -> list[Any]:
+    def generate_contents(
+        self, contents: list[tuple[Atspi.Accessible, int, int, str]], context: _Context
+    ) -> list[_Item] | tuple[list[list[_Item]], _Item | None]:
         """Returns presentation for a list of [obj, start, end, string]."""
 
         return []
 
-    def generate_context(self, obj: Atspi.Accessible) -> list[Any]:
+    def generate_context(self, obj: Atspi.Accessible) -> list[_Item]:
         """Returns the presentation of the context of the object. Subclasses must override this."""
 
         return []
@@ -492,7 +504,7 @@ class Generator:
         *,
         role: Atspi.Role | str | None = None,
         include_context: bool = True,
-    ) -> list[Any]:
+    ) -> list[_Item]:
         """Returns the presentation of obj; role overrides the dispatch/treat-as role."""
 
         resolved_role = role or self._get_functional_role(obj)
@@ -536,11 +548,15 @@ class Generator:
             resolved = None
         return AXUtilities.get_localized_role_name(obj, resolved)
 
-    def get_state_indicator(self, obj: Atspi.Accessible) -> list[Any]:
+    def get_state_indicator(
+        self, obj: Atspi.Accessible
+    ) -> list[str] | list[_TextItem] | list[_Item]:
         """Returns an array with the generated state of obj."""
 
         role = self._get_resolved_role(obj)
-        checks: list[tuple[Callable[..., bool], Callable[..., list[Any]]]] = [
+        checks: list[
+            tuple[Callable[[], bool], Callable[[], list[str] | list[_TextItem] | list[_Item]]]
+        ] = [
             (
                 lambda: AXUtilities.is_menu_item(obj, role),
                 lambda: self._generate_state_checked_if_checkable(obj),
@@ -574,7 +590,7 @@ class Generator:
                 return generator()
         return []
 
-    def get_value(self, obj: Atspi.Accessible) -> list[Any]:
+    def get_value(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         """Returns an array with the generated value."""
 
         role = self._get_resolved_role(obj)
@@ -586,7 +602,7 @@ class Generator:
 
         return []
 
-    def _generate_result_separator(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_result_separator(self, obj: Atspi.Accessible) -> Sequence[_Item]:
         return []
 
     ################################# BASIC DETAILS #################################
@@ -598,7 +614,11 @@ class Generator:
         name = AXObject.get_name(obj)
         if len(name) == 1:
             if ord(name) in range(0xE000, 0xF8FF):
-                tokens: list[Any] = ["GENERATOR: Name of", obj, "is in unicode private use area."]
+                tokens: list[str | Atspi.Accessible] = [
+                    "GENERATOR: Name of",
+                    obj,
+                    "is in unicode private use area.",
+                ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return True
             if AXUtilities.is_push_button(obj):
@@ -609,7 +629,7 @@ class Generator:
         return False
 
     @log_generator_output
-    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if self._is_generating_descendants or AXUtilities.is_terminal(obj):
             return []
 
@@ -651,7 +671,9 @@ class Generator:
         return [description]
 
     @log_generator_output
-    def _generate_accessible_image_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_image_description(
+        self, obj: Atspi.Accessible
+    ) -> list[str | _TextItem]:
         obj_hash = ax_cache_manager.get_object_key(obj)
         cached = Generator._CACHE.get_value(
             Generator._CACHE.IMAGE_DESCRIPTION, obj_hash, ax_cache_manager.MISSING
@@ -668,15 +690,15 @@ class Generator:
         return [description]
 
     @log_generator_output
-    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[Any]:
-        result = []
+    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
+        result: list[str | _TextItem] = []
         label = AXUtilities.get_displayed_label(obj)
         if label:
             result.append(label)
         return result
 
     @log_generator_output
-    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         presented_names = self._context.presented_names
         if presented_names is not None and obj in presented_names:
             return []
@@ -715,7 +737,11 @@ class Generator:
         if not name:
             return result
 
-        if name and label and self._strings_are_redundant(name[0], label[0]):
+        if (
+            isinstance(name[0], str)
+            and isinstance(label[0], str)
+            and self._strings_are_redundant(name[0], label[0])
+        ):
             return label if len(name[0]) < len(label[0]) else name
 
         result.extend(name)
@@ -729,7 +755,7 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         obj_hash = ax_cache_manager.get_object_key(obj)
         Generator._CACHE.set_value(
             Generator._CACHE.IS_DESCRIPTION_USED_FOR_NAME,
@@ -770,7 +796,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_accessible_placeholder_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_placeholder_text(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         attrs = AXObject.get_attributes_dict(obj)
         placeholder = attrs.get("placeholder-text")
         if placeholder and placeholder != AXObject.get_name(obj):
@@ -783,11 +809,11 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         return []
 
     @log_generator_output
-    def _generate_accessible_static_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_static_text(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         obj_hash = ax_cache_manager.get_object_key(obj)
         cached = Generator._CACHE.get_value(
             Generator._CACHE.STATIC_TEXT, obj_hash, ax_cache_manager.MISSING
@@ -874,7 +900,7 @@ class Generator:
         return role
 
     @log_generator_output
-    def _generate_keyboard_mnemonic(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_keyboard_mnemonic(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if mnemonic := AXUtilities.get_mnemonic(obj):
             return [mnemonic]
         return []
@@ -930,12 +956,12 @@ class Generator:
         return presentable_descendants
 
     @log_generator_output
-    def _generate_descendants(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_descendants(self, obj: Atspi.Accessible) -> list[_Item]:
         descendants = self._get_presentable_descendants(obj)
         if not descendants:
             return []
 
-        result: list[Any] = []
+        result: list[_Item] = []
         used_description_as_static_text = False
         obj_desc = AXObject.get_description(obj) or AXUtilities.get_displayed_description(obj)
 
@@ -962,7 +988,7 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_focused_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_focused_item(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         role = self._get_resolved_role()
         if not (AXUtilities.is_list(obj, role) or AXUtilities.is_list_box(obj, role)):
             return []
@@ -981,7 +1007,7 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_radio_button_group(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_radio_button_group(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if not AXUtilities.is_radio_button(obj):
             return []
 
@@ -1018,7 +1044,7 @@ class Generator:
         return values
 
     @log_generator_output
-    def _generate_term_value_count(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_term_value_count(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         count = len(self._get_values_for_term(obj))
         if count in (-1, 1):
             return []
@@ -1028,14 +1054,14 @@ class Generator:
     ##################################### STATE #####################################
 
     @log_generator_output
-    def _generate_state_current(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_current(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         result = AXUtilities.get_current_item_status_string(obj)
         if not result:
             return []
         return [f"({result})"]
 
     @log_generator_output
-    def _generate_state_checked(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.CHECK_BOX_INDICATORS_BRAILLE
         elif self._mode is GeneratorMode.SPEECH:
@@ -1053,7 +1079,7 @@ class Generator:
         return [indicators[0]]
 
     @log_generator_output
-    def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[_Item]:
         result = []
         checkable = AXUtilities.is_checkable(obj)
         if checkable or AXUtilities.is_gtk3_toggle_cell(obj):
@@ -1062,7 +1088,9 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_state_checked_for_switch(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked_for_switch(
+        self, obj: Atspi.Accessible
+    ) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.SWITCH_INDICATORS_BRAILLE
         elif self._mode is GeneratorMode.SPEECH:
@@ -1078,7 +1106,9 @@ class Generator:
         return [indicators[0]]
 
     @log_generator_output
-    def _generate_state_checked_if_checkable(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked_if_checkable(
+        self, obj: Atspi.Accessible
+    ) -> list[str] | list[_TextItem]:
         if AXUtilities.is_checkable(obj) or AXUtilities.is_check_menu_item(obj):
             return self._generate_state_checked(obj)
 
@@ -1088,7 +1118,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.EXPANSION_INDICATORS_BRAILLE
         elif self._mode is GeneratorMode.SPEECH:
@@ -1108,11 +1138,11 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_state_has_popup(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_has_popup(self, obj: Atspi.Accessible) -> Sequence[_Item]:
         return []
 
     @log_generator_output
-    def _generate_state_invalid(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_invalid(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if not AXUtilities.is_invalid_entry(obj):
             return []
 
@@ -1148,7 +1178,7 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_state_multiselectable(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_multiselectable(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if not (AXUtilities.is_multiselectable(obj) and AXObject.get_child_count(obj)):
             return []
 
@@ -1162,7 +1192,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.TOGGLE_BUTTON_INDICATORS_BRAILLE
         elif self._mode is GeneratorMode.SPEECH:
@@ -1178,7 +1208,7 @@ class Generator:
         return [indicators[0]]
 
     @log_generator_output
-    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if not AXUtilities.is_read_only(obj):
             return []
 
@@ -1192,7 +1222,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_state_required(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_required(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         is_required = AXUtilities.is_required(obj)
         if not is_required and AXUtilities.is_radio_button(obj):
             is_required = AXUtilities.is_required(AXObject.get_parent(obj))
@@ -1209,7 +1239,9 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_state_selected_for_radio_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_selected_for_radio_button(
+        self, obj: Atspi.Accessible
+    ) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.RADIO_BUTTON_INDICATORS_BRAILLE
         elif self._mode is GeneratorMode.SPEECH:
@@ -1224,7 +1256,7 @@ class Generator:
         return [indicators[0]]
 
     @log_generator_output
-    def _generate_state_sensitive(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_sensitive(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if AXUtilities.is_sensitive(obj):
             return []
 
@@ -1241,18 +1273,18 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_unselected(self, obj: Atspi.Accessible) -> Sequence[_Item]:
         return []
 
     @log_generator_output
-    def _generate_state_visited(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_visited(self, obj: Atspi.Accessible) -> Sequence[_Item]:
         # Note that in the case of speech, this state is added to the role name.
         return []
 
     ##################################### TEXT ######################################
 
     @log_generator_output
-    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         start = self._get_start_offset(obj)
         end = self._get_end_offset(obj)
         key = ax_cache_manager.get_object_key(obj)
@@ -1286,7 +1318,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_text_line(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_line(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         start = self._get_start_offset(obj)
         end = self._get_end_offset(obj)
         key = ax_cache_manager.get_object_key(obj)
@@ -1317,7 +1349,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         cached = Generator._CACHE.get_value(
             Generator._CACHE.TEXT, ax_cache_manager.get_object_key(obj), ax_cache_manager.MISSING
         )
@@ -1350,7 +1382,9 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_text_expanding_embedded_objects(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_expanding_embedded_objects(
+        self, obj: Atspi.Accessible
+    ) -> list[str | _TextItem]:
         start = self._get_start_offset(obj)
         end = self._get_end_offset(obj)
         key = ax_cache_manager.get_object_key(obj)
@@ -1398,7 +1432,7 @@ class Generator:
         return level
 
     @log_generator_output
-    def _generate_nesting_level(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_nesting_level(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if self._get_start_offset(obj) is not None and self._get_end_offset(obj) is not None:
             return []
 
@@ -1413,11 +1447,11 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_position_in_list(self, obj: Atspi.Accessible) -> Sequence[_Item]:
         return []
 
     @log_generator_output
-    def _generate_tree_item_level(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree_item_level(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         level = Generator._CACHE.get_value(
             Generator._CACHE.TREE_ITEM_LEVEL, ax_cache_manager.get_object_key(obj)
         )
@@ -1456,11 +1490,11 @@ class Generator:
     ################################ PROGRESS BARS ##################################
 
     @log_generator_output
-    def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         return []
 
     @log_generator_output
-    def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         return []
 
     def _clean_up_cached_progress_bars(self) -> None:
@@ -1552,7 +1586,9 @@ class Generator:
         return True, cells
 
     @log_generator_output
-    def _combine_cell_results(self, obj: Atspi.Accessible) -> list[Any]:
+    def _combine_cell_results(
+        self, obj: Atspi.Accessible, make_region: Callable[[str], _Item] | None = None
+    ) -> list[_Item]:
         """Stitches the per-cell results for obj into one presentation."""
 
         reading_row, cells = self._cells_to_present(obj)
@@ -1567,7 +1603,7 @@ class Generator:
         # size); the rest of a row do not, unless this is a detailed where-am-i.
         detailed = self._get_reason() == PresentationReason.WHERE_AM_I_DETAILED
 
-        result: list[Any] = []
+        result: list[_Item] = []
         original_context = self._context
         names = original_context.presented_names
         prior = original_context.prior_obj
@@ -1582,8 +1618,8 @@ class Generator:
                 presented_names=names if names is not None else set(),
             )
             cell_result = self._generate_table_cell_contents(cell)
-            if cell_result and result and self._mode is GeneratorMode.BRAILLE:
-                result.append(braille.Region(object_properties.TABLE_CELL_DELIMITER_BRAILLE))
+            if cell_result and result and make_region is not None:
+                result.append(make_region(object_properties.TABLE_CELL_DELIMITER_BRAILLE))
             result.extend(cell_result)
             prior = cell
         self._reading_row = prior_reading_row
@@ -1600,7 +1636,7 @@ class Generator:
     def _generate_real_active_descendant_displayed_text(
         self,
         obj: Atspi.Accessible,
-    ) -> list[Any]:
+    ) -> list[str | _TextItem]:
         rad = AXUtilities.active_descendant(obj)
 
         if not (AXUtilities.is_table_cell(rad) and AXObject.get_child_count(rad)):
@@ -1618,7 +1654,7 @@ class Generator:
         tokens: list[str] = []
         for header in headers:
             name = self._generate_accessible_name(header)
-            if name and name[0].strip():
+            if name and isinstance(name[0], str) and name[0].strip():
                 tokens.append(name[0])
                 continue
 
@@ -1630,11 +1666,11 @@ class Generator:
         return ". ".join(tokens)
 
     @log_generator_output
-    def _generate_table_cell_column_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_column_header(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if self._reading_row and not self._get_is_nameless_toggle(obj):
             return []
 
-        result: list[Any] = []
+        result: list[str | _TextItem] = []
         # Speech announces only changed headers (except nameless toggles); braille shows all.
         new_only = (
             self._mode is GeneratorMode.SPEECH
@@ -1662,11 +1698,11 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_table_cell_row_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_row_header(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if self._reading_row:
             return []
 
-        result: list[Any] = []
+        result: list[str | _TextItem] = []
         # Speech announces the row header only when it changes; braille always includes it.
         new_only = self._mode is GeneratorMode.SPEECH and not self._is_where_am_i()
         if new_only:
@@ -1689,7 +1725,7 @@ class Generator:
         return result
 
     @log_generator_output
-    def _generate_table_sort_order(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_sort_order(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         description = AXUtilities.get_presentable_sort_order_from_header(obj)
         if not description:
             return []
@@ -1719,7 +1755,7 @@ class Generator:
         return AXText.get_all_text(obj) or AXObject.get_name(obj)
 
     @log_generator_output
-    def _generate_value(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_value(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
         if AXUtilities.is_combo_box(obj, self._get_resolved_role()):
             if value := self._get_combo_box_value(obj):
                 return [value]
@@ -1736,7 +1772,7 @@ class Generator:
         return []
 
     @log_generator_output
-    def _generate_value_as_percentage(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_value_as_percentage(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         percent = AXValue.get_value_as_percent(obj)
         if percent is not None:
             return [f"{percent}%"]
@@ -1745,662 +1781,662 @@ class Generator:
 
     ################################### PER-ROLE ###################################
 
-    def _generate_default_presentation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_default_presentation(self, obj: Atspi.Accessible) -> list[_Item]:
         """Provides a default/role-agnostic presentation of obj."""
 
         return []
 
-    def _generate_accelerator_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accelerator_label(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the accelerator-label role."""
 
         return []
 
-    def _generate_alert(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_alert(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the alert role."""
 
         return []
 
-    def _generate_animation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_animation(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the animation role."""
 
         return []
 
-    def _generate_application(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_application(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the application role."""
 
         return []
 
-    def _generate_arrow(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_arrow(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the arrow role."""
 
         return []
 
-    def _generate_article(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_article(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the article role."""
 
         return []
 
-    def _generate_article_in_feed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_article_in_feed(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the article role when the article is in a feed."""
 
         return []
 
-    def _generate_audio(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_audio(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the audio role."""
 
         return []
 
-    def _generate_autocomplete(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_autocomplete(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the autocomplete role."""
 
         return []
 
-    def _generate_block_quote(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_block_quote(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the block-quote role."""
 
         return []
 
-    def _generate_calendar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_calendar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the calendar role."""
 
         return []
 
-    def _generate_canvas(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_canvas(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the canvas role."""
 
         return []
 
-    def _generate_caption(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_caption(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the caption role."""
 
         return []
 
-    def _generate_chart(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_chart(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the chart role."""
 
         return []
 
-    def _generate_check_box(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_check_box(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the check-box role."""
 
         return []
 
-    def _generate_check_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_check_menu_item(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the check-menu-item role."""
 
         return []
 
-    def _generate_color_chooser(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_color_chooser(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the color-chooser role."""
 
         return []
 
-    def _generate_column_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_column_header(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the column-header role."""
 
         return []
 
-    def _generate_combo_box(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_combo_box(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the combo-box role."""
 
         return []
 
-    def _generate_code_block(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_code_block(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the code block role."""
 
         return []
 
-    def _generate_comment(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_comment(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the comment role."""
 
         return []
 
-    def _generate_content_deletion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_content_deletion(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the content-deletion role."""
 
         return []
 
-    def _generate_content_insertion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_content_insertion(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the content-insertion role."""
 
         return []
 
-    def _generate_date_editor(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_date_editor(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the date-editor role."""
 
         return []
 
-    def _generate_definition(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_definition(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the definition role."""
 
         return []
 
-    def _generate_description_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_description_list(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the description-list role."""
 
         return []
 
-    def _generate_description_term(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_description_term(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the description-term role."""
 
         return []
 
-    def _generate_description_value(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_description_value(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the description-value role."""
 
         return []
 
-    def _generate_desktop_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_desktop_frame(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the desktop-frame role."""
 
         return []
 
-    def _generate_desktop_icon(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_desktop_icon(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the desktop-icon role."""
 
         return []
 
-    def _generate_dial(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_dial(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the dial role."""
 
         return []
 
-    def _generate_dialog(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_dialog(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the dialog role."""
 
         return []
 
-    def _generate_directory_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_directory_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the directory_pane role."""
 
         return []
 
-    def _generate_document(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for document-related roles."""
 
         return []
 
-    def _generate_document_email(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_email(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the document-email role."""
 
         return []
 
-    def _generate_document_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_frame(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the document-frame role."""
 
         return []
 
-    def _generate_document_presentation(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_presentation(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the document-presentation role."""
 
         return []
 
-    def _generate_document_spreadsheet(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_spreadsheet(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the document-spreadsheet role."""
 
         return []
 
-    def _generate_document_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_text(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the document-text role."""
 
         return []
 
-    def _generate_document_web(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_document_web(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the document-web role."""
 
         return []
 
-    def _generate_drawing_area(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_drawing_area(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the drawing-area role."""
 
         return []
 
-    def _generate_editbar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_editbar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the editbar role."""
 
         return []
 
-    def _generate_embedded(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_embedded(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the embedded role."""
 
         return []
 
-    def _generate_entry(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_entry(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the entry role."""
 
         return []
 
-    def _generate_feed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_feed(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the feed role."""
 
         return []
 
-    def _generate_file_chooser(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_file_chooser(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the file-chooser role."""
 
         return []
 
-    def _generate_filler(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_filler(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the filler role."""
 
         return []
 
-    def _generate_font_chooser(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_font_chooser(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the font-chooser role."""
 
         return []
 
-    def _generate_footer(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_footer(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the footer role."""
 
         return []
 
-    def _generate_footnote(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_footnote(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the footnote role."""
 
         return []
 
-    def _generate_form(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_form(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the form role."""
 
         return []
 
-    def _generate_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_frame(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the frame role."""
 
         return []
 
-    def _generate_glass_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_glass_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the glass-pane role."""
 
         return []
 
-    def _generate_grouping(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_grouping(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the grouping role."""
 
         return []
 
-    def _generate_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_header(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the header role."""
 
         return []
 
-    def _generate_heading(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_heading(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the heading role."""
 
         return []
 
-    def _generate_html_container(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_html_container(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the html-container role."""
 
         return []
 
-    def _generate_icon(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_icon(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the icon role."""
 
         return []
 
-    def _generate_image(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_image(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the image role."""
 
         return []
 
-    def _generate_image_map(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_image_map(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the image-map role."""
 
         return []
 
-    def _generate_info_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_info_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the info-bar role."""
 
         return []
 
-    def _generate_input_method_window(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_input_method_window(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the input-method-window role."""
 
         return []
 
-    def _generate_internal_frame(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_internal_frame(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the internal-frame role."""
 
         return []
 
-    def _generate_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_label(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the label role."""
 
         return []
 
-    def _generate_landmark(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_landmark(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the landmark role."""
 
         return []
 
-    def _generate_layered_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_layered_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the layered-pane role."""
 
         return []
 
-    def _generate_level_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_level_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the level-bar role."""
 
         return []
 
-    def _generate_link(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_link(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the link role."""
 
         return []
 
-    def _generate_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_list(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the list role."""
 
         return []
 
-    def _generate_list_box(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_list_box(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the list-box role."""
 
         return []
 
-    def _generate_list_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_list_item(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the list-item role."""
 
         return []
 
-    def _generate_log(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_log(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the log role."""
 
         return []
 
-    def _generate_mark(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_mark(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the mark role."""
 
         return []
 
-    def _generate_marquee(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_marquee(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the marquee role."""
 
         return []
 
-    def _generate_math(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_math(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the math role."""
 
         return []
 
-    def _generate_menu(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_menu(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the menu role."""
 
         return []
 
-    def _generate_menu_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_menu_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the menu-bar role."""
 
         return []
 
-    def _generate_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_menu_item(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the menu-item role."""
 
         return []
 
-    def _generate_notification(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_notification(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the notification role."""
 
         return []
 
-    def _generate_option_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_option_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the option-pane role."""
 
         return []
 
-    def _generate_page(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_page(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the page role."""
 
         return []
 
-    def _generate_page_tab(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_page_tab(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the page-tab role."""
 
         return []
 
-    def _generate_page_tab_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_page_tab_list(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the page-tab-list role."""
 
         return []
 
-    def _generate_panel(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_panel(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the panel role."""
 
         return []
 
-    def _generate_paragraph(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_paragraph(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the paragraph role."""
 
         return []
 
-    def _generate_password_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_password_text(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the password-text role."""
 
         return []
 
-    def _generate_popup_menu(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_popup_menu(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the popup-menu role."""
 
         return []
 
-    def _generate_progress_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_progress_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the progress-bar role."""
 
         return []
 
-    def _generate_push_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_push_button(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the push-button role."""
 
         return []
 
-    def _generate_push_button_menu(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_push_button_menu(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the push-button-menu role."""
 
         return []
 
-    def _generate_radio_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_radio_button(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the radio-button role."""
 
         return []
 
-    def _generate_radio_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_radio_menu_item(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the radio-menu-item role."""
 
         return []
 
-    def _generate_rating(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_rating(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the rating role."""
 
         return []
 
-    def _generate_region(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_region(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the region landmark role."""
 
         return []
 
-    def _generate_root_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_root_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the root-pane role."""
 
         return []
 
-    def _generate_row_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_row_header(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the row-header role."""
 
         return []
 
-    def _generate_ruler(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_ruler(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the ruler role."""
 
         return []
 
-    def _generate_scroll_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_scroll_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the scroll-bar role."""
 
         return []
 
-    def _generate_scroll_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_scroll_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the scroll-pane role."""
 
         return []
 
-    def _generate_section(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_section(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the section role."""
 
         return []
 
-    def _generate_separator(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_separator(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the separator role."""
 
         return []
 
-    def _generate_slider(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_slider(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the slider role."""
 
         return []
 
-    def _generate_spin_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_spin_button(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the spin-button role."""
 
         return []
 
-    def _generate_split_pane(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_split_pane(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the split-pane role."""
 
         return []
 
-    def _generate_static(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_static(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the static role."""
 
         return []
 
-    def _generate_status_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_status_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the status-bar role."""
 
         return []
 
-    def _generate_subscript(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_subscript(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the subscript role."""
 
         return []
 
-    def _generate_suggestion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_suggestion(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the suggestion role."""
 
         return []
 
-    def _generate_superscript(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_superscript(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the superscript role."""
 
         return []
 
-    def _generate_switch(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_switch(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the switch role."""
 
         return []
 
-    def _generate_table(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the table role."""
 
         return []
 
-    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates the core presentation for the table-cell role."""
 
         return []
 
-    def _generate_table_cell(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the table-cell role."""
 
         return []
 
-    def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the table-column-header role."""
 
         return []
 
-    def _generate_table_row(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_row(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the table-row role."""
 
         return []
 
-    def _generate_table_row_header(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_row_header(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the table-row-header role."""
 
         return []
 
-    def _generate_tearoff_menu_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tearoff_menu_item(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the tearoff-menu-item role."""
 
         return []
 
-    def _generate_terminal(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_terminal(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the terminal role."""
 
         return []
 
-    def _generate_text(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the text role."""
 
         return []
 
-    def _generate_timer(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_timer(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the timer role."""
 
         return []
 
-    def _generate_title_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_title_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the title-bar role."""
 
         return []
 
-    def _generate_toggle_button(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_toggle_button(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the toggle-button role."""
 
         return []
 
-    def _generate_tool_bar(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tool_bar(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the tool-bar role."""
 
         return []
 
-    def _generate_tool_tip(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tool_tip(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the tool-tip role."""
 
         return []
 
-    def _generate_tree(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the tree role."""
 
         return []
 
-    def _generate_tree_item(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree_item(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the tree-item role."""
 
         return []
 
-    def _generate_tree_table(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_tree_table(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the tree-table role."""
 
         return []
 
-    def _generate_unknown(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_unknown(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the unknown role."""
 
         return []
 
-    def _generate_video(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_video(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the video role."""
 
         return []
 
-    def _generate_viewport(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_viewport(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the viewport role."""
 
         return []
 
-    def _generate_window(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_window(self, obj: Atspi.Accessible) -> list[_Item]:
         """Generates presentation for the window role."""
 
         return []

@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import contextlib
 import json
-from typing import Any, TextIO
+from typing import TextIO
 
 from . import debug
 
@@ -60,7 +60,7 @@ class OutputRecorder:
             return False
         return True
 
-    def record(self, **fields: Any) -> None:
+    def record(self, **fields: str | float | None) -> None:
         """Writes one JSONL record with the given fields if a file is open."""
 
         if self._file is None:

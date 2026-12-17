@@ -32,7 +32,7 @@ import threading
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import command_manager, debug, gsettings_registry
 from .extension import Extension, RegionChange, get_translation
@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
     from .enums import ActivePresentationMode
+    from .extension_preferences import PreferenceValue
 
 _USER_EXTENSION_PACKAGE = "orca_user_extension"
 
@@ -179,7 +180,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         default={},
         summary="Settings for a user extension",
     )
-    def get_user_extension_settings(self) -> dict[str, Any]:
+    def get_user_extension_settings(self) -> dict[str, PreferenceValue]:
         """Returns settings for the extensions root path."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -862,7 +863,10 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
         source_file = ExtensionLoader._get_source_file(filepath)
         if source_file is None:
-            tokens: list[Any] = ["EXTENSION LOADER: No loadable source found for", filepath]
+            tokens: list[str | Exception] = [
+                "EXTENSION LOADER: No loadable source found for",
+                filepath,
+            ]
             debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
             return None
 

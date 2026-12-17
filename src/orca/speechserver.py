@@ -28,7 +28,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import debug, gsettings_registry, guilabels, language_utilities
 from .acss import ACSS
@@ -81,6 +81,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
     from . import input_event
+    from .acss import VoiceProperties
 
 
 class VoiceFamily(dict[str, str | None]):
@@ -173,7 +174,7 @@ class SpeechServer:
         DEFAULT_SERVER_ID: guilabels.DEFAULT_SYNTHESIZER,
     }
 
-    _ACSS_DEFAULTS: ClassVar[tuple[tuple[str, Any], ...]] = (
+    _ACSS_DEFAULTS: ClassVar[tuple[tuple[str, float | dict[str, str]], ...]] = (
         (ACSS.FAMILY, {}),
         (ACSS.RATE, 50),
         (ACSS.AVERAGE_PITCH, 5.0),
@@ -183,9 +184,9 @@ class SpeechServer:
 
     def __init__(self, server_id: str = "") -> None:
         self._id = server_id
-        self._default_voice: dict[str, Any] = {}
+        self._default_voice: VoiceProperties = {}
         self._default_voice_name: str = ""
-        self._current_voice_properties: dict[str, Any] = {}
+        self._current_voice_properties: VoiceProperties = {}
         self._current_punctuation_level: PunctuationStyle = PunctuationStyle.MOST
 
     @staticmethod
@@ -195,7 +196,7 @@ class SpeechServer:
         return ""
 
     @staticmethod
-    def get_speech_servers() -> list[Any]:
+    def get_speech_servers() -> list[SpeechServer]:
         """Returns a list of available speech servers."""
 
         return []
@@ -308,15 +309,15 @@ class SpeechServer:
     ) -> None:
         """Iterates through the given utterance_iterator, speaking each utterance."""
 
-    def set_default_voice(self, default_voice: dict[str, Any]) -> None:
+    def set_default_voice(self, default_voice: VoiceProperties) -> None:
         """Sets the default voice ACSS properties for fallback use."""
 
         self._default_voice = default_voice
 
-    def _apply_acss(self, acss: dict[str, Any] | None) -> None:
+    def _apply_acss(self, acss: ACSS | None) -> None:
         """Merges default voice with acss and stores in current voice properties."""
 
-        merged: dict[str, Any] = dict(self._default_voice)
+        merged: VoiceProperties = dict(self._default_voice)
         if acss is not None:
             merged.update(acss)
         for acss_property, default in self._ACSS_DEFAULTS:
@@ -484,7 +485,9 @@ class SpeechServer:
                 break
         return candidates, fallbacks
 
-    def _get_language_and_dialect(self, acss_family: dict[str, Any] | None) -> tuple[str, str]:
+    def _get_language_and_dialect(
+        self, acss_family: dict[str, str | None] | None
+    ) -> tuple[str, str]:
         """Returns the language and dialect from the ACSS family dictionary."""
 
         if acss_family is None:
@@ -510,7 +513,9 @@ class SpeechServer:
 
         return normalized_language, normalized_dialect
 
-    def get_language_and_dialect(self, acss_family: dict[str, Any] | None) -> tuple[str, str]:
+    def get_language_and_dialect(
+        self, acss_family: dict[str, str | None] | None
+    ) -> tuple[str, str]:
         """Returns the language and dialect from the ACSS family dictionary."""
 
         return self._get_language_and_dialect(acss_family)

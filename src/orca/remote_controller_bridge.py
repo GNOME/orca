@@ -22,7 +22,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -42,14 +42,17 @@ from . import (  # pylint: disable=no-name-in-module
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import TypeVar
+
+    _T = TypeVar("_T")
 
 
 class RemoteControllerBridge:
     """Handles requests from the D-Bus remote controller."""
 
     def run_command(
-        self, method: Callable[..., Any], arguments: dict[str, Any], is_testing: bool
-    ) -> Any:
+        self, method: Callable[..., _T], arguments: dict[str, object], is_testing: bool
+    ) -> _T:
         """Runs method with the active script and a remote controller event."""
 
         event: input_event.RemoteControllerEvent

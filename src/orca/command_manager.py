@@ -32,7 +32,7 @@ from __future__ import annotations
 import contextlib
 import time
 import weakref
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Protocol
 
 import gi
 
@@ -288,6 +288,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                     app_name=app_name,
                 )
             ) is not None:
+                assert isinstance(keys, list)
                 return keys
         if is_desktop:
             return self.get_desktop_modifier_keys()
@@ -1095,7 +1096,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 if new_kb.has_grabs():
                     added.append(key)
 
-        tokens: list[Any] = [
+        tokens = [
             "\nvvvvv",
             "COMMAND MANAGER: Grab diff:",
             reason,

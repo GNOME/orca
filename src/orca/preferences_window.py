@@ -28,7 +28,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -703,7 +703,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         msg = "PREFERENCES: Handling OK button click complete"
         debug.print_message(debug.LEVEL_ALL, msg, True)
 
-    def window_closed(self, _widget: Gtk.Widget, _event: Any) -> bool:
+    def window_closed(self, _widget: Gtk.Widget, _event: Gdk.Event) -> bool:
         """Handle window close signal by suspending events temporarily."""
 
         msg = "PREFERENCES: Window is being closed"

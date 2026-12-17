@@ -22,7 +22,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     ax_cache_manager,
@@ -435,7 +435,7 @@ class TextSelectionPresenter:
             include_end=include_end,
             unexpanded_objects=unexpanded_objects,
         )
-        tokens: list[Any] = [
+        tokens = [
             "TEXT SELECTION PRESENTER: Expanded changed document text range",
             range_start,
             range_end,

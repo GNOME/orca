@@ -26,9 +26,9 @@ import re
 import sys
 import threading
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
-from typing import Any, TextIO
+from typing import TextIO
 
 LEVEL_OFF = 10000
 LEVEL_SEVERE = 1000
@@ -49,14 +49,14 @@ class _TokenFormatter:
     """Holds the function used to turn tokens into human-consumable strings."""
 
     def __init__(self) -> None:
-        self._formatter: Callable[[Any], str] = str
+        self._formatter: Callable[[object], str] = str
 
-    def get_formatter(self) -> Callable[[Any], str]:
+    def get_formatter(self) -> Callable[[object], str]:
         """Returns the function used to turn tokens into human-consumable strings."""
 
         return self._formatter
 
-    def set_formatter(self, formatter: Callable[[Any], str]) -> None:
+    def set_formatter(self, formatter: Callable[[object], str]) -> None:
         """Sets the function used to turn tokens into human-consumable strings."""
 
         self._formatter = formatter
@@ -65,13 +65,13 @@ class _TokenFormatter:
 _token_formatter = _TokenFormatter()
 
 
-def set_token_formatter(formatter: Callable[[Any], str]) -> None:
+def set_token_formatter(formatter: Callable[[object], str]) -> None:
     """Sets the function used to turn tokens into human-consumable strings."""
 
     _token_formatter.set_formatter(formatter)
 
 
-def token_as_string(token: Any) -> str:
+def token_as_string(token: object) -> str:
     """Returns token as a human-consumable string."""
 
     return _token_formatter.get_formatter()(token)
@@ -87,7 +87,7 @@ def print_exception(level: int) -> None:
 
 def print_tokens(
     level: int,
-    tokens: list[Any],
+    tokens: Sequence[object],
     timestamp: bool = False,
     stack: bool = False,
 ) -> None:

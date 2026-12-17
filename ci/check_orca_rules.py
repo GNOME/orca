@@ -103,6 +103,7 @@ class Rule:
                     Rule._record_target(assigned, clause.target, None, node.lineno)
             else:
                 for name in Rule._names_bound_by(node):
+                    assert isinstance(node, (ast.stmt, ast.alias, ast.pattern, ast.ExceptHandler))
                     Rule._record(assigned, name, node.lineno, None)
         return assigned
 
@@ -255,17 +256,18 @@ class PrintTokensItems(Rule):
                     yield from PrintTokensItems._problems_at(node, assigned, added)
 
     @staticmethod
-    def _items_added_in(scope: ast.AST) -> dict[str, list[tuple[int, ast.AST]]]:
+    def _items_added_in(scope: ast.AST) -> dict[str, list[tuple[int, ast.expr]]]:
         """Returns the line and the item for each item added to a list in this scope."""
 
-        added: dict[str, list[tuple[int, ast.AST]]] = {}
+        added: dict[str, list[tuple[int, ast.expr]]] = {}
         for node in Rule.nodes_in(scope):
             for name, item in PrintTokensItems._items_added_by(node):
+                assert isinstance(node, (ast.Call, ast.stmt))
                 added.setdefault(name, []).append((node.lineno, item))
         return added
 
     @staticmethod
-    def _items_added_by(node: ast.AST) -> list[tuple[str, ast.AST]]:
+    def _items_added_by(node: ast.AST) -> list[tuple[str, ast.expr]]:
         """Returns the list's name and the item, for each item this node adds to a list."""
 
         if isinstance(node, ast.Call):
@@ -279,7 +281,7 @@ class PrintTokensItems(Rule):
             if node.value is None:
                 return []
             targets: list[ast.AST] = [node.target]
-            value: ast.AST = node.value
+            value: ast.expr = node.value
         elif isinstance(node, ast.Assign):
             targets = list(node.targets)
             value = node.value
@@ -297,7 +299,7 @@ class PrintTokensItems(Rule):
         return found
 
     @staticmethod
-    def _items_added_by_call(call: ast.Call) -> list[tuple[str, ast.AST]]:
+    def _items_added_by_call(call: ast.Call) -> list[tuple[str, ast.expr]]:
         """Returns the list's name and the item, for each item this call adds to a list."""
 
         if not isinstance(call.func, ast.Attribute) or not isinstance(call.func.value, ast.Name):
@@ -312,7 +314,7 @@ class PrintTokensItems(Rule):
         return []
 
     @staticmethod
-    def _items_of(values: ast.AST) -> list[ast.AST]:
+    def _items_of(values: ast.AST | None) -> list[ast.expr]:
         """Returns the items of a list written in place, or nothing if it is not one."""
 
         if isinstance(values, (ast.List, ast.Tuple)):
@@ -321,7 +323,7 @@ class PrintTokensItems(Rule):
 
     @staticmethod
     def _problems_at(
-        call: ast.Call, assigned: Assignments, added: dict[str, list[tuple[int, ast.AST]]]
+        call: ast.Call, assigned: Assignments, added: dict[str, list[tuple[int, ast.expr]]]
     ) -> Iterator[tuple[int, str]]:
         """Reports the items of this call's token list which mix text with a value."""
 
@@ -340,7 +342,7 @@ class PrintTokensItems(Rule):
                 yield from PrintTokensItems._problem_with(item)
 
     @staticmethod
-    def _problem_with(item: ast.AST) -> Iterator[tuple[int, str]]:
+    def _problem_with(item: ast.expr) -> Iterator[tuple[int, str]]:
         """Reports this item, or the items unpacked into it, if it mixes text with a value."""
 
         if isinstance(item, ast.Starred):
@@ -425,6 +427,63 @@ class ImportsOutsideTopLevel(Rule):
         return []
 
 
+class TypeAnnotations(Rule):
+    """Requires annotated functions and a specific type in place of Any."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Checks function signatures and explicit uses of Any."""
+
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                if node.returns is None:
+                    yield node.lineno, f"missing return type for {node.name}"
+                args = node.args
+                positional = [*args.posonlyargs, *args.args]
+                if positional and positional[0].arg in ("self", "cls"):
+                    positional.pop(0)
+                for arg in [*positional, *args.kwonlyargs, args.vararg, args.kwarg]:
+                    if arg and arg.annotation is None:
+                        yield arg.lineno, f"missing type for {arg.arg}"
+            elif isinstance(node, ast.alias) and node.name == "Any" and node.asname:
+                yield node.lineno, "do not alias Any"
+            if isinstance(node, (ast.expr, ast.stmt, ast.arg)) and TypeAnnotations._uses_any(node):
+                yield node.lineno, "use a specific type instead of Any"
+
+    @staticmethod
+    def _uses_any(node: ast.AST) -> bool:
+        """Checks names and quoted type expressions."""
+
+        if isinstance(node, ast.Name):
+            return node.id == "Any"
+        if isinstance(node, ast.Attribute):
+            return node.attr == "Any"
+        if isinstance(node, (ast.arg, ast.AnnAssign)):
+            annotation = node.annotation
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            annotation = node.returns
+        elif (
+            isinstance(node, ast.Call)
+            and len(node.args) == 2
+            and (
+                (isinstance(node.func, ast.Name) and node.func.id == "cast")
+                or Rule.calls(node, "cast", 2)
+            )
+        ):
+            annotation = node.args[0]
+        else:
+            return False
+        if not isinstance(annotation, ast.Constant) or not isinstance(annotation.value, str):
+            return False
+        if "Any" not in annotation.value:
+            return False
+        try:
+            expression = ast.parse(annotation.value, mode="eval")
+        except SyntaxError:
+            return False
+        return any(TypeAnnotations._uses_any(part) for part in ast.walk(expression))
+
+
 class Checker:
     """Runs every rule over the files it is given."""
 
@@ -436,6 +495,7 @@ class Checker:
             "imports-outside-top-level": ImportsOutsideTopLevel,
             "print-message-arguments": PrintMessageArguments,
             "print-tokens-items": PrintTokensItems,
+            "type-annotations": TypeAnnotations,
         }
 
     @staticmethod
@@ -448,6 +508,8 @@ class Checker:
         tree = ast.parse(source)
         found = set()
         for name, rule in Checker.rules().items():
+            if path.endswith((".py.in", ".pyi")) and rule is not TypeAnnotations:
+                continue
             breaks = [
                 (line, description)
                 for line, description in rule.check(tree)
@@ -477,9 +539,13 @@ class Checker:
 
 
 def main() -> int:
-    """Checks each file named on the command line or src/orca/*.py."""
+    """Checks the named files or all Python sources and templates in src/orca."""
 
-    paths = sys.argv[1:] or sorted(str(path) for path in pathlib.Path("src/orca").rglob("*.py"))
+    paths = sys.argv[1:] or sorted(
+        str(path)
+        for path in pathlib.Path("src/orca").rglob("*.py*")
+        if path.name.endswith((".py", ".py.in", ".pyi"))
+    )
     return 1 if Checker.check_files(paths) else 0
 
 

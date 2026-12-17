@@ -31,7 +31,7 @@ from __future__ import annotations
 
 import contextlib
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -45,6 +45,8 @@ from .help_metadata import PreferencePanelDoc
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
+
+    ControlValue = bool | int | float | str
 
 
 class CategoryListBoxRow(Gtk.ListBoxRow):
@@ -118,7 +120,7 @@ class BooleanPreferenceControl:  # pylint: disable=too-many-instance-attributes
 
     label: str
     getter: Callable[[], bool | None]
-    setter: Callable[[bool], Any]
+    setter: Callable[[bool], bool | None]
     prefs_key: str | None = None
     member_of: str | None = None
     determine_sensitivity: Callable[[], bool] | None = None
@@ -133,7 +135,7 @@ class IntRangePreferenceControl:  # pylint: disable=too-many-instance-attributes
     minimum: int
     maximum: int
     getter: Callable[[], int]
-    setter: Callable[[int], Any]
+    setter: Callable[[int], bool | None]
     prefs_key: str | None = None
     member_of: str | None = None
     determine_sensitivity: Callable[[], bool] | None = None
@@ -148,7 +150,7 @@ class FloatRangePreferenceControl:  # pylint: disable=too-many-instance-attribut
     minimum: float
     maximum: float
     getter: Callable[[], float]
-    setter: Callable[[float], Any]
+    setter: Callable[[float], bool | None]
     prefs_key: str | None = None
     member_of: str | None = None
     determine_sensitivity: Callable[[], bool] | None = None
@@ -160,9 +162,9 @@ class EnumPreferenceControl:  # pylint: disable=too-many-instance-attributes
 
     label: str
     options: list[str]
-    getter: Callable[[], Any]
-    setter: Callable[[Any], Any]
-    values: list[Any] | None = None
+    getter: Callable[[], str | int]
+    setter: Callable[..., bool | None]
+    values: Sequence[str | int] | None = None
     prefs_key: str | None = None
     member_of: str | None = None
     determine_sensitivity: Callable[[], bool] | None = None
@@ -174,7 +176,7 @@ class ColorPreferenceControl:
 
     label: str
     getter: Callable[[], str]
-    setter: Callable[[str], Any]
+    setter: Callable[[str], bool | None]
     prefs_key: str | None = None
     member_of: str | None = None
     determine_sensitivity: Callable[[], bool] | None = None
@@ -186,12 +188,12 @@ class SelectionPreferenceControl:  # pylint: disable=too-many-instance-attribute
 
     label: str
     options: list[str]
-    getter: Callable[[], Any]
-    setter: Callable[[Any], Any] | None
-    values: list[Any] | None = None
+    getter: Callable[[], str | int]
+    setter: Callable[..., bool | None] | None
+    values: Sequence[str | int] | None = None
     prefs_key: str | None = None
     member_of: str | None = None
-    get_actions_for_option: Callable[[Any], list[tuple[str, str, Callable[[], None]]]] | None = None
+    get_actions_for_option: Callable[..., list[tuple[str, str, Callable[[], None]]]] | None = None
     determine_sensitivity: Callable[[], bool] | None = None
     apply_immediately: bool = True
     tracks_changes: bool = True
@@ -364,7 +366,7 @@ class PreferencesGridBase(Gtk.Grid):
         self,
         listbox: Gtk.ListBox,
         label: str,
-        **custom_attrs: Any,
+        **custom_attrs: str,
     ) -> CategoryListBoxRow:
         """Add a category row to the categories listbox with chevron icon."""
 
@@ -484,7 +486,7 @@ class PreferencesGridBase(Gtk.Grid):
         self,
         enable_label: str | None,
         enable_getter: Callable[[], bool] | None,
-        enable_setter: Callable[[bool], Any] | None,
+        enable_setter: Callable[[bool], bool | None] | None,
         categories: list[tuple[str, str, PreferencesGridBase]],
         title_change_callback: Callable[[str], None] | None = None,
         main_title: str | None = None,
@@ -585,7 +587,7 @@ class PreferencesGridBase(Gtk.Grid):
     def _on_multipage_enable_toggled(
         self,
         switch: Gtk.Switch,
-        setter: Callable[[bool], Any],
+        setter: Callable[[bool], bool | None],
     ) -> None:
         """Handle enable switch toggle in child-grid stack."""
 
@@ -799,7 +801,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
 
         self._combo_size_group = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
         self._widget_to_control_index: dict[Gtk.Widget, int] = {}
-        self._radio_to_selection_value: dict[Gtk.RadioButton, Any] = {}
+        self._radio_to_selection_value: dict[Gtk.RadioButton, str | int] = {}
 
         self._build()
         self._initializing = False
@@ -1094,7 +1096,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
     def _create_radio_button_with_actions(
         self,
         option_label: str,
-        value: Any,
+        value: str | int,
         group: Gtk.RadioButton | None,
     ) -> RadioButtonWithActions:
         """Create a radio button for a selection option."""
@@ -1279,7 +1281,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
 
         return False
 
-    def _on_value_changed(self, widget: Gtk.Widget, *_args: Any) -> None:
+    def _on_value_changed(self, widget: Gtk.Widget, *_args: object) -> None:
         """Handle value changes in any widget."""
 
         # For radio buttons, only process the activation (not deactivation)
@@ -1413,7 +1415,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         self,
         control: SelectionPreferenceControl,
         widget: Gtk.Widget,
-    ) -> Any:
+    ) -> str | int | None:
         """Extracts the current selection value from a combo box or radio group."""
 
         if isinstance(widget, Gtk.ComboBoxText):
@@ -1426,7 +1428,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
                     return self._radio_to_selection_value[radio]
         return None
 
-    def _get_widget_value(self, control: ControlType, widget: Gtk.Widget) -> Any:
+    def _get_widget_value(self, control: ControlType, widget: Gtk.Widget) -> ControlValue | None:
         """Extracts the current value from a control's widget."""
 
         if isinstance(control, BooleanPreferenceControl):
@@ -1454,7 +1456,9 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
             else None
         )
 
-    def _get_control_value(self, control: ControlType, default: Any = None) -> Any:
+    def _get_control_value(
+        self, control: ControlType, default: ControlValue | None = None
+    ) -> ControlValue | None:
         """Return the current UI value for control, or default if it is not found."""
 
         for ctrl, widget in zip(self._controls, self._widgets, strict=True):
@@ -1462,15 +1466,16 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
                 return self._get_widget_value(control, widget)
         return default
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, ControlValue]:
         """Save all values using their setters and return a dict of changes."""
 
-        result: dict[str, Any] = {}
+        result: dict[str, ControlValue] = {}
 
         for i, control in enumerate(self._controls):
             value = self._get_widget_value(control, self._widgets[i])
             if value is not None and control.setter is not None:
-                control.setter(value)
+                setter: Callable[..., bool | None] = control.setter
+                setter(value)
                 if control.prefs_key:
                     result[control.prefs_key] = value
 
@@ -1478,7 +1483,9 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         self._write_gsettings(result, profile, app_name)
         return result
 
-    def _write_gsettings(self, result: dict[str, Any], profile: str, app_name: str) -> None:
+    def _write_gsettings(
+        self, result: dict[str, ControlValue], profile: str, app_name: str
+    ) -> None:
         """Writes this grid's settings to dconf if profile and schema are set."""
 
         if not profile or not self._gsettings_schema:

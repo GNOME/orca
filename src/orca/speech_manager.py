@@ -29,7 +29,7 @@
 from __future__ import annotations
 
 import importlib
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, cast
 
 from . import (
     command_manager,
@@ -56,6 +56,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from typing import TypeVar
 
+    from .acss import VoiceProperties
     from .command import Command, KeyboardCommand
     from .dbus_service import UInt32
     from .gsettings_registry import SettingType
@@ -110,7 +111,7 @@ class SpeechManager(Extension):
             return self._get_voice_set_properties(vtype, voice_set)
 
         lookup = gsettings_registry.get_registry().layered_lookup
-        voice: dict[str, Any] = {}
+        voice: VoiceProperties = {}
 
         established = lookup(
             self._VOICE_SCHEMA,
@@ -168,7 +169,7 @@ class SpeechManager(Extension):
             (SpeechManagerSettings.KEY_FAMILY_VARIANT, speechserver.VoiceFamily.VARIANT),
         ):
             value = lookup(self._VOICE_SCHEMA, dconf_key, "s", voice_type=vtype, app_name=app_name)
-            if value:
+            if isinstance(value, str) and value:
                 family[family_key] = value
         if family:
             voice[ACSS.FAMILY] = family
@@ -383,7 +384,7 @@ class SpeechManager(Extension):
         if gs is None:
             return ACSS({})
 
-        voice: dict[str, Any] = {}
+        voice: VoiceProperties = {}
         for key, acss_key in (
             (SpeechManagerSettings.KEY_RATE, ACSS.RATE),
             (SpeechManagerSettings.KEY_PITCH, ACSS.AVERAGE_PITCH),
@@ -736,7 +737,7 @@ class SpeechManager(Extension):
     ) -> list[tuple[str, str, str]]:
         """Returns a list of available voices for the specified language."""
 
-        tokens: list[Any] = [
+        tokens: list[str | int | default.Script | input_event.InputEvent | None] = [
             "SPEECH MANAGER: get_voices_for_language. Language:",
             language,
             "Variant:",
@@ -998,7 +999,10 @@ class SpeechManager(Extension):
                 debug.print_exception(debug.LEVEL_SEVERE)
 
         if not factory:
-            tokens: list[Any] = ["SPEECH MANAGER: Failed to import module:", module_name]
+            tokens: list[str | list[str]] = [
+                "SPEECH MANAGER: Failed to import module:",
+                module_name,
+            ]
             debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
             return None
 
@@ -1127,7 +1131,7 @@ class SpeechManager(Extension):
                 self._VOICE_SCHEMA, key, voice_set=self._active_voice_set
             )
             if found:
-                return value
+                return cast("_VoiceValue", value)
             voice = self.get_voice_set_voice(VoiceType.DEFAULT, self._active_voice_set)
             if acss_key in voice:
                 return voice[acss_key]

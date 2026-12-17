@@ -23,7 +23,7 @@
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from .extension import Extension
+    from .extension_preferences import PreferenceValue, Scalar
 
 
 class ExtensionPreferencesDialog:
@@ -52,7 +53,7 @@ class ExtensionPreferencesDialog:
         self,
         extension: Extension,
         preferences: list[ExtensionPreference],
-        initial_values: dict[str, Any] | None = None,
+        initial_values: dict[str, PreferenceValue] | None = None,
         transient_for: Gtk.Window | None = None,
     ) -> None:
         self._extension = extension
@@ -90,7 +91,7 @@ class ExtensionPreferencesDialog:
 
         return preference.kind is not ExtensionPreferenceKind.INFO
 
-    def run(self) -> dict[str, Any] | None:
+    def run(self) -> dict[str, PreferenceValue] | None:
         """Run the dialog and return staged values if accepted."""
 
         self._dialog.show_all()
@@ -99,7 +100,7 @@ class ExtensionPreferencesDialog:
         self._dialog.destroy()
         return values
 
-    def _on_parent_destroy(self, *_args: Any) -> None:
+    def _on_parent_destroy(self, *_args: Gtk.Window) -> None:
         """Responds to parent destruction by closing the dialog."""
 
         if self._dialog.get_visible():
@@ -189,7 +190,7 @@ class ExtensionPreferencesDialog:
         return max(260, min(800, self._content_height_request + 96))
 
     @staticmethod
-    def _normalize_value(pref: ExtensionPreference, value: Any) -> Any:
+    def _normalize_value(pref: ExtensionPreference, value: PreferenceValue) -> PreferenceValue:
         """Return a value supported by pref."""
 
         if pref.kind is ExtensionPreferenceKind.ENUM:
@@ -214,7 +215,7 @@ class ExtensionPreferencesDialog:
         return value
 
     @staticmethod
-    def _normalize_color(value: Any, default: Any) -> str:
+    def _normalize_color(value: PreferenceValue, default: PreferenceValue) -> str:
         """Return a valid color string."""
 
         if isinstance(value, str) and Gdk.color_parse(value) is not None:
@@ -385,8 +386,10 @@ class ExtensionPreferencesDialog:
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.SpinButton]]:
         """Create an integer row."""
 
+        value = self._values[pref.key]
+        assert isinstance(value, (str, int, float))
         adjustment = orca_gui_helpers.create_range_adjustment(
-            int(self._values[pref.key]),
+            int(value),
             int(pref.minimum if pref.minimum is not None else 0),
             int(pref.maximum if pref.maximum is not None else 100),
         )
@@ -406,9 +409,11 @@ class ExtensionPreferencesDialog:
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.Scale]]:
         """Create a float row."""
 
+        value = self._values[pref.key]
+        assert isinstance(value, (str, int, float))
         row, scale, _label = orca_gui_helpers.create_range_slider_row(
             pref.label,
-            float(self._values[pref.key]),
+            float(value),
             float(pref.minimum if pref.minimum is not None else 0.0),
             float(pref.maximum if pref.maximum is not None else 1.0),
             changed_handler=lambda widget: self._set_value(pref.key, widget.get_value()),
@@ -439,12 +444,12 @@ class ExtensionPreferencesDialog:
             ),
             label_size_group=self._label_size_group,
         )
-        values = [value for value, _label in pref.options]
+        values: list[PreferenceValue] = [value for value, _label in pref.options]
         combo.set_active(values.index(self._values[pref.key]))
         return row, (combo,)
 
     @staticmethod
-    def _get_enum_value(pref: ExtensionPreference, index: int) -> Any:
+    def _get_enum_value(pref: ExtensionPreference, index: int) -> PreferenceValue:
         """Return the enum value at index."""
 
         if 0 <= index < len(pref.options):
@@ -651,7 +656,7 @@ class ExtensionPreferencesDialog:
         self,
         pref: ExtensionPreference,
         listbox: Gtk.ListBox,
-        values: dict[str, Any],
+        values: dict[str, Scalar],
     ) -> None:
         """Populate listbox with dictionary values."""
 
@@ -694,7 +699,7 @@ class ExtensionPreferencesDialog:
         self,
         pref: ExtensionPreference,
         listbox: Gtk.ListBox,
-        values: dict[str, Any],
+        values: dict[str, Scalar],
     ) -> None:
         """Add a dictionary item."""
 
@@ -710,7 +715,7 @@ class ExtensionPreferencesDialog:
         self,
         pref: ExtensionPreference,
         listbox: Gtk.ListBox,
-        values: dict[str, Any],
+        values: dict[str, Scalar],
         key: str,
     ) -> None:
         """Edit a dictionary item."""
@@ -729,7 +734,7 @@ class ExtensionPreferencesDialog:
         self,
         pref: ExtensionPreference,
         listbox: Gtk.ListBox,
-        values: dict[str, Any],
+        values: dict[str, Scalar],
         key: str,
     ) -> None:
         """Delete a dictionary item."""
@@ -771,7 +776,7 @@ class ExtensionPreferencesDialog:
         pref: ExtensionPreference,
         key: str,
         value: str,
-        values: dict[str, Any],
+        values: dict[str, Scalar],
         current_key: str | None,
     ) -> tuple[str, str] | None:
         """Run the dictionary item editor with duplicate validation."""
@@ -1054,7 +1059,7 @@ class ExtensionPreferencesDialog:
         if relation is not None:
             relation_set.remove(relation)
 
-    def _set_value(self, key: str, value: Any) -> None:
+    def _set_value(self, key: str, value: PreferenceValue) -> None:
         """Set a staged value."""
 
         self._values[key] = value

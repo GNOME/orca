@@ -22,7 +22,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     gsettings_registry,
@@ -257,7 +257,7 @@ class SoundPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _on_multipage_enable_toggled(
         self,
         switch: Gtk.Switch,
-        setter: preferences_grid_base.Callable[[bool], preferences_grid_base.Any],
+        setter: preferences_grid_base.Callable[[bool], bool | None],
     ) -> None:
         """Handle enable switch toggle - also controls volume slider sensitivity."""
 
@@ -299,10 +299,12 @@ class SoundPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self._initializing = False
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Persist staged values."""
 
-        result: dict[str, Any] = {}
+        result: dict[str, preferences_grid_base.ControlValue] = {}
         result["enabled"] = self._presenter.get_sound_is_enabled()
         result["volume"] = self._presenter.get_sound_volume()
         result.update(self._progress_bars_grid.save_settings())

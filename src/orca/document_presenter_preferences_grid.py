@@ -29,7 +29,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import guilabels, preferences_grid_base
 from .document_presenter_settings import DocumentSettings
@@ -230,7 +230,9 @@ class NativeNavigationPreferencesGrid(preferences_grid_base.AutoPreferencesGrid)
         )
         super().__init__(guilabels.NATIVE_NAVIGATION, controls, info_message=info)
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Save settings, writing the find-results enum from the presenter."""
 
         result = super().save_settings(profile, app_name)
@@ -376,7 +378,9 @@ class DocumentPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             grid.reload()
         self._initializing = False
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Save all settings from child grids."""
 
         result = {}

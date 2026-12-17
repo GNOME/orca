@@ -26,7 +26,7 @@ import gettext
 import os
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from . import command_manager, dbus_service, debug, gsettings_registry
 from .enums import ActivePresentationMode
@@ -35,7 +35,16 @@ from .extension_preferences import ExtensionPreference, ExtensionPreferenceKind
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    import gi
+
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
+
+    from . import input_event
+    from .braille import Region
     from .command import Command
+    from .extension_preferences import PreferenceValue
+    from .scripts import default
 
 __all__ = [
     "ActivePresentationMode",
@@ -84,7 +93,7 @@ class SpeechOutput:
     """Text Orca is about to send to the active speech provider."""
 
     text: str
-    obj: Any | None = None
+    obj: Atspi.Accessible | None = None
 
 
 @dataclass(frozen=True)
@@ -111,8 +120,8 @@ class SpeechOutputResult:
 class BrailleOutput:
     """Braille regions Orca is about to display."""
 
-    regions: tuple[Any, ...] = ()
-    focused_region: Any | None = None
+    regions: tuple[Region, ...] = ()
+    focused_region: Region | None = None
 
 
 @dataclass(frozen=True)
@@ -139,7 +148,7 @@ class BrailleOutputResult:
 class RegionChange:
     """The object or region Orca moved to, and the mode responsible for the move."""
 
-    obj: Any | None
+    obj: Atspi.Accessible | None
     start_offset: int
     end_offset: int
     mode: ActivePresentationMode
@@ -180,7 +189,7 @@ class ExtensionSettings:
         return key
 
     @classmethod
-    def _unpack_setting_value(cls, value: Any) -> Any:
+    def _unpack_setting_value(cls, value: object) -> object:
         """Return a plain Python value for an extension setting."""
 
         if isinstance(value, gsettings_registry.GLib.Variant):
@@ -191,7 +200,7 @@ class ExtensionSettings:
             return [cls._unpack_setting_value(item) for item in value]
         return value
 
-    def _get_local_settings(self) -> dict[str, Any]:
+    def _get_local_settings(self) -> dict[str, PreferenceValue]:
         """Return the active profile's extension settings."""
 
         registry = gsettings_registry.get_registry()
@@ -208,7 +217,7 @@ class ExtensionSettings:
         value = self._unpack_setting_value(variant.unpack())
         return dict(value) if isinstance(value, dict) else {}
 
-    def get(self, key: str, default: Any = None) -> Any:
+    def get(self, key: str, default: PreferenceValue = None) -> PreferenceValue:
         """Return a setting value using Orca's layered settings lookup."""
 
         settings = self._unpack_setting_value(
@@ -224,7 +233,7 @@ class ExtensionSettings:
             return default
         return settings.get(self._validate_key(key), default)
 
-    def set(self, key: str, value: Any) -> bool:
+    def set(self, key: str, value: PreferenceValue) -> bool:
         """Persist a setting value in the active profile."""
 
         settings = self._get_local_settings()
@@ -254,10 +263,12 @@ class ExtensionSettings:
 class _UserExtensionCommandFunction:
     """Adapts a parameterless user-extension function to Orca's command API."""
 
-    def __init__(self, function: Callable[..., Any]) -> None:
+    def __init__(self, function: Callable[[], bool]) -> None:
         self._function = function
 
-    def __call__(self, _script: object, _event: object) -> Any:
+    def __call__(
+        self, _script: default.Script | None, _event: input_event.InputEvent | None
+    ) -> bool:
         return self._function()
 
 
@@ -317,7 +328,7 @@ class Extension:
 
         commands = self._get_commands()
         if not commands:
-            tokens: list[Any] = ["EXTENSION:", self.module_name, "No commands to register."]
+            tokens: list[str | int] = ["EXTENSION:", self.module_name, "No commands to register."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return
 
@@ -388,7 +399,7 @@ class Extension:
         """Called when Orca is shutting down."""
 
     @staticmethod
-    def _wrap_function(func: Callable[..., Any]) -> Callable[..., Any]:
+    def _wrap_function(func: Callable[..., bool]) -> Callable[..., bool]:
         """Wraps a user extension method so it accepts and discards script and event."""
 
         if isinstance(func, _UserExtensionCommandFunction):

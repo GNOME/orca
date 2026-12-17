@@ -26,7 +26,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -53,7 +53,7 @@ class OrcaNavListGUI:
         self,
         title: str,
         column_headers: list[str],
-        rows: list[tuple[Any, ...]],
+        rows: list[tuple[Atspi.Accessible | int | str, ...]],
         selected_row: int,
     ) -> None:
         """Initialize the navigation list GUI."""
@@ -74,7 +74,7 @@ class OrcaNavListGUI:
         self,
         title: str,
         column_headers: list[str],
-        rows: list[tuple[Any, ...]],
+        rows: list[tuple[Atspi.Accessible | int | str, ...]],
         selected_row: int,
     ) -> Gtk.Dialog:
         """Create the navigation list dialog."""
@@ -193,7 +193,7 @@ class OrcaNavListGUI:
 def show_ui(
     title: str = "",
     column_headers: list[str] | None = None,
-    rows: list[tuple[Any, ...]] | None = None,
+    rows: list[tuple[Atspi.Accessible | int | str, ...]] | None = None,
     selected_row: int = 0,
 ) -> None:
     """Show the navigation list UI."""

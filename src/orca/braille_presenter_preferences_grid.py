@@ -25,7 +25,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import gsettings_registry, guilabels, preferences_grid_base
 from .braille_presenter_settings import (
@@ -127,7 +127,9 @@ class BrailleVerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid)
 
         super().__init__(guilabels.VERBOSITY, controls)
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Save settings, writing enum values for verbosity and rolename style."""
 
         result = super().save_settings(profile, app_name)
@@ -412,7 +414,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
     def _contracted_enabled(self) -> bool:
         """Check if contracted braille is enabled in the UI."""
 
-        return self._get_control_value(self._enable_contracted_control, True)
+        return bool(self._get_control_value(self._enable_contracted_control, True))
 
 
 class BrailleFlashMessagesPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
@@ -515,7 +517,9 @@ class BrailleFlashMessagesPreferencesGrid(preferences_grid_base.AutoPreferencesG
 
         return not self._get_control_value(self._flash_persistent_control, False)
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Persist staged values, including flash-message-duration in milliseconds."""
 
         result = super().save_settings(profile, app_name)
@@ -833,11 +837,13 @@ class BraillePreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._osd_grid.reload()
         self._initializing = False
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Persist staged values."""
 
         assert self._multipage_enable_switch is not None
-        result: dict[str, Any] = {}
+        result: dict[str, preferences_grid_base.ControlValue] = {}
         result[BrailleSettings.KEY_ENABLED] = self._multipage_enable_switch.get_active()
         result.update(self._verbosity_grid.save_settings())
         result.update(self._display_settings_grid.save_settings())

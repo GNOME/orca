@@ -24,7 +24,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 from dasbus.connection import SessionMessageBus
@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from dasbus.client.proxy import InterfaceProxy
+    from dasbus.signal import Signal
 
 
 class _ClipboardManagerBase:
@@ -77,7 +78,7 @@ class _ClipboardManagerBase:
 
         return ""
 
-    def _on_contents_changed(self, *args: tuple[Any, ...], **kwargs: dict[str, Any]) -> None:
+    def _on_contents_changed(self, *args: object, **kwargs: object) -> None:
         """Notifies the registered callback that the contents changed."""
 
         tokens = [self._name, ": Contents changed.", args, kwargs]
@@ -152,7 +153,7 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
         self._bus: SessionMessageBus | None = None
         self._gpaste_proxy: InterfaceProxy | None = None
         self._props_proxy: InterfaceProxy | None = None
-        self._signal_subscription: Any | None = None
+        self._signal_subscription: Signal | None = None
         self._original_active_state: bool | None = None
 
     def _set_active(self, active: bool) -> None:
@@ -329,7 +330,7 @@ class _ClipboardManagerKlipper(_ClipboardManagerBase):
         super().__init__("KLIPPER", change_callback)
         self._bus: SessionMessageBus | None = None
         self._klipper_proxy: InterfaceProxy | None = None
-        self._signal_subscription: Any | None = None
+        self._signal_subscription: Signal | None = None
 
     def connect(self) -> None:
         """Connects to the clipboard manager."""

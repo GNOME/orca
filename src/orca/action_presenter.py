@@ -23,7 +23,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -220,7 +220,7 @@ class ActionList(Gtk.Window):
         if action_name:
             self.on_option_selected(action_name)
 
-    def _on_hidden(self, *_args: tuple[Any, ...]) -> None:
+    def _on_hidden(self, *_args: Gtk.Widget) -> None:
         """Handler for the 'destroy' window signal"""
 
         msg = "ACTION PRESENTER: ActionList destroyed"

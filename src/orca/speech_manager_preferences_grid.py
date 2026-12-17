@@ -29,7 +29,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -57,9 +57,10 @@ from .speechserver import CapitalizationStyle, PunctuationStyle
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from .acss import VoiceProperties
     from .speech_manager import SpeechManager
 
-    _VoiceSettings = dict[str, dict[str, Any]]
+    _VoiceSettings = dict[str, VoiceProperties]
 
 
 # pylint: disable-next=too-many-instance-attributes
@@ -705,49 +706,59 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._manager.update_capitalization_style()
         self._has_unsaved_changes = True
 
-    def _on_speak_numbers_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_speak_numbers_toggled(self, switch: Gtk.Switch, _state: GObject.ParamSpec) -> None:
         """Handle speak numbers as digits switch change."""
         if self._initializing:
             return
         self._manager.set_speak_numbers_as_digits(switch.get_active())
         self._has_unsaved_changes = True
 
-    def _on_use_color_names_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_use_color_names_toggled(self, switch: Gtk.Switch, _state: GObject.ParamSpec) -> None:
         """Handle use color names switch change."""
         if self._initializing:
             return
         self._manager.set_use_color_names(switch.get_active())
         self._has_unsaved_changes = True
 
-    def _on_enable_pause_breaks_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_enable_pause_breaks_toggled(
+        self, switch: Gtk.Switch, _state: GObject.ParamSpec
+    ) -> None:
         """Handle enable pause breaks switch change."""
         if self._initializing:
             return
         self._manager.set_insert_pauses_between_utterances(switch.get_active())
         self._has_unsaved_changes = True
 
-    def _on_use_pronunciation_dict_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_use_pronunciation_dict_toggled(
+        self, switch: Gtk.Switch, _state: GObject.ParamSpec
+    ) -> None:
         """Handle use pronunciation dictionary switch change."""
         if self._initializing:
             return
         self._manager.set_use_pronunciation_dictionary(switch.get_active())
         self._has_unsaved_changes = True
 
-    def _on_auto_language_switching_content_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_auto_language_switching_content_toggled(
+        self, switch: Gtk.Switch, _state: GObject.ParamSpec
+    ) -> None:
         """Handle auto language switching for document content switch change."""
         if self._initializing:
             return
         self._manager.set_auto_language_switching(switch.get_active())
         self._has_unsaved_changes = True
 
-    def _on_auto_language_switching_ui_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_auto_language_switching_ui_toggled(
+        self, switch: Gtk.Switch, _state: GObject.ParamSpec
+    ) -> None:
         """Handle auto language switching for UI elements switch change."""
         if self._initializing:
             return
         self._manager.set_auto_language_switching_ui(switch.get_active())
         self._has_unsaved_changes = True
 
-    def _on_only_switch_configured_languages_toggled(self, switch: Gtk.Switch, _state: Any) -> None:
+    def _on_only_switch_configured_languages_toggled(
+        self, switch: Gtk.Switch, _state: GObject.ParamSpec
+    ) -> None:
         """Handle only-switch-configured-languages switch change."""
         if self._initializing:
             return
@@ -1159,7 +1170,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _default_voice_set_config(self, lang_code: str) -> ACSS:
         """Returns a complete default voice config for a newly created voice set."""
 
-        props: dict[str, Any] = {
+        props: VoiceProperties = {
             ACSS.RATE: ACSS.settings[ACSS.RATE],
             ACSS.AVERAGE_PITCH: ACSS.settings[ACSS.AVERAGE_PITCH],
             ACSS.PITCH_RANGE: ACSS.settings[ACSS.PITCH_RANGE],
@@ -1293,7 +1304,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         combo_size_group = orca_gui_helpers.create_horizontal_size_group()
 
         available_languages = self._voices_grid.get_available_languages()
-        person_choices: list[dict[str, Any]] = []
+        person_choices: list[speechserver.VoiceFamily] = []
 
         voice_lang_row, voice_lang_combo, _vl_label = orca_gui_helpers.create_combo_box_text_row(
             guilabels.VOICE_LANGUAGE,
@@ -1403,7 +1414,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         )
         voice_listbox.add_row_with_widget(vol_row, vol_scale)
 
-        def update_live_voice(*_args: Any) -> None:
+        def update_live_voice(*_args: Gtk.Widget) -> None:
             active = person_combo.get_active()
             if not 0 <= active < len(person_choices):
                 return
@@ -1430,7 +1441,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         def on_response(dlg: Gtk.Dialog, response_id: int) -> None:
             confirmed = response_id not in (Gtk.ResponseType.CANCEL, Gtk.ResponseType.DELETE_EVENT)
             if confirmed:
-                props: dict[str, Any] = {
+                props: VoiceProperties = {
                     ACSS.RATE: int(rate_scale.get_value()),
                     ACSS.AVERAGE_PITCH: pitch_scale.get_value(),
                     ACSS.PITCH_RANGE: pr_scale.get_value(),
@@ -1450,7 +1461,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             self._manager.restore_live_voices(self._voices_grid.get_changed_voices())
             dlg.destroy()
 
-        def on_parent_destroy(*_args: Any) -> None:
+        def on_parent_destroy(*_args: Gtk.Window) -> None:
             if dialog.get_property("visible"):
                 dialog.response(Gtk.ResponseType.DELETE_EVENT)
 
@@ -1460,7 +1471,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         dialog.show_all()  # pylint: disable=no-member
         ok_button.grab_default()
 
-    def save_settings(self) -> dict[str, Any]:
+    def save_settings(self) -> dict[str, ACSS]:
         """Writes staged voice set changes to dconf."""
 
         registry = gsettings_registry.get_registry()

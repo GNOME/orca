@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 import unicodedata
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     ax_event_synthesizer,
@@ -367,8 +367,8 @@ class SayAllPresenter(Extension):
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
         next_obj: Atspi.Accessible | None = None,
-    ) -> Generator[list[speechserver.SayAllContext | ACSS], None, None]:
-        """Yields [SayAllContext, ACSS] pairs for each content item."""
+    ) -> Generator[tuple[speechserver.SayAllContext, ACSS], None, None]:
+        """Yields (SayAllContext, ACSS) pairs for each content item."""
 
         assert self._script is not None
 
@@ -453,13 +453,13 @@ class SayAllPresenter(Extension):
                     context.start_offset,
                     context.end_offset,
                 )
-                yield [context, voice]
+                yield context, voice
 
     def _say_all_iter(
         self,
         obj: Atspi.Accessible,
         offset: int | None = None,
-    ) -> Generator[list[speechserver.SayAllContext | ACSS], None, None]:
+    ) -> Generator[tuple[speechserver.SayAllContext, ACSS], None, None]:
         """A generator used by Say All."""
 
         assert self._script is not None, "Script must be set before calling _say_all_iter."
@@ -515,7 +515,7 @@ class SayAllPresenter(Extension):
 
             if self.get_only_speak_displayed_text():
                 if (result := self._build_displayed_text_context(filtered)) is not None:
-                    yield list(result)
+                    yield result
             else:
                 yield from self._generate_speech_contexts(filtered, next_obj)
 
@@ -1005,7 +1005,7 @@ class SayAllPresenter(Extension):
         try:
             style = SayAllStyle[value.upper()]
         except KeyError:
-            tokens: list[Any] = ["SAY ALL PRESENTER: Invalid style:", value]
+            tokens: list[str | int] = ["SAY ALL PRESENTER: Invalid style:", value]
             debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
             return False
 

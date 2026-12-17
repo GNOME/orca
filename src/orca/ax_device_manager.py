@@ -26,7 +26,7 @@
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -81,9 +81,9 @@ class AXDeviceManager:
 
     def start_key_watcher(
         self,
-        on_pressed: Callable[..., Any],
-        on_released: Callable[..., Any],
-        legacy_callback: Callable[..., Any],
+        on_pressed: Callable[[Atspi.Device, int, int, int, str], None],
+        on_released: Callable[[Atspi.Device, int, int, int, str], None],
+        legacy_callback: Callable[[Atspi.Device, bool, int, int, int, str], bool],
     ) -> None:
         """Connects key event handlers to the device."""
 
@@ -142,7 +142,9 @@ class AXDeviceManager:
 
         return bool(caps & Atspi.DeviceCapability.POINTER_MONITOR)
 
-    def start_pointer_watcher(self, on_pointer_moved: Callable[..., Any]) -> None:
+    def start_pointer_watcher(
+        self, on_pointer_moved: Callable[[Atspi.Device, Atspi.Accessible, int, int], None]
+    ) -> None:
         """Connects a pointer-moved signal handler to the device."""
 
         self._ensure_allowed_call("start_pointer_watcher")

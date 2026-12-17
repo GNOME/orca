@@ -30,7 +30,7 @@ import gc
 import queue
 import threading
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from gi.repository import GLib
 
@@ -41,10 +41,13 @@ from .ssml import SSML, SSMLCapabilities
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from typing import ClassVar
+    from typing import ClassVar, ParamSpec, TypeVar
 
     from . import input_event
     from .speechserver import VoiceFamily
+
+    _P = ParamSpec("_P")
+    _T = TypeVar("_T")
 
 try:
     import speechd
@@ -85,8 +88,8 @@ class SpeechServer(speechserver.SpeechServer):
 
     def __init__(self, server_id: str) -> None:
         super().__init__(server_id)
-        self._client: Any = None
-        self._probe_client: Any = None
+        self._client: speechd.SSIPClient | None = None
+        self._probe_client: speechd.SSIPClient | None = None
         self._probe_pending: bool = False
         self._output_module: str | None = None
         self._current_synthesis_voice: str | None = None
@@ -203,7 +206,9 @@ class SpeechServer(speechserver.SpeechServer):
         self._client.set_punctuation(mode)
         self._applied_punctuation_level = level
 
-    def _send_command(self, command: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
+    def _send_command(
+        self, command: Callable[_P, _T], *args: _P.args, **kwargs: _P.kwargs
+    ) -> _T | None:
         try:
             return command(*args, **kwargs)
         except speechd.SSIPCommunicationError:
@@ -245,7 +250,7 @@ class SpeechServer(speechserver.SpeechServer):
         volume = int(20 * max(0, min(10, acss_volume)) - 100)
         self._send_command(self._client.set_volume, volume)
 
-    def _set_family(self, acss_family: dict[str, Any] | None) -> None:
+    def _set_family(self, acss_family: dict[str, str | None] | None) -> None:
         if self._client is None:
             return
 
@@ -308,7 +313,7 @@ class SpeechServer(speechserver.SpeechServer):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-    def _apply_acss(self, acss: dict[str, Any] | None) -> None:
+    def _apply_acss(self, acss: ACSS | None) -> None:
         super()._apply_acss(acss)
         self._apply_voice_to_backend()
         punctuation = acss.get(ACSS.PUNCTUATIONS) if acss else None
@@ -331,7 +336,9 @@ class SpeechServer(speechserver.SpeechServer):
         self._set_pitch_range(current.get(ACSS.PITCH_RANGE, 5.0))
         self._set_volume(current.get(ACSS.GAIN, 10.0))
 
-    def _speak(self, text: str, acss: dict[str, Any] | None, **kwargs: Any) -> None:
+    def _speak(
+        self, text: str, acss: ACSS | None, **kwargs: Callable[[str, str | None], None] | list[str]
+    ) -> None:
         if isinstance(text, ACSS):
             text = ""
 
@@ -344,7 +351,7 @@ class SpeechServer(speechserver.SpeechServer):
 
     def _say_all(
         self,
-        iterator: Iterator[tuple[speechserver.SayAllContext, dict[str, Any]]],
+        iterator: Iterator[tuple[speechserver.SayAllContext, ACSS]],
         orca_callback: Callable[[speechserver.SayAllContext, int], None],
     ) -> bool:
         """Process another sayAll chunk.
@@ -424,7 +431,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         return self._build_voice_families(voices)
 
-    def speak(self, text: str | None = None, acss: dict[str, Any] | None = None) -> None:
+    def speak(self, text: str | None = None, acss: ACSS | None = None) -> None:
         if not text:
             return
 
@@ -450,7 +457,7 @@ class SpeechServer(speechserver.SpeechServer):
 
     def say_all(
         self,
-        utterance_iterator: Iterator[tuple[speechserver.SayAllContext, dict[str, Any]]],
+        utterance_iterator: Iterator[tuple[speechserver.SayAllContext, ACSS]],
         progress_callback: Callable[[speechserver.SayAllContext, int], None],
     ) -> None:
         """Iterates through the given utterance_iterator, speaking each utterance."""
@@ -460,7 +467,7 @@ class SpeechServer(speechserver.SpeechServer):
     def speak_character(
         self,
         character: str,
-        acss: dict[str, Any] | None = None,
+        acss: ACSS | None = None,
         cap_style: CapitalizationStyle | None = None,
     ) -> None:
         """Speaks character."""
@@ -491,7 +498,7 @@ class SpeechServer(speechserver.SpeechServer):
     def speak_key_event(
         self,
         event: input_event.KeyboardEvent,
-        acss: dict[str, Any] | None = None,
+        acss: ACSS | None = None,
     ) -> None:
         """Speaks event."""
 
@@ -537,7 +544,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         cache_key = (language, dialect, variant, maximum)
         if cache_key in self._voice_families_cache:
-            tokens: list[Any] = [
+            tokens: list[str | float | Exception | None] = [
                 "SPEECH DISPATCHER: Returning cached result for language='",
                 language,
                 "' dialect='",
@@ -725,7 +732,10 @@ class SpeechServer(speechserver.SpeechServer):
 
     def reset(self) -> None:
         try:
-            tokens: list[Any] = ["SPEECH DISPATCHER: Resetting server", self._id]
+            tokens: list[str | Exception] = [
+                "SPEECH DISPATCHER: Resetting server",
+                self._id,
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             if self._client is not None:
                 self._client.close()
@@ -751,7 +761,7 @@ class SpeechServer(speechserver.SpeechServer):
         if self._client is None:
             return ()
         try:
-            return self._send_command(self._client.list_output_modules)
+            return self._send_command(self._client.list_output_modules) or ()
         except AttributeError:
             return ()
         except speechd.SSIPCommandError:
@@ -763,7 +773,8 @@ class SpeechServer(speechserver.SpeechServer):
         voice_name = self._current_synthesis_voice or self._default_voice_name
         language = ""
         try:
-            language = self._send_command(self._client.get_language)
+            if self._client is not None:
+                language = self._send_command(self._client.get_language) or ""
         except (AttributeError, speechd.SSIPCommandError) as error:
             tokens = ["SPEECH DISPATCHER: Error getting language:", error]
             debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
@@ -783,7 +794,7 @@ class SpeechServer(speechserver.SpeechServer):
     def set_voice_family(self, family: VoiceFamily) -> None:
         """Sets the voice family to family VoiceFamily dictionary."""
 
-        if not family:
+        if not family or self._client is None:
             return
 
         voice_name = family.get(speechserver.VoiceFamily.NAME, "")

@@ -26,7 +26,7 @@ from __future__ import annotations
 import faulthandler
 import os
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -123,7 +123,7 @@ class DebuggingToolsManager(Extension):
     def _get_running_applications_as_token_iter(
         self,
         is_command_line: bool,
-    ) -> Generator[list[Any], None, None]:
+    ) -> Generator[list[str | int], None, None]:
         """Generator providing tokens with basic details about the running accessible apps."""
 
         applications = AXUtilities.get_all_applications(is_debug=True)

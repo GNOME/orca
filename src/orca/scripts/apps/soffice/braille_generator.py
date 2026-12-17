@@ -23,7 +23,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import braille, braille_generator, debug
 from orca.ax_object import AXObject
@@ -64,14 +64,14 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return wrapper
 
     @log_generator_output
-    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[str]:
         if self._script.utilities.is_document(obj):
             return []
 
         return super()._generate_accessible_role(obj)
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[str]:
         if AXUtilities.is_table_cell_or_header(obj) and self._script.utilities.in_document_content(
             obj
         ):
@@ -80,7 +80,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_accessible_name(obj)
 
     @log_generator_output
-    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[str]:
         result = super()._generate_text_content(obj)
         if result or not AXUtilities.is_table_cell_or_header(obj) or AXUtilities.is_editable(obj):
             return result
@@ -95,7 +95,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return [" ".join(paragraphs)] if paragraphs else []
 
     @log_generator_output
-    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[braille.Region]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_table_cell_contents(obj)
 

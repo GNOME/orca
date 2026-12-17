@@ -21,7 +21,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import debug, speech_generator
 
@@ -33,6 +33,8 @@ if TYPE_CHECKING:
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
+
+    from orca.speech_generator import SpeechItem
 
     from . import script
 
@@ -59,11 +61,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return wrapper
 
     @log_generator_output
-    def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         cell = self._script.utilities.get_expander_cell_for(obj) or obj
         return super()._generate_state_expanded(cell)
 
     @log_generator_output
-    def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         cell = self._script.utilities.get_expander_cell_for(obj) or obj
         return super()._generate_number_of_children(cell)

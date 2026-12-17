@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import os
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     braille,
@@ -713,7 +713,7 @@ class BraillePresenter(Extension):
 
     def generate_state_indicator(
         self, script: default.Script, obj: Atspi.Accessible
-    ) -> list[str | braille.Region]:
+    ) -> list[str] | list[braille.Region]:
         """Generates braille for an object's state with the current settings."""
 
         context = self._build_generator_context()
@@ -772,7 +772,10 @@ class BraillePresenter(Extension):
     ) -> BrailleOutputResult | None:
         """Calls a braille output handler and validates the result."""
 
-        tokens: list[Any] = ["BRAILLE OUTPUT HOOK: Calling extension:", handler.module_name]
+        tokens: list[str | Exception] = [
+            "BRAILLE OUTPUT HOOK: Calling extension:",
+            handler.module_name,
+        ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         try:

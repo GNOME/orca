@@ -25,8 +25,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 import gi
 
 gi.require_version("Atspi", "2.0")
@@ -103,7 +101,9 @@ class _AXTableCache:
             self, self.PRESENTABLE_ROW_COUNT
         )
 
-    def get_caption(self, table: Atspi.Accessible) -> Any:
+    def get_caption(
+        self, table: Atspi.Accessible
+    ) -> Atspi.Accessible | ax_cache_manager.CacheMiss | None:
         """Returns the cached caption result for table."""
 
         if self._captions_cache is None:
@@ -117,7 +117,9 @@ class _AXTableCache:
         if self._captions_cache is not None:
             self._captions_cache.put(ax_cache_manager.get_object_key(table), caption)
 
-    def get_physical_column_count(self, table: Atspi.Accessible) -> Any:
+    def get_physical_column_count(
+        self, table: Atspi.Accessible
+    ) -> int | ax_cache_manager.CacheMiss:
         """Returns the cached physical column count for table."""
 
         if self._physical_column_count_cache is None:
@@ -132,7 +134,7 @@ class _AXTableCache:
         if self._physical_column_count_cache is not None:
             self._physical_column_count_cache.put(ax_cache_manager.get_object_key(table), count)
 
-    def get_physical_row_count(self, table: Atspi.Accessible) -> Any:
+    def get_physical_row_count(self, table: Atspi.Accessible) -> int | ax_cache_manager.CacheMiss:
         """Returns the cached physical row count for table."""
 
         if self._physical_row_count_cache is None:
@@ -147,7 +149,9 @@ class _AXTableCache:
         if self._physical_row_count_cache is not None:
             self._physical_row_count_cache.put(ax_cache_manager.get_object_key(table), count)
 
-    def get_presentable_column_count(self, table: Atspi.Accessible) -> Any:
+    def get_presentable_column_count(
+        self, table: Atspi.Accessible
+    ) -> int | ax_cache_manager.CacheMiss | None:
         """Returns the cached presentable column count for table."""
 
         if self._presentable_column_count_cache is None:
@@ -162,7 +166,9 @@ class _AXTableCache:
         if self._presentable_column_count_cache is not None:
             self._presentable_column_count_cache.put(ax_cache_manager.get_object_key(table), count)
 
-    def get_presentable_row_count(self, table: Atspi.Accessible) -> Any:
+    def get_presentable_row_count(
+        self, table: Atspi.Accessible
+    ) -> int | ax_cache_manager.CacheMiss | None:
         """Returns the cached presentable row count for table."""
 
         if self._presentable_row_count_cache is None:
@@ -177,7 +183,9 @@ class _AXTableCache:
         if self._presentable_row_count_cache is not None:
             self._presentable_row_count_cache.put(ax_cache_manager.get_object_key(table), count)
 
-    def get_presentable_spans(self, cell: Atspi.Accessible) -> Any:
+    def get_presentable_spans(
+        self, cell: Atspi.Accessible
+    ) -> tuple[str | None, str | None] | ax_cache_manager.CacheMiss:
         """Returns cached presentable cell spans."""
 
         if self._presentable_spans_cache is None:
@@ -193,7 +201,9 @@ class _AXTableCache:
         if self._presentable_spans_cache is not None:
             self._presentable_spans_cache.put(ax_cache_manager.get_object_key(cell), spans)
 
-    def get_physical_spans_from_table(self, cell: Atspi.Accessible) -> Any:
+    def get_physical_spans_from_table(
+        self, cell: Atspi.Accessible
+    ) -> tuple[int, int] | ax_cache_manager.CacheMiss:
         """Returns cached cell spans from the Table interface."""
 
         if self._physical_spans_from_table_cache is None:
@@ -208,7 +218,9 @@ class _AXTableCache:
         if self._physical_spans_from_table_cache is not None:
             self._physical_spans_from_table_cache.put(ax_cache_manager.get_object_key(cell), spans)
 
-    def get_physical_spans_from_cell(self, cell: Atspi.Accessible) -> Any:
+    def get_physical_spans_from_cell(
+        self, cell: Atspi.Accessible
+    ) -> tuple[int, int] | ax_cache_manager.CacheMiss:
         """Returns cached cell spans from the TableCell interface."""
 
         if self._physical_spans_from_cell_cache is None:
@@ -223,7 +235,9 @@ class _AXTableCache:
         if self._physical_spans_from_cell_cache is not None:
             self._physical_spans_from_cell_cache.put(ax_cache_manager.get_object_key(cell), spans)
 
-    def get_physical_coordinates_from_table(self, cell: Atspi.Accessible) -> Any:
+    def get_physical_coordinates_from_table(
+        self, cell: Atspi.Accessible
+    ) -> tuple[int, int] | ax_cache_manager.CacheMiss:
         """Returns cached cell coordinates from the Table interface."""
 
         if self._physical_coordinates_from_table_cache is None:
@@ -242,7 +256,9 @@ class _AXTableCache:
                 ax_cache_manager.get_object_key(cell), coordinates
             )
 
-    def get_physical_coordinates_from_cell(self, cell: Atspi.Accessible) -> Any:
+    def get_physical_coordinates_from_cell(
+        self, cell: Atspi.Accessible
+    ) -> tuple[int, int] | ax_cache_manager.CacheMiss:
         """Returns cached cell coordinates from the TableCell interface."""
 
         if self._physical_coordinates_from_cell_cache is None:
@@ -261,7 +277,9 @@ class _AXTableCache:
                 ax_cache_manager.get_object_key(cell), coordinates
             )
 
-    def get_presentable_coordinates(self, cell: Atspi.Accessible) -> Any:
+    def get_presentable_coordinates(
+        self, cell: Atspi.Accessible
+    ) -> tuple[str | None, str | None] | ax_cache_manager.CacheMiss:
         """Returns cached cell coordinates exposed as attributes."""
 
         if self._presentable_coordinates_cache is None:

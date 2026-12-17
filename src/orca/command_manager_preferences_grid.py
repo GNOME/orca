@@ -29,13 +29,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 import gi
 
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GLib, Gtk  # pylint: disable=no-name-in-module
+from gi.repository import Gdk, GLib, GObject, Gtk  # pylint: disable=no-name-in-module
 
 from . import (
     ax_device_manager,
@@ -749,11 +749,11 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self,
         profile: str = "",
         app_name: str = "",
-    ) -> tuple[dict[str, int | list[str]], dict[str, list[list[Any]]]]:
+    ) -> tuple[dict[str, int | list[str]], dict[str, list[list[str]]]]:
         """Save settings and return (general_settings, keybindings) tuple."""
 
         general: dict[str, int | list[str]] = {}
-        bindings: dict[str, list[list[Any]]] = {}
+        bindings: dict[str, list[list[str]]] = {}
 
         layout_value = self._manager.get_keyboard_layout_value()
         if self.keyboard_layout_combo is not None:
@@ -912,7 +912,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 keys.extend(key_names)
         return keys
 
-    def _on_modifier_switch_toggled(self, switch: Gtk.Switch, _pspec: Any) -> None:
+    def _on_modifier_switch_toggled(self, switch: Gtk.Switch, _pspec: GObject.ParamSpec) -> None:
         """Handle modifier key switch toggles."""
 
         if self._initializing:

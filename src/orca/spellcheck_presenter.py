@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import (
     dbus_service,
@@ -507,7 +507,7 @@ class SpellCheckPresenter:
 
         if self._widgets is None or self._state.completion_announced:
             reason = "Not active" if self._widgets is None else "Completion already announced"
-            tokens: list[Any] = [
+            tokens: list[str | int] = [
                 "SPELL CHECK PRESENTER:",
                 reason,
                 "; not checking for error change",
@@ -621,7 +621,7 @@ class SpellCheckPresenter:
 
         error_text = AXText.get_all_text(self._widgets.error_widget)
         if error_text and word in error_text and len(error_text.split()) > 1:
-            tokens: list[Any] = ["SPELL CHECK PRESENTER: Using error widget text as context"]
+            tokens: list[str | int] = ["SPELL CHECK PRESENTER: Using error widget text as context"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return error_text
 

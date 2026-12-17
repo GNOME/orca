@@ -21,7 +21,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import debug, messages, speech_generator, table_navigator
 from orca.ax_object import AXObject
@@ -37,6 +37,8 @@ if TYPE_CHECKING:
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
+
+    from orca.speech_generator import SpeechItem
 
     from . import script
 
@@ -63,7 +65,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return wrapper
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if AXUtilities.is_table_cell_or_header(obj) and self._script.utilities.in_document_content(
             obj
         ):
@@ -72,7 +74,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_accessible_name(obj)
 
     @log_generator_output
-    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_text_content(obj)
         if result or not AXUtilities.is_table_cell_or_header(obj) or AXUtilities.is_editable(obj):
             return result
@@ -84,7 +86,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_text_line(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_line(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if AXUtilities.is_combo_box(obj):
             if entry := AXUtilities.get_text_input(obj):
                 return super()._generate_text_line(entry)
@@ -96,14 +98,14 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if AXObject.supports_text(obj):
             text = AXText.get_line_at_offset(obj)[0]
             if not text:
-                result: list[Any] = [messages.BLANK]
+                result: list[SpeechItem] = [messages.BLANK]
                 result.extend(self.voice(string=text, obj=obj))
                 return result
 
         return super()._generate_text_line(obj)
 
     @log_generator_output
-    def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Treat toggle buttons in the toolbar specially. This is so we can
         have more natural sounding speech such as "bold on", "bold off", etc."""
 
@@ -114,13 +116,13 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return super()._generate_state_pressed(obj)
 
         if AXUtilities.is_checked(obj):
-            result: list[Any] = [messages.ON]
+            result: list[SpeechItem] = [messages.ON]
         else:
             result = [messages.OFF]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
-    def _generate_too_long(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_too_long(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Returns speech for characters that extend beyond the cell's rect."""
 
         if self._only_speak_displayed_text():
@@ -130,12 +132,12 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not too_long_count:
             return []
 
-        result: list[Any] = [messages.characters_too_long(too_long_count)]
+        result: list[SpeechItem] = [messages.characters_too_long(too_long_count)]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._is_say_all():
             return []
 
@@ -176,7 +178,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if AXUtilities.is_spreadsheet_cell(
             obj,
         ) and AXUtilities.is_document_panel(AXObject.get_parent(self._get_prior_obj())):
@@ -185,7 +187,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_new_ancestors(obj)
 
     @log_generator_output
-    def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if AXUtilities.is_spreadsheet_cell(self._get_prior_obj()):
             return []
 

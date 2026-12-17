@@ -24,10 +24,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    Scalar = str | bool | int | float
+    PreferenceValue = Scalar | list[str] | dict[str, Scalar] | None
 
 
 class ExtensionPreferenceKind(Enum):
@@ -51,11 +54,11 @@ class ExtensionPreference:
 
     key: str
     label: str
-    default: Any
+    default: PreferenceValue
     kind: ExtensionPreferenceKind
     minimum: int | float | None = None
     maximum: int | float | None = None
-    options: tuple[tuple[Any, str], ...] = ()
+    options: tuple[tuple[Scalar, str], ...] = ()
     key_label: str = ""
     item_validator: Callable[[str], bool] | None = None
     item_error: str = ""
@@ -132,8 +135,8 @@ class ExtensionPreference:
         cls,
         key: str,
         label: str,
-        options: tuple[tuple[Any, str], ...],
-        default: Any,
+        options: tuple[tuple[Scalar, str], ...],
+        default: PreferenceValue,
     ) -> ExtensionPreference:
         """Return an enumerated preference."""
 

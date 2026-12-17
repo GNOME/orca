@@ -46,8 +46,14 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Self
 
-# Internal miss sentinel for callers that need to distinguish a cache miss from cached None.
-MISSING = object()
+
+class CacheMiss(Enum):
+    """Distinguishes a cache miss from a cached None."""
+
+    MISSING = auto()
+
+
+MISSING = CacheMiss.MISSING
 
 # Local caches can be forced clear in response to accessibility events.
 # The timeout limits stale data and cache growth when those events are missing.
@@ -83,7 +89,7 @@ class ClearPolicy(Enum):
 class _Cache:
     """Stores ownership and clearing policy for one cache."""
 
-    values: dict[Hashable, Any] = field(default_factory=dict)
+    values: dict[Hashable, object] = field(default_factory=dict)
     invalidation_groups: frozenset[str] = field(default_factory=frozenset)
     clear_on_demand: ClearPolicy = ClearPolicy.CLEAR
     clear_interval_seconds: float | None = None
@@ -129,10 +135,10 @@ class _OwnerCaches:
 class _CacheAccessorBackend:
     """Stores manager operations used by cache accessors."""
 
-    get_value: Callable[[_Cache, Hashable, Any], Any]
-    get_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable, Any], Any]
-    put_value: Callable[[_Cache, Hashable, Any, float | None], None]
-    put_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable, Any], None]
+    get_value: Callable[[_Cache, Hashable, object], object]
+    get_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable, object], object]
+    put_value: Callable[[_Cache, Hashable, object, float | None], None]
+    put_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable, object], None]
     discard_value: Callable[[_Cache, Hashable], None]
     discard_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable], None]
     invalidate_cache: Callable[[int, str, _Cache, str, bool], None]
@@ -180,19 +186,20 @@ class CacheAccessor:
         self._cache_name = cache_name
         self._cache = cache
 
-    def get(self, key: Hashable, default: Any = MISSING) -> Any:
+    def get(self, key: Hashable, default: object = MISSING) -> Any:  # orca-rules: type-annotations
         """Returns the stored value for key, or default on a miss."""
 
         return self._backend.get_value(self._cache, key, default)
 
-    def get_scoped(self, scope: CacheScope, key: Hashable, default: Any = MISSING) -> Any:
+    # orca-rules: type-annotations
+    def get_scoped(self, scope: CacheScope, key: Hashable, default: object = MISSING) -> Any:
         """Returns the scoped value for key, or default on a miss."""
 
         return self._backend.get_scoped_value(
             self._owner_id, self._cache_name, self._cache, scope, key, default
         )
 
-    def put(self, key: Hashable, value: Any, *, expires_at: float | None = None) -> None:
+    def put(self, key: Hashable, value: object, *, expires_at: float | None = None) -> None:
         """Stores value for key, optionally until a monotonic deadline."""
 
         if expires_at is not None and (
@@ -209,7 +216,7 @@ class CacheAccessor:
 
         self._backend.put_value(self._cache, key, value, expires_at)
 
-    def put_scoped(self, scope: CacheScope, key: Hashable, value: Any) -> None:
+    def put_scoped(self, scope: CacheScope, key: Hashable, value: object) -> None:
         """Stores value until the bounded scope ends."""
 
         self._backend.put_scoped_value(
@@ -241,7 +248,7 @@ class AXCacheManager:
         self._clock = clock
         self._owner_caches: dict[int, _OwnerCaches] = {}
         self._scoped_values: weakref.WeakKeyDictionary[
-            CacheScope, dict[tuple[int, str], dict[Hashable, Any]]
+            CacheScope, dict[tuple[int, str], dict[Hashable, object]]
         ] = weakref.WeakKeyDictionary()
         # Clearing values can synchronously trigger weak-owner cleanup on this thread.
         self._lock = threading.RLock()
@@ -433,7 +440,7 @@ class AXCacheManager:
 
     def _get_owned_cache_locked(
         self, owner: object, cache_name: str
-    ) -> tuple[_Cache | None, list[Any] | None]:
+    ) -> tuple[_Cache | None, list[str] | None]:
         """Returns an owned cache and any access failure to log."""
 
         owner_caches = self._get_owner_caches_locked(owner)
@@ -464,7 +471,7 @@ class AXCacheManager:
 
     def _get_scope_values_locked(
         self, scope: CacheScope
-    ) -> tuple[dict[tuple[int, str], dict[Hashable, Any]] | None, list[Any] | None]:
+    ) -> tuple[dict[tuple[int, str], dict[Hashable, object]] | None, list[str] | None]:
         """Returns active scoped storage and any access failure to log."""
 
         if not isinstance(scope, CacheScope) or not scope.is_owned_by(self):
@@ -474,7 +481,7 @@ class AXCacheManager:
             return None, ["AXCacheManager: Cache scope is no longer active."]
         return values, None
 
-    def _get_accessor_value(self, cache: _Cache, key: Hashable, default: Any) -> Any:
+    def _get_accessor_value(self, cache: _Cache, key: Hashable, default: object) -> object:
         """Returns a value for a cache accessor."""
 
         with self._lock:
@@ -498,8 +505,8 @@ class AXCacheManager:
         cache: _Cache,
         scope: CacheScope,
         key: Hashable,
-        default: Any,
-    ) -> Any:
+        default: object,
+    ) -> object:
         """Returns a scoped value for a cache accessor."""
 
         with self._lock:
@@ -520,7 +527,7 @@ class AXCacheManager:
         self,
         cache: _Cache,
         key: Hashable,
-        value: Any,
+        value: object,
         expires_at: float | None,
     ) -> None:
         """Stores a value for a cache accessor."""
@@ -558,7 +565,7 @@ class AXCacheManager:
         cache: _Cache,
         scope: CacheScope,
         key: Hashable,
-        value: Any,
+        value: object,
     ) -> None:
         """Stores a scoped value for a cache accessor."""
 
@@ -768,7 +775,7 @@ class ScopedCache:
             )
         self._caches = {namespace: manager.get_cache(self, namespace) for namespace in namespaces}
 
-    def get(self, namespace: str, key: Hashable) -> Any:
+    def get(self, namespace: str, key: Hashable) -> Any:  # orca-rules: type-annotations
         """Returns the value for key, or MISSING when no scope is active or on a miss."""
 
         scope = self._active_scope()
@@ -777,7 +784,7 @@ class ScopedCache:
             return MISSING
         return cache.get_scoped(scope, key, MISSING)
 
-    def set(self, namespace: str, key: Hashable, value: Any) -> None:
+    def set(self, namespace: str, key: Hashable, value: object) -> None:
         """Stores value for key when a scope is active; otherwise does nothing."""
 
         scope = self._active_scope()

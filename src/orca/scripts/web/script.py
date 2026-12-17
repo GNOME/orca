@@ -31,7 +31,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import (
     braille_presenter,
@@ -291,7 +291,7 @@ class Script(default.Script):
             document = self.utilities.active_document()
             position = focus_manager.get_manager().get_caret_position(self, document, prior=True)
             prior_obj = position.obj if position else None
-            tokens: list[Any] = [
+            tokens = [
                 "WEB: Using prior position for presentation:",
                 prior_reason,
                 ". Object:",

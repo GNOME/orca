@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import (
     action_presenter,
@@ -186,7 +186,7 @@ class Script(script.Script):
     ) -> Atspi.Event | None:
         cached_event = self.get_queued_event(event_type)
         if not cached_event:
-            tokens: list[Any] = ["SCRIPT: No queued event of type", event_type]
+            tokens: list[object] = ["SCRIPT: No queued event of type", event_type]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return None
 

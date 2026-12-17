@@ -30,7 +30,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     gsettings_registry,
@@ -52,8 +52,11 @@ if TYPE_CHECKING:
 
     from gi.repository import Gio
 
+    from .acss import VoiceProperties
     from .speech_manager import SpeechManager
     from .speech_presenter import SpeechPresenter
+
+    _SpeechSetting = str | bool | int | float | dict[str, VoiceProperties]
 
 
 class AnnouncementsPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
@@ -589,7 +592,9 @@ class VerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
 
         super().__init__(guilabels.VERBOSITY, controls)
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(
+        self, profile: str = "", app_name: str = ""
+    ) -> dict[str, preferences_grid_base.ControlValue]:
         """Save settings, writing the verbosity-level enum from the presenter."""
 
         result = super().save_settings(profile, app_name)
@@ -606,7 +611,7 @@ class VerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
 
         if not self._only_speak_displayed_text_is_off():
             return False
-        return self._get_control_value(self._enable_indentation_control, True)
+        return bool(self._get_control_value(self._enable_indentation_control, True))
 
 
 class TablesPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
@@ -1063,7 +1068,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._initializing = False
 
     def _save_voice(
-        self, voice_gs: Gio.Settings, voice_data: dict[str, Any], skip_defaults: bool
+        self, voice_gs: Gio.Settings, voice_data: VoiceProperties, skip_defaults: bool
     ) -> None:
         """Save voice properties and family for a profile."""
 
@@ -1097,7 +1102,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _save_app_voice(
         self,
         voice_gs: Gio.Settings,
-        voice_data: dict[str, Any],
+        voice_data: VoiceProperties,
         profile_voice_gs: Gio.Settings,
         default_voice_gs: Gio.Settings | None,
     ) -> None:
@@ -1150,8 +1155,8 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         gs_key: str,
         profile_gs: Gio.Settings,
         default_gs: Gio.Settings | None,
-        fallback: Any,
-    ) -> Any:
+        fallback: str | float,
+    ) -> str | float:
         """Returns the effective profile value, checking default profile if needed."""
 
         if (val := profile_gs.get_user_value(gs_key)) is not None:
@@ -1160,11 +1165,11 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             return val.unpack()
         return fallback
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, _SpeechSetting]:
         """Save all settings from child grids."""
 
         assert self._multipage_enable_switch is not None
-        result: dict[str, Any] = {}
+        result: dict[str, _SpeechSetting] = {}
         result["enable"] = self._multipage_enable_switch.get_active()
         result.update(self._voices_grid.save_settings())
         result.update(self._voice_types_grid.save_settings())
@@ -1189,6 +1194,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             registry.save_schema("speech", result, p, app_name, skip)
 
             voices = result.get("voices", {})
+            assert isinstance(voices, dict)
             for voice_type, voice_data in voices.items():
                 if not voice_data:
                     continue

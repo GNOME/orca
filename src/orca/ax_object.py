@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import re
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -37,7 +37,7 @@ from gi.repository import Atspi, GLib
 from . import ax_cache_manager, debug
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Hashable
+    from collections.abc import Callable, Generator, Hashable, Sequence
 
 
 class _AXObjectCache:
@@ -93,7 +93,7 @@ class _AXObjectCache:
         if self._known_dead is not None:
             self._known_dead.put(ax_cache_manager.get_object_key(obj), is_dead)
 
-    def get_attributes(self, obj: Atspi.Accessible) -> Any:
+    def get_attributes(self, obj: Atspi.Accessible) -> dict[str, str] | ax_cache_manager.CacheMiss:
         """Returns the cached object attributes for obj."""
 
         if self._object_attributes is None:
@@ -334,13 +334,13 @@ class AXObject:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
     @staticmethod
-    def handle_error(obj: Atspi.Accessible, error: Exception, tokens: list[Any]) -> None:
+    def handle_error(obj: Atspi.Accessible, error: Exception, tokens: Sequence[object]) -> None:
         """Parses the exception and potentially updates our status for obj"""
 
         if AXObject.object_is_known_dead(obj):
             return
 
-        def without_the_error(replacement: str) -> list[Any]:
+        def without_the_error(replacement: str) -> list[object]:
             return [replacement if token is error else token for token in tokens]
 
         error_string = str(error)

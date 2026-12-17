@@ -90,6 +90,8 @@ disable = [
 ]
 
 [tool.mypy]
+disallow_untyped_defs = true
+disallow_any_generics = true
 mypy_path = "src"
 exclude = [
   "gnome-shell",             # mypy doesn't like the name

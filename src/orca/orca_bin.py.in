@@ -35,7 +35,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterable, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from types import FrameType
@@ -136,7 +136,7 @@ class HelpFormatter(argparse.RawTextHelpFormatter):
 class Parser(argparse.ArgumentParser):
     """Parser for command line arguments."""
 
-    def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+    def __init__(self, *_args: object, **_kwargs: object) -> None:
         super().__init__(epilog=messages.CLI_EPILOG, formatter_class=HelpFormatter, add_help=False)
         self.add_argument(
             "-h", "--help", action="help", help=messages.CLI_HELP)
@@ -171,10 +171,10 @@ class Parser(argparse.ArgumentParser):
 
         self._optionals.title = messages.CLI_OPTIONAL_ARGUMENTS
 
-    def parse_known_args(
-        self, args: Sequence[str] | None = None, namespace: Any = None
-    ) -> tuple[Any, list[str]]:
-        opts, invalid = super().parse_known_args(args, namespace)
+    def parse_options(self) -> argparse.Namespace:
+        """Parses the command line and sets up the debug options."""
+
+        opts, invalid = self.parse_known_args()
         if invalid:
             print((messages.CLI_INVALID_OPTIONS + " ".join(invalid)))
 
@@ -183,7 +183,7 @@ class Parser(argparse.ArgumentParser):
         elif opts.debug:
             opts.debug_file = time.strftime(DEBUG_FILE_NAME_FORMAT)
 
-        return opts, invalid
+        return opts
 
 def set_process_name(name: str) -> bool:
     """Attempts to set the process name to the specified name."""
@@ -375,7 +375,7 @@ def main() -> int:
         return _report_import_failure()
 
     parser = Parser()
-    args, _invalid = parser.parse_known_args()
+    args = parser.parse_options()
 
     if args.debug:
         _open_debug_file(args.debug_file)

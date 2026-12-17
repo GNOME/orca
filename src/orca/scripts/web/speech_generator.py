@@ -32,7 +32,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -59,7 +59,9 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import ParamSpec, TypeVar
 
+    from orca.acss import ACSS
     from orca.generator_context import SpeechGeneratorContext
+    from orca.speech_generator import SpeechItem
 
     from . import script
 
@@ -86,14 +88,14 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return wrapper
 
     @log_generator_output
-    def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._get_content_position(obj).index > 0:
             return []
 
         return super()._generate_old_ancestors(obj)
 
     @log_generator_output
-    def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if (
             self._get_content_position(obj).index > 0
             and AXUtilities.find_ancestor(obj, AXUtilities.is_list) is None
@@ -110,7 +112,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         skip_roles: list[Atspi.Role | str] | None = None,
         stop_at_roles: list[Atspi.Role | str] | None = None,
         stop_after_roles: list[Atspi.Role | str] | None = None,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         prior_obj = self._get_prior_obj()
         if (
             self._context.active_mode == ActivePresentationMode.FLAT_REVIEW
@@ -125,7 +127,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 stop_after_roles=stop_after_roles,
             )
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         if prior_obj and self._script.utilities.in_document_content(prior_obj):
             prior_doc = self._script.utilities.get_document_for_object(prior_obj)
             doc = self._script.utilities.get_document_for_object(obj)
@@ -175,7 +177,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         # Gecko exposes READ_ONLY unconditionally for this non-editable content.
         if AXObject.get_role(obj) in (
             Atspi.Role.DOCUMENT_WEB,
@@ -188,12 +190,12 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_state_read_only(obj)
 
     @log_generator_output
-    def _generate_state_has_popup(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_has_popup(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         # TODO - JD: Can this be merged into the default's
         if self._only_speak_displayed_text():
             return []
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         attrs = AXObject.get_attributes_dict(obj)
         popup_type = attrs.get("haspopup", "false").lower()
         if popup_type == "dialog":
@@ -214,7 +216,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_state_has_popup(obj)
 
     @log_generator_output
-    def _generate_has_click_action(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_has_click_action(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -227,12 +229,12 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not self._script.utilities.is_clickable_element(obj):
             return []
 
-        result: list[Any] = [object_properties.STATE_CLICKABLE]
+        result: list[SpeechItem] = [object_properties.STATE_CLICKABLE]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -266,7 +268,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_accessible_description(obj)
 
     @log_generator_output
-    def _generate_has_details(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_has_details(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -281,12 +283,12 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return str.strip(f"{AXObject.get_name(x)} {self.get_localized_role_name(x)}")
 
         to_present = ", ".join(set(map(obj_string, objs)))
-        result: list[Any] = [object_properties.RELATION_HAS_DETAILS % to_present]
+        result: list[SpeechItem] = [object_properties.RELATION_HAS_DETAILS % to_present]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_all_details(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_all_details(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -299,7 +301,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not objs:
             return []
 
-        result: list[Any] = [object_properties.RELATION_HAS_DETAILS % ""]
+        result: list[SpeechItem] = [object_properties.RELATION_HAS_DETAILS % ""]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         result = []
@@ -318,7 +320,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_details_for(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_details_for(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -345,7 +347,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         ):
             return []
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         for o in objs:
             string = (
                 AXUtilities.expand_eocs(o)
@@ -363,7 +365,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_label_and_name(obj)
 
@@ -388,7 +390,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_accessible_label_and_name(obj)
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_name(obj)
 
@@ -417,7 +419,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         # TODO - JD: Can this logic be moved to the default speech generator?
         if AXObject.get_name(obj):
             if self._prefer_description_over_name(obj):
-                result: list[Any] = [AXObject.get_description(obj)]
+                result: list[SpeechItem] = [AXObject.get_description(obj)]
             else:
                 name = AXObject.get_name(obj)
                 if not AXUtilities.has_explicit_name(obj):
@@ -430,27 +432,27 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_accessible_name(obj)
 
     @log_generator_output
-    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_label(obj)
 
         label, _objects = self._script.utilities.infer_label_for(obj)
         if label:
-            result: list[Any] = [label]
+            result: list[SpeechItem] = [label]
             result.extend(self.voice(speech_generator.DEFAULT, obj=obj))
             return result
 
         return []
 
     @log_generator_output
-    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._script.utilities.treat_as_text_object(obj):
             return []
 
         return super()._generate_text_substring(obj)
 
     @log_generator_output
-    def _generate_text_content(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_content(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         targets = AXUtilities.get_is_label_for(obj)
         labelled_ancestor = (
             AXUtilities.find_ancestor(obj, lambda x: x in targets)
@@ -469,7 +471,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_text_content(obj)
 
     @log_generator_output
-    def _generate_leaving(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_leaving(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -481,14 +483,14 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         ) and not self._script.utilities.in_document_content(
             self._context.focus,
         ):
-            result: list[Any] = [""]
+            result: list[SpeechItem] = [""]
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             return result
 
         return super()._generate_leaving(obj)
 
     @log_generator_output
-    def _generate_new_radio_button_group(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_new_radio_button_group(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         # TODO - JD: The default speech generator"s method determines group membership
         # via the member-of relation. We cannot count on that here. Plus, radio buttons
         # on the web typically live in a group which is labelled. Thus the new-ancestor
@@ -497,7 +499,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return []
 
     @log_generator_output
-    def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text() or not self._context.verbose:
             return []
 
@@ -520,7 +522,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return []
 
         if AXUtilities.is_description_list(obj):
-            result: list[Any] = [messages.description_list_term_count(set_size)]
+            result: list[SpeechItem] = [messages.description_list_term_count(set_size)]
         elif role == "ROLE_FEED":
             result = [messages.feed_article_count(set_size)]
         else:
@@ -544,7 +546,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     def _generate_real_active_descendant_displayed_text(
         self,
         obj: Atspi.Accessible,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_real_active_descendant_displayed_text(obj)
 
@@ -552,7 +554,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return self._generate_text_content(rad)
 
     @log_generator_output
-    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -591,7 +593,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             ):
                 return []
 
-            result: list[Any] = [roledescription]
+            result: list[SpeechItem] = [roledescription]
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             return result
 
@@ -668,7 +670,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if AXUtilities.is_list_item(obj):
             if self._get_content_position(obj).index + 1 < self._get_content_position(obj).total:
                 return []
@@ -680,7 +682,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_position_in_list(obj)
 
     @log_generator_output
-    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if not self._context.in_focus_mode and not AXUtilities.is_table_cell_or_header(
             obj, self._get_resolved_role()
         ):
@@ -689,7 +691,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return super()._generate_state_unselected(obj)
 
     @log_generator_output
-    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_contents(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates the speech presentation for a single table cell."""
 
         result = super()._generate_table_cell_contents(obj)
@@ -731,7 +733,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         *,
         role: Atspi.Role | str | None = None,
         include_context: bool = True,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         if not self._script.utilities.in_document_content(obj):
             tokens = ["WEB:", obj, "is not in document content. Calling default speech generator."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -740,7 +742,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         tokens = ["WEB: Generating speech for document object", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         if self._script.utilities.is_link(obj):
             role = Atspi.Role.LINK
         elif AXUtilities.is_custom_image(obj):
@@ -777,11 +779,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return result
 
-    def generate_contents(  # type: ignore[override]
+    def generate_contents(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         self._context = context
         if context.presented_names is None:
             self._context = replace(context, presented_names=set())
@@ -812,11 +814,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     def _generate_web_contents(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         if not contents:
             return []
 
-        result: list[Any] = []
+        result: list[SpeechItem] = []
         contents = self._script.utilities.filter_contents_for_presentation(contents, True)
         # Preserve blank lines in content.
         non_blank = [content for content in contents if not content[3] or content[3].strip()]
@@ -884,7 +886,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             utterance = self.generate_speech(subject, self._context)
             if isinstance(utterance, list):
 
-                def is_not_empty_list(x: Atspi.Accessible) -> bool:
+                def is_not_empty_list(x: SpeechItem) -> bool:
                     return not (isinstance(x, list) and not x)
 
                 utterance = list(filter(is_not_empty_list, utterance))
@@ -917,7 +919,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         end_offset: int,
         line: str,
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a web document line via DOM-walking contents."""
 
         if context.active_mode == ActivePresentationMode.FLAT_REVIEW:
@@ -943,7 +945,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         obj: Atspi.Accessible,
         offset: int,
         context: SpeechGeneratorContext,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         """Generates speech for a web document word via DOM-walking contents."""
 
         word_contents = self._script.utilities.get_word_contents_at_offset(

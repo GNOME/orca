@@ -23,7 +23,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import debug, speech_generator
 from orca.ax_object import AXObject
@@ -38,6 +38,9 @@ if TYPE_CHECKING:
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
+
+    from orca.acss import ACSS
+    from orca.speech_generator import SpeechItem
 
     from . import script
 
@@ -64,7 +67,7 @@ class SpeechGenerator(web.SpeechGenerator, speech_generator.SpeechGenerator):
         return wrapper
 
     @log_generator_output
-    def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._script.utilities.is_message_list_status_cell(obj):
             return []
 
@@ -75,14 +78,14 @@ class SpeechGenerator(web.SpeechGenerator, speech_generator.SpeechGenerator):
         return super()._generate_state_checked_for_cell(obj)
 
     @log_generator_output
-    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._script.utilities.is_message_list_toggle_cell(obj):
             return []
 
         return super()._generate_accessible_label(obj)
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._script.utilities.is_message_list_toggle_cell(
             obj,
         ) and not self._script.utilities.is_message_list_status_cell(obj):
@@ -94,7 +97,7 @@ class SpeechGenerator(web.SpeechGenerator, speech_generator.SpeechGenerator):
     def _generate_real_active_descendant_displayed_text(
         self,
         obj: Atspi.Accessible,
-    ) -> list[Any]:
+    ) -> list[SpeechItem]:
         if self._script.utilities.is_message_list_toggle_cell(
             obj,
         ) and not self._script.utilities.is_message_list_status_cell(obj):
@@ -106,7 +109,7 @@ class SpeechGenerator(web.SpeechGenerator, speech_generator.SpeechGenerator):
         return super()._generate_real_active_descendant_displayed_text(obj)
 
     @log_generator_output
-    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._script.utilities.is_message_list_toggle_cell(obj) and not AXUtilities.is_focused(
             obj,
         ):
@@ -115,7 +118,7 @@ class SpeechGenerator(web.SpeechGenerator, speech_generator.SpeechGenerator):
         return super()._generate_accessible_role(obj)
 
     @log_generator_output
-    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._script.utilities.is_message_list_toggle_cell(obj) or AXUtilities.is_tree_table(
             AXObject.get_parent(obj),
         ):

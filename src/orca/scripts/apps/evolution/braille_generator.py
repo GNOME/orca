@@ -23,14 +23,14 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from orca import braille, braille_generator, debug
 from orca.scripts import web
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import ParamSpec, TypeVar
+    from typing import ParamSpec, TypeGuard, TypeVar
 
     import gi
 
@@ -67,7 +67,7 @@ class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator)
     def _generate_real_active_descendant_displayed_text(
         self,
         obj: Atspi.Accessible,
-    ) -> list[Any]:
+    ) -> list[str]:
         if self._script.utilities.is_message_list_status_cell(obj):
             return []
 
@@ -80,14 +80,14 @@ class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator)
         *,
         role: Atspi.Role | str | None = None,
         include_context: bool = True,
-    ) -> list[Any]:
+    ) -> tuple[list[braille.Region], braille.Region | None]:
         result, focused_region = super().generate_braille(
             obj, context, role=role, include_context=include_context
         )
         if not result or focused_region != result[0]:
-            return [result, focused_region]
+            return result, focused_region
 
-        def has_obj(x: braille.Region) -> bool:
+        def has_obj(x: braille.Region) -> TypeGuard[braille.Component | braille.Text]:
             return isinstance(x, (braille.Component, braille.Text))
 
         def is_obj(x: braille.Component | braille.Text) -> bool:
@@ -97,4 +97,4 @@ class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator)
         if matches:
             focused_region = matches[0]
 
-        return [result, focused_region]
+        return result, focused_region

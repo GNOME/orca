@@ -26,7 +26,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -81,7 +81,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super().get_localized_role_name(obj, role=role)
 
     @log_generator_output
-    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[str]:
         """Prevents some roles from being displayed."""
 
         if not self._script.utilities.in_document_content(obj):
@@ -147,7 +147,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return result
 
     @log_generator_output
-    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[str]:
         # Gecko exposes READ_ONLY unconditionally for this non-editable content.
         if AXObject.get_role(obj) in (
             Atspi.Role.DOCUMENT_WEB,
@@ -160,14 +160,14 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_state_read_only(obj)
 
     @log_generator_output
-    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_substring(self, obj: Atspi.Accessible) -> list[str]:
         if not self._script.utilities.treat_as_text_object(obj):
             return []
 
         return super()._generate_text_substring(obj)
 
     @log_generator_output
-    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label(self, obj: Atspi.Accessible) -> list[str]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_label(obj)
 
@@ -178,7 +178,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_accessible_label(obj)
 
     @log_generator_output
-    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_label_and_name(self, obj: Atspi.Accessible) -> list[str]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_label_and_name(obj)
 
@@ -197,7 +197,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_accessible_label_and_name(obj)
 
     @log_generator_output
-    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[str]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_description(obj)
 
@@ -208,7 +208,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         return super()._generate_accessible_description(obj)
 
     @log_generator_output
-    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_accessible_name(self, obj: Atspi.Accessible) -> list[str]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_name(obj)
 
@@ -237,7 +237,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
     def _generate_real_active_descendant_displayed_text(
         self,
         obj: Atspi.Accessible,
-    ) -> list[Any]:
+    ) -> list[str]:
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_real_active_descendant_displayed_text(obj)
 
@@ -251,7 +251,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         *,
         role: Atspi.Role | str | None = None,
         include_context: bool = True,
-    ) -> list[Any]:
+    ) -> tuple[list[braille.Region], braille.Region | None]:
         if not self._script.utilities.in_document_content(obj):
             tokens = ["WEB:", obj, "is not in document content. Calling default braille generator."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -265,8 +265,6 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         # Links in document content are presented as their own braille regions, which carry
         # their underline. Don't have the text regions scan all the document's links inline.
         context = replace(context, indicate_links=False)
-
-        result = []
 
         include_context = not self._script.utilities.in_document_content(obj)
         if self._script.utilities.is_clickable_element(obj) or self._script.utilities.is_link(obj):
@@ -282,16 +280,13 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             combo_box = AXUtilities.find_ancestor(obj, AXUtilities.is_combo_box)
             if combo_box and not AXUtilities.is_expanded(combo_box):
                 obj = combo_box
-        result.extend(
-            super().generate_braille(obj, context, role=role, include_context=include_context),
-        )
-        return result
+        return super().generate_braille(obj, context, role=role, include_context=include_context)
 
-    def generate_contents(  # type: ignore[override]
+    def generate_contents(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
         context: BrailleGeneratorContext,
-    ) -> tuple[list[list[Any]], Atspi.Accessible | None]:
+    ) -> tuple[list[list[braille.Region]], braille.Region | None]:
         self._context = context
         if context.presented_names is None:
             self._context = replace(context, presented_names=set())
@@ -303,17 +298,17 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
     def _generate_web_braille_contents(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
-    ) -> tuple[list[list[Any]], Atspi.Accessible | None]:
+    ) -> tuple[list[list[braille.Region]], braille.Region | None]:
         if not contents:
             return [], None
 
-        result = []
+        result: list[list[braille.Region]] = []
         contents = self._script.utilities.filter_contents_for_presentation(contents, True)
 
         _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
         index = self._script.utilities.find_object_in_contents(obj, offset, contents)
 
-        last_region = None
+        last_region: braille.Region | None = None
         focused_region = None
         original_context = self._context
         if contents and AXUtilities.is_editable(contents[0][0]):

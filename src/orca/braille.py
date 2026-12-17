@@ -36,7 +36,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
 from gi.repository import GLib
 
@@ -93,6 +93,12 @@ if TYPE_CHECKING:
     # Args: cursor_cell, visible window, visible mask, display size, full line, full mask.
     MonitorCallback = Callable[[int, str, str | None, int, str, str | None], None]
 
+    import gi
+
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
+
+    from .flat_review import TextZone, Zone
     from .input_event import BrailleEvent, InputEvent
 
 
@@ -152,7 +158,7 @@ _BRLAPI_ATTR_NAMES = (
 )
 
 if BRLAPI is None:
-    _BRLAPI_ATTRS: dict[str, Any | None] = dict.fromkeys(_BRLAPI_ATTR_NAMES)
+    _BRLAPI_ATTRS: dict[str, int | None] = dict.fromkeys(_BRLAPI_ATTR_NAMES)
 else:
     _BRLAPI_ATTRS = {name: getattr(BRLAPI, name, None) for name in _BRLAPI_ATTR_NAMES}
 
@@ -213,7 +219,9 @@ class _BrailleCache:
         self._hyperlink_mask = manager.get_cache(self, self.HYPERLINK_MASK)
 
     def get_hyperlink_mask(
-        self, key: tuple[Any, ...], calculate: Callable[[], list[int]]
+        self,
+        key: tuple[Atspi.Accessible, int, int, int, str, int | None, int, bool],
+        calculate: Callable[[], list[int]],
     ) -> list[int]:
         """Returns the cached mask, calculating and caching it on a miss."""
 
@@ -252,7 +260,7 @@ class _LineInfo:
 class _TextInfo:
     """Focused text/caret snapshot used to keep cursor stable across refresh."""
 
-    accessible: Any | None
+    accessible: Atspi.Accessible | None
     caret_offset: int
     line_offset: int
     cursor_cell: int
@@ -265,11 +273,11 @@ class _RegionAtCell:
     region: Region | None
     offset_in_region: int
 
-    def __iter__(self) -> Iterator[Any]:
+    def __iter__(self) -> Iterator[Region | int | None]:
         yield self.region
         yield self.offset_in_region
 
-    def __getitem__(self, index: int) -> Any:
+    def __getitem__(self, index: int) -> Region | int | None:
         if index == 0:
             return self.region
         if index == 1:
@@ -281,14 +289,14 @@ class _RegionAtCell:
 class _CaretContext:
     """Accessible and caret offset resolved from a braille routing event."""
 
-    accessible: Any | None
+    accessible: Atspi.Accessible | None
     offset: int
 
-    def __iter__(self) -> Iterator[Any]:
+    def __iter__(self) -> Iterator[Atspi.Accessible | int | None]:
         yield self.accessible
         yield self.offset
 
-    def __getitem__(self, index: int) -> Any:
+    def __getitem__(self, index: int) -> Atspi.Accessible | int | None:
         if index == 0:
             return self.accessible
         if index == 1:
@@ -311,8 +319,8 @@ class _BrlapiTask:
     """Queued BrlAPI action with optional success/failure callbacks."""
 
     action: str
-    func: Callable[[Any], None]
-    brlapi: Any
+    func: Callable[[BRLAPI.Connection], None]
+    brlapi: BRLAPI.Connection
     on_success: Callable[[], None] | None = None
     on_failure: Callable[[BaseException], None] | None = None
     waits_for_reply: bool = True
@@ -322,7 +330,7 @@ class _BrlapiTask:
 class _BrailleState:
     """Mutable runtime state for BrlAPI, lines, and viewport."""
 
-    brlapi: Any = None
+    brlapi: BRLAPI.Connection | None = None
     brlapi_available: bool = False
     brlapi_running: bool = False
     brlapi_connecting: bool = False
@@ -345,7 +353,7 @@ class _BrailleState:
     region_with_focus: Region | None = None
     last_text_info: _TextInfo = field(default_factory=lambda: _TextInfo(None, 0, 0, 0))
     viewport: list[int] = field(default_factory=lambda: [0, 0])
-    callback: Callable[[Any], None] | None = None
+    callback: Callable[[dict[str, int]], None] | None = None
     end_is_showing: bool = False
     beginning_is_showing: bool = False
     cursor_cell: int = 0
@@ -454,7 +462,7 @@ def set_text_attributes_indicator(value: int) -> None:
 def _log_brlapi_unavailable(resource: str, error: BaseException | None = None) -> None:
     """Log why a BrlAPI resource/constructor is unavailable."""
 
-    tokens: list[Any] = ["BRAILLE: BrlAPI", resource, "is unavailable"]
+    tokens: list[str | BaseException] = ["BRAILLE: BrlAPI", resource, "is unavailable"]
     if error is None:
         tokens += ["."]
     else:
@@ -462,7 +470,7 @@ def _log_brlapi_unavailable(resource: str, error: BaseException | None = None) -
     debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
 
 
-def _create_brlapi_write_struct() -> Any | None:
+def _create_brlapi_write_struct() -> BRLAPI.WriteStruct | None:
     """Returns a BrlAPI write struct instance when available."""
 
     if BRLAPI is None:
@@ -475,7 +483,7 @@ def _create_brlapi_write_struct() -> Any | None:
         return None
 
 
-def _create_brlapi_connection() -> Any | None:
+def _create_brlapi_connection() -> BRLAPI.Connection | None:
     """Returns a BrlAPI connection instance when available."""
 
     if BRLAPI is None:
@@ -550,7 +558,7 @@ def _handle_brlapi_failure(token: int, action: str, error: BaseException) -> boo
     return False
 
 
-def _run_brlapi_callback(token: int, callback: Callable[..., None], *args: Any) -> bool:
+def _run_brlapi_callback(token: int, callback: Callable[..., None], *args: Exception) -> bool:
     """Invoke a callback if the session token still matches."""
 
     if token != _STATE.brlapi_token:
@@ -631,7 +639,7 @@ def _brlapi_worker_loop(token: int, task_queue: queue.Queue[_BrlapiTask | None])
 
 def _enqueue_brlapi_task(
     action: str,
-    func: Callable[[Any], None],
+    func: Callable[[BRLAPI.Connection], None],
     on_success: Callable[[], None] | None = None,
     on_failure: Callable[[BaseException], None] | None = None,
     *,
@@ -705,7 +713,7 @@ def _poll_brlapi_display_size() -> bool:
     if not _STATE.brlapi_running or _STATE.brlapi_queue is None:
         return False
 
-    def _read_display_size(brlapi: Any) -> None:
+    def _read_display_size(brlapi: BRLAPI.Connection) -> None:
         """Read display size from BrlAPI and post update to main loop."""
 
         size = brlapi.displaySize
@@ -823,7 +831,7 @@ def _start_brlapi_connection() -> None:
 def _brlapi_connect_worker(token: int, task_queue: queue.Queue[_BrlapiTask | None]) -> None:
     """Worker thread body for establishing a BrlAPI connection."""
 
-    connection: Any | None = None
+    connection: BRLAPI.Connection | None = None
     display_size: tuple[int, int] | None = None
     error: BaseException | None = None
 
@@ -855,7 +863,7 @@ def _brlapi_connect_worker(token: int, task_queue: queue.Queue[_BrlapiTask | Non
 
 def _finish_brlapi_connection(
     token: int,
-    connection: Any | None,
+    connection: BRLAPI.Connection | None,
     display_size: tuple[int, int] | None,
     error: BaseException | None,
     task_queue: queue.Queue[_BrlapiTask | None],
@@ -956,7 +964,7 @@ def _get_default_table() -> str:
         language = "en-us"
     else:
         language = f"{lang}-{dialect}".lower() if dialect else lang.lower()
-        tokens: list[Any] = ["BRAILLE: Default braille language is", language]
+        tokens: list[str] = ["BRAILLE: Default braille language is", language]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
     try:
@@ -988,7 +996,7 @@ def _get_default_table() -> str:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             candidates = [t for t in tables if is_candidate(t, short)]
 
-    candidate_tokens: list[Any] = [
+    candidate_tokens = [
         "BRAILLE:",
         len(candidates),
         "candidate tables for locale found:",
@@ -1199,7 +1207,7 @@ class Component(Region):
 
     def __init__(
         self,
-        accessible: Any,
+        accessible: Atspi.Accessible,
         string: str,
         cursor_offset: int = 0,
         indicator: str = "",
@@ -1262,7 +1270,7 @@ class Component(Region):
 class Link(Component):
     """Component representing a hyperlink."""
 
-    def __init__(self, accessible: Any, string: str, cursor_offset: int = 0) -> None:
+    def __init__(self, accessible: Atspi.Accessible, string: str, cursor_offset: int = 0) -> None:
         super().__init__(accessible, string, cursor_offset, "", True)
 
     def __str__(self) -> str:
@@ -1286,7 +1294,7 @@ class Link(Component):
 class _AccessibleTextRegion(Region):
     """Region backed by a range of accessible text. Provides shared attribute masking."""
 
-    accessible: Any
+    accessible: Atspi.Accessible
     line_offset: int
     _start_offset: int = 0
     _label: str = ""
@@ -1497,7 +1505,7 @@ class Text(_AccessibleTextRegion):
 
     def __init__(
         self,
-        accessible: Any,
+        accessible: Atspi.Accessible,
         label: str = "",
         eol: str = "",
         start_offset: int | None = None,
@@ -1684,7 +1692,9 @@ class Text(_AccessibleTextRegion):
 class ReviewComponent(Component):
     """Component used to present flat review content."""
 
-    def __init__(self, accessible: Any, string: str, cursor_offset: int, zone: Any) -> None:
+    def __init__(
+        self, accessible: Atspi.Accessible, string: str, cursor_offset: int, zone: Zone
+    ) -> None:
         super().__init__(accessible, string, cursor_offset, expand_on_cursor=True)
         self.zone = zone
 
@@ -1707,7 +1717,9 @@ class ReviewComponent(Component):
 class ReviewText(_AccessibleTextRegion):
     """Text region used for flat review mode."""
 
-    def __init__(self, accessible: Any, string: str, line_offset: int, zone: Any) -> None:
+    def __init__(
+        self, accessible: Atspi.Accessible, string: str, line_offset: int, zone: TextZone
+    ) -> None:
         self._zero_width_offsets = frozenset(
             i for i, char in enumerate(string) if char == self._ZERO_WIDTH_NO_BREAK_SPACE
         )
@@ -1958,7 +1970,7 @@ def display_line(
     refresh(pan_to_cursor=pan_to_cursor, stop_flash=stop_flash)
 
 
-def try_reposition_cursor(accessible: Any, *, selection_changed: bool = False) -> bool:
+def try_reposition_cursor(accessible: Atspi.Accessible, *, selection_changed: bool = False) -> bool:
     """Try to reposition the cursor for an accessible without rebuilding lines."""
 
     if not _STATE.lines:
@@ -2393,7 +2405,7 @@ def _update_viewport_for_cursor(
 def _paint_display(line_info: _LineInfo, start_position: int, end_position: int) -> bool:
     """Render the current viewport segment to device and monitor."""
 
-    tokens: list[Any] = ["BRAILLE LINE:  '", line_info.string, "'"]
+    tokens: list[str | int] = ["BRAILLE LINE:  '", line_info.string, "'"]
     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
     tokens = [
         "     VISIBLE:  '",
@@ -2438,7 +2450,7 @@ def _paint_display(line_info: _LineInfo, start_position: int, end_position: int)
                 submask += "\x00"
             region_size += 1
 
-        def _write_braille(brlapi: Any) -> None:
+        def _write_braille(brlapi: BRLAPI.Connection) -> None:
             """Write the current line segment to BrlAPI."""
 
             write_struct = _create_brlapi_write_struct()
@@ -2755,7 +2767,7 @@ def pan_right(pan_amount: int = 0) -> bool:
     return old_x != _STATE.viewport[0]
 
 
-def return_to_region_with_focus(_input_event: Any | None = None) -> bool:
+def return_to_region_with_focus(_input_event: InputEvent | None = None) -> bool:
     """Pan so the region with focus is visible."""
 
     _set_focus(_STATE.region_with_focus)
@@ -2790,7 +2802,7 @@ def _next_contracted_braille_setting(event: InputEvent | None) -> bool:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return not current
 
-    braille_event = cast("Any", event)
+    braille_event = cast("BrailleEvent", event)
     enabled = (braille_event.event["flags"] & BRLAPI_KEY_FLG_TOGGLE_ON) != 0
     tokens = [
         "BRAILLE: Contracted braille flag from display. Flags:",
@@ -2831,10 +2843,10 @@ def process_routing_key(event: BrailleEvent) -> bool:
     return True
 
 
-def _process_braille_event(event: Any) -> None:
+def _process_braille_event(event: dict[str, int]) -> None:
     """Processes a BrailleEvent, calling the callback if it exists."""
 
-    tokens = ["BRAILLE: Processing event", event]
+    tokens: list[str | dict[str, int] | Exception] = ["BRAILLE: Processing event", event]
     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
     if _STATE.callback:
         try:
@@ -2862,16 +2874,18 @@ def press_braille_key_for_testing(key: str, cell: int) -> bool:
     return True
 
 
-def _brlapi_key_reader(_source: Any = None, _condition: Any = None) -> bool:
+def _brlapi_key_reader(
+    _source: int | None = None, _condition: GLib.IOCondition | None = None
+) -> bool:
     """Dispatches pending BrlAPI keys on the main thread."""
 
     brlapi = _STATE.brlapi
-    if brlapi is None:
-        msg = "WARNING: BrlAPI connection unavailable; cannot read key."
-        debug.print_message(debug.LEVEL_WARNING, msg, True)
-        _mark_brlapi_dead("connection unavailable")
-        return False
     while _STATE.brlapi is brlapi:
+        if brlapi is None:
+            msg = "WARNING: BrlAPI connection unavailable; cannot read key."
+            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            _mark_brlapi_dead("connection unavailable")
+            return False
         try:
             key = brlapi.readKey(False)
         except BRLAPI_ERRORS as error:
@@ -2986,7 +3000,7 @@ def set_brlapi_priority(level: int = BRLAPI_PRIORITY_DEFAULT) -> None:
     )
 
 
-def init(callback: Callable[[Any], None] | None = None) -> bool:
+def init(callback: Callable[[dict[str, int]], None] | None = None) -> bool:
     """Initialize braille and start an asynchronous BrlAPI connection."""
 
     if not _STATE.enable_braille:

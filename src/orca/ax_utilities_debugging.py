@@ -29,7 +29,6 @@ import inspect
 import pprint
 import re
 import types
-from typing import Any
 
 import gi
 
@@ -88,13 +87,13 @@ class AXUtilitiesDebugging:
         return f"{obj.__module__}.{obj.__name__}"
 
     @staticmethod
-    def as_string(obj: Any) -> str:
+    def as_string(obj: object) -> str:
         """Turns obj into a human-consumable string."""
 
         return AXUtilitiesDebugging._as_string(obj, False)
 
     @staticmethod
-    def _as_string(obj: Any, format_strings: bool) -> str:
+    def _as_string(obj: object, format_strings: bool) -> str:
         """Turns obj into a human-consumable string, optionally formatting string values."""
 
         if isinstance(obj, Atspi.Accessible):

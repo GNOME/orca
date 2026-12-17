@@ -18,7 +18,7 @@ repos:
         entry: python ci/check_orca_rules.py
         language: python
         pass_filenames: false
-        types: [python]
+        files: '\.py(i|\.in)?$'
       - id: mypy
         name: mypy
         entry: mypy src/orca

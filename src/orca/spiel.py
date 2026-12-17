@@ -29,7 +29,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -50,7 +50,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from typing import ClassVar
 
-    from gi.repository import GLib
+    from gi.repository import Gio, GLib
 
     from . import input_event
 
@@ -62,10 +62,10 @@ if TYPE_CHECKING:
 class SpeechServer(speechserver.SpeechServer):
     """Spiel speech server for Orca."""
 
-    _active_providers: ClassVar[dict[str, Any]] = {}
+    _active_providers: ClassVar[dict[str, Spiel.Provider]] = {}
     _LOG_PREFIX: ClassVar[str] = "SPIEL"
 
-    DEFAULT_SPEAKER: Any = None
+    DEFAULT_SPEAKER: Spiel.Speaker | None = None
 
     @staticmethod
     def get_factory_name() -> str:
@@ -75,7 +75,7 @@ class SpeechServer(speechserver.SpeechServer):
     def get_speech_servers() -> list[speechserver.SpeechServer]:
         servers = []
         default = SpeechServer._get_speech_server(SpeechServer.DEFAULT_SERVER_ID)
-        if default is not None:
+        if default is not None and SpeechServer.DEFAULT_SPEAKER is not None:
             servers.append(default)
             for provider in SpeechServer.DEFAULT_SPEAKER.props.providers:
                 server = SpeechServer._get_speech_server(provider.props.well_known_name)
@@ -84,7 +84,7 @@ class SpeechServer(speechserver.SpeechServer):
         return servers
 
     @classmethod
-    def _update_providers(cls, providers: Any, *_args: Any) -> None:
+    def _update_providers(cls, providers: Gio.ListModel, *_args: int) -> None:
         """Shutdown unavailable providers."""
 
         cls._SERVER_NAMES = {SpeechServer.DEFAULT_SERVER_ID: guilabels.DEFAULT_SYNTHESIZER}
@@ -104,7 +104,7 @@ class SpeechServer(speechserver.SpeechServer):
             assert isinstance(server, SpeechServer)
             server.update_voices(providers[0].props.voices)
 
-    def update_voices(self, voices: Any, *_args: Any) -> None:
+    def update_voices(self, voices: Gio.ListModel, *_args: int) -> None:
         """Update the list of known voices for the server.
 
         get_voice_families() prepends the list with the locale default and
@@ -134,12 +134,12 @@ class SpeechServer(speechserver.SpeechServer):
             server_id = SpeechServer.DEFAULT_SERVER_ID
 
         super().__init__(server_id)
-        self._speaker: Any = None
+        self._speaker: Spiel.Speaker | None = None
         self._current_voice_profiles = ()
-        self._provider: Any = None
+        self._provider: Spiel.Provider | None = None
         self._voices_id: int | None = None
         self._default_voice_name: str = ""
-        self._current_voice: Any = None
+        self._current_voice: Spiel.Voice | None = None
         if not _SPIEL_AVAILABLE:
             msg = "ERROR: Spiel is not available"
             debug.print_message(debug.LEVEL_WARNING, msg, True)
@@ -177,7 +177,7 @@ class SpeechServer(speechserver.SpeechServer):
         lang, dialect = self._get_language_and_dialect(acss_family)
         return lang + "-" + dialect
 
-    def _get_voice(self, acss_family: VoiceFamily | None) -> Any:
+    def _get_voice(self, acss_family: VoiceFamily | None) -> Spiel.Voice | None:
         """Return a Spiel voice for an ACSS family.
 
         If an exact match is not found the fallback will prioritize
@@ -324,9 +324,12 @@ class SpeechServer(speechserver.SpeechServer):
 
     def _create_utterance(self, text: str, acss: ACSS) -> Spiel.Utterance | None:
         default = self._default_voice
-        pitch = self._get_pitch(acss.get(ACSS.AVERAGE_PITCH, default.get(ACSS.AVERAGE_PITCH, 5.0)))
-        rate = self._get_rate(acss.get(ACSS.RATE, default.get(ACSS.RATE, 50)))
-        volume = self._get_volume(acss.get(ACSS.GAIN, default.get(ACSS.GAIN, 5.0)))
+        default_pitch: float = default.get(ACSS.AVERAGE_PITCH, 5.0)
+        default_rate: float = default.get(ACSS.RATE, 50)
+        default_volume: float = default.get(ACSS.GAIN, 5.0)
+        pitch = self._get_pitch(acss.get(ACSS.AVERAGE_PITCH, default_pitch))
+        rate = self._get_rate(acss.get(ACSS.RATE, default_rate))
+        volume = self._get_volume(acss.get(ACSS.GAIN, default_volume))
         voice = self._get_voice(acss.get(ACSS.FAMILY, default.get(ACSS.FAMILY, VoiceFamily(None))))
 
         if voice is None:
@@ -349,7 +352,7 @@ class SpeechServer(speechserver.SpeechServer):
             is_ssml=is_ssml,
         )
 
-    def _speak_utterance(self, utterance: Any, acss: ACSS) -> None:
+    def _speak_utterance(self, utterance: Spiel.Utterance, acss: ACSS) -> None:
         if not utterance:
             return
 
@@ -428,7 +431,7 @@ class SpeechServer(speechserver.SpeechServer):
 
     def say_all(
         self,
-        utterance_iterator: Iterator[tuple[speechserver.SayAllContext, dict[str, Any]]],
+        utterance_iterator: Iterator[tuple[speechserver.SayAllContext, ACSS]],
         progress_callback: Callable[[speechserver.SayAllContext, int], None],
     ) -> None:
         """Iterates through the given utterance_iterator, speaking each utterance."""
@@ -606,14 +609,18 @@ class SpeechServer(speechserver.SpeechServer):
             self._speaker.cancel()
 
     def shutdown(self) -> None:
-        tokens: list[Any] = [
+        tokens: list[str | int | Exception | None] = [
             "SPIEL: Shutting down server",
             self._id,
             ", voices_id:",
             self._voices_id,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        if self._id != SpeechServer.DEFAULT_SERVER_ID and self._voices_id is not None:
+        if (
+            self._id != SpeechServer.DEFAULT_SERVER_ID
+            and self._voices_id is not None
+            and self._provider is not None
+        ):
             try:
                 self._provider.props.voices.disconnect(self._voices_id)
                 tokens = ["SPIEL: Successfully disconnected voices signal", self._voices_id]
@@ -635,7 +642,11 @@ class SpeechServer(speechserver.SpeechServer):
     def reset(self) -> None:
         if self._speaker is not None:
             self._speaker.cancel()
-        if self._id != SpeechServer.DEFAULT_SERVER_ID and self._voices_id is not None:
+        if (
+            self._id != SpeechServer.DEFAULT_SERVER_ID
+            and self._voices_id is not None
+            and self._provider is not None
+        ):
             try:
                 self._provider.props.voices.disconnect(self._voices_id)
                 self._voices_id = None
@@ -685,7 +696,12 @@ class SpeechServer(speechserver.SpeechServer):
         """Set the speech output module to the specified provider."""
 
         if module_id not in SpeechServer._active_providers:
-            tokens: list[Any] = ["SPIEL:", module_id, "is not in", SpeechServer._active_providers]
+            tokens: list[str | int | dict[str, Spiel.Provider] | Exception | None] = [
+                "SPIEL:",
+                module_id,
+                "is not in",
+                SpeechServer._active_providers,
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return
 
@@ -694,7 +710,12 @@ class SpeechServer(speechserver.SpeechServer):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return
 
-        if self._id and self._id != SpeechServer.DEFAULT_SERVER_ID and self._voices_id is not None:
+        if (
+            self._id
+            and self._id != SpeechServer.DEFAULT_SERVER_ID
+            and self._voices_id is not None
+            and self._provider is not None
+        ):
             try:
                 self._provider.props.voices.disconnect(self._voices_id)
                 self._voices_id = None
@@ -763,7 +784,7 @@ class SpeechServer(speechserver.SpeechServer):
             },
         )
 
-    def _match_voice(self, voice: Any, voice_name: str, language: str | None) -> str | None:
+    def _match_voice(self, voice: Spiel.Voice, voice_name: str, language: str | None) -> str | None:
         """Check if voice matches the requested name/language. Returns match type or None."""
 
         try:
@@ -789,7 +810,7 @@ class SpeechServer(speechserver.SpeechServer):
         if dialect:
             language = f"{language}-{dialect}" if language else dialect
 
-        if not voice_name:
+        if not voice_name or self._provider is None:
             return
 
         try:

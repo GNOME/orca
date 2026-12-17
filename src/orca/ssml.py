@@ -31,7 +31,7 @@ can pass flags to control the elements and attributes used.
 from __future__ import annotations
 
 from enum import Enum, auto
-from typing import Any
+from typing import cast
 
 from . import debug
 
@@ -58,7 +58,7 @@ class SSMLCapabilities(Enum):
     ALL = auto()
 
 
-class SSML(dict[str, Any]):
+class SSML(dict[str, str | SSMLCapabilities]):
     """Holds SSML representation of an utterance."""
 
     def __init__(self, text: str = "", features: SSMLCapabilities = SSMLCapabilities.ALL) -> None:
@@ -190,9 +190,9 @@ class SSML(dict[str, Any]):
     def get_markup(self) -> str:
         """Return the text content as SSML, per the supported features"""
 
-        return SSML.markup_text(self["text"], self["features"])
+        return SSML.markup_text(self.get_text(), cast("SSMLCapabilities", self["features"]))
 
     def get_text(self) -> str:
         """Return the unmarked-up text content."""
 
-        return self["text"]
+        return cast("str", self["text"])

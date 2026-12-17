@@ -49,3 +49,4 @@ class Script(default.Script):
         presenter.speak_accessible_text(event.source, text)
         presenter.present_braille_message(text)
         notification_presenter.get_presenter().save_notification(text)
+        return True

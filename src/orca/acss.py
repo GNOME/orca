@@ -34,7 +34,11 @@ if TYPE_CHECKING:
     from typing import ClassVar
 
 
-class ACSS(dict[str, Any]):
+# The type of a voice property depends on its key.
+VoiceProperties = dict[str, Any]  # orca-rules: type-annotations
+
+
+class ACSS(VoiceProperties):
     """Holds ACSS representation of a voice."""
 
     FAMILY = "family"
@@ -58,7 +62,7 @@ class ACSS(dict[str, Any]):
         PUNCTUATIONS: "all",
     }
 
-    def __init__(self, props: dict[str, Any] | None = None) -> None:
+    def __init__(self, props: VoiceProperties | None = None) -> None:
         """Create and initialize ACSS structure."""
 
         super().__init__()

@@ -49,8 +49,8 @@ from gi.repository import Atspi, GLib
 
 from . import debug
 
-_Method = Callable[..., Any]
-_Getter = Callable[[], Any]
+_Method = Callable[..., object]
+_Getter = Callable[[], object]
 _T = typing.TypeVar("_T")
 _Setter = Callable[[_T], bool | None]
 _F = typing.TypeVar("_F", bound=_Method)
@@ -172,7 +172,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
         self._parameterized_commands: dict[str, _Method] = {}
         self._testing_commands: dict[str, _Method] = {}
         self._getters: dict[str, _Getter] = {}
-        self._setters: dict[str, _Setter[Any]] = {}
+        self._setters: dict[str, _Setter[object]] = {}
         self._descriptions: dict[str, str] = {}
         self._dbus_object: Publishable | None = None
         self._object_path: str = ""
@@ -202,7 +202,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
         return self._getters
 
-    def get_setters(self) -> dict[str, _Setter[Any]]:
+    def get_setters(self) -> dict[str, _Setter[object]]:
         """Returns the property setters."""
 
         return self._setters
@@ -264,7 +264,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
         return self._getters.get(property_name)
 
-    def find_setter(self, property_name: str) -> _Setter[Any] | None:
+    def find_setter(self, property_name: str) -> _Setter[object] | None:
         """Returns the original setter for the given CamelCase property name, or None."""
 
         return self._setters.get(property_name)
@@ -289,7 +289,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
             if dbus_name not in self._descriptions:
                 self._descriptions[dbus_name] = description
         elif kind is _Kind.SETTER:
-            self._setters[dbus_name] = method
+            self._setters[dbus_name] = typing.cast("_Setter[object]", method)
             self._descriptions[dbus_name] = description
 
     @staticmethod
@@ -416,7 +416,7 @@ class _InterfaceBuilder:
         return ET.tostring(root, encoding="unicode")
 
     @staticmethod
-    def _strip_optional(annotation: Any) -> Any:
+    def _strip_optional(annotation: object) -> object:
         """Returns the non-None branch of Optional[T] / T | None, else the annotation unchanged."""
 
         origin = typing.get_origin(annotation)
@@ -429,7 +429,7 @@ class _InterfaceBuilder:
         return annotation
 
     @classmethod
-    def _resolve_annotation(cls, annotation: Any) -> Any:
+    def _resolve_annotation(cls, annotation: object) -> object:
         """Resolves annotation to a real type, or returns the original string."""
 
         # typing.get_type_hints() cannot be used here. It fails for the whole function if
@@ -446,6 +446,7 @@ class _InterfaceBuilder:
             return annotation
 
     @classmethod
+    # orca-rules: type-annotations
     def _type_from_node(cls, node: ast.AST) -> Any:
         """Reconstructs a type from an AST node using a fixed builtin whitelist."""
 
@@ -543,7 +544,7 @@ class _InterfaceBuilder:
 
         new_sig = inspect.Signature(new_params, return_annotation=return_annotation)
 
-        def Method(_self: Publishable, *args: object, **kwargs: object) -> Any:  # pylint: disable=invalid-name
+        def Method(_self: Publishable, *args: object, **kwargs: object) -> object:  # pylint: disable=invalid-name
             bound = new_sig.bind(_self, *args, **kwargs)
             bound.apply_defaults()
             bound.arguments.pop("self", None)
@@ -575,7 +576,7 @@ class _InterfaceBuilder:
 
     @classmethod
     def _make_property(
-        cls, get_method: _Getter | None, set_method: _Setter[Any] | None
+        cls, get_method: _Getter | None, set_method: _Setter[object] | None
     ) -> property:
         """Builds a D-Bus property from a getter and/or setter pair."""
 
@@ -591,7 +592,7 @@ class _InterfaceBuilder:
         if return_annotation is inspect.Signature.empty:
             return_annotation = bool
 
-        def read(_self: Publishable, _original: _Getter = get_method) -> Any:
+        def read(_self: Publishable, _original: _Getter = get_method) -> object:
             return _original()
 
         read.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
@@ -602,7 +603,7 @@ class _InterfaceBuilder:
         return read
 
     @classmethod
-    def _make_property_setter(cls, set_method: _Setter[_T]) -> _Method:
+    def _make_property_setter(cls, set_method: _Setter[_T]) -> Callable[..., None]:
         """Builds the write accessor for a D-Bus property, wrapping the original @setter method."""
 
         set_sig = cls._resolved_signature(set_method)
@@ -762,7 +763,9 @@ class OrcaDBusServiceInterface(Publishable):
 class RemoteControllerHandler(Protocol):
     """Handler for requests from the D-Bus remote controller."""
 
-    def run_command(self, method: _Method, arguments: dict[str, Any], is_testing: bool) -> Any:
+    def run_command(
+        self, method: Callable[..., _T], arguments: dict[str, object], is_testing: bool
+    ) -> _T:
         """Runs method with the active script and a remote controller event."""
 
     def show_preferences(self) -> bool:
@@ -1189,7 +1192,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             return
 
         if module_name in self._registered:
-            tokens: list[Any] = [
+            tokens: list[str | int] = [
                 "REMOTE CONTROLLER: Module",
                 module_name,
                 "already registered. Replacing.",

@@ -34,7 +34,7 @@ import re
 import string
 import time
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     dbus_service,
@@ -72,10 +72,11 @@ from .speechserver import VoiceFamily
 from .text_attribute_manager import TextAttributeChangeMode
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Iterator
 
     import gi
 
+    from .acss import VoiceProperties
     from .command import Command
     from .dbus_service import UInt32
     from .gsettings_registry import SettingType
@@ -85,6 +86,8 @@ if TYPE_CHECKING:
 
     from .input_event import KeyboardEvent
     from .scripts import default
+
+    _Utterances = Iterator[tuple[speechserver.SayAllContext, ACSS]]
 
 
 class VerbosityLevel(Enum):
@@ -1941,7 +1944,7 @@ class SpeechPresenter(Extension):
         self._append_to_history("key", key_description)
 
     @staticmethod
-    def _resolve_acss(acss: ACSS | dict[str, Any] | list[dict[str, Any]] | None = None) -> ACSS:
+    def _resolve_acss(acss: ACSS | VoiceProperties | list[VoiceProperties] | None = None) -> ACSS:
         """Normalizes various voice property formats to an ACSS instance."""
 
         if isinstance(acss, ACSS):
@@ -2023,7 +2026,10 @@ class SpeechPresenter(Extension):
     ) -> SpeechOutputResult | None:
         """Calls a speech output handler and validates the result."""
 
-        tokens: list[Any] = ["SPEECH OUTPUT HOOK: Calling extension:", handler.module_name]
+        tokens: list[str | Exception] = [
+            "SPEECH OUTPUT HOOK: Calling extension:",
+            handler.module_name,
+        ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         try:
@@ -2063,7 +2069,7 @@ class SpeechPresenter(Extension):
     def _speak_single(
         self,
         text: str,
-        acss: ACSS | dict[str, Any] | None,
+        acss: ACSS | VoiceProperties | None,
         obj: Atspi.Accessible | None = None,
     ) -> None:
         """Speaks an individual string using the given ACSS."""
@@ -2099,7 +2105,7 @@ class SpeechPresenter(Extension):
     def _speak_list(
         self,
         content: list[speech_generator.SpeechItem],
-        acss: ACSS | dict[str, Any] | None,
+        acss: ACSS | VoiceProperties | None,
         obj: Atspi.Accessible | None,
     ) -> None:
         """Processes a list of speech content items."""
@@ -2171,8 +2177,8 @@ class SpeechPresenter(Extension):
 
     def _speak(
         self,
-        content: Any,
-        acss: ACSS | dict[str, Any] | None = None,
+        content: speech_generator.SpeechItem,
+        acss: ACSS | VoiceProperties | None = None,
         obj: Atspi.Accessible | None = None,
     ) -> None:
         """Speaks the given content, which can be a string or a list from the speech generator."""
@@ -2181,7 +2187,12 @@ class SpeechPresenter(Extension):
             return
 
         if isinstance(content, str):
-            tokens: list[Any] = ["SPEECH: Speak '", content, "' acss:", acss]
+            tokens: list[speech_generator.SpeechItem | VoiceProperties | None] = [
+                "SPEECH: Speak '",
+                content,
+                "' acss:",
+                acss,
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self._speak_single(content, acss, obj)
             return
@@ -2419,7 +2430,8 @@ class SpeechPresenter(Extension):
         """Returns the window title as a list of strings."""
 
         context = self._build_generator_context()
-        return [s for s, _ in script.get_speech_generator().generate_window_title(obj, context)]
+        title = script.get_speech_generator().generate_window_title(obj, context)
+        return [s for s, _ in title if isinstance(s, str)]
 
     def speak_contents(
         self,
@@ -2555,13 +2567,17 @@ class SpeechPresenter(Extension):
             dialect=dialect,
         )
 
-    def say_all(self, utterance_iterator: Any, progress_callback: Callable[..., Any]) -> None:
+    def say_all(
+        self,
+        utterance_iterator: _Utterances,
+        progress_callback: Callable[[speechserver.SayAllContext, int], None],
+    ) -> None:
         """Speaks each item in the utterance_iterator."""
 
         if speech_manager.get_manager().get_speech_is_muted():
             return
 
-        def _with_monitor(iterator: Any) -> Any:
+        def _with_monitor(iterator: _Utterances) -> _Utterances:
             for context, acss in iterator:
                 resolved_voice = speech_manager.get_manager().apply_voice_set(
                     self._resolve_acss(acss)
