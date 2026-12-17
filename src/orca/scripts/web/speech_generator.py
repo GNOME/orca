@@ -669,6 +669,46 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         return result
 
+    def _generate_containing_list_item_position(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        """Presents the list item's position after the last part of its contents."""
+
+        focus = self._context.focus
+        if (
+            focus is None
+            or self._get_reason() != PresentationReason.FOCUS_CHANGE
+            or self._only_speak_displayed_text()
+            or self._is_ancestor()
+            or obj == self._get_prior_obj()
+        ):
+            return []
+
+        position = self._get_content_position(obj)
+        if position.index + 1 < position.total:
+            return []
+
+        if AXUtilities.is_list_item(obj):
+            if obj == focus:
+                return []
+            item = obj
+        else:
+            item = AXObject.get_parent(obj)
+            role = AXObject.get_role(item)
+            if role in (Atspi.Role.LINK, Atspi.Role.LABEL, Atspi.Role.PARAGRAPH):
+                item = AXObject.get_parent(item)
+                role = AXObject.get_role(item)
+            if role != Atspi.Role.LIST_ITEM:
+                return []
+
+        if focus not in (obj, item) and AXObject.get_parent(focus) != item:
+            return []
+
+        mgr = input_event_manager.get_manager()
+        if mgr.last_event_was_character_navigation() or mgr.last_event_was_word_navigation():
+            return []
+
+        speech = self._generate_position_in_set(item)
+        return [*self._generate_pause(obj), *speech] if speech else []
+
     @log_generator_output
     def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if AXUtilities.is_list_item(obj):
@@ -774,6 +814,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                     ),
                 ),
             )
+
+        if result and context.speak_position_in_set:
+            result.extend(self._generate_containing_list_item_position(obj))
 
         tokens = ["WEB: Speech generation for document object", obj, "complete."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)

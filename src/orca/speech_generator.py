@@ -1416,6 +1416,11 @@ class SpeechGenerator(_Base):
         ):
             return []
 
+        return self._generate_position_in_set(obj)
+
+    def _generate_position_in_set(self, obj: Atspi.Accessible) -> list[str | ACSS]:
+        """Generates the position of obj within its set."""
+
         result: list[str | ACSS] = []
         position = AXUtilities.get_position_in_set(obj)
         total = AXUtilities.get_set_size(obj)

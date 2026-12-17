@@ -60,11 +60,6 @@ def test_positions_disabled(web_list_positions: BrowserSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("key", [keyboard.KEYSYM_I, keyboard.KEYSYM_DOWN])
-@pytest.mark.xfail(
-    reason="Orca omits the list position when presenting an item's child.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_item_positions(web_list_positions: BrowserSession, key: int) -> None:
     """I and Down announce the position once after all the contents of each list item."""
 
@@ -100,11 +95,6 @@ def test_item_positions(web_list_positions: BrowserSession, key: int) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Orca omits the list position when presenting an item's child.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_tab_positions(web_list_positions: BrowserSession) -> None:
     """Tab announces the containing item's position for each focusable control."""
 

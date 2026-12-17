@@ -75,11 +75,6 @@ def test_list_item_navigation_after_replacement(web_list_replacement: BrowserSes
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("key", [keyboard.KEYSYM_I, keyboard.KEYSYM_DOWN, keyboard.KEYSYM_TAB])
-@pytest.mark.xfail(
-    reason="Orca omits the position of a list item containing only a link.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_link_position(web_list_replacement: BrowserSession, key: int) -> None:
     """Announces the position of each linked list item with I, Down, and Tab."""
 
