@@ -62,11 +62,6 @@ def _close_spelling(writer: NativeAppSession) -> None:
 
 
 @pytest.mark.parametrize("enabled", [True, False])
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Orca presents the spelling dialog description twice.",
-)
 def test_spelling_dialog(writer: NativeAppSession, enabled: bool) -> None:
     """F7 presents the spelling error and suggestion with optional spelling and context."""
 

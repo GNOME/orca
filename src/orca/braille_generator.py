@@ -482,11 +482,13 @@ class BrailleGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_default_suffix(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_default_suffix(
+        self, obj: Atspi.Accessible, *, include_description: bool = True
+    ) -> list[Any]:
         """Provides the default/role-agnostic information to present after obj."""
 
         result = []
-        description = self._generate_accessible_description(obj)
+        description = self._generate_accessible_description(obj) if include_description else []
         if description:
             result += [braille.Region(" ")]
             result += [braille.Component(obj, self._as_string(description))]
@@ -871,7 +873,7 @@ class BrailleGenerator(generator.Generator):
                 ),
             ),
         ]
-        result += self._generate_default_suffix(obj)
+        result += self._generate_default_suffix(obj, include_description=False)
         return result
 
     def _generate_directory_pane(self, obj: Atspi.Accessible) -> list[Any]:

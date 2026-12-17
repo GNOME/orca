@@ -2461,7 +2461,9 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_default_suffix(obj)
         return result
 
-    def _generate_default_suffix(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_default_suffix(
+        self, obj: Atspi.Accessible, *, include_description: bool = True
+    ) -> list[Any]:
         """Provides the default/role-agnostic information to present after obj."""
 
         if not self._include_context():
@@ -2491,7 +2493,8 @@ class SpeechGenerator(generator.Generator):
             result += self._generate_pause(obj)
         result += self._generate_has_details(obj)
         result += self._generate_details_for(obj)
-        result += self._generate_accessible_description(obj)
+        if include_description:
+            result += self._generate_accessible_description(obj)
         if result and not isinstance(result[-1], Pause):
             result += self._generate_pause(obj)
         result += self._generate_state_has_popup(obj)
@@ -2952,7 +2955,7 @@ class SpeechGenerator(generator.Generator):
         result += self._generate_accessible_label_and_name(obj)
         result += self._generate_accessible_role(obj)
         result += self._generate_accessible_static_text(obj)
-        result += self._generate_default_suffix(obj)
+        result += self._generate_default_suffix(obj, include_description=False)
         return result
 
     def _generate_directory_pane(self, obj: Atspi.Accessible) -> list[Any]:
