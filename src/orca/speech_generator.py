@@ -567,12 +567,12 @@ class SpeechGenerator(generator.Generator):
 
     def _get_ancestor_with_usable_role(self, obj):
         role = self._get_resolved_role(obj)
-        index = self._get_content_position(obj).index
-        total = self._get_content_position(obj).total
-        content = AXObject.get_name(obj) or AXText.get_all_text(obj)
+        content = None
         next_obj = self._context.next_content_subject if self._context is not None else None
 
         def use_ancestor_role(x):
+            nonlocal content
+
             x_role = AXObject.get_role(x)
             is_inline_code = (
                 self._context is not None
@@ -592,8 +592,11 @@ class SpeechGenerator(generator.Generator):
                 return True
             if is_inline_code:
                 return False
-            if index == total - 1:
-                return True
+            if content is None:
+                position = self._get_content_position(obj)
+                if position.index == position.total - 1:
+                    return True
+                content = AXObject.get_name(obj) or AXText.get_all_text(obj)
             x_content = AXObject.get_name(x) or AXText.get_all_text(x)
             if content == x_content:
                 return True
