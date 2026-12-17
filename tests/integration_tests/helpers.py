@@ -409,6 +409,63 @@ def check_braille_home(session: NativeAppSession, line: str) -> None:
     assert capture(session) == ([], [initial])
 
 
+def check_clipboard_contents(session: NativeAppSession, expected: str) -> None:
+    """Checks what Orca presents when asked for the clipboard contents."""
+
+    session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
+    message = f"Clipboard contains: {expected}"
+    line = message.replace("\n", " ")
+    assert capture(session) == (
+        [message],
+        [BrailleLine(0, line, line[:32], "\x00" * len(line))],
+    )
+
+
+def check_flat_review_clipboard(
+    session: NativeAppSession, first: str, second: str, word: str
+) -> None:
+    """Copies and appends reviewed lines, then copies a word and individual characters."""
+
+    def line(text: str, cursor: int = 1) -> BrailleLine:
+        full = text.rstrip("\n") + " $l"
+        return BrailleLine(cursor, full, full[:32], "\x00" * len(full))
+
+    def check_copy(contents: str, *, append: bool = False) -> None:
+        session.orca.press_bound_key(append_key if append else copy_key)
+        message = "Appended contents to clipboard." if append else "Copied contents to clipboard."
+        assert capture(session) == (
+            [message],
+            [BrailleLine(0, message, message, "\x00" * len(message))],
+        )
+        check_clipboard_contents(session, contents)
+
+    (copy_key, copy_mods), (append_key, append_mods) = session.orca.available_keybindings(2)
+    with (
+        session.orca.bound_command("flatReviewCopyHandler", copy_key, copy_mods),
+        session.orca.bound_command("flatReviewAppendHandler", append_key, append_mods),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+        assert capture(session) == ([first], [line(first)])
+        check_copy(first.rstrip("\n"))
+
+        keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_UP)
+        assert capture(session) == ([second], [line(first), line(second)])
+        check_copy(first.rstrip("\n") + "\n" + second.rstrip("\n"), append=True)
+
+        cursor = second.index(word) + 1
+        keyboard.tap_key(keyboard.KEYSYM_KP_RIGHT)
+        assert capture(session) == ([word], [line(second), line(second, cursor)])
+        check_copy(word.rstrip("\n"))
+
+        keyboard.tap_key(keyboard.KEYSYM_KP_DOWN)
+        assert capture(session) == ([word[0]], [line(second, cursor), line(second, cursor)])
+        check_copy(word[0])
+
+        keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_DOWN)
+        assert capture(session) == ([word[1]], [line(second, cursor), line(second, cursor + 1)])
+        check_copy(f"{word[0]}\n{word[1]}", append=True)
+
+
 def check_flat_review_panning(
     session: NativeAppSession, line: str, continuation: str, last_word: str, end_cell: int
 ) -> None:

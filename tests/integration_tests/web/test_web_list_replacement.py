@@ -71,3 +71,27 @@ def test_list_item_navigation_after_replacement(web_list_replacement: BrowserSes
 
         keyboard.tap_key(keyboard.KEYSYM_RETURN)
         helpers.capture(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("key", [keyboard.KEYSYM_I, keyboard.KEYSYM_DOWN, keyboard.KEYSYM_TAB])
+@pytest.mark.xfail(
+    reason="Orca omits the position of a list item containing only a link.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_link_position(web_list_replacement: BrowserSession, key: int) -> None:
+    """Announces the position of each linked list item with I, Down, and Tab."""
+
+    session = web_list_replacement
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "SpeakPositionInSet", True)
+    for index, title in enumerate(("Alpha", "Beta", "Gamma"), 1):
+        keyboard.tap_key(key)
+        expected = ["i"] if key == keyboard.KEYSYM_I else []
+        if index == 1:
+            expected.append("List with 3 items")
+        assert helpers.capture(session) == (
+            [*expected, title, "link", f"{index} of 3"],
+            [helpers.BrailleLine(1, title, title, "\xc0" * len(title))],
+        )

@@ -18,10 +18,12 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests line-navigation presentation of inline and standalone MathML expressions."""
+"""Tests reading, navigating, and copying math expressions."""
 
 from __future__ import annotations
 
+import contextlib
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -30,6 +32,8 @@ from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
@@ -162,6 +166,80 @@ def test_math_navigation_activation_and_restart(web_math: BrowserSession) -> Non
     assert helpers.capture(session) == ([label], [_line(1, fraction), _line(1, label)])
     session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
     assert helpers.capture(session) == (["Not in math."], [_line(0, "Not in math.")])
+
+
+@contextlib.contextmanager
+def _copy_from_fraction(session: BrowserSession) -> Iterator[str]:
+    """Enters math navigation on the fraction and binds the Copy command."""
+
+    _move_to_fraction(session)
+    original = session.orca.get("MathPresenter", "CopyFormat")
+    key, mods = session.orca.available_keybindings()[0]
+    with session.orca.bound_command("math_copy", key, mods):
+        session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
+        try:
+            assert helpers.capture(session) == (["MathCAT on."], [_line(0, "MathCAT on.")])
+            yield key
+        finally:
+            keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            helpers.capture(session)
+            session.orca.set("MathPresenter", "CopyFormat", original)
+
+
+@pytest.mark.native_app
+def test_copy_fraction(web_math: BrowserSession) -> None:
+    """Copies a fraction as LaTeX, ASCIIMath, and speech, then a single operator as MathML."""
+
+    session = web_math
+    fraction, _, _ = _fraction_braille(session)
+    asciimath = r"('\\y01d465'+1)/('\\y01d466'-2)"
+    if session.browser == "firefox" and not version_helpers.firefox_is_nightly():
+        asciimath = "(x+1)/(y-2)"
+
+    with _copy_from_fraction(session) as key:
+        for copy_format, expected in (
+            ("latex", r"\frac{x +1}{y -2}"),
+            ("asciimath", asciimath),
+            ("speech", _FRACTION),
+        ):
+            session.orca.set("MathPresenter", "CopyFormat", copy_format)
+            session.orca.press_bound_key(key)
+            assert helpers.capture(session) == ([], [_line(1, fraction)])
+            helpers.check_clipboard_contents(session, expected)
+
+        for move in (keyboard.KEYSYM_DOWN, keyboard.KEYSYM_DOWN, keyboard.KEYSYM_RIGHT):
+            keyboard.tap_key(move)
+            helpers.capture(session)
+        session.orca.set("MathPresenter", "CopyFormat", "mathml")
+        session.orca.press_bound_key(key)
+        assert helpers.capture(session) == ([], [])
+        session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
+        spoken, brailled = helpers.capture(session)
+        # MathCAT assigns a new ID each time it processes the expression.
+        (message,) = spoken
+        assert re.fullmatch(
+            r"Clipboard contains: <mo id='[\w-]+' data-id-added='true'>\+</mo>", message
+        )
+        assert brailled == [helpers.BrailleLine(0, message, message[:32], "\x00" * len(message))]
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    reason="Copy as speech copies the entire fraction when reviewing just the numerator.",
+    raises=AssertionError,
+    strict=True,
+)
+def test_copy_numerator_as_speech(web_math: BrowserSession) -> None:
+    """Copies only the spoken text of the numerator after moving into a fraction."""
+
+    session = web_math
+    with _copy_from_fraction(session) as key:
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        helpers.capture(session)
+        session.orca.set("MathPresenter", "CopyFormat", "speech")
+        session.orca.press_bound_key(key)
+        helpers.capture(session)
+        helpers.check_clipboard_contents(session, "x plus 1")
 
 
 @pytest.mark.native_app

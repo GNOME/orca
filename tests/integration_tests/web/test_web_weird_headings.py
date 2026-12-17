@@ -34,6 +34,43 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
+@pytest.mark.xfail(
+    reason="Braille repeats the heading level or omits it when the heading contains other objects",
+    raises=AssertionError,
+    strict=True,
+)
+@pytest.mark.parametrize(
+    ("key", "speech", "text", "mask"),
+    [
+        (keyboard.KEYSYM_1, ["1", "Home", "link heading 1"], "Home h1", "\xc0" * 4 + "\x00" * 3),
+        (
+            keyboard.KEYSYM_3,
+            ["3", "Read ", "more", "link heading 3"],
+            "Read more h3",
+            "\x00" * 5 + "\xc0" * 4 + "\x00" * 3,
+        ),
+        (
+            keyboard.KEYSYM_4,
+            ["4", "foo", "image", "a", "bar", "image heading 4"],
+            "foo image a bar image h4",
+            "\x00" * 24,
+        ),
+        (keyboard.KEYSYM_5, ["5", "Open", "button heading 5"], "Open button h5", "\x00" * 14),
+        (keyboard.KEYSYM_6, ["6", "Bold", "heading 6"], "Bold h6", "\x00" * 7),
+    ],
+)
+@pytest.mark.native_app
+def test_heading_with_embedded_content(
+    web_weird_headings: BrowserSession, key: int, speech: list[str], text: str, mask: str
+) -> None:
+    """Tests jumping to a heading presents its level once after its contents."""
+
+    session = web_weird_headings
+    helpers.reset_web_state(session)
+    keyboard.tap_key(key)
+    assert helpers.capture(session) == (speech, [helpers.BrailleLine(1, text, text, mask)])
+
+
 # Heading navigation lands on each h2 in turn. Headings with presentable text speak it;
 # those with none (empty, aria-label-only) fall back to the accessible name. The two
 # whose sole content is an empty focusable child (button, div) present that child instead

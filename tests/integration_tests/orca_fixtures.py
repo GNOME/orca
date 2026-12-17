@@ -826,6 +826,17 @@ _terminal_review_update = _make_terminal_fixture(
         "review.sh": (f"printf 'anchor\\nc1'; sleep {_LIVE_UPDATE_HOLD:g}; printf '\\rc2'; echo\n"),
     },
 )
+_terminal_text_attributes = _make_terminal_fixture(
+    "terminal_text_attributes",
+    binary_names=("bash",),
+    args=(
+        "-c",
+        (
+            "printf 'Menu\nGreen \x1b[4mtea\x1b[0m today"
+            "\nCaf\u00e9 \x1b[4mcr\u00e8me\x1b[0m today\nEnd\n'; read"
+        ),
+    ),
+)
 _terminal_pager = _make_terminal_fixture(
     "terminal_pager", binary_names=("less",), args=("doc.txt",), files={"doc.txt": _PAGER_DOC}
 )
@@ -1230,6 +1241,7 @@ _web_inline_code_wrapped = _make_web_fixture("web_inline_code_wrapped.html")
 _web_inline_code = _make_web_fixture("web_inline_code.html")
 _web_code_block = _make_web_fixture("web_code_block.html")
 _web_code_block_multiline = _make_web_fixture("web_code_block_multiline.html")
+_web_list_positions = _make_web_fixture("web_list_positions.html")
 _web_list_replacement = _make_web_fixture("web_list_replacement.html")
 _web_list_scroll = _make_web_fixture("web_list_scroll.html")
 _web_preformatted_blank_lines = _make_web_fixture("web_preformatted_blank_lines.html")

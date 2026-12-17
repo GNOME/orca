@@ -180,3 +180,22 @@ def test_review_line_that_shrinks(terminal_shell: NativeAppSession) -> None:
         )
     finally:
         helpers.toggle_flat_review(session)
+
+
+@pytest.mark.native_app
+def test_copy_and_append(terminal_shell: NativeAppSession) -> None:
+    """Copies a reviewed command and appends its output to the clipboard."""
+
+    session = terminal_shell
+    terminal_helpers.settle(session)
+    terminal_helpers.type_text("echo hello world\n")
+    terminal_helpers.settle(session)
+    helpers.toggle_flat_review(session)
+    try:
+        terminal_helpers.review_first_line(session)
+        helpers.capture(session)
+        helpers.check_flat_review_clipboard(
+            session, "$ echo hello world\n", "hello world\n", "world\n"
+        )
+    finally:
+        helpers.toggle_flat_review(session)

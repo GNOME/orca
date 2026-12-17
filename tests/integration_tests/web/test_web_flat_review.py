@@ -259,3 +259,19 @@ def test_review_line_switches_languages(web_flat_review: BrowserSession) -> None
         helpers.toggle_flat_review(session)
         session.orca.set("FlatReviewPresenter", "FocusTracking", tracking)
         session.orca.set("SpeechManager", "AutoLanguageSwitching", switching)
+
+
+@pytest.mark.native_app
+def test_copy_and_append(web_flat_review: BrowserSession) -> None:
+    """Copies and appends reviewed lines and characters from a web page."""
+
+    session = web_flat_review
+    helpers.reset_web_state(session)
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+    helpers.toggle_flat_review(session)
+    try:
+        helpers.check_flat_review_clipboard(session, "NASA AAAA done.", "a one-two b.", "one-two ")
+    finally:
+        helpers.toggle_flat_review(session)

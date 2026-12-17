@@ -89,3 +89,19 @@ def test_braille_line_navigation(qt_text_view: NativeAppSession) -> None:
     """Line Up from the final blank line shows the last text line and Line Down returns."""
 
     helpers.check_braille_line_navigation(qt_text_view)
+
+
+@pytest.mark.native_app
+def test_copy_and_append(qt_text_view: NativeAppSession) -> None:
+    """Copies and appends reviewed text from the first two lines of a text view."""
+
+    session = qt_text_view
+    helpers.move_to_top(session)
+    second = "Line two has additional words to make it long enough that"
+    if not qt.is_qt5():
+        second += " the"
+    helpers.toggle_flat_review(session)
+    try:
+        helpers.check_flat_review_clipboard(session, "Line one.", second, "two ")
+    finally:
+        helpers.toggle_flat_review(session)
