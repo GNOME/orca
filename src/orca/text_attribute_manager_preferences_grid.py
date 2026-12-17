@@ -29,7 +29,7 @@ import gi
 
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gdk, GObject, Gtk
+from gi.repository import Gdk, GLib, GObject, Gtk
 
 from . import gsettings_registry, guilabels, orca_gui_helpers
 from .ax_text import AXTextAttribute
@@ -477,7 +477,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         if self._focus_target_index is not None:
             target_row = self._listbox.get_row_at_index(self._focus_target_index)
             if target_row:
-                target_row.grab_focus()
+                GLib.idle_add(target_row.grab_focus)
             self._focus_target_index = None
 
     def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, list[str]]:

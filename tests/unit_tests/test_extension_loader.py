@@ -1263,6 +1263,7 @@ class TestExtensionLoaderPreferencesLifecycle:
             _extensions_dir=str(tmp_path),
             _get_info=test_context.Mock(return_value=info),
             _is_deletable_extension_path=test_context.Mock(return_value=True),
+            _listbox=None,
             _loader=loader,
             _present_delete_error=test_context.Mock(),
             _staged_settings_by_class_name={"ExampleExtension": ([], {})},

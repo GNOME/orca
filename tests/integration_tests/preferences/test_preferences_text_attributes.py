@@ -184,11 +184,6 @@ def test_move_attribute_down(preferences: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Move to bottom leaves the presentation mode and Reorder button out of the row.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_move_attribute_to_bottom(preferences: NativeAppSession) -> None:
     """Where Am I presents the full row after moving family name to the bottom."""
 

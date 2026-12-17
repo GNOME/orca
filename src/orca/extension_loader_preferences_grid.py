@@ -636,6 +636,10 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self._loader.reload_user_extension(self._extensions_dir, filename)
         self.refresh()
+        if self._listbox is not None:
+            row = self._listbox.get_row_at_index(0)
+            if row:
+                row.grab_focus()
 
     def _is_deletable_extension_path(self, filepath: str) -> bool:
         """Returns True if filepath is a direct child of the user extensions directory."""

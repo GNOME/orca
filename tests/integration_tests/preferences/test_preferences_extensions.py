@@ -263,11 +263,6 @@ def test_extension_info_and_deletion(extensions: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Deleting the last extension leaves focus on the preferences window.",
-    strict=True,
-    raises=AssertionError,
-)
 def test_delete_last_extension_focus(extensions: NativeAppSession) -> None:
     """Deleting the last extension presents the message that no extensions were found."""
 
