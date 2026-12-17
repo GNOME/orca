@@ -50,7 +50,8 @@ Orca's tests are grouped into the following named suites:
 
 * "unit": the only suite run by default with `meson test`
 * "integration": the superset of the following:
-    * "core": infrastructure such as GSettings, D-Bus support, and browser smoke tests
+    * "core": Orca commands, GSettings, D-Bus, BrlAPI, and browser accessibility smoke tests
+    * "preferences": navigating Orca's preferences and changing settings
     * "file-manager": file managers (Caja, Dolphin, and Nautilus)
     * "caja": Caja file-manager tests
     * "dolphin": Dolphin file-manager tests
@@ -81,7 +82,7 @@ meson test -C _build --suite <suite name>
 meson test -C _build --list --suite <suite name> # List tests without running them
 ```
 
-Downstream distributions may wish to run the small `core` suite to check basic
+Downstream distributions may wish to run the `core` suite to check basic
 environment readiness. Failures in this suite can identify a dependency or
 accessibility configuration problem that may need to be addressed downstream.
 Such issues should be investigated before concluding the failure is a bug in Orca
@@ -148,7 +149,8 @@ native navigation and Orca commands.
 Look for a related test in the appropriate directory under
 `tests/integration_tests/` and extend it when practical:
 
-* `core/`: infrastructure and browser accessibility smoke tests
+* `core/`: Orca commands, infrastructure, and browser accessibility smoke tests
+* `preferences/`: Orca's preferences, including keybinding capture
 * `gtk/`: widget tests shared between GTK3 and GTK4
 * `qt/`: widget tests shared between Qt5 and Qt6
 * `terminal/`: terminal tests for GTK3 VTE, GTK4 VTE, and Konsole

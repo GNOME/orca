@@ -135,7 +135,7 @@ integration-tests-core:
   allow_failure: false
   timeout: 2h
   script:
-    - meson test -C "${MESON_BUILD_DIR}" --suite core --num-processes 1 --timeout-multiplier 2 --print-errorlogs
+    - meson test -C "${MESON_BUILD_DIR}" --suite core --suite preferences --num-processes 1 --timeout-multiplier 2 --print-errorlogs
 
 integration-tests-gtk:
   extends: .integration-tests
