@@ -49,9 +49,11 @@ from .extension import Extension
 from .flat_review import Context, Zone
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
+    from . import input_event
     from .command import Command
+    from .scripts import default
 
 
 class _SearchQueryMatch:
@@ -136,7 +138,9 @@ class FlatReviewFinder(Extension):
         self._last_query = query
         self._match = None
 
-    def show_dialog(self, script, _event=None) -> bool:
+    def show_dialog(
+        self, script: default.Script, _event: input_event.InputEvent | None = None
+    ) -> bool:
         """Shows the Find dialog."""
 
         self._focus = focus_manager.get_manager().get_locus_of_focus()
@@ -144,7 +148,9 @@ class FlatReviewFinder(Extension):
         self._gui.show_gui(self._focus)
         return True
 
-    def find_next(self, script, event=None) -> bool:
+    def find_next(
+        self, script: default.Script, event: input_event.InputEvent | None = None
+    ) -> bool:
         """Searches forward for the next instance of the string."""
 
         if self._last_query is None:
@@ -156,7 +162,9 @@ class FlatReviewFinder(Extension):
         self.find(script, self._last_query)
         return True
 
-    def find_previous(self, script, event=None) -> bool:
+    def find_previous(
+        self, script: default.Script, event: input_event.InputEvent | None = None
+    ) -> bool:
         """Searches backwards for the previous instance of the string."""
 
         if self._last_query is None:
@@ -168,7 +176,7 @@ class FlatReviewFinder(Extension):
         self.find(script, self._last_query)
         return True
 
-    def find(self, script, query: SearchQuery | None = None) -> None:
+    def find(self, script: default.Script, query: SearchQuery | None = None) -> None:
         """Searches for the specified query, or the most recent one."""
 
         query = query or self._last_query
@@ -289,7 +297,9 @@ class FlatReviewFinder(Extension):
 class FlatReviewFinderGUI:
     """The dialog containing the find options."""
 
-    def __init__(self, script, query_handler: Callable[[SearchQuery], None]) -> None:
+    def __init__(
+        self, script: default.Script, query_handler: Callable[[SearchQuery], None]
+    ) -> None:
         self._script = script
         self._entry: Gtk.Entry | None = None
         self._gui: Gtk.Dialog = self._create_dialog()
@@ -300,10 +310,10 @@ class FlatReviewFinderGUI:
     def _create_dialog(self) -> Gtk.Dialog:
         """Creates the Find dialog."""
 
-        def _frame_with_grid(label, widgets):
+        def _frame_with_grid(title: str, widgets: Sequence[Gtk.Widget]) -> Gtk.Frame:
             frame = Gtk.Frame()
             frame.set_shadow_type(Gtk.ShadowType.NONE)  # pylint: disable=no-member
-            label = Gtk.Label(f"<b>{label}</b>")
+            label = Gtk.Label(f"<b>{title}</b>")
             label.set_use_markup(True)
             frame.set_label_widget(label)
             grid = Gtk.Grid()

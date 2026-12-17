@@ -39,9 +39,15 @@ from orca.ax_utilities import AXUtilities
 from orca.generator_context import ContentItem, ContentPosition
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import ParamSpec, TypeVar
+
     from orca.generator_context import BrailleGeneratorContext
 
     from . import script
+
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
 
 
 class BrailleGenerator(braille_generator.BrailleGenerator):
@@ -51,10 +57,10 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
     _script: script.Script
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["WEB BRAILLE GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

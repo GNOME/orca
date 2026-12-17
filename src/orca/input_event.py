@@ -857,7 +857,7 @@ class MouseButtonEvent(InputEvent):
     except Exception:  # pylint: disable=broad-exception-caught
         _pointer = None
 
-    def __init__(self, event):
+    def __init__(self, event: Atspi.Event) -> None:
         super().__init__(MOUSE_BUTTON_EVENT)
         self.x = event.detail1
         self.y = event.detail2
@@ -881,7 +881,7 @@ class MouseButtonEvent(InputEvent):
 
         self.app = AXUtilities.get_application(self.window)
 
-    def _validate_coordinates(self):
+    def _validate_coordinates(self) -> None:
         if not self._pointer:
             return
 
@@ -914,5 +914,5 @@ class RemoteControllerEvent(InputEvent):
 class RemoteControllerTestingEvent(RemoteControllerEvent):
     """A remote controller event from a test-only command, not a real user action."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(REMOTE_CONTROLLER_TESTING_EVENT)

@@ -281,6 +281,8 @@ class _WebUtilitiesCache:
 class Utilities(script_utilities.Utilities):
     """Utilities for providing information about objects and events in web content."""
 
+    _script: Script
+
     def __init__(self, script: Script) -> None:
         super().__init__(script)
         self._cache = _WebUtilitiesCache()
@@ -960,7 +962,7 @@ class Utilities(script_utilities.Utilities):
         offset: int,
         granularity: Atspi.TextGranularity,
     ) -> tuple[str, int, int]:
-        def string_for_debug(x):
+        def string_for_debug(x: str) -> str:
             return x.replace("\ufffc", "[OBJ]").replace("\n", "\\n")
 
         if not obj:
@@ -1193,7 +1195,7 @@ class Utilities(script_utilities.Utilities):
             if self.is_content_editable_with_embedded_objects(obj):
                 return objects
 
-        def _treat_as_sentence_end(x):
+        def _treat_as_sentence_end(x: tuple[Atspi.Accessible, int, int, str]) -> bool:
             x_obj, x_start, x_end, x_string = x
             if not self.is_text_block_element(x_obj):
                 return False
@@ -1324,7 +1326,7 @@ class Utilities(script_utilities.Utilities):
         else:
             obj_cell = AXUtilities.find_ancestor(obj, AXUtilities.is_table_cell_or_header)
 
-        def _include(x, *, before):
+        def _include(x: tuple[Atspi.Accessible, int, int, str], *, before: bool) -> bool:
             if x in objects:
                 return False
 
@@ -1437,14 +1439,14 @@ class Utilities(script_utilities.Utilities):
         obj_is_landmark = AXUtilities.is_landmark(obj)
         obj_list = AXUtilities.find_ancestor(obj, AXUtilities.is_list)
 
-        def _is_in_object(x):
+        def _is_in_object(x: Atspi.Accessible) -> bool:
             if not x:
                 return False
             if x == obj:
                 return True
             return _is_in_object(AXObject.get_parent(x))
 
-        def _include(x):
+        def _include(x: tuple[Atspi.Accessible, int, int, str]) -> bool:
             if x in objects:
                 return False
 
@@ -1652,7 +1654,7 @@ class Utilities(script_utilities.Utilities):
             rect = self._get_extents(obj, offset, offset + 1)
 
         @cache
-        def _edge_rect(item, at_start):
+        def _edge_rect(item: tuple[Atspi.Accessible, int, int, str], at_start: bool) -> Atspi.Rect:
             # A range can span several lines. To check whether two text runs share a line,
             # compare the last non-whitespace character of the earlier run with the first
             # character of the later run.
@@ -1663,7 +1665,7 @@ class Utilities(script_utilities.Utilities):
                 return AXText.get_character_rect(acc, offset)
             return get_extents(acc, start, end)
 
-        def _include(x, on_left):
+        def _include(x: tuple[Atspi.Accessible, int, int, str], on_left: bool) -> bool:
             if x in seen:
                 return False
 
@@ -2038,7 +2040,7 @@ class Utilities(script_utilities.Utilities):
 
         # TODO - JD: Is this still needed?
 
-        def _include(x):
+        def _include(x: tuple[Atspi.Accessible, int, int, str]) -> bool:
             obj, _start, _end, string = x
             if not obj or AXObject.is_dead(obj):
                 return False
@@ -2664,7 +2666,9 @@ class Utilities(script_utilities.Utilities):
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return False
 
-    def caret_moved_to_same_page_fragment(self, event, old_focus=None):
+    def caret_moved_to_same_page_fragment(
+        self, event: Atspi.Event | None, old_focus: Atspi.Accessible | None = None
+    ) -> bool:
         """Returns true if the caret moved to a same-page fragment."""
 
         if not (event and event.type.startswith("object:text-caret-moved")):
@@ -2688,7 +2692,7 @@ class Utilities(script_utilities.Utilities):
         else:
             link = AXUtilities.find_ancestor(old_focus, self.is_link)
 
-        return link and AXHypertext.get_link_uri(link) == AXUtilities.get_uri(document)
+        return link is not None and AXHypertext.get_link_uri(link) == AXUtilities.get_uri(document)
 
     def is_child_of_current_fragment(self, obj: Atspi.Accessible) -> bool:
         """Returns true if obj is a child of the current document fragment."""
@@ -2697,7 +2701,7 @@ class Utilities(script_utilities.Utilities):
         if not fragment:
             return False
 
-        def is_same_fragment(x):
+        def is_same_fragment(x: Atspi.Accessible) -> bool:
             return AXObject.get_attribute(x, "id") == fragment
 
         return AXUtilities.find_ancestor(obj, is_same_fragment) is not None
@@ -2732,7 +2736,7 @@ class Utilities(script_utilities.Utilities):
 
         rv = False
 
-        def has_text_block_role(x):
+        def has_text_block_role(x: Atspi.Accessible) -> bool:
             return (
                 AXUtilities.is_text_block(x)
                 and not self._is_fake_placeholder_for_entry(x)
@@ -2840,7 +2844,7 @@ class Utilities(script_utilities.Utilities):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return rv
 
-    def handle_event_for_removed_child(self, event):
+    def handle_event_for_removed_child(self, event: Atspi.Event) -> bool:
         """Attempts to recover when the current object has been removed from the document."""
 
         manager = focus_manager.get_manager()

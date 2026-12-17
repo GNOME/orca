@@ -52,6 +52,8 @@ except ImportError:
     libmathcat_py = None  # type: ignore[assignment]
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import gi
 
     gi.require_version("Atspi", "2.0")
@@ -74,11 +76,18 @@ class MathNavigator(Extension):
         super().__init__()
 
     @staticmethod
-    def navigation_command(func):
+    def navigation_command(
+        func: Callable[[MathNavigator, default.Script, bool], bool],
+    ) -> Callable[..., bool]:
         """Decorator that logs the command, then dispatches to it."""
 
         @wraps(func)
-        def wrapper(self, script, event=None, notify_user=True) -> bool:
+        def wrapper(
+            self: MathNavigator,
+            script: default.Script,
+            event: input_event.InputEvent | None = None,
+            notify_user: bool = True,
+        ) -> bool:
             tokens = [
                 "MATH NAVIGATOR:",
                 func,
@@ -124,7 +133,7 @@ class MathNavigator(Extension):
         tokens = ["EXTENSION:", self.module_name, "Commands set up."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-    def _is_active_script(self, script):
+    def _is_active_script(self, script: default.Script) -> bool:
         active_script = script_manager.get_manager().get_active_script()
         if active_script == script:
             return True

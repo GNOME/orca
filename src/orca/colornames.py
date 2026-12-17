@@ -586,7 +586,7 @@ css_names["#ffff00"] = C_("color name", "yellow")
 css_names["#9acd32"] = C_("color name", "yellow green")
 
 
-def _rgb_from_string(rgb_string):
+def _rgb_from_string(rgb_string: str) -> tuple[int, int, int]:
     try:
         regex = re.compile(r"rgb|[^\w,]", re.IGNORECASE)
         string = re.sub(regex, "", rgb_string)
@@ -598,7 +598,7 @@ def _rgb_from_string(rgb_string):
     return red, green, blue
 
 
-def _rgb_to_name(red, green, blue):
+def _rgb_to_name(red: int, green: int, blue: int) -> str:
     """Returns the localized name for the RGB value."""
 
     hex_string = f"#{red:02x}{green:02x}{blue:02x}"
@@ -619,16 +619,16 @@ def _rgb_to_name(red, green, blue):
     d1 = min(colors.keys())
     match = colors.pop(d1)
     if match not in ["#000000", "#ffffff"]:
-        return css_names.get(match)
+        return css_names[match]
 
     d2 = min(colors.keys())
     if d2 - d1 < d1:
         match = colors.pop(d2)
 
-    return css_names.get(match)
+    return css_names[match]
 
 
-def rgb_string_to_color_name(rgb_string):
+def rgb_string_to_color_name(rgb_string: str) -> str:
     """Returns the localized color name for the RGB string."""
 
     red, green, blue = _rgb_from_string(rgb_string)
@@ -637,7 +637,7 @@ def rgb_string_to_color_name(rgb_string):
     return _rgb_to_name(red, green, blue)
 
 
-def normalize_rgb_string(rgb_string):
+def normalize_rgb_string(rgb_string: str) -> str:
     """Returns a normalized RGB string so end users always get the same thing."""
 
     red, green, blue = _rgb_from_string(rgb_string)
@@ -646,7 +646,7 @@ def normalize_rgb_string(rgb_string):
     return f"{red} {green} {blue}"
 
 
-def get_presentable_color_name(value, use_color_names):
+def get_presentable_color_name(value: str, use_color_names: bool) -> str:
     """Returns a presentable color name based on the user's settings."""
 
     if use_color_names:

@@ -140,11 +140,18 @@ class StructuralNavigator(Extension):
         super().__init__()
 
     @staticmethod
-    def navigation_command(func):
+    def navigation_command(
+        func: Callable[[StructuralNavigator, default.Script, bool], None],
+    ) -> Callable[..., bool]:
         """Decorator that logs the command, records the input event, and returns True."""
 
         @functools.wraps(func)
-        def wrapper(self, script, event=None, notify_user=True) -> bool:
+        def wrapper(
+            self: StructuralNavigator,
+            script: default.Script,
+            event: InputEvent | None = None,
+            notify_user: bool = True,
+        ) -> bool:
             tokens = [
                 "STRUCTURAL NAVIGATOR:",
                 func,
@@ -165,7 +172,7 @@ class StructuralNavigator(Extension):
     def _get_commands(self) -> list[Command]:
         return structural_navigator_command_definitions.get_commands(self)
 
-    def _is_active_script(self, script):
+    def _is_active_script(self, script: default.Script) -> bool:
         active_script = script_manager.get_manager().get_active_script()
         if active_script == script:
             return True
@@ -454,7 +461,7 @@ class StructuralNavigator(Extension):
                 )
         return True
 
-    def suspend_commands(self, script, suspended, reason=""):
+    def suspend_commands(self, script: default.Script, suspended: bool, reason: str = "") -> None:
         """Suspends structural navigation independent of the enabled setting."""
 
         if not (script and self._is_active_script(script)):
@@ -1081,7 +1088,7 @@ class StructuralNavigator(Extension):
     def _get_all_large_objects(self, script: default.Script) -> list[Atspi.Accessible]:
         minimum_length = self.get_large_object_text_length()
 
-        def _is_large(obj):
+        def _is_large(obj: Atspi.Accessible) -> bool:
             if AXUtilities.is_heading(obj):
                 return True
             if AXUtilities.is_list(obj):
@@ -1198,14 +1205,14 @@ class StructuralNavigator(Extension):
     ########################
 
     def _get_all_entries(self, script: default.Script) -> list[Atspi.Accessible]:
-        def parent_is_not_editable(obj):
+        def parent_is_not_editable(obj: Atspi.Accessible) -> bool:
             parent = AXObject.get_parent(obj)
             return parent is not None and not AXUtilities.is_editable(parent)
 
         if self.get_mode(script) == StructuralNavigationMode.GUI:
 
-            def pred(x):
-                return self._is_non_document_object(x)
+            def pred(obj: Atspi.Accessible) -> bool:
+                return self._is_non_document_object(obj)
         else:
             pred = parent_is_not_editable
 
@@ -1251,12 +1258,12 @@ class StructuralNavigator(Extension):
     ########################
 
     def _get_all_form_fields(self, script: default.Script) -> list[Atspi.Accessible]:
-        def is_not_noneditable_doc_frame(obj):
+        def is_not_noneditable_doc_frame(obj: Atspi.Accessible) -> bool:
             if AXUtilities.is_document_frame(obj):
                 return AXUtilities.is_editable(obj)
             return True
 
-        def pred(x):
+        def pred(x: Atspi.Accessible) -> bool:
             if self.get_mode(script) == StructuralNavigationMode.GUI:
                 return self._is_non_document_object(x)
             return is_not_noneditable_doc_frame(x)
@@ -1637,7 +1644,7 @@ class StructuralNavigator(Extension):
         is_gui_mode = self.get_mode(script) == StructuralNavigationMode.GUI
         skip_unlabeled = self.get_skip_unlabeled_images()
 
-        def pred(obj):
+        def pred(obj: Atspi.Accessible) -> bool:
             if is_gui_mode and not self._is_non_document_object(obj):
                 return False
             return not (skip_unlabeled and not self._image_is_labeled(obj))

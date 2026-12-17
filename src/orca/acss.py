@@ -69,7 +69,7 @@ class ACSS(dict):
             if key == "established" or key in ACSS.settings:
                 self[key] = dict(value) if key == ACSS.FAMILY else value
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if not isinstance(other, ACSS):
             return False
         if self.get(ACSS.FAMILY) != other.get(ACSS.FAMILY):
@@ -78,15 +78,17 @@ class ACSS(dict):
             return False
         return self.get(ACSS.AVERAGE_PITCH) == other.get(ACSS.AVERAGE_PITCH)
 
-    def __ne__(self, other):
+    def __ne__(self, other: object) -> bool:
         return not self.__eq__(other)
 
     # Mutable: dict items are modified after construction.
     __hash__ = dict.__hash__
 
-    def update(self, new_dict):
-        family = new_dict.get(ACSS.FAMILY)
-        if isinstance(family, dict) and family.get("name") is None:
-            new_dict.pop(ACSS.FAMILY)
+    def update_from_voice(self, voice: ACSS) -> None:
+        """Applies the voice settings, ignoring a family with no name."""
 
-        return super().update(new_dict)
+        family = voice.get(ACSS.FAMILY)
+        if isinstance(family, dict) and family.get("name") is None:
+            voice.pop(ACSS.FAMILY)
+
+        self.update(voice)

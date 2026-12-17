@@ -50,6 +50,8 @@ from . import (
 from .extension import Extension
 
 if TYPE_CHECKING:
+    from types import FrameType
+
     from .command import Command
     from .scripts import default
 
@@ -85,7 +87,7 @@ class ScreenReaderManager(Extension):
 
         self._is_shutting_down = True
 
-        def _timeout(_signum=None, _frame=None):
+        def _timeout(_signum: int | None = None, _frame: FrameType | None = None) -> None:
             msg = "TIMEOUT: something has hung. Aborting."
             debug.print_message(debug.LEVEL_SEVERE, msg, True)
             os.kill(os.getpid(), signal.SIGKILL)

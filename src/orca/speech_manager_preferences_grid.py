@@ -55,6 +55,8 @@ from .speech_manager_settings import SpeechManagerSettings
 from .speechserver import CapitalizationStyle, PunctuationStyle
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from .speech_manager import SpeechManager
 
 
@@ -1087,7 +1089,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         for vt in VoiceType:
             label = guilabels.VOICE_TYPE_LABELS.get(vt, vt)
 
-            def _make_handler(voice_type: str = vt):
+            def _make_handler(voice_type: str = vt) -> Callable[[Gtk.Button], None]:
                 return lambda _btn: self._show_voice_dialog(voice_type)
 
             row, button, _label = orca_gui_helpers.create_button_row(

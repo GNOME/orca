@@ -151,7 +151,7 @@ class AXTextAttribute(enum.Enum):
         name = self.value[0]
         return text_attribute_names.attribute_names.get(name, name)
 
-    def get_localized_value(self, value, use_color_names: bool) -> str:
+    def get_localized_value(self, value: str | None, use_color_names: bool) -> str:
         """Returns the localized value of the attribute."""
 
         if value is None:
@@ -182,11 +182,11 @@ class AXTextAttribute(enum.Enum):
 
         return self.value[1]
 
-    def value_is_default(self, value) -> bool:
+    def value_is_default(self, value: str | None) -> bool:
         """Returns True if value should be treated as the default value for this attribute."""
 
-        null_values = ["0", "0mm", "0px", "none", "false", "normal", "", None]
-        if value in null_values:
+        null_values = ["0", "0mm", "0px", "none", "false", "normal", ""]
+        if value is None or value in null_values:
             return True
 
         if self == AXTextAttribute.SCALE:

@@ -1250,7 +1250,7 @@ class TestInputEventManager:
 
         input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
         mock_object = test_context.Mock()
-        mock_last_event = test_context.Mock()
+        mock_last_event = essential_modules["orca.input_event"].KeyboardEvent()
         mock_last_event.get_object.return_value = mock_object
         input_event_manager._last_input_event = mock_last_event
         input_event_manager._last_key_and_modifiers = test_context.Mock(
@@ -1349,14 +1349,12 @@ class TestInputEventManager:
     ) -> None:
         """Test InputEventManager primary mouse button action methods."""
 
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        mock_last_event = test_context.Mock()
-        mock_last_event.button = case["button"]
-        mock_last_event.pressed = case["pressed"]
-        input_event_manager._last_input_event = mock_last_event
-        input_event_manager.last_event_was_mouse_button = test_context.Mock(
-            return_value=case["is_mouse_button"],
-        )
+        input_event_manager, modules = self._setup_input_event_manager(test_context)
+        if case["is_mouse_button"]:
+            event = modules["orca.input_event"].MouseButtonEvent()
+            event.button = case["button"]
+            event.pressed = case["pressed"]
+            input_event_manager._last_input_event = event
         method = getattr(input_event_manager, case["method_name"])
         result = method()
         assert result == case["expected_result"]
@@ -1398,13 +1396,11 @@ class TestInputEventManager:
     ) -> None:
         """Test InputEventManager.last_event_was_primary_click_or_release."""
 
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        mock_last_event = test_context.Mock()
-        mock_last_event.button = case["button"]
-        input_event_manager._last_input_event = mock_last_event
-        input_event_manager.last_event_was_mouse_button = test_context.Mock(
-            return_value=case["is_mouse_button"],
-        )
+        input_event_manager, modules = self._setup_input_event_manager(test_context)
+        if case["is_mouse_button"]:
+            event = modules["orca.input_event"].MouseButtonEvent()
+            event.button = case["button"]
+            input_event_manager._last_input_event = event
         result = input_event_manager.last_event_was_primary_click_or_release()
         assert result == case["expected_result"]
 
@@ -1549,14 +1545,12 @@ class TestInputEventManager:
     ) -> None:
         """Test InputEventManager middle and secondary mouse button action methods."""
 
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        mock_last_event = test_context.Mock()
-        mock_last_event.button = case["button"]
-        mock_last_event.pressed = case["pressed"]
-        input_event_manager._last_input_event = mock_last_event
-        input_event_manager.last_event_was_mouse_button = test_context.Mock(
-            return_value=case["is_mouse_button"],
-        )
+        input_event_manager, modules = self._setup_input_event_manager(test_context)
+        if case["is_mouse_button"]:
+            event = modules["orca.input_event"].MouseButtonEvent()
+            event.button = case["button"]
+            event.pressed = case["pressed"]
+            input_event_manager._last_input_event = event
         method = getattr(input_event_manager, case["method_name"])
         result = method()
         assert result == case["expected_result"]

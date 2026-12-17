@@ -287,7 +287,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
         # Size group to ensure labels have same width and entries align
         label_size_group = orca_gui_helpers.create_horizontal_size_group()
 
-        def on_entry_activate(_entry):
+        def on_entry_activate(_entry: Gtk.Entry) -> None:
             """Only accept the dialog if both fields are filled."""
             if phrase_entry.get_text().strip() and substitution_entry.get_text().strip():
                 dialog.response(Gtk.ResponseType.OK)
@@ -324,7 +324,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
 
         content_area.pack_start(listbox, True, True, 0)
 
-        def on_response(dlg, response_id):
+        def on_response(dlg: Gtk.Dialog, response_id: int) -> None:
             if response_id == Gtk.ResponseType.OK:
                 phrase = phrase_entry.get_text().strip()
                 substitution = substitution_entry.get_text().strip()
@@ -368,7 +368,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
         # Size group to ensure labels have same width and entries align
         label_size_group = orca_gui_helpers.create_horizontal_size_group()
 
-        def on_entry_activate(_entry):
+        def on_entry_activate(_entry: Gtk.Entry) -> None:
             """Only accept the dialog if both fields are filled."""
             if phrase_entry.get_text().strip() and substitution_entry.get_text().strip():
                 dialog.response(Gtk.ResponseType.OK)
@@ -407,7 +407,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
 
         content_area.pack_start(listbox, True, True, 0)
 
-        def on_response(dlg, response_id):
+        def on_response(dlg: Gtk.Dialog, response_id: int) -> None:
             if response_id == Gtk.ResponseType.OK:
                 new_phrase = phrase_entry.get_text().strip()
                 new_substitution = substitution_entry.get_text().strip()

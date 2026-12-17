@@ -176,7 +176,7 @@ class AXUtilitiesDebugging:
     def attributes_as_string(obj: Atspi.Accessible) -> str:
         """Returns the object attributes of obj as a string."""
 
-        def as_string(attribute):
+        def as_string(attribute: tuple[str, str]) -> str:
             return f"{attribute[0]}:{attribute[1]}"
 
         return ", ".join(map(as_string, AXObject.get_attributes_dict(obj).items()))
@@ -214,10 +214,10 @@ class AXUtilitiesDebugging:
         if not AXObject.is_valid(obj):
             return ""
 
-        def as_string(relations):
+        def as_string(relations: Atspi.RelationType) -> str:
             return relations.value_name[15:].replace("_", "-").lower()
 
-        def obj_as_string(acc):
+        def obj_as_string(acc: Atspi.Accessible) -> str:
             result = AXObject.get_role_name(acc)
             name = AXObject.get_name(acc)
             if name:
@@ -245,7 +245,7 @@ class AXUtilitiesDebugging:
         if not AXObject.is_valid(obj):
             return ""
 
-        def as_string(state):
+        def as_string(state: Atspi.StateType) -> str:
             return state.value_name[12:].replace("_", "-").lower()
 
         return ", ".join(map(as_string, AXObject.get_state_set(obj).get_states()))

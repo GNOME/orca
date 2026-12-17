@@ -66,9 +66,13 @@ from .speechserver import VoiceFamily
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import ParamSpec, TypeVar
 
     from . import script
     from .generator_context import SpeechGeneratorContext
+
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
 
 
 class Pause:
@@ -126,10 +130,10 @@ class SpeechGenerator(generator.Generator):
         return AXUtilities.is_editable(obj)
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["SPEECH GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -198,7 +202,7 @@ class SpeechGenerator(generator.Generator):
 
         return super().get_localized_role_name(obj, role=role)
 
-    def get_role_name(self, obj):
+    def get_role_name(self, obj: Atspi.Accessible) -> str:
         """Returns the generated rolename of obj as a string."""
 
         generated = self._generate_accessible_role(obj)
@@ -239,7 +243,7 @@ class SpeechGenerator(generator.Generator):
 
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
-            dialogs = [messages.dialog_count_speech(alert_and_dialog_count)]
+            dialogs: list[str | ACSS] = [messages.dialog_count_speech(alert_and_dialog_count)]
             dialogs.extend(self.voice(DEFAULT, obj=obj))
             result.append(dialogs)
         return result
@@ -323,7 +327,7 @@ class SpeechGenerator(generator.Generator):
 
         voice_props[ACSS.VOICE_TYPE] = resolved_voice_type
         if voice_override and voice_override.get("established"):
-            voice_props.update(voice_override)
+            voice_props.update_from_voice(voice_override)
             if ACSS.FAMILY in voice_override:
                 family.update(voice_override[ACSS.FAMILY])
 
@@ -435,7 +439,7 @@ class SpeechGenerator(generator.Generator):
             voice[ACSS.VOICE_TYPE] = voice_type_name
             override = effective_context.voices.get(voice_type_name)
             if override and override.get("established"):
-                voice.update(override)
+                voice.update_from_voice(override)
                 if ACSS.FAMILY in override:
                     family = override[ACSS.FAMILY]
 
@@ -565,12 +569,12 @@ class SpeechGenerator(generator.Generator):
             result.extend(self.voice(DEFAULT, obj=obj))
         return result
 
-    def _get_ancestor_with_usable_role(self, obj):
+    def _get_ancestor_with_usable_role(self, obj: Atspi.Accessible) -> Atspi.Accessible | None:
         role = self._get_resolved_role(obj)
         content = None
         next_obj = self._context.next_content_subject if self._context is not None else None
 
-        def use_ancestor_role(x):
+        def use_ancestor_role(x: Atspi.Accessible) -> bool:
             nonlocal content
 
             x_role = AXObject.get_role(x)
@@ -600,11 +604,11 @@ class SpeechGenerator(generator.Generator):
             x_content = AXObject.get_name(x) or AXText.get_all_text(x)
             if content == x_content:
                 return True
-            return content.strip() and x_content.endswith(content)
+            return bool(content.strip()) and x_content.endswith(content)
 
         return AXUtilities.find_ancestor(obj, use_ancestor_role)
 
-    def _should_speak_role(self, obj):
+    def _should_speak_role(self, obj: Atspi.Accessible) -> bool:
         if self._only_speak_displayed_text():
             return False
 
@@ -829,7 +833,7 @@ class SpeechGenerator(generator.Generator):
             if not AXObject.supports_selection(container):
                 return []
 
-        result = []
+        result: list[str | ACSS] = []
         child_count = AXObject.get_child_count(container)
         selected_count = len(AXUtilities.selected_children(container))
         result.append(messages.selected_items_count(selected_count, child_count))
@@ -860,14 +864,16 @@ class SpeechGenerator(generator.Generator):
         if self._only_speak_displayed_text():
             return []
 
-        result = []
+        result: list[str | ACSS] = []
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
             result.append(messages.dialog_count_speech(alert_and_dialog_count))
             result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
-    def _get_enabled_and_disabled_context_roles(self):
+    def _get_enabled_and_disabled_context_roles(
+        self,
+    ) -> tuple[list[Atspi.Role | str], list[Atspi.Role | str]]:
         all_roles = [
             Atspi.Role.ARTICLE,
             Atspi.Role.BLOCK_QUOTE,
@@ -1366,7 +1372,7 @@ class SpeechGenerator(generator.Generator):
 
         return []
 
-    def generate_context(self, obj):
+    def generate_context(self, obj: Atspi.Accessible) -> list[Any]:
         if self._get_prior_obj() == obj:
             return []
 
@@ -1947,7 +1953,7 @@ class SpeechGenerator(generator.Generator):
 
     @log_generator_output
     def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[Any]:
-        result = []
+        result: list[str | ACSS] = []
         percent = AXValue.get_value_as_percent(obj)
         if percent is not None:
             result.append(messages.percentage(percent))
@@ -2024,7 +2030,7 @@ class SpeechGenerator(generator.Generator):
         if (rows < 0 or cols < 0) and not AXUtilities.get_set_size_is_unknown(obj):
             return []
 
-        result = [messages.table_size(rows, cols)]
+        result: list[str | ACSS] = [messages.table_size(rows, cols)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2102,7 +2108,7 @@ class SpeechGenerator(generator.Generator):
         if rowspan <= 1 and colspan <= 1:
             return []
 
-        result = [messages.cell_span(rowspan, colspan)]
+        result: list[str | ACSS] = [messages.cell_span(rowspan, colspan)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2423,7 +2429,7 @@ class SpeechGenerator(generator.Generator):
 
         percent_value = AXValue.get_value_as_percent(obj)
         if percent_value is not None:
-            result = [messages.percentage(percent_value)]
+            result: list[str | ACSS] = [messages.percentage(percent_value)]
             result.extend(self.voice(SYSTEM, obj=obj))
             return result
 

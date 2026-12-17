@@ -364,7 +364,7 @@ class PreferencesGridBase(Gtk.Grid):
         self,
         listbox: Gtk.ListBox,
         label: str,
-        **custom_attrs,
+        **custom_attrs: Any,
     ) -> CategoryListBoxRow:
         """Add a category row to the categories listbox with chevron icon."""
 
@@ -1178,7 +1178,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         return True
 
     @staticmethod
-    def _navigate_radio_group(radio: Gtk.RadioButton, keyval) -> bool:
+    def _navigate_radio_group(radio: Gtk.RadioButton, keyval: int) -> bool:
         """Handles Up/Down navigation within a radio button group."""
 
         group = radio.get_group()
@@ -1197,7 +1197,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         offset = -1 if keyval == Gdk.KEY_Down else 1
         next_radio = group[(current_index + offset) % len(group)]
 
-        def activate_next():
+        def activate_next() -> bool:
             next_radio.grab_focus()
             next_radio.set_active(True)
             return False
@@ -1205,7 +1205,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         GLib.idle_add(activate_next)
         return True
 
-    def _on_radio_key_press(self, radio: Gtk.RadioButton, event) -> bool:
+    def _on_radio_key_press(self, radio: Gtk.RadioButton, event: Gdk.EventKey) -> bool:
         """Handle navigation keys for radio button group."""
 
         if event.keyval == Gdk.KEY_Tab and not event.state & Gdk.ModifierType.SHIFT_MASK:
@@ -1249,7 +1249,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
 
         return radio, radio.action_buttons, current_index
 
-    def _on_action_button_key_press(self, button: Gtk.Button, event) -> bool:
+    def _on_action_button_key_press(self, button: Gtk.Button, event: Gdk.EventKey) -> bool:
         """Handle Tab/Shift+Tab navigation for action buttons."""
 
         if event.keyval == Gdk.KEY_Left:

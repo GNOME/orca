@@ -62,7 +62,7 @@ for __pair in __phonlist.split(","):
     __phonnames[__w[0].strip()] = __w[1].strip()
 
 
-def get_phonetic_name(character):
+def get_phonetic_name(character: str) -> str:
     """Given a character, return its phonetic name (e.g. 'a' -> 'alpha')."""
 
     return __phonnames.get(character, character)

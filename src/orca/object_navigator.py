@@ -42,6 +42,8 @@ from .enums import ActivePresentationMode
 from .extension import Extension
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     import gi
 
     gi.require_version("Atspi", "2.0")
@@ -64,11 +66,18 @@ class ObjectNavigator(Extension):
         super().__init__()
 
     @staticmethod
-    def navigation_command(func):
+    def navigation_command(
+        func: Callable[[ObjectNavigator, default.Script, bool], None],
+    ) -> Callable[..., bool]:
         """Decorator that logs the command and returns True."""
 
         @functools.wraps(func)
-        def wrapper(self, script, event=None, notify_user=True) -> bool:
+        def wrapper(
+            self: ObjectNavigator,
+            script: default.Script,
+            event: input_event.InputEvent | None = None,
+            notify_user: bool = True,
+        ) -> bool:
             tokens = [
                 "OBJECT NAVIGATOR:",
                 func,

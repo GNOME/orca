@@ -291,7 +291,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         if self._initializing or internal_name == self._manager.get_active_profile():
             return
 
-        def do_load_profile():
+        def do_load_profile() -> bool:
             if not self.get_realized():
                 return False
             if not self._confirm_discard_changes(guilabels.PROFILE_SWITCH_UNSAVED_WARNING):

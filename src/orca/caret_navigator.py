@@ -97,11 +97,18 @@ class CaretNavigator(Extension):
         super().__init__()
 
     @staticmethod
-    def navigation_command(func):
+    def navigation_command(
+        func: Callable[[CaretNavigator, default.Script, input_event.InputEvent | None, bool], bool],
+    ) -> Callable[..., bool]:
         """Decorator that logs the command, then dispatches to it."""
 
         @functools.wraps(func)
-        def wrapper(self, script, event=None, notify_user=True) -> bool:
+        def wrapper(
+            self: CaretNavigator,
+            script: default.Script,
+            event: input_event.InputEvent | None = None,
+            notify_user: bool = True,
+        ) -> bool:
             tokens = [
                 "CARET NAVIGATOR:",
                 func,
@@ -120,7 +127,7 @@ class CaretNavigator(Extension):
     def _get_commands(self) -> list[Command]:
         return caret_navigator_command_definitions.get_commands(self)
 
-    def _is_active_script(self, script):
+    def _is_active_script(self, script: default.Script) -> bool:
         active_script = script_manager.get_manager().get_active_script()
         if active_script == script:
             return True

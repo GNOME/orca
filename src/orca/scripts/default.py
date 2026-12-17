@@ -182,7 +182,7 @@ class Script(script.Script):
         event_type: str,
         detail1: int | None = None,
         detail2: int | None = None,
-        any_data=None,
+        any_data: object = None,
     ) -> Atspi.Event | None:
         cached_event = self.get_queued_event(event_type)
         if not cached_event:

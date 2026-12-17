@@ -80,7 +80,7 @@ class OrcaModifierManager:
             msg = "ORCA MODIFIER MANAGER: Cannot listen for input device changes."
             debug.print_message(debug.LEVEL_INFO, msg, True)
 
-    def _on_device_changed(self, _device_manager, device: Gdk.Device) -> None:
+    def _on_device_changed(self, _device_manager: Gdk.DeviceManager, device: Gdk.Device) -> None:
         """Handles device-* signals."""
 
         source = device.get_source()
@@ -185,11 +185,11 @@ class OrcaModifierManager:
         if keyboard_event.is_pressed_key():
             return
 
-        def toggle(hw_code):
+        def toggle(hw_code: int) -> bool:
             Atspi.generate_keyboard_event(hw_code, "", Atspi.KeySynthType.PRESSRELEASE)
             return False
 
-        def restore_grab(modifier):
+        def restore_grab(modifier: str) -> bool:
             self.add_modifier_grab(modifier)
             return False
 
@@ -211,7 +211,7 @@ class OrcaModifierManager:
         if not keyboard_event.is_pressed_key():
             return
 
-        def toggle(modifiers, modifier):
+        def toggle(modifiers: int, modifier: int) -> None:
             if modifiers & modifier:
                 lock = Atspi.KeySynthType.UNLOCKMODIFIERS
                 msg = "ORCA MODIFIER MANAGER: Unlocking CapsLock"

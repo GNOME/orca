@@ -309,7 +309,7 @@ class EventManager:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return event
 
-        def is_same(x):
+        def is_same(x: Atspi.Event) -> bool:
             return (
                 x.type == event_type
                 and x.source == event.source
@@ -318,7 +318,7 @@ class EventManager:
                 and x.any_data == event.any_data
             )
 
-        def obsoletes_if_same_type_in_sibling(x):
+        def obsoletes_if_same_type_in_sibling(x: Atspi.Event) -> bool:
             if not event_is_skippable_sibling:
                 return False
             if (
@@ -330,7 +330,7 @@ class EventManager:
                 return False
             return AXObject.get_parent(x.source) == AXObject.get_parent(event.source)
 
-        def obsoletes_window_event(x):
+        def obsoletes_window_event(x: Atspi.Event) -> bool:
             if not event_is_window:
                 return False
             if x.source != event.source:
@@ -1192,7 +1192,9 @@ class EventManager:
         return False
 
     @staticmethod
-    def _find_event_callback(script: default.Script, event_type: str):
+    def _find_event_callback(
+        script: default.Script, event_type: str
+    ) -> Callable[[Atspi.Event], bool] | None:
         """Returns the script callback for the given AT-SPI event type, or None."""
 
         callbacks = script.get_event_callbacks()

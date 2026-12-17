@@ -347,7 +347,7 @@ class AXUtilitiesRelation:
     ) -> list[Atspi.Accessible]:
         """Returns a list of accessible objects that obj is labelled by."""
 
-        def is_not_ancestor(acc):
+        def is_not_ancestor(acc: Atspi.Accessible) -> bool:
             return not AXUtilitiesObject.is_ancestor(obj, acc)
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.LABELLED_BY)

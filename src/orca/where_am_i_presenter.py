@@ -563,7 +563,7 @@ class WhereAmIPresenter(Extension):
             if AXUtilities.is_focused(acc):
                 return acc
 
-            def pred(x):
+            def pred(x: Atspi.Accessible) -> bool:
                 return AXUtilities.is_table_cell_or_header(x) or AXUtilities.is_list_item(x)
 
             ancestor = AXUtilities.find_ancestor(acc, pred)

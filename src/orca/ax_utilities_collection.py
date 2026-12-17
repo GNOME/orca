@@ -322,7 +322,7 @@ class AXUtilitiesCollection:
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        def is_match(obj):
+        def is_match(obj: Atspi.Accessible) -> bool:
             result = AXUtilitiesAction.has_action(obj, "click")
             if debug.debugLevel <= debug.LEVEL_INFO:
                 tokens = [
@@ -422,7 +422,7 @@ class AXUtilitiesCollection:
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        def is_match(obj):
+        def is_match(obj: Atspi.Accessible) -> bool:
             result = AXUtilitiesAction.has_action(obj, "click-ancestor")
             if debug.debugLevel <= debug.LEVEL_INFO:
                 tokens = [

@@ -51,7 +51,7 @@ class SpeechMonitor(Gtk.Window):  # pylint: disable=too-many-instance-attributes
         font_size: int = 14,
         foreground: str = "#ffffff",
         background: str = "#000000",
-        on_close: Callable[[], None] | None = None,
+        on_close: Callable[[], object] | None = None,
     ) -> None:
         """Create a new SpeechMonitor."""
 

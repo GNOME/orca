@@ -324,7 +324,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         # Custom sort: For app-specific, app name first then screen-reader management.
         # Otherwise, screen-reader management first. After that, sort alphabetically.
-        def sort_key(category_name):
+        def sort_key(category_name: str) -> tuple[int, str]:
             if app_name and category_name == app_name:
                 return (0, category_name)
             if category_name == guilabels.KB_GROUP_SCREEN_READER_MANAGEMENT:
@@ -476,7 +476,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         vbox.pack_start(capture_entry, False, False, 0)
         capture_entry.show()
 
-        def swap_widgets():
+        def swap_widgets() -> bool:
             vbox.remove(binding_label)
             capture_entry.grab_focus()
             return False
@@ -518,7 +518,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                     )
                     if description_dup:
 
-                        def present_duplicate_error():
+                        def present_duplicate_error() -> bool:
                             self._present_message(
                                 messages.KB_ALREADY_BOUND % description_dup,
                             )
@@ -545,7 +545,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             if self._is_removal_request():
                 capture_entry.set_text("")
 
-                def present_delete_message():
+                def present_delete_message() -> bool:
                     self._present_message(messages.KB_DELETED)
                     return False
 
@@ -560,7 +560,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             new_string = modifier_names + key_name + click_count_string
             capture_entry.set_text(new_string)
 
-            def present_message_after_keypress():
+            def present_message_after_keypress() -> bool:
                 self._present_message(
                     messages.KB_CAPTURED % new_string,
                 )
@@ -618,7 +618,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 self._modified_keybindings[handler_name] = None
                 self._has_unsaved_changes = True
 
-                def present_delete_confirmation():
+                def present_delete_confirmation() -> bool:
                     self._present_message(
                         messages.KB_DELETED_CONFIRMATION,
                     )
@@ -632,7 +632,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 self._modified_keybindings[handler_name] = new_kb
                 self._has_unsaved_changes = True
 
-                def present_confirmation():
+                def present_confirmation() -> bool:
                     msg = messages.KB_CAPTURED_CONFIRMATION % captured_text
                     self._present_message(msg)
                     return False
@@ -657,7 +657,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         vbox.pack_start(new_label, False, False, 0)
         new_label.show()
 
-        def swap_widgets():
+        def swap_widgets() -> bool:
             vbox.remove(capture_entry)
             if restore_focus:
                 row.grab_focus()

@@ -313,13 +313,13 @@ class AXUtilitiesText:
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return []
 
-        def _is_selection_element(x):
+        def _is_selection_element(x: Atspi.Accessible) -> bool:
             return AXUtilitiesRole.is_web_element(x) or AXObject.supports_text(x)
 
-        def _include(x):
+        def _include(x: Atspi.Accessible) -> bool:
             return x is not None and _is_selection_element(x)
 
-        def _exclude(x):
+        def _exclude(x: Atspi.Accessible) -> bool:
             if not AXUtilitiesRole.is_static(x) or AXUtilitiesRole.is_web_element(x):
                 return False
             return AXUtilitiesObject.find_ancestor(x, AXUtilitiesRole.is_web_element) is not None

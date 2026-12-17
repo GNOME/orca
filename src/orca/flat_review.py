@@ -27,6 +27,7 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -38,6 +39,9 @@ from .ax_component import AXComponent
 from .ax_object import AXObject
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
+
+if TYPE_CHECKING:
+    from .scripts import default
 
 
 class Char:
@@ -650,7 +654,7 @@ class Context:
     WINDOW = 4
 
     # pylint: disable-next=too-many-locals,too-many-statements
-    def __init__(self, script, root: Atspi.Accessible | None = None) -> None:
+    def __init__(self, script: default.Script, root: Atspi.Accessible | None = None) -> None:
         """Create a new Context for script."""
 
         self._script = script

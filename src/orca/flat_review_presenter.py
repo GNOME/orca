@@ -295,7 +295,7 @@ class FlatReviewPresenter(Extension):
 
     # pylint: disable-next=too-many-locals
     def get_or_create_context(
-        self, script: default.Script | None = None, is_panning: bool = False
+        self, script: default.Script, is_panning: bool = False
     ) -> flat_review.Context:
         """Returns the flat review context, creating one if necessary."""
 

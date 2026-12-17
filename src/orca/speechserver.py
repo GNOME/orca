@@ -131,7 +131,7 @@ class SayAllContext:
         self.start_offset = start_offset
         self.end_offset = end_offset
         self.current_offset = start_offset
-        self.current_end_offset = None
+        self.current_end_offset: int | None = None
 
     def __str__(self) -> str:
         obj_string = debug.token_as_string(self.obj)

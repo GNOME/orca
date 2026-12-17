@@ -234,7 +234,7 @@ class Appearance:
                 providers,
             )
 
-            def on_setting_changed(*_args):
+            def on_setting_changed(*_args: object) -> None:
                 self.apply_appearance(
                     interface_settings,
                     a11y_settings,
@@ -528,7 +528,9 @@ def run_alert_dialog(
     return response
 
 
-def _separator_header_func(row: Gtk.ListBoxRow, before: Gtk.ListBoxRow | None, _data) -> None:
+def _separator_header_func(
+    row: Gtk.ListBoxRow, before: Gtk.ListBoxRow | None, _data: object
+) -> None:
     """Add a separator before rows after the first one."""
 
     if before is not None:
@@ -655,14 +657,16 @@ class FocusManagedListBox(Gtk.ListBox):
             return self._focus_prev_sensitive_widget(widget)
         return False
 
-    def _on_row_focus_in(self, _row, _event, widget: Gtk.Widget) -> bool:
+    def _on_row_focus_in(
+        self, _row: Gtk.ListBoxRow, _event: Gdk.EventFocus, widget: Gtk.Widget
+    ) -> bool:
         """Redirect focus from row to widget."""
 
         if self._exiting_backward[0]:
             self._exiting_backward[0] = False
             return False
 
-        def activate_widget():
+        def activate_widget() -> None:
             widget.grab_focus()
 
         GLib.idle_add(activate_widget)
@@ -771,7 +775,7 @@ def create_key_link_row(label_text: str, uri: str) -> Gtk.ListBoxRow:
         link_button.grab_focus()
         return False
 
-    def on_row_focus_in(*_args) -> bool:
+    def on_row_focus_in(*_args: object) -> bool:
         GLib.idle_add(focus_link)
         return False
 

@@ -52,7 +52,13 @@ from .generator import GeneratorMode
 from .generator_context import BrailleGeneratorContext, ContentItem, ContentPosition
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import ParamSpec, TypeVar
+
     from . import script
+
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
 
 
 class Space:
@@ -84,10 +90,10 @@ class BrailleGenerator(generator.Generator):
         super().__init__(script, GeneratorMode.BRAILLE)
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["BRAILLE GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -163,7 +169,7 @@ class BrailleGenerator(generator.Generator):
                 break
         else:
 
-            def pred(region):
+            def pred(region: braille.Region) -> bool:
                 if not isinstance(region, (braille.Component, braille.Text)):
                     return False
 

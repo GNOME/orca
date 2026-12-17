@@ -49,14 +49,16 @@ from gi.repository import Atspi, GLib
 
 from . import debug
 
+_F = typing.TypeVar("_F", bound=Callable[..., object])
 
-def undocumented(func):
+
+def undocumented(func: _F) -> _F:
     """Omit a method from generated reference docs without changing D-Bus publication."""
 
     return func
 
 
-def command(func):
+def command(func: _F) -> _F:
     """Decorator to mark a method as a D-Bus command using its docstring.
 
     Usage:
@@ -66,11 +68,11 @@ def command(func):
             # method implementation
     """
     description = func.__doc__ or f"D-Bus command: {func.__name__}"
-    func.dbus_command_description = description
+    func.__dict__["dbus_command_description"] = description
     return func
 
 
-def parameterized_command(func):
+def parameterized_command(func: _F) -> _F:
     """Decorator to mark a method as a D-Bus parameterized command using its docstring.
 
     Usage:
@@ -87,11 +89,11 @@ def parameterized_command(func):
             # method implementation
     """
     description = func.__doc__ or f"D-Bus parameterized command: {func.__name__}"
-    func.dbus_parameterized_command_description = description
+    func.__dict__["dbus_parameterized_command_description"] = description
     return func
 
 
-def getter(func):
+def getter(func: _F) -> _F:
     """Decorator to mark a method as a D-Bus getter using its docstring.
 
     Usage:
@@ -101,11 +103,11 @@ def getter(func):
             # method implementation
     """
     description = func.__doc__ or f"D-Bus getter: {func.__name__}"
-    func.dbus_getter_description = description
+    func.__dict__["dbus_getter_description"] = description
     return func
 
 
-def setter(func):
+def setter(func: _F) -> _F:
     """Decorator to mark a method as a D-Bus setter using its docstring.
 
     Usage:
@@ -115,7 +117,7 @@ def setter(func):
             # method implementation
     """
     description = func.__doc__ or f"D-Bus setter: {func.__name__}"
-    func.dbus_setter_description = description
+    func.__dict__["dbus_setter_description"] = description
     return func
 
 
@@ -128,22 +130,22 @@ def get_testing_secret() -> str | None:
     return os.environ.get(_TESTING_RPC_ENV_VAR) or None
 
 
-def testing_command(func):
+def testing_command(func: _F) -> _F:
     """Decorator to mark a method as a test-only D-Bus command."""
 
     # Such methods register only when Orca is launched with ORCA_TEST_RPC_SECRET, and every
     # call must pass that secret as its first argument (token), verified in
     # _make_parameterized_command_method. In a normal session the method is never published.
     description = func.__doc__ or f"D-Bus testing command: {func.__name__}"
-    func.dbus_testing_command_description = description
+    func.__dict__["dbus_testing_command_description"] = description
     return func
 
 
-def testing_user_command(func):
+def testing_user_command(func: _F) -> _F:
     """Decorator to mark a test-only D-Bus command which stands in for a user command."""
 
     # Use a user-command event so input-dependent behavior matches real commands.
-    func.dbus_testing_command_is_user_command = True
+    func.__dict__["dbus_testing_command_is_user_command"] = True
     return testing_command(func)
 
 
@@ -362,7 +364,7 @@ class _InterfaceBuilder:
     def build(cls, registration: _ModuleRegistration) -> type:
         """Dynamically constructs a D-Bus interface class for the registered module."""
 
-        def for_publication(self):
+        def for_publication(self: Publishable) -> str:
             """Returns the D-Bus interface XML for publication."""
 
             return self.__dbus_xml__  # pylint: disable=no-member
@@ -410,7 +412,7 @@ class _InterfaceBuilder:
         return ET.tostring(root, encoding="unicode")
 
     @staticmethod
-    def _strip_optional(annotation):
+    def _strip_optional(annotation: Any) -> Any:
         """Returns the non-None branch of Optional[T] / T | None, else the annotation unchanged."""
 
         origin = typing.get_origin(annotation)
@@ -423,7 +425,7 @@ class _InterfaceBuilder:
         return annotation
 
     @classmethod
-    def _resolve_annotation(cls, annotation):
+    def _resolve_annotation(cls, annotation: Any) -> Any:
         """Resolves annotation to a real type, or returns the original string."""
 
         # typing.get_type_hints() cannot be used here. It fails for the whole function if
@@ -440,7 +442,7 @@ class _InterfaceBuilder:
             return annotation
 
     @classmethod
-    def _type_from_node(cls, node: ast.AST):
+    def _type_from_node(cls, node: ast.AST) -> Any:
         """Reconstructs a type from an AST node using a fixed builtin whitelist."""
 
         if isinstance(node, ast.Name):
@@ -478,7 +480,7 @@ class _InterfaceBuilder:
     def _make_command_method(method: Callable) -> Callable:
         """Builds a D-Bus method (notify_user) -> bool wrapping an @command method."""
 
-        def Method(_self, notify_user: bool = True) -> bool:  # pylint: disable=invalid-name
+        def Method(_self: object, notify_user: bool = True) -> bool:  # pylint: disable=invalid-name
             if (handler := get_remote_controller().get_handler()) is None:
                 msg = "DBUS SERVICE: Cannot run command; no handler."
                 debug.print_message(debug.LEVEL_WARNING, msg, True)
@@ -537,7 +539,7 @@ class _InterfaceBuilder:
 
         new_sig = inspect.Signature(new_params, return_annotation=return_annotation)
 
-        def Method(_self, *args, **kwargs):  # pylint: disable=invalid-name
+        def Method(_self: object, *args: object, **kwargs: object) -> Any:  # pylint: disable=invalid-name
             bound = new_sig.bind(_self, *args, **kwargs)
             bound.apply_defaults()
             bound.arguments.pop("self", None)
@@ -583,7 +585,7 @@ class _InterfaceBuilder:
         if return_annotation is inspect.Signature.empty:
             return_annotation = bool
 
-        def read(_self, _original=get_method):
+        def read(_self: object, _original: Callable[[], Any] = get_method) -> Any:
             return _original()
 
         read.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
@@ -608,7 +610,9 @@ class _InterfaceBuilder:
         if value_type is inspect.Signature.empty:
             value_type = bool
 
-        def write(_self, value, _original=set_method):
+        def write(
+            _self: object, value: object, _original: Callable[[object], bool | None] = set_method
+        ) -> None:
             if _original(value) is False:
                 raise DBusError(f"{_original.__name__} rejected value {value!r}")
 
@@ -630,7 +634,7 @@ class _InterfaceBuilder:
 class OrcaDBusServiceInterface(Publishable):
     """Internal D-Bus service object that handles D-Bus specifics."""
 
-    def for_publication(self):
+    def for_publication(self) -> str:
         """Returns the D-Bus interface XML for publication."""
 
         return self.__dbus_xml__  # pylint: disable=no-member
@@ -743,7 +747,7 @@ class OrcaDBusServiceInterface(Publishable):
 
         # Quitting shuts down the dbus service, so send the response immediately and then
         # do the actual shutdown after a brief delay.
-        def _delayed_shutdown():
+        def _delayed_shutdown() -> bool:
             handler.quit()
             return False
 

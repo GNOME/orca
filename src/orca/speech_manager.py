@@ -862,7 +862,7 @@ class SpeechManager(Extension):
 
         available = self.get_available_voices()
         if voice_name not in available:
-            tokens = ["SPEECH MANAGER: '", voice_name, "' is not in", available]
+            tokens: list[object] = ["SPEECH MANAGER: '", voice_name, "' is not in", available]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 

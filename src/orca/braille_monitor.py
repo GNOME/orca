@@ -162,7 +162,7 @@ class BrailleMonitor(Gtk.Window):
         num_cells: int = 32,
         *,
         on_cell_click: Callable[[int], None],
-        on_close: Callable[[], None] | None = None,
+        on_close: Callable[[], object] | None = None,
         foreground: str = "#000000",
         background: str = "#ffffff",
     ) -> None:

@@ -40,7 +40,6 @@ from orca import (
     document_presenter,
     focus_manager,
     input_event_manager,
-    label_inference,
     live_region_presenter,
     messages,
     presentation_manager,
@@ -66,6 +65,7 @@ from orca.enums import (
     TextUnit,
 )
 from orca.event_utilities import EventUtilities
+from orca.label_inference import LabelInference
 from orca.scripts import default
 
 from .braille_generator import BrailleGenerator
@@ -81,6 +81,7 @@ class Script(default.Script):
 
     # Type annotations to override the base class types
     utilities: Utilities
+    label_inference: LabelInference
     caret_navigator: caret_navigator.CaretNavigator
 
     def __init__(self, app: Atspi.Accessible) -> None:
@@ -107,10 +108,10 @@ class Script(default.Script):
 
         return BrailleGenerator(self)
 
-    def get_label_inference(self) -> label_inference.LabelInference | None:
+    def get_label_inference(self) -> LabelInference:
         """Returns the label inference functionality for this script."""
 
-        return label_inference.LabelInference(self)
+        return LabelInference(self)
 
     def _create_speech_generator(self) -> SpeechGenerator:
         """Creates and returns the speech generator for this script."""

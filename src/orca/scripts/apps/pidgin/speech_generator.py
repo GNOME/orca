@@ -26,12 +26,18 @@ from typing import TYPE_CHECKING, Any
 from orca import debug, speech_generator
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import ParamSpec, TypeVar
+
     import gi
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
     from . import script
+
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
 
 
 class SpeechGenerator(speech_generator.SpeechGenerator):
@@ -41,10 +47,10 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     _script: script.Script
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["PIDGIN SPEECH GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

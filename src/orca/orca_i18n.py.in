@@ -46,7 +46,7 @@ gettext.textdomain("orca")
 #                                                                      #
 ########################################################################
 
-def C_(ctx, s):
+def C_(ctx: str, s: str) -> str:
     """Provide qualified translatable strings via context."""
     translated = cgettext('%s\x04%s' % (ctx, s))
     if '\x04' in translated:
@@ -54,7 +54,7 @@ def C_(ctx, s):
         return s
     return translated
 
-def setModuleLocale(moduleName, newLocale=None):
+def setModuleLocale(moduleName: str, newLocale: str | None=None) -> None:
     global _, ngettext, cgettext
 
     try:
@@ -70,19 +70,19 @@ def setModuleLocale(moduleName, newLocale=None):
     if module:
         importlib.reload(module)
 
-def setLocaleForMessages(newLocale=None):
+def setLocaleForMessages(newLocale: str | None=None) -> None:
     modules = ['orca.messages']
     for module in modules:
         setModuleLocale(module, newLocale)
 
-def setLocaleForNames(newLocale=None):
+def setLocaleForNames(newLocale: str | None=None) -> None:
     modules = ['orca.keynames', 'orca.phonnames',
                'orca.text_attribute_names', 'orca.object_properties',
                'orca.cmdnames', 'orca.keybindings', 'orca.colornames']
     for module in modules:
         setModuleLocale(module, newLocale)
 
-def setLocaleForGUI(newLocale=None):
+def setLocaleForGUI(newLocale: str | None=None) -> None:
     modules = ['orca.guilabels',
                'orca.brltablenames']
     for module in modules:

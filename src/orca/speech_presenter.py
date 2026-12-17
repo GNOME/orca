@@ -1448,7 +1448,7 @@ class SpeechPresenter(Extension):
     def adjust_for_digits(obj: Atspi.Accessible, text: str) -> str:
         """Adjusts text to present numbers as digits."""
 
-        def _convert(word):
+        def _convert(word: str) -> str:
             if word.isnumeric():
                 word = " ".join(list(word))
             return word
@@ -1487,7 +1487,7 @@ class SpeechPresenter(Extension):
     def _adjust_for_repeats(self, text: str) -> str:
         """Adjust line to include a description of repeated symbols."""
 
-        def replacement(match):
+        def replacement(match: re.Match[str]) -> str:
             char = match.group(1)
             count = len(match.group(0))
             if match.start() > 0 and text[match.start() - 1].isalnum():
@@ -2136,7 +2136,7 @@ class SpeechPresenter(Extension):
                     pending_text = []
             elif isinstance(element, ACSS):
                 new_voice = ACSS(acss)
-                new_voice.update(element)
+                new_voice.update_from_voice(element)
                 # Merge text only when the two voices resolve to the same voice once the
                 # active voice set is applied. Otherwise a default-voiced name and a
                 # system-voiced role (identical until the set overlays them) would be

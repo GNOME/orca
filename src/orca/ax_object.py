@@ -340,7 +340,7 @@ class AXObject:
         if AXObject.object_is_known_dead(obj):
             return
 
-        def without_the_error(replacement):
+        def without_the_error(replacement: str) -> list[Any]:
             return [replacement if token is error else token for token in tokens]
 
         error_string = str(error)

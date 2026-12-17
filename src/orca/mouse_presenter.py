@@ -193,7 +193,7 @@ class _ItemContext:
         x: int = 0,
         y: int = 0,
         obj: Atspi.Accessible | None = None,
-        granularity=None,
+        granularity: Atspi.TextGranularity | None = None,
         frame: Atspi.Accessible | None = None,
         script: default.Script | None = None,
     ) -> None:
@@ -207,9 +207,9 @@ class _ItemContext:
         self._time = time.time()
         self._rect = AXComponent.get_rect(obj)
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: object) -> bool:
         return (
-            other is not None
+            isinstance(other, _ItemContext)
             and self._frame == other._frame
             and self._obj == other._obj
             and self._string == other._string
@@ -267,8 +267,8 @@ class _ItemContext:
 
         return _StringContext(self._obj, self._script, string, start, end)
 
-    def _get_container(self):
-        def is_container(x):
+    def _get_container(self) -> Atspi.Accessible | None:
+        def is_container(x: Atspi.Accessible) -> bool:
             return (
                 AXUtilities.is_dialog_or_window(x)
                 or AXUtilities.is_layered_pane(x)
@@ -542,7 +542,7 @@ class MousePresenter(Extension):
         self._event_queue.clear()
         self._active = False
 
-    def get_current_item(self):
+    def get_current_item(self) -> Atspi.Accessible | None:
         """Returns the accessible object being reviewed."""
 
         if not self._mouse_review_capable:
@@ -768,7 +768,7 @@ class MousePresenter(Extension):
     def _update_workspace_windows(self) -> None:
         self._windows = [w for w in self._all_windows if w.is_on_workspace(self._workspace)]
 
-    def _on_stacking_changed(self, screen) -> None:
+    def _on_stacking_changed(self, screen: Wnck.Screen) -> None:
         """Callback for Wnck's window-stacking-changed signal."""
 
         stacked = screen.get_windows_stacked()
@@ -777,7 +777,9 @@ class MousePresenter(Extension):
         if self._workspace:
             self._update_workspace_windows()
 
-    def _on_workspace_changed(self, screen, _prev_ws=None) -> None:
+    def _on_workspace_changed(
+        self, screen: Wnck.Screen, _prev_ws: Wnck.Workspace | None = None
+    ) -> None:
         """Callback for Wnck's active-workspace-changed signal."""
 
         self._workspace = screen.get_active_workspace()
@@ -785,7 +787,7 @@ class MousePresenter(Extension):
 
     def _accessible_window_at_point_deprecated(
         self, point_x: int, point_y: int
-    ) -> tuple[object, int, int]:
+    ) -> tuple[Atspi.Accessible | None, int, int]:
         """Returns the accessible window and window based coordinates for the screen coordinates."""
 
         window = None
@@ -833,12 +835,12 @@ class MousePresenter(Extension):
 
     def _accessible_window_at_point(
         self, app: Atspi.Accessible, point_x: int, point_y: int
-    ) -> tuple[object, int, int]:
+    ) -> tuple[Atspi.Accessible | None, int, int]:
         """Returns the accessible window and window based coordinates"""
 
-        def get_tuple(obj, x, y):
+        def get_tuple(obj: Atspi.Accessible, x: int, y: int) -> tuple[Atspi.Accessible, int, int]:
             rect = AXComponent.get_rect(obj)
-            return [obj, x - rect.x, y - rect.y]
+            return obj, x - rect.x, y - rect.y
 
         candidates = list(
             AXObject.iter_children(
@@ -854,21 +856,21 @@ class MousePresenter(Extension):
 
         return None, -1, -1
 
-    def _is_multi_paragraph_object(self, obj) -> bool:
+    def _is_multi_paragraph_object(self, obj: Atspi.Accessible) -> bool:
         """Returns True if obj has multiple paragraphs of text."""
 
         string = AXText.get_all_text(obj)
         chunks = list(filter(lambda x: x.strip(), string.split("\n\n")))
         return len(chunks) > 1
 
-    def _on_mouse_moved_deprecated(self, event) -> None:
+    def _on_mouse_moved_deprecated(self, event: Atspi.Event) -> None:
         """Callback for mouse:abs events."""
 
         point_x, point_y = event.detail1, event.detail2
         window, window_x, window_y = self._accessible_window_at_point_deprecated(point_x, point_y)
         self._mouse_moved_common(window, window_x, window_y)
 
-    def _on_mouse_moved(self, obj, point_x, point_y) -> None:
+    def _on_mouse_moved(self, obj: Atspi.Accessible, point_x: int, point_y: int) -> None:
         """Callback for pointer-moved events."""
 
         if AXObject.get_role(obj) == Atspi.Role.APPLICATION:
@@ -877,7 +879,9 @@ class MousePresenter(Extension):
         else:
             self._mouse_moved_common(obj, point_x, point_y)
 
-    def _mouse_moved_common(self, window, window_x, window_y) -> None:
+    def _mouse_moved_common(
+        self, window: Atspi.Accessible | None, window_x: int, window_y: int
+    ) -> None:
         tokens = ["MOUSE REVIEW: Window at (", window_x, ",", window_y, ") is", window]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         if not window:
@@ -961,7 +965,7 @@ class MousePresenter(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, False)
 
-    def _listener(self, event) -> None:
+    def _listener(self, event: Atspi.Event) -> None:
         """Generic listener for events of interest."""
 
         if event.type.startswith("mouse:abs"):
@@ -991,7 +995,9 @@ class MousePresenter(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, False)
 
-    def _on_pointer_moved(self, _device, obj, x, y) -> None:
+    def _on_pointer_moved(
+        self, _device: Atspi.Device, obj: Atspi.Accessible, x: int, y: int
+    ) -> None:
         """Listener for pointer-moved events from devices."""
 
         self._event_queue.append([obj, x, y])

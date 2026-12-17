@@ -26,6 +26,7 @@
 import os
 import signal
 import sys
+from types import FrameType
 
 import gi
 from dasbus.connection import SessionMessageBus
@@ -57,7 +58,7 @@ from . import (
 from .ax_utilities import AXUtilities
 
 
-def load_user_settings(skip_reload_message=False, is_reload=True):
+def load_user_settings(skip_reload_message: bool = False, is_reload: bool = True) -> None:
     """(Re)Loads the user settings module, re-initializing things such as speech if necessary."""
 
     debug.print_message(debug.LEVEL_INFO, "ORCA: Loading User Settings", True)
@@ -83,16 +84,16 @@ def load_user_settings(skip_reload_message=False, is_reload=True):
     manager.print_running_applications(force=False)
 
 
-def _setup_signal_handlers():
+def _setup_signal_handlers() -> None:
     """Sets up signal handlers for reload, shutdown, and preferences."""
 
-    def _glib_shutdown_handler():
+    def _glib_shutdown_handler() -> bool:
         msg = "ORCA: GLib handler received shutdown signal"
         debug.print_message(debug.LEVEL_INFO, msg, True)
         screen_reader_manager.get_manager().shutdown()
         return GLib.SOURCE_REMOVE
 
-    def _glib_reload_handler():
+    def _glib_reload_handler() -> bool:
         msg = "ORCA: GLib handler received reload signal"
         debug.print_message(debug.LEVEL_INFO, msg, True)
         systemd.get_manager().notify_reloading()
@@ -100,12 +101,12 @@ def _setup_signal_handlers():
         systemd.get_manager().notify_ready()
         return GLib.SOURCE_CONTINUE
 
-    def _glib_show_preferences_handler():
+    def _glib_show_preferences_handler() -> bool:
         msg = "ORCA: GLib handler received show-preferences signal"
         debug.print_message(debug.LEVEL_INFO, msg, True)
 
         # Showing a window on Wayland must wait until GDK has handled its pending events.
-        def show_preferences():
+        def show_preferences() -> bool:
             screen_reader_manager.get_manager().show_preferences_gui()
             return GLib.SOURCE_REMOVE
 
@@ -123,7 +124,7 @@ def _setup_signal_handlers():
     # We have historically shut down gracefully on SIGQUIT and want to continue doing so.
     # But GLib.unix_signal_add only supports SIGHUP/SIGINT/SIGTERM/SIGUSR1/SIGUSR2/SIGWINCH,
     # so SIGQUIT uses a raw handler that defers the shutdown to the main loop.
-    def _quit_on_signal(_signum, _frame):
+    def _quit_on_signal(_signum: int, _frame: FrameType | None) -> None:
         GLib.idle_add(_glib_shutdown_handler, priority=GLib.PRIORITY_HIGH)
 
     signal.signal(signal.SIGQUIT, _quit_on_signal)
@@ -150,7 +151,7 @@ def _ensure_accessibility_enabled() -> int | None:
     return None
 
 
-def _activate_services():
+def _activate_services() -> None:
     """Activates Orca services and attempts to find the focused object."""
 
     ax_device_manager.get_manager().activate()
@@ -177,7 +178,7 @@ def _activate_services():
     extension_loader.get_loader().notify_extensions_ready()
 
 
-def main():
+def main() -> int:
     """The main entry point for Orca."""
 
     _setup_signal_handlers()

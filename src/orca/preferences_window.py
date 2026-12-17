@@ -520,7 +520,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
     def show_gui(self) -> None:
         """Show the Orca configuration GUI window."""
 
-        def enable_configuring_mode():
+        def enable_configuring_mode() -> bool:
             focus_manager.get_manager().set_in_preferences_window(True)
             return False
 

@@ -43,11 +43,13 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
+    from orca.scripts import default
+
 
 class Utilities(script_utilities.Utilities):
     """Custom script utilities for LibreOffice"""
 
-    def __init__(self, script) -> None:
+    def __init__(self, script: default.Script) -> None:
         super().__init__(script)
         self._calc_selected_cells: list[tuple[int, int]] = []
         self._calc_selected_rows: list[int] = []

@@ -56,9 +56,15 @@ from orca.enums import ActivePresentationMode, PresentationReason, VoiceType
 from orca.generator_context import ContentItem, ContentPosition
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import ParamSpec, TypeVar
+
     from orca.generator_context import SpeechGeneratorContext
 
     from . import script
+
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
 
 
 class SpeechGenerator(speech_generator.SpeechGenerator):
@@ -68,10 +74,10 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     _script: script.Script
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["WEB SPEECH GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -271,7 +277,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not objs:
             return []
 
-        def obj_string(x):
+        def obj_string(x: Atspi.Accessible) -> str:
             return str.strip(f"{AXObject.get_name(x)} {self.get_localized_role_name(x)}")
 
         to_present = ", ".join(set(map(obj_string, objs)))
@@ -878,7 +884,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             utterance = self.generate_speech(subject, self._context)
             if isinstance(utterance, list):
 
-                def is_not_empty_list(x):
+                def is_not_empty_list(x: Atspi.Accessible) -> bool:
                     return not (isinstance(x, list) and not x)
 
                 utterance = list(filter(is_not_empty_list, utterance))

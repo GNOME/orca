@@ -238,7 +238,12 @@ class OutputReader:
             pass
 
     def _wait_for(
-        self, predicate, timeout: float, description: str, *, consume: bool = True
+        self,
+        predicate: Callable[[SpeechRecord | BrailleRecord | InterruptRecord], bool],
+        timeout: float,
+        description: str,
+        *,
+        consume: bool = True,
     ) -> SpeechRecord | BrailleRecord | InterruptRecord:
         """Returns the first record matching predicate; non-matching records are buffered."""
 
@@ -261,7 +266,11 @@ class OutputReader:
                 return record
             self._pending.append(record)
 
-    def _enqueue_records(self, path: str, parser) -> None:
+    def _enqueue_records(
+        self,
+        path: str,
+        parser: Callable[[str], SpeechRecord | BrailleRecord | InterruptRecord | None],
+    ) -> None:
         """Reads lines from path as they arrive and enqueues each parsed record."""
 
         while not os.path.exists(path):

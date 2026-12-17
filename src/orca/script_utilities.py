@@ -55,6 +55,7 @@ from .enums import TextUnit
 if TYPE_CHECKING:
     from .ax_utilities_hypertext import CaretPolicy
     from .enums import CaretSetReason
+    from .script import Script
 
 
 class Utilities:
@@ -63,7 +64,7 @@ class Utilities:
     caret_policy: CaretPolicy | None = None
     ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
-    def __init__(self, script):
+    def __init__(self, script: Script) -> None:
         self._script = script
 
     def node_level(self, obj: Atspi.Accessible) -> int:
@@ -152,7 +153,7 @@ class Utilities:
             if role in [Atspi.Role.FRAME, Atspi.Role.WINDOW]:
                 results[0] = top_level
 
-            def is_dialog(x):
+            def is_dialog(x: Atspi.Accessible) -> bool:
                 return AXObject.get_role(x) in dialog_roles
 
             results[1] = AXUtilities.find_ancestor_inclusive(obj, is_dialog)
@@ -394,7 +395,7 @@ class Utilities:
 
         root_is_notification = AXUtilities.is_notification(root)
 
-        def _include(x):
+        def _include(x: Atspi.Accessible) -> bool:
             if not (x and AXObject.get_role(x) in label_roles):
                 return False
             if not AXUtilities.object_is_unrelated(x):
@@ -403,7 +404,7 @@ class Utilities:
                 return False
             return not (only_showing and not AXUtilities.is_showing(x))
 
-        def _exclude(x):
+        def _exclude(x: Atspi.Accessible) -> bool:
             if not x or AXObject.get_role(x) in skip_roles:
                 return True
             return only_showing and not AXUtilities.is_showing(x)

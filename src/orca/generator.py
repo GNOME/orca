@@ -47,8 +47,12 @@ from .generator_context import ContentItem, ContentPosition, GeneratorContext
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable
+    from typing import ParamSpec, TypeVar
 
     from .script import Script
+
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
 
 
 class GeneratorMode(Enum):
@@ -301,10 +305,10 @@ class Generator:
         }
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -312,12 +316,12 @@ class Generator:
 
         return wrapper
 
-    def _strings_are_redundant(self, str1, str2, threshold=0.7):
+    def _strings_are_redundant(self, str1: str, str2: str, threshold: float = 0.7) -> bool:
         if not (str1 and str2):
             return False
 
         if (str1 in str2 and len(str1.split()) > 3) or (str2 in str1 and len(str2.split()) > 3):
-            tokens = ["GENERATOR: Treating '", str2, "' as redundant to '", str1, "'"]
+            tokens: list[object] = ["GENERATOR: Treating '", str2, "' as redundant to '", str1, "'"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return True
 
@@ -587,7 +591,7 @@ class Generator:
 
     ################################# BASIC DETAILS #################################
 
-    def _prefer_description_over_name(self, obj):
+    def _prefer_description_over_name(self, obj: Atspi.Accessible) -> bool:
         if not AXObject.get_description(obj):
             return False
 
@@ -1001,7 +1005,7 @@ class Generator:
             parent = AXObject.get_parent_checked(parent)
         return []
 
-    def _get_values_for_term(self, obj):
+    def _get_values_for_term(self, obj: Atspi.Accessible) -> list[Atspi.Accessible]:
         if not AXUtilities.is_description_term(obj):
             return []
 
@@ -1382,7 +1386,7 @@ class Generator:
     ################################## POSITION #####################################
 
     @log_generator_output
-    def _get_nesting_level(self, obj):
+    def _get_nesting_level(self, obj: Atspi.Accessible) -> int:
         level = Generator._CACHE.get_value(
             Generator._CACHE.NESTING_LEVEL, ax_cache_manager.get_object_key(obj)
         )
@@ -1459,11 +1463,16 @@ class Generator:
     def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[Any]:
         return []
 
-    def _clean_up_cached_progress_bars(self):
-        bars = list(filter(AXObject.is_valid, self._active_progress_bars))
-        self._active_progress_bars = {x: self._active_progress_bars.get(x) for x in bars}
+    def _clean_up_cached_progress_bars(self) -> None:
+        self._active_progress_bars = {
+            obj: value
+            for obj, value in self._active_progress_bars.items()
+            if AXObject.is_valid(obj)
+        }
 
-    def _get_most_recent_progress_bar_update(self):
+    def _get_most_recent_progress_bar_update(
+        self,
+    ) -> tuple[Atspi.Accessible | None, float, int | None]:
         self._clean_up_cached_progress_bars()
         if not self._active_progress_bars.values():
             return None, 0.0, None
@@ -1472,7 +1481,7 @@ class Generator:
         prev_time, prev_value = sorted_values[-1]
         return list(self._active_progress_bars.keys())[-1], prev_time, prev_value
 
-    def _get_progress_bar_number_and_count(self, obj):
+    def _get_progress_bar_number_and_count(self, obj: Atspi.Accessible) -> tuple[int, int]:
         self._clean_up_cached_progress_bars()
         if obj not in self._active_progress_bars:
             self._active_progress_bars[obj] = 0.0, None
@@ -1481,20 +1490,24 @@ class Generator:
         index = list(self._active_progress_bars.values()).index(this_value)
         return index + 1, len(self._active_progress_bars)
 
-    def _get_progress_bar_update_time_and_value(self, obj):
+    def _get_progress_bar_update_time_and_value(
+        self, obj: Atspi.Accessible
+    ) -> tuple[float, int | None]:
         if obj not in self._active_progress_bars:
             self._active_progress_bars[obj] = 0.0, None
 
-        return self._active_progress_bars.get(obj)
+        return self._active_progress_bars[obj]
 
-    def _set_progress_bar_update_time_and_value(self, obj, last_time=None, last_value=None):
+    def _set_progress_bar_update_time_and_value(
+        self, obj: Atspi.Accessible, last_time: float | None = None, last_value: int | None = None
+    ) -> None:
         last_time = last_time or time.time()
         last_value = last_value or AXValue.get_value_as_percent(obj)
         self._active_progress_bars[obj] = last_time, last_value
 
     ##################################### TABLE #####################################
 
-    def _get_is_nameless_toggle(self, obj):
+    def _get_is_nameless_toggle(self, obj: Atspi.Accessible) -> bool:
         cached = Generator._CACHE.get_value(
             Generator._CACHE.IS_NAMELESS_TOGGLE,
             ax_cache_manager.get_object_key(obj),
@@ -1685,10 +1698,10 @@ class Generator:
 
     ##################################### VALUE #####################################
 
-    def _get_combo_box_value(self, obj):
+    def _get_combo_box_value(self, obj: Atspi.Accessible) -> str:
         attrs = AXObject.get_attributes_dict(obj, False)
         if "valuetext" in attrs:
-            return attrs.get("valuetext")
+            return attrs["valuetext"]
 
         if not AXObject.get_child_count(obj):
             return AXText.get_all_text(obj)

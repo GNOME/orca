@@ -417,7 +417,7 @@ class AXUtilities:
             if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
                 return result
 
-        def is_match(acc):
+        def is_match(acc: Atspi.Accessible) -> bool:
             if AXObject.get_role(acc) not in roles:
                 return False
             if must_be_showing_and_visible:
@@ -1288,7 +1288,7 @@ class AXUtilities:
     def _sort_by_child_index(object_list: list[Atspi.Accessible]) -> list[Atspi.Accessible]:
         """Returns the list of objects sorted according to child index."""
 
-        def cmp(x, y):
+        def cmp(x: Atspi.Accessible, y: Atspi.Accessible) -> int:
             return AXObject.get_index_in_parent(x) - AXObject.get_index_in_parent(y)
 
         if not object_list or len(object_list) == 1:
@@ -1389,7 +1389,7 @@ class AXUtilities:
         # In a collapsed combobox, one can arrow to change the selection without showing
         # the items. In a listbox, items scrolled out of view lose the showing state but
         # are still valid members.
-        def is_combo_box_or_list_box(x):
+        def is_combo_box_or_list_box(x: Atspi.Accessible) -> bool:
             return AXUtilitiesRole.is_combo_box(x) or AXUtilitiesRole.is_list_box(x)
 
         must_be_showing = not AXUtilitiesObject.find_ancestor(obj, is_combo_box_or_list_box)

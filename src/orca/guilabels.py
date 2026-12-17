@@ -2682,7 +2682,7 @@ VOICE_TYPE_SYSTEM = _("System")
 VOICE_TYPE_UPPERCASE = _("Uppercase")
 
 
-def notifications_count(count):
+def notifications_count(count: int) -> str:
     """Returns the gui label representing the notifications count."""
 
     # Translators: Orca has a feature to list all of the notification messages

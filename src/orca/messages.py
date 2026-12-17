@@ -2327,7 +2327,7 @@ WRAPPING_TO_TOP = _("Wrapping to top.")
 ZERO_ITEMS = _("0 items")
 
 
-def cell_span(rowspan, colspan):
+def cell_span(rowspan: int, colspan: int) -> str:
     """Returns a string description of the cell span in a table."""
 
     span_string = ""
@@ -2353,14 +2353,14 @@ def cell_span(rowspan, colspan):
     return span_string
 
 
-def character_count(count):
+def character_count(count: int) -> str:
     """Returns a string description of the number of characters in a string."""
 
     # Translators: This message describes the number of characters in a string.
     return ngettext("%d characters", "%d characters", count) % count
 
 
-def selected_character_count(count):
+def selected_character_count(count: int) -> str:
     """Returns a string description of the number of selected characters in a string."""
 
     # Translators: This message describes the number of characters that were just
@@ -2368,7 +2368,7 @@ def selected_character_count(count):
     return ngettext("%d character selected", "%d characters selected", count) % count
 
 
-def unselected_character_count(count):
+def unselected_character_count(count: int) -> str:
     """Returns a string description of the number of unselected characters in a string."""
 
     # Translators: This message describes the number of characters that were just
@@ -2376,7 +2376,7 @@ def unselected_character_count(count):
     return ngettext("%d character unselected", "%d characters unselected", count) % count
 
 
-def characters_too_long(count):
+def characters_too_long(count: int) -> str:
     """Returns a string description of the number of characters that don't fit in a cell."""
 
     # Translators: People can enter a string of text that is too wide to be
@@ -2385,7 +2385,7 @@ def characters_too_long(count):
     return ngettext("%d character too long", "%d characters too long", count) % count
 
 
-def dialog_count_braille(count):
+def dialog_count_braille(count: int) -> str:
     """Returns a string description for braille of the number of unfocused alerts and dialogs."""
 
     # Translators: This message informs the user how many unfocused alert and
@@ -2394,7 +2394,7 @@ def dialog_count_braille(count):
     return ngettext("(%d dialog)", "(%d dialogs)", count) % count
 
 
-def dialog_count_speech(count):
+def dialog_count_speech(count: int) -> str:
     """Returns a string description for speech of the number of unfocused alerts and dialogs."""
 
     # Translators: This message informs the user how many unfocused alert and
@@ -2403,14 +2403,14 @@ def dialog_count_speech(count):
     return ngettext("%d unfocused dialog", "%d unfocused dialogs", count) % count
 
 
-def file_size_bytes(size):
+def file_size_bytes(size: int) -> str:
     """Returns a string description of the size of a file in bytes."""
 
     # Translators: This is the size of a file in bytes
     return ngettext("%d byte", "%d bytes", size) % size
 
 
-def files_found(count):
+def files_found(count: int) -> str:
     """Returns a string description of the number of files found."""
 
     # Translators: This message informs the user hoq many files were found as
@@ -2418,7 +2418,7 @@ def files_found(count):
     return ngettext("%d file found", "%d files found", count) % count
 
 
-def form_count(count, only_if_found=True):
+def form_count(count: int, only_if_found: bool = True) -> str:
     """Returns a string description of the number of forms in a document."""
 
     if not count and only_if_found:
@@ -2428,7 +2428,7 @@ def form_count(count, only_if_found=True):
     return ngettext("%d form", "%d forms", count) % count
 
 
-def heading_count(count, only_if_found=True):
+def heading_count(count: int, only_if_found: bool = True) -> str:
     """Returns a string description of the number of headings in a document."""
 
     if not count and only_if_found:
@@ -2438,7 +2438,7 @@ def heading_count(count, only_if_found=True):
     return ngettext("%d heading", "%d headings", count) % count
 
 
-def item_count(count):
+def item_count(count: int) -> str:
     """Returns a string description of the number of items in a layered pane or table."""
 
     # Translators: This message presents the number of items in a layered pane
@@ -2446,7 +2446,7 @@ def item_count(count):
     return ngettext("%d item", "%d items", count) % count
 
 
-def landmark_count(count, only_if_found=True):
+def landmark_count(count: int, only_if_found: bool = True) -> str:
     """Returns a string description of the number of landmarks in a document."""
 
     if not count and only_if_found:
@@ -2458,7 +2458,7 @@ def landmark_count(count, only_if_found=True):
     return ngettext("%d landmark", "%d landmarks", count) % count
 
 
-def items_found(count):
+def items_found(count: int) -> str:
     """Returns a string description of the number of items found in a search."""
 
     # Translators: Orca has several commands that search for, and present a list
@@ -2467,7 +2467,7 @@ def items_found(count):
     return ngettext("%d item found", "%d items found", count) % count
 
 
-def leaving_n_blockquotes(count):
+def leaving_n_blockquotes(count: int) -> str:
     """Returns a string description of the number of blockquotes being exited."""
 
     # Translators: This message is presented when a user is navigating within a
@@ -2476,7 +2476,7 @@ def leaving_n_blockquotes(count):
     return ngettext("Leaving %d blockquote.", "Leaving %d blockquotes.", count) % count
 
 
-def leaving_n_lists(count):
+def leaving_n_lists(count: int) -> str:
     """Returns a string description of the number of lists being exited."""
 
     # Translators: This message is presented when a user is navigating within a
@@ -2484,7 +2484,7 @@ def leaving_n_lists(count):
     return ngettext("Leaving %d list.", "Leaving %d lists.", count) % count
 
 
-def list_item_count(count):
+def list_item_count(count: int) -> str:
     """Returns a string description of the number of items in a list."""
 
     if count == -1:
@@ -2500,7 +2500,7 @@ def list_item_count(count):
     return ngettext("List with %d item", "List with %d items", count) % count
 
 
-def available_list_item_count(count):
+def available_list_item_count(count: int) -> str:
     """Returns a string description of the number of available items in a list."""
 
     # Translators: This message describes the number of available items in a list which
@@ -2509,7 +2509,7 @@ def available_list_item_count(count):
     return ngettext("List with %d available item", "List with %d available items", count) % count
 
 
-def nested_list_item_count(count):
+def nested_list_item_count(count: int) -> str:
     """Returns a string description of the number of items in a nested list."""
 
     # Translators: This message describes the number of items of a bulleted or numbered list
@@ -2517,7 +2517,7 @@ def nested_list_item_count(count):
     return ngettext("Nested list with %d item", "Nested list with %d items", count) % count
 
 
-def feed_article_count(count):
+def feed_article_count(count: int) -> str:
     """Returns a string description of the number of articles in a feed."""
 
     if count == -1:
@@ -2533,7 +2533,7 @@ def feed_article_count(count):
     return ngettext("Feed with %d article", "Feed with %d articles", count) % count
 
 
-def description_list_term_count(count):
+def description_list_term_count(count: int) -> str:
     """Returns a string description of the number of terms in a description list."""
 
     # Translators: This message describes a description list.
@@ -2544,7 +2544,7 @@ def description_list_term_count(count):
     )
 
 
-def tab_list_item_count(count):
+def tab_list_item_count(count: int) -> str:
     """Returns a string description of the number of items in a tab list."""
 
     # Translators: A GtkNotebook (https://docs.gtk.org/gtk4/class.Notebook.html) is an
@@ -2552,7 +2552,7 @@ def tab_list_item_count(count):
     return ngettext("Tab list with %d tab", "Tab list with %d tabs", count) % count
 
 
-def value_count_for_term(count):
+def value_count_for_term(count: int) -> str:
     """Returns a string description of the number of values for a term in a description list."""
 
     # Translators: This message describes a description list.
@@ -2562,7 +2562,7 @@ def value_count_for_term(count):
     return ngettext("%d value", "%d values", count) % count
 
 
-def math_table_size(n_rows, n_columns):
+def math_table_size(n_rows: int, n_columns: int) -> str:
     """Returns a string description of the size of a mathematical table."""
 
     # Translators: this represents the number of rows in a mathematical table.
@@ -2574,7 +2574,7 @@ def math_table_size(n_rows, n_columns):
     return row_string + " " + col_string
 
 
-def math_nested_table_size(n_rows, n_columns):
+def math_nested_table_size(n_rows: int, n_columns: int) -> str:
     """Returns a string description of the size of a nested mathematical table."""
 
     # Translators: this represents the number of rows in a mathematical table
@@ -2591,7 +2591,7 @@ def math_nested_table_size(n_rows, n_columns):
     return row_string + " " + col_string
 
 
-def messages_count(count):
+def messages_count(count: int) -> str:
     """Returns a string description of the number of messages in a list."""
 
     # Translators: This message is presented to inform the user of the number of
@@ -2599,7 +2599,7 @@ def messages_count(count):
     return ngettext("%d message.\n", "%d messages.\n", count) % count
 
 
-def percentage(value):
+def percentage(value: int) -> str:
     """Returns a string description of a percentage value."""
 
     # Translators: This message is presented to inform the user of the value of
@@ -2607,7 +2607,7 @@ def percentage(value):
     return ngettext("%d percent.", "%d percent.", value) % value
 
 
-def percent_read(value):
+def percent_read(value: int) -> str:
     """Returns a string description of the percentage of a document that has been read."""
 
     # Translators: This message announces the percentage of the document that
@@ -2616,7 +2616,7 @@ def percent_read(value):
     return ngettext("%d percent of document read", "%d percent of document read", value) % value
 
 
-def pixel_count(n_pixels):
+def pixel_count(n_pixels: float) -> str:
     """Returns a string description of the number of pixels in a measurement."""
 
     # Translators: this represents a text attribute expressed in pixels, such as
@@ -2624,7 +2624,7 @@ def pixel_count(n_pixels):
     return ngettext("%d pixel", "%d pixels", n_pixels) % n_pixels
 
 
-def repeated_char_count(repeated_char, count):
+def repeated_char_count(repeated_char: str, count: int) -> str:
     """Returns a string description of the number of repeated characters in a line."""
 
     return ngettext(
@@ -2637,7 +2637,7 @@ def repeated_char_count(repeated_char, count):
     ) % {"count": count, "repeatChar": repeated_char}
 
 
-def selected_items_count(selected, total):
+def selected_items_count(selected: int, total: int) -> str:
     """Returns a string description of the number of selected items in a group."""
 
     return ngettext(
@@ -2649,7 +2649,7 @@ def selected_items_count(selected, total):
     ) % {"index": selected, "total": total}
 
 
-def shortcuts_found_orca(count):
+def shortcuts_found_orca(count: int) -> str:
     """Returns a string description of the number of Orca commands found."""
 
     # Translators: This message is presented when the user is in a list of
@@ -2661,7 +2661,7 @@ def shortcuts_found_orca(count):
     )
 
 
-def spaces_count(count):
+def spaces_count(count: int) -> str:
     """Returns a string description of the number of space characters in a string."""
 
     # Translators: This message is presented to inform the user of the number of
@@ -2669,7 +2669,7 @@ def spaces_count(count):
     return ngettext("%d space", "%d spaces", count) % count
 
 
-def tabs_count(count):
+def tabs_count(count: int) -> str:
     """Returns a string description of the number of tab characters in a string."""
 
     # Translators: This message is presented to inform the user of the number of
@@ -2677,7 +2677,7 @@ def tabs_count(count):
     return ngettext("%d tab", "%d tabs", count) % count
 
 
-def table_count(count, only_if_found=True):
+def table_count(count: int, only_if_found: bool = True) -> str:
     """Returns a string description of the number of tables in a document."""
 
     if not count and only_if_found:
@@ -2687,7 +2687,7 @@ def table_count(count, only_if_found=True):
     return ngettext("%d table", "%d tables", count) % count
 
 
-def table_size(n_rows, n_columns):
+def table_size(n_rows: int, n_columns: int) -> str:
     """Returns a string description of the size of a table."""
 
     if n_rows == -1:
@@ -2732,7 +2732,7 @@ def table_size(n_rows, n_columns):
     return row_string + " " + col_string
 
 
-def seconds_ago(count):
+def seconds_ago(count: int) -> str:
     """Returns a string description of how long ago something took place in seconds."""
 
     # Translators: This message informs the user how long ago something took
@@ -2740,7 +2740,7 @@ def seconds_ago(count):
     return ngettext("%d second ago", "%d seconds ago", count) % count
 
 
-def minutes_ago(count):
+def minutes_ago(count: int) -> str:
     """Returns a string description of how long ago something took place in minutes."""
 
     # Translators: This message informs the user how long ago something took
@@ -2748,7 +2748,7 @@ def minutes_ago(count):
     return ngettext("%d minute ago", "%d minutes ago", count) % count
 
 
-def hours_ago(count):
+def hours_ago(count: int) -> str:
     """Returns a string description of how long ago something took place in hours."""
 
     # Translators: This message informs the user how long ago something took
@@ -2756,7 +2756,7 @@ def hours_ago(count):
     return ngettext("%d hour ago", "%d hours ago", count) % count
 
 
-def days_ago(count):
+def days_ago(count: int) -> str:
     """Returns a string description of how long ago something took place in days."""
 
     # Translators: This message informs the user how long ago something took
@@ -2764,7 +2764,7 @@ def days_ago(count):
     return ngettext("%d day ago", "%d days ago", count) % count
 
 
-def memory_usage_gb(used, total):
+def memory_usage_gb(used: float, total: float) -> str:
     """Returns a string description of the memory usage in GB."""
 
     # Translators: Orca has a command to report CPU and memory usage levels. This
@@ -2772,7 +2772,7 @@ def memory_usage_gb(used, total):
     return _("%(used).1f of %(total).1f GB used.") % {"used": used, "total": total}
 
 
-def memory_usage_mb(used, total):
+def memory_usage_mb(used: float, total: float) -> str:
     """Returns a string description of the memory usage in MB."""
 
     # Translators: Orca has a command to report CPU and memory usage levels. This
@@ -2780,7 +2780,7 @@ def memory_usage_mb(used, total):
     return _("%(used).1f of %(total).1f MB used.") % {"used": used, "total": total}
 
 
-def unvisited_link_count(count, only_if_found=True):
+def unvisited_link_count(count: int, only_if_found: bool = True) -> str:
     """Returns a string description of the number of unvisited links in a document."""
 
     if not count and only_if_found:
@@ -2791,7 +2791,7 @@ def unvisited_link_count(count, only_if_found=True):
     return ngettext("%d unvisited link", "%d unvisited links", count) % count
 
 
-def visited_link_count(count, only_if_found=True):
+def visited_link_count(count: int, only_if_found: bool = True) -> str:
     """Returns a string description of the number of visited links in a document."""
 
     if not count and only_if_found:

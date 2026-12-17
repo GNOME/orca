@@ -29,6 +29,9 @@ from orca import braille, braille_generator, debug
 from orca.scripts import web
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import ParamSpec, TypeVar
+
     import gi
 
     gi.require_version("Atspi", "2.0")
@@ -38,6 +41,9 @@ if TYPE_CHECKING:
 
     from . import script
 
+    _P = ParamSpec("_P")
+    _R = TypeVar("_R")
+
 
 class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator):
     """Produces braille presentation for accessible objects."""
@@ -46,10 +52,10 @@ class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator)
     _script: script.Script
 
     @staticmethod
-    def log_generator_output(func):
+    def log_generator_output(func: Callable[_P, _R]) -> Callable[_P, _R]:
         """Decorator for logging."""
 
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["EVOLUTION BRAILLE GENERATOR:", func.__name__, ":", result]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -81,10 +87,10 @@ class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator)
         if not result or focused_region != result[0]:
             return [result, focused_region]
 
-        def has_obj(x):
+        def has_obj(x: braille.Region) -> bool:
             return isinstance(x, (braille.Component, braille.Text))
 
-        def is_obj(x):
+        def is_obj(x: braille.Component | braille.Text) -> bool:
             return obj == x.accessible
 
         matches = [r for r in result if has_obj(r) and is_obj(r)]

@@ -358,7 +358,7 @@ class SpeechServer(speechserver.SpeechServer):
             pass
         else:
 
-            def callback(callback_type, index_mark=None):
+            def callback(callback_type: str, index_mark: str | None = None) -> None:
                 # This callback is called in Speech Dispatcher listener thread.
                 # No subsequent Speech Dispatcher interaction is allowed here,
                 # so we pass the calls to the gidle thread.
