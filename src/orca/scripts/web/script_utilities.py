@@ -1639,7 +1639,20 @@ class Utilities(script_utilities.Utilities):
         if layout_mode and (label := AXUtilities.get_label_covering_object(obj)) is not None:
             obj, offset = label, 0
 
-        objects: list[tuple[Atspi.Accessible, int, int, str]] = []
+        granularity = Atspi.TextGranularity.LINE
+        objects = self._get_contents_for_obj(obj, offset, granularity)
+        if not layout_mode:
+            if use_cache:
+                self._cache.set_content(self._cache.LINE_CONTENTS, objects)
+
+            self._debug_contents_info(obj, offset, objects, "Line (not layout mode)")
+            return objects
+
+        if not (objects and objects[0]):
+            tokens = ["WEB: Error. No objects found for", obj]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            return []
+
         if offset > 0 and (
             self.treat_as_end_of_line(obj, offset)
             or AXUtilities.is_whitespace_at_end_of_line(obj, offset)
@@ -1753,20 +1766,6 @@ class Utilities(script_utilities.Utilities):
                 return True
 
             return AXUtilities.rects_are_on_same_line(rect, x_rect, inline_flow=False)
-
-        granularity = Atspi.TextGranularity.LINE
-        objects = self._get_contents_for_obj(obj, offset, granularity)
-        if not layout_mode:
-            if use_cache:
-                self._cache.set_content(self._cache.LINE_CONTENTS, objects)
-
-            self._debug_contents_info(obj, offset, objects, "Line (not layout mode)")
-            return objects
-
-        if not (objects and objects[0]):
-            tokens = ["WEB: Error. No objects found for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return []
 
         obj_block = AXUtilities.get_nearest_block_ancestor(obj)
         get_extents = cache(self._get_extents)
