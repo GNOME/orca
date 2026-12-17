@@ -25,6 +25,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import replace
 from difflib import SequenceMatcher
@@ -742,6 +743,9 @@ class Generator:
                 obj_hash,
                 True,
             )
+            # GtkScale can expose the previous numeric value as its description.
+            if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", description) and AXObject.supports_value(obj):
+                return []
             return [description]
 
         link = None

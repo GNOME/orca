@@ -229,15 +229,11 @@ def test_adjust_sound_settings(preferences: NativeAppSession) -> None:
     _check_move(
         session,
         keyboard.KEYSYM_TAB,
-        ["List with 1 item", "Volume 0.5 horizontal slider 0.5 50 percent."],
-        f"{sound}  Volume 0.5 0.5 horizontal slider",
+        ["List with 1 item", "Volume horizontal slider 0.5 50 percent."],
+        f"{sound}  Volume 0.5 horizontal slider",
     )
-    _check_move(
-        session, keyboard.KEYSYM_LEFT, ["0.4"], f"{sound}  Volume 0.5 0.4 horizontal slider"
-    )
-    _check_move(
-        session, keyboard.KEYSYM_RIGHT, ["0.5"], f"{sound}  Volume 0.5 0.5 horizontal slider"
-    )
+    _check_move(session, keyboard.KEYSYM_LEFT, ["0.4"], f"{sound}  Volume 0.4 horizontal slider")
+    _check_move(session, keyboard.KEYSYM_RIGHT, ["0.5"], f"{sound}  Volume 0.5 horizontal slider")
     category = ["List with 1 item", "Progress Bars", "button"]
     _check_move(session, keyboard.KEYSYM_TAB, category, f"{sound} Progress Bars button")
     _check_move(

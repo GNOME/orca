@@ -367,11 +367,6 @@ def test_voice_dialog_save_and_cancel(preferences: NativeAppSession, additional:
     ],
     ids=["rate", "pitch"],
 )
-@pytest.mark.xfail(
-    reason="Orca includes the slider's numeric description alongside its current value.",
-    strict=True,
-    raises=AssertionError,
-)
 def test_voice_dialog_slider(
     preferences: NativeAppSession, mnemonic: int, name: str, arrow: int, value: str
 ) -> None:

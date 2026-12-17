@@ -285,11 +285,6 @@ def test_label_for(qt_widget_notebook: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="We present the scroll bar's numeric description as its name.",
-    strict=True,
-    raises=AssertionError,
-)
 def test_scroll_bar(qt_widget_notebook: NativeAppSession) -> None:
     """Tab and arrow keys present the scroll bar's current value."""
 
