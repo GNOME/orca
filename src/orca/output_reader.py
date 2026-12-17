@@ -79,7 +79,7 @@ class OutputReader:
     def __init__(self, speech_path: str, braille_path: str) -> None:
         self._speech_path = speech_path
         self._braille_path = braille_path
-        self._queue: queue.Queue = queue.Queue()
+        self._queue: queue.Queue[SpeechRecord | BrailleRecord | InterruptRecord] = queue.Queue()
         self._pending: list[SpeechRecord | BrailleRecord | InterruptRecord] = []
         self._stop_event = threading.Event()
         self._threads: list[threading.Thread] = []
@@ -165,7 +165,9 @@ class OutputReader:
                 waiting_for_output = False
             deadline = time.monotonic() + overall_timeout
 
-    def _await_more_output(self, records: list, remaining: float) -> bool:
+    def _await_more_output(
+        self, records: list[SpeechRecord | BrailleRecord | InterruptRecord], remaining: float
+    ) -> bool:
         """Returns True if output arrived after Orca first reported itself idle."""
 
         limit = time.monotonic() + remaining

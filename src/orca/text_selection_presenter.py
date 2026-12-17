@@ -127,7 +127,7 @@ class TextSelectionPresenter:
         new_string: str,
         new_start: int,
         new_end: int,
-    ) -> tuple[list[list], bool]:
+    ) -> tuple[list[tuple[int, int, str]], bool]:
         """Returns the changes and whether a preceding child change was presented."""
 
         old_chars = set(range(old_start, old_end))
@@ -138,8 +138,8 @@ class TextSelectionPresenter:
         if old_chars and new_chars and not old_chars.intersection(new_chars):
             return (
                 [
-                    [old_start, old_end, messages.TEXT_UNSELECTED],
-                    [new_start, new_end, messages.TEXT_SELECTED],
+                    (old_start, old_end, messages.TEXT_UNSELECTED),
+                    (new_start, new_end, messages.TEXT_SELECTED),
                 ],
                 False,
             )
@@ -152,7 +152,7 @@ class TextSelectionPresenter:
         preceding_child_change_presented = False
         change_start, change_end = change[0], change[-1] + 1
         if old_chars < new_chars:
-            changes.append([change_start, change_end, messages.TEXT_SELECTED])
+            changes.append((change_start, change_end, messages.TEXT_SELECTED))
             if old_string.endswith("\ufffc") and old_end == change_start:
                 child = AXUtilities.find_child_at_offset(obj, old_end - 1)
                 preceding_child_change_presented = self._handle_basic_change(
@@ -161,7 +161,7 @@ class TextSelectionPresenter:
                     False,
                 )
         else:
-            changes.append([change_start, change_end, messages.TEXT_UNSELECTED])
+            changes.append((change_start, change_end, messages.TEXT_UNSELECTED))
             if new_string.endswith("\ufffc"):
                 child = AXUtilities.find_child_at_offset(obj, new_end - 1)
                 preceding_child_change_presented = self._handle_basic_change(
@@ -175,7 +175,7 @@ class TextSelectionPresenter:
         self,
         script: default.Script,
         obj: Atspi.Accessible,
-        changes: list[list],
+        changes: list[tuple[int, int, str]],
         speak_message: bool,
         preceding_child_change_presented: bool,
     ) -> None:

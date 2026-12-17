@@ -241,7 +241,7 @@ class TableNavigator(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return cell
 
-    def _get_cell_coordinates(self, cell: Atspi.Accessible) -> tuple:
+    def _get_cell_coordinates(self, cell: Atspi.Accessible) -> tuple[int, int]:
         """Returns the coordinates of cell, possibly adjusted for linear movement."""
 
         row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)

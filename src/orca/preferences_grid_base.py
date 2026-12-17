@@ -1478,7 +1478,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         self._write_gsettings(result, profile, app_name)
         return result
 
-    def _write_gsettings(self, result: dict, profile: str, app_name: str) -> None:
+    def _write_gsettings(self, result: dict[str, Any], profile: str, app_name: str) -> None:
         """Writes this grid's settings to dconf if profile and schema are set."""
 
         if not profile or not self._gsettings_schema:

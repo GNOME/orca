@@ -53,6 +53,8 @@ from .speech_manager_settings import SpeechManagerSettings
 from .speechserver import CapitalizationStyle, PunctuationStyle
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from .command import Command, KeyboardCommand
     from .dbus_service import UInt32
     from .scripts import default
@@ -184,7 +186,7 @@ class SpeechManager(Extension):
                 return config
         return ACSS({})
 
-    def _set_runtime_voice_family(self, voice_type: str, family: dict[str, str]) -> None:
+    def _set_runtime_voice_family(self, voice_type: str, family: Mapping[str, str | None]) -> None:
         """Overrides the runtime voice family for voice_type, clearing any previous override."""
 
         registry = gsettings_registry.get_registry()
@@ -772,7 +774,7 @@ class SpeechManager(Extension):
 
         result = ""
         if voice_family := server.get_voice_family():
-            result = voice_family.get(speechserver.VoiceFamily.NAME, "")
+            result = voice_family.get(speechserver.VoiceFamily.NAME) or ""
 
         return result
 

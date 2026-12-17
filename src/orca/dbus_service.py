@@ -49,7 +49,11 @@ from gi.repository import Atspi, GLib
 
 from . import debug
 
-_F = typing.TypeVar("_F", bound=Callable[..., object])
+_Method = Callable[..., Any]
+_Getter = Callable[[], Any]
+_T = typing.TypeVar("_T")
+_Setter = Callable[[_T], bool | None]
+_F = typing.TypeVar("_F", bound=_Method)
 
 
 def undocumented(func: _F) -> _F:
@@ -164,13 +168,13 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
     def __init__(self, module_name: str) -> None:
         self._module_name: str = module_name
-        self._commands: dict[str, Callable] = {}
-        self._parameterized_commands: dict[str, Callable] = {}
-        self._testing_commands: dict[str, Callable] = {}
-        self._getters: dict[str, Callable] = {}
-        self._setters: dict[str, Callable] = {}
+        self._commands: dict[str, _Method] = {}
+        self._parameterized_commands: dict[str, _Method] = {}
+        self._testing_commands: dict[str, _Method] = {}
+        self._getters: dict[str, _Getter] = {}
+        self._setters: dict[str, _Setter[Any]] = {}
         self._descriptions: dict[str, str] = {}
-        self._dbus_object: object | None = None
+        self._dbus_object: Publishable | None = None
         self._object_path: str = ""
 
     def get_module_name(self) -> str:
@@ -178,27 +182,27 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
         return self._module_name
 
-    def get_commands(self) -> dict[str, Callable]:
+    def get_commands(self) -> dict[str, _Method]:
         """Returns the simple (non-parameterized) commands."""
 
         return self._commands
 
-    def get_parameterized_commands(self) -> dict[str, Callable]:
+    def get_parameterized_commands(self) -> dict[str, _Method]:
         """Returns the parameterized commands."""
 
         return self._parameterized_commands
 
-    def get_testing_commands(self) -> dict[str, Callable]:
+    def get_testing_commands(self) -> dict[str, _Method]:
         """Returns the test-only (token-gated) commands."""
 
         return self._testing_commands
 
-    def get_getters(self) -> dict[str, Callable]:
+    def get_getters(self) -> dict[str, _Getter]:
         """Returns the property getters."""
 
         return self._getters
 
-    def get_setters(self) -> dict[str, Callable]:
+    def get_setters(self) -> dict[str, _Setter[Any]]:
         """Returns the property setters."""
 
         return self._setters
@@ -218,12 +222,12 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
         self._object_path = path
 
-    def get_dbus_object(self) -> object | None:
+    def get_dbus_object(self) -> Publishable | None:
         """Returns the published D-Bus interface instance, or None if not published."""
 
         return self._dbus_object
 
-    def set_dbus_object(self, obj: object) -> None:
+    def set_dbus_object(self, obj: Publishable) -> None:
         """Stores the published D-Bus interface instance."""
 
         self._dbus_object = obj
@@ -250,23 +254,23 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
             + len(self._setters)
         )
 
-    def find_command(self, command_name: str) -> Callable | None:
+    def find_command(self, command_name: str) -> _Method | None:
         """Returns the original command method for the given CamelCase name, or None."""
 
         return self._commands.get(command_name) or self._parameterized_commands.get(command_name)
 
-    def find_getter(self, property_name: str) -> Callable | None:
+    def find_getter(self, property_name: str) -> _Getter | None:
         """Returns the original getter for the given CamelCase property name, or None."""
 
         return self._getters.get(property_name)
 
-    def find_setter(self, property_name: str) -> Callable | None:
+    def find_setter(self, property_name: str) -> _Setter[Any] | None:
         """Returns the original setter for the given CamelCase property name, or None."""
 
         return self._setters.get(property_name)
 
     def add_decorated_member(
-        self, kind: _Kind, attr_name: str, method: Callable, description: str
+        self, kind: _Kind, attr_name: str, method: _Method, description: str
     ) -> None:
         """Records a decorated method under its DBus member name."""
 
@@ -315,7 +319,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
     @staticmethod
     # pylint: disable-next=too-many-return-statements
-    def _classify_method(method: Callable) -> tuple[_Kind | None, str]:
+    def _classify_method(method: _Method) -> tuple[_Kind | None, str]:
         """Returns (kind, description) for a decorated method, or (None, '') if undecorated."""
 
         description = getattr(method, "dbus_command_description", None)
@@ -361,7 +365,7 @@ class _InterfaceBuilder:
     }
 
     @classmethod
-    def build(cls, registration: _ModuleRegistration) -> type:
+    def build(cls, registration: _ModuleRegistration) -> type[Publishable]:
         """Dynamically constructs a D-Bus interface class for the registered module."""
 
         def for_publication(self: Publishable) -> str:
@@ -463,7 +467,7 @@ class _InterfaceBuilder:
         raise KeyError(ast.dump(node))
 
     @classmethod
-    def _resolved_signature(cls, method: Callable) -> inspect.Signature:
+    def _resolved_signature(cls, method: _Method) -> inspect.Signature:
         """Returns method's signature with string annotations resolved per-parameter."""
 
         sig = inspect.signature(method)
@@ -477,10 +481,10 @@ class _InterfaceBuilder:
         )
 
     @staticmethod
-    def _make_command_method(method: Callable) -> Callable:
+    def _make_command_method(method: _Method) -> Callable[..., bool]:
         """Builds a D-Bus method (notify_user) -> bool wrapping an @command method."""
 
-        def Method(_self: object, notify_user: bool = True) -> bool:  # pylint: disable=invalid-name
+        def Method(_self: Publishable, notify_user: bool = True) -> bool:  # pylint: disable=invalid-name
             if (handler := get_remote_controller().get_handler()) is None:
                 msg = "DBUS SERVICE: Cannot run command; no handler."
                 debug.print_message(debug.LEVEL_WARNING, msg, True)
@@ -492,8 +496,8 @@ class _InterfaceBuilder:
 
     @classmethod
     def _make_parameterized_command_method(
-        cls, method: Callable, require_token: bool = False
-    ) -> Callable:
+        cls, method: _Method, require_token: bool = False
+    ) -> _Method:
         """Builds a D-Bus method mirroring a @parameterized_command's user-facing signature."""
 
         # require_token gates @testing_command methods: the first argument (token) is verified
@@ -539,7 +543,7 @@ class _InterfaceBuilder:
 
         new_sig = inspect.Signature(new_params, return_annotation=return_annotation)
 
-        def Method(_self: object, *args: object, **kwargs: object) -> Any:  # pylint: disable=invalid-name
+        def Method(_self: Publishable, *args: object, **kwargs: object) -> Any:  # pylint: disable=invalid-name
             bound = new_sig.bind(_self, *args, **kwargs)
             bound.apply_defaults()
             bound.arguments.pop("self", None)
@@ -570,7 +574,9 @@ class _InterfaceBuilder:
         return Method
 
     @classmethod
-    def _make_property(cls, get_method: Callable | None, set_method: Callable | None) -> property:
+    def _make_property(
+        cls, get_method: _Getter | None, set_method: _Setter[Any] | None
+    ) -> property:
         """Builds a D-Bus property from a getter and/or setter pair."""
 
         read = cls._make_property_getter(get_method) if get_method is not None else None
@@ -578,14 +584,14 @@ class _InterfaceBuilder:
         return property(read, write)
 
     @classmethod
-    def _make_property_getter(cls, get_method: Callable) -> Callable:
+    def _make_property_getter(cls, get_method: _Getter) -> _Method:
         """Builds the read accessor for a D-Bus property, wrapping the original @getter method."""
 
         return_annotation = cls._resolved_signature(get_method).return_annotation
         if return_annotation is inspect.Signature.empty:
             return_annotation = bool
 
-        def read(_self: object, _original: Callable[[], Any] = get_method) -> Any:
+        def read(_self: Publishable, _original: _Getter = get_method) -> Any:
             return _original()
 
         read.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
@@ -596,7 +602,7 @@ class _InterfaceBuilder:
         return read
 
     @classmethod
-    def _make_property_setter(cls, set_method: Callable) -> Callable:
+    def _make_property_setter(cls, set_method: _Setter[_T]) -> _Method:
         """Builds the write accessor for a D-Bus property, wrapping the original @setter method."""
 
         set_sig = cls._resolved_signature(set_method)
@@ -610,9 +616,7 @@ class _InterfaceBuilder:
         if value_type is inspect.Signature.empty:
             value_type = bool
 
-        def write(
-            _self: object, value: object, _original: Callable[[object], bool | None] = set_method
-        ) -> None:
+        def write(_self: Publishable, value: _T, _original: _Setter[_T] = set_method) -> None:
             if _original(value) is False:
                 raise DBusError(f"{_original.__name__} rejected value {value!r}")
 
@@ -758,9 +762,7 @@ class OrcaDBusServiceInterface(Publishable):
 class RemoteControllerHandler(Protocol):
     """Handler for requests from the D-Bus remote controller."""
 
-    def run_command(
-        self, method: Callable[..., Any], arguments: dict[str, Any], is_testing: bool
-    ) -> Any:
+    def run_command(self, method: _Method, arguments: dict[str, Any], is_testing: bool) -> Any:
         """Runs method with the active script and a remote controller event."""
 
     def show_preferences(self) -> bool:

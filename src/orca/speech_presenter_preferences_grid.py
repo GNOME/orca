@@ -1062,7 +1062,9 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._osd_grid.reload()
         self._initializing = False
 
-    def _save_voice(self, voice_gs: Gio.Settings, voice_data: dict, skip_defaults: bool) -> None:
+    def _save_voice(
+        self, voice_gs: Gio.Settings, voice_data: dict[str, Any], skip_defaults: bool
+    ) -> None:
         """Save voice properties and family for a profile."""
 
         for acss_key, gs_key, gs_type, default in self._VOICE_PROPERTY_MAP:
@@ -1095,7 +1097,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _save_app_voice(
         self,
         voice_gs: Gio.Settings,
-        voice_data: dict,
+        voice_data: dict[str, Any],
         profile_voice_gs: Gio.Settings,
         default_voice_gs: Gio.Settings | None,
     ) -> None:
@@ -1158,7 +1160,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             return val.unpack()
         return fallback
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
         """Save all settings from child grids."""
 
         assert self._multipage_enable_switch is not None

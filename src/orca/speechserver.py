@@ -72,7 +72,7 @@ class CapitalizationStyle(Enum):
 
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterator, Mapping
     from typing import ClassVar
 
     import gi
@@ -83,7 +83,7 @@ if TYPE_CHECKING:
     from . import input_event
 
 
-class VoiceFamily(dict):
+class VoiceFamily(dict[str, str | None]):
     """Holds the family description for a voice."""
 
     NAME = "name"
@@ -103,7 +103,7 @@ class VoiceFamily(dict):
         VARIANT: None,
     }
 
-    def __init__(self, props: dict[str, Any] | None) -> None:
+    def __init__(self, props: Mapping[str, str | None] | None) -> None:
         """Create and initialize VoiceFamily."""
         dict.__init__(self)
 

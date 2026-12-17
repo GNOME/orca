@@ -60,6 +60,8 @@ from .ax_utilities_text import AXUtilitiesText
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    _CollectionResult = Atspi.Accessible | list[Atspi.Accessible] | None
+
 
 class _AXUtilitiesCache:
     """Provides utility-specific access to manager-backed cached values."""
@@ -1853,7 +1855,7 @@ class AXUtilities:
     def _get_on_screen_objects(
         root: Atspi.Accessible,
         bounding_box: Atspi.Rect | None = None,
-    ) -> list:
+    ) -> list[Atspi.Accessible]:
         tokens = ["AXUtilities: Getting on-screen objects in", root, "(", hex(id(root)), ")"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
@@ -1912,7 +1914,7 @@ class AXUtilities:
     def get_on_screen_objects(
         root: Atspi.Accessible,
         bounding_box: Atspi.Rect | None = None,
-    ) -> list:
+    ) -> list[Atspi.Accessible]:
         """Returns a list of onscreen objects in the given root."""
 
         result = AXUtilities._get_on_screen_objects(root, bounding_box)
@@ -1980,13 +1982,15 @@ class AXUtilities:
         return result
 
 
-def _wrap_collection_search(method: Callable) -> Callable:
+def _wrap_collection_search(
+    method: Callable[..., _CollectionResult],
+) -> Callable[..., _CollectionResult]:
     """Checks Collection support for searches exposed through AXUtilities."""
 
     returns_list = method.__name__.startswith("find_all_")
 
     @functools.wraps(method)
-    def search(root: Atspi.Accessible, *args: Any, **kwargs: Any) -> Any:
+    def search(root: Atspi.Accessible, *args: Any, **kwargs: Any) -> _CollectionResult:
         if not AXObject.supports_collection(root):
             return [] if returns_list else None
         return method(root, *args, **kwargs)

@@ -106,10 +106,10 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         self,
         obj: Atspi.Accessible,
         *,
-        include_only: list | None = None,
-        skip_roles: list | None = None,
-        stop_at_roles: list | None = None,
-        stop_after_roles: list | None = None,
+        include_only: list[Atspi.Role | str] | None = None,
+        skip_roles: list[Atspi.Role | str] | None = None,
+        stop_at_roles: list[Atspi.Role | str] | None = None,
+        stop_after_roles: list[Atspi.Role | str] | None = None,
     ) -> list[Any]:
         prior_obj = self._get_prior_obj()
         if (

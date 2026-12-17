@@ -87,7 +87,7 @@ class OrcaNavListGUI:
             buttons=(),
         )
 
-        cols: list[type] = [GObject.TYPE_OBJECT, GObject.TYPE_INT]
+        cols: list[GObject.GType] = [GObject.TYPE_OBJECT, GObject.TYPE_INT]
         cols.extend(len(column_headers) * [GObject.TYPE_STRING])
         model = Gtk.ListStore(*cols)
 

@@ -299,7 +299,7 @@ class SoundPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self._initializing = False
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
         """Persist staged values."""
 
         result: dict[str, Any] = {}

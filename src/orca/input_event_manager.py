@@ -79,7 +79,7 @@ class InputEventManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         self._paused = pause
 
-    def process_braille_event(self, event: Atspi.Event) -> None:
+    def process_braille_event(self, event: dict[str, int]) -> None:
         """Processes this Braille event."""
 
         braille_event = input_event.BrailleEvent(event)

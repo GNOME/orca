@@ -171,11 +171,15 @@ _STATUS_SHAPES_CSS = b"""
 """
 
 
+if TYPE_CHECKING:
+    _AppearanceRefs = tuple[Gio.Settings, Gio.Settings, Gtk.CssProvider, AppearanceProviders]
+
+
 class Appearance:
     """Keeps the appearance of Orca's windows in sync with the desktop's settings."""
 
     def __init__(self) -> None:
-        self._refs: tuple | None = None
+        self._refs: _AppearanceRefs | None = None
 
     @staticmethod
     def _style_provider_priority() -> int | None:
@@ -186,7 +190,7 @@ class Appearance:
             return priority
         return None
 
-    def sync(self) -> tuple | None:
+    def sync(self) -> _AppearanceRefs | None:
         """Bridge GNOME color-scheme and high-contrast gsettings to GTK3."""
 
         if self._refs is not None:
@@ -548,7 +552,7 @@ def set_listbox_separators(listbox: Gtk.ListBox) -> None:
 class FocusManagedListBox(Gtk.ListBox):
     """ListBox that manages focus for interactive widgets in rows."""
 
-    def __init__(self, heading: str = ""):
+    def __init__(self, heading: str = "") -> None:
         super().__init__()
         self.set_selection_mode(Gtk.SelectionMode.NONE)
         self.get_style_context().add_class("frame")

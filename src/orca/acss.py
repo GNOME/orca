@@ -28,13 +28,13 @@ ACSS definitions into engine-specific markup codes.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from typing import ClassVar
 
 
-class ACSS(dict):
+class ACSS(dict[str, Any]):
     """Holds ACSS representation of a voice."""
 
     FAMILY = "family"
@@ -58,7 +58,7 @@ class ACSS(dict):
         PUNCTUATIONS: "all",
     }
 
-    def __init__(self, props: dict | None = None):
+    def __init__(self, props: dict[str, Any] | None = None) -> None:
         """Create and initialize ACSS structure."""
 
         super().__init__()

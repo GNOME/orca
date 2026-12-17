@@ -834,7 +834,7 @@ class StructuralNavigator(Extension):
         objects: list[Atspi.Accessible],
         dialog_title: str,
         column_headers: list[str],
-        row_data_func: Callable,
+        row_data_func: Callable[[Atspi.Accessible], list[str] | None],
         notify_user: bool = True,
     ) -> None:
         if notify_user and len(objects) > 2500:

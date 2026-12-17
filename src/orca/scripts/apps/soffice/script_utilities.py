@@ -189,8 +189,8 @@ class Utilities(script_utilities.Utilities):
 
     @staticmethod
     def _build_selection_change_messages(
-        selected: list,
-        unselected: list,
+        selected: list[str],
+        unselected: list[str],
         selected_msgs: tuple[str, str],
         unselected_msgs: tuple[str, str],
     ) -> list[str]:

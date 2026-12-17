@@ -178,7 +178,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self.refresh()
 
-    def save_settings(self, _profile: str = "", _app_name: str = "") -> dict:
+    def save_settings(self, _profile: str = "", _app_name: str = "") -> dict[str, Any]:
         """Save settings for this grid."""
 
         result: dict[str, Any] = {}

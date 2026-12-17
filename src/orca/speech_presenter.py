@@ -124,7 +124,7 @@ class SpeechPresenter(Extension):
         self._monitor_enabled_override: bool | None = None
         self._speech_history: list[tuple[str, str]] = []
         self._group_buffer: list[str] | None = None
-        self._progress_bar_cache: dict = {}
+        self._progress_bar_cache: dict[int, tuple[float, int | None]] = {}
         self._text_attribute_change_mode_override: TextAttributeChangeMode | None = None
         self._output_recorder = output_recorder.OutputRecorder("speech")
         super().__init__()
@@ -2097,7 +2097,7 @@ class SpeechPresenter(Extension):
 
     def _speak_list(
         self,
-        content: list,
+        content: list[speech_generator.SpeechItem],
         acss: ACSS | dict[str, Any] | None,
         obj: Atspi.Accessible | None,
     ) -> None:
@@ -2390,7 +2390,7 @@ class SpeechPresenter(Extension):
         index: int | None = None,
         total: int | None = None,
         next_obj: Atspi.Accessible | None = None,
-    ) -> list:
+    ) -> list[speech_generator.SpeechItem]:
         """Generates speech utterances for contents without speaking them."""
 
         context = self._build_generator_context(

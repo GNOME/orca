@@ -61,7 +61,7 @@ class OrcaModifierManager:
     def __init__(self) -> None:
         self._modifier_keys_override: list[str] | None = None
         self._applied_modifier_keys: list[str] = []
-        self._grabbed_modifiers: dict = {}
+        self._grabbed_modifiers: dict[str, int] = {}
         self._pressed_modifiers: set[int | str] = set()
         self._modifiers_are_set: bool = False
 

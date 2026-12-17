@@ -86,6 +86,9 @@ class Pause:
         return "PAUSE"
 
 
+if TYPE_CHECKING:
+    SpeechItem = str | ACSS | Pause | list["SpeechItem"]
+
 PAUSE = [Pause()]
 
 DEFAULT = "default"
@@ -275,7 +278,7 @@ class SpeechGenerator(generator.Generator):
         language: str,
         dialect: str,
         server: speechserver.SpeechServer,
-        family: dict,
+        family: dict[str, str | None],
     ) -> tuple[str, str]:
         """Returns the resolved language and dialect for voice selection."""
 
@@ -304,7 +307,7 @@ class SpeechGenerator(generator.Generator):
     def _apply_default_voice_overrides(  # pylint: disable=too-many-branches
         self,
         voice_props: ACSS,
-        family: dict,
+        family: dict[str, str | None],
         obj: Atspi.Accessible | None,
         context: SpeechGeneratorContext,
         server: speechserver.SpeechServer,
@@ -312,7 +315,7 @@ class SpeechGenerator(generator.Generator):
         dialect: str,
         string: str,
         language_from_content: bool = False,
-    ) -> dict:
+    ) -> dict[str, str | None]:
         """Applies voice overrides and auto-language-switching for default voice key."""
 
         voice_override: ACSS | None = None
@@ -947,7 +950,7 @@ class SpeechGenerator(generator.Generator):
     def _get_dpub_landmark_leaving_message(self, obj: Atspi.Accessible) -> str:
         """Returns the leaving message for a DPUB landmark."""
 
-        dpub_landmark_checks: list[tuple[Callable, str]] = [
+        dpub_landmark_checks: list[tuple[Callable[[Atspi.Accessible], bool], str]] = [
             (AXUtilities.is_dpub_acknowledgments, messages.LEAVING_ACKNOWLEDGMENTS),
             (AXUtilities.is_dpub_afterword, messages.LEAVING_AFTERWORD),
             (AXUtilities.is_dpub_appendix, messages.LEAVING_APPENDIX),
@@ -977,7 +980,7 @@ class SpeechGenerator(generator.Generator):
     def _get_dpub_section_leaving_message(obj: Atspi.Accessible) -> str:
         """Returns the leaving message for a DPUB section."""
 
-        dpub_section_checks: list[tuple[Callable, str]] = [
+        dpub_section_checks: list[tuple[Callable[[Atspi.Accessible], bool], str]] = [
             (AXUtilities.is_dpub_abstract, messages.LEAVING_ABSTRACT),
             (AXUtilities.is_dpub_colophon, messages.LEAVING_COLOPHON),
             (AXUtilities.is_dpub_credit, messages.LEAVING_CREDIT),
@@ -996,7 +999,7 @@ class SpeechGenerator(generator.Generator):
     def _get_landmark_leaving_message(obj: Atspi.Accessible) -> str:
         """Returns the leaving message for a landmark."""
 
-        landmark_checks: list[tuple[Callable, str]] = [
+        landmark_checks: list[tuple[Callable[[Atspi.Accessible], bool], str]] = [
             (AXUtilities.is_landmark_banner, messages.LEAVING_LANDMARK_BANNER),
             (AXUtilities.is_landmark_complementary, messages.LEAVING_LANDMARK_COMPLEMENTARY),
             (AXUtilities.is_landmark_contentinfo, messages.LEAVING_LANDMARK_CONTENTINFO),
@@ -1154,10 +1157,10 @@ class SpeechGenerator(generator.Generator):
         self,
         obj: Atspi.Accessible,
         *,
-        include_only: list | None = None,
-        skip_roles: list | None = None,
-        stop_at_roles: list | None = None,
-        stop_after_roles: list | None = None,
+        include_only: list[Atspi.Role | str] | None = None,
+        skip_roles: list[Atspi.Role | str] | None = None,
+        stop_at_roles: list[Atspi.Role | str] | None = None,
+        stop_after_roles: list[Atspi.Role | str] | None = None,
     ) -> list[Any]:
         if self._context.active_mode == ActivePresentationMode.FLAT_REVIEW:
             return []
@@ -1390,7 +1393,7 @@ class SpeechGenerator(generator.Generator):
         return self._generate_accessible_role(AXObject.get_parent(obj))
 
     @log_generator_output
-    def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         detailed = self._get_reason() == PresentationReason.WHERE_AM_I_DETAILED
         if (
             self._only_speak_displayed_text()
@@ -1405,7 +1408,7 @@ class SpeechGenerator(generator.Generator):
         ):
             return []
 
-        result = []
+        result: list[str | ACSS] = []
         position = AXUtilities.get_position_in_set(obj)
         total = AXUtilities.get_set_size(obj)
         if position < 0:
@@ -1498,7 +1501,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_link_site_description(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_link_site_description(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         link_uri = AXHypertext.get_link_uri(obj)
         if not link_uri:
             return []
@@ -1508,7 +1511,7 @@ class SpeechGenerator(generator.Generator):
         if not doc_uri:
             return []
 
-        result = []
+        result: list[str | ACSS] = []
         doc_uri_info = urllib.parse.urlparse(doc_uri)
         if link_uri_info[1] == doc_uri_info[1]:
             if link_uri_info[2] == doc_uri_info[2]:
@@ -1561,7 +1564,7 @@ class SpeechGenerator(generator.Generator):
     ############################### START-OF/END-OF ################################
 
     @log_generator_output
-    def _generate_start_of_deletion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_start_of_deletion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1569,7 +1572,7 @@ class SpeechGenerator(generator.Generator):
         if start_offset != 0:
             return []
 
-        result = []
+        result: list[SpeechItem] = []
         suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, 0):
             result.extend([object_properties.ROLE_CONTENT_SUGGESTION])
@@ -1581,7 +1584,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_end_of_deletion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_end_of_deletion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1591,7 +1594,7 @@ class SpeechGenerator(generator.Generator):
             if length and length != end_offset:
                 return []
 
-        result = [messages.CONTENT_DELETION_END]
+        result: list[SpeechItem] = [messages.CONTENT_DELETION_END]
         result.extend(self.voice(SYSTEM, obj=obj))
 
         suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
@@ -1611,7 +1614,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_start_of_insertion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_start_of_insertion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1619,7 +1622,7 @@ class SpeechGenerator(generator.Generator):
         if start_offset != 0:
             return []
 
-        result = []
+        result: list[SpeechItem] = []
         suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, 0):
             result.extend([object_properties.ROLE_CONTENT_SUGGESTION])
@@ -1631,7 +1634,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_end_of_insertion(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_end_of_insertion(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1641,7 +1644,7 @@ class SpeechGenerator(generator.Generator):
             if length and length != end_offset:
                 return []
 
-        result = [messages.CONTENT_INSERTION_END]
+        result: list[SpeechItem] = [messages.CONTENT_INSERTION_END]
         result.extend(self.voice(SYSTEM, obj=obj))
 
         suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
@@ -1736,7 +1739,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_end_of_mark(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_end_of_mark(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._only_speak_displayed_text():
             return []
 
@@ -1746,7 +1749,7 @@ class SpeechGenerator(generator.Generator):
             if length and length != end_offset:
                 return []
 
-        result = [messages.CONTENT_MARK_END]
+        result: list[str | ACSS] = [messages.CONTENT_MARK_END]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1883,7 +1886,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         role = self._get_resolved_role()
         if (
             self._only_speak_displayed_text()
@@ -1898,7 +1901,7 @@ class SpeechGenerator(generator.Generator):
             return []
 
         if AXUtilities.is_list_item(obj, role):
-            result = [object_properties.STATE_UNSELECTED_LIST_ITEM]
+            result: list[str | ACSS] = [object_properties.STATE_UNSELECTED_LIST_ITEM]
             result.extend(self.voice(STATE, obj=obj))
             return result
 
@@ -1938,11 +1941,11 @@ class SpeechGenerator(generator.Generator):
     ################################ PROGRESS BARS ##################################
 
     @log_generator_output
-    def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if not self._is_progress_bar_update():
             return []
 
-        result = []
+        result: list[str | ACSS] = []
         acc = self._get_most_recent_progress_bar_update()[0]
         if acc != obj:
             number = self._get_progress_bar_number_and_count(obj)[0]
@@ -2042,7 +2045,7 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_table_cell_column_index(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_column_index(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._reading_row:
             return []
 
@@ -2056,12 +2059,12 @@ class SpeechGenerator(generator.Generator):
         if col == -1:
             return []
 
-        result = [messages.TABLE_COLUMN % (col + 1)]
+        result: list[str | ACSS] = [messages.TABLE_COLUMN % (col + 1)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_table_cell_row_index(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_row_index(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if not AXUtilities.cell_row_changed(obj):
             return []
 
@@ -2075,12 +2078,12 @@ class SpeechGenerator(generator.Generator):
         if row == -1:
             return []
 
-        result = [messages.TABLE_ROW % (row + 1)]
+        result: list[str | ACSS] = [messages.TABLE_ROW % (row + 1)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
-    def _generate_table_cell_coordinates(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_coordinates(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if not self._context.announce_cell_coordinates:
             return []
 
@@ -2091,7 +2094,9 @@ class SpeechGenerator(generator.Generator):
         if row == -1 or col == -1:
             return []
 
-        result = [messages.TABLE_CELL_COORDINATES % {"row": row + 1, "column": col + 1}]
+        result: list[str | ACSS] = [
+            messages.TABLE_CELL_COORDINATES % {"row": row + 1, "column": col + 1}
+        ]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2124,7 +2129,7 @@ class SpeechGenerator(generator.Generator):
         return self._context.content_item is None
 
     @log_generator_output
-    def _generate_table_cell_position(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_table_cell_position(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._only_speak_displayed_text():
             return []
 
@@ -2136,7 +2141,7 @@ class SpeechGenerator(generator.Generator):
         if table is None:
             return []
 
-        result = []
+        result: list[str | ACSS] = []
         rows = AXTable.get_row_count(table)
         columns = AXTable.get_column_count(table)
 
@@ -2377,14 +2382,14 @@ class SpeechGenerator(generator.Generator):
         return result
 
     @log_generator_output
-    def _generate_text_selection(self, obj: Atspi.Accessible) -> list[Any]:
+    def _generate_text_selection(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if self._only_speak_displayed_text():
             return []
 
         if not AXUtilities.is_all_text_selected(obj):
             return []
 
-        result = [messages.TEXT_SELECTED]
+        result: list[str | ACSS] = [messages.TEXT_SELECTED]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 

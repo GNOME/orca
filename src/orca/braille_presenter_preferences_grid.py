@@ -515,7 +515,7 @@ class BrailleFlashMessagesPreferencesGrid(preferences_grid_base.AutoPreferencesG
 
         return not self._get_control_value(self._flash_persistent_control, False)
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
         """Persist staged values, including flash-message-duration in milliseconds."""
 
         result = super().save_settings(profile, app_name)
@@ -833,7 +833,7 @@ class BraillePreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._osd_grid.reload()
         self._initializing = False
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
         """Persist staged values."""
 
         assert self._multipage_enable_switch is not None

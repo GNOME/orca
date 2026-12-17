@@ -99,7 +99,7 @@ def get_modifier_names(mods: int) -> str:
 class KeyBinding:
     """A single key binding, consisting of a keysymstring, modifiers, and click count."""
 
-    def __init__(self, keysymstring: str, modifiers: int, click_count: int = 1):
+    def __init__(self, keysymstring: str, modifiers: int, click_count: int = 1) -> None:
         self.keysymstring: str = keysymstring
         self.modifier_mask: int = DEFAULT_MODIFIER_MASK
         self.modifiers: int = modifiers

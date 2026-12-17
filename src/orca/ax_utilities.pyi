@@ -220,7 +220,7 @@ class AXUtilities:
     def get_on_screen_objects(
         root: Atspi.Accessible,
         bounding_box: Atspi.Rect | None = None,
-    ) -> list: ...
+    ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def active_descendant(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
@@ -1106,131 +1106,132 @@ class AXUtilities:
     @staticmethod
     def find_all_with_role(
         root: Atspi.Accessible,
-        roles_list: list[Atspi.Role],
-        pred: Callable | None = None,
+        role_list: list[Atspi.Role],
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_with_role_and_all_states(
         root: Atspi.Accessible,
-        roles_list: list[Atspi.Role],
+        role_list: list[Atspi.Role],
         state_list: list[Atspi.StateType],
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_with_role_without_states(
         root: Atspi.Accessible,
-        roles_list: list[Atspi.Role],
+        role_list: list[Atspi.Role],
         state_list: list[Atspi.StateType],
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_with_states(
         root: Atspi.Accessible,
         state_list: list[Atspi.StateType],
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_annotations(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_block_quotes(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_buttons(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_canvases(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_check_boxes(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_clickables(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_combo_boxes(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_description_terms(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_editable_objects(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        must_be_focusable: bool = True,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_entries(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_focusable_objects_with_click_ancestor(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_form_fields(
         root: Atspi.Accessible,
         must_be_focusable: bool = True,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_grids(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_headings(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_headings_at_level(
         root: Atspi.Accessible,
         level: int,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_images_and_image_maps(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_internal_frames(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_labels(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_landmarks(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_links(
         root: Atspi.Accessible,
         must_be_focusable: bool = True,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_lists(
@@ -1249,60 +1250,60 @@ class AXUtilities:
     @staticmethod
     def find_all_live_regions(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_math(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_page_tabs(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_paragraphs(
         root: Atspi.Accessible,
         treat_headings_as_paragraphs: bool = False,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_push_buttons(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_radio_buttons(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_separators(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_status_bars(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_tables(
         root: Atspi.Accessible,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_unvisited_links(
         root: Atspi.Accessible,
         must_be_focusable: bool = True,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_visited_links(
         root: Atspi.Accessible,
         must_be_focusable: bool = True,
-        pred: Callable | None = None,
+        pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_default_button(root: Atspi.Accessible) -> Atspi.Accessible | None: ...

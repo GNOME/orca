@@ -179,7 +179,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         default={},
         summary="Settings for a user extension",
     )
-    def get_user_extension_settings(self) -> dict:
+    def get_user_extension_settings(self) -> dict[str, Any]:
         """Returns settings for the extensions root path."""
 
         return gsettings_registry.get_registry().layered_lookup(

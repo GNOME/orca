@@ -1248,7 +1248,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         default={},
         summary="User keybinding overrides",
     )
-    def get_keybinding_overrides(self) -> dict:
+    def get_keybinding_overrides(self) -> dict[str, list[list[str]]]:
         """Returns the user's keybinding overrides."""
 
         return gsettings_registry.get_registry().layered_lookup(

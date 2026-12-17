@@ -83,12 +83,12 @@ class Script:
     def __str__(self) -> str:
         return f"{self.name}"
 
-    def get_event_callbacks(self) -> dict[str, Callable]:
+    def get_event_callbacks(self) -> dict[str, Callable[[Atspi.Event], bool]]:
         """Returns the script's callbacks keyed by AT-SPI event type."""
 
         return self._event_callbacks
 
-    def _create_event_callbacks(self) -> dict[str, Callable]:
+    def _create_event_callbacks(self) -> dict[str, Callable[[Atspi.Event], bool]]:
         """Builds the event callback mapping for this script."""
 
         return {

@@ -779,9 +779,9 @@ class KeyboardEvent(InputEvent):
 class BrailleEvent(InputEvent):
     """Provides support for handling braille events."""
 
-    def __init__(self, event: dict) -> None:
+    def __init__(self, event: dict[str, int]) -> None:
         super().__init__(BRAILLE_EVENT)
-        self.event: dict = event
+        self.event: dict[str, int] = event
         self._script: default.Script | None = script_manager.get_manager().get_active_script()
 
     def __str__(self) -> str:
@@ -907,7 +907,7 @@ class MouseButtonEvent(InputEvent):
 class RemoteControllerEvent(InputEvent):
     """A simple input event whose main purpose is identification of the origin."""
 
-    def __init__(self, event_type: str = REMOTE_CONTROLLER_EVENT):
+    def __init__(self, event_type: str = REMOTE_CONTROLLER_EVENT) -> None:
         super().__init__(event_type)
 
 

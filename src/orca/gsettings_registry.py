@@ -42,7 +42,10 @@ from . import ax_cache_manager, debug
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from typing import TypeVar
 
+    _F = TypeVar("_F", bound=Callable[..., Any])
+    _T = TypeVar("_T")
     _ProfileValues = dict[Gio.Settings, dict[str, GLib.Variant]]
 
 GSETTINGS_PATH_PREFIX = "/org/gnome/orca/"
@@ -443,7 +446,7 @@ class GSettingsRegistry:
         schema: str,
         key: str,
         gtype: str,
-        value: dict,
+        value: dict[str, Any],
         sub_path: str = "",
     ) -> bool:
         """Sets a dict value in dconf for the current profile."""
@@ -494,7 +497,7 @@ class GSettingsRegistry:
         self.clear_value_cache()
         return True
 
-    def get_pronunciations(self, profile: str = "", app_name: str = "") -> dict:
+    def get_pronunciations(self, profile: str = "", app_name: str = "") -> dict[str, str]:
         """Returns the pronunciation dictionary from dconf for a single profile/app layer."""
 
         if not profile:
@@ -507,7 +510,7 @@ class GSettingsRegistry:
             return {}
         return user_value.unpack()
 
-    def get_keybindings(self, profile: str = "", app_name: str = "") -> dict:
+    def get_keybindings(self, profile: str = "", app_name: str = "") -> dict[str, list[list[str]]]:
         """Returns the keybinding overrides from dconf for a single profile/app layer."""
 
         if not profile:
@@ -575,10 +578,10 @@ class GSettingsRegistry:
         migration_key: str | None = None,
         user_visible: bool = True,
         preserve_default: bool = False,
-    ) -> Callable[[Callable], Callable]:
+    ) -> Callable[[_F], _F]:
         """Decorator marking a method's associated GSettings key."""
 
-        def decorator(func: Callable) -> Callable:
+        def decorator(func: _F) -> _F:
             self._descriptors[(schema, key)] = SettingDescriptor(
                 gsettings_key=key,
                 schema=schema,
@@ -599,12 +602,12 @@ class GSettingsRegistry:
         self,
         schema_id: str,
         name: str,
-    ) -> Callable[[type], type]:
+    ) -> Callable[[type[_T]], type[_T]]:
         """Class decorator declaring this class contributes to a GSettings schema."""
 
         self._schemas[name] = schema_id
 
-        def decorator(cls: type) -> type:
+        def decorator(cls: type[_T]) -> type[_T]:
             return cls
 
         return decorator
@@ -613,12 +616,12 @@ class GSettingsRegistry:
         self,
         enum_id: str,
         values: dict[str, int],
-    ) -> Callable[[type], type]:
+    ) -> Callable[[type[_T]], type[_T]]:
         """Decorator marking an Enum class for GSettings schema generation."""
 
         self._enums[enum_id] = values
 
-        def decorator(cls: type) -> type:
+        def decorator(cls: type[_T]) -> type[_T]:
             return cls
 
         return decorator
@@ -696,7 +699,7 @@ class GSettingsRegistry:
     def save_schema(
         self,
         schema_name: str,
-        settings: dict,
+        settings: dict[str, Any],
         profile: str,
         app_name: str = "",
         skip_defaults: bool = False,
@@ -1147,7 +1150,7 @@ class GSettingsSchemaHandle:
         key: str,
         sub_path: str = "",
         app_name: str | None = None,
-    ) -> dict | None:
+    ) -> dict[str, Any] | None:
         """Returns a merged dict from default-profile, profile, and app layers.
 
         Later layers override earlier ones via dict merge, so profile entries
@@ -1163,7 +1166,7 @@ class GSettingsSchemaHandle:
         profile = registry.get_active_profile()
 
         suffix = self._path_suffix
-        result: dict = {}
+        result: dict[str, Any] = {}
         found_any = False
 
         if profile != "default":
@@ -1206,7 +1209,9 @@ class GSettingsSchemaHandle:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return result
 
-    def get_dict(self, key: str, sub_path: str = "", app_name: str | None = None) -> dict | None:
+    def get_dict(
+        self, key: str, sub_path: str = "", app_name: str | None = None
+    ) -> dict[str, Any] | None:
         """Returns a merged dict via layered lookup, or None."""
 
         return self._layered_get_dict(key, sub_path, app_name)

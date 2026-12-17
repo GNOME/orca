@@ -47,7 +47,7 @@ if TYPE_CHECKING:
 class Char:
     """A character's worth of presentable information."""
 
-    def __init__(self, word: Word, start_offset: int, string: str):
+    def __init__(self, word: Word, start_offset: int, string: str) -> None:
         """Creates a new char.
 
         Arguments:
@@ -92,7 +92,7 @@ class Word:
 
     _ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
-    def __init__(self, zone: Zone, start_offset: int, string: str):
+    def __init__(self, zone: Zone, start_offset: int, string: str) -> None:
         """Creates a new Word.
 
         Arguments:

@@ -105,7 +105,7 @@ class BraillePresenter(Extension):
         self._command_names: dict[int, str] | None = None
         self._monitor: braille_monitor.BrailleMonitor | None = None
         self._monitor_enabled_override: bool | None = None
-        self._progress_bar_cache: dict = {}
+        self._progress_bar_cache: dict[int, tuple[float, int | None]] = {}
         self._output_recorder = output_recorder.OutputRecorder("braille")
         super().__init__()
 
@@ -681,7 +681,7 @@ class BraillePresenter(Extension):
         if not regions_list:
             return
 
-        flattened_regions: list = []
+        flattened_regions: list[braille.Region] = []
         for regions in regions_list:
             flattened_regions.extend(regions)
         self.present_regions(flattened_regions, focused_region)
@@ -710,7 +710,9 @@ class BraillePresenter(Extension):
         if result:
             self.present_regions(list(result), focused_region)
 
-    def generate_state_indicator(self, script: default.Script, obj: Atspi.Accessible) -> list:
+    def generate_state_indicator(
+        self, script: default.Script, obj: Atspi.Accessible
+    ) -> list[str | braille.Region]:
         """Generates braille for an object's state with the current settings."""
 
         context = self._build_generator_context()

@@ -59,6 +59,8 @@ if TYPE_CHECKING:
 
     from .speech_manager import SpeechManager
 
+    _VoiceSettings = dict[str, dict[str, Any]]
+
 
 # pylint: disable-next=too-many-instance-attributes
 class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
@@ -482,10 +484,10 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._has_unsaved_changes = False
         self.refresh()
 
-    def save_settings(self) -> dict[str, dict | list | int | str | bool]:
+    def save_settings(self) -> dict[str, _VoiceSettings | str | bool]:
         """Save settings and return a dictionary of the current values for those settings."""
 
-        result: dict[str, dict | list | int | str | bool] = {
+        result: dict[str, _VoiceSettings | str | bool] = {
             "voices": {vt: dict(acss) for vt, acss in self._voices.items()},
         }
 
@@ -870,7 +872,7 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         languages: list[tuple[str, str]] = []
         for family in self._voice_families:
             lang = family.get(speechserver.VoiceFamily.LANG, "")
-            dialect = family.get(speechserver.VoiceFamily.DIALECT, "")
+            dialect = family.get(speechserver.VoiceFamily.DIALECT) or ""
             if not lang or (lang, dialect) in done:
                 continue
             if dialect and not language_utilities.is_standard_locale(lang, dialect):
@@ -1148,8 +1150,8 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         match_lang, _sep, match_dialect = lang_code.lower().partition("-")
         families = []
         for family in self._voices_grid.get_voice_families():
-            lang = family.get(speechserver.VoiceFamily.LANG, "").lower()
-            dialect = family.get(speechserver.VoiceFamily.DIALECT, "").lower()
+            lang = (family.get(speechserver.VoiceFamily.LANG) or "").lower()
+            dialect = (family.get(speechserver.VoiceFamily.DIALECT) or "").lower()
             if lang == match_lang and (not match_dialect or dialect == match_dialect):
                 families.append(family)
         return families
@@ -1458,7 +1460,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         dialog.show_all()  # pylint: disable=no-member
         ok_button.grab_default()
 
-    def save_settings(self) -> dict[str, dict | list | int | str | bool]:
+    def save_settings(self) -> dict[str, Any]:
         """Writes staged voice set changes to dconf."""
 
         registry = gsettings_registry.get_registry()

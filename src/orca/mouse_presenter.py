@@ -410,7 +410,7 @@ class MousePresenter(Extension):
         self._all_windows: list[Wnck.Window] = []
         self._handler_ids: dict[int, Wnck.Screen] = {}
         self.in_mouse_event: bool = False
-        self._event_queue: deque = deque()
+        self._event_queue: deque[Atspi.Event | tuple[Atspi.Accessible, int, int]] = deque()
         self._mouse_review_capable: bool = False
         self._use_atspi: bool = False
 
@@ -945,7 +945,7 @@ class MousePresenter(Extension):
             return
 
         event = self._event_queue.popleft()
-        if len(self._event_queue):
+        if self._event_queue or isinstance(event, tuple):
             return
 
         start_time = time.time()
@@ -976,9 +976,11 @@ class MousePresenter(Extension):
         if not self._event_queue:
             return
 
-        [obj, x, y] = self._event_queue.popleft()
-        if len(self._event_queue):
+        event = self._event_queue.popleft()
+        if self._event_queue or not isinstance(event, tuple):
             return
+
+        obj, x, y = event
 
         start_time = time.time()
         tokens: list[Any] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]
@@ -1000,7 +1002,7 @@ class MousePresenter(Extension):
     ) -> None:
         """Listener for pointer-moved events from devices."""
 
-        self._event_queue.append([obj, x, y])
+        self._event_queue.append((obj, x, y))
         GLib.timeout_add(50, self._process_event)
 
 

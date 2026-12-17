@@ -763,7 +763,7 @@ class SpeechServer(speechserver.SpeechServer):
             },
         )
 
-    def _match_voice(self, voice: Any, voice_name: str, language: str) -> str | None:
+    def _match_voice(self, voice: Any, voice_name: str, language: str | None) -> str | None:
         """Check if voice matches the requested name/language. Returns match type or None."""
 
         try:

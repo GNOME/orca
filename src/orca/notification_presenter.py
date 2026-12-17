@@ -301,7 +301,7 @@ class NotificationListGUI:
         column_headers: list[str],
         rows: list[tuple[str, str]],
         destroyed_callback: Callable[[Gtk.Dialog], None],
-    ):
+    ) -> None:
         self._script: default.Script = script
         self._model: Gtk.ListStore | None = None
         self._gui: Gtk.Dialog = self._create_dialog(title, column_headers, rows)

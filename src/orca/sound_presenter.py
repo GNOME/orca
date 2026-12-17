@@ -74,7 +74,7 @@ class SoundPresenter:
         debug.print_message(debug.LEVEL_INFO, msg, True)
         controller = dbus_service.get_remote_controller()
         controller.register_decorated_module("SoundPresenter", self)
-        self._progress_bar_cache: dict = {}
+        self._progress_bar_cache: dict[int, tuple[float, int | None]] = {}
 
     def create_preferences_grid(
         self,

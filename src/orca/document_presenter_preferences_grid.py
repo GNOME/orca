@@ -376,7 +376,7 @@ class DocumentPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             grid.reload()
         self._initializing = False
 
-    def save_settings(self, profile: str = "", app_name: str = "") -> dict:
+    def save_settings(self, profile: str = "", app_name: str = "") -> dict[str, Any]:
         """Save all settings from child grids."""
 
         result = {}

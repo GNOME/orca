@@ -59,10 +59,10 @@ if TYPE_CHECKING:
 class _SearchQueryMatch:
     """Represents a SearchQuery match."""
 
-    def __init__(self, context: Context, pattern: re.Pattern) -> None:
+    def __init__(self, context: Context, pattern: re.Pattern[str]) -> None:
         self._line, self._zone, self._word, self._char = context.get_current_location()
         self._line_string: str = context.get_current_line_string()
-        self._pattern: re.Pattern = pattern
+        self._pattern: re.Pattern[str] = pattern
 
     def __str__(self) -> str:
         return (
@@ -193,7 +193,7 @@ class FlatReviewFinder(Extension):
             presenter.present_find_result(script, context)
 
     def _find_in_zone(
-        self, context: Context, pattern: re.Pattern, backwards: bool, from_end: bool
+        self, context: Context, pattern: re.Pattern[str], backwards: bool, from_end: bool
     ) -> bool:
         """Moves to the word containing the start of a match, including a phrase."""
 
@@ -228,7 +228,7 @@ class FlatReviewFinder(Extension):
         context.set_current_location((line, zone, target, char if target == current else 0))
         return True
 
-    def _find_match(self, query: SearchQuery, context: Context, pattern: re.Pattern) -> bool:
+    def _find_match(self, query: SearchQuery, context: Context, pattern: re.Pattern[str]) -> bool:
         """Searches each zone in the requested direction, wrapping at most once."""
 
         backwards = query.search_backwards

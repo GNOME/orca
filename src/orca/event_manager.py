@@ -722,6 +722,7 @@ class EventManager:
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         role = AXObject.get_role(event.source)
+        check: Callable[[], bool | None]
         for check in (
             lambda: self._ignore_by_role(event, role),
             lambda: self._ignore_by_focus_state(event, focus, role),

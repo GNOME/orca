@@ -69,6 +69,7 @@ if TYPE_CHECKING:
 
     from .command import Command
     from .scripts import default
+    from .speech_generator import SpeechItem
 
 
 @gsettings_registry.get_registry().gsettings_schema("org.gnome.Orca.SayAll", name="say-all")
@@ -220,7 +221,7 @@ class SayAllPresenter(Extension):
 
     def _parse_utterances(
         self,
-        utterances: list[str | ACSS | list],
+        utterances: list[SpeechItem],
     ) -> tuple[list[str], list[ACSS]]:
         """Parse utterances into elements and voices lists."""
 
@@ -267,7 +268,7 @@ class SayAllPresenter(Extension):
     def _get_next_context(
         self,
         obj: Atspi.Accessible,
-        contents: list,
+        contents: list[tuple[Atspi.Accessible, int, int, str]],
         restrict_to: Atspi.Accessible | None,
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the content position which follows the current contents."""

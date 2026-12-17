@@ -130,7 +130,7 @@ class ObjectNavigator(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return False
 
-    def _children(self, script: default.Script, obj: Atspi.Accessible) -> list:
+    def _children(self, script: default.Script, obj: Atspi.Accessible) -> list[Atspi.Accessible]:
         """Returns a list of children for obj, taking simple navigation into account."""
 
         if not AXObject.get_child_count(obj):

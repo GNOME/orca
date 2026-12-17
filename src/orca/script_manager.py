@@ -55,10 +55,10 @@ class ScriptManager:
 
     def __init__(self) -> None:
         debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Initializing", True)
-        self.app_scripts: dict = {}
-        self.toolkit_scripts: dict = {}
-        self.custom_scripts: dict = {}
-        self._sleep_mode_scripts: dict = {}
+        self.app_scripts: dict[Atspi.Accessible, default.Script] = {}
+        self.toolkit_scripts: dict[Atspi.Accessible | None, dict[str, default.Script]] = {}
+        self.custom_scripts: dict[Atspi.Accessible | None, dict[str, default.Script | None]] = {}
+        self._sleep_mode_scripts: dict[Atspi.Accessible | None, sleepmode.Script] = {}
         self._default_script: default.Script | None = None
         self._active_script: default.Script | None = None
         self._active: bool = False
