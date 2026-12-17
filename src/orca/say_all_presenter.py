@@ -430,6 +430,10 @@ class SayAllPresenter(Extension):
                 continue
 
             self._prior_obj = content_obj
+            self._script.utilities.set_caret_offset(
+                content_obj, start, reason=CaretSetReason.SAY_ALL_COMMAND
+            )
+            ax_event_synthesizer.get_synthesizer().scroll_into_view(content_obj, start, end)
             for element, voice in presentations:
                 context = speechserver.SayAllContext(content_obj, element, start, end)
                 self._contexts.append(context)
@@ -445,14 +449,6 @@ class SayAllPresenter(Extension):
                     ")",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                self._script.utilities.set_caret_offset(
-                    content_obj, start, reason=CaretSetReason.SAY_ALL_COMMAND
-                )
-                ax_event_synthesizer.get_synthesizer().scroll_into_view(
-                    context.obj,
-                    context.start_offset,
-                    context.end_offset,
-                )
                 yield context, voice
 
     def _say_all_iter(
