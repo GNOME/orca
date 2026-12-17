@@ -289,7 +289,7 @@ class BraillePresenter(Extension):
 
     def process_braille_cut_line(
         self,
-        _script: default.Script | None = None,
+        script: default.Script | None = None,
         event: input_event.BrailleEvent | None = None,
     ) -> bool:
         """Extends the current text selection and copies it to the clipboard."""
@@ -311,6 +311,9 @@ class BraillePresenter(Extension):
         AXUtilities.set_selected_text(caret_context.accessible, start_offset, end_offset)
         text = AXUtilities.get_selected_text(caret_context.accessible)[0]
         clipboard_manager.get_manager().set_text(text)
+        if not braille.try_reposition_cursor(caret_context.accessible, selection_changed=True):
+            if script is not None:
+                script.update_braille(caret_context.accessible)
         return True
 
     @dbus_service.command

@@ -1957,7 +1957,7 @@ def display_line(
     refresh(pan_to_cursor=pan_to_cursor, stop_flash=stop_flash)
 
 
-def try_reposition_cursor(accessible: Any) -> bool:
+def try_reposition_cursor(accessible: Any, *, selection_changed: bool = False) -> bool:
     """Try to reposition the cursor for an accessible without rebuilding lines."""
 
     if not _STATE.lines:
@@ -1968,7 +1968,11 @@ def try_reposition_cursor(accessible: Any) -> bool:
         if isinstance(region, Text) and region.accessible == accessible:
             old_string = region.string
             if region.reposition_cursor():
-                if region.string != old_string or region.has_selection_indicator():
+                if (
+                    selection_changed
+                    or region.string != old_string
+                    or region.has_selection_indicator()
+                ):
                     line.invalidate_cache_internal()
                 refresh(True)
                 return True

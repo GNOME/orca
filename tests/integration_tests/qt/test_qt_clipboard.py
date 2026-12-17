@@ -106,11 +106,6 @@ def test_braille_copy(qt_two_entries: NativeAppSession, start: int, end: int) ->
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Completing a selection with braille keys leaves the selected cells unmarked",
-    strict=True,
-    raises=AssertionError,
-)
 def test_braille_selection_indicator(qt_two_entries: NativeAppSession) -> None:
     """Selecting a word with braille keys marks its three letters on the display."""
 
