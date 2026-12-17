@@ -56,3 +56,46 @@ def test_list_item_replaced_on_scroll(web_list_scroll: BrowserSession) -> None:
             ["I", title, "link"],
             [helpers.BrailleLine(1, title, title, "\xc0" * len(title))],
         )
+
+
+@pytest.mark.native_app
+def test_button_replaced_on_scroll(web_list_scroll: BrowserSession) -> None:
+    """B and Shift+B present the buttons in order when scrolling replaces the second one."""
+
+    session = web_list_scroll
+    helpers.move_to_top(session)
+
+    for key, title in (
+        ("b", "Alpha"),
+        ("b", "Beta"),
+        ("b", "Delta"),
+        ("B", "Beta"),
+        ("B", "Alpha"),
+    ):
+        if key == "B":
+            keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_B)
+        else:
+            keyboard.tap_key(keyboard.KEYSYM_B)
+        text = f"{title} button"
+        assert helpers.capture(session) == (
+            [key, title, "button"],
+            [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+        )
+
+
+@pytest.mark.native_app
+def test_say_all_scrolls_to_button(web_list_scroll: BrowserSession) -> None:
+    """Ctrl+End reads the caption loaded when Say All scrolls the button into view."""
+
+    session = web_list_scroll
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_2)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+    helpers.capture(session, wait_async=True)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_END)
+    caption = "Evening at the beach."
+    assert helpers.capture(session) == (
+        [caption],
+        [helpers.BrailleLine(len(caption) + 1, caption, caption, "\x00" * len(caption))],
+    )

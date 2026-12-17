@@ -247,16 +247,15 @@ class AXEventSynthesizer:
 
         before = AXComponent.get_position(obj)
         AXText.scroll_substring_to_location(obj, location, start_offset, end_offset)
-        AXObject.clear_cache(obj, False, "To obtain updated location after scroll.")
         after = AXComponent.get_position(obj)
         tokens = ["AXEventSynthesizer: Text scroll, before:", before, "after:", after]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         if before == after:
             AXComponent.scroll_object_to_location(obj, location)
-            AXObject.clear_cache(obj, False, "To obtain updated location after scroll.")
-            after = AXComponent.get_position(obj)
-            tokens = ["AXEventSynthesizer: Object scroll, before:", before, "after:", after]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            if debug.debugLevel <= debug.LEVEL_INFO:
+                after = AXComponent.get_position(obj)
+                tokens = ["AXEventSynthesizer: Object scroll, before:", before, "after:", after]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if root is None or snapshot is None:
             return obj
@@ -277,16 +276,15 @@ class AXEventSynthesizer:
 
         before = AXComponent.get_position(obj)
         AXText.scroll_substring_to_point(obj, x_coord, y_coord, start_offset, end_offset)
-        AXObject.clear_cache(obj, False, "To obtain updated location after scroll.")
         after = AXComponent.get_position(obj)
         tokens = ["AXEventSynthesizer: Text scroll, before:", before, "after:", after]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         if before == after:
             AXComponent.scroll_object_to_point(obj, x_coord, y_coord)
-            AXObject.clear_cache(obj, False, "To obtain updated location after scroll.")
-            after = AXComponent.get_position(obj)
-            tokens = ["AXEventSynthesizer: Object scroll, before:", before, "after:", after]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            if debug.debugLevel <= debug.LEVEL_INFO:
+                after = AXComponent.get_position(obj)
+                tokens = ["AXEventSynthesizer: Object scroll, before:", before, "after:", after]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if root is None or snapshot is None:
             return obj
@@ -432,6 +430,7 @@ class AXEventSynthesizer:
 
         candidates: list[Atspi.Accessible] | None = None
         match = None
+        AXObject.clear_cache(obj, False, "To check if the scroll target still exists.")
         for _attempt in range(3):
             time.sleep(0.05)
             if is_match(obj):

@@ -16,6 +16,11 @@ body { padding-bottom: 100vh; }
   <li><a href="#beta">Beta</a></li>
   <li><a href="#gamma">Gamma</a></li>
 </ul>
+<div><button aria-label="Alpha"></button></div>
+<div style="margin-top:110vh"><button aria-label="Beta"></button></div>
+<div><button aria-label="Gamma"></button></div>
+<h2>Gallery</h2>
+<div style="margin-top:150vh"><button aria-label="Sunset" aria-haspopup="dialog"></button></div>
 <script>
 window.addEventListener("scroll", function update() {
   const target = document.querySelector("li:nth-child(2)");
@@ -24,6 +29,21 @@ window.addEventListener("scroll", function update() {
   target.replaceWith(target.cloneNode(true));
   // The next link tells us whether the scroll handler ran.
   document.querySelector("li:last-child a").textContent = "Delta";
+});
+window.addEventListener("scroll", function updateButtons() {
+  const buttons = document.querySelectorAll("button");
+  if (buttons[1].getBoundingClientRect().top >= window.innerHeight) return;
+  window.removeEventListener("scroll", updateButtons);
+  buttons[1].replaceWith(buttons[1].cloneNode(true));
+  buttons[2].setAttribute("aria-label", "Delta");
+});
+window.addEventListener("scroll", function loadCaption() {
+  const button = document.querySelector("[aria-haspopup]");
+  if (button.getBoundingClientRect().top >= window.innerHeight) return;
+  window.removeEventListener("scroll", loadCaption);
+  const caption = document.createElement("p");
+  caption.textContent = "Evening at the beach.";
+  button.parentElement.after(caption);
 });
 </script>
 </body>
