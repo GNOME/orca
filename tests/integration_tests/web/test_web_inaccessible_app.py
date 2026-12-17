@@ -65,3 +65,33 @@ def test_brief_return_to_browser(web_basic: BrowserSession, tmp_path: Path) -> N
         spoken, brailled = helpers.capture(session)
         assert spoken == ["Welcome", "heading 1"]
         assert brailled[-1].full == "Welcome h1"
+
+
+@pytest.mark.native_app
+def test_return_after_heading_navigation(web_basic: BrowserSession, tmp_path: Path) -> None:
+    """Where Am I reports the second level 2 heading after returning from another window."""
+
+    session = web_basic
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_2)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_2)
+    heading = [helpers.BrailleLine(1, "Steps h2", "Steps h2", "\x00" * 8)]
+    assert helpers.capture(session) == (["2", "Steps", "heading 2"], heading)
+
+    with helpers.xterm_window(tmp_path):
+        session.reader.drain()
+        helpers.focus_window("Orca Web Basic ready")
+        session.reader.drain()
+
+        keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+        assert helpers.capture(session) == (["Steps", "heading 2"], heading * 2)
+
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        assert helpers.capture(session) == (
+            ["List with 2 items", "1. First step"],
+            [helpers.BrailleLine(1, "1. First step", "1. First step", "\x00" * 13)],
+        )
+
+        keyboard.tap_key(keyboard.KEYSYM_UP)
+        assert helpers.capture(session) == (["leaving list.", "Steps", "heading 2"], heading)

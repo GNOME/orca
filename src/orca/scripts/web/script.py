@@ -1338,7 +1338,7 @@ class Script(default.Script):
         )
         if (
             last_was_navigation
-            and focus is not None
+            and prev_document == document
             and not self._get_queued_event("object:children-changed:remove", any_data=focus)
             and not AXObject.is_dead(focus)
         ):
