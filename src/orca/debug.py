@@ -27,7 +27,7 @@ import sys
 import threading
 import traceback
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, TextIO
 
 LEVEL_OFF = 10000
@@ -170,7 +170,7 @@ def _print_text(level: int, text: str = "", timestamp: bool = False, stack: bool
     try:
         if timestamp:
             text = text.replace("\n", f"\n{' ' * 18}")
-            local_time = datetime.now(tz=timezone.utc).astimezone()
+            local_time = datetime.now(tz=UTC).astimezone()
             text = f"{local_time.strftime('%H:%M:%S.%f')} - {text}"
         if stack:
             text += f" {_stack_as_string()}"

@@ -44,6 +44,7 @@ from . import debug
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterator
     from types import TracebackType
+    from typing import Self
 
 # Internal miss sentinel for callers that need to distinguish a cache miss from cached None.
 MISSING = object()
@@ -143,7 +144,7 @@ class CacheScope:
     def __init__(self, manager: AXCacheManager) -> None:
         self._manager = manager
 
-    def __enter__(self) -> CacheScope:  # noqa: PYI034 - Python 3.10 has no typing.Self.
+    def __enter__(self) -> Self:
         """Returns the active scope."""
 
         return self

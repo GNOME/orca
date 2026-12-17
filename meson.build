@@ -7,7 +7,7 @@ python = import('python')
 gnome = import('gnome')
 i18n = import('i18n')
 
-python_minimum_version = '3.10'
+python_minimum_version = '3.11'
 python3 = python.find_installation('python3', required: true)
 if not python3.language_version().version_compare(f'>= @python_minimum_version@')
   error(f'Python @python_minimum_version@ or newer is required.')

@@ -5,7 +5,7 @@
 # Documentation: https://beta.ruff.rs/docs/
 [tool.ruff]
 line-length = 100  # same as rustfmt
-target-version = "py310"
+target-version = "py311"
 lint.select = [
   "A",      # flake8-builtins: don't shadow builtins
   "B",      # flake8-bugbear: common bug sources
@@ -36,7 +36,7 @@ lint.select = [
   "T20",    # flake8-print: no stray print statements
   "TC",     # flake8-type-checking: move imports behind TYPE_CHECKING
   "TID",    # flake8-tidy-imports
-  "UP",     # pyupgrade: catch deprecated syntax for Python 3.10+
+  "UP",     # pyupgrade: catch deprecated syntax for Python 3.11+
   "W",      # pycodestyle warnings
   "YTT",    # flake8-2020: sys.version checks
 ]
