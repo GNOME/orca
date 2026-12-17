@@ -1369,7 +1369,8 @@ class _AccessibleTextRegion(Region):
         """Return the attrOr mask for links, attributes, and selections."""
 
         self._has_selection_indicator = False
-        if AXUtilities.is_whitespace_or_empty(self.accessible):
+        line = self._source_line if isinstance(self, Text) else self._raw_line
+        if (not line or line.isspace()) and AXUtilities.is_whitespace_or_empty(self.accessible):
             return ""
 
         script = script_manager.get_manager().get_active_script()
