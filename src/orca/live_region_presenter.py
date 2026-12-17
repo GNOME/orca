@@ -457,7 +457,7 @@ class LiveRegionPresenter(Extension):
 
         obj = self._last_presented_message.obj
         script.utilities.set_caret_position(obj, 0, reason=CaretSetReason.LIVE_REGION_NAVIGATION)
-        presentation_manager.get_manager().speak_contents(
+        presentation_manager.get_manager().present_contents(
             script.utilities.get_object_contents_at_offset(obj, 0),
         )
         return True
@@ -647,9 +647,8 @@ class LiveRegionPresenter(Extension):
             self._monitoring = False
             return True
 
-        # The user wants to restore politeness levels,
-        for key, value in self._restore_overrides.items():
-            self._politeness_overrides[key] = value
+        self._politeness_overrides = self._restore_overrides
+        self._restore_overrides = {}
         presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_ALL_RESTORED)
         self._monitoring = True
         return True

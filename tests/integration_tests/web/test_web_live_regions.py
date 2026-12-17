@@ -316,11 +316,6 @@ def _reload(session: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Y speaks the last live region without updating braille.",
-)
 def test_last_live_region(web_live_regions: BrowserSession) -> None:
     """Y moves to the last live region and presents its contents."""
 
@@ -340,9 +335,6 @@ def test_last_live_region(web_live_regions: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="Restoring live regions leaves their politeness off."
-)
 def test_restore_live_regions(web_live_regions: BrowserSession) -> None:
     """Orca suppresses live updates until the user restores the politeness levels."""
 
