@@ -46,7 +46,7 @@ from . import (
     presentation_manager,
 )
 from .extension import Extension
-from .flat_review import Context
+from .flat_review import Context, Zone
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -123,7 +123,6 @@ class FlatReviewFinder(Extension):
         self._gui: FlatReviewFinderGUI | None = None
         self._last_query: SearchQuery | None = None
         self._location: tuple[int, int, int, int] = 0, 0, 0, 0
-        self._wrapped: bool = False
         self._match: _SearchQueryMatch | None = None
         self._focus: Atspi.Accessible | None = None
         super().__init__()
@@ -135,6 +134,7 @@ class FlatReviewFinder(Extension):
         """Handler after a query has been made via the Find dialog."""
 
         self._last_query = query
+        self._match = None
 
     def show_dialog(self, script, _event=None) -> bool:
         """Shows the Find dialog."""
@@ -182,106 +182,66 @@ class FlatReviewFinder(Extension):
             presentation_manager.get_manager().present_message(messages.STRING_NOT_FOUND)
         else:
             context.set_current_location(location.get_current_location())
-            presenter.present_item(script)
+            presenter.present_find_result(script, context)
 
-    def _move(self, query: SearchQuery, context: Context, context_type: int) -> bool:
-        """Moves within the flat review context while looking for a match."""
+    def _find_in_zone(
+        self, context: Context, pattern: re.Pattern, backwards: bool, from_end: bool
+    ) -> bool:
+        """Moves to the word containing the start of a match, including a phrase."""
 
-        if context_type == Context.WORD:
-            return context.go_previous_word() if query.search_backwards else context.go_next_word()
-
-        if context_type == Context.ZONE:
-            if query.search_backwards:
-                moved = context.go_previous_zone()
-                context.go_to_end_of(Context.ZONE)
-            else:
-                moved = context.go_next_zone()
-            return moved
-
-        if context_type != Context.LINE:
+        text = context.get_current_zone_string()
+        match = pattern.search(text)
+        if not match:
             return False
 
-        if query.search_backwards:
-            moved = context.go_previous_line()
-            context.go_to_end_of(Context.LINE)
-        else:
-            moved = context.go_next_line()
-        if moved or not query.window_wrap or self._wrapped:
-            return moved
-        self._wrapped = True
-        if query.search_backwards:
-            presentation_manager.get_manager().present_message(messages.WRAPPING_TO_BOTTOM)
-            return context.go_previous_line(True)
-        presentation_manager.get_manager().present_message(messages.WRAPPING_TO_TOP)
-        return context.go_next_line(True)
-
-    def _find_match_in(
-        self,
-        query: SearchQuery,
-        context: Context,
-        pattern: re.Pattern,
-        context_type: int,
-    ) -> bool:
-        """Searches for a match of pattern in context for the given type."""
-
-        def matches(context, pattern, context_type):
-            string = ""
-            if context_type == Context.LINE:
-                type_string = "LINE"
-                string = context.get_current_line_string()
-            elif context_type == Context.ZONE:
-                type_string = "ZONE"
-                string = context.get_current_zone_string()
-            elif context_type == Context.WORD:
-                type_string = "WORD"
-                string = context.get_current_word_string()
-            else:
-                return False
-
-            match = re.search(pattern, string)
-            debug_string = string.replace("\n", "\\n")
-            tokens = [
-                "FLAT REVIEW FINDER: Looking in",
-                type_string,
-                "='",
-                debug_string,
-                "'. Match:",
-                match,
-            ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return bool(match)
-
-        found = matches(context, pattern, context_type)
-        while not found:
-            if not self._move(query, context, context_type):
+        if from_end:
+            context.go_to_end_of(Context.ZONE)
+        line, zone, current, char = context.get_current_location()
+        target = None
+        for index, word in enumerate(Zone.WORDS_RE.finditer(text)):
+            if backwards and index > current:
                 break
-            found = matches(context, pattern, context_type)
+            if match.start() >= word.end():
+                continue
+            if index == current:
+                eligible = self._match != _SearchQueryMatch(context, pattern)
+            else:
+                eligible = backwards or index > current
+            if eligible:
+                target = index
+                if not backwards:
+                    break
+            match = pattern.search(text, word.end())
+            if not match:
+                break
 
-        return found
+        if target is None:
+            return False
+        context.set_current_location((line, zone, target, char if target == current else 0))
+        return True
 
     def _find_match(self, query: SearchQuery, context: Context, pattern: re.Pattern) -> bool:
-        """Searches for a match of pattern in context."""
+        """Searches each zone in the requested direction, wrapping at most once."""
 
-        for context_type in (Context.LINE, Context.ZONE, Context.WORD):
-            if not self._find_match_in(query, context, pattern, context_type):
+        backwards = query.search_backwards
+        move = context.go_previous_zone if backwards else context.go_next_zone
+        wrapped = False
+        from_end = False
+        while not self._find_in_zone(context, pattern, backwards, from_end):
+            if move():
+                from_end = backwards
+                continue
+            if not query.window_wrap or wrapped:
                 return False
-
-        if self._match != _SearchQueryMatch(context, pattern):
-            return True
-
-        for context_type in (Context.WORD, Context.ZONE):
-            if self._move(query, context, context_type) and self._find_match_in(
-                query,
-                context,
-                pattern,
-                context_type,
-            ):
-                return True
-
-        if self._move(query, context, Context.LINE):
-            return self._find_match(query, context, pattern)
-
-        return False
+            wrapped = True
+            from_end = False
+            if backwards:
+                presentation_manager.get_manager().present_message(messages.WRAPPING_TO_BOTTOM)
+                context.go_to_end_of(Context.WINDOW)
+            else:
+                presentation_manager.get_manager().present_message(messages.WRAPPING_TO_TOP)
+                context.go_to_start_of(Context.WINDOW)
+        return True
 
     def _do_find(self, query: SearchQuery, context: Context) -> Context | None:
         """Performs the actual search."""
@@ -308,7 +268,6 @@ class FlatReviewFinder(Extension):
         if self._find_match(query, context, pattern):
             self._save_location(context)
             self._match = _SearchQueryMatch(context, pattern)
-            self._wrapped = False
             location = copy.copy(context)
         else:
             self._restore_location(context)

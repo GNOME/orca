@@ -1778,15 +1778,23 @@ class FlatReviewPresenter(Extension):
         self._current_contents = line_string
         return True
 
+    def present_find_result(self, script: default.Script, context: flat_review.Context) -> None:
+        """Presents the match without synchronizing review with the focused object."""
+
+        self._item_presentation(script, context=context)
+        self._last_input_event = None
+
     def _item_presentation(
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
         speech_type: int = 1,
+        *,
+        context: flat_review.Context | None = None,
     ) -> bool:
         """Presents the current item/word."""
 
-        self._context = self.get_or_create_context(script)
+        self._context = context or self.get_or_create_context(script)
         word_string = self._context.get_current_word_string()
         focus_manager.get_manager().emit_region_changed(
             self._context.get_current_object(),

@@ -112,11 +112,6 @@ def test_find_wrap_around(gtk_two_entries: NativeAppSession) -> None:
             "pie ",
             7,
             id="phrase",
-            marks=pytest.mark.xfail(
-                reason="Find checks the entire phrase against each word.",
-                strict=True,
-                raises=AssertionError,
-            ),
         ),
     ],
 )
@@ -134,11 +129,6 @@ def test_find_before_caret(
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Find checks the entire phrase against each word.",
-    strict=True,
-    raises=AssertionError,
-)
 def test_find_phrase(gtk_two_entries: NativeAppSession) -> None:
     """Searching forward for a phrase presents its first word."""
 
@@ -195,11 +185,6 @@ def test_find_previous_without_query(gtk_two_entries: NativeAppSession) -> None:
             7,
             _FIRST,
             id="same-word",
-            marks=pytest.mark.xfail(
-                reason="A new search skips the previous match even when starting from the top.",
-                strict=True,
-                raises=AssertionError,
-            ),
         ),
         pytest.param(
             "bread",
@@ -207,11 +192,6 @@ def test_find_previous_without_query(gtk_two_entries: NativeAppSession) -> None:
             8,
             _SECOND,
             id="other-entry",
-            marks=pytest.mark.xfail(
-                reason="A second search presents the focused entry instead of the match.",
-                strict=True,
-                raises=AssertionError,
-            ),
         ),
     ],
 )
