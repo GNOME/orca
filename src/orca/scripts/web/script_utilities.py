@@ -687,7 +687,7 @@ class Utilities(script_utilities.Utilities):
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         rv = []
         for content in contents:
-            split = self.split_substring_by_language(*content[0:3])
+            split = self.split_substring_by_language(*content)
             for start, end, string, _language, _dialect in split:
                 rv.append((content[0], start, end, string))
 

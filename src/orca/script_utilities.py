@@ -535,10 +535,12 @@ class Utilities:
         obj: Atspi.Accessible,
         start: int,
         end: int,
+        text: str = "",
     ) -> list[tuple[int, int, str, str, str]]:
         """Returns a list of (start, end, string, language, dialect) tuples."""
 
         rv: list[tuple[int, int, str, str, str]] = []
+        can_reuse_text = start >= 0 and len(text) == end - start
         all_substrings = self.get_language_and_dialect_from_text_attributes(obj, start, end)
         for start_offset, end_offset, language, dialect in all_substrings:
             if start >= end_offset:
@@ -547,7 +549,10 @@ class Utilities:
                 break
             clamped_start = max(start, start_offset)
             clamped_end = min(end, end_offset)
-            string = AXText.get_substring(obj, clamped_start, clamped_end)
+            if can_reuse_text:
+                string = text[clamped_start - start : clamped_end - start]
+            else:
+                string = AXText.get_substring(obj, clamped_start, clamped_end)
             rv.append((clamped_start, clamped_end, string, language, dialect))
 
         return rv
