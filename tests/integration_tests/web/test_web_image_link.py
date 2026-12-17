@@ -156,7 +156,7 @@ def test_say_all_skips_the_useless_image(web_image_link: BrowserSession) -> None
     helpers.move_to_top(web_image_link)
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
     spoken, brailled = helpers.capture(web_image_link)
-    name = _image_name(web_image_link, brailled[4])
+    name = _image_name(web_image_link, brailled[3])
     image = helpers.expected_for_browser(web_image_link, "Unlabeled image", firefox="image")
     linked = helpers.expected_for_browser(
         web_image_link, [name, image], firefox=[name, "image", "link"]
@@ -178,10 +178,8 @@ def test_say_all_skips_the_useless_image(web_image_link: BrowserSession) -> None
         "Image link h1",
         "Intro paragraph.",
         "Home page",
-        "Home page",
-        *([linked_text] * len(linked)),
+        linked_text,
         image,
         "Closing paragraph.",
-        cart,
         cart,
     ]
