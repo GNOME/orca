@@ -64,15 +64,11 @@ class TestAXTextAttribute:
         """Set up mocks for ax_text dependencies."""
 
         additional_modules = [
-            "locale",
             "orca.colornames",
             "orca.ax_utilities_role",
             "orca.ax_utilities_state",
         ]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
-
-        locale_mock = essential_modules["locale"]
-        locale_mock.localeconv = test_context.Mock(return_value={"decimal_point": "."})
 
         colornames_mock = essential_modules["orca.colornames"]
         colornames_mock.COLOR_NAMES = {"#ff0000": "red", "#00ff00": "green"}
@@ -224,19 +220,19 @@ class TestAXTextAttribute:
                 "id": "pixel_float_multiple",
                 "attribute_name": "INDENT",
                 "input_value": "12.5px",
-                "expected_result": "12.5 pixels",
+                "expected_result": "12 pixels",
             },
             {
                 "id": "pixel_float_singular",
                 "attribute_name": "INDENT",
-                "input_value": "1.0px",
-                "expected_result": "1.0 pixel",
+                "input_value": "1.9px",
+                "expected_result": "1 pixel",
             },
             {
                 "id": "pixel_float_zero",
                 "attribute_name": "INDENT",
                 "input_value": "0.0px",
-                "expected_result": "0.0 pixels",
+                "expected_result": "0 pixels",
             },
             {
                 "id": "color_red",
@@ -353,16 +349,12 @@ class TestAXText:
         """Set up mocks for ax_text dependencies."""
 
         additional_modules = [
-            "locale",
             "orca.colornames",
             "orca.ax_utilities_object",
             "orca.ax_utilities_role",
             "orca.ax_utilities_state",
         ]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
-
-        locale_mock = essential_modules["locale"]
-        locale_mock.localeconv = test_context.Mock(return_value={"decimal_point": "."})
 
         colornames_mock = essential_modules["orca.colornames"]
         colornames_mock.COLOR_NAMES = {"#ff0000": "red", "#00ff00": "green"}

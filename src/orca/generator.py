@@ -206,8 +206,8 @@ class Generator:
         self._context: GeneratorContext = None  # type: ignore[assignment]
         self._reading_row: bool = False
         self._is_generating_descendants: bool = False
-        self._active_progress_bars: dict[Atspi.Accessible, tuple[float, Any]] = {}
-        self._generators = {
+        self._active_progress_bars: dict[Atspi.Accessible, tuple[float, int | None]] = {}
+        self._generators: dict[Atspi.Role | str, Callable[[Atspi.Accessible], list[Any]]] = {
             Atspi.Role.ALERT: self._generate_alert,
             Atspi.Role.ANIMATION: self._generate_animation,
             Atspi.Role.ARTICLE: self._generate_article,
@@ -497,7 +497,7 @@ class Generator:
 
         resolved_role = role or self._get_functional_role(obj)
 
-        _generator = self._generators.get(  # type: ignore
+        _generator = self._generators.get(
             resolved_role or AXObject.get_role(obj),
         )
         if _generator is None:
@@ -515,7 +515,7 @@ class Generator:
             role_subject=obj,
             include_context=include_context,
         )
-        result = _generator(obj)  # type: ignore[misc]
+        result = _generator(obj)
         self._context = original_context
 
         tokens = [self._mode.name, "GENERATOR: Results:", result]

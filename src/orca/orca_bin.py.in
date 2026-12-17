@@ -34,8 +34,11 @@ import signal
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
-from typing import Any
+from collections.abc import Iterable, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from types import FrameType
 
 try:
     from setproctitle import setproctitle
@@ -90,7 +93,7 @@ class ListApps(argparse.Action):
         self,
         parser: argparse.ArgumentParser,
         namespace: argparse.Namespace,
-        values: str | Sequence[Any] | None,
+        values: str | Sequence[str] | None,
         option_string: str | None = None
     ) -> None:
         debugging_tools_manager.get_manager().print_running_applications(is_command_line=True)
@@ -103,7 +106,7 @@ class PrintVersion(argparse.Action):
         self,
         parser: argparse.ArgumentParser,
         namespace: argparse.Namespace,
-        values: str | Sequence[Any] | None,
+        values: str | Sequence[str] | None,
         option_string: str | None = None
     ) -> None:
         debugging_tools_manager.get_manager().print_session_details(is_command_line=True)
@@ -124,8 +127,8 @@ class HelpFormatter(argparse.RawTextHelpFormatter):
     def add_usage(
         self,
         usage: str | None,
-        actions: Any,
-        groups: Any,
+        actions: Iterable[argparse.Action],
+        groups: Iterable[argparse._MutuallyExclusiveGroup],
         prefix: str | None = None
     ) -> None:
         super().add_usage(usage, actions, groups, messages.CLI_USAGE)
@@ -168,7 +171,9 @@ class Parser(argparse.ArgumentParser):
 
         self._optionals.title = messages.CLI_OPTIONAL_ARGUMENTS
 
-    def parse_known_args(self, args: Any = None, namespace: Any = None) -> Any:
+    def parse_known_args(
+        self, args: Sequence[str] | None = None, namespace: Any = None
+    ) -> tuple[Any, list[str]]:
         opts, invalid = super().parse_known_args(args, namespace)
         if invalid:
             print((messages.CLI_INVALID_OPTIONS + " ".join(invalid)))
@@ -235,7 +240,7 @@ def cleanup(sigval: int) -> None:
     orcas_to_kill = other_orcas()
     debug.print_message(debug.LEVEL_INFO, f"INFO: Cleaning up these PIDs: {orcas_to_kill}")
 
-    def on_timeout(_signum: int, _frame: Any) -> None:
+    def on_timeout(_signum: int, _frame: FrameType | None) -> None:
         orcas_to_kill = other_orcas()
         debug.print_message(debug.LEVEL_INFO, f"INFO: Timeout cleaning up: {orcas_to_kill}")
         for pid in orcas_to_kill:

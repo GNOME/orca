@@ -769,12 +769,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         # don't persist when switching to a different app.
         self._apply_layout_to_commands()
 
-        keybindings_dict = gsettings_registry.get_registry().layered_lookup(
-            "keybindings",
-            KeybindingsSettings.KEY_ENTRIES,
-            "a{saas}",
-            default={},
-        )
+        keybindings_dict = self.get_keybinding_overrides()
         if keybindings_dict:
             tokens = ["COMMAND MANAGER: Applying", len(keybindings_dict), "user overrides"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

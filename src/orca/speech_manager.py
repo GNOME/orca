@@ -54,11 +54,15 @@ from .speechserver import CapitalizationStyle, PunctuationStyle
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+    from typing import TypeVar
 
     from .command import Command, KeyboardCommand
     from .dbus_service import UInt32
+    from .gsettings_registry import SettingType
     from .scripts import default
     from .speechserver import SpeechServer
+
+    _VoiceValue = TypeVar("_VoiceValue", int, float)
 
 SPEECH_FACTORY_MODULES: list[str] = ["speechdispatcherfactory", "spiel"]
 
@@ -77,10 +81,10 @@ class SpeechManager(Extension):
         self,
         key: str,
         gtype: str,
-        default: Any,
+        default: SettingType,
         app_name: str | None = None,
         genum: str | None = None,
-    ) -> Any:
+    ) -> SettingType:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -1115,7 +1119,7 @@ class SpeechManager(Extension):
 
         return self._get_active_voice_value(SpeechManagerSettings.KEY_RATE, ACSS.RATE, 50)
 
-    def _get_active_voice_value(self, key: str, acss_key: str, default: Any) -> Any:
+    def _get_active_voice_value(self, key: str, acss_key: str, default: _VoiceValue) -> _VoiceValue:
         """Returns a voice property including overrides for the selected voice set."""
 
         if self._active_voice_set != gsettings_registry.PRIMARY_VOICE_SET:
@@ -1136,7 +1140,7 @@ class SpeechManager(Extension):
             default=default,
         )
 
-    def _set_active_voice_value(self, key: str, value: Any) -> None:
+    def _set_active_voice_value(self, key: str, value: float) -> None:
         """Sets a temporary voice property for the selected voice set."""
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1147,7 +1151,7 @@ class SpeechManager(Extension):
             self._VOICE_SCHEMA, key, value, voice_set=self._active_voice_set
         )
 
-    def _sync_runtime_value_to_all_voice_types(self, key: str, value: Any) -> None:
+    def _sync_runtime_value_to_all_voice_types(self, key: str, value: float) -> None:
         """Sets a runtime value override for all voice types."""
 
         registry = gsettings_registry.get_registry()

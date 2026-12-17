@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import contextlib
 import enum
-import locale
 import re
 
 import gi
@@ -158,10 +157,7 @@ class AXTextAttribute(enum.Enum):
             return ""
 
         if value.endswith("px"):
-            value = value.split("px")[0]
-            if locale.localeconv()["decimal_point"] in value:
-                return messages.pixel_count(float(value))
-            return messages.pixel_count(int(value))
+            return messages.pixel_count(int(float(value[:-2])))
 
         if self in [AXTextAttribute.BG_COLOR, AXTextAttribute.FG_COLOR]:
             return colornames.get_presentable_color_name(value, use_color_names)

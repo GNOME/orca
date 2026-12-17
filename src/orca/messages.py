@@ -2616,7 +2616,7 @@ def percent_read(value: int) -> str:
     return ngettext("%d percent of document read", "%d percent of document read", value) % value
 
 
-def pixel_count(n_pixels: float) -> str:
+def pixel_count(n_pixels: int) -> str:
     """Returns a string description of the number of pixels in a measurement."""
 
     # Translators: this represents a text attribute expressed in pixels, such as

@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import functools
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -75,6 +75,7 @@ if TYPE_CHECKING:
 
     from .command import Command
     from .dbus_service import UInt32
+    from .gsettings_registry import SettingType
     from .input_event import InputEvent
     from .scripts import default
 
@@ -117,7 +118,7 @@ class StructuralNavigator(Extension):
 
     _SCHEMA = "structural-navigation"
 
-    def _get_setting(self, key: str, gtype: str, default: Any) -> Any:
+    def _get_setting(self, key: str, gtype: str, default: SettingType) -> SettingType:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(

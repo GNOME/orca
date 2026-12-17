@@ -507,7 +507,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
             if self._script and self._script.app:
                 app_name = AXObject.get_name(self._script.app)
 
-            pronunciation_dict = registry.layered_lookup(
+            pronunciation_dict: dict[str, str] = registry.layered_lookup(
                 "pronunciations",
                 PronunciationDictionarySettings.KEY_ENTRIES,
                 "a{ss}",

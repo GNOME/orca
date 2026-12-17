@@ -26,7 +26,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -74,7 +74,7 @@ class SystemInformationPresenter(Extension):
 
     _SCHEMA = "system-information"
 
-    def _get_setting(self, key: str, gtype: str, default: Any) -> Any:
+    def _get_setting(self, key: str, gtype: str, default: str) -> str:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(

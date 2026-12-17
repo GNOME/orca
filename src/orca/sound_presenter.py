@@ -25,7 +25,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from . import (
     dbus_service,
@@ -46,6 +46,7 @@ if TYPE_CHECKING:
     import gi
 
     from .dbus_service import UInt32
+    from .gsettings_registry import SettingType
     from .scripts import default
     from .sound import Icon, Tone
 
@@ -59,7 +60,7 @@ class SoundPresenter:
 
     _SCHEMA = "sound"
 
-    def _get_setting(self, key: str, gtype: str, default: Any) -> Any:
+    def _get_setting(self, key: str, gtype: str, default: SettingType) -> SettingType:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -229,7 +230,7 @@ class SoundPresenter:
 
     def should_present_progress_bar_update(
         self,
-        obj: object,
+        obj: Atspi.Accessible,
         percent: int | None,
         is_same_app: bool,
         is_same_window: bool,

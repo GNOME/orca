@@ -75,6 +75,7 @@ if TYPE_CHECKING:
     import gi
 
     from .dbus_service import UInt32
+    from .gsettings_registry import SettingType
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
@@ -91,7 +92,7 @@ class BraillePresenter(Extension):
 
     _SCHEMA = "braille"
 
-    def _get_setting(self, key: str, gtype: str, default: Any) -> Any:
+    def _get_setting(self, key: str, gtype: str, default: SettingType) -> SettingType:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(

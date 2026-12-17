@@ -23,7 +23,6 @@
 from __future__ import annotations
 
 import enum
-from typing import Any
 
 from . import dbus_service, debug, gsettings_registry
 from .ax_text import AXTextAttribute
@@ -52,7 +51,7 @@ class TextAttributeManager:
 
     _SCHEMA = "text-attributes"
 
-    def _get_setting(self, key: str, gtype: str, default: Any) -> Any:
+    def _get_setting(self, key: str, gtype: str, default: list[str]) -> list[str]:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(

@@ -46,6 +46,9 @@ if TYPE_CHECKING:
 
     _F = TypeVar("_F", bound=Callable[..., Any])
     _T = TypeVar("_T")
+    SettingType = TypeVar(
+        "SettingType", bound=bool | int | float | str | list[str] | dict[str, Any]
+    )
     _ProfileValues = dict[Gio.Settings, dict[str, GLib.Variant]]
 
 GSETTINGS_PATH_PREFIX = "/org/gnome/orca/"
@@ -238,8 +241,8 @@ class GSettingsRegistry:
         app_name: str | None = None,
         sub_path: str = "",
         *,
-        default: Any,
-    ) -> Any: ...
+        default: SettingType,
+    ) -> SettingType: ...
 
     @overload
     def layered_lookup(

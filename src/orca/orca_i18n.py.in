@@ -57,15 +57,21 @@ def C_(ctx: str, s: str) -> str:
 def setModuleLocale(moduleName: str, newLocale: str | None=None) -> None:
     global _, ngettext, cgettext
 
-    try:
-        translation = gettext.translation('orca', localedir, languages=[newLocale])
-        _ = translation.gettext
-        ngettext = translation.ngettext
-        cgettext = translation.gettext
-    except:
+    translation = None
+    if newLocale is not None:
+        try:
+            translation = gettext.translation('orca', localedir, languages=[newLocale])
+        except Exception:
+            pass
+
+    if translation is None:
         _ = gettext.gettext
         ngettext = gettext.ngettext
         cgettext = gettext.gettext
+    else:
+        _ = translation.gettext
+        ngettext = translation.ngettext
+        cgettext = translation.gettext
     module = sys.modules.get(moduleName)
     if module:
         importlib.reload(module)
