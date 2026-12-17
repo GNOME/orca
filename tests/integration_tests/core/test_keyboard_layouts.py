@@ -73,11 +73,6 @@ xkb_keymap {{
             False,
             "\u043c",
             id="russian-first",
-            marks=pytest.mark.xfail(
-                reason="Orca ignores the keycode for V when English is the second layout.",
-                strict=True,
-                raises=AssertionError,
-            ),
         ),
         pytest.param("ru+us:2", True, "v", id="switch-to-english"),
     ],

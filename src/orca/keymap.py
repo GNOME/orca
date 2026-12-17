@@ -52,21 +52,14 @@ class Keymap:
             if keyval == 0:
                 return (0, 0)
 
-            # More than one key can produce a keysym. Use the key in group 0, whatever its
-            # shift level.
-            self._keycodes[keysym] = (keyval, 0)
+            # Prefer the first layout, but the keysym might only exist in a later one.
             _success, entries = keymap.get_entries_for_keyval(keyval)
-
+            keycode = entries[0].keycode if entries else 0
             for entry in entries:
                 if entry.group == 0:
-                    self._keycodes[keysym] = (keyval, entry.keycode)
+                    keycode = entry.keycode
                     break
-                # TODO - JD: This can never be true: the entry was just set to (keyval, 0) and
-                # keyval is not 0. So a keysym with no key in group 0 gets keycode 0. That happens
-                # when a non-Latin layout is first in the input sources: with Russian first, "h"
-                # is only in the later groups. Before commit 04c386d31 the first key found was used.
-                if self._keycodes[keysym] == (0, 0):
-                    self._keycodes[keysym] = (keyval, entries[0].keycode)
+            self._keycodes[keysym] = (keyval, keycode)
 
         return self._keycodes[keysym]
 
