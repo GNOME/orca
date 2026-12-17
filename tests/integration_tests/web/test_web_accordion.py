@@ -33,6 +33,10 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
+def _line(text: str) -> helpers.BrailleLine:
+    return helpers.BrailleLine(1, text, text[:32], "\x00" * len(text))
+
+
 def _reload(session: BrowserSession) -> None:
     """Reloads the page so that each test starts with the same expanded and collapsed state."""
 
@@ -52,89 +56,73 @@ def test_arrow_navigation_between_accordion_headers(web_accordion: BrowserSessio
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Contact details", "expanded button heading 3", "Focus mode"]
-    assert brailled[-1] == helpers.BrailleLine(0, "Focus mode", "Focus mode", "\x00" * 10)
+    assert brailled == [
+        _line("Contact details expanded button h3"),
+        helpers.BrailleLine(0, "Focus mode", "Focus mode", "\x00" * 10),
+    ]
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Delivery address", "collapsed button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Delivery address collapsed button", "Delivery address collapsed butto", "\x00" * 33
-    )
+    assert brailled == [
+        _line("Contact details expanded button h3"),
+        _line("Delivery address collapsed button h3"),
+    ]
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Payment", "collapsed button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Payment collapsed button", "Payment collapsed button", "\x00" * 24
-    )
+    assert brailled == [_line("Payment collapsed button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Contact details", "expanded button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Contact details expanded button", "Contact details expanded button", "\x00" * 31
-    )
+    assert brailled == [_line("Contact details expanded button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_END)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Payment", "collapsed button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Payment collapsed button", "Payment collapsed button", "\x00" * 24
-    )
+    assert brailled == [_line("Payment collapsed button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["expanded"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Payment expanded button", "Payment expanded button", "\x00" * 23
-    )
+    assert brailled == [_line("Payment expanded button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Payment", "region", "Street:", "entry"]
-    assert brailled[-1] == helpers.BrailleLine(9, "Street:  $l", "Street:  $l", None)
+    assert brailled == [helpers.BrailleLine(9, "Street:  $l", "Street:  $l", None)]
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["leaving region.", "Payment", "expanded button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Payment expanded button", "Payment expanded button", "\x00" * 23
-    )
+    assert brailled == [_line("Payment expanded button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Contact details", "expanded button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Contact details expanded button", "Contact details expanded button", "\x00" * 31
-    )
+    assert brailled == [_line("Contact details expanded button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Delivery address", "collapsed button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Delivery address collapsed button", "Delivery address collapsed butto", "\x00" * 33
-    )
+    assert brailled == [_line("Delivery address collapsed button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_UP)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Contact details", "expanded button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Contact details expanded button", "Contact details expanded button", "\x00" * 31
-    )
+    assert brailled == [_line("Contact details expanded button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["collapsed"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Contact details collapsed button", "Contact details collapsed button", "\x00" * 32
-    )
+    assert brailled == [_line("Contact details collapsed button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["expanded"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Contact details expanded button", "Contact details expanded button", "\x00" * 31
-    )
+    assert brailled == [_line("Contact details expanded button h3")]
 
 
 @pytest.mark.native_app
@@ -147,20 +135,14 @@ def test_structural_navigation_by_heading(web_accordion: BrowserSession) -> None
     keyboard.tap_key(keyboard.KEYSYM_H)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["h", "Contact details", "expanded button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Contact details expanded button", "Contact details expanded button", "\x00" * 31
-    )
+    assert brailled == [_line("Contact details expanded button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_H)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["h", "Delivery address", "collapsed button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Delivery address collapsed button", "Delivery address collapsed butto", "\x00" * 33
-    )
+    assert brailled == [_line("Delivery address collapsed button h3")]
 
     keyboard.tap_key(keyboard.KEYSYM_H)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["h", "Payment", "collapsed button heading 3"]
-    assert brailled[-1] == helpers.BrailleLine(
-        1, "Payment collapsed button", "Payment collapsed button", "\x00" * 24
-    )
+    assert brailled == [_line("Payment collapsed button h3")]

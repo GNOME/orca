@@ -78,6 +78,7 @@ class GeneratorContext:
     resolved_role: Atspi.Role | str | None
     role_subject: Atspi.Accessible | None
     include_context: bool
+    next_content_subject: Atspi.Accessible | None = field(default=None, kw_only=True)
     presented_names: set[Atspi.Accessible] | None = field(default=None, kw_only=True)
 
 
@@ -85,7 +86,6 @@ class GeneratorContext:
 class SpeechGeneratorContext(GeneratorContext):
     """Settings context for speech generators."""
 
-    next_content_subject: Atspi.Accessible | None
     in_preferences_window: bool
     auto_language_switching_content: bool
     auto_language_switching_ui: bool

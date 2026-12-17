@@ -34,11 +34,6 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
-@pytest.mark.xfail(
-    reason="Braille repeats the heading level or omits it when the heading contains other objects",
-    raises=AssertionError,
-    strict=True,
-)
 @pytest.mark.parametrize(
     ("key", "speech", "text", "mask"),
     [

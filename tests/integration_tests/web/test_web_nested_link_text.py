@@ -167,7 +167,7 @@ def test_line_navigation_over_nested_link_text(web_nested_link_text: BrowserSess
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["open", "close", "heading 1"],
-        [_line("open close", _PLAIN * 10)],
+        [_line("open close h1", _PLAIN * 13)],
     )
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)

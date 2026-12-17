@@ -136,14 +136,47 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             else:
                 result = super()._generate_accessible_role(obj)
 
-        if self._get_content_position(obj).index == self._get_content_position(obj).total - 1 and (
-            AXUtilities.is_image(obj, self._get_resolved_role())
-            or self._script.utilities.treat_as_text_object(obj)
-        ):
-            heading = AXUtilities.find_ancestor(obj, AXUtilities.is_heading)
-            if heading is not None:
-                result.extend(self._generate_accessible_role(heading))
+        result.extend(self._generate_containing_heading(obj, role))
+        return result
 
+    def _generate_containing_heading(
+        self, obj: Atspi.Accessible, role: Atspi.Role | str | None
+    ) -> list[str]:
+        """Returns the heading role after the last part of its contents."""
+
+        position = self._get_content_position(obj)
+        if position.index + 1 < position.total:
+            return []
+
+        if role not in (
+            Atspi.Role.IMAGE,
+            Atspi.Role.BUTTON,
+            Atspi.Role.TOGGLE_BUTTON,
+            Atspi.Role.STATIC,
+        ) and not self._script.utilities.treat_as_text_object(obj):
+            return []
+
+        heading = AXUtilities.find_ancestor(obj, AXUtilities.is_heading)
+        if heading is None:
+            return []
+        return self._generate_accessible_role(heading)
+
+    def _generate_heading(self, obj: Atspi.Accessible) -> list[braille.Region]:
+        """Displays the heading level only after the last part of the heading."""
+
+        if self._content_continues_in(obj):
+            return self._generate_text_object(obj)
+        return super()._generate_heading(obj)
+
+    def _generate_text_object(self, obj: Atspi.Accessible) -> list[braille.Region]:
+        """Includes the heading level when the heading ends with embedded text."""
+
+        result = super()._generate_text_object(obj)
+        role = self._get_resolved_role(obj)
+        if role == Atspi.Role.STATIC and self._script.utilities.in_document_content(obj):
+            heading = self._generate_containing_heading(obj, role)
+            if heading:
+                result.append(braille.Region(" " + self._as_string(heading)))
         return result
 
     @log_generator_output
@@ -331,6 +364,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
                 ),
                 content_position=ContentPosition(index=i, total=len(contents)),
                 content_subject=acc,
+                next_content_subject=contents[i + 1][0] if i + 1 < len(contents) else None,
             )
             regions, f_region = self.generate_braille(acc, item_context)
             if not regions:

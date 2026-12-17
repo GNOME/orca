@@ -436,6 +436,13 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return None
         return self._context.content_item
 
+    def _content_continues_in(self, obj: Atspi.Accessible) -> bool:
+        """Returns True if the next piece of content is in obj or one of its descendants."""
+
+        if self._context is None or self._context.next_content_subject is None:
+            return False
+        return AXUtilities.is_ancestor(self._context.next_content_subject, obj, inclusive=True)
+
     def _get_content_position(self, obj: Atspi.Accessible) -> ContentPosition:
         """Returns obj's position within its contents batch, or the default if not its subject."""
 

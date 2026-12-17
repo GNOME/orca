@@ -579,7 +579,6 @@ class SpeechGenerator(_Base):
     def _get_ancestor_with_usable_role(self, obj: Atspi.Accessible) -> Atspi.Accessible | None:
         role = self._get_resolved_role(obj)
         content = None
-        next_obj = self._context.next_content_subject if self._context is not None else None
 
         def use_ancestor_role(x: Atspi.Accessible) -> bool:
             nonlocal content
@@ -599,7 +598,7 @@ class SpeechGenerator(_Base):
                 or is_inline_code
             ):
                 return False
-            if next_obj is None or not AXUtilities.is_ancestor(next_obj, x, True):
+            if not self._content_continues_in(x):
                 return True
             if is_inline_code:
                 return False
