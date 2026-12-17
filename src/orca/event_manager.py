@@ -1074,11 +1074,12 @@ class EventManager:
 
         event_type = event.type
 
-        window_activation = event_type.startswith("window:activate") or (
-            event_type.startswith("object:state-changed:active")
-            and event.detail1
-            and AXUtilities.is_frame(event.source)
-        )
+        window_activation = event_type.startswith("window:activate")
+        if event_type.startswith("object:state-changed:active") and event.detail1:
+            role = AXObject.get_role(event.source)
+            window_activation = AXUtilities.is_frame(
+                event.source, role
+            ) or AXUtilities.is_dialog_or_alert(event.source, role)
         if window_activation:
             is_new = event.source != focus_manager.get_manager().get_active_window()
             reason = (
