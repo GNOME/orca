@@ -145,9 +145,15 @@ def go_to_commands(session: NativeAppSession) -> None:
     """Moves to Screen Reader Management in the list of command groups."""
 
     go_to_page(session, "Commands")
-    for _ in range(5):
+    for label in (
+        "Keyboard Layout",
+        "Insert",
+        "Keypad Insert",
+        "Caps Lock",
+        "Screen Reader Management",
+    ):
         keyboard.tap_key(keyboard.KEYSYM_TAB)
-    session.reader.wait_for_speech("Screen Reader Management", consume=False)
+        session.reader.wait_for_speech(label, consume=False)
 
 
 def go_to_first_command(session: NativeAppSession) -> None:
@@ -166,6 +172,7 @@ def start_keybinding_capture(session: NativeAppSession) -> None:
     session.reader.reset()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     session.reader.wait_for_speech("enter new key", consume=False)
+    session.reader.wait_for_braille(" $l")
 
 
 def enter_profile_name(session: NativeAppSession, name: str) -> None:
