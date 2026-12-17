@@ -26,7 +26,7 @@ from functools import wraps
 from typing import TYPE_CHECKING
 
 from . import (
-    braille,
+    braille_presenter,
     clipboard_manager,
     command_manager,
     dbus_service,
@@ -170,9 +170,14 @@ class MathNavigator(Extension):
             return True
 
         # Re-pressing restarts at the outermost element and re-presents the whole expression.
-        math_obj = self._math_object or obj
-        if speech := math_presenter.get_presenter().expand_embedded_math(math_obj):
-            presentation_manager.get_manager().speak_accessible_text(math_obj, speech)
+        try:
+            speech = libmathcat_py.GetSpokenText()
+        except OSError as err:
+            tokens = ["MATH NAVIGATOR: GetSpokenText failed:", err]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            speech = ""
+
+        self._present(speech)
         return True
 
     @dbus_service.command
@@ -406,19 +411,17 @@ class MathNavigator(Extension):
                     speech,
                 )
 
+        presenter = braille_presenter.get_presenter()
+        if self._math_object is None or not presenter.use_braille():
+            return
+
         try:
             braille_string = libmathcat_py.GetNavigationBraille()
         except OSError:
-            braille_string = ""
+            return
 
-        if braille_string and self._math_object is not None:
-            region = braille.Component(
-                self._math_object,
-                braille_string,
-                contracted=False,
-            )
-            line = braille.Line(region)
-            braille.display_line(line, region)
+        if braille_string:
+            presenter.present_pretranslated_braille(braille_string, self._math_object)
 
 
 _navigator: MathNavigator = MathNavigator()

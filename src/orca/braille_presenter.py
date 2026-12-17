@@ -591,6 +591,17 @@ class BraillePresenter(Extension):
             self._monitor.reapply_css(background=value)
         return True
 
+    def present_pretranslated_braille(
+        self, cells: str, obj: Atspi.Accessible | None = None
+    ) -> None:
+        """Displays pretranslated braille cells, optionally routing key presses to obj."""
+
+        if obj is None:
+            region = braille.Region(cells, cursor_offset=-1, contracted=False)
+        else:
+            region = braille.Component(obj, cells, contracted=False)
+        braille.display_line(braille.Line(region), region)
+
     def present_regions(
         self,
         regions: list[braille.Region],

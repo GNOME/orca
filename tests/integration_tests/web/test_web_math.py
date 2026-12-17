@@ -40,6 +40,33 @@ pytestmark = pytest.mark.skipif(
 _FRACTION = "the fraction with numerator; x plus 1; and denominator y minus 2"
 
 
+def _fraction_braille(session: BrowserSession) -> tuple[str, str, str]:
+    """Returns the braille for the fraction, its numerator, and its denominator."""
+
+    # Nightly enables mathml.legacy_mathvariant_attribute.disabled: like Chromium,
+    # it exposes italic 𝑥/𝑦, for which MathCAT adds English-letter indicators.
+    # Release Firefox exposes plain x/y. Keep the MathCAT difference visible.
+    indicator = (
+        ""
+        if session.browser == "firefox" and not version_helpers.firefox_is_nightly()
+        else "\u2830"
+    )
+    numerator = f"{indicator}\u282d\u282c\u2802"
+    denominator = f"{indicator}\u283d\u2824\u2806"
+    return f"\u2839{numerator}\u280c{denominator}\u283c", numerator, denominator
+
+
+def _line(cursor: int, text: str) -> helpers.BrailleLine:
+    return helpers.BrailleLine(cursor, text, text, "\x00" * len(text))
+
+
+def _move_to_fraction(session: BrowserSession) -> None:
+    helpers.move_to_top(session)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        helpers.speech(session)
+
+
 @pytest.mark.native_app
 def test_line_navigation_over_inline_and_standalone_math(web_math: BrowserSession) -> None:
     """Tests inline and standalone math are presented correctly."""
@@ -48,14 +75,7 @@ def test_line_navigation_over_inline_and_standalone_math(web_math: BrowserSessio
     helpers.move_to_top(session)
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    # Nightly enables mathml.legacy_mathvariant_attribute.disabled: like Chromium,
-    # it exposes italic 𝑥/𝑦, for which MathCAT adds English-letter indicators.
-    # Release Firefox exposes plain x/y. Keep the MathCAT difference visible.
-    fraction = (
-        "⠹⠭⠬⠂⠌⠽⠤⠆⠼"
-        if session.browser == "firefox" and not version_helpers.firefox_is_nightly()
-        else "⠹⠰⠭⠬⠂⠌⠰⠽⠤⠆⠼"
-    )
+    fraction, _, _ = _fraction_braille(session)
     line = f"A fraction surrounded by text: {fraction} is a lovely thing!"
     assert helpers.capture(session) == (
         ["A fraction surrounded by text: ", _FRACTION, " is a lovely thing!"],
@@ -106,37 +126,64 @@ def test_math_navigation_activation_and_restart(web_math: BrowserSession) -> Non
     """Tests Orca+Alt+M enters math navigation and, pressed again, restarts at the top."""
 
     session = web_math
-    helpers.move_to_top(session)
-    for _ in range(3):
-        keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        helpers.speech(session)
+    fraction, numerator, denominator = _fraction_braille(session)
+    _move_to_fraction(session)
 
     # The caret is on the standalone fraction. Navigation already read it, so the command
     # only confirms the mode rather than repeating the whole expression.
     session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
-    assert helpers.speech(session) == ["MathCAT on."]
+    assert helpers.capture(session) == (["MathCAT on."], [_line(0, "MathCAT on.")])
 
     # Move down into the fraction and across to its denominator.
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.speech(session) == ["in numerator; x plus 1"]
+    assert helpers.capture(session) == (
+        ["in numerator; x plus 1"],
+        [_line(1, fraction), _line(1, numerator)],
+    )
     keyboard.tap_key(keyboard.KEYSYM_RIGHT)
-    assert helpers.speech(session) == ["in denominator; y minus 2"]
+    assert helpers.capture(session) == (
+        ["in denominator; y minus 2"],
+        [_line(1, denominator)],
+    )
 
     # Pressing the command again restarts at the outermost element and re-presents the whole
     # expression; reading the current node then confirms we are back at the root.
     session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
-    assert helpers.speech(session) == [_FRACTION]
+    assert helpers.capture(session) == ([_FRACTION], [_line(1, fraction)])
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    assert helpers.speech(session) == [_FRACTION]
+    assert helpers.capture(session) == ([_FRACTION], [_line(1, fraction)])
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
-    assert helpers.speech(session) == ["MathCAT off."]
+    assert helpers.capture(session) == (["MathCAT off."], [_line(0, "MathCAT off.")])
 
     # Off the math, the command reports there is nothing to navigate.
     keyboard.tap_key(keyboard.KEYSYM_UP)
-    assert helpers.speech(session) == ["A fraction on its own line:"]
+    label = "A fraction on its own line:"
+    assert helpers.capture(session) == ([label], [_line(1, fraction), _line(1, label)])
     session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
-    assert helpers.speech(session) == ["Not in math."]
+    assert helpers.capture(session) == (["Not in math."], [_line(0, "Not in math.")])
+
+
+@pytest.mark.native_app
+def test_math_navigation_without_braille(web_math: BrowserSession) -> None:
+    """Tests that navigating a fraction with braille disabled presents only speech."""
+
+    session = web_math
+    _move_to_fraction(session)
+    session.orca.set("BraillePresenter", "BrailleIsEnabled", False)
+    try:
+        session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
+        assert helpers.capture(session) == (["MathCAT on."], [])
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        assert helpers.capture(session) == (["in numerator; x plus 1"], [])
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        assert helpers.capture(session) == (["in denominator; y minus 2"], [])
+        session.orca.press_orca_key(keyboard.KEYSYM_M, extra_modifiers=[keyboard.KEYSYM_ALT_L])
+        assert helpers.capture(session) == ([_FRACTION], [])
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        assert helpers.capture(session) == (["MathCAT off."], [])
+    finally:
+        session.orca.set("BraillePresenter", "BrailleIsEnabled", True)
 
 
 @pytest.mark.native_app
