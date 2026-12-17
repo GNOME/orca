@@ -371,11 +371,7 @@ class Script(default.Script):
     def _update_braille_caret_position(self, obj: Atspi.Accessible) -> None:
         """Try to reposition the cursor without having to do a full update."""
 
-        if "\ufffc" in AXText.get_all_text(obj):
-            self.update_braille(obj)
-            return
-
-        super()._update_braille_caret_position(obj)
+        self._update_braille(obj, None, reposition_cursor=True)
 
     def update_braille(
         self,
@@ -384,19 +380,29 @@ class Script(default.Script):
     ) -> None:
         """Updates the braille display to show the given object."""
 
+        self._update_braille(obj, offset, reposition_cursor=False)
+
+    def _update_braille(
+        self, obj: Atspi.Accessible, offset: int | None, *, reposition_cursor: bool
+    ) -> None:
+        """Updates braille, reusing the current line when possible after a caret move."""
+
+        presenter = braille_presenter.get_presenter()
+        if not presenter.use_braille():
+            return
+
         tokens = ["WEB: updating braille for", obj, "offset:", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
 
-        if not braille_presenter.get_presenter().use_braille():
-            return
-
-        if document_presenter.get_presenter().in_focus_mode(
-            self.app,
-        ) and "\ufffc" not in AXText.get_all_text(obj):
-            tokens = ["WEB: updating braille in focus mode", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            super().update_braille(obj, offset=offset)
-            return
+        focus_mode = document_presenter.get_presenter().in_focus_mode(self.app)
+        if (reposition_cursor or focus_mode) and "\ufffc" not in AXText.get_all_text(obj):
+            if reposition_cursor and presenter.try_reposition_cursor(obj):
+                return
+            if focus_mode:
+                tokens = ["WEB: updating braille in focus mode", obj]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                super().update_braille(obj, offset=offset)
+                return
 
         document = self.utilities.get_top_level_document_for_object(obj)
         if not document:

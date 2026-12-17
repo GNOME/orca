@@ -79,7 +79,7 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
-    from .command import Command
+    from .command import BrailleCommand, Command
     from .scripts import default
 
 
@@ -404,6 +404,14 @@ class BraillePresenter(Extension):
 
         duration_ms = value * 1000
         self.set_flash_message_duration(duration_ms)
+
+    def set_up_braille_keys(self, commands: tuple[BrailleCommand, ...]) -> None:
+        """Tells BrlTTY which keys to report for the registered braille commands."""
+
+        keys: set[int] = set()
+        for command in commands:
+            keys.update(command.get_braille_bindings())
+        braille.setup_key_ranges(keys)
 
     def use_braille(self) -> bool:
         """Returns whether enabled braille has a consumer for generated output."""
@@ -1648,6 +1656,11 @@ class BraillePresenter(Extension):
             braille.kill_flash(restore_saved=False)
 
         braille.display_message(message, flash_time=flash_time)
+
+    def try_reposition_cursor(self, obj: Atspi.Accessible) -> bool:
+        """Returns True if we repositioned the cursor without rebuilding the line."""
+
+        return braille.try_reposition_cursor(obj)
 
     def pan_left(self) -> bool:
         """Pans the braille display left, returning True if the display moved."""

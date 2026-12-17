@@ -34,7 +34,6 @@ from typing import TYPE_CHECKING, Any
 
 from orca import (
     action_presenter,
-    braille,
     braille_presenter,
     bypass_mode_manager,
     caret_navigator,
@@ -157,10 +156,7 @@ class Script(script.Script):
         self._register_builtin_extensions()
         extension_loader.get_loader().set_up_all_commands()
 
-        all_braille_keys: set[int] = set()
-        for cmd in manager.get_all_braille_commands():
-            all_braille_keys.update(cmd.get_braille_bindings())
-        braille.setup_key_ranges(all_braille_keys)
+        braille_presenter.get_presenter().set_up_braille_keys(manager.get_all_braille_commands())
 
         cmd_count = len(command_manager.get_manager().get_all_keyboard_commands())
         tokens = ["DEFAULT: Commands set up:", cmd_count, "keyboard commands"]
@@ -1218,10 +1214,11 @@ class Script(script.Script):
     def _update_braille_caret_position(self, obj: Atspi.Accessible) -> None:
         """Try to reposition the cursor without having to do a full update."""
 
-        if not braille_presenter.get_presenter().use_braille():
+        presenter = braille_presenter.get_presenter()
+        if not presenter.use_braille():
             return
 
-        if braille.try_reposition_cursor(obj):
+        if presenter.try_reposition_cursor(obj):
             return
 
         self.update_braille(obj)
