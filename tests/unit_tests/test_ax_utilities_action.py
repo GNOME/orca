@@ -89,11 +89,11 @@ class TestAXUtilitiesAction:
         result = AXUtilitiesAction.do_named_action(mock_accessible, "click")
         assert result is False
 
-    def test_find_first_action_with_keybinding_found(
+    def test_get_first_action_keybinding_found(
         self,
         test_context: OrcaTestContext,
     ) -> None:
-        """Test AXUtilitiesAction._find_first_action_with_keybinding found action."""
+        """Test AXUtilitiesAction._get_first_action_keybinding found action."""
 
         self._setup_dependencies(test_context)
         from orca.ax_action import AXAction
@@ -112,14 +112,14 @@ class TestAXUtilitiesAction:
             "get_action_key_binding",
             new=mock_get_action_key_binding,
         )
-        result = AXUtilitiesAction._find_first_action_with_keybinding(mock_accessible)
-        assert result == 1
+        result = AXUtilitiesAction._get_first_action_keybinding(mock_accessible)
+        assert result == "Alt+F"
 
-    def test_find_first_action_with_keybinding_not_found(
+    def test_get_first_action_keybinding_not_found(
         self,
         test_context: OrcaTestContext,
     ) -> None:
-        """Test AXUtilitiesAction._find_first_action_with_keybinding not found."""
+        """Test AXUtilitiesAction._get_first_action_keybinding not found."""
 
         self._setup_dependencies(test_context)
         from orca.ax_action import AXAction
@@ -128,8 +128,8 @@ class TestAXUtilitiesAction:
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
         test_context.patch_object(AXAction, "get_n_actions", return_value=2)
         test_context.patch_object(AXAction, "get_action_key_binding", return_value="")
-        result = AXUtilitiesAction._find_first_action_with_keybinding(mock_accessible)
-        assert result == -1
+        result = AXUtilitiesAction._get_first_action_keybinding(mock_accessible)
+        assert result == ""
 
     @pytest.mark.parametrize(
         "case",
@@ -213,21 +213,18 @@ class TestAXUtilitiesAction:
                 "id": "from_keyshortcuts_attribute",
                 "attributes": {"keyshortcuts": "Ctrl+F"},
                 "label_result": "Ctrl+F",
-                "keybinding_index": -1,
                 "expected": "Ctrl+F",
             },
             {
                 "id": "single_char_shortcut_not_accelerator",
                 "attributes": {"keyshortcuts": "F"},
                 "label_result": "F",
-                "keybinding_index": -1,
                 "expected": "",
             },
             {
                 "id": "from_action_keybinding_three_parts",
                 "attributes": {},
                 "label_result": "Ctrl+F",
-                "keybinding_index": 0,
                 "keybinding_string": "F;Alt+F;Ctrl+F",
                 "expected": "Ctrl+F",
             },
@@ -235,7 +232,6 @@ class TestAXUtilitiesAction:
                 "id": "from_action_keybinding_ctrl_in_last",
                 "attributes": {},
                 "label_result": "Ctrl+F",
-                "keybinding_index": 0,
                 "keybinding_string": "Ctrl+F",
                 "expected": "Ctrl+F",
             },
@@ -243,7 +239,6 @@ class TestAXUtilitiesAction:
                 "id": "from_action_keybinding_no_ctrl",
                 "attributes": {},
                 "label_result": "Alt+F",
-                "keybinding_index": 0,
                 "keybinding_string": "Alt+F",
                 "expected": "",
             },
@@ -251,7 +246,6 @@ class TestAXUtilitiesAction:
                 "id": "no_shortcuts_no_keybinding",
                 "attributes": {},
                 "label_result": "",
-                "keybinding_index": -1,
                 "expected": "",
             },
         ],
@@ -265,7 +259,6 @@ class TestAXUtilitiesAction:
         """Test AXUtilitiesAction.get_accelerator parsing paths."""
 
         self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
         from orca.ax_object import AXObject
         from orca.ax_utilities_action import AXUtilitiesAction
 
@@ -279,15 +272,9 @@ class TestAXUtilitiesAction:
         )
         test_context.patch_object(
             AXUtilitiesAction,
-            "_find_first_action_with_keybinding",
-            return_value=case["keybinding_index"],
+            "_get_first_action_keybinding",
+            return_value=case.get("keybinding_string", ""),
         )
-        if case["keybinding_index"] >= 0:
-            test_context.patch_object(
-                AXAction,
-                "get_action_key_binding",
-                return_value=case.get("keybinding_string", ""),
-            )
 
         result = AXUtilitiesAction.get_accelerator(mock_accessible)
         assert result == case["expected"]
@@ -303,7 +290,7 @@ class TestAXUtilitiesAction:
         test_context.patch_object(AXObject, "is_valid", return_value=True)
         test_context.patch_object(AXObject, "get_attributes_dict", return_value={})
         test_context.patch_object(
-            AXUtilitiesAction, "_find_first_action_with_keybinding", return_value=-1
+            AXUtilitiesAction, "_get_first_action_keybinding", return_value=""
         )
         result = AXUtilitiesAction.get_mnemonic(mock_accessible)
         assert result == ""
@@ -346,7 +333,7 @@ class TestAXUtilitiesAction:
             AXUtilitiesAction, "_get_label_for_key_sequence", return_value="Ctrl+F"
         )
         test_context.patch_object(
-            AXUtilitiesAction, "_find_first_action_with_keybinding", return_value=-1
+            AXUtilitiesAction, "_get_first_action_keybinding", return_value=""
         )
         result = AXUtilitiesAction.get_mnemonic(mock_accessible)
         assert result == ""
@@ -355,7 +342,6 @@ class TestAXUtilitiesAction:
         """Test AXUtilitiesAction.get_mnemonic from action key binding."""
 
         self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
         from orca.ax_object import AXObject
         from orca.ax_utilities_action import AXUtilitiesAction
 
@@ -363,9 +349,8 @@ class TestAXUtilitiesAction:
         test_context.patch_object(AXObject, "is_valid", return_value=True)
         test_context.patch_object(AXObject, "get_attributes_dict", return_value={})
         test_context.patch_object(
-            AXUtilitiesAction, "_find_first_action_with_keybinding", return_value=0
+            AXUtilitiesAction, "_get_first_action_keybinding", return_value="Alt+F;Alt+F"
         )
-        test_context.patch_object(AXAction, "get_action_key_binding", return_value="Alt+F;Alt+F")
         test_context.patch_object(
             AXUtilitiesAction, "_get_label_for_key_sequence", return_value="Alt+F"
         )
@@ -376,7 +361,6 @@ class TestAXUtilitiesAction:
         """Test AXUtilitiesAction.get_mnemonic with Ctrl in result."""
 
         self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
         from orca.ax_object import AXObject
         from orca.ax_utilities_action import AXUtilitiesAction
 
@@ -384,9 +368,8 @@ class TestAXUtilitiesAction:
         test_context.patch_object(AXObject, "is_valid", return_value=True)
         test_context.patch_object(AXObject, "get_attributes_dict", return_value={})
         test_context.patch_object(
-            AXUtilitiesAction, "_find_first_action_with_keybinding", return_value=0
+            AXUtilitiesAction, "_get_first_action_keybinding", return_value="Ctrl+F;Ctrl+F"
         )
-        test_context.patch_object(AXAction, "get_action_key_binding", return_value="Ctrl+F;Ctrl+F")
         test_context.patch_object(
             AXUtilitiesAction, "_get_label_for_key_sequence", return_value="Ctrl+F"
         )
@@ -397,7 +380,6 @@ class TestAXUtilitiesAction:
         """Test AXUtilitiesAction.get_mnemonic with space key."""
 
         self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
         from orca.ax_object import AXObject
         from orca.ax_utilities_action import AXUtilitiesAction
 
@@ -405,9 +387,8 @@ class TestAXUtilitiesAction:
         test_context.patch_object(AXObject, "is_valid", return_value=True)
         test_context.patch_object(AXObject, "get_attributes_dict", return_value={})
         test_context.patch_object(
-            AXUtilitiesAction, "_find_first_action_with_keybinding", return_value=0
+            AXUtilitiesAction, "_get_first_action_keybinding", return_value="space;space"
         )
-        test_context.patch_object(AXAction, "get_action_key_binding", return_value="space;space")
         test_context.patch_object(
             AXUtilitiesAction, "_get_label_for_key_sequence", return_value="space"
         )

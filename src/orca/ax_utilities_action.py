@@ -95,14 +95,14 @@ class AXUtilitiesAction:
         return False
 
     @staticmethod
-    def _find_first_action_with_keybinding(obj: Atspi.Accessible) -> int:
-        """Returns the index of the first action with a keybinding on obj."""
+    def _get_first_action_keybinding(obj: Atspi.Accessible) -> str:
+        """Returns the first non-empty action keybinding for obj."""
 
         n_actions = AXAction.get_n_actions(obj)
         for i in range(n_actions):
-            if AXAction.get_action_key_binding(obj, i, n_actions):
-                return i
-        return -1
+            if keybinding := AXAction.get_action_key_binding(obj, i, n_actions):
+                return keybinding
+        return ""
 
     @staticmethod
     def _get_label_for_key_sequence(sequence: str) -> str:
@@ -146,8 +146,8 @@ class AXUtilitiesAction:
             if len(result) > 1:
                 return result
 
-        index = AXUtilitiesAction._find_first_action_with_keybinding(obj)
-        if index == -1:
+        keybinding = AXUtilitiesAction._get_first_action_keybinding(obj)
+        if not keybinding:
             return ""
 
         # This should be a string separated by semicolons and in the form:
@@ -155,7 +155,7 @@ class AXUtilitiesAction:
         # In practice we get all sorts of variations.
 
         # If there's a third item, it's probably the accelerator.
-        strings = AXAction.get_action_key_binding(obj, index).split(";")
+        strings = keybinding.split(";")
         if len(strings) == 3:
             return AXUtilitiesAction._get_label_for_key_sequence(strings[2])
 
@@ -182,15 +182,15 @@ class AXUtilitiesAction:
             if len(result) == 1:
                 return result
 
-        index = AXUtilitiesAction._find_first_action_with_keybinding(obj)
-        if index == -1:
+        keybinding = AXUtilitiesAction._get_first_action_keybinding(obj)
+        if not keybinding:
             return ""
 
         # This should be a string separated by semicolons and in the form:
         #     <mnemonic>;<full sequence>;<accelerator/shortcut> (optional)
         # In practice we get all sorts of variations.
 
-        strings = AXAction.get_action_key_binding(obj, index).split(";")
+        strings = keybinding.split(";")
         result = AXUtilitiesAction._get_label_for_key_sequence(strings[0])
         # If Ctrl is in the result, it's probably the accelerator rather than the mnemonic.
         if "Ctrl" in result or "Control" in result:
