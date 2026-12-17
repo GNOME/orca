@@ -1847,6 +1847,8 @@ class AXUtilities:
         obj: Atspi.Accessible,
         start_offset: int = 0,
         end_offset: int = -1,
+        *,
+        need_paragraph_attributes: bool = True,
     ) -> list[tuple[int, int, dict[str, str]]]: ...
     @staticmethod
     def get_visible_lines(

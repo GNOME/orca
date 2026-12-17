@@ -2303,7 +2303,9 @@ class SpeechGenerator(_Base):
             adjusted = presenter.adjust_for_presentation(obj, string, start_offset)
             return [adjusted, *voice] if adjusted else []
 
-        attr_runs = AXUtilities.get_all_text_attributes(obj, start_offset, end_offset)
+        attr_runs = AXUtilities.get_all_text_attributes(
+            obj, start_offset, end_offset, need_paragraph_attributes=announce_formatting
+        )
         annotations_by_run = self._get_run_annotations(obj, attr_runs, announce_formatting)
 
         result: list[SpeechItem] = []
@@ -4496,7 +4498,9 @@ class SpeechGenerator(_Base):
         if not text:
             return []
 
-        attrs = AXText.get_text_attributes_at_offset(obj, start_offset)[0]
+        attrs = AXText.get_text_attributes_at_offset(
+            obj, start_offset, need_paragraph_attributes=False
+        )[0]
         lang = attrs.get("language", "")
         dialect = ""
         if "-" in lang:

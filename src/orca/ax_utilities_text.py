@@ -1335,6 +1335,8 @@ class AXUtilitiesText:
         obj: Atspi.Accessible,
         start_offset: int = 0,
         end_offset: int = -1,
+        *,
+        need_paragraph_attributes: bool = True,
     ) -> list[tuple[int, int, dict[str, str]]]:
         """Returns a list of (start, end, attrs dict) tuples for obj."""
 
@@ -1370,7 +1372,9 @@ class AXUtilitiesText:
         rv = []
         offset = start_offset
         while offset < end_offset:
-            attrs, start, end = AXText.get_text_attributes_at_offset(obj, offset)
+            attrs, start, end = AXText.get_text_attributes_at_offset(
+                obj, offset, need_paragraph_attributes=need_paragraph_attributes
+            )
             clamped_start = max(start, offset)
             clamped_end = min(end, end_offset)
             if clamped_start < clamped_end:

@@ -584,7 +584,9 @@ class Utilities:
         """Returns a list of (start, end, language, dialect) tuples for obj."""
 
         rv: list[tuple[int, int, str, str]] = []
-        attribute_set = AXUtilities.get_all_text_attributes(obj, start_offset, end_offset)
+        attribute_set = AXUtilities.get_all_text_attributes(
+            obj, start_offset, end_offset, need_paragraph_attributes=False
+        )
         last_language = last_dialect = ""
         for start, end, attrs in attribute_set:
             language = attrs.get("language", "")

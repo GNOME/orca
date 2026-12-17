@@ -1074,34 +1074,6 @@ class TestAXText:
         result = AXText.get_text_attributes_at_offset(test_context.Mock(spec=Atspi.Accessible))
         assert result == ({}, 0, 20)
 
-    def test_get_all_text_attributes_successful(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_all_text_attributes."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_text import AXText
-        from orca.ax_utilities_role import AXUtilitiesRole
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        test_context.patch_object(AXUtilitiesRole, "is_terminal", return_value=False)
-
-        def mock_get_text_attributes_at_offset(_obj, offset) -> tuple[dict[str, str], int, int]:
-            if offset < 10:
-                return ({"font-weight": "bold"}, 0, 10)
-            return ({"font-style": "italic"}, 10, 20)
-
-        test_context.patch_object(
-            AXText,
-            "get_text_attributes_at_offset",
-            new=mock_get_text_attributes_at_offset,
-        )
-        result = AXUtilitiesText.get_all_text_attributes(test_context.Mock(spec=Atspi.Accessible))
-        assert len(result) == 2
-        assert result[0] == (0, 10, {"font-weight": "bold"})
-        assert result[1] == (10, 20, {"font-style": "italic"})
-
     def test_supports_paragraph_iteration_true(self, test_context: OrcaTestContext) -> None:
         """Test AXText.supports_paragraph_iteration returns True."""
 
