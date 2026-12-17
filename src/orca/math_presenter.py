@@ -539,9 +539,9 @@ class MathPresenter(Extension):
 
         if copy_format == "speech":
             try:
-                return libmathcat_py.GetSpokenText()
+                return libmathcat_py.DoNavigateCommand("ReadCurrent")
             except OSError as err:
-                tokens = ["MATH PRESENTER: GetSpokenText failed:", err]
+                tokens = ["MATH PRESENTER: ReadCurrent failed:", err]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return ""
 

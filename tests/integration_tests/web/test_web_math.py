@@ -224,11 +224,6 @@ def test_copy_fraction(web_math: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="Copy as speech copies the entire fraction when reviewing just the numerator.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_copy_numerator_as_speech(web_math: BrowserSession) -> None:
     """Copies only the spoken text of the numerator after moving into a fraction."""
 
