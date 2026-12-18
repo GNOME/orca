@@ -72,7 +72,7 @@ def _select_all(session: NativeAppSession) -> None:
 
 
 def _assert_copy(session: NativeAppSession) -> None:
-    spoken, brailled = helpers.capture(session)
+    spoken, brailled = helpers.capture(session, quiescence=0.1, wait_async=True)
     assert spoken == ["Copied selection to clipboard."]
     assert brailled[-1].full == "Copied selection to clipboard."
 
