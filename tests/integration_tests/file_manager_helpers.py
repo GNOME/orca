@@ -69,6 +69,7 @@ def check_icon_clipboard(
             keyboard.tap_key(keyboard.KEYSYM_RIGHT)
             helpers.capture(session)
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
+        session.reader.wait_for_speech(message, consume=False)
         spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.3)
         expected = [selection_message, message] if selection_message else [message]
         assert spoken == expected
@@ -79,6 +80,7 @@ def check_icon_clipboard(
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
     helpers.capture(session, wait_async=True, quiescence=0.5)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_V)
+    session.reader.wait_for_speech(file_speech[-1], consume=False)
     spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
     message = "Pasted contents from clipboard."
     assert spoken == [message, *file_speech]
