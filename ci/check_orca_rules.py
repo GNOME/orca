@@ -12,9 +12,11 @@ import ast
 import pathlib
 import sys
 from collections.abc import Iterator
+from itertools import pairwise
 from typing import ClassVar, NamedTuple
 
 Assignments = dict[str, list[tuple[int, ast.AST | None]]]
+PREDICATE_PREFIXES = ("is_", "has_", "can_", "should_", "supports_")
 
 
 class Problem(NamedTuple):
@@ -487,7 +489,6 @@ class TypeAnnotations(Rule):
 class FunctionNames(Rule):
     """Checks names against the return type and simple attribute access."""
 
-    _PREDICATES = ("is_", "has_", "can_", "should_", "supports_")
     _ITERATORS = ("Iterator", "Generator", "AsyncIterator", "AsyncGenerator")
 
     @staticmethod
@@ -509,7 +510,7 @@ class FunctionNames(Rule):
 
         name = node.name.removeprefix("_")
         result = FunctionNames._type_name(node.returns)
-        if name.startswith(FunctionNames._PREDICATES):
+        if name.startswith(PREDICATE_PREFIXES):
             if result not in ("bool", "TypeGuard", "TypeIs"):
                 return "should return a boolean"
             return ""
@@ -583,6 +584,63 @@ class FunctionNames(Rule):
         )
 
 
+class LookupBeforeReturn(Rule):
+    """Checks for lookups immediately before an early return that doesn't need them."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports lookups that could follow the early return."""
+
+        for scope in Rule.scopes(tree):
+            if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            for assignment, guard in pairwise(scope.body):
+                if not isinstance(assignment, ast.Assign) or len(assignment.targets) != 1:
+                    continue
+                if not isinstance(guard, ast.If) or guard.orelse:
+                    continue
+                if not isinstance(guard.body[-1], ast.Return):
+                    continue
+                if not isinstance(assignment.value, ast.Call):
+                    continue
+                target = assignment.targets[0]
+                targets = target.elts if isinstance(target, ast.Tuple) else [target]
+                names = {t.id for t in targets if isinstance(t, ast.Name)}
+                if len(names) != len(targets) or "_" in names:
+                    continue
+                if any(isinstance(n, ast.Name) and n.id in names for n in ast.walk(guard)):
+                    continue
+                # Moving a lookup past a command could change the result.
+                if not LookupBeforeReturn._only_lookups(assignment.value, guard.test):
+                    continue
+                name = ast.unparse(assignment.value.func)
+                msg = f"consider moving {name}() below the if on line {guard.lineno}"
+                yield assignment.lineno, msg
+
+    @staticmethod
+    def _only_lookups(*expressions: ast.expr) -> bool:
+        """Returns True if all calls look like getters, searches or predicates."""
+
+        for expression in expressions:
+            for node in ast.walk(expression):
+                if isinstance(node, (ast.NamedExpr, ast.Await)):
+                    return False
+                if not isinstance(node, ast.Call):
+                    continue
+                func = node.func
+                if not isinstance(func, ast.Attribute) or not isinstance(func.value, ast.Name):
+                    return False
+                owner = func.value.id
+                if not owner.startswith("AX") and owner not in ("Atspi", "self"):
+                    return False
+                name = func.attr.removeprefix("_")
+                if name.startswith(("get_or_", "get_and_", "find_or_")):
+                    return False
+                if not name.startswith(("get_", "find_", *PREDICATE_PREFIXES)):
+                    return False
+        return True
+
+
 class Checker:
     """Runs every rule over the files it is given."""
 
@@ -593,6 +651,7 @@ class Checker:
         return {
             "function-names": FunctionNames,
             "imports-outside-top-level": ImportsOutsideTopLevel,
+            "lookup-before-return": LookupBeforeReturn,
             "print-message-arguments": PrintMessageArguments,
             "print-tokens-items": PrintTokensItems,
             "type-annotations": TypeAnnotations,
