@@ -233,6 +233,36 @@ def test_move_focus_to_review_announces_character(gtk_text_view: NativeAppSessio
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    "steps, key, word, line, cursor",
+    [
+        (1, keyboard.KEYSYM_KP_LEFT, "one.\n", "Line one. $l", 10),
+        (2, keyboard.KEYSYM_KP_RIGHT, "three.\n", "Line three. $l", 12),
+    ],
+)
+def test_review_shorter_line(
+    gtk_text_view: NativeAppSession, steps: int, key: int, word: str, line: str, cursor: int
+) -> None:
+    """Reviewing above or below a wrapped line presents the adjacent shorter line."""
+
+    session = gtk_text_view
+    helpers.move_to_top(session)
+    for _ in range(steps):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    helpers.capture(session, wait_async=True)
+    cursor = helpers.expected_for_gtk(cursor, gtk4=1)
+    session.orca.press_orca_key(key)
+    try:
+        assert helpers.capture(session) == (
+            [helpers.expected_for_gtk(word, gtk4="Line ")],
+            [helpers.BrailleLine(cursor, line, line, "\x00" * len(line))],
+        )
+    finally:
+        helpers.toggle_flat_review(session)
+
+
+@pytest.mark.native_app
 def test_flat_review_final_blank_line(gtk_text_view: NativeAppSession) -> None:
     """After Return, review moves up to the last text line and back down to the blank line."""
 
