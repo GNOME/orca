@@ -1598,11 +1598,11 @@ class Text(_AccessibleTextRegion):
         if not _STATE.region_with_focus:
             return False
 
-        string, line_offset = AXText.get_line_at_offset(self.accessible)[0:2]
+        caret_offset = AXText.get_caret_offset(self.accessible)
+        string, line_offset = AXText.get_line_at_offset(self.accessible, caret_offset)[0:2]
         if line_offset != self.line_offset or string != self._source_line:
             return False
 
-        caret_offset = AXText.get_caret_offset(self.accessible)
         cursor_offset = min(caret_offset - line_offset, len(string))
         self.caret_offset = caret_offset
         self.line_offset = line_offset
