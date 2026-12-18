@@ -98,3 +98,31 @@ def test_flat_review_previous_line_stays_at_top(terminal_focus: NativeAppSession
     spoken, brailled = helpers.capture(session)
     assert spoken == [first_line + "\n"]
     assert brailled[-1].full == first_line + " $l"
+
+
+@pytest.mark.native_app
+def test_braille_review_between_terminals(terminal_focus: NativeAppSession) -> None:
+    """Line Up and Line Down cross the blank line between two terminals."""
+
+    session = terminal_focus
+    keyboard.tap_key(keyboard.KEYSYM_F6)
+    terminal_helpers.settle(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_END)
+    assert helpers.capture(session) == (
+        ["blank"],
+        [helpers.BrailleLine(17, "Second terminal. $l", "Second terminal. $l", "\x00" * 19)],
+    )
+    for key, line in (
+        ("LNUP", " $l"),
+        ("LNUP", "Last line. $l"),
+        ("LNUP", "First terminal has a longer opening line. $l"),
+        ("LNDN", "Last line. $l"),
+        ("LNDN", " $l"),
+        ("LNDN", "Second terminal. $l"),
+        ("LNDN", "Final line. $l"),
+    ):
+        session.orca.press_braille_key(key)
+        assert helpers.capture(session) == (
+            [],
+            [helpers.BrailleLine(1, line, line[:32], "\x00" * len(line))],
+        )

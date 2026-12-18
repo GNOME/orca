@@ -92,6 +92,58 @@ def test_braille_line_navigation(qt_text_view: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize("braille", [False, True], ids=["keypad", "braille"])
+def test_review_to_window_title_and_back(qt_text_view: NativeAppSession, braille: bool) -> None:
+    """Review moves up through the first line to the window title and back to the text."""
+
+    session = qt_text_view
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_UP)
+    helpers.capture(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_END)
+    helpers.capture(session)
+    try:
+        for key, command, word, line, cursor in (
+            (keyboard.KEYSYM_KP_LEFT, "LNUP", "one.", "Line one. $l", 9),
+            (keyboard.KEYSYM_KP_LEFT, "LNUP", "OrcaTextView", "OrcaTextView $l", 12),
+            (keyboard.KEYSYM_KP_RIGHT, "LNDN", "Line ", "Line one. $l", 1),
+        ):
+            if braille:
+                session.orca.press_braille_key(command)
+            else:
+                session.orca.press_orca_key(key)
+            assert helpers.capture(session) == (
+                [] if braille else [word],
+                [helpers.BrailleLine(cursor, line, line, "\x00" * len(line))],
+            )
+    finally:
+        helpers.toggle_flat_review(session)
+
+
+@pytest.mark.native_app
+def test_braille_review_shorter_line_below(qt_text_view: NativeAppSession) -> None:
+    """Line Down stops on the shorter line and Line Up keeps the new column."""
+
+    session = qt_text_view
+    helpers.move_to_top(session)
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_UP)
+        helpers.capture(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_END)
+    helpers.capture(session)
+    continuation = "the text view wraps it. $l" if qt.is_qt5() else "text view wraps it. $l"
+    try:
+        for key, line in (("LNDN", "Line three. $l"), ("LNUP", continuation)):
+            session.orca.press_braille_key(key)
+            assert helpers.capture(session) == (
+                [],
+                [helpers.BrailleLine(11, line, line, "\x00" * len(line))],
+            )
+    finally:
+        helpers.toggle_flat_review(session)
+
+
+@pytest.mark.native_app
 def test_copy_and_append(qt_text_view: NativeAppSession) -> None:
     """Copies and appends reviewed text from the first two lines of a text view."""
 

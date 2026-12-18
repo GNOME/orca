@@ -1435,6 +1435,21 @@ class Context:
 
         return self.go_next_word()
 
+    def _align_to_x(self, target_x: float) -> None:
+        """Moves to the target x coordinate or the last character of the current line."""
+
+        line = self._line_index
+        while True:
+            rect = self._get_current_character_rect()
+            if rect.x + rect.width >= target_x:
+                return
+            zone, word, char = self._zone_index, self._word_index, self._char_index
+            if not self.go_next_character():
+                return
+            if self._line_index != line:
+                self.set_current_location((line, zone, word, char))
+                return
+
     def go_up(self) -> bool:
         """Returns True if moving up succeeded."""
 
@@ -1443,15 +1458,7 @@ class Context:
         if not self.go_previous_line():
             return False
 
-        rect = self._get_current_character_rect()
-        if rect.x + rect.width >= target_x:
-            return True
-
-        while self.go_next_character():
-            rect = self._get_current_character_rect()
-            if rect.x + rect.width >= target_x:
-                break
-
+        self._align_to_x(target_x)
         return True
 
     def go_down(self) -> bool:
@@ -1467,13 +1474,5 @@ class Context:
         if isinstance(zone, TextZone) and zone.get_start_offset() == zone.get_end_offset():
             return True
 
-        rect = self._get_current_character_rect()
-        if rect.x + rect.width >= target_x:
-            return True
-
-        while self.go_next_character():
-            rect = self._get_current_character_rect()
-            if rect.x + rect.width >= target_x:
-                break
-
+        self._align_to_x(target_x)
         return True
