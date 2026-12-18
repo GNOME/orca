@@ -342,11 +342,6 @@ class BrailleGenerator(_Base):
 
     @log_generator_output
     def _generate_ancestors(self, obj: Atspi.Accessible) -> list[braille.Region]:
-        if not self._context.display_ancestors:
-            return []
-        if table_navigator.get_navigator().last_input_event_was_navigation_command():
-            return []
-
         result: list[braille.Region] = []
         original_context = self._context
         self._context = replace(original_context, ancestor_of=obj)
@@ -432,7 +427,7 @@ class BrailleGenerator(_Base):
     def _generate_default_prefix(self, obj: Atspi.Accessible) -> list[braille.Region]:
         """Provides the default/role-agnostic information to present before obj."""
 
-        if not self._include_context():
+        if not self._include_context() or not self._context.display_ancestors:
             return []
 
         if self._is_progress_bar_update():
