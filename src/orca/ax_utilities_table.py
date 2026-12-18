@@ -807,9 +807,17 @@ class AXUtilitiesTable:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return (-1, -1), (-1, -1)
 
-        first = AXSelection.get_selected_child(obj, 0)
-        last = AXSelection.get_selected_child(obj, -1)
-        return AXTable.get_cell_coordinates(first), AXTable.get_cell_coordinates(last)
+        count = AXSelection.get_selected_child_count(obj)
+        if count <= 0:
+            return (-1, -1), (-1, -1)
+
+        first = AXSelection.get_selected_child(obj, 0, count)
+        first_coords = AXTable.get_cell_coordinates(first)
+        if count == 1:
+            return first_coords, first_coords
+
+        last = AXSelection.get_selected_child(obj, -1, count)
+        return first_coords, AXTable.get_cell_coordinates(last)
 
     @staticmethod
     def get_cell_name_for_coordinates(
