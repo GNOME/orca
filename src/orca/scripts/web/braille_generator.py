@@ -91,6 +91,10 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if role_description:
             return [role_description]
 
+        level = AXUtilities.get_heading_level(obj)
+        if level:
+            return [object_properties.ROLE_HEADING_LEVEL_BRAILLE % level]
+
         # TODO - JD: Can this logic be moved to the default braille generator?
         do_not_display = [
             Atspi.Role.FORM,
@@ -117,13 +121,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
         result = []
         role = self._get_resolved_role(obj)
-
-        level = AXUtilities.get_heading_level(obj)
-        if level:
-            result.append(object_properties.ROLE_HEADING_LEVEL_BRAILLE % level)
-            return result
-
-        if self._script.utilities.is_link(obj) and obj == self._context.focus:
+        if obj == self._context.focus and self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
                 result.append(messages.IMAGE_MAP_LINK)
 

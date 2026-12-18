@@ -112,7 +112,7 @@ class AXUtilitiesSelection:
 
         children: dict[Atspi.Accessible, None] = {}
         for i in range(count):
-            child = AXSelection.get_selected_child(obj, i)
+            child = AXSelection.get_selected_child(obj, i, count)
             if child is not None:
                 children[child] = None
 

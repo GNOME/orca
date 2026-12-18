@@ -302,9 +302,10 @@ class BraillePresenter(Extension):
             return True
 
         presentation_manager.get_manager().interrupt_presentation()
-        start_offset = AXUtilities.get_selection_start_offset(caret_context.accessible)
-        end_offset = AXUtilities.get_selection_end_offset(caret_context.accessible)
-        if start_offset < 0 or end_offset < 0:
+        ranges = AXText.get_selected_ranges(caret_context.accessible)
+        if ranges:
+            start_offset, end_offset = ranges[0][0], ranges[-1][1]
+        else:
             caret_offset = AXText.get_caret_offset(caret_context.accessible)
             start_offset = min(caret_context.offset, caret_offset)
             end_offset = max(caret_context.offset, caret_offset)

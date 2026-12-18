@@ -669,13 +669,17 @@ class AXObject:
         return child
 
     @staticmethod
-    def get_child_checked(obj: Atspi.Accessible, index: int) -> Atspi.Accessible | None:
+    def get_child_checked(
+        obj: Atspi.Accessible,
+        index: int,
+        n_children: int | None = None,
+    ) -> Atspi.Accessible | None:
         """Returns the nth child of obj, doing checks for tree validity"""
 
         if not AXObject.is_valid(obj):
             return None
 
-        child = AXObject.get_child(obj, index)
+        child = AXObject.get_child(obj, index, n_children)
         if debug.debugLevel > debug.LEVEL_INFO:
             return child
 

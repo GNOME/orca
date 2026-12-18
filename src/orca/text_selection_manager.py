@@ -366,11 +366,11 @@ class TextSelectionManager:
     ) -> SelectionBoundaries | None:
         """Clears and returns cached selection boundaries for selection_root."""
 
-        key = ax_cache_manager.get_object_key(selection_root)
         boundaries_cache = self._selection_boundaries
         if boundaries_cache is None:
             return None
 
+        key = ax_cache_manager.get_object_key(selection_root)
         boundaries = boundaries_cache.get(key, None)
         boundaries_cache.discard(key)
         if boundaries is None:

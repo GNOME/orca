@@ -79,15 +79,12 @@ class AXUtilitiesMath:
         if not AXObject.is_valid(obj):
             return None
 
-        if AXUtilitiesRole.is_math(obj):
-            return obj
-
         candidate = obj
-        while AXObject.is_valid(candidate):
+        while True:
             if AXUtilitiesRole.is_math(candidate):
                 return candidate
             parent = AXObject.get_parent(candidate)
-            if parent is None or parent == candidate:
+            if parent is None or parent == candidate or not AXObject.is_valid(parent):
                 break
             candidate = parent
 

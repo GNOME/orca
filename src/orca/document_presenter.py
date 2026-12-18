@@ -1091,18 +1091,17 @@ class DocumentPresenter(Extension):
         prior_position = focus_manager.get_manager().resolve_caret_position(script, document)
         focus_manager.get_manager().set_caret_position(script, obj, offset, root=document)
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        manager = input_event_manager.get_manager()
-        user_is_editing_search_term = (
-            manager.last_event_was_printable_key()
-            or manager.last_event_was_backspace()
-            or manager.last_event_was_delete()
-        ) and AXUtilities.is_editable(focus)
         end = AXUtilities.get_selection_end_offset(obj)
-        if end - start < self.get_find_results_minimum_length() and user_is_editing_search_term:
-            msg = "DOCUMENT PRESENTER: Search term is shorter than the minimum length."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return False
+        if end - start < self.get_find_results_minimum_length():
+            manager = input_event_manager.get_manager()
+            if (
+                manager.last_event_was_printable_key()
+                or manager.last_event_was_backspace()
+                or manager.last_event_was_delete()
+            ) and AXUtilities.is_editable(focus_manager.get_manager().get_locus_of_focus()):
+                msg = "DOCUMENT PRESENTER: Search term is shorter than the minimum length."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return False
 
         if self._made_find_announcement:
             if prior_position.obj == obj and prior_position.offset == offset:
@@ -1172,24 +1171,24 @@ class DocumentPresenter(Extension):
             return self.in_focus_mode(script.app), "table nav preserves current mode"
 
         _structural_navigator = structural_navigator.get_navigator()
+        if _structural_navigator.last_command_prevents_focus_mode():
+            return False, "prevented by structural nav settings"
         _caret_navigator = caret_navigator.get_navigator()
-        caret_prevents = (
+        if (
             _caret_navigator.last_command_prevents_focus_mode()
             and not AXUtilities.is_tool_tip_descendant(prev_obj, inclusive=True)
-        )
-        if _structural_navigator.last_command_prevents_focus_mode() or caret_prevents:
-            struct_prevents = _structural_navigator.last_command_prevents_focus_mode()
-            nav_type = "structural" if struct_prevents else "caret"
-            return False, f"prevented by {nav_type} nav settings"
+        ):
+            return False, "prevented by caret nav settings"
 
-        old_doc = script.utilities.get_top_level_document_for_object(prev_obj)
-        new_doc = script.utilities.get_top_level_document_for_object(obj)
-        if old_doc == new_doc and not self.get_native_nav_triggers_focus_mode():
-            was_struct_nav = _structural_navigator.last_input_event_was_navigation_command()
-            was_caret_nav = _caret_navigator.last_input_event_was_navigation_command()
-            if not (was_struct_nav or was_caret_nav):
-                result = self.in_focus_mode(script.app)
-                return result, "prevented by native nav settings"
+        if not self.get_native_nav_triggers_focus_mode():
+            old_doc = script.utilities.get_top_level_document_for_object(prev_obj)
+            new_doc = script.utilities.get_top_level_document_for_object(obj)
+            if (
+                old_doc == new_doc
+                and not _structural_navigator.last_input_event_was_navigation_command()
+                and not _caret_navigator.last_input_event_was_navigation_command()
+            ):
+                return self.in_focus_mode(script.app), "prevented by native nav settings"
 
         return None, ""
 
@@ -1216,10 +1215,9 @@ class DocumentPresenter(Extension):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return nav_result
 
-        do_not_toggle = AXUtilities.is_link(obj) or AXUtilities.is_radio_button(obj)
         stay_in_focus = (
             self.in_focus_mode(script.app)
-            and do_not_toggle
+            and (AXUtilities.is_link(obj) or AXUtilities.is_radio_button(obj))
             and input_event_manager.get_manager().last_event_was_unmodified_arrow()
         )
         if self.is_focus_mode_widget(script, obj) or stay_in_focus:
@@ -1228,14 +1226,12 @@ class DocumentPresenter(Extension):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return True
 
-        was_in_app = AXUtilities.is_embedded_descendant(prev_obj)
-        is_in_app = AXUtilities.is_embedded_descendant(obj)
-        if is_in_app:
+        if AXUtilities.is_embedded_descendant(obj):
             if self._force_browse_mode_for_web_app_descendant(script, obj):
                 tokens = ["DOCUMENT PRESENTER: Forcing browse mode for web app descendant", obj]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return False
-            if not was_in_app:
+            if not AXUtilities.is_embedded_descendant(prev_obj):
                 msg = "DOCUMENT PRESENTER: Using focus mode: just entered a web application"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True

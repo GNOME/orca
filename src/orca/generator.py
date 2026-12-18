@@ -669,7 +669,10 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             focus
             and obj != focus
             and not (AXUtilities.is_table_cell(obj) and AXUtilities.is_table_cell(focus))
-            and description in [AXObject.get_name(focus), AXObject.get_description(focus)]
+            and (
+                description == AXObject.get_name(focus)
+                or description == AXObject.get_description(focus)
+            )
         ):
             Generator._CACHE.set_value(Generator._CACHE.DESCRIPTION, obj_hash, [])
             return []
@@ -717,17 +720,17 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         # every time we ask for the cell. https://bugreports.qt.io/browse/QTBUG-128558
         # It was fixed in Qt in 2024, but users are still using apps without the fix, like
         # TeamTalk.
-        contains_focus = focus is not None and AXUtilities.is_ancestor(focus, obj)
-
         if (
             focus
             and obj not in (focus, self._context.content_subject)
             and not AXUtilities.is_dialog_or_window(obj)
             and AXObject.get_role(obj) != AXObject.get_role(focus)
-            and (self._is_ancestor() or not contains_focus)
+            and (self._is_ancestor() or not AXUtilities.is_ancestor(focus, obj))
         ):
             obj_name = AXObject.get_name(obj) or AXObject.get_description(obj)
-            if obj_name and obj_name in [AXObject.get_name(focus), AXObject.get_description(focus)]:
+            if obj_name and (
+                obj_name == AXObject.get_name(focus) or obj_name == AXObject.get_description(focus)
+            ):
                 return []
 
         result = []
@@ -1763,14 +1766,13 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     @log_generator_output
     def _generate_value(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
-        if AXUtilities.is_combo_box(obj, self._get_resolved_role()):
+        role = self._get_resolved_role()
+        if AXUtilities.is_combo_box(obj, role):
             if value := self._get_combo_box_value(obj):
                 return [value]
             return []
 
-        if AXUtilities.is_separator(obj, self._get_resolved_role()) and not AXUtilities.is_focused(
-            obj
-        ):
+        if AXUtilities.is_separator(obj, role) and not AXUtilities.is_focused(obj):
             return []
 
         result = AXValue.get_current_value_text(obj)

@@ -666,13 +666,10 @@ class LiveRegionPresenter(Extension):
     def _get_message(self, event: Atspi.Event) -> str | None:
         """Gets the message associated with a given live event."""
 
-        attrs = AXObject.get_attributes_dict(event.source, False)
-        content = ""
-
-        script = script_manager.get_manager().get_active_script()
-        if script is None:
+        if script_manager.get_manager().get_active_script() is None:
             return None
 
+        attrs = AXObject.get_attributes_dict(event.source, False)
         if attrs.get("container-atomic") != "true":
             if "\ufffc" not in event.any_data:
                 content = event.any_data

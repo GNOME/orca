@@ -757,15 +757,18 @@ class AXUtilities:
         """Returns True with reason if this panel or grouping is layout-only."""
 
         name = AXObject.get_name(obj)
-        description = AXObject.get_description(obj)
         labelled_by = AXUtilitiesRelation.get_is_labelled_by(obj)
-        described_by = AXUtilitiesRelation.get_is_described_by(obj)
-        if not (name or description or labelled_by or described_by):
+        if not (
+            name
+            or labelled_by
+            or AXObject.get_description(obj)
+            or AXUtilitiesRelation.get_is_described_by(obj)
+        ):
             return True, "lacks name, description, and relations"
         if name == AXObject.get_name(AXUtilitiesApplication.get_application(obj)):
             return True, "has same name as app"
         if AXObject.get_child_count(obj) == 1:
-            child = AXObject.get_child(obj, 0)
+            child = AXObject.get_child(obj, 0, 1)
             if name == AXObject.get_name(child):
                 return True, "has same name as its only child"
             if not AXUtilitiesRole.is_label(child) and child in labelled_by:
@@ -1908,10 +1911,9 @@ class AXUtilities:
             ):
                 objects.remove(root)
 
-        is_interactive = AXUtilitiesState.is_focusable(root) or AXUtilitiesAction.has_action(
-            root, "click"
-        )
-        if not objects and is_interactive:
+        if not objects and (
+            AXUtilitiesState.is_focusable(root) or AXUtilitiesAction.has_action(root, "click")
+        ):
             objects = [root]
 
         return objects

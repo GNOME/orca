@@ -354,8 +354,8 @@ class AXUtilitiesTable:
         """Returns True if this table should be treated as layout only."""
 
         result, reason = False, "Not enough information"
-        attrs = AXObject.get_attributes_dict(table)
         if AXUtilitiesRole.is_table(table):
+            attrs = AXObject.get_attributes_dict(table)
             if attrs.get("layout-guess") == "true":
                 result, reason = True, "The layout-guess attribute is true."
             elif not AXObject.supports_table(table):

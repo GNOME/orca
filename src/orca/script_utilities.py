@@ -417,11 +417,9 @@ class Utilities:
         labels_filtered = []
         for label in labels:
             name = AXObject.get_name(label) or AXText.get_all_text(label)
-            if name and name in [root_name, AXObject.get_name(AXObject.get_parent(label))]:
+            if name in root_name or len(name.split()) < minimum_words:
                 continue
-            if len(name.split()) < minimum_words:
-                continue
-            if root_name.find(name) >= 0:
+            if name == AXObject.get_name(AXObject.get_parent(label)):
                 continue
             labels_filtered.append(label)
 
@@ -735,9 +733,9 @@ class Utilities:
             return obj, prev_offset
 
         if prev_obj := self.find_previous_object(obj, restrict_to):
-            if prev_obj != obj and not AXText.get_character_count(prev_obj) and not skip_space:
-                return prev_obj, 0
             length = AXText.get_character_count(prev_obj)
+            if prev_obj != obj and not length and not skip_space:
+                return prev_obj, 0
             return self.previous_context(prev_obj, length, skip_space, restrict_to)
 
         return None, -1
@@ -757,19 +755,19 @@ class Utilities:
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         next_offset = offset if include_current else offset + 1
+        character_count = AXText.get_character_count(obj)
         if skip_space:
-            character_count = AXText.get_character_count(obj)
             while next_offset <= character_count:
                 char = AXText.get_character_at_offset(obj, next_offset)[0]
                 if char and not char.isspace():
                     break
                 next_offset += 1
 
-        if next_offset <= AXText.get_character_count(obj):
+        if next_offset <= character_count:
             return obj, next_offset
 
         if next_obj := self.find_next_object(obj, restrict_to):
-            if next_obj != obj and not AXText.get_character_count(next_obj) and not skip_space:
+            if next_obj != obj and not skip_space and not AXText.get_character_count(next_obj):
                 return next_obj, 0
             return self.next_context(next_obj, -1, skip_space, restrict_to)
 
@@ -849,17 +847,15 @@ class Utilities:
                 offset = max(0, offset - 1)
             return AXText.get_word_at_offset(obj, offset)
 
-        word, start, end = AXText.get_word_at_offset(obj, offset)
         prev_obj, prev_offset = focus_manager.get_manager().get_penultimate_cursor_position()
         if prev_obj != obj:
-            return word, start, end
+            return AXText.get_word_at_offset(obj, offset)
 
         was_previous_word_nav = manager.last_event_was_previous_word_navigation()
         was_next_word_nav = manager.last_event_was_next_word_navigation()
 
         # If we're in an ongoing series of native navigation-by-word commands, just present the
         # newly-traversed string.
-        prev_word, prev_start, prev_end = AXText.get_word_at_offset(prev_obj, prev_offset)
         if AXUtilities.get_last_text_unit_spoken()[0] == TextUnit.WORD:
             if was_previous_word_nav:
                 start = offset
@@ -867,6 +863,8 @@ class Utilities:
             elif was_next_word_nav:
                 start = prev_offset
                 end = offset
+            else:
+                _word, start, end = AXText.get_word_at_offset(obj, offset)
 
             word = AXText.get_substring(obj, start, end)
             debug_string = word.replace("\n", "\\n")
@@ -886,6 +884,8 @@ class Utilities:
 
         # Otherwise, attempt some smarts so that the user winds up with the same presentation
         # they would get were this an ongoing series of native navigation-by-word commands.
+        word, start, end = AXText.get_word_at_offset(obj, offset)
+        prev_word, prev_start, prev_end = AXText.get_word_at_offset(prev_obj, prev_offset)
         if was_previous_word_nav:
             # If we moved left via native nav, this should be the start of a native-navigation
             # word boundary, regardless of what ATK/AT-SPI2 tells us.
@@ -915,8 +915,10 @@ class Utilities:
                     start = offset - 1
 
         word = AXText.get_substring(obj, start, end)
-        start, end = self._strip_newline_from_repeated_word(word, prev_word, start, end)
-        word = AXText.get_substring(obj, start, end)
+        new_start, new_end = self._strip_newline_from_repeated_word(word, prev_word, start, end)
+        if new_start != start or new_end != end:
+            start, end = new_start, new_end
+            word = AXText.get_substring(obj, start, end)
         debug_string = word.replace("\n", "\\n")
         tokens = [
             "SCRIPT UTILITIES: Adjusted word at offset",

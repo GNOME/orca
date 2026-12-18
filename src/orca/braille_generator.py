@@ -306,30 +306,27 @@ class BrailleGenerator(_Base):
         if string and string.isspace():
             return []
 
-        result = []
+        level = AXUtilities.get_heading_level(obj)
+        if level:
+            return [object_properties.ROLE_HEADING_LEVEL_BRAILLE % level]
+        if not self._context.verbose:
+            return []
+
         role = self._get_resolved_role(obj)
-        do_not_present = [
+        if role in (
             Atspi.Role.UNKNOWN,
             Atspi.Role.REDUNDANT_OBJECT,
             Atspi.Role.FILLER,
             Atspi.Role.EXTENDED,
             Atspi.Role.LINK,
-        ]
+        ):
+            return []
 
         # egg-list-box, e.g. privacy panel in gnome-control-center
-        if AXUtilities.is_list_box(AXObject.get_parent(obj)):
-            do_not_present.append(AXObject.get_role(obj))
+        if AXUtilities.is_list_box(AXObject.get_parent(obj)) and role == AXObject.get_role(obj):
+            return []
 
-        is_verbose = self._context.verbose
-        if not is_verbose:
-            do_not_present.extend([Atspi.Role.ICON, Atspi.Role.CANVAS])
-
-        level = AXUtilities.get_heading_level(obj)
-        if level:
-            result.append(object_properties.ROLE_HEADING_LEVEL_BRAILLE % level)
-        elif is_verbose and role not in do_not_present:
-            result.append(self.get_localized_role_name(obj))
-        return result
+        return [self.get_localized_role_name(obj)]
 
     @log_generator_output
     def _generate_alert_and_dialog_count(self, obj: Atspi.Accessible) -> list[str]:
@@ -413,11 +410,11 @@ class BrailleGenerator(_Base):
         if AXUtilities.is_editable(obj):
             return [object_properties.EOL_INDICATOR_BRAILLE]
 
+        if not AXUtilities.is_code_block_descendant(obj, inclusive=True):
+            return []
+
         position = self._get_content_position(obj)
-        if (
-            AXUtilities.is_code_block_descendant(obj, inclusive=True)
-            and position.index == position.total - 1
-        ):
+        if position.index == position.total - 1:
             return [object_properties.EOL_INDICATOR_BRAILLE]
 
         return []

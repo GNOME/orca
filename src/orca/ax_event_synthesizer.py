@@ -99,13 +99,13 @@ class AXEventSynthesizer:
         tokens = ["AXEventSynthesizer: Checking if", obj, "is scrolled offscreen"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        rect = AXComponent.get_rect(obj)
         ancestor = ancestor or AXUtilities.find_ancestor(obj, AXEventSynthesizer._highest_ancestor)
         if ancestor is None:
             tokens = ["AXEventSynthesizer: Could not get ancestor of", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return False
 
+        rect = AXComponent.get_rect(obj)
         ancestor_rect = AXComponent.get_rect(ancestor)
         intersection = AXUtilitiesComponent.get_rect_intersection(ancestor_rect, rect)
         if AXUtilitiesComponent.is_empty_rect(intersection):

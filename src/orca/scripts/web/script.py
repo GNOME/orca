@@ -1683,7 +1683,7 @@ class Script(default.Script):
             event.source,
         ) and not self.utilities.is_content_editable_with_embedded_objects(event.source):
             focus = focus_manager.get_manager().get_locus_of_focus()
-            if focus in (event.source, AXObject.get_parent(event.source)):
+            if focus == event.source or focus == AXObject.get_parent(event.source):
                 msg = "WEB: Non-editable source is locus of focus. Updating braille."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 self.update_braille(event.source)
@@ -1739,8 +1739,8 @@ class Script(default.Script):
         debug.print_message(debug.LEVEL_INFO, msg, True)
         self.utilities.clear_content_cache()
 
-        document = self.utilities.get_top_level_document_for_object(event.source)
         if focus_manager.get_manager().focus_is_dead():
+            document = self.utilities.get_top_level_document_for_object(event.source)
             msg = "WEB: Dumping cache: dead focus"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             self.utilities.dump_cache(document, preserve_position=True)

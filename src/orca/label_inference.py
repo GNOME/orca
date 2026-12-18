@@ -116,10 +116,10 @@ class _LabelInferenceCache:
     ) -> tuple[int, int, int, int] | None:
         """Returns cached text extents for obj."""
 
-        key = ax_cache_manager.get_object_key(obj), start_offset, end_offset
         if self._text_extents_cache is None:
             return None
 
+        key = ax_cache_manager.get_object_key(obj), start_offset, end_offset
         return self._text_extents_cache.get(key, None)
 
     def set_text_extents(
@@ -131,8 +131,8 @@ class _LabelInferenceCache:
     ) -> None:
         """Stores text extents for obj."""
 
-        key = ax_cache_manager.get_object_key(obj), start_offset, end_offset
         if self._text_extents_cache is not None:
+            key = ax_cache_manager.get_object_key(obj), start_offset, end_offset
             self._text_extents_cache.put(key, extents)
 
     def get_is_widget(self, obj: Atspi.Accessible) -> bool | None:
@@ -610,8 +610,11 @@ class LabelInference:
         """Attempt to infer the functional/displayed label of obj from neighboring cells."""
 
         cell = AXUtilities.find_ancestor(obj, AXUtilities.is_table_cell)
+        if not self._is_simple_object(cell):
+            return None, []
+
         parent = AXObject.get_parent(obj)
-        if not self._is_simple_object(cell) or cell not in [parent, AXObject.get_parent(parent)]:
+        if cell != parent and cell != AXObject.get_parent(parent):
             return None, []
 
         grid = AXUtilities.find_ancestor(cell, AXUtilities.is_table)

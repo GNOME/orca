@@ -1640,12 +1640,12 @@ class Text(_AccessibleTextRegion):
         if caret_offset < 0:
             return
 
-        caret_offset = self._get_start_of_whole_character(caret_offset)
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot set caret offset without active script."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return
+        caret_offset = self._get_start_of_whole_character(caret_offset)
         script.utilities.set_caret_offset(
             self.accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )
@@ -1759,12 +1759,12 @@ class ReviewText(_AccessibleTextRegion):
         tokens = ["BRAILLE REVIEW TEXT: Process routing key. Offset:", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        caret_offset = self._get_start_of_whole_character(self.get_caret_offset(offset))
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot set caret offset without active script."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return
+        caret_offset = self._get_start_of_whole_character(self.get_caret_offset(offset))
         script.utilities.set_caret_offset(
             self.accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )

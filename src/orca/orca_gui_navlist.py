@@ -123,9 +123,9 @@ class OrcaNavListGUI:
 
     def _on_cursor_changed(self, _widget: Gtk.Widget) -> None:
         """Handle cursor change events in the tree view."""
-        obj, _offset = self._get_selected_accessible_and_offset()
-        actions = AXUtilities.get_action_names(obj)
         if self._activate_button is not None:
+            obj, _offset = self._get_selected_accessible_and_offset()
+            actions = AXUtilities.get_action_names(obj)
             self._activate_button.set_sensitive(bool(actions))
             if actions:
                 self._activate_button.grab_default()
@@ -185,8 +185,9 @@ class OrcaNavListGUI:
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return None, -1
 
-        obj = model.get_value(model.get_iter(paths[0]), 0)
-        offset = model.get_value(model.get_iter(paths[0]), 1)
+        row = model.get_iter(paths[0])
+        obj = model.get_value(row, 0)
+        offset = model.get_value(row, 1)
         return obj, max(0, offset)
 
 

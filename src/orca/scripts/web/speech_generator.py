@@ -248,19 +248,20 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if self._prefer_description_over_name(obj):
             return []
 
+        role = self._get_resolved_role()
         if obj != self._context.focus:
-            if AXUtilities.is_dialog_or_alert(obj, self._get_resolved_role()):
+            if AXUtilities.is_dialog_or_alert(obj, role):
                 return super()._generate_accessible_description(obj)
             if self._context.active_mode != ActivePresentationMode.MOUSE_REVIEW:
                 return []
 
-        if AXUtilities.is_text(obj, self._get_resolved_role()) and (
+        if AXUtilities.is_text(obj, role) and (
             self._get_reason() != PresentationReason.WHERE_AM_I_BASIC
         ):
             return []
 
         if (
-            AXUtilities.is_link(obj, self._get_resolved_role())
+            AXUtilities.is_link(obj, role)
             and caret_navigator.get_navigator().last_input_event_was_navigation_command()
         ):
             return []
@@ -327,14 +328,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_details_for(obj)
 
+        if self._is_leaving() or self._is_say_all():
+            return []
+
         objs = AXUtilities.get_is_details_for(obj)
         if not objs:
-            return []
-
-        if self._is_leaving():
-            return []
-
-        if self._is_say_all():
             return []
 
         manager = input_event_manager.get_manager()
@@ -343,7 +341,8 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if (
             manager.last_event_was_backward_caret_navigation()
             and self._script.utilities.treat_as_text_object(obj)
-            and self._get_end_offset(obj) not in [None, AXText.get_character_count(obj)]
+            and (end := self._get_end_offset(obj)) is not None
+            and end != AXText.get_character_count(obj)
         ):
             return []
 
@@ -394,22 +393,23 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_name(obj)
 
+        role = self._get_resolved_role()
         if (
             self._script.utilities.is_text_block_element(obj)
             and AXUtilities.has_presentable_text(obj)
-            and not AXUtilities.is_landmark(obj, self._get_resolved_role())
-            and not AXUtilities.is_dpub(obj, self._get_resolved_role())
+            and not AXUtilities.is_landmark(obj, role)
+            and not AXUtilities.is_dpub(obj, role)
             and not self._in_flat_review
         ):
             return []
 
-        if AXUtilities.is_link(obj, self._get_resolved_role()) and self._get_content_string(obj):
+        if AXUtilities.is_link(obj, role) and self._get_content_string(obj):
             return []
 
         if AXUtilities.has_visible_caption(obj):
             return []
 
-        if AXUtilities.is_figure(obj, self._get_resolved_role()) and self._get_ancestor_of():
+        if AXUtilities.is_figure(obj, role) and self._get_ancestor_of():
             caption = self._get_ancestor_of()
             if not AXUtilities.is_caption(caption):
                 caption = AXUtilities.find_ancestor(caption, AXUtilities.is_caption)
@@ -417,11 +417,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 return []
 
         # TODO - JD: Can this logic be moved to the default speech generator?
-        if AXObject.get_name(obj):
+        name = AXObject.get_name(obj)
+        if name:
             if self._prefer_description_over_name(obj):
                 result: list[SpeechItem] = [AXObject.get_description(obj)]
             else:
-                name = AXObject.get_name(obj)
                 if not AXUtilities.has_explicit_name(obj):
                     name = name.strip()
                 result = [name]
@@ -612,7 +612,6 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             obj,
         ):
             start = self._get_start_offset(obj)
-            end = self._get_end_offset(obj)
             if self._is_say_all() and start:
                 return []
             if mgr.last_event_was_forward_caret_navigation() and start:
@@ -620,7 +619,8 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if (
                 mgr.last_event_was_backward_caret_navigation()
                 and self._script.utilities.treat_as_text_object(obj)
-                and end not in [None, AXText.get_character_count(obj)]
+                and (end := self._get_end_offset(obj)) is not None
+                and end != AXText.get_character_count(obj)
             ):
                 return []
             result.append(self.get_localized_role_name(obj))
@@ -712,7 +712,8 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     @log_generator_output
     def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         if AXUtilities.is_list_item(obj):
-            if self._get_content_position(obj).index + 1 < self._get_content_position(obj).total:
+            position = self._get_content_position(obj)
+            if position.index + 1 < position.total:
                 return []
 
         if not self._is_where_am_i():

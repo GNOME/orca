@@ -311,11 +311,11 @@ class MathNavigator(Extension):
     def _enter(self, math_root: Atspi.Accessible) -> bool:
         """Enters math navigation for the given math root element."""
 
-        mathml = AXUtilitiesMath.get_mathml(math_root)
-        if not mathml:
+        if not math_presenter.get_presenter().is_available():
             return False
 
-        if not math_presenter.get_presenter().is_available():
+        mathml = AXUtilitiesMath.get_mathml(math_root)
+        if not mathml:
             return False
 
         try:

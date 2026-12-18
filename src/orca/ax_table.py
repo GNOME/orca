@@ -1102,7 +1102,7 @@ class AXTable:
         row = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[0]
         table = AXTable._get_table(cell)
         col = AXTable.get_column_count(table) - 1
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, col)
+        return AXTable.get_cell_at(table, row, col)
 
     @staticmethod
     def get_top_of_column(cell: Atspi.Accessible) -> Atspi.Accessible | None:
@@ -1118,7 +1118,7 @@ class AXTable:
         col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[1]
         table = AXTable._get_table(cell)
         row = AXTable.get_row_count(table) - 1
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, col)
+        return AXTable.get_cell_at(table, row, col)
 
     @staticmethod
     def is_start_of_row(cell: Atspi.Accessible) -> bool:

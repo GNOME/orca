@@ -429,7 +429,7 @@ class Utilities(script_utilities.Utilities):
             return AXUtilities.find_ancestor(obj, AXUtilities.is_link) is not None
 
         if AXUtilities.is_heading(obj) and AXObject.get_child_count(obj) == 1:
-            return self.is_link(AXObject.get_child(obj, 0))
+            return self.is_link(AXObject.get_child(obj, 0, 1))
 
         return AXUtilities.is_focusable(obj, state_set)
 
@@ -792,7 +792,7 @@ class Utilities(script_utilities.Utilities):
                 Atspi.Role.TABLE_ROW,
             ]
             role = AXObject.get_role(obj)
-            if rv and role in not_text_roles:
+            if role in not_text_roles:
                 tokens = ["WEB: Treating", obj, "as non-text due to role."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 rv = False
@@ -893,7 +893,7 @@ class Utilities(script_utilities.Utilities):
 
         if role == Atspi.Role.ENTRY:
             return AXObject.get_child_count(obj) == 1 and self._is_fake_placeholder_for_entry(
-                AXObject.get_child(obj, 0),
+                AXObject.get_child(obj, 0, 1),
             )
 
         if AXUtilities.is_editable(obj):
@@ -1128,7 +1128,7 @@ class Utilities(script_utilities.Utilities):
                 granularity = None
 
         if AXUtilities.is_internal_frame(obj) and AXObject.get_child_count(obj) == 1:
-            return self._get_contents_for_obj(AXObject.get_child(obj, 0), 0, granularity)
+            return self._get_contents_for_obj(AXObject.get_child(obj, 0, 1), 0, granularity)
 
         string, start, end = self._get_text_at_offset(obj, offset, granularity)
         if not string:
@@ -1437,7 +1437,10 @@ class Utilities(script_utilities.Utilities):
                 return cached
 
         obj_is_landmark = AXUtilities.is_landmark(obj)
-        obj_list = AXUtilities.find_ancestor(obj, AXUtilities.is_list)
+
+        @cache
+        def _get_containing_list() -> Atspi.Accessible | None:
+            return AXUtilities.find_ancestor(obj, AXUtilities.is_list)
 
         def _is_in_object(x: Atspi.Accessible) -> bool:
             if not x:
@@ -1457,12 +1460,15 @@ class Utilities(script_utilities.Utilities):
             if obj_is_landmark and AXUtilities.is_landmark(x_obj) and obj != x_obj:
                 return False
 
-            if obj_list is not None:
-                x_list = AXUtilities.find_ancestor(x_obj, AXUtilities.is_list)
-                if x_list is not None and x_list != obj_list:
-                    return False
+            if not _is_in_object(x_obj):
+                return False
 
-            return _is_in_object(x_obj)
+            obj_list = _get_containing_list()
+            if obj_list is None:
+                return True
+
+            x_list = AXUtilities.find_ancestor(x_obj, AXUtilities.is_list)
+            return x_list is None or x_list == obj_list
 
         objects = self._get_contents_for_obj(obj, offset, None)
         if not objects:
@@ -2397,14 +2403,10 @@ class Utilities(script_utilities.Utilities):
         if cached is not ax_cache_manager.MISSING:
             return cached
 
-        rv = bool(
-            (AXUtilities.is_link(obj) and not AXUtilities.is_anchor(obj))
-            or (
-                AXUtilities.is_static(obj)
-                and AXUtilities.is_link(AXObject.get_parent(obj))
-                and AXObject.has_same_non_empty_name(obj, AXObject.get_parent(obj))
-            ),
-        )
+        rv = AXUtilities.is_link(obj) and not AXUtilities.is_anchor(obj)
+        if not rv and AXUtilities.is_static(obj):
+            parent = AXObject.get_parent(obj)
+            rv = AXUtilities.is_link(parent) and AXObject.has_same_non_empty_name(obj, parent)
 
         self._cache.set_for_object(namespace, obj, rv)
         return rv
@@ -2420,7 +2422,11 @@ class Utilities(script_utilities.Utilities):
         return False
 
     def _is_redundant_svg(self, obj: Atspi.Accessible) -> bool:
-        if not AXUtilities.is_svg(obj) or AXObject.get_child_count(AXObject.get_parent(obj)) == 1:
+        if not AXUtilities.is_svg(obj):
+            return False
+        parent = AXObject.get_parent(obj)
+        child_count = AXObject.get_child_count(parent)
+        if child_count == 1:
             return False
 
         namespace = self._cache.IS_REDUNDANT_SVG
@@ -2429,9 +2435,8 @@ class Utilities(script_utilities.Utilities):
             return cached
 
         rv = False
-        parent = AXObject.get_parent(obj)
         children = list(AXObject.iter_children(parent, AXUtilities.is_svg))
-        if len(children) == AXObject.get_child_count(parent):
+        if len(children) == child_count:
             sorted_children = AXUtilities.sort_objects_by_size(children)
             if obj != sorted_children[-1]:
                 obj_extents = AXComponent.get_rect(obj)
@@ -2452,21 +2457,20 @@ class Utilities(script_utilities.Utilities):
         if cached is not ax_cache_manager.MISSING:
             return cached
 
-        rv = True
-        has_explicit_name = AXUtilities.has_explicit_name(obj)
-        if not (AXUtilities.is_image_or_canvas(obj) or AXUtilities.is_svg(obj)):
-            rv = False
+        rv = AXUtilities.is_image_or_canvas(obj) or AXUtilities.is_svg(obj)
         if rv and (AXObject.get_name(obj) or AXObject.get_description(obj)):
             rv = False
-        if rv and self.is_clickable_element(obj) and not has_explicit_name:
+        has_explicit_name = rv and AXUtilities.has_explicit_name(obj)
+        if rv and not has_explicit_name and self.is_clickable_element(obj):
             rv = False
         if rv and AXUtilities.is_focusable(obj):
             rv = False
-        parent = AXObject.get_parent(obj)
-        if rv and AXUtilities.is_link(parent) and not has_explicit_name:
-            uri = AXHypertext.get_link_uri(parent)
-            if uri and not uri.startswith("javascript") and not AXObject.get_name(parent):
-                rv = False
+        if rv and not has_explicit_name:
+            parent = AXObject.get_parent(obj)
+            if AXUtilities.is_link(parent):
+                uri = AXHypertext.get_link_uri(parent)
+                if uri and not uri.startswith("javascript") and not AXObject.get_name(parent):
+                    rv = False
         if rv and AXObject.supports_image(obj):
             if AXObject.get_image_description(obj):
                 rv = False
@@ -2476,9 +2480,10 @@ class Utilities(script_utilities.Utilities):
                     rv = False
         if rv and AXObject.supports_text(obj):
             rv = not self.treat_as_text_object(obj)
-        if rv and AXObject.get_child_count(obj):
-            for i in range(min(AXObject.get_child_count(obj), 50)):
-                if not self._is_useless_image(AXObject.get_child(obj, i)):
+        if rv:
+            child_count = AXObject.get_child_count(obj)
+            for i in range(min(child_count, 50)):
+                if not self._is_useless_image(AXObject.get_child(obj, i, child_count)):
                     rv = False
                     break
 
@@ -2909,7 +2914,7 @@ class Utilities(script_utilities.Utilities):
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 obj, offset = self.previous_context(event.source, -1)
             elif 0 <= event.detail1 - 1 < child_count:
-                child = AXObject.get_child(event.source, event.detail1 - 1)
+                child = AXObject.get_child(event.source, event.detail1 - 1, child_count)
                 tokens = ["WEB: Getting new location from end of previous child", child, "."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 obj, offset = self.previous_context(child, -1)
@@ -2929,7 +2934,7 @@ class Utilities(script_utilities.Utilities):
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 obj, offset = self.next_context(event.source, -1)
             elif 0 < event.detail1 < child_count:
-                child = AXObject.get_child(event.source, event.detail1)
+                child = AXObject.get_child(event.source, event.detail1, child_count)
                 tokens = [
                     "WEB: Getting new location from start of child",
                     event.detail1,
@@ -3001,19 +3006,20 @@ class Utilities(script_utilities.Utilities):
         ]
         if (
             role in look_in_child
-            and AXObject.get_child_count(obj)
+            and (child_count := AXObject.get_child_count(obj))
             and not self.treat_as_div(obj, offset)
         ):
-            first_child = AXObject.get_child(obj, 0)
+            first_child = AXObject.get_child(obj, 0, child_count)
             tokens = ["WEB: Will look in child", first_child, "for first reading position"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return self._first_context(first_child, 0)
 
         treat_as_text = self.treat_as_text_object(obj)
 
-        length = AXText.get_character_count(obj)
-        if treat_as_text and offset >= length:
-            return self._first_context_at_text_end(obj, offset, length)
+        if treat_as_text:
+            length = AXText.get_character_count(obj)
+            if offset >= length:
+                return self._first_context_at_text_end(obj, offset, length)
 
         offset = max(0, offset)
         if AXUtilities.is_valid_position(obj, offset, self.caret_policy):

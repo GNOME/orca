@@ -560,9 +560,12 @@ class ValueZone(Zone):
         if script is None:
             return None
 
-        rolename = script.get_braille_generator().get_localized_role_name(self._obj)
-        value = script.get_braille_generator().get_value(self._obj)
-        if rolename and value:
+        generator = script.get_braille_generator()
+        rolename = generator.get_localized_role_name(self._obj)
+        if not rolename:
+            return None
+        value = generator.get_value(self._obj)
+        if value:
             result = f"{rolename} {value[0]}"
             return braille.ReviewComponent(self._obj, result, 0, self)
         return None
@@ -574,10 +577,13 @@ class ValueZone(Zone):
         if script is None:
             return ""
 
-        rolename = script.get_speech_generator().get_localized_role_name(self._obj)
-        value = script.get_speech_generator().get_value(self._obj)
+        generator = script.get_speech_generator()
+        rolename = generator.get_localized_role_name(self._obj)
+        if not rolename:
+            return ""
+        value = generator.get_value(self._obj)
         result = ""
-        if rolename and value:
+        if value:
             result = f"{rolename} {value[0]}"
         return result
 
@@ -705,11 +711,8 @@ class Context:
             return
 
         zone_object = self._focus_zone.get_object()
-        caret_offset = (
-            caret_offset
-            if self._focus_obj == self._focus_zone.get_object()
-            else AXText.get_caret_offset(zone_object)
-        )
+        if self._focus_obj != zone_object:
+            caret_offset = AXText.get_caret_offset(zone_object)
 
         for i, line in enumerate(self._lines):
             index = line.get_index_of_zone(self._focus_zone)

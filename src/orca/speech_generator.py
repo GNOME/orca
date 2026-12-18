@@ -679,12 +679,15 @@ class SpeechGenerator(_Base):
         ):
             return False
 
-        ancestor_of = self._get_ancestor_of()
-        entered_group = ancestor_of is not None and (
-            AXUtilities.is_widget(ancestor_of) or obj in AXUtilities.get_is_label_for(ancestor_of)
-        )
-        if AXUtilities.is_panel(obj, role) and (AXUtilities.is_selected(obj) or not entered_group):
-            return False
+        if AXUtilities.is_panel(obj, role):
+            if AXUtilities.is_selected(obj):
+                return False
+            ancestor_of = self._get_ancestor_of()
+            if ancestor_of is None or not (
+                AXUtilities.is_widget(ancestor_of)
+                or obj in AXUtilities.get_is_label_for(ancestor_of)
+            ):
+                return False
 
         if self._is_where_am_i():
             return True
@@ -706,11 +709,10 @@ class SpeechGenerator(_Base):
         if not self._should_speak_role(obj):
             return []
 
-        parent = AXObject.get_parent(obj)
-        if AXUtilities.is_menu(obj, self._get_resolved_role(obj)) and AXUtilities.is_combo_box(
-            parent
-        ):
-            return self._generate_accessible_role(parent)
+        if AXUtilities.is_menu(obj, self._get_resolved_role(obj)):
+            parent = AXObject.get_parent(obj)
+            if AXUtilities.is_combo_box(parent):
+                return self._generate_accessible_role(parent)
 
         if AXUtilities.is_single_line_autocomplete_entry(obj):
             result: list[SpeechItem] = [
@@ -1409,10 +1411,10 @@ class SpeechGenerator(_Base):
         ):
             return []
 
-        if (
-            self._get_content_position(obj).index + 1 < self._get_content_position(obj).total
-            or obj != self._context.focus
-        ):
+        if obj != self._context.focus:
+            return []
+        position = self._get_content_position(obj)
+        if position.index + 1 < position.total:
             return []
 
         return self._generate_position_in_set(obj)
@@ -1422,10 +1424,10 @@ class SpeechGenerator(_Base):
 
         result: list[str | ACSS] = []
         position = AXUtilities.get_position_in_set(obj)
-        total = AXUtilities.get_set_size(obj)
         if position < 0:
             return []
 
+        total = AXUtilities.get_set_size(obj)
         string = object_properties.GROUP_INDEX_SPEECH
         if total < 0:
             if not AXUtilities.get_set_size_is_unknown(obj):
@@ -1518,12 +1520,12 @@ class SpeechGenerator(_Base):
         if not link_uri:
             return []
 
-        link_uri_info = urllib.parse.urlparse(link_uri)
         doc_uri = AXUtilities.get_uri(self._script.utilities.active_document())
         if not doc_uri:
             return []
 
         result: list[str | ACSS] = []
+        link_uri_info = urllib.parse.urlparse(link_uri)
         doc_uri_info = urllib.parse.urlparse(doc_uri)
         if link_uri_info[1] == doc_uri_info[1]:
             if link_uri_info[2] == doc_uri_info[2]:
@@ -1610,10 +1612,7 @@ class SpeechGenerator(_Base):
         result.extend(self.voice(SYSTEM, obj=obj))
 
         suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
-        if suggestion and obj == AXObject.get_child(
-            suggestion,
-            AXObject.get_child_count(suggestion) - 1,
-        ):
+        if suggestion and obj == AXObject.get_child(suggestion, -1):
             result.extend(self._generate_pause(obj))
             result.extend([messages.CONTENT_SUGGESTION_END])
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -1660,10 +1659,7 @@ class SpeechGenerator(_Base):
         result.extend(self.voice(SYSTEM, obj=obj))
 
         suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
-        if suggestion and obj == AXObject.get_child(
-            suggestion,
-            AXObject.get_child_count(suggestion) - 1,
-        ):
+        if suggestion and obj == AXObject.get_child(suggestion, -1):
             result.extend(self._generate_pause(obj))
             result.extend([messages.CONTENT_SUGGESTION_END])
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -2889,7 +2885,8 @@ class SpeechGenerator(_Base):
             ) or self._generate_text_line(obj)
 
         if self._context.announce_list:
-            if self._get_content_position(obj).index + 1 < self._get_content_position(obj).total:
+            position = self._get_content_position(obj)
+            if position.index + 1 < position.total:
                 return result
 
             result += self._generate_accessible_role(obj)
@@ -2913,7 +2910,8 @@ class SpeechGenerator(_Base):
         )
 
         if self._context.announce_list:
-            if self._get_content_position(obj).index + 1 < self._get_content_position(obj).total:
+            position = self._get_content_position(obj)
+            if position.index + 1 < position.total:
                 return result
 
             result += self._generate_accessible_role(obj)

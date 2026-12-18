@@ -257,11 +257,10 @@ class AXUtilitiesText:
                 if AXUtilitiesRole.is_image_or_canvas(child):
                     return child, 0
 
-        indices = list(range(AXObject.get_child_count(root)))
-        if not find_start:
-            indices.reverse()
+        child_count = AXObject.get_child_count(root)
+        indices = range(child_count) if find_start else range(child_count - 1, -1, -1)
         for i in indices:
-            child = AXObject.get_child(root, i)
+            child = AXObject.get_child(root, i, child_count)
             if ranges and child in searched_children:
                 continue
             result = AXUtilitiesText._find_text_selection_endpoint(
@@ -495,9 +494,9 @@ class AXUtilitiesText:
         """Returns True if any hyperlink boundary coincides with a boundary of the text run."""
 
         for link in AXUtilitiesHypertext.get_all_links(obj):
-            link_start = AXHypertext.get_link_start_offset(link)
-            link_end = AXHypertext.get_link_end_offset(link)
-            if link_start in (run_start, run_end) or link_end in (run_start, run_end):
+            if AXHypertext.get_link_start_offset(link) in (run_start, run_end):
+                return True
+            if AXHypertext.get_link_end_offset(link) in (run_start, run_end):
                 return True
         return False
 
@@ -567,9 +566,9 @@ class AXUtilitiesText:
         # When text is selected, the formatting change is in the selection, not at the
         # caret. Walk the selection first and cache the run attrs so subsequent changes
         # (e.g. italic after bold) are detected against the selected text's state.
-        if AXUtilitiesText.has_selected_text(obj):
-            sel_start = AXUtilitiesText.get_selection_start_offset(obj)
-            sel_end = AXUtilitiesText.get_selection_end_offset(obj)
+        ranges = AXText.get_selected_ranges(obj)
+        if ranges:
+            sel_start, sel_end = ranges[0][0], ranges[-1][1]
             for _start, _end, run_attrs in AXUtilitiesText.get_all_text_attributes(
                 obj, sel_start, sel_end
             ):

@@ -753,18 +753,13 @@ class EventUtilities:
             return reason
         # Neither caret navigation nor Ctrl+Tab deletes lines. An editor which exposes only
         # part of its document is replacing what it exposes.
-        if (
-            not AXUtilitiesRole.is_terminal(obj)
-            and "\n" in event.any_data
-            and (mgr.last_event_was_caret_navigation() or mgr.last_event_was_ctrl_tab())
-        ):
-            return TextEventReason.AUTO_DELETION_UNPRESENTABLE
-        if (
-            not AXUtilitiesRole.is_terminal(obj)
-            and "\n" in event.any_data
-            and mgr.last_event_was_not_in_current_object(within=1.0)
-        ):
-            return TextEventReason.AUTO_DELETION_UNPRESENTABLE
+        if not AXUtilitiesRole.is_terminal(obj) and "\n" in event.any_data:
+            if (
+                mgr.last_event_was_caret_navigation()
+                or mgr.last_event_was_ctrl_tab()
+                or mgr.last_event_was_not_in_current_object(within=1.0)
+            ):
+                return TextEventReason.AUTO_DELETION_UNPRESENTABLE
         if mgr.last_event_was_command():
             return TextEventReason.UNSPECIFIED_COMMAND
         if mgr.last_event_was_printable_key(unmodified=True):
@@ -787,6 +782,13 @@ class EventUtilities:
         if EventUtilities._is_terminal_being_flat_reviewed(obj):
             return TextEventReason.AUTO_DELETION_UNPRESENTABLE
         return TextEventReason.UNKNOWN
+
+    @staticmethod
+    def _insertion_matches_selection(event: Atspi.Event) -> bool:
+        """Returns True if the inserted text is currently selected."""
+
+        selected_text, _start, _end = AXUtilitiesText.get_selected_text(event.source)
+        return bool(selected_text and event.any_data == selected_text)
 
     @staticmethod
     def _get_text_insertion_event_reason(event: Atspi.Event) -> TextEventReason:
@@ -813,54 +815,44 @@ class EventUtilities:
         if EventUtilities._is_autocomplete_suggestion_change(obj):
             return TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE
 
-        selected_text, _start, _end = AXUtilitiesText.get_selected_text(obj)
-        has_selected = bool(selected_text and event.any_data == selected_text)
+        reason = EventUtilities._get_editing_reason()
+        if reason in (TextEventReason.UNDO, TextEventReason.REDO):
+            if EventUtilities._insertion_matches_selection(event):
+                return TextEventReason.SELECTED_TEXT_RESTORATION
+        if reason != TextEventReason.UNKNOWN:
+            return reason
 
-        if mgr.last_event_was_backspace():
-            return TextEventReason.BACKSPACE
-        if mgr.last_event_was_delete():
-            return TextEventReason.DELETE
-        if mgr.last_event_was_cut():
-            return TextEventReason.CUT
-        if mgr.last_event_was_paste():
-            return TextEventReason.PASTE
-        if mgr.last_event_was_undo():
-            return (
-                TextEventReason.SELECTED_TEXT_RESTORATION if has_selected else TextEventReason.UNDO
-            )
-        if mgr.last_event_was_redo():
-            return (
-                TextEventReason.SELECTED_TEXT_RESTORATION if has_selected else TextEventReason.REDO
-            )
         # Caret navigation does not insert text. An editor which exposes only part of its
         # document is replacing what it exposes. We present the new location in response to
         # the caret-moved event. Single-line objects are excluded because arrowing through
         # an autocompletion list does insert text which should be presented. Spin buttons
         # are excluded because Home, End, and Page Up/Down change their value.
-        is_document = (
+        if (
             not is_terminal
             and not AXUtilitiesState.is_single_line(obj, source_states)
+            and (
+                mgr.last_event_was_caret_navigation()
+                or mgr.last_event_was_not_in_current_object(within=1.0)
+            )
             and not EventUtilities._is_spin_button_descendant(obj)
-        )
-        if is_document and (
-            mgr.last_event_was_caret_navigation()
-            or mgr.last_event_was_not_in_current_object(within=1.0)
         ):
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
         if not is_terminal and "\n" in event.any_data and mgr.last_event_was_ctrl_tab():
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
         if mgr.last_event_was_command():
             return TextEventReason.UNSPECIFIED_COMMAND
-        if mgr.last_event_was_space() and not AXUtilitiesRole.is_password_text(obj, source_role):
+        was_space = mgr.last_event_was_space()
+        if was_space and not AXUtilitiesRole.is_password_text(obj, source_role):
             if event.any_data == "\n":
                 return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
             return TextEventReason.TYPING
-        if mgr.last_event_was_tab() or mgr.last_event_was_return():
+        was_tab = mgr.last_event_was_tab()
+        if was_tab or mgr.last_event_was_return():
             if not event.any_data.strip():
                 return TextEventReason.TYPING
-            if mgr.last_event_was_tab():
+            if was_tab:
                 return TextEventReason.AUTO_INSERTION_PRESENTABLE
-            if AXUtilitiesState.is_single_line(obj):
+            if AXUtilitiesState.is_single_line(obj, source_states):
                 return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
             # Text which Return inserts, be it a newline or an accepted completion, leaves the
             # caret at the end of that text. A terminal is excluded: there Return runs a command
@@ -868,8 +860,8 @@ class EventUtilities:
             if not is_terminal and AXText.get_caret_offset(obj) != event.detail1 + event.detail2:
                 return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
             return TextEventReason.AUTO_INSERTION_PRESENTABLE
-        if mgr.last_event_was_printable_key(unmodified=True) or mgr.last_event_was_space():
-            if has_selected:
+        if mgr.last_event_was_printable_key(unmodified=True) or was_space:
+            if EventUtilities._insertion_matches_selection(event):
                 return TextEventReason.AUTO_INSERTION_PRESENTABLE
             presenter = typing_echo_presenter.get_presenter()
             if AXUtilitiesRole.is_password_text(obj, source_role):
@@ -902,7 +894,7 @@ class EventUtilities:
                         return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
                     return TextEventReason.TERMINAL_LINE_NAVIGATION_REPAINT
             return TextEventReason.AUTO_INSERTION_PRESENTABLE
-        if has_selected:
+        if EventUtilities._insertion_matches_selection(event):
             return TextEventReason.SELECTED_TEXT_INSERTION
         if EventUtilities._is_terminal_being_flat_reviewed(obj):
             return TextEventReason.AUTO_INSERTION_UNPRESENTABLE
@@ -1217,8 +1209,9 @@ class EventUtilities:
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
+        is_button = AXUtilitiesRole.is_button(event.source, role)
         if (
-            AXUtilitiesRole.is_button(event.source, role)
+            is_button
             or AXUtilitiesRole.is_menu(event.source, role)
             or AXUtilitiesRole.is_menu_item_of_any_kind(event.source, role)
         ) and AXUtilitiesRole.is_menu_related(focus):
@@ -1226,9 +1219,7 @@ class EventUtilities:
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        if AXUtilitiesRole.is_combo_box(event.source, role) or AXUtilitiesRole.is_button(
-            event.source, role
-        ):
+        if is_button or AXUtilitiesRole.is_combo_box(event.source, role):
             if not AXUtilitiesState.is_focused(event.source, states):
                 msg = "EVENT UTILITIES: Only presentable for this role if focused."
                 debug.print_message(debug.LEVEL_INFO, msg, True)

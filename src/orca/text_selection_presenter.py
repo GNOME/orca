@@ -474,7 +474,6 @@ class TextSelectionPresenter:
             return True
 
         self._present_pending_page_change(selection_obj)
-        spoken_string = string.strip() or string
         if len(string) > 5000 and speak_message:
             if message == messages.TEXT_SELECTED:
                 presentation_manager.get_manager().speak_message(
@@ -486,6 +485,7 @@ class TextSelectionPresenter:
                 )
             return True
 
+        spoken_string = string.strip() or string
         speech_presenter.get_presenter().speak_phrase(
             script,
             start_obj,

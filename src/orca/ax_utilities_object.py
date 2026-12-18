@@ -180,8 +180,9 @@ class AXUtilitiesObject:
         if not AXObject.is_valid(obj):
             return None
 
-        for i in range(AXObject.get_child_count(obj)):
-            child = AXObject.get_child_checked(obj, i)
+        child_count = AXObject.get_child_count(obj)
+        for i in range(child_count):
+            child = AXObject.get_child_checked(obj, i, child_count)
             if child is None:
                 continue
             if pred(child):

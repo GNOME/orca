@@ -207,10 +207,9 @@ class AXTextAttribute(enum.Enum):
             return messages.TEXT_ATTRIBUTE_OFF % messages.BOLD
 
         if self == AXTextAttribute.STYLE:
-            localized_italic = self.get_localized_value("italic", use_color_names)
             if new_value in ("italic", "oblique"):
                 return self.get_localized_value(new_value, use_color_names)
-            return messages.TEXT_ATTRIBUTE_OFF % localized_italic
+            return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_value("italic", use_color_names)
 
         if self in (AXTextAttribute.UNDERLINE, AXTextAttribute.STRIKETHROUGH):
             if self.value_is_default(new_value):

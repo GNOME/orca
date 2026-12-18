@@ -327,16 +327,10 @@ class SpellCheckPresenter:
 
         return None
 
-    def _get_misspelled_word(self) -> str:
-        """Returns the misspelled word."""
+    def _get_misspelled_word(self, text: str) -> str:
+        """Returns the misspelled word from the error widget's text or name."""
 
-        if self._widgets is None:
-            return ""
-
-        text = AXText.get_all_text(self._widgets.error_widget) or AXObject.get_name(
-            self._widgets.error_widget,
-        )
-        if not text:
+        if not text or self._widgets is None:
             return ""
 
         # For most apps, the error widget text/name contains only the misspelled word.
@@ -521,12 +515,11 @@ class SpellCheckPresenter:
             return self._present_completion_message()
 
         # Check full error widget text first - if it changed, we have a new error
-        error_widget_text = AXText.get_all_text(self._widgets.error_widget) or AXObject.get_name(
-            self._widgets.error_widget,
-        )
+        error_text = AXText.get_all_text(self._widgets.error_widget)
+        error_widget_text = error_text or AXObject.get_name(self._widgets.error_widget)
         error_text_changed = error_widget_text != self._state.error_widget_text
 
-        current_word = self._get_misspelled_word()
+        current_word = self._get_misspelled_word(error_widget_text)
         if not current_word:
             msg = "SPELL CHECK PRESENTER: No current error word"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -560,7 +553,7 @@ class SpellCheckPresenter:
         msg = "SPELL CHECK PRESENTER: Error changed; presenting"
         debug.print_message(debug.LEVEL_INFO, msg, True)
         self._state.last_presented_suggestion = None
-        self.present_error_details()
+        self._present_error_details(current_word, error_text)
         self._state.error_widget_text = error_widget_text
         self._state.context_line = current_context_line
         return True
@@ -592,20 +585,10 @@ class SpellCheckPresenter:
             self._script.update_braille(self._widgets.change_to_entry)
         return True
 
-    def _present_context(self) -> bool:
-        """Presents the context/surrounding content of the misspelled word."""
+    def _present_context(self, word: str, error_text: str) -> bool:
+        """Presents the context of the misspelled word."""
 
-        if self._widgets is None:
-            return False
-
-        word = self._get_misspelled_word()
-        if not word:
-            return False
-
-        if self._script is None:
-            return False
-
-        string = self._get_context_string(word)
+        string = self._get_context_string(word, error_text)
         if not string:
             return False
 
@@ -613,13 +596,12 @@ class SpellCheckPresenter:
         presentation_manager.get_manager().speak_message(msg)
         return True
 
-    def _get_context_string(self, word: str) -> str:
+    def _get_context_string(self, word: str, error_text: str) -> str:
         """Returns the context string containing the misspelled word."""
 
         if self._widgets is None:
             return ""
 
-        error_text = AXText.get_all_text(self._widgets.error_widget)
         if error_text and word in error_text and len(error_text.split()) > 1:
             tokens: list[str | int] = ["SPELL CHECK PRESENTER: Using error widget text as context"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -679,31 +661,26 @@ class SpellCheckPresenter:
         if script is not None:
             self._script = script
 
+        return self._present_error_details(detailed=detailed)
+
+    def _present_error_details(
+        self, word: str = "", error_text: str = "", detailed: bool = False
+    ) -> bool:
+        """Presents the error, reusing the text and word if we just checked for a change."""
+
         if self._is_complete():
             msg = "SPELL CHECK PRESENTER: Not presenting error details: spellcheck is complete"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        if self._present_mistake(detailed):
-            self._present_suggestion(detailed)
-            if detailed or self.get_present_context():
-                self._present_context()
-            return True
-
-        return False
-
-    def _present_mistake(self, detailed: bool = False) -> bool:
-        """Presents the misspelled word."""
-
-        if self._widgets is None:
-            msg = "SPELL CHECK PRESENTER: Not presenting mistake: spellcheck is not active"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+        if self._widgets is None or self._script is None:
             return False
 
-        if self._script is None:
-            return False
-
-        word = self._get_misspelled_word()
+        if not word:
+            error_text = AXText.get_all_text(self._widgets.error_widget)
+            word = self._get_misspelled_word(
+                error_text or AXObject.get_name(self._widgets.error_widget)
+            )
         if not word:
             msg = "SPELL CHECK PRESENTER: Not presenting mistake: misspelled word not found"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -714,6 +691,9 @@ class SpellCheckPresenter:
         if detailed or self.get_spell_error():
             presentation_manager.get_manager().spell_item(word)
 
+        self._present_suggestion(detailed)
+        if detailed or self.get_present_context():
+            self._present_context(word, error_text)
         return True
 
     def _present_suggestion(self, detailed: bool = False) -> bool:

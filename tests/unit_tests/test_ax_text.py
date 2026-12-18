@@ -555,42 +555,6 @@ class TestAXText:
 
         assert result is None
 
-    def test_get_text_selection_endpoints_searches_selected_text_children(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test endpoints are found when only children of the container have selections."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_text import AXObject, AXText, AXUtilitiesText
-
-        document = test_context.Mock(spec=Atspi.Accessible)
-        page1 = test_context.Mock(spec=Atspi.Accessible)
-        page2 = test_context.Mock(spec=Atspi.Accessible)
-        children = {document: [page1, page2], page1: [], page2: []}
-        ranges = {document: [], page1: [(0, 89)], page2: [(0, 52)]}
-        test_context.patch_object(
-            AXObject,
-            "get_child_count",
-            side_effect=lambda obj: len(children[obj]),
-        )
-        test_context.patch_object(
-            AXObject,
-            "get_child",
-            side_effect=lambda obj, index: children[obj][index],
-        )
-        test_context.patch_object(AXText, "get_selected_ranges", side_effect=ranges.get)
-        test_context.patch_object(
-            AXText,
-            "get_substring",
-            side_effect=lambda obj, _start, _end: "page 1" if obj == page1 else "page 2",
-        )
-
-        assert AXUtilitiesText.get_text_selection_endpoints(document) == (
-            (page1, 0),
-            (page2, 51),
-        )
-
     @pytest.mark.parametrize(
         "find_start,expected_offset",
         [

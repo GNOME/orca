@@ -2543,8 +2543,10 @@ class AXUtilitiesRole:
             return False
 
         attrs = AXObject.get_attributes_dict(obj)
-        xml_roles = AXUtilitiesRole._get_xml_roles(obj)
-        if attrs.get("text-input-type") == "search" or "searchbox" in xml_roles:
+        if (
+            attrs.get("text-input-type") == "search"
+            or "searchbox" in attrs.get("xml-roles", "").split()
+        ):
             return True
 
         ax_id = AXObject.get_accessible_id(obj) or ""

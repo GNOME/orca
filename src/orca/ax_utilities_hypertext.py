@@ -169,7 +169,8 @@ class AXUtilitiesHypertext:
         )
 
         if not AXObject.supports_text(root):
-            if not AXObject.get_child_count(root):
+            child_count = AXObject.get_child_count(root)
+            if not child_count:
                 if (
                     unexpanded_objects is not None
                     and (start is None or (start[1] == 0 and include_start))
@@ -181,7 +182,7 @@ class AXUtilitiesHypertext:
             last = (
                 AXObject.get_index_in_parent(end_child)
                 if end_child is not None
-                else AXObject.get_child_count(root) - 1
+                else child_count - 1
             )
             return AXUtilitiesHypertext._join_expanded_parts(
                 [
@@ -197,7 +198,7 @@ class AXUtilitiesHypertext:
                         True,
                     )
                     for index in range(first, last + 1)
-                    if (child := AXObject.get_child(root, index)) is not None
+                    if (child := AXObject.get_child(root, index, child_count)) is not None
                 ]
             )
 
@@ -684,7 +685,7 @@ class AXUtilitiesHypertext:
 
         if (count := AXObject.get_child_count(obj)) and not policy.treat_as_whole(obj, offset):
             return AXUtilitiesHypertext._find_context(
-                AXObject.get_child(obj, count - 1 if previous else 0), -1, policy, previous
+                AXObject.get_child(obj, count - 1 if previous else 0, count), -1, policy, previous
             )
         if offset < 0 and not policy.is_text_block_element(obj):
             return obj, 0
@@ -737,8 +738,7 @@ class AXUtilitiesHypertext:
             if policy.treat_as_text_object(parent):
                 start = AXHypertext.get_link_start_offset(obj)
                 end = AXHypertext.get_link_end_offset(obj)
-                length = AXText.get_character_count(parent)
-                if start + 1 == end and 0 <= start < end <= length:
+                if start + 1 == end and 0 <= start < end <= AXText.get_character_count(parent):
                     return AXUtilitiesHypertext._find_context(parent, start, policy, previous)
 
             sibling = (

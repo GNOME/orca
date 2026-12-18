@@ -718,16 +718,16 @@ class Script(script.Script):
             return True
 
         focus = focus_manager.get_manager().get_locus_of_focus()
+        if AXUtilities.is_combo_box(event.source) and event.source == focus:
+            self.present_object(event.source, reason=PresentationReason.STATE_CHANGE)
+            return True
+
         mouse_item = mouse_presenter.get_presenter().get_current_item()
         child = AXUtilities.get_selected_child_for_focus(
             event.source,
             focus,
             lambda c: c == mouse_item or AXUtilities.is_layout_only(c),
         )
-        if AXUtilities.is_combo_box(event.source) and event.source == focus:
-            self.present_object(event.source, reason=PresentationReason.STATE_CHANGE)
-            return True
-
         if child is not None:
             if AXUtilities.is_page_tab(child) and not AXUtilities.is_focused(child):
                 self.present_object(child, generate_braille=False)
