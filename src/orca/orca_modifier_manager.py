@@ -396,10 +396,10 @@ class OrcaModifierManager:
         ax_device_manager.get_manager().unmap_all_modifiers()
 
     def _restore_original_xkbcomp(self) -> None:
-        """Restores the original xkbcomp keymap."""
+        """Restores the original xkbcomp keymap if we changed it."""
 
-        if not self._original_xmodmap:
-            msg = "ORCA MODIFIER MANAGER: No stored xmodmap found"
+        if not self._caps_lock_cleared or not self._original_xmodmap:
+            msg = "ORCA MODIFIER MANAGER: No changed xmodmap to restore"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return
 

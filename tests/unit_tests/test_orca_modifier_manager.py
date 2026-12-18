@@ -717,6 +717,7 @@ class TestOrcaModifierManager:
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifiers_are_set = True
         manager._pressed_modifiers.add(118)
+        manager._caps_lock_cleared = True
         if has_xmodmap:
             test_context.patch("os.environ", new={"DISPLAY": ":0"})
             manager._original_xmodmap = b"original_xmodmap_content"

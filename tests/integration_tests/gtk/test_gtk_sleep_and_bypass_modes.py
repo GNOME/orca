@@ -22,6 +22,8 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -37,6 +39,14 @@ _SLEEP_MODE_MODIFIERS = [
     keyboard.KEYSYM_ALT_L,
     keyboard.KEYSYM_CONTROL_L,
 ]
+_RUSSIAN_KEYMAP = b"""
+xkb_keymap {
+    xkb_keycodes { include "evdev+aliases(qwerty)" };
+    xkb_types { include "complete" };
+    xkb_compatibility { include "complete" };
+    xkb_symbols { include "pc+ru+us:2+inet(evdev)" };
+};
+"""
 
 
 def _toggle_sleep_mode(session: NativeAppSession) -> list[str]:
@@ -93,3 +103,30 @@ def test_toggle_bypass_mode_for_application(gtk_text_view: NativeAppSession) -> 
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Verbosity level: brief"]
     assert brailled[-1].full == "Verbosity level: brief"
+
+
+@pytest.mark.native_app
+def test_sleep_mode_keeps_keymap_loaded_by_another_client(gtk_text_view: NativeAppSession) -> None:
+    """With the desktop layout, a keymap loaded after Orca started stays after sleep mode."""
+
+    display = os.environ.get("ORCA_TEST_XVFB_DISPLAY")
+    if not display or display != os.environ.get("DISPLAY"):
+        pytest.fail("This test requires the integration wrapper's Xvfb display.")
+
+    session = gtk_text_view
+    helpers.move_to_bottom(session)
+    original = subprocess.check_output(["xkbcomp", display, "-"], timeout=5)
+    try:
+        subprocess.run(
+            ["xkbcomp", "-w0", "-", display], input=_RUSSIAN_KEYMAP, check=True, timeout=5
+        )
+        assert _toggle_sleep_mode(session) == ["Sleep mode enabled for OrcaTextView."]
+        assert _toggle_sleep_mode(session) == ["Sleep mode disabled for OrcaTextView."]
+        keyboard.tap_key(keyboard.KEYSYM_V)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["\u043c"]
+        assert brailled[-1] == helpers.BrailleLine(
+            12, "Last line.\u043c $l", "Last line.\u043c $l", "\x00" * 14
+        )
+    finally:
+        subprocess.run(["xkbcomp", "-w0", "-", display], input=original, check=True, timeout=5)
