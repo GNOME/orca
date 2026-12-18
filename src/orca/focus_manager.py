@@ -478,12 +478,10 @@ class FocusManager:
 
         # We save the offset for text objects because some apps and toolkits emit caret-moved events
         # immediately after a text object gains focus, even though the caret has not actually moved.
-        # TODO - JD: We should consider making this part of `save_object_info_for_events()` for the
-        # motivation described above. However, we need to audit callers that set/get the position
-        # before doing so.
-        self.set_last_cursor_position(obj, AXText.get_caret_offset(obj))
+        offset = AXText.get_caret_offset(obj)
+        self.set_last_cursor_position(obj, offset)
         AXUtilities.update_cached_selected_text(obj)
-        AXUtilities.update_cached_text_attributes(obj)
+        AXUtilities.update_cached_text_attributes(obj, offset)
 
         # We save additional information about the object for events that were received at the same
         # time as the prioritized focus-change event so we don't double-present aspects about obj.
