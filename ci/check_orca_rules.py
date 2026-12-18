@@ -484,6 +484,105 @@ class TypeAnnotations(Rule):
         return any(TypeAnnotations._uses_any(part) for part in ast.walk(expression))
 
 
+class FunctionNames(Rule):
+    """Checks names against the return type and simple attribute access."""
+
+    _PREDICATES = ("is_", "has_", "can_", "should_", "supports_")
+    _ITERATORS = ("Iterator", "Generator", "AsyncIterator", "AsyncGenerator")
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports functions whose names disagree with their signatures or bodies."""
+
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if node.name.startswith("__") or node.returns is None:
+                continue
+            problem = FunctionNames._problem(node)
+            if problem:
+                yield node.lineno, f"{node.name} {problem}"
+
+    @staticmethod
+    def _problem(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
+        """Returns the naming problem, if any."""
+
+        name = node.name.removeprefix("_")
+        result = FunctionNames._type_name(node.returns)
+        if name.startswith(FunctionNames._PREDICATES):
+            if result not in ("bool", "TypeGuard", "TypeIs"):
+                return "should return a boolean"
+            return ""
+
+        if name.startswith("get_") and result == "None":
+            return "should return a value"
+        if name.startswith("iter_") and result not in FunctionNames._ITERATORS:
+            return "should return an iterator"
+        if result in FunctionNames._ITERATORS and not name.startswith("iter_"):
+            if not any(
+                FunctionNames._type_name(d) in ("contextmanager", "asynccontextmanager")
+                for d in node.decorator_list
+            ):
+                return "should start with iter_ or _iter_"
+
+        if node.decorator_list:
+            return ""
+        body = node.body[1:] if ast.get_docstring(node) is not None else node.body
+        if len(body) != 1:
+            return ""
+        statement = body[0]
+        if (
+            isinstance(statement, ast.Return)
+            and result != "bool"
+            and not name.startswith("get_")
+            and FunctionNames._is_private_field(statement.value)
+        ):
+            return "should start with get_ or _get_"
+        if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
+            if (
+                not name.startswith(("set_", "update_"))
+                and FunctionNames._is_private_field(statement.targets[0])
+                and isinstance(statement.value, ast.Name)
+                and any(
+                    arg.arg == statement.value.id
+                    for arg in (*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs)
+                )
+            ):
+                return "should start with set_ or _set_"
+        return ""
+
+    @staticmethod
+    def _type_name(expr: ast.expr | None) -> str:
+        """Returns the unqualified name of a type or decorator."""
+
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+            try:
+                expr = ast.parse(expr.value, mode="eval").body
+            except SyntaxError:
+                return ""
+        if isinstance(expr, ast.Subscript):
+            expr = expr.value
+        if isinstance(expr, ast.Name):
+            return expr.id
+        if isinstance(expr, ast.Attribute):
+            return expr.attr
+        if isinstance(expr, ast.Constant) and expr.value is None:
+            return "None"
+        return ""
+
+    @staticmethod
+    def _is_private_field(expr: ast.expr | None) -> bool:
+        """Returns True for a reference to a private instance variable."""
+
+        return (
+            isinstance(expr, ast.Attribute)
+            and isinstance(expr.value, ast.Name)
+            and expr.value.id == "self"
+            and expr.attr.startswith("_")
+            and not expr.attr.startswith("__")
+        )
+
+
 class Checker:
     """Runs every rule over the files it is given."""
 
@@ -492,6 +591,7 @@ class Checker:
         """Returns all the rules to be checked."""
 
         return {
+            "function-names": FunctionNames,
             "imports-outside-top-level": ImportsOutsideTopLevel,
             "print-message-arguments": PrintMessageArguments,
             "print-tokens-items": PrintTokensItems,
@@ -508,7 +608,7 @@ class Checker:
         tree = ast.parse(source)
         found = set()
         for name, rule in Checker.rules().items():
-            if path.endswith((".py.in", ".pyi")) and rule is not TypeAnnotations:
+            if path.endswith((".py.in", ".pyi")) and rule not in (TypeAnnotations, FunctionNames):
                 continue
             breaks = [
                 (line, description)
