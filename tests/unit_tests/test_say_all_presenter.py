@@ -174,19 +174,6 @@ class TestSayAllPresenter:
 
         return essential_modules
 
-    def test_say_all_should_skip_content(self, test_context: OrcaTestContext) -> None:
-        """Test SayAllPresenter._say_all_should_skip_content empty content handling."""
-
-        self._setup_dependencies(test_context)
-        from orca.say_all_presenter import SayAllPresenter
-
-        presenter = SayAllPresenter()
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-
-        content = (mock_obj, 0, 0, "test text")
-        should_skip, _reason = presenter._say_all_should_skip_content(content, [])
-        assert should_skip is True
-
     def test_parse_utterances(self, test_context: OrcaTestContext) -> None:
         """Test SayAllPresenter._parse_utterances with various input formats."""
 

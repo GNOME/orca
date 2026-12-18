@@ -727,17 +727,17 @@ class AXUtilities:
         return AXUtilitiesObject.find_descendant(obj, AXUtilitiesRole.is_text_input)
 
     @staticmethod
-    def _is_layout_only_layered_pane(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_layered_pane(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this layered pane is layout-only."""
 
         if AXUtilitiesObject.find_ancestor(obj, AXUtilitiesRole.is_desktop_frame) is not None:
             return True, "is inside desktop frame"
         if not AXObject.supports_selection(obj) and not AXUtilitiesState.is_focusable(obj):
-            return AXUtilities._is_layout_only_panel(obj)
+            return AXUtilities._get_layout_decision_for_panel(obj)
         return False, ""
 
     @staticmethod
-    def _is_layout_only_menu_or_list(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_menu_or_list(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this menu or list in a combo box is layout-only."""
 
         if AXUtilities.is_combo_box_descendant(obj):
@@ -745,7 +745,7 @@ class AXUtilities:
         return False, ""
 
     @staticmethod
-    def _is_layout_only_group(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_group(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this group is layout-only."""
 
         if not AXUtilities.has_explicit_name(obj):
@@ -753,7 +753,7 @@ class AXUtilities:
         return False, ""
 
     @staticmethod
-    def _is_layout_only_panel(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_panel(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this panel or grouping is layout-only."""
 
         name = AXObject.get_name(obj)
@@ -780,7 +780,7 @@ class AXUtilities:
         return False, ""
 
     @staticmethod
-    def _is_layout_only_section(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_section(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this section or document is layout-only."""
 
         if AXUtilitiesState.is_focusable(obj):
@@ -792,7 +792,7 @@ class AXUtilities:
         return True, "is not interactive"
 
     @staticmethod
-    def _is_layout_only_toolbar(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_toolbar(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this toolbar is layout-only."""
 
         if AXUtilitiesRole.is_page_tab_list(AXObject.get_child(obj, 0)):
@@ -800,7 +800,7 @@ class AXUtilities:
         return False, ""
 
     @staticmethod
-    def _is_layout_only_table(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_table(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this table is layout-only."""
 
         if AXUtilitiesTable.is_layout_table(obj):
@@ -808,7 +808,7 @@ class AXUtilities:
         return False, ""
 
     @staticmethod
-    def _is_layout_only_table_row(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_table_row(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this table row is layout-only."""
 
         state_set = AXObject.get_state_set(obj)
@@ -823,7 +823,7 @@ class AXUtilities:
         return True, "is not focusable, selectable, or expandable and lacks explicit name"
 
     @staticmethod
-    def _is_layout_only_table_cell(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision_for_table_cell(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True with reason if this table cell is layout-only."""
 
         state_set = AXObject.get_state_set(obj)
@@ -841,7 +841,7 @@ class AXUtilities:
         return False, ""
 
     @staticmethod
-    def _is_layout_only(obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_layout_decision(obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns True and a string reason if obj is believed to serve only for layout."""
 
         role = AXObject.get_role(obj)
@@ -850,25 +850,25 @@ class AXUtilities:
 
         result, reason = False, ""
         if AXUtilitiesRole.is_layered_pane(obj, role):
-            result, reason = AXUtilities._is_layout_only_layered_pane(obj)
+            result, reason = AXUtilities._get_layout_decision_for_layered_pane(obj)
         elif AXUtilitiesRole.is_menu(obj, role) or AXUtilitiesRole.is_list(obj, role):
-            result, reason = AXUtilities._is_layout_only_menu_or_list(obj)
+            result, reason = AXUtilities._get_layout_decision_for_menu_or_list(obj)
         elif AXUtilitiesRole.is_group(obj, role):
-            result, reason = AXUtilities._is_layout_only_group(obj)
+            result, reason = AXUtilities._get_layout_decision_for_group(obj)
         elif AXUtilitiesRole.is_panel(obj, role) or AXUtilitiesRole.is_grouping(obj, role):
-            result, reason = AXUtilities._is_layout_only_panel(obj)
+            result, reason = AXUtilities._get_layout_decision_for_panel(obj)
         elif AXUtilities.is_embedded_document_frame(obj):
             result, reason = False, "is an embedded document frame"
         elif AXUtilitiesRole.is_section(obj, role) or AXUtilitiesRole.is_document(obj, role):
-            result, reason = AXUtilities._is_layout_only_section(obj)
+            result, reason = AXUtilities._get_layout_decision_for_section(obj)
         elif AXUtilitiesRole.is_tool_bar(obj):
-            result, reason = AXUtilities._is_layout_only_toolbar(obj)
+            result, reason = AXUtilities._get_layout_decision_for_toolbar(obj)
         elif AXUtilitiesRole.is_table(obj, role):
-            result, reason = AXUtilities._is_layout_only_table(obj)
+            result, reason = AXUtilities._get_layout_decision_for_table(obj)
         elif AXUtilitiesRole.is_table_row(obj):
-            result, reason = AXUtilities._is_layout_only_table_row(obj)
+            result, reason = AXUtilities._get_layout_decision_for_table_row(obj)
         elif AXUtilitiesRole.is_table_cell(obj, role):
-            result, reason = AXUtilities._is_layout_only_table_cell(obj)
+            result, reason = AXUtilities._get_layout_decision_for_table_cell(obj)
         return result, reason
 
     @staticmethod
@@ -877,7 +877,7 @@ class AXUtilities:
 
         cached = AXUtilities._CACHE.get_layout_only(obj)
         if cached is None:
-            result, reason = AXUtilities._is_layout_only(obj)
+            result, reason = AXUtilities._get_layout_decision(obj)
             AXUtilities._CACHE.set_layout_only(obj, (result, reason))
         else:
             result, reason = cached

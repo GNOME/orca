@@ -180,3 +180,24 @@ def test_caret_movement_at_the_prompt(terminal_shell: NativeAppSession) -> None:
         spoken, brailled = helpers.capture(session)
         assert spoken == [expected]
         assert brailled[-1] == helpers.BrailleLine(cursor, "$ ab", "$ ab", "\x00" * 4)
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    terminal.selected_toolkit() == "konsole",
+    reason="Konsole inserts an extra newline (https://bugs.kde.org/show_bug.cgi?id=528940)",
+    raises=AssertionError,
+    strict=True,
+)
+def test_insert_last_argument(terminal_shell: NativeAppSession) -> None:
+    """Alt+Period presents the last argument of the previous command."""
+
+    session = terminal_shell
+    terminal_helpers.settle(session)
+    terminal_helpers.type_text("echo x\n")
+    terminal_helpers.settle(session)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], ord("."))
+    assert helpers.capture(session, wait_async=True) == (
+        ["x"],
+        [helpers.BrailleLine(4, "$ x", "$ x", "\x00" * 3)],
+    )

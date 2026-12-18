@@ -164,7 +164,7 @@ class SayAllPresenter(Extension):
 
         focus_manager.get_manager().emit_region_changed(obj, mode=ActivePresentationMode.SAY_ALL)
         speech_presenter.get_presenter().say_all(
-            self._say_all_iter(obj, offset),
+            self._iter_say_all_contexts(obj, offset),
             self._progress_callback,
         )
         return True
@@ -239,12 +239,12 @@ class SayAllPresenter(Extension):
                 voices.append(u)
         return elements, voices
 
-    def _say_all_should_skip_content(
+    def _get_content_skip_decision(
         self,
         content: tuple[Atspi.Accessible, int, int, str],
         contents: list[tuple[Atspi.Accessible, int, int, str]],  # pylint: disable=unused-argument
     ) -> tuple[bool, str]:
-        """Returns True if content should be skipped during say-all iteration."""
+        """Returns whether Say All should skip this content and the reason."""
 
         obj, start_offset, end_offset, _text = content
         if start_offset == end_offset:
@@ -324,7 +324,7 @@ class SayAllPresenter(Extension):
         first_obj, first_start, last_end = None, 0, 0
         for content in contents:
             content_obj, start, end, _text = content
-            skip, _reason = self._say_all_should_skip_content(content, contents)
+            skip, _reason = self._get_content_skip_decision(content, contents)
             if skip:
                 continue
             expanded = AXUtilities.expand_eocs(content_obj, start, end)
@@ -363,7 +363,7 @@ class SayAllPresenter(Extension):
         )
         return context, ACSS()
 
-    def _generate_speech_contexts(
+    def _iter_speech_contexts(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
         next_obj: Atspi.Accessible | None = None,
@@ -389,7 +389,7 @@ class SayAllPresenter(Extension):
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-            skip, reason = self._say_all_should_skip_content(content, contents)
+            skip, reason = self._get_content_skip_decision(content, contents)
             if skip:
                 tokens = ["SAY ALL PRESENTER: Skipping content -", reason, "."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -451,14 +451,14 @@ class SayAllPresenter(Extension):
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 yield context, voice
 
-    def _say_all_iter(
+    def _iter_say_all_contexts(
         self,
         obj: Atspi.Accessible,
         offset: int | None = None,
     ) -> Generator[tuple[speechserver.SayAllContext, ACSS], None, None]:
         """A generator used by Say All."""
 
-        assert self._script is not None, "Script must be set before calling _say_all_iter."
+        assert self._script is not None, "Script must be set before calling _iter_say_all_contexts."
 
         self._prior_obj = obj
         say_all_by_sentence = self.get_style() == "sentence"
@@ -513,7 +513,7 @@ class SayAllPresenter(Extension):
                 if (result := self._build_displayed_text_context(filtered)) is not None:
                     yield result
             else:
-                yield from self._generate_speech_contexts(filtered, next_obj)
+                yield from self._iter_speech_contexts(filtered, next_obj)
 
             obj, offset = self._advance_to_next(next_obj, next_offset, restrict_to)
 

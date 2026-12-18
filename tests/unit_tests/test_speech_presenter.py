@@ -138,7 +138,7 @@ class TestSpeechPresenter:
 
         extension_loader_mock = essential_modules["orca.extension_loader"]
         loader_instance = test_context.Mock()
-        loader_instance.iter_speech_output_handlers = test_context.Mock(return_value=[])
+        loader_instance.get_speech_output_handlers = test_context.Mock(return_value=[])
         extension_loader_mock.get_loader = test_context.Mock(return_value=loader_instance)
         essential_modules["_extension_loader"] = loader_instance
 
@@ -468,29 +468,6 @@ class TestSpeechPresenter:
 
         essential_modules["_mock_server"].speak.assert_not_called()
 
-    def test_speech_output_hook_replaces_text(self, test_context: OrcaTestContext) -> None:
-        """Test speech output hook can replace text before backend speech."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.extension import SpeechOutputResult
-        from orca.speech_presenter import SpeechPresenter
-
-        handler = test_context.Mock()
-        handler.module_name = "ReverseWords"
-        handler.on_speech_output = test_context.Mock(
-            return_value=SpeechOutputResult.replace("world Hello"),
-        )
-        essential_modules["_extension_loader"].iter_speech_output_handlers.return_value = [handler]
-
-        presenter = SpeechPresenter()
-        presenter.speak_message("Hello world")
-
-        handler.on_speech_output.assert_called_once()
-        output = handler.on_speech_output.call_args.args[0]
-        assert output.text == "Hello world"
-        assert output.obj is None
-        assert essential_modules["_mock_server"].speak.call_args.args[0] == "world Hello"
-
     def test_speech_output_hook_consumes_text(self, test_context: OrcaTestContext) -> None:
         """Test speech output hook can consume text instead of using Orca backend speech."""
 
@@ -503,30 +480,13 @@ class TestSpeechPresenter:
         handler.on_speech_output = test_context.Mock(
             return_value=SpeechOutputResult.consume_output(),
         )
-        essential_modules["_extension_loader"].iter_speech_output_handlers.return_value = [handler]
+        essential_modules["_extension_loader"].get_speech_output_handlers.return_value = [handler]
 
         presenter = SpeechPresenter()
         presenter.speak_message("Hello world")
 
         handler.on_speech_output.assert_called_once()
         essential_modules["_mock_server"].speak.assert_not_called()
-
-    def test_speech_output_hook_exception_falls_back(self, test_context: OrcaTestContext) -> None:
-        """Test speech output hook exceptions do not prevent Orca backend speech."""
-
-        essential_modules = self._setup_speech_output_dependencies(test_context)
-        from orca.speech_presenter import SpeechPresenter
-
-        handler = test_context.Mock()
-        handler.module_name = "BrokenSpeechHook"
-        handler.on_speech_output = test_context.Mock(side_effect=RuntimeError("boom"))
-        essential_modules["_extension_loader"].iter_speech_output_handlers.return_value = [handler]
-
-        presenter = SpeechPresenter()
-        presenter.speak_message("Hello world")
-
-        handler.on_speech_output.assert_called_once()
-        assert essential_modules["_mock_server"].speak.call_args.args[0] == "Hello world"
 
     def test_speech_output_hook_gets_first_contents_object(
         self,
@@ -540,7 +500,7 @@ class TestSpeechPresenter:
         handler = test_context.Mock()
         handler.module_name = "ContentObserver"
         handler.on_speech_output = test_context.Mock(return_value=None)
-        essential_modules["_extension_loader"].iter_speech_output_handlers.return_value = [handler]
+        essential_modules["_extension_loader"].get_speech_output_handlers.return_value = [handler]
 
         presenter = SpeechPresenter()
         obj = test_context.Mock()

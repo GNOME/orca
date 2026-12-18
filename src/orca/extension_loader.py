@@ -222,7 +222,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         disabled = self.get_disabled_extensions()
         result: list[UserExtensionInfo] = []
 
-        for filename, filepath, is_package in self._iter_extension_sources(extensions_dir):
+        for filename, filepath, is_package in self._get_extension_sources(extensions_dir):
             metadata = self.get_metadata(filepath)
             file_hash = self._compute_hash(filepath)
             approved_hash = approved.get(filename)
@@ -297,7 +297,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         approved = self.get_approved_extensions()
         disabled = self.get_disabled_extensions()
 
-        for filename, filepath, _is_package in self._iter_extension_sources(extensions_dir):
+        for filename, filepath, _is_package in self._get_extension_sources(extensions_dir):
             extension = self._load_user_extension(filename, filepath, approved, disabled)
             if extension is None:
                 continue
@@ -317,7 +317,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             return None
 
         source = None
-        for filename, filepath, _is_package in self._iter_extension_sources(extensions_dir):
+        for filename, filepath, _is_package in self._get_extension_sources(extensions_dir):
             if filename == source_id:
                 source = (filename, filepath)
                 break
@@ -542,7 +542,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         except Exception:  # pylint: disable=broad-exception-caught
             debug.print_exception(debug.LEVEL_WARNING)
 
-    def iter_speech_output_handlers(self) -> list[Extension]:
+    def get_speech_output_handlers(self) -> list[Extension]:
         """Returns enabled user extensions that can handle outgoing speech."""
 
         if not self._speech_output_handlers:
@@ -552,7 +552,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
         return [ext for ext in self._speech_output_handlers if ext.module_name not in disabled]
 
-    def iter_braille_output_handlers(self) -> list[Extension]:
+    def get_braille_output_handlers(self) -> list[Extension]:
         """Returns enabled user extensions that can handle outgoing braille."""
 
         if not self._braille_output_handlers:
@@ -789,7 +789,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         return filename.startswith(".") or filename.endswith((".pyc", ".pyo", "~"))
 
     @staticmethod
-    def _iter_extension_sources(extensions_dir: str) -> list[tuple[str, str, bool]]:
+    def _get_extension_sources(extensions_dir: str) -> list[tuple[str, str, bool]]:
         """Returns extension source ids, paths, and package flags."""
 
         sources: list[tuple[str, str, bool]] = []

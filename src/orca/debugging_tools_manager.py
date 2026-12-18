@@ -120,7 +120,7 @@ class DebuggingToolsManager(Extension):
         AXObject.clear_cache(app, recursive=True, reason="User request.")
         return True
 
-    def _get_running_applications_as_token_iter(
+    def _iter_running_application_tokens(
         self,
         is_command_line: bool,
     ) -> Generator[list[str | int], None, None]:
@@ -163,7 +163,7 @@ class DebuggingToolsManager(Extension):
         if level < debug.debugLevel and not is_command_line:
             return
 
-        for tokens in self._get_running_applications_as_token_iter(is_command_line):
+        for tokens in self._iter_running_application_tokens(is_command_line):
             if is_command_line:
                 print(" ".join(str(token) for token in tokens))  # noqa: T201
             else:

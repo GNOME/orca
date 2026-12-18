@@ -263,8 +263,8 @@ class EventManager:
         return priority
 
     # pylint: disable-next=too-many-return-statements
-    def _is_obsoleted_by(self, event: Atspi.Event, counter: int = -1) -> Atspi.Event | None:
-        """Returns the event which renders this one no longer worthy of being processed."""
+    def _is_obsolete(self, event: Atspi.Event, counter: int = -1) -> bool:
+        """Returns True if we no longer need to process this event."""
 
         event_type = event.type
         if event_type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
@@ -283,7 +283,7 @@ class EventManager:
                     ")",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                return event
+                return True
 
         # Focus gains have higher priority and already present the combo box's selection.
         if (
@@ -292,13 +292,13 @@ class EventManager:
             and event.source == focus_manager.get_manager().get_locus_of_focus()
             and AXUtilities.is_combo_box(event.source)
         ):
-            return event
+            return True
 
         event_is_skippable_sibling = event_type.startswith(EventManager._SKIPPABLE_SIBLING_PREFIXES)
         event_is_window = event_type.startswith(EventManager._SKIPPABLE_WINDOW_PREFIXES)
 
         if not event_is_skippable_sibling and not event_is_window:
-            return None
+            return False
 
         # A focus gain can arrive before or after its window loses activation.
         if event_is_skippable_sibling and self._deactivated_windows and event.detail1:
@@ -307,7 +307,7 @@ class EventManager:
             ):
                 tokens = ["EVENT MANAGER: Ignoring", event, "because its window lost activation"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                return event
+                return True
 
         def is_same(x: Atspi.Event) -> bool:
             return (
@@ -341,17 +341,17 @@ class EventManager:
             try:
                 events = list(reversed(self._event_queue.queue))
             except queue.Empty as error:
-                tokens = ["EVENT MANAGER: Exception in _is_obsoleted_by:", error]
+                tokens = ["EVENT MANAGER: Exception in _is_obsolete:", error]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 events = []
 
         for _priority, _counter, e, _script in events:
             if e == event:
-                return None
+                return False
             if is_same(e):
                 tokens = ["EVENT MANAGER:", event, "obsoleted by", e, "more recent duplicate"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                return e
+                return True
             if obsoletes_if_same_type_in_sibling(e):
                 tokens = [
                     "EVENT MANAGER:",
@@ -361,7 +361,7 @@ class EventManager:
                     "more recent event of same type from sibling",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                return e
+                return True
             if obsoletes_window_event(e):
                 tokens = [
                     "EVENT MANAGER:",
@@ -371,9 +371,9 @@ class EventManager:
                     "more recent window (de)activation event",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                return e
+                return True
 
-        return None
+        return False
 
     def _ignore_by_role(self, event: Atspi.Event, role: Atspi.Role) -> bool | None:
         """Returns True/False if the source role determines ignore, or None if inconclusive."""
@@ -1041,12 +1041,12 @@ class EventManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         return script
 
-    def _is_activatable_event(
+    def _get_script_activation_decision(
         self,
         event: Atspi.Event,
         script: default.Script | None = None,
     ) -> tuple[bool, str]:
-        """Determines if event should cause us to change the active script."""
+        """Returns whether to activate the script for this event and the reason."""
 
         if not event.source:
             return False, "event.source? What event.source??"
@@ -1066,11 +1066,11 @@ class EventManager:
         if script.force_script_activation(event):
             return True, "The script insists it should be activated for this event."
 
-        return self._is_activatable_by_event_type(event)
+        return self._get_activation_decision_for_event_type(event)
 
     @staticmethod
-    def _is_activatable_by_event_type(event: Atspi.Event) -> tuple[bool, str]:
-        """Determines if event type makes this an activatable event."""
+    def _get_activation_decision_for_event_type(event: Atspi.Event) -> tuple[bool, str]:
+        """Returns whether this event type warrants script activation and the reason."""
 
         event_type = event.type
 
@@ -1214,7 +1214,7 @@ class EventManager:
     def _process_object_event(self, event: Atspi.Event, counter: int = -1) -> None:
         """Handles all object events destined for scripts."""
 
-        if self._is_obsoleted_by(event, counter) or self._handle_early_event_processing(event):
+        if self._is_obsolete(event, counter) or self._handle_early_event_processing(event):
             return
 
         if debug.debugLevel <= debug.LEVEL_INFO:
@@ -1232,7 +1232,7 @@ class EventManager:
             return
 
         if script != active_script:
-            set_new_active_script, reason = self._is_activatable_event(event, script)
+            set_new_active_script, reason = self._get_script_activation_decision(event, script)
             tokens = [
                 "EVENT MANAGER: Change active script:",
                 set_new_active_script,

@@ -409,7 +409,7 @@ class DocumentPresenter(Extension):
         )
         caret_navigator.get_navigator().set_enabled_for_script(script, True)
 
-    def _is_focus_mode_widget_by_state(self, obj: Atspi.Accessible) -> tuple[bool, str]:
+    def _get_focus_mode_decision_by_state(self, obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns (True, reason) if obj's state makes it a focus mode widget."""
 
         if AXUtilities.is_editable(obj):
@@ -425,7 +425,7 @@ class DocumentPresenter(Extension):
 
         return False, ""
 
-    def _is_focus_mode_widget_by_role(
+    def _get_focus_mode_decision_by_role(
         self,
         script: default.Script,
         obj: Atspi.Accessible,
@@ -480,7 +480,7 @@ class DocumentPresenter(Extension):
 
         return None, ""
 
-    def _is_focus_mode_widget_by_ancestry(
+    def _get_focus_mode_decision_by_ancestry(
         self,
         script: default.Script,
         obj: Atspi.Accessible,
@@ -503,11 +503,11 @@ class DocumentPresenter(Extension):
     def is_focus_mode_widget(self, script: default.Script, obj: Atspi.Accessible) -> bool:
         """Returns True if obj should be interacted with in focus mode."""
 
-        result, reason = self._is_focus_mode_widget_by_state(obj)
+        result, reason = self._get_focus_mode_decision_by_state(obj)
         if not result:
-            role_result, reason = self._is_focus_mode_widget_by_role(script, obj)
+            role_result, reason = self._get_focus_mode_decision_by_role(script, obj)
             if role_result is None:
-                result, reason = self._is_focus_mode_widget_by_ancestry(script, obj)
+                result, reason = self._get_focus_mode_decision_by_ancestry(script, obj)
             else:
                 result = role_result
 
@@ -1150,7 +1150,7 @@ class DocumentPresenter(Extension):
 
         return False
 
-    def _navigation_prevents_focus_mode(
+    def _get_focus_mode_decision_by_navigation(
         self,
         script: default.Script,
         obj: Atspi.Accessible,
@@ -1208,7 +1208,7 @@ class DocumentPresenter(Extension):
         if prev_obj and AXObject.is_dead(prev_obj):
             prev_obj = None
 
-        nav_result, reason = self._navigation_prevents_focus_mode(script, obj, prev_obj)
+        nav_result, reason = self._get_focus_mode_decision_by_navigation(script, obj, prev_obj)
         if nav_result is not None:
             prefix = "Using" if nav_result else "Not using"
             tokens = ["DOCUMENT PRESENTER:", prefix, "focus mode:", reason]

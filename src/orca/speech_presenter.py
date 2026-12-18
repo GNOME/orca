@@ -1876,7 +1876,7 @@ class SpeechPresenter(Extension):
             elif kind == "key":
                 self._monitor.write_key_event(value)
 
-    def _monitor_is_writable(self) -> speech_monitor.SpeechMonitor | None:
+    def _get_writable_monitor(self) -> speech_monitor.SpeechMonitor | None:
         """Returns the monitor if it exists, is enabled, and doesn't have focus."""
 
         monitor = self._ensure_monitor()
@@ -1900,7 +1900,7 @@ class SpeechPresenter(Extension):
             return
 
         combined = " ".join(buffered)
-        monitor = self._monitor_is_writable()
+        monitor = self._get_writable_monitor()
         if monitor is not None:
             monitor.write_text(combined)
         self._append_to_history("text", combined)
@@ -1930,7 +1930,7 @@ class SpeechPresenter(Extension):
             self._group_buffer.append(text)
             return
 
-        monitor = self._monitor_is_writable()
+        monitor = self._get_writable_monitor()
         if monitor is not None:
             monitor.write_text(text)
         self._append_to_history("text", text)
@@ -1938,7 +1938,7 @@ class SpeechPresenter(Extension):
     def write_key_to_monitor(self, key_description: str) -> None:
         """Writes a key event to the speech monitor if active and not focused."""
 
-        monitor = self._monitor_is_writable()
+        monitor = self._get_writable_monitor()
         if monitor is not None:
             monitor.write_key_event(key_description)
         self._append_to_history("key", key_description)
@@ -1971,7 +1971,7 @@ class SpeechPresenter(Extension):
 
         # A zero-width no-break space is never speakable; Gecko interleaves it in emoji.
         text = text.replace("\ufeff", "")
-        handlers = extension_loader.get_loader().iter_speech_output_handlers()
+        handlers = extension_loader.get_loader().get_speech_output_handlers()
         if not handlers:
             return text, False
 

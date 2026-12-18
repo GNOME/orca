@@ -53,12 +53,12 @@ class Utilities(script_utilities.Utilities):
         super().__init__(script)
         self._calc_selected_cells: list[tuple[int, int]] = []
 
-    def is_cell_being_edited(self, obj: Atspi.Accessible) -> str | bool:
+    def is_cell_being_edited(self, obj: Atspi.Accessible) -> bool:
         """Returns True if obj is a cell being edited."""
 
         parent = AXObject.get_parent(obj)
         if AXUtilities.is_panel(parent) or AXUtilities.is_extended(parent):
-            return AXObject.get_name(parent)
+            return bool(AXObject.get_name(parent))
 
         return False
 

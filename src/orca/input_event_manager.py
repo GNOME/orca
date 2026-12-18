@@ -765,11 +765,11 @@ class InputEventManager:
         # avoid a circular import.
         return not mods & 1 << 8
 
-    def last_event_was_alt_modified(self) -> int:
+    def last_event_was_alt_modified(self) -> bool:
         """Returns True if the last event was alt-modified."""
 
         mods = self._last_key_and_modifiers()[-1]
-        return mods & 1 << Atspi.ModifierType.ALT
+        return bool(mods & 1 << Atspi.ModifierType.ALT)
 
     def last_event_was_backspace(self) -> bool:
         """Returns True if the last event is BackSpace."""
@@ -917,7 +917,7 @@ class InputEventManager:
             return True
         return False
 
-    def last_event_was_redo(self) -> int:
+    def last_event_was_redo(self) -> bool:
         """Returns True if the last event is believed to be the redo command."""
 
         string, mods = self._last_key_and_modifiers()
@@ -932,7 +932,8 @@ class InputEventManager:
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was redo"
             debug.print_message(debug.LEVEL_INFO, msg, True)
-        return rv
+            return True
+        return False
 
     def last_event_was_select_all(self) -> bool:
         """Returns True if the last event is believed to be the select all command."""

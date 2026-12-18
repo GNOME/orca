@@ -71,11 +71,38 @@ class Sample(Extension):
 """
 
 
+_OUTPUT_HOOKS = """
+    def on_speech_output(self, output):
+        from orca.extension import SpeechOutputResult
+
+        if output.text == "Delete button":
+            return SpeechOutputResult.replace("Remove")
+        if output.text == "Info button":
+            raise RuntimeError("Cannot handle this button")
+        return None
+
+    def on_braille_output(self, output):
+        from orca.extension import BrailleOutputResult
+
+        region = output.focused_region
+        if region is None or region not in output.regions:
+            return None
+        if region.string == "Delete button":
+            return BrailleOutputResult.replace("Remove")
+        if region.string == "Info button":
+            return BrailleOutputResult.consume_output()
+        return None
+"""
+
+
 @pytest.fixture
-def extensions(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+def extensions(
+    tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
+) -> Iterator[NativeAppSession]:
     """Opens the User Extensions page with one unapproved extension."""
 
-    with orca_fixtures.text_view_with_dconf(tmp_path_factory, extension=_EXTENSION) as session:
+    source = getattr(request, "param", _EXTENSION)
+    with orca_fixtures.text_view_with_dconf(tmp_path_factory, extension=source) as session:
         preferences_helpers.open_preferences(session)
         preferences_helpers.go_to_page(session, "User Extensions")
         yield session
@@ -140,6 +167,45 @@ def test_extension_approval(extensions: NativeAppSession) -> None:
     for button in ("Delete button", "Info button"):
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
         _check(session, [button], button)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_EXTENSION + _OUTPUT_HOOKS, id="hooks")], indirect=True
+)
+def test_extension_output_hooks(extensions: NativeAppSession) -> None:
+    """Shift+Tab presents the buttons as modified by the enabled extension."""
+
+    session = extensions
+    _approve(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    assert helpers.capture(session) == (
+        ["Remove"],
+        [helpers.BrailleLine(1, "Remove", "Remove", "\x00" * 6)],
+    )
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    text = "Settings button"
+    full = f"{_ROW} {text}"
+    assert helpers.capture(session) == (
+        [text],
+        [helpers.BrailleLine(1, full, text, "\x00" * len(full))],
+    )
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    assert helpers.capture(session) == (["Info button"], [])
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.capture(session)
+    for button in ("Info button", "Delete button"):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        full = f"{_ROW} {button}"
+        assert helpers.capture(session) == (
+            [button],
+            [helpers.BrailleLine(1, full, button, "\x00" * len(full))],
+        )
 
 
 @pytest.mark.native_app

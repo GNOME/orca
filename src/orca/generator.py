@@ -1551,7 +1551,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     ##################################### TABLE #####################################
 
-    def _get_is_nameless_toggle(self, obj: Atspi.Accessible) -> bool:
+    def _is_nameless_toggle(self, obj: Atspi.Accessible) -> bool:
         cached = Generator._CACHE.get_value(
             Generator._CACHE.IS_NAMELESS_TOGGLE,
             ax_cache_manager.get_object_key(obj),
@@ -1578,7 +1578,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         )
         return True
 
-    def _cells_to_present(self, obj: Atspi.Accessible) -> tuple[bool, list[Atspi.Accessible]]:
+    def _get_cells_to_present(self, obj: Atspi.Accessible) -> tuple[bool, list[Atspi.Accessible]]:
         """Returns whether obj's whole row is read, plus the cells to present for obj."""
 
         reading_row = (
@@ -1601,7 +1601,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     ) -> list[_Item]:
         """Stitches the per-cell results for obj into one presentation."""
 
-        reading_row, cells = self._cells_to_present(obj)
+        reading_row, cells = self._get_cells_to_present(obj)
 
         # A named, non-layout row is presented as the row itself, not as its cells.
         if reading_row:
@@ -1677,14 +1677,14 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     @log_generator_output
     def _generate_table_cell_column_header(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
-        if self._reading_row and not self._get_is_nameless_toggle(obj):
+        if self._reading_row and not self._is_nameless_toggle(obj):
             return []
 
         result: list[str | _TextItem] = []
         # Speech announces only changed headers (except nameless toggles); braille shows all.
         new_only = (
             self._mode is GeneratorMode.SPEECH
-            and not self._get_is_nameless_toggle(obj)
+            and not self._is_nameless_toggle(obj)
             and not self._is_where_am_i()
         )
         if new_only:
@@ -1696,7 +1696,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         if not text:
             return result
 
-        if not self._get_is_nameless_toggle(obj):
+        if not self._is_nameless_toggle(obj):
             role_string = self.get_localized_role_name(obj, role=Atspi.Role.COLUMN_HEADER)
             if self._mode is GeneratorMode.SPEECH:
                 if self._context.verbose and not self._is_where_am_i():

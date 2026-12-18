@@ -267,7 +267,7 @@ class TestDebuggingToolsManager:
         "test_method,scenario_data",
         [
             pytest.param(
-                "_get_running_applications_as_token_iter",
+                "_iter_running_application_tokens",
                 {
                     "is_command_line": True,
                     "app_count": 2,
@@ -277,7 +277,7 @@ class TestDebuggingToolsManager:
                 id="get_running_apps_cli",
             ),
             pytest.param(
-                "_get_running_applications_as_token_iter",
+                "_iter_running_application_tokens",
                 {
                     "is_command_line": False,
                     "app_count": 1,
@@ -300,7 +300,7 @@ class TestDebuggingToolsManager:
 
         manager = DebuggingToolsManager()
 
-        if test_method == "_get_running_applications_as_token_iter":
+        if test_method == "_iter_running_application_tokens":
             app_count = scenario_data["app_count"]
             test_apps = [test_context.Mock(spec=Atspi.Accessible) for _ in range(app_count)]
 
@@ -326,7 +326,7 @@ class TestDebuggingToolsManager:
             )
 
             result_list = list(
-                manager._get_running_applications_as_token_iter(
+                manager._iter_running_application_tokens(
                     is_command_line=scenario_data["is_command_line"],
                 ),
             )
@@ -360,7 +360,7 @@ class TestDebuggingToolsManager:
         expected_output = [["Header"], ["App", "1"], ["App", "2"]]
         mock_get_apps = test_context.patch_object(
             manager,
-            "_get_running_applications_as_token_iter",
+            "_iter_running_application_tokens",
             return_value=expected_output,
         )
 

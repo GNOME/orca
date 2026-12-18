@@ -811,7 +811,7 @@ class GSettingsRegistry:
             if writer is not None:
                 writer(key, value)
 
-    def _profile_paths(self, profile: str, include_apps: bool) -> Iterator[tuple[str, str]]:
+    def _iter_profile_paths(self, profile: str, include_apps: bool) -> Iterator[tuple[str, str]]:
         """Yields schema names and relative paths for the settings stored in a profile."""
 
         root = f"{GSETTINGS_PATH_PREFIX}{profile}/"
@@ -898,7 +898,7 @@ class GSettingsRegistry:
             try:
                 if self._list_dconf_directory(f"{GSETTINGS_PATH_PREFIX}{target}/"):
                     return False
-                for schema, path in self._profile_paths(source, copy_apps or rename):
+                for schema, path in self._iter_profile_paths(source, copy_apps or rename):
                     settings = self.get_settings(schema, source, path)
                     if settings is None:
                         return False
@@ -960,7 +960,7 @@ class GSettingsRegistry:
         Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
         saved = {}
         try:
-            for schema, path in self._profile_paths(profile, include_apps=True):
+            for schema, path in self._iter_profile_paths(profile, include_apps=True):
                 settings = self.get_settings(schema, profile, path)
                 if settings is None:
                     return False

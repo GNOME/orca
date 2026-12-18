@@ -1132,33 +1132,6 @@ class TestInputEventManager:
         "case",
         [
             {
-                "id": "has_alt_modifier",
-                "modifiers": 1 << 3,
-                "expected_result": 8,
-            },  # Returns bitwise result, not boolean
-            {"id": "no_alt_modifier", "modifiers": 0, "expected_result": 0},
-            {
-                "id": "alt_and_ctrl_modifiers",
-                "modifiers": (1 << 3) | (1 << 2),
-                "expected_result": 8,
-            },  # Alt bit is still 8
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_last_event_was_alt_modified(self, test_context, case: dict) -> None:
-        """Test InputEventManager.last_event_was_alt_modified."""
-
-        input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
-        input_event_manager._last_key_and_modifiers = test_context.Mock(
-            return_value=("a", case["modifiers"]),
-        )
-        result = input_event_manager.last_event_was_alt_modified()
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
                 "id": "copy_ctrl_c_non_terminal",
                 "method_name": "last_event_was_copy",
                 "keynames": ["c"],

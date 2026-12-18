@@ -423,7 +423,7 @@ class BraillePresenter(Extension):
             and (
                 braille.has_braille_device()
                 or self._output_recorder.is_open()
-                or bool(extension_loader.get_loader().iter_braille_output_handlers())
+                or bool(extension_loader.get_loader().get_braille_output_handlers())
             )
         )
         if not result:
@@ -727,7 +727,7 @@ class BraillePresenter(Extension):
     ) -> tuple[list[braille.Region], braille.Region | None, bool]:
         """Lets extensions observe, replace, or consume outgoing braille."""
 
-        handlers = extension_loader.get_loader().iter_braille_output_handlers()
+        handlers = extension_loader.get_loader().get_braille_output_handlers()
         if not handlers:
             return regions, focused_region, False
 

@@ -1698,7 +1698,7 @@ class BrailleGenerator(_Base):
 
         result = self._generate_state_checked_for_cell(obj)
         column_header = []
-        if self._get_is_nameless_toggle(obj):
+        if self._is_nameless_toggle(obj):
             column_header = self._generate_table_cell_column_header(obj)
         text = self._as_string(
             column_header
@@ -1729,7 +1729,7 @@ class BrailleGenerator(_Base):
         if row_header:
             result += [braille.Region(" " + self._as_string(row_header))]
         column_header = []
-        if not self._get_is_nameless_toggle(obj):
+        if not self._is_nameless_toggle(obj):
             column_header = self._generate_table_cell_column_header(obj)
         if column_header:
             result += [braille.Region(" " + self._as_string(column_header))]

@@ -60,6 +60,25 @@ def test_tab_into_grid_row(
 
 
 @pytest.mark.native_app
+@helpers.skip_firefox_caret_tab()
+def test_tab_into_named_row(web_grid_selection: BrowserSession) -> None:
+    """Tab presents the selected row's name when row reading is enabled."""
+
+    session = web_grid_selection
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "SpeakRowInDocumentTable", True)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    text = " Task column header Read report"
+    assert helpers.capture(session) == (
+        ["leaving table.", "Named row", "table with 2 rows 2 columns", "Report ready"],
+        [helpers.BrailleLine(1, text, "Read report", "\x00" * len(text))],
+    )
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize(
     "table_navigation",
     [False, pytest.param(True, marks=helpers.xfail_firefox_caret_tab())],
