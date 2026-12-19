@@ -404,3 +404,45 @@ def test_checkable_tree_item(qt_item_views: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Home check box checked", "collapsed"]
     assert brailled[-1].full == " Projects column header <x> Home check box collapsed"
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "view",
+    [
+        "list",
+        "tree",
+        pytest.param(
+            "table",
+            marks=pytest.mark.xfail(
+                reason="Qt omits focus on the submenu item when recreating the context menu",
+                strict=True,
+                raises=AssertionError,
+            ),
+        ),
+    ],
+)
+def test_reopen_context_submenu(qt_item_views: NativeAppSession, view: str) -> None:
+    """Presents the Go to submenu and its items each time the context menu opens."""
+
+    session = qt_item_views
+    _prepare(session, view)
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_MENU)
+        helpers.capture(session, quiescence=0.3)
+        try:
+            for key, text in (
+                (keyboard.KEYSYM_DOWN, "Go to menu"),
+                (keyboard.KEYSYM_RIGHT, "First item"),
+                (keyboard.KEYSYM_DOWN, "Last item"),
+                (keyboard.KEYSYM_UP, "First item"),
+            ):
+                keyboard.tap_key(key)
+                assert helpers.capture(session) == (
+                    [text],
+                    [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+                )
+        finally:
+            keyboard.tap_key(keyboard.KEYSYM_LEFT)
+            keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            helpers.capture(session, quiescence=0.3)

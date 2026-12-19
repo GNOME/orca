@@ -20,6 +20,15 @@
 
 """Terminal toolkit selection shared by the integration-test fixtures."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from gi.repository import Gio
+
+if TYPE_CHECKING:
+    from gi.repository import Vte
+
 TOOLKITS = {"gtk3": "2.91", "gtk4": "3.91", "konsole": None}
 _SELECTED_TOOLKIT: str | None = None
 
@@ -43,3 +52,17 @@ def app_module(suffix: str = "") -> str:
     """Returns an application module name without importing its toolkit."""
 
     return f"{__package__}.{selected_toolkit()}_terminal{suffix}"
+
+
+def add_context_menu(terminal: Vte.Terminal) -> None:
+    """Gives the terminal a context menu with a Select All item."""
+
+    if not hasattr(terminal, "set_context_menu_model"):
+        return
+
+    actions = Gio.SimpleActionGroup()
+    actions.add_action(Gio.SimpleAction.new("select-all", None))
+    terminal.insert_action_group("term", actions)
+    menu = Gio.Menu()
+    menu.append("Select All", "term.select-all")
+    terminal.set_context_menu_model(menu)

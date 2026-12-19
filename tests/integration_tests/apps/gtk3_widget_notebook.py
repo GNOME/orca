@@ -28,7 +28,7 @@ import sys
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+from gi.repository import Gio, GLib, Gtk
 
 APP_TITLE = "OrcaWidgetNotebook"
 
@@ -59,6 +59,7 @@ class _Widgets:
         self.page = box
 
         self.save_button = Gtk.Button(label="Save")
+        self.save_button.connect("popup-menu", self._show_options)
         self.bold_toggle = Gtk.ToggleButton(label="Bold")
         self.enabled_check = Gtk.CheckButton(label="Enabled")
         self.quantity_spin = Gtk.SpinButton.new_with_range(0, 100, 1)
@@ -99,6 +100,23 @@ class _Widgets:
         ):
             box.pack_start(widget, False, False, 0)
         self.reset()
+
+    @staticmethod
+    def _show_options(button: Gtk.Widget) -> bool:
+        actions = Gio.SimpleActionGroup()
+        button.insert_action_group("item", actions)
+        popover = Gtk.Popover.new(button)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        popover.add(box)
+        for option, label in (("hidden", "Show Hidden Files"), ("size", "Show Size Column")):
+            action = Gio.SimpleAction.new_stateful(option, None, GLib.Variant("b", False))
+            actions.add_action(action)
+            box.add(Gtk.ModelButton(text=label, action_name=f"item.{option}"))
+        box.show_all()
+        actions.lookup_action("size").set_state(GLib.Variant("b", True))
+        popover.connect("closed", lambda widget: widget.destroy())
+        popover.popup()
+        return True
 
     def _on_bump_clicked(self, _button: Gtk.Button) -> None:
         GLib.timeout_add(1000, self._bump_quantity)
@@ -172,6 +190,7 @@ def _build_files_page() -> Gtk.Box:
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     listbox = Gtk.ListBox()
+    listbox.connect("popup-menu", _Widgets._show_options)
     listbox.add(_file_row("report.pdf", "shared"))
     listbox.add(_file_row("notes.txt", "private"))
     listbox.add(_file_row("Budget", "2 MB", row_name="Budget"))
@@ -236,6 +255,18 @@ def main() -> int:
     # F12 resets widget state and focus so one session can run every widget test.
     accel_group = Gtk.AccelGroup()
     window.add_accel_group(accel_group)
+
+    def open_shortcuts(*_args: object) -> bool:
+        panel = Gtk.Window(title="Shortcuts")
+        panel.set_accept_focus(False)
+        bar = _build_menu_bar()
+        panel.add(bar)
+        bar.connect("deactivate", lambda _bar: panel.destroy())
+        panel.show_all()
+        bar.select_first(False)
+        return True
+
+    accel_group.connect(*Gtk.accelerator_parse("F9"), Gtk.AccelFlags.VISIBLE, open_shortcuts)
     reset_key, reset_mods = Gtk.accelerator_parse("F12")
     accel_group.connect(reset_key, reset_mods, Gtk.AccelFlags.VISIBLE, _reset_to_start)
     bump_key, bump_mods = Gtk.accelerator_parse("F5")

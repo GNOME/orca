@@ -319,3 +319,14 @@ def test_undo_restores_selection(gtk_text_view_selection: NativeAppSession, edit
         6 if edit == "paste" else 1,
         (5, 8) if edit == "paste" else (0, 4),
     )
+
+
+@pytest.mark.native_app
+def test_reopen_context_menu(gtk_text_view_selection: NativeAppSession) -> None:
+    """Announces the context menu each time it opens in an editable text view."""
+
+    session = gtk_text_view_selection
+    helpers.move_to_top(session)
+    speech = helpers.expected_for_gtk(["menu"], gtk4=["Context menu menu", "Select All", "Alt+A"])
+    text = helpers.expected_for_gtk("menu", gtk4="Select All (Alt+A)")
+    helpers.check_context_menu_reopening(session, speech, text, shift_f10=True)

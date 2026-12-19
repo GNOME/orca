@@ -545,3 +545,12 @@ def test_icon_clipboard(dolphin: FileManagerSession) -> None:
     spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
     assert spoken == ["redo", "bravo.txt", "not selected", ", Plain text document"]
     assert brailled[-2:] == [file_manager_helpers.flash("redo"), icon]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("dolphin", ["icon", "list"], indirect=True)
+def test_reopen_context_menu(dolphin: FileManagerSession) -> None:
+    """Announces the context menu again after Escape on the same folder."""
+
+    _start_at_first_file(dolphin)
+    helpers.check_context_menu_reopening(dolphin, ["Dolphin popup menu"], "Dolphin popup menu")

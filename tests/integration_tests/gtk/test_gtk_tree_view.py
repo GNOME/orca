@@ -361,3 +361,38 @@ def test_word_wrap_ends_table_row_window_at_word_boundary(gtk_tree_view: NativeA
         )
     finally:
         session.orca.set("BraillePresenter", "WordWrapIsEnabled", False)
+
+
+@pytest.mark.native_app
+def test_context_menu_go_to_last_row(gtk_tree_view: NativeAppSession) -> None:
+    """Presents the row reached by choosing Go to, Last row from the context menu."""
+
+    session = gtk_tree_view
+    _reset_to_first_cell(session)
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    keyboard.tap_key(keyboard.KEYSYM_MENU)
+    helpers.capture(session)
+    for key, text in (
+        (keyboard.KEYSYM_DOWN, "Go to menu"),
+        (keyboard.KEYSYM_RIGHT, "First row"),
+        (keyboard.KEYSYM_DOWN, "Last row"),
+    ):
+        keyboard.tap_key(key)
+        assert helpers.capture(session) == (
+            [text],
+            [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+        )
+
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session, quiescence=0.3)
+    assert spoken == [
+        "table with 3 rows 4 columns",
+        "Alan",
+        "Analyst",
+        "Manchester",
+        "Done check box not checked",
+    ]
+    text = " Name column header Alan Analyst Manchester < > check box Done"
+    assert brailled[-1] == helpers.BrailleLine(
+        1, text, "Alan Analyst Manchester < > chec", "\x00" * len(text)
+    )

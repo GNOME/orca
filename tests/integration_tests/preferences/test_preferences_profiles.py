@@ -749,3 +749,47 @@ def test_profile_voice_sets(preferences: NativeAppSession, rename: bool) -> None
     assert [line.full for line in brailled] == [
         f"{frame} viewport list box  Voice set: aa combo box"
     ]
+
+
+@pytest.mark.native_app
+def test_profile_name_context_menu(preferences: NativeAppSession) -> None:
+    """Presents the profile name after dismissing the menu and after choosing Select All."""
+
+    session = preferences
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    preferences_helpers.open_new_profile_dialog(session)
+    session.reader.wait_for_speech("Profile Name")
+    keyboard.type_text("Test")
+    session.reader.wait_for_braille("Test $l")
+    helpers.capture(session)
+    dialog = "New Profile dialog"
+    entry = "Profile Name: Test $l Alt+P"
+    try:
+        for select in (False, True):
+            keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_F10)
+            spoken, brailled = helpers.capture(session, quiescence=0.3)
+            assert spoken == ["menu"]
+            assert brailled[-1] == helpers.BrailleLine(1, "menu", "menu", "\x00" * 4)
+            if select:
+                keyboard.tap_key(keyboard.KEYSYM_DOWN)
+                assert helpers.capture(session) == (
+                    ["Select All", "A"],
+                    [helpers.BrailleLine(1, "Select All A", "Select All A", "\x00" * 12)],
+                )
+                keyboard.tap_key(keyboard.KEYSYM_RETURN)
+            else:
+                keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            speech = [dialog, "Profile Name: text", "Test"]
+            if select:
+                speech.append("selected")
+            mask = ("\x00" * 14 + "\xc0" * 4 + "\x00" * 9) if select else "\x00" * len(entry)
+            assert helpers.capture(session, quiescence=0.3) == (
+                [*speech, "Alt+P"],
+                [
+                    helpers.BrailleLine(1, dialog, dialog, "\x00" * len(dialog)),
+                    helpers.BrailleLine(19, entry, entry, mask),
+                ],
+            )
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(session)

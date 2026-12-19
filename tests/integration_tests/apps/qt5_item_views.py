@@ -83,6 +83,23 @@ def main():
     box.addWidget(tree)
     box.addWidget(QtWidgets.QPushButton("After"))
 
+    for view in (toppings, table, tree):
+        menu = QtWidgets.QMenu("Go to", view)
+        menu.addAction("First item", view.scrollToTop)
+        menu.addAction("Last item", view.scrollToBottom)
+        if view is table:
+            view.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.ActionsContextMenu)
+            view.addAction(menu.menuAction())
+        else:
+            popup = QtWidgets.QMenu(view)
+            popup.addMenu(menu)
+            view.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+            view.customContextMenuRequested.connect(
+                lambda pos, widget=view, current=popup: current.popup(
+                    widget.viewport().mapToGlobal(pos)
+                )
+            )
+
     def reset():
         toppings.clearSelection()
         toppings.setCurrentRow(0)

@@ -332,22 +332,23 @@ def test_menu_bar_navigation(gtk_widget_notebook: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 def test_context_menu_opening(gtk_widget_notebook: NativeAppSession) -> None:
-    """Announces the first context-menu item once when the menu opens."""
+    """Announces the first context-menu item once each time the menu opens."""
 
     session = gtk_widget_notebook
     _prepare(session)
     _tab_to(session, 5)
-    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_F10)
-    try:
-        spoken, brailled = helpers.capture(session, quiescence=0.3)
-        assert spoken == helpers.expected_for_gtk(
-            ["Cut", "T"], gtk4=["Context menu menu", "Cut", "T", "Alt+T"]
-        )
-        text = helpers.expected_for_gtk("Cut T", gtk4="Cut T (Alt+T)")
-        assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
-    finally:
-        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
-        helpers.capture(session)
+    for _ in range(2):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_F10)
+        try:
+            spoken, brailled = helpers.capture(session, quiescence=0.3)
+            assert spoken == helpers.expected_for_gtk(
+                ["Cut", "T"], gtk4=["Context menu menu", "Cut", "T", "Alt+T"]
+            )
+            text = helpers.expected_for_gtk("Cut T", gtk4="Cut T (Alt+T)")
+            assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+        finally:
+            keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            helpers.capture(session)
 
 
 @pytest.mark.native_app
@@ -419,6 +420,37 @@ def test_context_menu_closing(gtk_widget_notebook: NativeAppSession) -> None:
             ),
         ],
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    not gtk.is_gtk4(),
+    reason="GTK3 omits CHECKED from a model button's state set: "
+    "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8637",
+    strict=True,
+    raises=AssertionError,
+)
+def test_context_menu_check_boxes(gtk_widget_notebook: NativeAppSession) -> None:
+    """Announces the checked and unchecked options when arrowing through a popover."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    keyboard.tap_key(keyboard.KEYSYM_MENU)
+    helpers.capture(session)
+    try:
+        role = helpers.expected_for_gtk(" check box", gtk4="")
+        for key, label, state, indicator in (
+            (keyboard.KEYSYM_DOWN, "Show Size Column", "checked", "<x>"),
+            (keyboard.KEYSYM_UP, "Show Hidden Files", "not checked", "< >"),
+        ):
+            text = f"{indicator} {label}{role}"
+            assert _press(session, key) == (
+                [f"{label}{role} {state}"],
+                [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+            )
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(session)
 
 
 @pytest.mark.native_app
@@ -978,6 +1010,67 @@ def test_status_bar_presents_its_contents(gtk_widget_notebook: NativeAppSession)
 
 
 @pytest.mark.native_app
+@pytest.mark.skipif(gtk.is_gtk4(), reason="GTK4 uses a popover menu bar")
+def test_panel_menu_bar(gtk_widget_notebook: NativeAppSession) -> None:
+    """Announces the panel and its File menu each time the shortcut opens it."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_F9)
+        try:
+            assert helpers.capture(session, quiescence=0.3) == (
+                ["Shortcuts", "File menu", "Alt+F"],
+                [
+                    helpers.BrailleLine(1, "Shortcuts frame", "Shortcuts frame", "\x00" * 15),
+                    helpers.BrailleLine(1, "File menu Alt+F", "File menu Alt+F", "\x00" * 15),
+                ],
+            )
+        finally:
+            keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            helpers.capture(session, quiescence=0.3)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("view", ["list", "tree"] if gtk.is_gtk4() else ["list"])
+def test_reopen_context_menu_in_files(gtk_widget_notebook: NativeAppSession, view: str) -> None:
+    """Returns to the same file or folder after reopening and dismissing its menu."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(session, quiescence=0.3)
+    helpers.tab_and_swallow_presentation(session)
+    _press(session, keyboard.KEYSYM_HOME)
+    if view == "tree":
+        _tab_to(session, 3)
+        _press(session, keyboard.KEYSYM_HOME)
+        text = "Reports button"
+        expected = [text]
+        assert _press(session, keyboard.KEYSYM_DOWN) == (
+            expected,
+            [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+        )
+    else:
+        text = "report.pdf shared"
+        expected = helpers.expected_for_gtk(
+            ["Files page tab", "List with 3 items", "report.pdf", "shared"],
+            gtk4=["report.pdf", "shared"],
+        )
+
+    menu = helpers.expected_for_gtk(
+        ["Show Hidden Files check box not checked"], gtk4=["menu", "Show Hidden Files not checked"]
+    )
+    item = helpers.expected_for_gtk("< > Show Hidden Files check box", gtk4="< > Show Hidden Files")
+    assert helpers.check_context_menu_reopening(session, menu, item) == (
+        expected,
+        [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+    )
+
+
+@pytest.mark.native_app
 @pytest.mark.xfail(
     gtk.is_gtk4(),
     reason="Left closes the parent menu in GTK4: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8615",
@@ -990,6 +1083,8 @@ def test_return_from_submenu(gtk_widget_notebook: NativeAppSession) -> None:
     # GTK4 leaves focus in a hidden menu, so run this last in the shared window.
     session = gtk_widget_notebook
     _prepare(session)
+    session.orca.set("SpeechPresenter", "SpeakWidgetMnemonic", True)
+    session.orca.set("BraillePresenter", "PresentMnemonics", True)
     keyboard.tap_key(keyboard.KEYSYM_F10)
     if not gtk.is_gtk4() or version_helpers.version_at_least(
         version_helpers.gtk_version("4.0"), 4, 23, 4

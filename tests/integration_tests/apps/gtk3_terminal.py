@@ -33,6 +33,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Vte", "2.91")
 from gi.repository import Gdk, GLib, Gtk, Vte
 
+from .terminal import add_context_menu
+
 APP_TITLE = "OrcaVteTerminal"
 
 TERM = "xterm"
@@ -66,6 +68,7 @@ def main() -> int:
     window.connect("destroy", Gtk.main_quit)
 
     terminal = Vte.Terminal()
+    add_context_menu(terminal)
     terminal.set_cursor_blink_mode(Vte.CursorBlinkMode.OFF)
     terminal.set_audible_bell(False)
     terminal.set_scrollback_lines(0)

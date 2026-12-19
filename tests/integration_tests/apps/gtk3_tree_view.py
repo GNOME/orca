@@ -69,6 +69,25 @@ def main() -> int:
     done_renderer.connect("toggled", on_done_toggled)
     tree_view.append_column(Gtk.TreeViewColumn("Done", done_renderer, active=3))
 
+    def show_menu(view: Gtk.TreeView) -> bool:
+        menu = Gtk.Menu()
+        submenu = Gtk.Menu()
+        item = Gtk.MenuItem(label="Go to")
+        item.set_submenu(submenu)
+        menu.append(item)
+        for label, row in (("First row", 0), ("Last row", len(ROWS) - 1)):
+            option = Gtk.MenuItem(label=label)
+            option.connect(
+                "activate",
+                lambda _item, i: view.set_cursor(Gtk.TreePath.new_from_indices([i])),
+                row,
+            )
+            submenu.append(option)
+        menu.show_all()
+        menu.popup_at_widget(view, Gdk.Gravity.NORTH_WEST, Gdk.Gravity.NORTH_WEST, None)
+        return True
+
+    tree_view.connect("popup-menu", show_menu)
     window.add(tree_view)
 
     def on_map(_widget: Gtk.Widget) -> None:

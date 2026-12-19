@@ -60,6 +60,7 @@ class _Widgets:
         self.page = box
 
         self.save_button = Gtk.Button(label="Save")
+        self._add_options(self.save_button)
         self.bold_toggle = Gtk.ToggleButton(label="Bold")
         self.enabled_check = Gtk.CheckButton(label="Enabled")
         self.quantity_spin = Gtk.SpinButton.new_with_range(0, 100, 1)
@@ -100,6 +101,26 @@ class _Widgets:
         ):
             box.append(widget)
         self.reset()
+
+    @staticmethod
+    def _add_options(button: Gtk.Widget) -> None:
+        actions = Gio.SimpleActionGroup()
+        menu = Gio.Menu()
+        for option, label in (("hidden", "Show Hidden Files"), ("size", "Show Size Column")):
+            state = GLib.Variant("b", option == "size")
+            actions.add_action(Gio.SimpleAction.new_stateful(option, None, state))
+            menu.append(label, f"item.{option}")
+        button.insert_action_group("item", actions)
+        popover = Gtk.PopoverMenu.new_from_model(menu)
+        popover.set_parent(button)
+        controller = Gtk.EventControllerKey()
+        controller.connect(
+            "key-pressed",
+            lambda _controller, keyval, _keycode, _state: (
+                keyval == Gdk.KEY_Menu and (popover.popup() or True)
+            ),
+        )
+        button.add_controller(controller)
 
     def _on_bump_clicked(self, _button: Gtk.Button) -> None:
         GLib.timeout_add(1000, self._bump_quantity)
@@ -191,15 +212,39 @@ def _file_row(name: str, detail: str, *, row_name: str | None = None) -> Gtk.Lis
     return row
 
 
+def _build_folder_tree() -> Gtk.ListView:
+    def children(item: Gtk.StringObject) -> Gtk.StringList | None:
+        if item.get_string() == "Documents":
+            return Gtk.StringList.new(["Reports"])
+        return None
+
+    def bind(_factory: Gtk.SignalListItemFactory, item: Gtk.ListItem) -> None:
+        row = item.get_item()
+        expander = Gtk.TreeExpander()
+        expander.set_list_row(row)
+        expander.set_child(Gtk.Label(label=row.get_item().get_string()))
+        item.set_child(expander)
+
+    folders = Gtk.StringList.new(["Documents", "Downloads"])
+    model = Gtk.TreeListModel.new(folders, False, True, children)
+    factory = Gtk.SignalListItemFactory()
+    factory.connect("bind", bind)
+    tree = Gtk.ListView.new(Gtk.SingleSelection.new(model), factory)
+    _Widgets._add_options(tree)
+    return tree
+
+
 def _build_files_page() -> Gtk.Box:
     """A page whose focusable list items exercise descendant presentation and its filter."""
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     listbox = Gtk.ListBox()
+    _Widgets._add_options(listbox)
     listbox.append(_file_row("report.pdf", "shared"))
     listbox.append(_file_row("notes.txt", "private"))
     listbox.append(_file_row("Budget", "2 MB", row_name="Budget"))
     box.append(listbox)
+    box.append(_build_folder_tree())
     return box
 
 

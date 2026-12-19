@@ -262,3 +262,14 @@ def test_select_word_and_line(writer: NativeAppSession, writer_mode: str) -> Non
         assert brailled[-1] == helpers.BrailleLine(len(selected) + 1, line, line, mask)
         reported = f"Selected text is:  {selected}" if selected else "No selected text."
         assert helpers.say_selection(writer) == [reported]
+
+
+@pytest.mark.native_app
+def test_reopen_context_menu(writer: NativeAppSession) -> None:
+    """Announces the context menu each time it opens and the paragraph after Escape."""
+
+    helpers.move_to_top(writer)
+    spoken, brailled = helpers.check_context_menu_reopening(writer, ["menu"], "menu")
+    assert spoken == ["Example.rtf \u2014 LibreOffice Writer", "Focus mode", "First line"]
+    text = "First line $l"
+    assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))

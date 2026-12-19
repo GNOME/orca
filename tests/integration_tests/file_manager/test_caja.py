@@ -581,3 +581,12 @@ def test_icon_clipboard(caja: FileManagerSession) -> None:
     helpers.capture(session, quiescence=0.5)
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     _assert_item(session, "bravo.txt", folder="01 Empty")
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("caja", ["icon", "list"], indirect=True)
+def test_reopen_context_menu(caja: FileManagerSession) -> None:
+    """Announces the context menu again after Escape on the same folder."""
+
+    file_manager_helpers.start_at_first_file(caja)
+    helpers.check_context_menu_reopening(caja, ["menu"], "menu")

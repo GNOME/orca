@@ -999,3 +999,30 @@ def test_previous_page_end_speech(pdf: NativeAppSession) -> None:
             helpers.capture(pdf)
         keyboard.tap_key(keyboard.KEYSYM_LEFT)
         assert helpers.capture(pdf)[0] == ["blank"]
+
+
+@pytest.mark.native_app
+@pytest.mark.skipif(pdf_viewer.is_papers(), reason="Shift+F10 does not open a menu here in Papers")
+def test_reopen_context_menu(pdf: NativeAppSession) -> None:
+    """Reopens the context menu and resumes reading at the first line after Escape."""
+
+    with pdf_helpers.navigation_session(pdf, native=True):
+        spoken, brailled = helpers.check_context_menu_reopening(
+            pdf, ["menu"], "menu", shift_f10=True
+        )
+        assert spoken == [
+            "simple-two-pages.pdf frame",
+            "Browse mode",
+            "Document View",
+            "document frame",
+            "page Do headings work?",
+        ]
+        text = "Do headings work?"
+        assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+        pdf_helpers.assert_navigation(
+            pdf,
+            keyboard.KEYSYM_DOWN,
+            [],
+            ["Hello world.\n"],
+            helpers.BrailleLine(1, "Hello world.", "Hello world.", "\x00" * 12),
+        )

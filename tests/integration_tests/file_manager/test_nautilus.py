@@ -543,3 +543,32 @@ def test_icon_clipboard(nautilus: FileManagerSession) -> None:
     spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5)
     assert spoken == ["redo", "bravo.txt. File", "not selected"]
     assert brailled[-2:] == [file_manager_helpers.flash("redo"), icon]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("nautilus", ["icon", "list"], indirect=True)
+def test_reopen_context_menu(nautilus: FileManagerSession) -> None:
+    """Presents the menu each time it opens and the same folder after Escape."""
+
+    file_manager_helpers.start_at_first_file(nautilus)
+    nautilus.orca.set("BraillePresenter", "DisplayAncestors", False)
+    menu = ["menu", "Open collapsed", "O", "Alt+O", "opens popup"]
+    item = "Open collapsed O (Alt+O)"
+    item_line = helpers.BrailleLine(1, item, item, "\x00" * len(item))
+    folder = "01 Empty. Folder"
+    speech = [folder] if nautilus.view == "icon" else ["list", folder]
+    text = folder if nautilus.view == "icon" else f"{folder} table row"
+    frame = "Test Files frame"
+    frame_line = helpers.BrailleLine(1, frame, frame, "\x00" * len(frame))
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_MENU)
+        # GTK can deactivate and reactivate the frame while opening the menu.
+        assert helpers.capture(nautilus, quiescence=0.3) in (
+            (menu, [item_line]),
+            (["Test Files", "Test Files panel", *menu], [frame_line, item_line]),
+        )
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        assert helpers.capture(nautilus, quiescence=0.3) == (
+            speech,
+            [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+        )

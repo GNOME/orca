@@ -339,3 +339,19 @@ def test_tab_and_arrow_between_cells(
             (keyboard.KEYSYM_UP, "Crop"),
         ):
             assert _move(calc, key) == ([value], f"{value} $l")
+
+
+def test_reopen_context_menu(calc: NativeAppSession) -> None:
+    """Announces the context menu each time it opens and the cell after Escape."""
+
+    _start(calc)
+    spoken, brailled = helpers.check_context_menu_reopening(calc, ["menu"], "menu")
+    assert spoken == [
+        "harvest.fods \u2014 LibreOffice Calc",
+        "Focus mode",
+        "Sheet Spring",
+        "Crop",
+        "A1",
+    ]
+    text = "Crop A1"
+    assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))

@@ -601,6 +601,33 @@ def check_progress_updates(session: NativeAppSession) -> None:
     )
 
 
+def check_context_menu_reopening(
+    session: NativeAppSession,
+    speech: list[str],
+    text: str,
+    *,
+    shift_f10: bool = False,
+) -> tuple[list[str], list[BrailleLine]]:
+    """Checks both menu announcements and returns the presentation after the last Escape."""
+
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    session.orca.set("BraillePresenter", "PresentMnemonics", False)
+    session.orca.set("SpeechPresenter", "SpeakWidgetMnemonic", False)
+    for _ in range(2):
+        if shift_f10:
+            keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_F10)
+        else:
+            keyboard.tap_key(keyboard.KEYSYM_MENU)
+        try:
+            spoken, brailled = capture(session, quiescence=0.3)
+            assert spoken == speech
+            assert brailled and brailled[-1] == BrailleLine(1, text, text, "\x00" * len(text))
+        finally:
+            keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            closed = capture(session, quiescence=0.3)
+    return closed
+
+
 def check_window_information(session: NativeAppSession, title: str) -> None:
     """Checks the title and what Orca reports when there is no status bar or dialog."""
 

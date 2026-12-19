@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers, terminal_helpers
+from tests.integration_tests import helpers, terminal_helpers, version_helpers
 from tests.integration_tests.apps import terminal
 from tests.integration_tests.harness import keyboard
 
@@ -201,3 +201,30 @@ def test_insert_last_argument(terminal_shell: NativeAppSession) -> None:
         ["x"],
         [helpers.BrailleLine(4, "$ x", "$ x", "\x00" * 3)],
     )
+
+
+@pytest.mark.native_app
+@version_helpers.requires_vte_version(
+    terminal.TOOLKITS[terminal.selected_toolkit()] or "2.91",
+    0,
+    76,
+    0,
+    when=terminal.selected_toolkit() != "konsole",
+)
+def test_reopen_context_menu(terminal_shell: NativeAppSession) -> None:
+    """Announces the context menu each time it opens at the shell prompt."""
+
+    session = terminal_shell
+    terminal_helpers.settle(session)
+    if terminal.selected_toolkit() == "konsole":
+        helpers.check_context_menu_reopening(session, ["Konsole popup menu"], "Konsole popup menu")
+        return
+
+    speech = ["Select All"]
+    if terminal.selected_toolkit() == "gtk4":
+        speech.insert(0, "menu")
+    spoken, brailled = helpers.check_context_menu_reopening(
+        session, speech, "Select All", shift_f10=True
+    )
+    assert spoken == ["$ "]
+    assert brailled[-1] == helpers.BrailleLine(3, "$ ", "$ ", "\x00" * 2)
