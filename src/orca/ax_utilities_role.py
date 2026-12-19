@@ -2040,6 +2040,14 @@ class AXUtilitiesRole:
         return role == Atspi.Role.MENU_BAR
 
     @staticmethod
+    def is_menu_bar_menu(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj is a menu directly on a menu bar."""
+
+        return AXUtilitiesRole.is_menu(obj) and AXUtilitiesRole.is_menu_bar(
+            AXObject.get_parent(obj)
+        )
+
+    @staticmethod
     def is_menu_item(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has the menu item role"""
 

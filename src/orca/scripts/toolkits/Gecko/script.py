@@ -58,8 +58,7 @@ class Script(web.ToolkitBridge):
     def _on_showing_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:showing accessibility events."""
 
-        # TODO - JD: Is this workaround still needed? It is here because we normally get a
-        # window:activate event when a context menu is shown, but not in the case of Gecko.
+        # Firefox shows its context menu without activating a new window.
         if (
             event.detail1
             and AXUtilities.is_menu(event.source)
@@ -67,7 +66,7 @@ class Script(web.ToolkitBridge):
         ):
             msg = "GECKO: Setting locus of focus to newly shown menu."
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            focus_manager.get_manager().set_locus_of_focus(event, event.source)
+            focus_manager.get_manager().set_focus_on_menu(event, self)
             return True
 
         return super()._on_showing_changed(event)

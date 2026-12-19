@@ -30,7 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, NamedTuple
 
-from . import braille_presenter, debug, extension_loader, script_manager
+from . import braille_presenter, debug, extension_loader, input_event_manager, script_manager
 from .ax_object import AXObject
 from .ax_table import AXTable
 from .ax_text import AXText
@@ -78,6 +78,7 @@ class FocusManager:
         self._penultimate_cursor_position = self._last_cursor_position
         self._preferences_window: Atspi.Accessible | None = None
         self._preferences_window_pending: bool = False
+        self._position_before_menu: CaretPosition | None = None
         self._old_focus_was_dead: bool = False
         self._region_changed_listeners: list[
             Callable[[Atspi.Accessible, ActivePresentationMode], None]
@@ -111,6 +112,7 @@ class FocusManager:
         self._window = None
         self._object_of_interest = None
         self._active_mode = None
+        self._position_before_menu = None
         self._old_focus_was_dead = False
 
     def is_in_preferences_window(self) -> bool:
@@ -492,6 +494,44 @@ class FocusManager:
 
         return self._old_focus_was_dead
 
+    def set_focus_on_menu(self, event: Atspi.Event, script: Script) -> None:
+        """Moves focus to a newly shown menu, remembering the current reading position."""
+
+        if self._focus == event.source:
+            return
+
+        position = self.get_caret_position(script)
+        if position is not None and position.obj != self._focus:
+            position = None
+        self.set_locus_of_focus(event, event.source)
+        if self._focus == event.source:
+            self._position_before_menu = position
+
+    def handle_menu_dismissal(self, event: Atspi.Event) -> None:
+        """Restores the reading position or clears focus left on a dismissed menu."""
+
+        if (
+            self._focus != event.source
+            or not input_event_manager.get_manager().last_event_was_escape()
+        ):
+            return
+
+        # A menu bar can lose selection after we ignored its window's deactivation.
+        if event.type.endswith(":selected"):
+            if AXUtilities.is_menu_bar_menu(event.source) and not AXUtilities.is_active(
+                self._window
+            ):
+                self.clear_state("Menu dismissed in an inactive window")
+            return
+
+        position = self._position_before_menu
+        if position is not None and position.obj is not None:
+            self.set_locus_of_focus(
+                event, position.obj, caret_offset=position.offset, root=position.root
+            )
+        else:
+            self.set_locus_of_focus(event, None)
+
     def set_locus_of_focus(
         self,
         event: Atspi.Event | None,
@@ -524,6 +564,7 @@ class FocusManager:
             script = script_manager.get_manager().get_script(app, event.source)
             script_manager.get_manager().set_active_script(script, "Setting locus of focus")
 
+        self._position_before_menu = None
         old_focus = self._focus
         self._old_focus_was_dead = AXObject.is_dead(old_focus)
         if self._old_focus_was_dead:

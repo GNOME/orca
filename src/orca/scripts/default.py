@@ -676,6 +676,9 @@ class Script(script.Script):
     def _on_selected_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:selected accessibility events."""
 
+        if not event.detail1:
+            focus_manager.get_manager().handle_menu_dismissal(event)
+
         if not EventUtilities.is_presentable_selected_change(event):
             return True
 
@@ -791,6 +794,8 @@ class Script(script.Script):
                 return True
 
         if not event.detail1:
+            if AXUtilities.is_menu(obj, role) or AXUtilities.is_popup_menu(obj, role):
+                focus_manager.get_manager().handle_menu_dismissal(event)
             return True
 
         if AXUtilities.is_notification(obj, role):
@@ -810,7 +815,7 @@ class Script(script.Script):
         ):
             msg = "DEFAULT: Setting locus of focus to newly-shown popup menu."
             debug.print_message(debug.LEVEL_INFO, msg, True)
-            focus_manager.get_manager().set_locus_of_focus(event, obj)
+            focus_manager.get_manager().set_focus_on_menu(event, self)
             return True
 
         return True

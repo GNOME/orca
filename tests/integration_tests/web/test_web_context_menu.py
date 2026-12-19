@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
-from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -114,12 +113,6 @@ def test_reopen_image_context_menu(web_context_menu: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Orca keeps the closed menu as the locus of focus and is silent when it reopens",
-    strict=True,
-    raises=AssertionError,
-)
 def test_reopen_context_menu_on_heading(web_context_menu: BrowserSession) -> None:
     """Announces the context menu each time it opens on a nonfocusable heading."""
 
@@ -148,12 +141,6 @@ def test_reopen_context_menu_on_heading(web_context_menu: BrowserSession) -> Non
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Orca keeps the closed menu as the locus of focus and is silent when it reopens",
-    strict=True,
-    raises=AssertionError,
-)
 @pytest.mark.parametrize("target", ["link", "entry"])
 def test_reopen_context_menu_on_link_or_entry(
     web_context_menu: BrowserSession, target: str
