@@ -304,8 +304,8 @@ class ScriptManager:
         # is based on a different toolkit.
         if (
             toolkit_script
-            and not (AXUtilities.is_frame(obj) or AXUtilities.is_status_bar(obj))
             and not issubclass(app_script.__class__, toolkit_script.__class__)
+            and not (AXUtilities.is_frame(obj) or AXUtilities.is_status_bar(obj))
         ):
             tokens = ["SCRIPT MANAGER: Script is toolkit script", toolkit_script]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

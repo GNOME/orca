@@ -28,13 +28,16 @@ gi.require_version("Atspi", "2.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Atspi, GLib, Gtk
 
-from . import debug, keynames
+from . import ax_cache_manager, debug, keynames
 from .ax_action import AXAction
 from .ax_object import AXObject
 
 
 class AXUtilitiesAction:
     """Utilities for accessible actions."""
+
+    _KEYBINDING = "AXUtilitiesAction.keybinding"
+    _CACHE = ax_cache_manager.ScopedCache((_KEYBINDING,), ax_cache_manager.active_stable_tree_scope)
 
     @staticmethod
     def get_action_names(obj: Atspi.Accessible) -> list[str]:
@@ -98,11 +101,19 @@ class AXUtilitiesAction:
     def _get_first_action_keybinding(obj: Atspi.Accessible) -> str:
         """Returns the first non-empty action keybinding for obj."""
 
+        key = ax_cache_manager.get_object_key(obj)
+        cached = AXUtilitiesAction._CACHE.get(AXUtilitiesAction._KEYBINDING, key)
+        if cached is not ax_cache_manager.MISSING:
+            return cached
+
         n_actions = AXAction.get_n_actions(obj)
         for i in range(n_actions):
             if keybinding := AXAction.get_action_key_binding(obj, i, n_actions):
-                return keybinding
-        return ""
+                break
+        else:
+            keybinding = ""
+        AXUtilitiesAction._CACHE.set(AXUtilitiesAction._KEYBINDING, key, keybinding)
+        return keybinding
 
     @staticmethod
     def _get_label_for_key_sequence(sequence: str) -> str:

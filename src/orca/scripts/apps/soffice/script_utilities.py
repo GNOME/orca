@@ -89,16 +89,17 @@ class Utilities(script_utilities.Utilities):
         return word, start, end
 
     def _is_top_level_object(self, obj: Atspi.Accessible) -> bool:
+        if AXObject.get_role(obj) not in AXUtilities.get_top_level_roles():
+            return False
+
         # https://bugs.documentfoundation.org/show_bug.cgi?id=160806
-        if (
-            AXObject.get_parent(obj) is None
-            and AXObject.get_role(obj) in AXUtilities.get_top_level_roles()
-        ):
+        parent = AXObject.get_parent(obj)
+        if parent is None:
             tokens = ["SOFFICE:", obj, "has no parent. Treating as top-level."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
             return True
 
-        return super()._is_top_level_object(obj)
+        return AXUtilities.is_application(parent)
 
     def speak_selected_cell_range(self, obj: Atspi.Accessible) -> bool:
         """Speaks the selected cell range."""

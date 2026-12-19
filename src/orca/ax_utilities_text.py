@@ -231,12 +231,15 @@ class AXUtilitiesText:
         root: Atspi.Accessible,
         find_start: bool,
         ranges: list[tuple[int, int]] | None = None,
+        selected_text: str | None = None,
     ) -> tuple[Atspi.Accessible, int] | None:
         if ranges is None:
             ranges = AXText.get_selected_ranges(root)
         if ranges:
             start, end = ranges[0] if find_start else ranges[-1]
-            string = AXText.get_substring(root, start, end)
+            string = selected_text
+            if string is None:
+                string = AXText.get_substring(root, start, end)
             if find_start and not string.startswith("\ufffc"):
                 return root, start
             if not find_start and not string.endswith("\ufffc"):
@@ -285,9 +288,10 @@ class AXUtilitiesText:
             ranges = AXText.get_selected_ranges(root)
         start: tuple[Atspi.Accessible | None, int] = (None, -1)
         end: tuple[Atspi.Accessible | None, int] = (None, -1)
-        if found_start := AXUtilitiesText._find_text_selection_endpoint(root, True, ranges):
+        text = AXText.get_substring(root, *ranges[0]) if len(ranges) == 1 else None
+        if found_start := AXUtilitiesText._find_text_selection_endpoint(root, True, ranges, text):
             start = found_start
-            end = AXUtilitiesText._find_text_selection_endpoint(root, False, ranges) or (None, -1)
+            end = AXUtilitiesText._find_text_selection_endpoint(root, False, ranges, text) or end
         tokens = [
             "AXUtilitiesText: Text selection endpoints under",
             root,

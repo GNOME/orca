@@ -315,19 +315,29 @@ class SpeechGenerator(_Base):
         language: str,
         dialect: str,
         string: str,
-        language_from_content: bool = False,
     ) -> dict[str, str | None]:
         """Applies voice overrides and auto-language-switching for default voice key."""
 
+        auto_lang_switching = (
+            context.auto_language_switching_content
+            if language
+            else context.auto_language_switching_ui
+        )
+        if auto_lang_switching and not context.in_preferences_window:
+            language, dialect = self._resolve_language_and_dialect(
+                obj, language, dialect, server, family
+            )
+        else:
+            language = ""
+
         voice_override: ACSS | None = None
         resolved_voice_type = VoiceType.DEFAULT
-        if context is not None:
-            if AXUtilities.is_link_descendant(obj, inclusive=True):
-                voice_override = context.voices.get(VoiceType.HYPERLINK)
-                resolved_voice_type = VoiceType.HYPERLINK
-            elif isinstance(string, str) and string.isupper() and string.strip().isalpha():
-                voice_override = context.voices.get(VoiceType.UPPERCASE)
-                resolved_voice_type = VoiceType.UPPERCASE
+        if AXUtilities.is_link_descendant(obj, inclusive=True):
+            voice_override = context.voices.get(VoiceType.HYPERLINK)
+            resolved_voice_type = VoiceType.HYPERLINK
+        elif isinstance(string, str) and string.isupper() and string.strip().isalpha():
+            voice_override = context.voices.get(VoiceType.UPPERCASE)
+            resolved_voice_type = VoiceType.UPPERCASE
 
         voice_props[ACSS.VOICE_TYPE] = resolved_voice_type
         if voice_override and voice_override.get("established"):
@@ -335,13 +345,7 @@ class SpeechGenerator(_Base):
             if ACSS.FAMILY in voice_override:
                 family.update(voice_override[ACSS.FAMILY])
 
-        if context is None or context.in_preferences_window:
-            auto_lang_switching = False
-        elif language_from_content:
-            auto_lang_switching = context.auto_language_switching_content
-        else:
-            auto_lang_switching = context.auto_language_switching_ui
-        if not auto_lang_switching or not language:
+        if not language:
             return family
 
         same_language = language == family.get(VoiceFamily.LANG)
@@ -395,7 +399,6 @@ class SpeechGenerator(_Base):
 
         language = language or effective_context.language
         dialect = dialect or effective_context.dialect
-        language_from_content = bool(language)
         family = voice.get(ACSS.FAMILY, {}).copy()
         tokens = [
             "SPEECH GENERATOR:",
@@ -418,14 +421,6 @@ class SpeechGenerator(_Base):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return [voice]
 
-        language, dialect = self._resolve_language_and_dialect(
-            obj,
-            language,
-            dialect,
-            server,
-            family,
-        )
-
         if key in [None, DEFAULT]:
             family = self._apply_default_voice_overrides(
                 voice,
@@ -436,7 +431,6 @@ class SpeechGenerator(_Base):
                 language,
                 dialect,
                 string if string is not None else self._get_content_string(obj) or "",
-                language_from_content,
             )
         else:
             voice_type_name = voice_type.get(key or DEFAULT, voice_type[DEFAULT])

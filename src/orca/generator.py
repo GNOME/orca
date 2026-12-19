@@ -561,40 +561,18 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         """Returns an array with the generated state of obj."""
 
         role = self._get_resolved_role(obj)
-        checks: list[
-            tuple[Callable[[], bool], Callable[[], list[str] | list[_TextItem] | list[_Item]]]
-        ] = [
-            (
-                lambda: AXUtilities.is_menu_item(obj, role),
-                lambda: self._generate_state_checked_if_checkable(obj),
-            ),
-            (
-                lambda: (
-                    AXUtilities.is_radio_button(obj, role)
-                    or AXUtilities.is_radio_menu_item(obj, role)
-                ),
-                lambda: self._generate_state_selected_for_radio_button(obj),
-            ),
-            (
-                lambda: AXUtilities.is_check_box(obj, role) or AXUtilities.is_check_menu_item(obj),
-                lambda: self._generate_state_checked(obj),
-            ),
-            (
-                lambda: AXUtilities.is_switch(obj, role),
-                lambda: self._generate_state_checked_for_switch(obj),
-            ),
-            (
-                lambda: AXUtilities.is_toggle_button(obj, role),
-                lambda: self._generate_state_pressed(obj),
-            ),
-            (
-                lambda: AXUtilities.is_table_cell(obj, role),
-                lambda: self._generate_state_checked_for_cell(obj),
-            ),
-        ]
-        for predicate, generator in checks:
-            if predicate():
-                return generator()
+        if AXUtilities.is_menu_item(obj, role):
+            return self._generate_state_checked_if_checkable(obj)
+        if AXUtilities.is_radio_button(obj, role) or AXUtilities.is_radio_menu_item(obj, role):
+            return self._generate_state_selected_for_radio_button(obj)
+        if AXUtilities.is_check_box(obj, role) or AXUtilities.is_check_menu_item(obj):
+            return self._generate_state_checked(obj)
+        if AXUtilities.is_switch(obj, role):
+            return self._generate_state_checked_for_switch(obj)
+        if AXUtilities.is_toggle_button(obj, role):
+            return self._generate_state_pressed(obj)
+        if AXUtilities.is_table_cell(obj, role):
+            return self._generate_state_checked_for_cell(obj)
         return []
 
     def get_value(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -861,42 +839,41 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         if role in (Atspi.Role.LANDMARK, Atspi.Role.SECTION) and AXUtilities.is_dpub(obj):
             return role
 
-        role_checks: list[tuple[Callable[[], bool], Atspi.Role | str]] = [
-            # Firefox exposes doc-example as a panel.
-            (
-                lambda: role == Atspi.Role.PANEL and AXUtilities.is_dpub_example(obj),
-                Atspi.Role.SECTION,
-            ),
-            (lambda: AXUtilities.is_anchor(obj), Atspi.Role.STATIC),
-            (lambda: AXUtilities.is_block_quote(obj, role), Atspi.Role.BLOCK_QUOTE),
-            (lambda: AXUtilities.is_comment(obj, role), Atspi.Role.COMMENT),
-            (lambda: AXUtilities.is_description_list(obj, role), Atspi.Role.DESCRIPTION_LIST),
-            (lambda: AXUtilities.is_description_term(obj, role), Atspi.Role.DESCRIPTION_TERM),
-            (lambda: AXUtilities.is_description_value(obj, role), Atspi.Role.DESCRIPTION_VALUE),
-            (
-                lambda: (
-                    AXUtilities.is_code_block(obj)
-                    and not AXUtilities.is_plain_text(
-                        AXUtilities.find_ancestor_inclusive(obj, AXUtilities.is_document)
-                    )
-                ),
-                "ROLE_CODE_BLOCK",
-            ),
-            (lambda: AXUtilities.is_feed_article(obj, role), "ROLE_ARTICLE_IN_FEED"),
-            (lambda: AXUtilities.is_feed(obj, role), "ROLE_FEED"),
-            (lambda: AXUtilities.is_switch(obj, role), Atspi.Role.SWITCH),
-            (
-                lambda: (
-                    AXUtilities.is_separator(obj, role)
-                    and AXUtilities.is_focusable(obj)
-                    and AXObject.supports_value(obj)
-                ),
-                "ROLE_SPLITTER",
-            ),
-        ]
-        for predicate, result in role_checks:
-            if predicate():
-                return result
+        # Firefox exposes doc-example as a panel.
+        if role == Atspi.Role.PANEL and AXUtilities.is_dpub_example(obj):
+            return Atspi.Role.SECTION
+
+        if AXUtilities.is_anchor(obj):
+            return Atspi.Role.STATIC
+        if AXUtilities.is_block_quote(obj, role):
+            return Atspi.Role.BLOCK_QUOTE
+        if AXUtilities.is_comment(obj, role):
+            return Atspi.Role.COMMENT
+        if AXUtilities.is_description_list(obj, role):
+            return Atspi.Role.DESCRIPTION_LIST
+        if AXUtilities.is_description_term(obj, role):
+            return Atspi.Role.DESCRIPTION_TERM
+        if AXUtilities.is_description_value(obj, role):
+            return Atspi.Role.DESCRIPTION_VALUE
+
+        if AXUtilities.is_code_block(obj) and not AXUtilities.is_plain_text(
+            AXUtilities.find_ancestor_inclusive(obj, AXUtilities.is_document)
+        ):
+            return "ROLE_CODE_BLOCK"
+
+        if AXUtilities.is_feed_article(obj, role):
+            return "ROLE_ARTICLE_IN_FEED"
+        if AXUtilities.is_feed(obj, role):
+            return "ROLE_FEED"
+        if AXUtilities.is_switch(obj, role):
+            return Atspi.Role.SWITCH
+
+        if (
+            AXUtilities.is_separator(obj, role)
+            and AXUtilities.is_focusable(obj)
+            and AXObject.supports_value(obj)
+        ):
+            return "ROLE_SPLITTER"
 
         if AXUtilities.is_landmark(obj, role):
             return "ROLE_REGION" if AXUtilities.is_landmark_region(obj) else Atspi.Role.LANDMARK
@@ -934,27 +911,27 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         labelled_by = AXUtilities.get_is_labelled_by(obj)
         obj_name = AXObject.get_name(obj) or AXUtilities.get_displayed_label(obj)
 
-        skip_roles: tuple[Callable[[Atspi.Accessible], bool], ...] = (
-            AXUtilities.is_section,
-            AXUtilities.is_paragraph,
-            AXUtilities.is_table_related,
-            AXUtilities.is_static,
-            AXUtilities.is_link,
-            AXUtilities.is_image,
-            AXUtilities.is_separator,
-        )
         presentable_descendants = []
         for child in descendants:
             if child == obj or child in labelled_by:
                 continue
-            if any(check(child) for check in skip_roles):
+            role = AXObject.get_role(child)
+            if (
+                AXUtilities.is_section(child, role)
+                or AXUtilities.is_paragraph(child, role)
+                or AXUtilities.is_table_related(child, role)
+                or AXUtilities.is_static(child, role)
+                or AXUtilities.is_link(child, role)
+                or AXUtilities.is_image(child, role)
+                or AXUtilities.is_separator(child, role)
+            ):
                 continue
 
             child_name = AXObject.get_name(child)
             if self._strings_are_redundant(obj_name, child_name):
                 continue
 
-            if AXUtilities.is_label(child):
+            if AXUtilities.is_label(child, role):
                 if not AXUtilities.has_presentable_text(child) or AXUtilities.get_is_label_for(
                     child
                 ):

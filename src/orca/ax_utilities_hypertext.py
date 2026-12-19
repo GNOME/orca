@@ -104,22 +104,20 @@ class AXUtilitiesHypertext:
 
     @staticmethod
     def _is_separate_text_element(obj: Atspi.Accessible) -> bool:
-        return any(
-            predicate(obj)
-            for predicate in (
-                AXUtilitiesRole.is_block_quote,
-                AXUtilitiesRole.is_combo_box,
-                AXUtilitiesRole.is_heading,
-                AXUtilitiesRole.is_list,
-                AXUtilitiesRole.is_list_box,
-                AXUtilitiesRole.is_list_item,
-                AXUtilitiesRole.is_menu_item_of_any_kind,
-                AXUtilitiesRole.is_paragraph,
-                AXUtilitiesRole.is_section,
-                AXUtilitiesRole.is_table,
-                AXUtilitiesRole.is_table_cell,
-                AXUtilitiesRole.is_table_row,
-            )
+        role = AXObject.get_role(obj)
+        return (
+            AXUtilitiesRole.is_block_quote(obj, role)
+            or AXUtilitiesRole.is_combo_box(obj, role)
+            or AXUtilitiesRole.is_heading(obj, role)
+            or AXUtilitiesRole.is_list(obj, role)
+            or AXUtilitiesRole.is_list_box(obj, role)
+            or AXUtilitiesRole.is_list_item(obj, role)
+            or AXUtilitiesRole.is_menu_item_of_any_kind(obj, role)
+            or AXUtilitiesRole.is_paragraph(obj, role)
+            or AXUtilitiesRole.is_section(obj, role)
+            or AXUtilitiesRole.is_table(obj, role)
+            or AXUtilitiesRole.is_table_cell(obj, role)
+            or AXUtilitiesRole.is_table_row(obj, role)
         )
 
     @staticmethod
@@ -419,15 +417,16 @@ class AXUtilitiesHypertext:
 
         if not AXObject.supports_text(obj) or not AXText.get_character_count(obj):
             return False
-        return include_whole_objects or not any(
-            predicate(obj)
-            for predicate in (
-                AXUtilitiesRole.is_button,
-                AXUtilitiesRole.is_embedded,
-                AXUtilitiesRole.is_list_box,
-                AXUtilitiesRole.is_table,
-                AXUtilitiesRole.is_table_row,
-            )
+        if include_whole_objects:
+            return True
+
+        role = AXObject.get_role(obj)
+        return not (
+            AXUtilitiesRole.is_button(obj, role)
+            or AXUtilitiesRole.is_embedded(obj, role)
+            or AXUtilitiesRole.is_list_box(obj, role)
+            or AXUtilitiesRole.is_table(obj, role)
+            or AXUtilitiesRole.is_table_row(obj, role)
         )
 
     @staticmethod
@@ -481,7 +480,15 @@ class AXUtilitiesHypertext:
         if not (0 <= offset < len(text)) or text[offset] != OBJECT_REPLACEMENT_CHARACTER:
             return None
 
-        index = text[:offset].count(OBJECT_REPLACEMENT_CHARACTER)
+        return AXUtilitiesHypertext._get_embedded_child(obj, offset, text)
+
+    @staticmethod
+    def _get_embedded_child(
+        obj: Atspi.Accessible, offset: int, text: str
+    ) -> Atspi.Accessible | None:
+        """Returns the child represented by the embedded object character at offset."""
+
+        index = text.count(OBJECT_REPLACEMENT_CHARACTER, 0, offset)
         child = AXHypertext.get_child_at_link_index(obj, index)
         if child is not None and AXHypertext.get_character_offset_in_parent(child) == offset:
             return child
@@ -500,16 +507,11 @@ class AXUtilitiesHypertext:
         return None
 
     @staticmethod
-    def is_valid_position(obj: Atspi.Accessible, offset: int, policy: CaretPolicy) -> bool:
-        """Returns True if the caret can rest at obj, offset."""
+    def is_valid_text_position(obj: Atspi.Accessible, offset: int, length: int) -> bool:
+        """Returns True if the caret can rest at offset in the text of obj."""
 
-        # A non-text object holds the caret as a whole; a text object holds it at a real
-        # character (not the object-replacement char for an embedded child). An entry always
-        # qualifies. An object-replacement-char offset is not a valid position: the caret
-        # belongs in the child there, which is the signal to descend.
-        if not policy.treat_as_text_object(obj):
-            return policy.can_contain_reading_position(obj)
-        text = AXText.get_all_text(obj)
+        # Except in entries, an embedded object character means we should descend into the child.
+        text = AXText.get_all_text(obj, length)
         if 0 <= offset < len(text) and text[offset] != OBJECT_REPLACEMENT_CHARACTER:
             return True
         return AXUtilitiesRole.is_entry(obj)
@@ -676,9 +678,7 @@ class AXUtilitiesHypertext:
         all_text = AXText.get_all_text(obj) if policy.treat_as_text_object(obj) else ""
         if all_text:
             for i in AXUtilitiesHypertext._scan_indices(offset, len(all_text), previous):
-                stop = AXUtilitiesHypertext._context_at_offset(
-                    obj, i, all_text[i], policy, previous
-                )
+                stop = AXUtilitiesHypertext._context_at_offset(obj, i, all_text, policy, previous)
                 if stop is not None:
                     return stop
             return None
@@ -703,24 +703,22 @@ class AXUtilitiesHypertext:
 
     @staticmethod
     def _context_at_offset(
-        obj: Atspi.Accessible, offset: int, char: str, policy: CaretPolicy, previous: bool
+        obj: Atspi.Accessible, offset: int, text: str, policy: CaretPolicy, previous: bool
     ) -> tuple[Atspi.Accessible | None, int] | None:
         """Returns the caret stop at the given offset within obj, or None to keep scanning."""
 
-        # Barring user-agent brokenness, an embedded child only sits at an object-replacement
-        # char, so skip the lookup on plain text.
-        child = (
-            AXUtilitiesHypertext.find_child_at_offset(obj, offset)
-            if char == OBJECT_REPLACEMENT_CHARACTER
-            else None
-        )
-        if policy.can_contain_reading_position(child):
-            if policy.treat_as_whole(child, -1):
-                return child, 0
-            return AXUtilitiesHypertext._find_context(child, -1, policy, previous)
-        if char not in (OBJECT_REPLACEMENT_CHARACTER, ZERO_WIDTH_NO_BREAK_SPACE):
+        char = text[offset]
+        if char == ZERO_WIDTH_NO_BREAK_SPACE:
+            return None
+        if char != OBJECT_REPLACEMENT_CHARACTER:
             return obj, offset
-        return None
+
+        child = AXUtilitiesHypertext._get_embedded_child(obj, offset, text)
+        if child is None or not policy.can_contain_reading_position(child):
+            return None
+        if policy.treat_as_whole(child, -1):
+            return child, 0
+        return AXUtilitiesHypertext._find_context(child, -1, policy, previous)
 
     @staticmethod
     def _context_in_ancestors(

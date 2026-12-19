@@ -872,26 +872,30 @@ class AXTable:
     ) -> tuple[int, int]:
         """Returns the 0-based row and column indices."""
 
-        if not AXUtilitiesRole.is_table_cell_or_header(cell) and find_cell:
-            cell = AXUtilitiesObject.find_ancestor(cell, AXUtilitiesRole.is_table_cell_or_header)
-
         if not AXUtilitiesRole.is_table_cell_or_header(cell):
-            return -1, -1
+            if not find_cell:
+                return -1, -1
+            cell = AXUtilitiesObject.find_ancestor(cell, AXUtilitiesRole.is_table_cell_or_header)
+            if cell is None:
+                return -1, -1
+
+        row_index = col_index = None
+        if prefer_attribute:
+            row_attr, col_attr = AXTable._get_cell_coordinates_from_attribute(cell)
+            row_index = AXTable._attribute_as_int(row_attr)
+            col_index = AXTable._attribute_as_int(col_attr)
+            if row_index is not None and col_index is not None:
+                return row_index - 1, col_index - 1
 
         if AXObject.supports_table_cell(cell):
             row, col = AXTable._get_cell_coordinates_from_table_cell(cell)
         else:
             row, col = AXTable.get_cell_coordinates_from_table(cell)
 
-        if not prefer_attribute:
-            return row, col
-
-        row_index, col_index = AXTable._get_cell_coordinates_from_attribute(cell)
-        if (row_int := AXTable._attribute_as_int(row_index)) is not None:
-            row = row_int - 1
-        if (col_int := AXTable._attribute_as_int(col_index)) is not None:
-            col = col_int - 1
-
+        if row_index is not None:
+            row = row_index - 1
+        if col_index is not None:
+            col = col_index - 1
         return row, col
 
     @staticmethod
@@ -932,9 +936,6 @@ class AXTable:
         cached = AXTable._CACHE.get_physical_coordinates_from_cell(cell)
         if cached is not ax_cache_manager.MISSING:
             return cached
-
-        if not AXObject.supports_table_cell(cell):
-            return -1, -1
 
         try:
             success, row, column = Atspi.TableCell.get_position(cell)

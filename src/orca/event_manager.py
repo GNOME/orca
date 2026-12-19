@@ -720,22 +720,25 @@ class EventManager:
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
         role = AXObject.get_role(event.source)
-        check: Callable[[], bool | None]
-        for check in (
-            lambda: self._ignore_by_role(event, role),
-            lambda: self._ignore_by_focus_state(event, focus, role),
-            lambda: self._ignore_property_change(event, role),
-            lambda: self._ignore_state_changed(event, role),
-            lambda: self._ignore_by_spam_filter(event),
-            lambda: self._ignore_active_descendant_or_selection(event),
-            lambda: self._ignore_children_changed(event, focus),
-            lambda: self._ignore_text_events(event, focus, role),
-        ):
-            result = check()
-            if result is not None:
-                return result
+        if (result := self._ignore_by_role(event, role)) is not None:
+            return result
+
+        focus = focus_manager.get_manager().get_locus_of_focus()
+        if (result := self._ignore_by_focus_state(event, focus, role)) is not None:
+            return result
+        if (result := self._ignore_property_change(event, role)) is not None:
+            return result
+        if (result := self._ignore_state_changed(event, role)) is not None:
+            return result
+        if (result := self._ignore_by_spam_filter(event)) is not None:
+            return result
+        if (result := self._ignore_active_descendant_or_selection(event)) is not None:
+            return result
+        if (result := self._ignore_children_changed(event, focus)) is not None:
+            return result
+        if (result := self._ignore_text_events(event, focus, role)) is not None:
+            return result
 
         return False
 

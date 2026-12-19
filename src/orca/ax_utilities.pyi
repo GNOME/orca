@@ -333,7 +333,7 @@ class AXUtilities:
     @staticmethod
     def find_child_at_offset(obj: Atspi.Accessible, offset: int) -> Atspi.Accessible | None: ...
     @staticmethod
-    def is_valid_position(obj: Atspi.Accessible, offset: int, policy: CaretPolicy) -> bool: ...
+    def is_valid_text_position(obj: Atspi.Accessible, offset: int, length: int) -> bool: ...
     @staticmethod
     def get_all_links_in_range(
         obj: Atspi.Accessible, start_offset: int, end_offset: int
@@ -1403,6 +1403,8 @@ class AXUtilities:
     def get_mathml(obj: Atspi.Accessible) -> str: ...
 
     # From ax_utilities_object.py
+    @staticmethod
+    def get_application_child(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
     def get_common_ancestor(
         obj1: Atspi.Accessible,

@@ -70,14 +70,6 @@ class SleepModeManager(Extension):
 
         return sleep_mode_manager_command_definitions.get_commands(self)
 
-    def _is_on_persistent_list(self, app: Atspi.Accessible) -> bool:
-        """Returns True if the app is on the persistent sleep mode list."""
-
-        app_name = AXObject.get_name(app)
-        if not app_name:
-            return False
-        return app_name in self.get_sleep_mode_apps()
-
     def is_active_for_app(self, app: Atspi.Accessible) -> bool:
         """Returns True if sleep mode is active for app."""
 
@@ -95,7 +87,7 @@ class SleepModeManager(Extension):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return True
 
-        if self._is_on_persistent_list(app):
+        if app_name and app_name in self.get_sleep_mode_apps():
             tokens = ["SLEEP MODE MANAGER: Is active for", app, "(persistent setting)"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return True
@@ -195,7 +187,7 @@ class SleepModeManager(Extension):
             app_name = AXObject.get_name(script.app)
             if hash(script.app) in self._apps:
                 self._apps.remove(hash(script.app))
-            if self._is_on_persistent_list(script.app) and app_name:
+            if app_name and app_name in self.get_sleep_mode_apps():
                 self._runtime_exceptions.add(app_name)
             new_script = _script_manager.get_script(script.app)
             if notify_user:

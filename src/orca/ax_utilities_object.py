@@ -73,6 +73,23 @@ class AXUtilitiesObject:
         return ancestors
 
     @staticmethod
+    def get_application_child(obj: Atspi.Accessible) -> Atspi.Accessible | None:
+        """Returns obj or its ancestor whose parent is the application."""
+
+        child = obj
+        for parent in AXUtilitiesObject._iter_ancestors(obj):
+            role = AXObject.get_role(parent)
+            if role == Atspi.Role.APPLICATION:
+                return child
+            if role == Atspi.Role.INVALID:
+                if AXObject.get_role(AXObject.get_parent(parent)) == Atspi.Role.APPLICATION:
+                    return parent
+                break
+            child = parent
+
+        return None
+
+    @staticmethod
     def get_common_ancestor(
         obj1: Atspi.Accessible,
         obj2: Atspi.Accessible,

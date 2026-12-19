@@ -39,11 +39,6 @@ if TYPE_CHECKING:
 class Utilities(script_utilities.Utilities):
     """Custom script utilities for Qt"""
 
-    def _is_top_level_object(self, obj: Atspi.Accessible) -> bool:
-        # This is needed because Qt apps might insert some junk (e.g. a filler) in
-        # between the window/frame/dialog and the application.
-        return AXUtilities.is_application(AXObject.get_parent(obj))
-
     def top_level_object(
         self,
         obj: Atspi.Accessible,
@@ -54,7 +49,10 @@ class Utilities(script_utilities.Utilities):
         # The fallback search is needed because sometimes we can ascend the accessibility
         # tree all the way to the top; other times, we cannot get the parent, but can still
         # get the children. The fallback search handles the latter scenario.
-        result = super().top_level_object(obj, use_fallback_search=True)
+        result = AXUtilities.get_application_child(obj)
+        if result is None:
+            result = AXUtilities.find_window_with_descendant(obj)
+
         if (
             result is not None
             and AXObject.get_role(result) not in AXUtilities.get_top_level_roles()
@@ -63,22 +61,3 @@ class Utilities(script_utilities.Utilities):
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         return result
-
-    def frame_and_dialog(
-        self,
-        obj: Atspi.Accessible | None = None,
-    ) -> list[Atspi.Accessible | None]:
-        """Returns the frame and (possibly) the dialog containing obj."""
-
-        frame, dialog = super().frame_and_dialog(obj)
-        if frame or dialog:
-            return [frame, dialog]
-
-        # https://bugreports.qt.io/browse/QTBUG-129656
-        tokens = ["QT: Could not find frame or dialog for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        top_level = self.top_level_object(obj, True)
-
-        tokens = ["QT: Returning", top_level, "as frame for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        return [top_level, None]

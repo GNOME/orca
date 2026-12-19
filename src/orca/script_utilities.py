@@ -150,13 +150,14 @@ class Utilities:
         if role in dialog_roles:
             results[1] = top_level
         else:
-            if role in [Atspi.Role.FRAME, Atspi.Role.WINDOW]:
-                results[0] = top_level
 
             def is_dialog(x: Atspi.Accessible) -> bool:
                 return AXObject.get_role(x) in dialog_roles
 
             results[1] = AXUtilities.find_ancestor_inclusive(obj, is_dialog)
+            # Qt can expose a top-level widget without a frame. See QTBUG-129656.
+            if role in [Atspi.Role.FRAME, Atspi.Role.WINDOW] or results[1] is None:
+                results[0] = top_level
 
         tokens = ["SCRIPT UTILITIES:", obj, "is in frame", results[0], "and dialog", results[1]]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)

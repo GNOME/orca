@@ -698,28 +698,26 @@ class TypingEchoPresenter(Extension):
     def _get_echo_for_key_type(self, event: input_event.KeyboardEvent) -> tuple[bool, str] | None:
         """Returns (result, key_type) for the event's key type, or None if unrecognized."""
 
-        checks = [
-            (event.is_navigation_key, self.get_navigation_keys_enabled, "navigation"),
-            (event.is_action_key, self.get_action_keys_enabled, "action"),
-            (event.is_modifier_key, self.get_modifier_keys_enabled, "modifier"),
-            (event.is_function_key, self.get_function_keys_enabled, "function"),
-        ]
-        for type_check, enabled_check, label in checks:
-            if type_check():
-                return enabled_check(), label
+        if event.is_navigation_key():
+            return self.get_navigation_keys_enabled(), "navigation"
+        if event.is_action_key():
+            return self.get_action_keys_enabled(), "action"
+        if event.is_modifier_key():
+            return self.get_modifier_keys_enabled(), "modifier"
+        if event.is_function_key():
+            return self.get_function_keys_enabled(), "function"
 
         if AXUtilities.is_password_text(event.get_object()) and event.should_obscure():
             return False, "password text"
 
-        character_checks = [
-            (event.is_diacritical_key, self.get_diacritical_keys_enabled, "diacritical"),
-            (event.is_alphabetic_key, self.get_alphabetic_keys_enabled, "alphabetic"),
-            (event.is_numeric_key, self.get_numeric_keys_enabled, "numeric"),
-            (event.is_punctuation_key, self.get_punctuation_keys_enabled, "punctuation"),
-        ]
-        for type_check, enabled_check, label in character_checks:
-            if type_check():
-                return enabled_check(), label
+        if event.is_diacritical_key():
+            return self.get_diacritical_keys_enabled(), "diacritical"
+        if event.is_alphabetic_key():
+            return self.get_alphabetic_keys_enabled(), "alphabetic"
+        if event.is_numeric_key():
+            return self.get_numeric_keys_enabled(), "numeric"
+        if event.is_punctuation_key():
+            return self.get_punctuation_keys_enabled(), "punctuation"
 
         if event.is_space():
             return self.get_space_enabled() or self.get_character_echo_enabled(), "space"

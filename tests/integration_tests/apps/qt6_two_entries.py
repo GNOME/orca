@@ -20,6 +20,8 @@
 
 """Two entries for text editing and focus navigation."""
 
+import sys
+
 from . import qt6
 
 APP_TITLE = "OrcaTwoEntries"
@@ -31,9 +33,12 @@ def main():
     app = qt6.application(APP_TITLE)
     from PySide6 import QtWidgets
 
-    window = QtWidgets.QMainWindow()
     content = QtWidgets.QWidget()
-    window.setCentralWidget(content)
+    if "--plain-widget" in sys.argv:
+        window = content
+    else:
+        window = QtWidgets.QMainWindow()
+        window.setCentralWidget(content)
     window.setFixedSize(400, 120)
     layout = QtWidgets.QVBoxLayout(content)
     first = QtWidgets.QLineEdit("Apple pie recipe")

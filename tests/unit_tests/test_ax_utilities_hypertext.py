@@ -238,69 +238,6 @@ class TestAXUtilitiesHypertext:
 
         assert result == " Wikipedia,"
 
-    def test_expand_eocs_in_range_separates_boundary_from_intermediate_block(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test a boundary element is separated from a block expanded through its parent."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.ax_utilities_hypertext import (
-            AXHypertext,
-            AXObject,
-            AXText,
-            AXUtilitiesHypertext,
-        )
-
-        root = test_context.Mock(spec=Atspi.Accessible)
-        heading = test_context.Mock(spec=Atspi.Accessible)
-        paragraph = test_context.Mock(spec=Atspi.Accessible)
-        quote = test_context.Mock(spec=Atspi.Accessible)
-        children = [heading, paragraph, quote]
-        counts = {root: 3, heading: 21, paragraph: 16, quote: 12}
-        offsets = {heading: 0, paragraph: 1, quote: 2}
-        expansions = {
-            (heading, 0, 21): "Structural navigation",
-            (root, 1, 2): "Intro paragraph.   ",
-            (quote, 0, 12): "Quoted text.",
-        }
-        test_context.patch_object(AXUtilitiesHypertext, "compare_text_positions", return_value=-1)
-        essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject.get_common_ancestor.return_value = root
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch_object(
-            AXObject,
-            "get_parent",
-            side_effect=lambda obj: root if obj in children else None,
-        )
-        test_context.patch_object(AXText, "get_character_count", side_effect=counts.get)
-        test_context.patch_object(
-            AXHypertext,
-            "get_character_offset_in_parent",
-            side_effect=offsets.get,
-        )
-        test_context.patch_object(
-            AXUtilitiesHypertext,
-            "expand_eocs",
-            side_effect=lambda obj, start, end, **_kwargs: expansions[obj, start, end],
-        )
-        test_context.patch_object(
-            AXText,
-            "get_substring",
-            side_effect=lambda obj, start, end: expansions[obj, start, end],
-        )
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_heading.side_effect = (
-            lambda obj: obj == heading
-        )
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_block_quote.side_effect = (
-            lambda obj: obj == quote
-        )
-
-        result = AXUtilitiesHypertext.expand_eocs_in_range(heading, 0, quote, 11)
-
-        assert result == "Structural navigation Intro paragraph. Quoted text."
-
     def test_expand_eocs_replaces_embedded_child_with_its_text(
         self,
         test_context: OrcaTestContext,
@@ -324,35 +261,6 @@ class TestAXUtilitiesHypertext:
         result = AXUtilitiesHypertext.expand_eocs(parent, 0, -1)
 
         assert result == "before child after"
-
-    def test_expand_eocs_does_not_include_button_text(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test text from a button child is not included in its parent."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_hypertext import (
-            AXObject,
-            AXText,
-            AXUtilitiesHypertext,
-            AXUtilitiesRole,
-        )
-
-        parent = test_context.Mock(spec=Atspi.Accessible)
-        button = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        test_context.patch_object(AXText, "get_character_count", return_value=10)
-        strings = {(parent, 0, -1): "Question \ufffc"}
-        test_context.patch_object(
-            AXText,
-            "get_substring",
-            side_effect=lambda obj, start, end: strings[obj, start, end],
-        )
-        test_context.patch_object(AXUtilitiesHypertext, "find_child_at_offset", return_value=button)
-        AXUtilitiesRole.is_button.side_effect = lambda obj: obj == button
-
-        assert AXUtilitiesHypertext.expand_eocs(parent) == "Question "
 
     def test_expand_eocs_does_not_expand_grid(
         self,

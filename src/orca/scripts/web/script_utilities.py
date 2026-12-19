@@ -728,23 +728,29 @@ class Utilities(script_utilities.Utilities):
             return -1
 
         offset = max(0, offset)
-        matches = [x for x in contents if x[0] == obj]
-        match = [x for x in matches if x[1] <= offset < x[2]]
-        if match and match[0] and match[0] in contents:
-            return contents.index(match[0])
-        if not use_cache:
-            match = [x for x in matches if offset == x[2]]
-            if match and match[0] and match[0] in contents:
-                return contents.index(match[0])
+        at_end = -1
+        for i, (candidate, start, end, _string) in enumerate(contents):
+            if candidate != obj:
+                continue
+            if start <= offset < end:
+                return i
+            if not use_cache and at_end == -1 and offset == end:
+                at_end = i
+        if at_end != -1:
+            return at_end
 
         if not self.is_text_block_element(obj):
             return -1
 
         child = AXUtilities.find_child_at_offset(obj, offset)
         if child and not self.is_text_block_element(child):
-            matches = [x for x in contents if x[0] == child]
-            if len(matches) == 1:
-                return contents.index(matches[0])
+            match = -1
+            for i, content in enumerate(contents):
+                if content[0] == child:
+                    if match != -1:
+                        return -1
+                    match = i
+            return match
 
         return -1
 
@@ -1108,20 +1114,20 @@ class Utilities(script_utilities.Utilities):
         if granularity == Atspi.TextGranularity.LINE:
             treat_as_text = self.treat_as_text_object(obj)
             if self._element_lines_are_single_chars(obj):
-                if AXObject.get_name(obj) and treat_as_text:
+                if treat_as_text and (name := AXObject.get_name(obj)):
                     tokens = ["WEB: Returning name as contents for", obj, "(single-char lines)"]
                     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                    return [(obj, 0, AXText.get_character_count(obj), AXObject.get_name(obj))]
+                    return [(obj, 0, AXText.get_character_count(obj), name)]
 
                 tokens = ["WEB: Returning all text as contents for", obj, "(single-char lines)"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 granularity = None
 
             if self._element_lines_are_single_words(obj):
-                if AXObject.get_name(obj) and treat_as_text:
+                if treat_as_text and (name := AXObject.get_name(obj)):
                     tokens = ["WEB: Returning name as contents for", obj, "(single-word lines)"]
                     debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                    return [(obj, 0, AXText.get_character_count(obj), AXObject.get_name(obj))]
+                    return [(obj, 0, AXText.get_character_count(obj), name)]
 
                 tokens = ["WEB: Returning all text as contents for", obj, "(single-word lines)"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -2059,13 +2065,13 @@ class Utilities(script_utilities.Utilities):
             rv = True
             # TODO - JD: Audit this to see if they are now redundant.
             reason = None
-            if (self.is_text_block_element(obj) or self.is_link(obj)) and not text:
+            if not text and (self.is_text_block_element(obj) or self.is_link(obj)):
                 reason = "empty text block or link"
             elif self.is_content_editable_with_embedded_objects(obj) and not string.strip():
                 reason = "empty editable host"
             elif self._is_empty_anchor(obj):
                 reason = "empty anchor"
-            elif AXUtilities.has_no_size(obj) and not text:
+            elif not text and AXUtilities.has_no_size(obj):
                 reason = "sizeless and nameless"
             elif self._is_off_screen_label(obj):
                 reason = "off-screen label"
@@ -2830,10 +2836,6 @@ class Utilities(script_utilities.Utilities):
             tokens = ["WEB: Presentational child cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
-        elif AXUtilities.has_no_size(obj):
-            tokens = ["WEB: Allowing sizeless object to contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            rv = True
         else:
             tokens = ["WEB: ", obj, "can contain a reading position."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
@@ -3015,14 +3017,17 @@ class Utilities(script_utilities.Utilities):
             return self._first_context(first_child, 0)
 
         treat_as_text = self.treat_as_text_object(obj)
-
-        if treat_as_text:
-            length = AXText.get_character_count(obj)
-            if offset >= length:
-                return self._first_context_at_text_end(obj, offset, length)
+        length = AXText.get_character_count(obj) if treat_as_text else None
+        if length is not None and offset >= length:
+            return self._first_context_at_text_end(obj, offset, length)
 
         offset = max(0, offset)
-        if AXUtilities.is_valid_position(obj, offset, self.caret_policy):
+        valid = (
+            AXUtilities.is_valid_text_position(obj, offset, length)
+            if length is not None
+            else self._can_contain_reading_position(obj)
+        )
+        if valid:
             if not treat_as_text:
                 offset = 0
             tokens = ["WEB: First reading position is", obj, ", ", offset]

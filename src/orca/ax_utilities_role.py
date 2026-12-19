@@ -816,28 +816,31 @@ class AXUtilitiesRole:
     def is_code(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has the code or code-like role"""
 
-        if "code" in AXUtilitiesRole._get_xml_roles(obj):
-            return True
-        tag = AXUtilitiesRole._get_tag(obj)
-        if tag == "code":
+        return AXUtilitiesRole._has_code_attributes(AXObject.get_attributes_dict(obj))
+
+    @staticmethod
+    def _has_code_attributes(attrs: dict[str, str]) -> bool:
+        """Returns True if the attributes identify code or preformatted text."""
+
+        tag = attrs.get("tag")
+        if tag == "code" or "code" in attrs.get("xml-roles", "").split():
             return True
         # Thunderbird uses <pre class="moz-quote-pre"> for quoted email replies.
-        if tag == "pre":
-            return "quote" not in AXObject.get_attributes_dict(obj).get("class", "")
-        return False
+        return tag == "pre" and "quote" not in attrs.get("class", "")
 
     @staticmethod
     def is_code_block(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
         """Returns True if obj is a block-level code element."""
 
-        if not AXUtilitiesRole.is_code(obj):
+        attrs = AXObject.get_attributes_dict(obj)
+        if not AXUtilitiesRole._has_code_attributes(attrs):
             return False
-        if AXUtilitiesRole._get_tag(obj) == "pre":
+        if attrs.get("tag") == "pre":
             if AXObject.supports_collection(obj):
                 rule = AXCollection.create_match_rule(roles=[Atspi.Role.PARAGRAPH])
                 return AXCollection.get_first_match(obj, rule) is None
             return AXUtilitiesObject.find_descendant(obj, AXUtilitiesRole.is_paragraph) is None
-        return "inline" not in AXUtilitiesRole._get_display_style(obj)
+        return "inline" not in attrs.get("display", "")
 
     @staticmethod
     def is_color_chooser(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -1428,10 +1431,8 @@ class AXUtilitiesRole:
     def is_figure(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has the figure role or tag."""
 
-        return (
-            "figure" in AXUtilitiesRole._get_xml_roles(obj)
-            or AXUtilitiesRole._get_tag(obj) == "figure"
-        )
+        attrs = AXObject.get_attributes_dict(obj)
+        return attrs.get("tag") == "figure" or "figure" in attrs.get("xml-roles", "").split()
 
     @staticmethod
     def is_file_chooser(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -2608,9 +2609,8 @@ class AXUtilitiesRole:
     def is_time(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has the time role"""
 
-        return (
-            "time" in AXUtilitiesRole._get_xml_roles(obj) or AXUtilitiesRole._get_tag(obj) == "time"
-        )
+        attrs = AXObject.get_attributes_dict(obj)
+        return attrs.get("tag") == "time" or "time" in attrs.get("xml-roles", "").split()
 
     @staticmethod
     def is_timer(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:

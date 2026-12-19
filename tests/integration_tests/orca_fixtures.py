@@ -156,7 +156,9 @@ def _make_native_app_fixture(
         name=name
         or app.__name__.rsplit(".", 1)[-1].replace("gtk3_", "gtk_", 1).replace("qt6_", "qt_", 1),
     )
-    def fixture(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+    def fixture(
+        tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
+    ) -> Iterator[NativeAppSession]:
         app_module = app.__name__
         if app_module.rsplit(".", 1)[-1].startswith("qt6_"):
             binding = qt.TOOLKITS[qt.selected_toolkit()]
@@ -180,6 +182,7 @@ def _make_native_app_fixture(
             app_module,
             ready_predicate=_name_equals(app.APP_TITLE),
             lines=lines,
+            args=getattr(request, "param", ()),
         )
 
     return fixture
@@ -893,16 +896,16 @@ def _run_native_app(
     *,
     ready_predicate: Callable[[Atspi.Accessible], bool],
     lines: tuple[str, ...] = (),
+    args: tuple[str, ...] = (),
 ) -> Iterator[NativeAppSession]:
     """Runs app_module under its own Orca subprocess and yields a NativeAppSession."""
 
     sandbox_dir = tmp_path_factory.mktemp("orca-native-app")
-    extra_args: list[str] = []
+    argv = [sys.executable, "-m", app_module, *args]
     if lines:
         content_file = sandbox_dir / "app-content.txt"
         content_file.write_text("\n".join(lines), encoding="utf-8")
-        extra_args = [str(content_file)]
-    argv = [sys.executable, "-m", app_module, *extra_args]
+        argv.append(str(content_file))
     yield from _run_app_with_orca(sandbox_dir, argv=argv, ready_predicate=ready_predicate)
 
 

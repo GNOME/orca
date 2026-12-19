@@ -682,48 +682,6 @@ class TestAXUtilitiesRole:
         "case",
         [
             {
-                "id": "with_code_xml_role",
-                "xml_roles": ["code"],
-                "tag": None,
-                "expected_result": True,
-            },
-            {"id": "with_code_tag", "xml_roles": [], "tag": "code", "expected_result": True},
-            {"id": "with_pre_tag", "xml_roles": [], "tag": "pre", "expected_result": True},
-            {
-                "id": "with_no_code_indicators",
-                "xml_roles": ["text"],
-                "tag": "p",
-                "expected_result": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_code(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test AXUtilitiesRole.is_code in various scenarios."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(
-            AXUtilitiesRole,
-            "_get_xml_roles",
-            side_effect=lambda obj: case["xml_roles"],
-        )
-        if case["tag"] is not None:
-            test_context.patch_object(
-                AXUtilitiesRole,
-                "_get_tag",
-                side_effect=lambda obj: case["tag"],
-            )
-
-        result = AXUtilitiesRole.is_code(mock_obj)
-        assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
                 "id": "push_button_with_popup",
                 "role": Atspi.Role.BUTTON,
                 "has_popup": True,

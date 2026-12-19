@@ -134,12 +134,13 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if prior_doc != doc and not self._script.utilities.get_document_for_object(doc):
                 result = [super()._generate_accessible_name(doc)]
 
-        if not AXUtilities.get_table(obj) and (
-            AXUtilities.is_landmark(obj)
-            or AXUtilities.is_math_related(obj)
-            or AXUtilities.is_tool_tip(obj)
-            or AXUtilities.is_status_bar(obj)
-        ):
+        role = AXObject.get_role(obj)
+        if (
+            AXUtilities.is_landmark(obj, role)
+            or AXUtilities.is_tool_tip(obj, role)
+            or AXUtilities.is_status_bar(obj, role)
+            or AXUtilities.is_math_related(obj, role)
+        ) and not AXUtilities.get_table(obj):
             return result
 
         if AXUtilities.is_item_for_editable_combo_box(obj, prior_obj):
@@ -795,13 +796,15 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if (prior_obj := self._get_prior_object_in_document(obj)) is not None:
                 context = replace(context, prior_obj=prior_obj)
 
-        item = self._get_content_item(obj)
-        start = item.start_offset if item is not None else 0
-        end = item.end_offset if item is not None else -1
-        language, dialect = self._script.utilities.get_language_and_dialect_for_substring(
-            obj, start, end
-        )
-        context = replace(context, language=language, dialect=dialect)
+        if context.auto_language_switching_content or context.auto_language_switching_ui:
+            item = self._get_content_item(obj)
+            start = item.start_offset if item is not None else 0
+            # Without a text range we use the language at the start of the object.
+            end = item.end_offset if item is not None else min(1, AXText.get_character_count(obj))
+            language, dialect = self._script.utilities.get_language_and_dialect_for_substring(
+                obj, start, end
+            )
+            context = replace(context, language=language, dialect=dialect)
 
         if not result:
             result = list(

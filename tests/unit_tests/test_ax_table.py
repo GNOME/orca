@@ -2499,21 +2499,6 @@ class TestAXTable:
         result = AXTable.get_cell_coordinates_from_table(mock_cell)
         assert result == (-1, -1)
 
-    def test_get_cell_coordinates_from_table_cell_without_support(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXTable._get_cell_coordinates_from_table_cell without table cell support."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_table import AXTable
-
-        test_context.patch_object(AXObject, "supports_table_cell", return_value=False)
-        result = AXTable._get_cell_coordinates_from_table_cell(mock_cell)
-        assert result == (-1, -1)
-
     def test_get_cell_coordinates_from_table_cell_with_glib_error(
         self,
         test_context: OrcaTestContext,

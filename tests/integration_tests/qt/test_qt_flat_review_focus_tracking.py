@@ -117,3 +117,26 @@ def test_focus_tracking_on_follows_focus_to_new_object(qt_two_entries: NativeApp
             )
         ],
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("qt_two_entries", [("--plain-widget",)], indirect=True)
+def test_review_plain_widget(qt_two_entries: NativeAppSession) -> None:
+    """Reviews the window name, the first entry, and the window name again."""
+
+    # Qt exposes the widget itself as the window. See QTBUG-129656.
+    session = qt_two_entries
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    session.reader.reset()
+    helpers.toggle_flat_review(session)
+    for key, text in (
+        (keyboard.KEYSYM_KP_UP, "OrcaTwoEntries"),
+        (keyboard.KEYSYM_KP_PAGE_UP, "Apple pie recipe"),
+        (keyboard.KEYSYM_KP_HOME, "OrcaTwoEntries"),
+    ):
+        keyboard.tap_key(key)
+        full = text + " $l"
+        assert helpers.capture(session) == (
+            [text],
+            [helpers.BrailleLine(1, full, full, "\x00" * len(full))],
+        )
