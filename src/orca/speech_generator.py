@@ -3539,7 +3539,11 @@ class SpeechGenerator(_Base):
     def _generate_menu_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the menu-item role."""
 
-        if self._is_ancestor() or self._is_minimal():
+        is_ancestor = self._is_ancestor()
+        if is_ancestor and self._get_reason() == PresentationReason.FOCUS_CHANGE:
+            return []
+
+        if is_ancestor or self._is_minimal():
             return self._generate_state_expanded(obj)
 
         result = self._generate_default_prefix(obj)
