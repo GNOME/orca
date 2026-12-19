@@ -74,7 +74,7 @@ class _Widgets:
         self.small_radio = Gtk.RadioButton.new_with_label(None, "Small")
         self.medium_radio = Gtk.RadioButton.new_with_label_from_widget(self.small_radio, "Medium")
         self.large_radio = Gtk.RadioButton.new_with_label_from_widget(self.small_radio, "Large")
-        self.level_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 10, 1)
+        self.level_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 10, 0.125)
         self.level_scale.set_draw_value(False)
         self.level_scale.get_accessible().set_name("Level")
         self.bump_button = Gtk.Button(label="Bump Quantity in 1000 ms")

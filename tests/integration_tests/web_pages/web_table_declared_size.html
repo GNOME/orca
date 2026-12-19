@@ -8,8 +8,12 @@
 <h1>Table with a declared size</h1>
 <table aria-rowcount="100" aria-colcount="10">
   <tr aria-rowindex="1"><th aria-colindex="1">Name</th><th aria-colindex="5">Role</th><th aria-colindex="10">Office</th></tr>
-  <tr aria-rowindex="50"><td aria-colindex="1">Ada</td><td aria-colindex="5">Engineer</td><td aria-colindex="10">London</td></tr>
+  <tr tabindex="0" aria-label="Ada" aria-rowindex="50"><td aria-colindex="1">Ada</td><td aria-colindex="5">Engineer</td><td aria-colindex="10">London</td></tr>
   <tr aria-rowindex="100"><td aria-colindex="1">Grace</td><td aria-colindex="5">Admiral</td><td aria-colindex="10">Boston</td></tr>
+</table>
+<table aria-rowcount="-1">
+  <tr><th aria-sort="other"><button>Priority</button></th><th>Title</th></tr>
+  <tr><td>High</td><td>Planning</td></tr>
 </table>
 <p>End</p>
 </body>

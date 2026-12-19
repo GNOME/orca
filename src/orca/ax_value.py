@@ -58,7 +58,7 @@ class AXValue:
     def get_current_value_text(obj: Atspi.Accessible) -> str:
         """Returns the app-provided text-alternative for the current value of obj."""
 
-        text = AXObject.get_attribute(obj, "valuetext", False) or ""
+        text = AXObject.get_dynamic_attribute(obj, "valuetext") or ""
         if text:
             tokens = ["AXValue: valuetext attribute for", obj, "is '", text, "'"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)

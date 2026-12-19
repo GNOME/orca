@@ -232,7 +232,7 @@ class AXUtilitiesSelection:
         child = None
         if selected_count > child_count:
             child = AXSelection.get_selected_child(obj, 0, selected_count)
-            set_size = AXObject.get_attribute(child, "setsize", False)
+            set_size = AXObject.get_dynamic_attribute(child, "setsize")
             if set_size == "-1":
                 return False
             if set_size.isnumeric():

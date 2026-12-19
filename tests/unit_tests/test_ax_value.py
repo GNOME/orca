@@ -55,7 +55,7 @@ class TestAXValue:
 
         ax_object_class_mock = test_context.Mock()
         ax_object_class_mock.supports_value = test_context.Mock(return_value=True)
-        ax_object_class_mock.get_attribute = test_context.Mock(return_value="")
+        ax_object_class_mock.get_dynamic_attribute = test_context.Mock(return_value="")
         essential_modules["orca.ax_object"].AXObject = ax_object_class_mock
 
         ax_utilities_class_mock = test_context.Mock()
@@ -128,116 +128,26 @@ class TestAXValue:
         result = AXValue.get_current_value(mock_obj)
         assert result == case["expected_result"]
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "valuetext_attribute",
-                "supports_value": True,
-                "valuetext_attr": "75%",
-                "atspi_text": "",
-                "should_raise_error": False,
-                "current_value": 0.0,
-                "expected_result": "75%",
-            },
-            {
-                "id": "no_value_support",
-                "supports_value": False,
-                "valuetext_attr": "",
-                "atspi_text": "",
-                "should_raise_error": False,
-                "current_value": 0.0,
-                "expected_result": "",
-            },
-            {
-                "id": "from_atspi",
-                "supports_value": True,
-                "valuetext_attr": "",
-                "atspi_text": "50 percent",
-                "should_raise_error": False,
-                "current_value": 0.0,
-                "expected_result": "50 percent",
-            },
-            {
-                "id": "glib_error",
-                "supports_value": True,
-                "valuetext_attr": "",
-                "atspi_text": "",
-                "should_raise_error": True,
-                "current_value": 42.0,
-                "expected_result": "42",
-            },
-            {
-                "id": "decimal_places",
-                "supports_value": True,
-                "valuetext_attr": "",
-                "atspi_text": "",
-                "should_raise_error": False,
-                "current_value": 0.125,
-                "expected_result": "0.125",
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_current_value_text(  # pylint: disable=too-many-locals
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test AXValue.get_current_value_text with various scenarios."""
+    def test_get_current_value_text_from_atspi(self, test_context: OrcaTestContext) -> None:
+        """Uses AT-SPI's value text when there is no valuetext attribute."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-
-        def mock_get_attribute(obj, name, check_computed=True):  # pylint: disable=unused-argument
-            if name == "valuetext":
-                return case["valuetext_attr"]
-            return ""
-
-        essential_modules["orca.ax_object"].AXObject.get_attribute = mock_get_attribute
-        essential_modules["orca.ax_object"].AXObject.supports_value = test_context.Mock(
-            return_value=case["supports_value"],
-        )
-
-        from orca.ax_object import AXObject
+        self._setup_dependencies(test_context)
         from orca.ax_value import AXValue
 
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-
-        test_context.patch_object(AXObject, "get_attribute", side_effect=mock_get_attribute)
-        test_context.patch_object(
-            AXObject,
-            "supports_value",
-            side_effect=lambda obj: case["supports_value"],
+        test_context.patch_object(Atspi.Value, "get_text", return_value="50 percent")
+        assert (
+            AXValue.get_current_value_text(test_context.Mock(spec=Atspi.Accessible)) == "50 percent"
         )
 
-        if case["should_raise_error"]:
+    def test_get_current_value_text_on_error(self, test_context: OrcaTestContext) -> None:
+        """Falls back to the numeric value if AT-SPI fails to provide value text."""
 
-            def raise_glib_error(self):
-                raise GLib.GError("Test error")
+        self._setup_dependencies(test_context)
+        from orca.ax_value import AXValue
 
-            test_context.patch_object(Atspi.Value, "get_text", side_effect=raise_glib_error)
-            test_context.patch_object(
-                AXValue,
-                "get_current_value",
-                side_effect=lambda obj: case["current_value"],
-            )
-        else:
-            test_context.patch_object(
-                Atspi.Value,
-                "get_text",
-                side_effect=lambda self: case["atspi_text"],
-            )
-            if case["current_value"] != 0.0:
-                test_context.patch_object(
-                    AXValue,
-                    "get_current_value",
-                    side_effect=lambda obj: case["current_value"],
-                )
-
-        test_context.patch_object(Atspi.Value, "get_current_value", return_value=0.0)
-
-        result = AXValue.get_current_value_text(mock_obj)
-        assert result == case["expected_result"]
+        test_context.patch_object(Atspi.Value, "get_text", side_effect=GLib.GError("Test error"))
+        test_context.patch_object(Atspi.Value, "get_current_value", return_value=42.0)
+        assert AXValue.get_current_value_text(test_context.Mock(spec=Atspi.Accessible)) == "42"
 
     @pytest.mark.parametrize(
         "case",

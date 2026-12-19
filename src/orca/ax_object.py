@@ -37,7 +37,7 @@ from gi.repository import Atspi, GLib
 from . import ax_cache_manager, debug
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Hashable, Sequence
+    from collections.abc import Callable, Generator, Hashable, Mapping, Sequence
 
 
 class _AXObjectCache:
@@ -102,6 +102,20 @@ class _AXObjectCache:
         if attributes is ax_cache_manager.MISSING:
             return attributes
         return dict(attributes)
+
+    def get_scoped_attributes(self, obj: Atspi.Accessible) -> dict[str, str]:
+        """Fetches fresh attributes once per stable tree scope."""
+
+        scope = ax_cache_manager.active_stable_tree_scope()
+        if scope is None or self._object_attributes is None:
+            return AXObject._fetch_attributes(obj)
+
+        key = ax_cache_manager.get_object_key(obj)
+        attributes = self._object_attributes.get_scoped(scope, key)
+        if attributes is ax_cache_manager.MISSING:
+            attributes = AXObject._fetch_attributes(obj)
+            self._object_attributes.put_scoped(scope, key, attributes)
+        return attributes
 
     def set_attributes(self, obj: Atspi.Accessible, attributes: dict[str, str]) -> None:
         """Stores object attributes."""
@@ -1099,6 +1113,12 @@ class AXObject:
             if attributes is not ax_cache_manager.MISSING:
                 return attributes
 
+        return AXObject._fetch_attributes(obj)
+
+    @staticmethod
+    def _fetch_attributes(obj: Atspi.Accessible) -> dict[str, str]:
+        """Gets the attributes from AT-SPI and updates the cache."""
+
         try:
             attributes = Atspi.Accessible.get_attributes(obj)
         except GLib.GError as error:
@@ -1121,6 +1141,21 @@ class AXObject:
 
         attributes = AXObject.get_attributes_dict(obj, use_cache)
         return attributes.get(attribute_name, "")
+
+    @staticmethod
+    def get_dynamic_attributes(obj: Atspi.Accessible) -> Mapping[str, str]:
+        """Returns attributes whose values can change between presentations."""
+
+        if not AXObject.is_valid(obj):
+            return {}
+
+        return AXObject._CACHE.get_scoped_attributes(obj)
+
+    @staticmethod
+    def get_dynamic_attribute(obj: Atspi.Accessible, attribute_name: str) -> str:
+        """Returns an attribute whose value can change between presentations."""
+
+        return AXObject.get_dynamic_attributes(obj).get(attribute_name, "")
 
     @staticmethod
     def grab_focus(obj: Atspi.Accessible) -> bool:

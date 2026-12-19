@@ -16,5 +16,18 @@
 <p><a href="#link-7" aria-current="false">Receipt</a></p>
 <p><a href="#link-8" aria-current="">Notes</a></p>
 <p><a href="#link-9">Contact</a></p>
+<p><a id="one" href="#one" aria-current="page">Page one</a></p>
+<p><a id="two" href="#two">Page two</a></p>
+<script>
+const pages = document.querySelectorAll("#one, #two");
+for (const page of pages) {
+    page.addEventListener("click", event => {
+        event.preventDefault();
+        for (const link of pages) {
+            link.setAttribute("aria-current", link === page ? "page" : "false");
+        }
+    });
+}
+</script>
 </body>
 </html>

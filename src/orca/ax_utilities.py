@@ -1428,12 +1428,12 @@ class AXUtilities:
     def get_set_size(obj: Atspi.Accessible) -> int:  # pylint: disable=too-many-return-statements
         """Returns the total number of objects in this container."""
 
-        result = AXObject.get_attribute(obj, "setsize", False)
+        result = AXObject.get_dynamic_attribute(obj, "setsize")
         if isinstance(result, str) and result.isnumeric():
             return int(result)
 
         parent = AXObject.get_parent(obj)
-        result = AXObject.get_attribute(parent, "setsize", False)
+        result = AXObject.get_dynamic_attribute(parent, "setsize")
         if isinstance(result, str) and result.isnumeric():
             return int(result)
 
@@ -1471,11 +1471,11 @@ class AXUtilities:
         if AXUtilitiesState.is_indeterminate(obj):
             return True
 
-        attrs = AXObject.get_attributes_dict(obj, False)
+        attrs = AXObject.get_dynamic_attributes(obj)
         if attrs.get("setsize") == "-1":
             return True
 
-        if AXObject.get_attribute(AXObject.get_parent(obj), "setsize", False) == "-1":
+        if AXObject.get_dynamic_attribute(AXObject.get_parent(obj), "setsize") == "-1":
             return True
 
         if AXUtilitiesRole.is_table(obj):
@@ -1487,10 +1487,10 @@ class AXUtilities:
     def _get_table_row_position(obj: Atspi.Accessible) -> int:
         """Returns the position of a table row from ARIA attributes, or -1."""
 
-        result = AXObject.get_attribute(obj, "rowindex", False)
+        result = AXObject.get_dynamic_attribute(obj, "rowindex")
         if not (isinstance(result, str) and result.isnumeric()) and AXObject.get_child_count(obj):
             cell = AXUtilities.get_table_cell_or_header(obj)
-            result = AXObject.get_attribute(cell, "rowindex", False)
+            result = AXObject.get_dynamic_attribute(cell, "rowindex")
 
         if isinstance(result, str) and result.isnumeric():
             return int(result) - 1
@@ -1500,7 +1500,7 @@ class AXUtilities:
     def get_position_in_set(obj: Atspi.Accessible) -> int:
         """Returns the position of obj with respect to the number of items in its container."""
 
-        result = AXObject.get_attribute(obj, "posinset", False)
+        result = AXObject.get_dynamic_attribute(obj, "posinset")
         if isinstance(result, str) and result.isnumeric():
             return int(result) - 1
 

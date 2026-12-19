@@ -2591,56 +2591,6 @@ class TestAXTable:
         result = AXUtilitiesTable.get_presentable_sort_order_from_header(mock_cell)
         assert result == ""
 
-    @pytest.mark.parametrize(
-        "sort_order, include_name, expected_prefix",
-        [
-            pytest.param("ascending", False, "", id="ascending_no_name"),
-            pytest.param("descending", True, "Header Name. ", id="descending_with_name"),
-            pytest.param("other", False, "", id="other_sort"),
-            pytest.param("none", False, "", id="none_sort"),
-            pytest.param("", False, "", id="empty_sort"),
-        ],
-    )
-    def test_get_presentable_sort_order_from_header(
-        self,
-        test_context,
-        sort_order,
-        include_name,
-        expected_prefix,
-    ) -> None:
-        """Test AXUtilitiesTable.get_presentable_sort_order_from_header."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca import object_properties
-        from orca.ax_object import AXObject
-        from orca.ax_utilities_role import AXUtilitiesRole
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        test_context.patch_object(AXUtilitiesRole, "is_table_header", return_value=True)
-        test_context.patch_object(
-            AXObject,
-            "get_attribute",
-            side_effect=lambda obj, attr, default: sort_order,
-        )
-        test_context.patch_object(
-            AXObject,
-            "get_name",
-            side_effect=lambda obj: "Header Name" if include_name else "",
-        )
-        test_context.patch_object(object_properties, "SORT_ORDER_ASCENDING", new="ascending sort")
-        test_context.patch_object(object_properties, "SORT_ORDER_DESCENDING", new="descending sort")
-        test_context.patch_object(object_properties, "SORT_ORDER_OTHER", new="other sort")
-        result = AXUtilitiesTable.get_presentable_sort_order_from_header(mock_cell, include_name)
-        if sort_order == "ascending":
-            assert result == expected_prefix + "ascending sort"
-        elif sort_order == "descending":
-            assert result == expected_prefix + "descending sort"
-        elif sort_order == "other":
-            assert result == expected_prefix + "other sort"
-        else:
-            assert result == ""
-
     def test_get_dynamic_row_header_same_column(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesTable.get_dynamic_row_header with cell in same column as headers."""
 

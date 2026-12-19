@@ -18,7 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests table navigation in a table which declares more rows than it contains."""
+"""Tests navigation in tables with declared row and column counts."""
 
 from __future__ import annotations
 
@@ -55,4 +55,37 @@ def test_first_and_last_cell(web_table_declared_size: BrowserSession) -> None:
     assert helpers.capture(session) == (
         ["Name", "column header", "Row 1, column 1."],
         [helpers.BrailleLine(1, "Name", "Name", "\x00" * 4)],
+    )
+
+
+@pytest.mark.native_app
+def test_row_position(web_table_declared_size: BrowserSession) -> None:
+    """Tab to a row and hear its position in the full table."""
+
+    session = web_table_declared_size
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "SpeakPositionInSet", True)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    assert helpers.capture(session) == (
+        ["table with 100 rows 10 columns", "Ada", "50 of 100"],
+        [helpers.BrailleLine(1, "Ada table row", "Ada table row", "\x00" * 13)],
+    )
+
+
+@pytest.mark.native_app
+def test_unknown_row_count(web_table_declared_size: BrowserSession) -> None:
+    """Presents the table size and sorted column when the page does not know the row count."""
+
+    session = web_table_declared_size
+    helpers.reset_web_state(session)
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_T)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_T)
+    size = helpers.expected_for_browser(
+        session, "table with 2 rows 2 columns", firefox="table with 2 columns, row count unknown"
+    )
+    assert helpers.capture(session) == (
+        ["t", "leaving table.", size, "column header sorted", "Priority", "button"],
+        [helpers.BrailleLine(1, "Priority button", "Priority button", "\x00" * 15)],
     )

@@ -1722,7 +1722,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     ##################################### VALUE #####################################
 
     def _get_combo_box_value(self, obj: Atspi.Accessible) -> str:
-        attrs = AXObject.get_attributes_dict(obj, False)
+        attrs = AXObject.get_dynamic_attributes(obj)
         if "valuetext" in attrs:
             return attrs["valuetext"]
 

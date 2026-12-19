@@ -56,3 +56,53 @@ def test_current_links(web_current: BrowserSession) -> None:
         assert spoken == ([name, "link", status] if status else [name, "link"])
         line = f"{name} {status}" if status else name
         assert brailled[-1].visible == line
+
+
+@pytest.mark.native_app
+def test_current_page_changed(web_current: BrowserSession) -> None:
+    """Activate each page link and hear and read which page is now current."""
+
+    session = web_current
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+
+    mask = "\xc0" * 8
+    for page, previous in (("Page two", "Page one"), ("Page one", "Page two")):
+        keyboard.tap_key(keyboard.KEYSYM_RETURN)
+        line = f"{page} (Current page)"
+        assert helpers.capture(session, wait_async=True) == (
+            ["Current page"],
+            [helpers.BrailleLine(1, line, line, mask + "\x00" * 15)],
+        )
+
+        if previous == "Page one":
+            keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        else:
+            keyboard.tap_key(keyboard.KEYSYM_TAB)
+        assert helpers.capture(session) == (
+            [previous, "link"],
+            [helpers.BrailleLine(1, previous, previous, mask)],
+        )
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    line = "Page one (Current page)"
+    assert helpers.capture(session) == (
+        ["Page one", "link", "(Current page)"],
+        [helpers.BrailleLine(1, line, line, mask + "\x00" * 15)],
+    )
+
+
+@pytest.mark.native_app
+def test_current_page_only_speak_displayed_text(web_current: BrowserSession) -> None:
+    """Update the current page in braille when only displayed text should be spoken."""
+
+    session = web_current
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    helpers.move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    line = "Page two (Current page)"
+    assert helpers.capture(session, wait_async=True) == (
+        [],
+        [helpers.BrailleLine(1, line, line, "\xc0" * 8 + "\x00" * 15)],
+    )

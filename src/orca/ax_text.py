@@ -254,9 +254,8 @@ class AXText:
     _CHARACTER_COUNT = "AXText.character-count"
     _ALL_TEXT = "AXText.all-text"
     _ATTRIBUTE_RUN = "AXText.attribute-run"
-    _PARAGRAPH_ATTRIBUTES = "AXText.paragraph-attributes"
     _CACHE = ax_cache_manager.ScopedCache(
-        (_CHARACTER_COUNT, _ALL_TEXT, _ATTRIBUTE_RUN, _PARAGRAPH_ATTRIBUTES),
+        (_CHARACTER_COUNT, _ALL_TEXT, _ATTRIBUTE_RUN),
         ax_cache_manager.active_stable_tree_scope,
     )
     _ZERO_WIDTH_JOINER = "\u200d"
@@ -944,20 +943,6 @@ class AXText:
 
         return result
 
-    @staticmethod
-    def _get_paragraph_attributes(obj: Atspi.Accessible) -> tuple[str, str]:
-        """Returns the alignment and indentation exposed as object attributes."""
-
-        key = ax_cache_manager.get_object_key(obj)
-        cached = AXText._CACHE.get(AXText._PARAGRAPH_ATTRIBUTES, key)
-        if cached is not ax_cache_manager.MISSING:
-            return cached
-
-        attributes = AXObject.get_attributes_dict(obj, False)
-        result = attributes.get("text-align", ""), attributes.get("text-indent", "")
-        AXText._CACHE.set(AXText._PARAGRAPH_ATTRIBUTES, key, result)
-        return result
-
     # TODO - JD: This should be converted to return AXTextAttribute values.
     @staticmethod
     def get_text_attributes_at_offset(
@@ -1007,7 +992,9 @@ class AXText:
 
         # Some browsers expose justification and indentation as object attributes.
         if not attributes.get("justification") or not attributes.get("indent"):
-            alignment, indent = AXText._get_paragraph_attributes(obj)
+            paragraph = AXObject.get_dynamic_attributes(obj)
+            alignment = paragraph.get("text-align")
+            indent = paragraph.get("text-indent")
             if alignment and not attributes.get("justification"):
                 attributes["justification"] = alignment
             if indent and not attributes.get("indent"):

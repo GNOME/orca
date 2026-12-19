@@ -34,6 +34,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from orca import (
+    ax_cache_manager,
     braille_presenter,
     caret_navigator,
     debug,
@@ -680,6 +681,15 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             focus_manager.get_manager().set_locus_of_focus(event, event.source)
             return True
+
+        if event.source == focus_manager.get_manager().get_locus_of_focus():
+            with ax_cache_manager.stable_tree_scope():
+                status = AXUtilities.get_current_item_status_string(event.source)
+                if status:
+                    self.update_braille(event.source)
+                    if not speech_presenter.get_presenter().get_only_speak_displayed_text():
+                        presentation_manager.get_manager().speak_message(status)
+                    return True
 
         return False
 

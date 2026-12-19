@@ -43,7 +43,7 @@ class AXUtilitiesState:
         if not AXUtilitiesState.is_active(obj):
             return ""
 
-        result = AXObject.get_attribute(obj, "current")
+        result = AXObject.get_dynamic_attribute(obj, "current")
         if not result:
             status = ""
         elif result == "date":

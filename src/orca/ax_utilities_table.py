@@ -319,7 +319,7 @@ class AXUtilitiesTable:
         if not AXUtilitiesRole.is_table_header(obj):
             return ""
 
-        sort_order = AXObject.get_attribute(obj, "sort", False)
+        sort_order = AXObject.get_dynamic_attribute(obj, "sort")
         if not sort_order or sort_order == "none":
             return ""
 

@@ -770,10 +770,10 @@ def test_scale_value_changes(gtk_widget_notebook: NativeAppSession) -> None:
     _tab_to(session, 8)
 
     assert _press(session, keyboard.KEYSYM_RIGHT) == (
-        ["4"],
+        ["3.125"],
         [
             helpers.BrailleLine(
-                1, "Level 4 horizontal slider", "Level 4 horizontal slider", "\x00" * 25
+                1, "Level 3.125 horizontal slider", "Level 3.125 horizontal slider", "\x00" * 29
             )
         ],
     )

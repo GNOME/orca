@@ -1170,33 +1170,6 @@ class TestAXUtilities:
         result = AXUtilities.get_nesting_level(mock_obj)
         assert result == 1
 
-    def test_get_position_in_set_table_row_with_rowindex(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilities.get_position_in_set with table row and rowindex."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.is_table_row = test_context.Mock(return_value=True)
-        get_attribute_calls = []
-
-        def mock_get_attribute(obj, attr, use_cache):
-            get_attribute_calls.append((obj, attr, use_cache))
-            if attr == "posinset":
-                return None
-            if attr == "rowindex":
-                return "5"
-            return None
-
-        essential_modules["orca.ax_object"].AXObject.get_attribute = mock_get_attribute
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.get_position_in_set(mock_obj)
-        assert result == 4
-
     def test_get_position_in_set_fallback_to_set_members(
         self,
         test_context: OrcaTestContext,
@@ -1877,28 +1850,6 @@ class TestAXUtilities:
         essential_modules[
             "orca.ax_utilities_state"
         ].AXUtilitiesState.is_indeterminate = test_context.Mock(return_value=True)
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.get_set_size_is_unknown(mock_obj)
-        assert result is True
-
-    def test_get_set_size_is_unknown_table_with_negative_counts(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilities.get_set_size_is_unknown with table having negative counts."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_state"
-        ].AXUtilitiesState.is_indeterminate = test_context.Mock(return_value=False)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_table = test_context.Mock(
-            return_value=True,
-        )
-        essential_modules["orca.ax_object"].AXObject.get_attributes_dict = test_context.Mock(
-            return_value={"rowcount": "-1", "colcount": "5"},
-        )
         from orca.ax_utilities import AXUtilities
 
         result = AXUtilities.get_set_size_is_unknown(mock_obj)

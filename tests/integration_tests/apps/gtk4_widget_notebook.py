@@ -74,7 +74,7 @@ class _Widgets:
         self.small_radio = Gtk.CheckButton(label="Small")
         self.medium_radio = Gtk.CheckButton(label="Medium", group=self.small_radio)
         self.large_radio = Gtk.CheckButton(label="Large", group=self.small_radio)
-        self.level_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 10, 1)
+        self.level_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 10, 0.125)
         self.level_scale.set_draw_value(False)
         self.level_scale.update_property([Gtk.AccessibleProperty.LABEL], ["Level"])
         self.bump_button = Gtk.Button(label="Bump Quantity in 1000 ms")
