@@ -1259,8 +1259,15 @@ class EventManager:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return
 
+        focus_gain = event_type == "object:state-changed:focused" and event.detail1
+        # A focus loss can arrive while we are processing the focus gain.
+        if focus_gain:
+            latest = self._latest_event.get((event_type, hash(event.source)), -1)
+            if 0 <= counter < latest:
+                return
+
         callback(event)
-        if event_type == "object:state-changed:focused" and event.detail1:
+        if focus_gain:
             self._last_focus_gain = counter
 
 
