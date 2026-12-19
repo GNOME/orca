@@ -26,6 +26,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from orca import debug, focus_manager
+from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 from orca.scripts import default
 
@@ -56,6 +57,13 @@ class Script(default.Script):
 
         if not self._is_qt5:
             return super()._on_focused_changed(event)
+
+        if AXUtilities.is_menu_item(event.source):
+            parent = AXObject.get_parent(event.source)
+            if parent is not None and AXUtilities.is_menu_item(parent):
+                AXObject.clear_cache(
+                    parent, reason="Qt5 can reuse a menu item's path for a new popup menu."
+                )
 
         if not self.utilities.top_level_object(event.source):
             return True

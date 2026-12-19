@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers
-from tests.integration_tests.apps import qt
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -235,13 +234,11 @@ def test_reopen_context_menu(qt_text_view_short: NativeAppSession) -> None:
     _prepare(session)
     session.orca.set("BraillePresenter", "PresentMnemonics", False)
     session.orca.set("SpeechPresenter", "SpeakWidgetMnemonic", False)
-    for opening in range(2):
+    for _ in range(2):
         keyboard.tap_key(keyboard.KEYSYM_MENU)
         helpers.capture(session, quiescence=0.3)
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         spoken, brailled = helpers.capture(session, quiescence=0.3)
-        if qt.is_qt5() and opening == 1 and not spoken and not brailled:
-            pytest.xfail("Qt5 reuses the previous menu item's AT-SPI path for the new popup")
         text = "Select All\tCtrl+A"
         assert spoken == [text]
         assert brailled == [helpers.BrailleLine(1, text, text, "\x00" * len(text))]
