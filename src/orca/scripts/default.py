@@ -263,6 +263,14 @@ class Script(script.Script):
 
         active_window = self.utilities.top_level_object(new_focus)
         focus_manager.get_manager().set_active_window(active_window)
+        if (
+            new_focus == active_window
+            and AXUtilities.is_frame(new_focus)
+            and AXUtilities.is_menu_related(old_focus)
+            and not AXObject.get_name(new_focus)
+        ):
+            return True
+
         if old_focus is None and (
             new_focus != active_window or not AXUtilities.is_dialog_or_alert(new_focus)
         ):

@@ -390,11 +390,10 @@ def test_context_menu_navigation(gtk_widget_notebook: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.xfail(
+    gtk.is_gtk4(),
     reason=(
         "GTK4 exposes the context menu's parent with role INVALID: "
         "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8565"
-        if gtk.is_gtk4()
-        else "Orca presents a nameless frame when closing a GTK entry's context menu"
     ),
     strict=True,
     raises=AssertionError,
