@@ -268,8 +268,8 @@ class EventManager:
 
         event_type = event.type
         if event_type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
-            key = (event_type, hash(event.source))
-            latest = self._latest_event.get(key, -1)
+            source_hash = hash(event.source)
+            latest = self._latest_event.get((event_type, source_hash), -1)
             if latest > counter >= 0:
                 tokens = [
                     "EVENT MANAGER:",
@@ -284,6 +284,12 @@ class EventManager:
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return True
+
+            # Let the window event handle deactivation. Reactivation can render it obsolete.
+            if event_type == "object:state-changed:active" and not event.detail1:
+                deactivation = self._latest_event.get(("window:deactivate", source_hash), -1)
+                if 0 <= counter < deactivation:
+                    return True
 
         # Focus gains have higher priority and already present the combo box's selection.
         if (

@@ -558,15 +558,9 @@ def test_reopen_context_menu(nautilus: FileManagerSession) -> None:
     folder = "01 Empty. Folder"
     speech = [folder] if nautilus.view == "icon" else ["list", folder]
     text = folder if nautilus.view == "icon" else f"{folder} table row"
-    frame = "Test Files frame"
-    frame_line = helpers.BrailleLine(1, frame, frame, "\x00" * len(frame))
     for _ in range(2):
         keyboard.tap_key(keyboard.KEYSYM_MENU)
-        # GTK can deactivate and reactivate the frame while opening the menu.
-        assert helpers.capture(nautilus, quiescence=0.3) in (
-            (menu, [item_line]),
-            (["Test Files", "Test Files panel", *menu], [frame_line, item_line]),
-        )
+        assert helpers.capture(nautilus, quiescence=0.3) == (menu, [item_line])
         keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
         assert helpers.capture(nautilus, quiescence=0.3) == (
             speech,
