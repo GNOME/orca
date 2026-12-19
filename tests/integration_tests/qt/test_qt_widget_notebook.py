@@ -22,7 +22,6 @@
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
 import pytest
@@ -348,14 +347,7 @@ def test_readonly_spin_button(qt_widget_notebook: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.xfail(
-    not qt.is_qt5()
-    and version_helpers.version_at_least(
-        version_helpers.command_version(
-            (sys.executable, "-c", "from PySide6.QtCore import qVersion; print(qVersion())")
-        ),
-        6,
-        12,
-    ),
+    version_helpers.qt_exposes_submenus_as_items(),
     reason="Qt 6.12 exposes submenu openers as MENU_ITEM without HAS_POPUP or EXPANDED",
     strict=True,
     raises=AssertionError,

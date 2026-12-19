@@ -36,7 +36,7 @@ import pytest
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from .apps import browser, pdf_viewer
+from .apps import browser, pdf_viewer, qt
 
 Version = tuple[int, ...]
 
@@ -82,6 +82,18 @@ def requires_atril_version(*minimum: int) -> pytest.MarkDecorator:
     if not pdf_viewer.is_atril():
         return pytest.mark.skipif(False, reason="Atril only")
     return requires_version("Atril", command_version(("atril", "--version")), *minimum)
+
+
+def qt_exposes_submenus_as_items() -> bool:
+    """Returns True if Qt reports submenu openers as ordinary menu items."""
+
+    if qt.is_qt5():
+        return False
+
+    version = command_version(
+        (sys.executable, "-c", "from PySide6.QtCore import qVersion; print(qVersion())")
+    )
+    return version_at_least(version, 6, 12)
 
 
 def gtk_version(api_version: str) -> Version | None:

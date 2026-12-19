@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.apps import qt
 from tests.integration_tests.harness import keyboard
 
@@ -426,13 +426,14 @@ def test_reopen_context_submenu(qt_item_views: NativeAppSession, view: str) -> N
     """Presents the Go to submenu and its items each time the context menu opens."""
 
     session = qt_item_views
+    opener = "Go to" if version_helpers.qt_exposes_submenus_as_items() else "Go to menu"
     _prepare(session, view)
     for _ in range(2):
         keyboard.tap_key(keyboard.KEYSYM_MENU)
         helpers.capture(session, quiescence=0.3)
         try:
             for key, text in (
-                (keyboard.KEYSYM_DOWN, "Go to menu"),
+                (keyboard.KEYSYM_DOWN, opener),
                 (keyboard.KEYSYM_RIGHT, "First item"),
                 (keyboard.KEYSYM_DOWN, "Last item"),
                 (keyboard.KEYSYM_UP, "First item"),
