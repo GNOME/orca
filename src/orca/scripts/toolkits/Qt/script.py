@@ -26,7 +26,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from orca import debug, focus_manager
-from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 from orca.scripts import default
 
@@ -42,6 +41,10 @@ if TYPE_CHECKING:
 class Script(default.Script):
     """Custom script for Qt."""
 
+    def __init__(self, app: Atspi.Accessible) -> None:
+        super().__init__(app)
+        self._is_qt5 = AXUtilities.get_application_toolkit_version(app).startswith("5.")
+
     def get_utilities(self) -> Utilities:
         return Utilities(self)
 
@@ -51,21 +54,11 @@ class Script(default.Script):
         if not event.detail1:
             return True
 
-        frame = self.utilities.top_level_object(event.source)
-        if not frame:
-            msg = "QT: Ignoring event because we couldn't find an ancestor window."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+        if not self._is_qt5:
+            return super()._on_focused_changed(event)
+
+        if not self.utilities.top_level_object(event.source):
             return True
-
-        is_active = AXUtilities.is_active(frame)
-        if not is_active:
-            tokens = ["QT: Event came from inactive top-level object", frame]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-
-            AXObject.clear_cache(frame, False, "Ensuring we have correct active state.")
-            is_active = AXUtilities.is_active(frame)
-            tokens = ["QT: Cleared cache of", frame, ". Frame is now active:", is_active]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         if AXUtilities.is_focused(event.source):
             return super()._on_focused_changed(event)

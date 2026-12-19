@@ -84,7 +84,7 @@ def test_popup_navigation(qt_entry_completion: NativeAppSession) -> None:
     raises=AssertionError,
 )
 def test_close_completion(qt_entry_completion: NativeAppSession, accept: bool) -> None:
-    """Accepts or cancels a suggestion, then continues typing in the entry."""
+    """Presents the entry after accepting or cancelling a suggestion."""
 
     session = qt_entry_completion
     _open_completion(session)
@@ -96,6 +96,20 @@ def test_close_completion(qt_entry_completion: NativeAppSession, accept: bool) -
     assert spoken == ["City text", value, "Alt+C"]
     text = f"City {value} $l Alt+C"
     assert brailled[-1] == helpers.BrailleLine(len(value) + 6, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("accept", [False, True], ids=["cancel", "accept"])
+def test_typing_after_completion(qt_entry_completion: NativeAppSession, accept: bool) -> None:
+    """Speaks the typed character and brailles the entry after closing the suggestions."""
+
+    session = qt_entry_completion
+    _open_completion(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN if accept else keyboard.KEYSYM_ESCAPE)
+    helpers.capture(session)
+    value = "London"
     keyboard.tap_key(keyboard.KEYSYM_END)
     helpers.capture(session)
     keyboard.tap_key(ord("x"))
