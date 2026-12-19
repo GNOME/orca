@@ -34,6 +34,22 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.native_app
+def test_exit_learn_mode_after_closing_preferences(preferences: NativeAppSession) -> None:
+    """Orca announces entering and exiting learn mode as Preferences closes."""
+
+    session = preferences
+    preferences_helpers.choose_option(session, "Cancel")
+
+    session.orca.press_orca_key(keyboard.KEYSYM_H)
+    session.reader.wait_for_speech("Entering learn mode")
+    session.reader.wait_for_braille("Learn mode")
+
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Exiting learn mode")
+    session.reader.wait_for_braille("Exiting learn mode")
+
+
+@pytest.mark.native_app
 def test_cancel_close_with_unsaved_changes(preferences: NativeAppSession) -> None:
     """Cancelling a close request returns to the switch and presents its unsaved value."""
 

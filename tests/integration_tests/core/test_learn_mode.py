@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers, preferences_helpers
+from tests.integration_tests import helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -91,23 +91,6 @@ def test_learn_mode_phonetic_spelling(gtk_text_view: NativeAppSession) -> None:
     finally:
         keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
         session.reader.wait_for_speech("Exiting learn mode")
-
-
-@pytest.mark.native_app
-def test_exit_learn_mode_after_closing_preferences(gtk_text_view: NativeAppSession) -> None:
-    """Orca announces entering and exiting learn mode as Preferences closes."""
-
-    session = gtk_text_view
-    preferences_helpers.open_preferences(session)
-    preferences_helpers.choose_option(session, "Cancel")
-
-    session.orca.press_orca_key(keyboard.KEYSYM_H)
-    session.reader.wait_for_speech("Entering learn mode")
-    session.reader.wait_for_braille("Learn mode")
-
-    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
-    session.reader.wait_for_speech("Exiting learn mode")
-    session.reader.wait_for_braille("Exiting learn mode")
 
 
 @pytest.mark.native_app
