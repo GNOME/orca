@@ -311,13 +311,13 @@ def test_locking_key_echo(xterm: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 def test_bypass_mode(xterm: NativeAppSession) -> None:
-    """Orca ignores Orca+V in bypass mode and announces verbosity after leaving it."""
+    """Orca echoes V instead of handling Insert+V in bypass mode and announces verbosity after."""
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_BACKSPACE)
     xterm.reader.wait_for_speech("Orca command keys off.")
     xterm.reader.wait_for_braille("Orca command keys off.")
     xterm.orca.press_orca_key(keyboard.KEYSYM_V)
-    assert helpers.capture(xterm) == ([], [])
+    assert helpers.capture(xterm) == (["v"], [])
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_BACKSPACE)
     xterm.reader.wait_for_speech("Orca command keys on.")

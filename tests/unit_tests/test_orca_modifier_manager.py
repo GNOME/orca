@@ -117,6 +117,12 @@ class TestOrcaModifierManager:
                 "should_refresh": True,
             },  # Gdk.InputSource.KEYBOARD = 4
             {
+                "id": "keyboard_device_modifiers_unset",
+                "device_source": 4,
+                "modifiers_are_set": False,
+                "should_refresh": False,
+            },
+            {
                 "id": "mouse_device",
                 "device_source": 0,
                 "should_refresh": False,
@@ -140,6 +146,7 @@ class TestOrcaModifierManager:
         from orca import orca_modifier_manager
 
         manager = orca_modifier_manager.OrcaModifierManager()
+        manager._modifiers_are_set = case.get("modifiers_are_set", True)
 
         mock_device = test_context.Mock()
         mock_device.get_source.return_value = case["device_source"]
@@ -354,15 +361,11 @@ class TestOrcaModifierManager:
         assert mock_add_grab.call_count == len(expected_calls)
 
     @pytest.mark.parametrize(
-        "orca_modifier_keys, expected_calls",
+        "orca_modifier_keys, grabbed",
         [
             pytest.param(["Insert", "KP_Insert"], ["Insert", "KP_Insert"], id="insert_keys"),
             pytest.param(["Caps_Lock"], [], id="caps_lock_no_ungrab"),
-            pytest.param(
-                ["Insert", "Caps_Lock", "KP_Insert"],
-                ["Insert", "KP_Insert"],
-                id="mixed_keys",
-            ),
+            pytest.param(["Caps_Lock"], ["Insert"], id="grab_of_previous_keys"),
             pytest.param([], [], id="no_keys"),
         ],
     )
@@ -370,7 +373,7 @@ class TestOrcaModifierManager:
         self,
         test_context: OrcaTestContext,
         orca_modifier_keys: list[str],
-        expected_calls: list[str],
+        grabbed: list[str],
     ) -> None:
         """Test OrcaModifierManager.remove_grabs_for_orca_modifiers."""
 
@@ -379,14 +382,15 @@ class TestOrcaModifierManager:
 
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifier_keys_override = orca_modifier_keys
+        manager._grabbed_modifiers = dict.fromkeys(grabbed, 1)
         manager._pressed_modifiers.add(118)
 
         mock_remove_grab = test_context.Mock()
         test_context.patch_object(manager, "remove_modifier_grab", new=mock_remove_grab)
         manager.remove_grabs_for_orca_modifiers()
-        calls = [call(modifier) for modifier in expected_calls]
+        calls = [call(modifier) for modifier in grabbed]
         mock_remove_grab.assert_has_calls(calls, any_order=True)
-        assert mock_remove_grab.call_count == len(expected_calls)
+        assert mock_remove_grab.call_count == len(grabbed)
         assert not manager.get_pressed_state()
 
     @pytest.mark.parametrize(
@@ -395,6 +399,7 @@ class TestOrcaModifierManager:
             pytest.param("new", False, 123, True, True, True, id="new_modifier"),
             pytest.param("existing", True, None, False, False, True, id="existing_modifier"),
             pytest.param("failed", False, 0, True, True, False, id="failed_grab"),
+            pytest.param("unset", False, None, False, False, False, id="modifiers_unset"),
         ],
     )
     def test_add_modifier_grab(
@@ -413,11 +418,12 @@ class TestOrcaModifierManager:
         from orca import orca_modifier_manager
 
         manager = orca_modifier_manager.OrcaModifierManager()
+        manager._modifiers_are_set = scenario != "unset"
 
         if has_existing:
             manager._grabbed_modifiers["Insert"] = 123
 
-        if scenario != "existing":
+        if scenario not in ("existing", "unset"):
             mock_get_keycodes = test_context.Mock(return_value=(65379, 110))
             essential_modules[
                 "orca.keymap"
@@ -433,13 +439,13 @@ class TestOrcaModifierManager:
 
         if expects_keycodes_call:
             mock_get_keycodes.assert_called_once_with("Insert")
-        elif scenario == "existing":
+        elif scenario in ("existing", "unset"):
             keymap_instance = essential_modules["orca.keymap"].get_keymap.return_value
             keymap_instance.get_keycodes.assert_not_called()
 
         if expects_grab_call:
             mock_device_mgr.add_grab_for_modifier.assert_called_once_with("Insert", 65379, 110)
-        elif scenario == "existing":
+        elif scenario in ("existing", "unset"):
             essential_modules["ax_device_mgr_instance"].add_grab_for_modifier.assert_not_called()
 
         if expects_in_dict:
@@ -617,6 +623,32 @@ class TestOrcaModifierManager:
         else:
             mock_timeout.assert_not_called()
 
+    @pytest.mark.parametrize(
+        "modifiers_are_set, applied_keys, expected",
+        [
+            pytest.param(True, ["Insert"], True, id="keys_changed"),
+            pytest.param(True, ["Insert", "KP_Insert"], False, id="keys_unchanged"),
+            pytest.param(False, ["Insert"], False, id="modifiers_unset"),
+        ],
+    )
+    def test_needs_modifier_refresh(
+        self,
+        test_context: OrcaTestContext,
+        modifiers_are_set: bool,
+        applied_keys: list[str],
+        expected: bool,
+    ) -> None:
+        """Test OrcaModifierManager.needs_modifier_refresh."""
+
+        self._setup_dependencies(test_context)
+        from orca import orca_modifier_manager
+
+        manager = orca_modifier_manager.OrcaModifierManager()
+        manager._modifier_keys_override = ["Insert", "KP_Insert"]
+        manager._modifiers_are_set = modifiers_are_set
+        manager._applied_modifier_keys = applied_keys
+        assert manager.needs_modifier_refresh() is expected
+
     def test_refresh_orca_modifiers(self, test_context: OrcaTestContext) -> None:
         """Test OrcaModifierManager.refresh_orca_modifiers."""
 
@@ -717,6 +749,7 @@ class TestOrcaModifierManager:
 
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifiers_are_set = True
+        manager._grabbed_modifiers = {"Insert": 11}
         manager._pressed_modifiers.add(118)
         manager._caps_lock_cleared = True
         if has_xmodmap:
@@ -747,6 +780,8 @@ class TestOrcaModifierManager:
 
         assert manager._modifiers_are_set is False
         assert not manager.get_pressed_state()
+        mock_device_mgr.remove_grab_for_modifier.assert_called_once_with("Insert", 11)
+        assert not manager.is_modifier_grabbed("Insert")
         mock_unmap.assert_called_once()
         if expects_popen_call:
             mock_popen.assert_called_once_with(

@@ -90,7 +90,7 @@ class OrcaModifierManager:
         source = device.get_source()
         tokens = ["ORCA MODIFIER MANAGER: Device changed", source]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        if source == Gdk.InputSource.KEYBOARD:
+        if source == Gdk.InputSource.KEYBOARD and self._modifiers_are_set:
             self.refresh_orca_modifiers("Keyboard change detected.")
 
     def _on_keys_changed(self, _keymap: Gdk.Keymap) -> None:
@@ -173,11 +173,10 @@ class OrcaModifierManager:
                 self.add_modifier_grab(modifier)
 
     def remove_grabs_for_orca_modifiers(self) -> None:
-        """Removes grabs for all of the user's Orca modifier keys."""
+        """Removes all grabs we hold for Orca modifier keys."""
 
-        for modifier in self.get_orca_modifier_keys():
-            if modifier in ["Insert", "KP_Insert"]:
-                self.remove_modifier_grab(modifier)
+        for modifier in list(self._grabbed_modifiers):
+            self.remove_modifier_grab(modifier)
 
         msg = "ORCA MODIFIER MANAGER: Setting pressed state to False for grab removal"
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -186,7 +185,7 @@ class OrcaModifierManager:
     def add_modifier_grab(self, modifier: str) -> None:
         """Adds a grab for modifier."""
 
-        if modifier in self._grabbed_modifiers:
+        if modifier in self._grabbed_modifiers or not self._modifiers_are_set:
             return
 
         keyval, keycode = keymap.get_keymap().get_keycodes(modifier)
@@ -306,7 +305,10 @@ class OrcaModifierManager:
         self._modifier_keys_override = keys
 
     def needs_modifier_refresh(self) -> bool:
-        """Returns True if the current modifier keys differ from what was last applied."""
+        """Returns True if the modifiers are set and the keys differ from what was last applied."""
+
+        if not self._modifiers_are_set:
+            return False
 
         return self.get_orca_modifier_keys() != self._applied_modifier_keys
 
@@ -324,12 +326,11 @@ class OrcaModifierManager:
             tokens += [":", reason]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        for modifier in list(self._grabbed_modifiers.keys()):
-            self.remove_modifier_grab(modifier)
-        self._pressed_modifiers.clear()
+        self.remove_grabs_for_orca_modifiers()
         self._applied_modifier_keys = list(self.get_orca_modifier_keys())
-        self.add_grabs_for_orca_modifiers()
+        # add_modifier_grab() only grabs while the modifiers are set.
         self._modifiers_are_set = True
+        self.add_grabs_for_orca_modifiers()
 
         display = os.environ.get("DISPLAY")
         if not display:
@@ -391,7 +392,7 @@ class OrcaModifierManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._modifiers_are_set = False
-        self._pressed_modifiers.clear()
+        self.remove_grabs_for_orca_modifiers()
         self._restore_original_xkbcomp()
         ax_device_manager.get_manager().unmap_all_modifiers()
 

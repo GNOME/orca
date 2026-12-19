@@ -58,7 +58,7 @@ def _toggle_sleep_mode(session: NativeAppSession) -> list[str]:
 
 @pytest.mark.native_app
 def test_toggle_sleep_mode_for_application(gtk_text_view: NativeAppSession) -> None:
-    """Orca announces each toggle and stays silent when typing in sleep mode."""
+    """Orca passes KP_Insert to the application in sleep mode and uses it again after."""
 
     session = gtk_text_view
     session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
@@ -69,14 +69,29 @@ def test_toggle_sleep_mode_for_application(gtk_text_view: NativeAppSession) -> N
     assert spoken == ["i"]
     assert brailled[-1].visible == "Line one. $l"
     assert _toggle_sleep_mode(session) == ["Sleep mode enabled for OrcaTextView."]
+    # KP_Insert turns on overwrite mode in the text view, so A replaces the i.
+    keyboard.tap_key(keyboard.KEYSYM_KP_INSERT)
     keyboard.tap_key(keyboard.KEYSYM_A)
+    keyboard.tap_key(keyboard.KEYSYM_KP_INSERT)
     assert helpers.capture(session) == ([], [])
     assert _toggle_sleep_mode(session) == ["Sleep mode disabled for OrcaTextView."]
+
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["a"]
+    assert brailled[-1].visible == "Lane one. $l"
+
+    keyboard.press_chord([keyboard.KEYSYM_KP_INSERT], keyboard.KEYSYM_V)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Verbosity level: brief"]
+    assert brailled[-1].full == "Verbosity level: brief"
+    keyboard.press_chord([keyboard.KEYSYM_KP_INSERT], keyboard.KEYSYM_V)
+    helpers.capture(session)
 
 
 @pytest.mark.native_app
 def test_toggle_bypass_mode_for_application(gtk_text_view: NativeAppSession) -> None:
-    """Orca reads text in bypass mode and responds to Orca+V after leaving it."""
+    """Orca reads text and passes Insert to the application in bypass mode."""
 
     session = gtk_text_view
     helpers.move_to_bottom(session)
@@ -91,8 +106,16 @@ def test_toggle_bypass_mode_for_application(gtk_text_view: NativeAppSession) -> 
     assert spoken == ["."]
     assert brailled[-1] == helpers.BrailleLine(10, "Last line. $l", "Last line. $l", "\x00" * 13)
 
-    session.orca.press_orca_key(keyboard.KEYSYM_V)
-    assert helpers.capture(session) == ([], [])
+    # Insert turns on overwrite mode in the text view, so Space replaces the space.
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT)
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_INSERT)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    brailled = helpers.capture(session)[1]
+    assert brailled[-1] == helpers.BrailleLine(6, "Last line. $l", "Last line. $l", "\x00" * 13)
+    keyboard.tap_key(keyboard.KEYSYM_INSERT)
+    helpers.capture(session)
 
     keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_BACKSPACE)
     spoken, brailled = helpers.capture(session)
@@ -103,6 +126,8 @@ def test_toggle_bypass_mode_for_application(gtk_text_view: NativeAppSession) -> 
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Verbosity level: brief"]
     assert brailled[-1].full == "Verbosity level: brief"
+    session.orca.press_orca_key(keyboard.KEYSYM_V)
+    helpers.capture(session)
 
 
 @pytest.mark.native_app
