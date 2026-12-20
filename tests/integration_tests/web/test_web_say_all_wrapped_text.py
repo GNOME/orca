@@ -55,6 +55,7 @@ def test_say_all_after_find(web_say_all_wrapped_text: BrowserSession, layout_mod
     session.orca.set("CaretNavigator", "LayoutMode", layout_mode)
 
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
+    session.reader.wait_for_speech("Find")
     for char in "musetto watches":
         keyboard.tap_key(ord(char))
     helpers.capture(session, wait_async=True)

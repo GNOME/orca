@@ -492,7 +492,11 @@ class Script(script.Script):
 
             states = AXObject.get_state_set(event.source)
             focused = AXUtilities.is_focused(event.source, states)
-            if not focused and AXUtilities.is_focusable(event.source, states):
+            if (
+                not focused
+                and AXUtilities.is_focusable(event.source, states)
+                and not AXUtilities.is_focused(focus)
+            ):
                 AXObject.clear_cache(event.source, reason="Possible missing focus event.")
                 focused = AXUtilities.is_focused(event.source)
 
@@ -786,7 +790,8 @@ class Script(script.Script):
         if window and not AXUtilities.can_be_active_window(window) and not dialog:
             return True
 
-        if AXUtilities.manages_descendants(obj, states):
+        role = AXObject.get_role(obj)
+        if AXUtilities.manages_descendants(obj, states) or AXUtilities.is_document_frame(obj, role):
             focus = focus_manager.get_manager().get_locus_of_focus()
             if (
                 focus != obj
@@ -797,7 +802,7 @@ class Script(script.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
 
-        if AXObject.get_child_count(obj) and not AXUtilities.is_combo_box(obj):
+        if AXObject.get_child_count(obj) and not AXUtilities.is_combo_box(obj, role):
             selected_children = AXUtilities.selected_children(obj)
             if selected_children:
                 obj = selected_children[0]
