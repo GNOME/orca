@@ -136,10 +136,11 @@ def test_flat_review_location_survives_terminal_live_update(
         session.orca.call("CommandManager", "ToggleKeyboardLayout", False)
     assert not session.orca.get("CommandManager", "KeyboardLayoutIsDesktop")
     session.orca.set("FlatReviewPresenter", "FocusTracking", 2)
-    session.orca.press_orca_key(keyboard.KEYSYM_P)
+    modifiers = [keyboard.KEYSYM_CAPS_LOCK]
+    keyboard.press_chord(modifiers, keyboard.KEYSYM_P, modifier_delay=0.1)
     helpers.capture(session)
     try:
-        session.orca.press_orca_key(keyboard.KEYSYM_U)
+        keyboard.press_chord(modifiers, keyboard.KEYSYM_U, modifier_delay=0.1)
         anchor = (["anchor\n"], [helpers.BrailleLine(1, "anchor $l", "anchor $l", "\x00" * 9)])
         assert helpers.capture(session) == anchor
 
@@ -148,7 +149,7 @@ def test_flat_review_location_survives_terminal_live_update(
         session.orca.call("FlatReviewPresenter", "PresentLine", True)
         assert helpers.capture(session) == anchor
     finally:
-        session.orca.press_orca_key(keyboard.KEYSYM_P)
+        keyboard.press_chord(modifiers, keyboard.KEYSYM_P, modifier_delay=0.1)
         helpers.capture(session)
         session.orca.set("FlatReviewPresenter", "FocusTracking", 1)
         if original_layout:
