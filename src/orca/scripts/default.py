@@ -927,6 +927,9 @@ class Script(script.Script):
             AXUtilities.update_cached_selected_text(event.source)
             return True
 
+        if reason == TextEventReason.DELETE and EventUtilities.presented_spin_button_value(event):
+            return True
+
         text = self.utilities.deleted_text(event)
         selected_text, _start, _end = AXUtilities.get_cached_selected_text(event.source)
         if reason == TextEventReason.DELETE:
@@ -1177,6 +1180,7 @@ class Script(script.Script):
 
         if AXUtilities.is_spin_button(event.source):
             manager.set_last_cursor_position(event.source, AXText.get_caret_offset(event.source))
+            EventUtilities.save_spin_button_value_change(event)
 
         is_progress_bar = AXUtilities.is_progress_bar(event.source)
         if not is_progress_bar:

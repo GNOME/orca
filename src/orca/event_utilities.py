@@ -31,6 +31,7 @@ from __future__ import annotations
 import enum
 import re
 import time
+import weakref
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -273,8 +274,37 @@ class EventUtilities:
     TERMINAL_REPAINT_EVENT_WINDOW_SECONDS = 1.0
 
     _CACHE = _EventUtilitiesCache()
+    _LAST_FOCUS_NAME: str | None = None
     _LAST_TERMINAL_LINE_NAVIGATION_DELETION: TerminalDeletionRecord | None = None
     _LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE: TerminalRepaintRecord | None = None
+
+    _LAST_SPIN_BUTTON_DELETE: tuple[Hashable, weakref.ReferenceType[InputEvent]] | None = None
+
+    @staticmethod
+    def save_spin_button_value_change(event: Atspi.Event) -> None:
+        """Remembers when Delete caused us to present a spin button's value."""
+
+        manager = input_event_manager.get_manager()
+        if manager.last_event_was_delete() and (key := manager.get_last_input_event()):
+            EventUtilities._LAST_SPIN_BUTTON_DELETE = (
+                ax_cache_manager.get_object_key(event.source),
+                weakref.ref(key),
+            )
+
+    @staticmethod
+    def presented_spin_button_value(event: Atspi.Event) -> bool:
+        """Returns True if we already presented the value for this deletion."""
+
+        if EventUtilities._LAST_SPIN_BUTTON_DELETE is None:
+            return False
+
+        source, key_ref = EventUtilities._LAST_SPIN_BUTTON_DELETE
+        EventUtilities._LAST_SPIN_BUTTON_DELETE = None
+        key = key_ref()
+        if key is None or source != ax_cache_manager.get_object_key(event.source):
+            return False
+
+        return input_event_manager.get_manager().last_event_equals_or_is_release_for_event(key)
 
     @staticmethod
     def _save_terminal_line_navigation_deletion(event: Atspi.Event) -> None:
@@ -414,7 +444,9 @@ class EventUtilities:
 
         state_set = AXObject.get_state_set(obj)
         EventUtilities._CACHE.set_description(obj, AXObject.get_description(obj))
-        EventUtilities._CACHE.set_name(obj, AXObject.get_name(obj))
+        name = AXObject.get_name(obj)
+        EventUtilities._LAST_FOCUS_NAME = name
+        EventUtilities._CACHE.set_name(obj, name)
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_CHECKED,
             obj,
@@ -1365,6 +1397,9 @@ class EventUtilities:
             return False
 
         old_name = EventUtilities._CACHE.get_name(event.source)
+        # A children-changed event can clear the cache before we get the new name.
+        if old_name is None and event.source == focus_manager.get_manager().get_locus_of_focus():
+            old_name = EventUtilities._LAST_FOCUS_NAME
         new_name = event.any_data
         if old_name == new_name:
             msg = "EVENT UTILITIES: The new name matches the old name."

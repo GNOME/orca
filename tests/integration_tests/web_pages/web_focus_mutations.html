@@ -22,8 +22,11 @@ function relabel(btn, text) {
 
 <p><button type="button" id="recreate" onfocus="replaceOnFocus(this)">Original button</button></p>
 
-<p><button type="button" id="relabel-similar" onclick="relabel(this, 'Saved')">Save</button></p>
+<p><button type="button" id="relabel-similar"
+  onkeydown="if (event.key === ' ') document.getElementById('unsaved').hidden = true"
+  onclick="relabel(this, 'Saved')">Save</button></p>
 
 <p><button type="button" id="relabel-distinct" onclick="relabel(this, 'Loading complete')">Refresh</button></p>
+<p id="unsaved">Unsaved changes</p>
 </body>
 </html>
