@@ -977,7 +977,7 @@ class Script(script.Script):
                 presentation_offset = event.detail1
                 if input_event_manager.get_manager().last_event_was_down():
                     presentation_offset += event.detail2 - 1
-            self.update_braille(event.source)
+            self.update_braille(event.source, offset)
             self.say_line(event.source, presentation_offset)
             EventUtilities.save_terminal_line_navigation_repaint_line(event)
             focus_manager.get_manager().set_caret_position(
