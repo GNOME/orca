@@ -41,6 +41,7 @@ def main() -> int:
     GLib.set_prgname(APP_TITLE)
 
     window = Gtk.Window()
+    window.set_title("Notices")
     window.set_default_size(400, 200)
     window.set_resizable(False)
     window.set_decorated(False)
@@ -64,8 +65,14 @@ def main() -> int:
     )
     undo.add_controller(shortcuts)
 
+    error = Gtk.Button(label="Show error")
+
+    def on_error_clicked(_button: Gtk.Button) -> None:
+        Gtk.AlertDialog(message="Could not save the file").show(window)
+
+    error.connect("clicked", on_error_clicked)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    for button in (delete, undo):
+    for button in (delete, undo, error):
         box.append(button)
     window.set_child(box)
 

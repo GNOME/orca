@@ -71,3 +71,17 @@ def test_selecting_and_unselecting_a_list_item(gtk_multi_select_list: NativeAppS
     spoken, brailled = helpers.capture(session)
     assert spoken == ["selected"]
     assert brailled[-1] == helpers.BrailleLine(0, "selected", "selected", "\x00" * 8)
+
+
+@pytest.mark.native_app
+def test_delete_active_item(gtk_multi_select_list: NativeAppSession) -> None:
+    """Presents the replacement item when Delete removes the active item."""
+
+    session = gtk_multi_select_list
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_DELETE)
+    assert helpers.capture(session, wait_async=True) == (
+        ["Write review", "not selected"],
+        [helpers.BrailleLine(1, "Write review", "Write review", "\x00" * 12)],
+    )

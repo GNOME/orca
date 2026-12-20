@@ -27,7 +27,9 @@ import sys
 import gi
 
 gi.require_version("Gtk", "3.0")
-from gi.repository import GLib, Gtk
+gi.require_version("Gdk", "3.0")
+gi.require_version("Atk", "1.0")
+from gi.repository import Atk, Gdk, GLib, Gtk
 
 APP_TITLE = "OrcaTwoEntries"
 
@@ -64,6 +66,21 @@ def main() -> int:
         first_entry.grab_focus()
         first_entry.set_position(-1)
 
+    def on_key_press(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
+        if event.keyval != Gdk.KEY_F6:
+            return False
+
+        # Suppress both the widget's focus notification and GTK's deferred notification.
+        accessible = second_entry.get_accessible()
+        role = accessible.get_role()
+        accessible.set_role(Atk.Role.REDUNDANT_OBJECT)
+        handler = second_entry.connect("focus-in-event", lambda *_args: True)
+        second_entry.grab_focus_without_selecting()
+        second_entry.disconnect(handler)
+        GLib.idle_add(accessible.set_role, role, priority=GLib.PRIORITY_LOW)
+        return True
+
+    window.connect("key-press-event", on_key_press)
     window.connect("map", focus_first_entry)
 
     window.show_all()

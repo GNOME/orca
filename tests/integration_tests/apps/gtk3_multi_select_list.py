@@ -41,10 +41,16 @@ ITEMS = ("Olives", "Peppers", "Mushrooms")
 class ItemAccessible(Gtk.LabelAccessible):
     """Exposes selection without claiming keyboard focus."""
 
+    def do_get_index_in_parent(self) -> int:
+        """Keeps reporting the original index after removal."""
+
+        return 0
+
     def do_ref_state_set(self) -> Atk.StateSet:
         states = Gtk.LabelAccessible.do_ref_state_set(self)
         states.add_state(Atk.StateType.SELECTABLE)
-        if self.get_widget().get_parent().selected:
+        parent = self.get_widget().get_parent()
+        if parent and parent.selected:
             states.add_state(Atk.StateType.SELECTED)
         return states
 
@@ -90,6 +96,7 @@ class SelectableList(Gtk.Box):
     def __init__(self, selection_first: bool) -> None:
         super().__init__()
         self.selected = False
+        self.removed_item: Item | None = None
         self.selection_first = selection_first
         self.set_can_focus(True)
         self.set_accessible_type(ListAccessible)
@@ -100,7 +107,19 @@ class SelectableList(Gtk.Box):
         self.connect("key-press-event", self.on_key_press)
 
     def on_key_press(self, _widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
-        """Selects the first item when the user presses Space."""
+        """Selects the item with Space or replaces it with Delete."""
+
+        if event.keyval == Gdk.KEY_Delete:
+            self.removed_item = self.get_children()[0]
+            self.remove(self.removed_item)
+            replacement = Item()
+            replacement.set_text("Write review")
+            self.add(replacement)
+            replacement.show()
+            # Some lists report the deleted item as the new active descendant.
+            child = self.removed_item.get_accessible()
+            self.get_accessible().emit("active-descendant-changed", child.__gpointer__)
+            return True
 
         if event.keyval != Gdk.KEY_space:
             return False

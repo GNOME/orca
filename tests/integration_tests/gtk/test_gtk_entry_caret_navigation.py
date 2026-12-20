@@ -107,6 +107,21 @@ def test_caret_navigation_in_an_entry(gtk_two_entries: NativeAppSession) -> None
 
 
 @pytest.mark.native_app
+@pytest.mark.skipif(gtk.is_gtk4(), reason="Uses GTK3's focus notifications")
+def test_caret_navigation_after_missing_focus_event(gtk_two_entries: NativeAppSession) -> None:
+    """Right Arrow presents the character in the new entry after a missing focus event."""
+
+    keyboard.tap_key(keyboard.KEYSYM_F6)
+    assert helpers.capture(gtk_two_entries, wait_async=True) == ([], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    assert helpers.capture(gtk_two_entries, wait_async=True) == (
+        ["a"],
+        [helpers.BrailleLine(2, _SECOND, _SECOND_VISIBLE, "\x00" * len(_SECOND))],
+    )
+
+
+@pytest.mark.native_app
 def test_selection_in_an_entry(gtk_two_entries: NativeAppSession) -> None:
     """Tests selection in an entry."""
 

@@ -41,6 +41,28 @@ ROWS = (
 )
 
 
+def _create_locations_tree(tree_view: Gtk.TreeView) -> Gtk.TreeView:
+    """Creates a tree whose cursor changes the active row in the other table."""
+
+    offices = Gtk.TreeStore(str)
+    for row in ROWS:
+        offices.append(None, [row[2]])
+    locations = Gtk.TreeView(model=offices)
+    locations.get_selection().set_mode(Gtk.SelectionMode.NONE)
+    locations.append_column(Gtk.TreeViewColumn("Locations", Gtk.CellRendererText(), text=0))
+
+    def on_location_changed(view: Gtk.TreeView) -> None:
+        path, _column = view.get_cursor()
+        if path is not None and path.get_indices()[0] < len(tree_view.get_model()):
+            tree_view.set_cursor(path)
+            table = tree_view.get_accessible()
+            cell = table.ref_at(path.get_indices()[0], 0)
+            table.emit("active-descendant-changed", cell.__gpointer__)
+
+    locations.connect("cursor-changed", on_location_changed)
+    return locations
+
+
 def main() -> int:
     """Shows the window and runs the GTK main loop."""
 
@@ -88,13 +110,22 @@ def main() -> int:
         return True
 
     tree_view.connect("popup-menu", show_menu)
-    window.add(tree_view)
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+    box.add(tree_view)
+    box.add(_create_locations_tree(tree_view))
+    window.add(box)
 
     def on_map(_widget: Gtk.Widget) -> None:
         tree_view.grab_focus()
         tree_view.set_cursor(Gtk.TreePath.new_first(), tree_view.get_column(0), False)
 
     def on_key_press(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
+        if event.keyval == Gdk.KEY_Delete and tree_view.has_focus():
+            path, column = tree_view.get_cursor()
+            if path is not None and store.remove(store.get_iter(path)):
+                tree_view.set_cursor(path, column)
+            return True
+
         if event.keyval != Gdk.KEY_F5:
             return False
         tree_view.get_accessible().ref_at(1, 3).set_name("Reviewed")

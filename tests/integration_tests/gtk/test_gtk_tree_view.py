@@ -396,3 +396,56 @@ def test_context_menu_go_to_last_row(gtk_tree_view: NativeAppSession) -> None:
     assert brailled[-1] == helpers.BrailleLine(
         1, text, "Alan Analyst Manchester < > chec", "\x00" * len(text)
     )
+
+
+@pytest.mark.native_app
+def test_delete_row(gtk_tree_view: NativeAppSession) -> None:
+    """Presents the new row count and the next row after deleting the middle row."""
+
+    session = gtk_tree_view
+    _reset_to_first_cell(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DELETE)
+    assert helpers.capture(session, wait_async=True) == (
+        [
+            "table with 2 rows 4 columns",
+            "Alan",
+            "Analyst",
+            "Manchester",
+            "Done check box not checked",
+        ],
+        [
+            helpers.BrailleLine(
+                1,
+                " Name column header Alan Analyst Manchester < > check box Done",
+                "Alan Analyst Manchester < > chec",
+                "\x00" * 62,
+            )
+        ],
+    )
+
+
+@pytest.mark.native_app
+def test_focus_without_selection(gtk_tree_view: NativeAppSession) -> None:
+    """Presents the focused location when tabbing into the tree and arrowing down."""
+
+    session = gtk_tree_view
+    _reset_to_first_cell(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    frame = "OrcaTreeView application frame tree table"
+    london = " Locations column header London TREE LEVEL 1"
+    assert helpers.capture(session, wait_async=True) == (
+        ["tree table", "Locations column header London", "tree level 1 not selected"],
+        [
+            helpers.BrailleLine(1, frame, "tree table", "\x00" * len(frame)),
+            helpers.BrailleLine(1, london, "London TREE LEVEL 1", "\x00" * len(london)),
+        ],
+    )
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    boston = " Locations column header Boston TREE LEVEL 1"
+    assert helpers.capture(session, wait_async=True) == (
+        ["Boston", "not selected"],
+        [helpers.BrailleLine(1, boston, "Boston TREE LEVEL 1", "\x00" * len(boston))],
+    )
