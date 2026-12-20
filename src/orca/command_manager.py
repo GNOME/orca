@@ -60,6 +60,11 @@ if TYPE_CHECKING:
     from . import input_event
     from .scripts import default
 
+    _BindingMaps = tuple[
+        dict[tuple[str, int, int], keybindings.KeyBinding],
+        dict[tuple[str, int, int], str],
+    ]
+
 
 class ModalInputHandler(Protocol):
     """Something that can claim keyboard events while active, e.g. learn mode."""
@@ -176,20 +181,14 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         has_device = ax_device_manager.get_manager().is_active()
 
         if has_device:
-            old_bindings = self._get_active_bindings(self._keyboard_commands)
-            old_key_to_cmd = self._get_key_to_cmd_mapping(self._keyboard_commands)
+            old_maps = self._get_binding_maps(self._keyboard_commands)
 
         if layout_changed:
             self._apply_layout_to_commands()
         self.apply_user_overrides()
 
         if has_device:
-            self._diff_and_update_grabs(
-                self._keyboard_commands,
-                "keyboard layout change",
-                old_bindings,
-                old_key_to_cmd,
-            )
+            self._diff_and_update_grabs(self._keyboard_commands, "keyboard layout change", old_maps)
         else:
             msg = "COMMAND MANAGER: Device not ready, skipping grab updates."
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -704,18 +703,12 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         if not command_names:
             return
 
-        old_bindings = self._get_active_bindings(self._keyboard_commands)
-        old_key_to_cmd = self._get_key_to_cmd_mapping(self._keyboard_commands)
+        old_maps = self._get_binding_maps(self._keyboard_commands)
 
         for command_name in command_names:
             self.remove_command(command_name)
 
-        self._diff_and_update_grabs(
-            self._keyboard_commands,
-            reason,
-            old_bindings,
-            old_key_to_cmd,
-        )
+        self._diff_and_update_grabs(self._keyboard_commands, reason, old_maps)
 
     def get_command(self, command_name: str) -> Command | None:
         """Returns the command with the specified name, or None."""
@@ -914,7 +907,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         self._group_enabled[activation_group] = enabled
 
-        orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
+        orca_modifiers = None
         added_count = 0
         removed_count = 0
 
@@ -936,6 +929,8 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 kb.remove_grabs()
                 removed_count += 1
             elif not was_active and is_active and not kb.has_grabs():
+                if orca_modifiers is None:
+                    orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
                 kb.add_grabs(orca_modifiers)
                 added_count += 1
 
@@ -955,7 +950,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
     def set_group_suspended(self, activation_group: str, suspended: bool) -> None:
         """Sets the suspended state for all commands in an activation group."""
 
-        orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
+        orca_modifiers = None
         added_count = 0
         removed_count = 0
 
@@ -975,6 +970,8 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 kb.remove_grabs()
                 removed_count += 1
             elif not was_active and is_active and not kb.has_grabs():
+                if orca_modifiers is None:
+                    orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
                 kb.add_grabs(orca_modifiers)
                 added_count += 1
 
@@ -999,7 +996,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 cmd.get_name() for cmd in self._keyboard_commands.values() if cmd.is_suspended()
             }
 
-        orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
+        orca_modifiers = None
         added_count = 0
         removed_count = 0
 
@@ -1020,6 +1017,8 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 kb.remove_grabs()
                 removed_count += 1
             elif not was_active and is_active and not kb.has_grabs():
+                if orca_modifiers is None:
+                    orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
                 kb.add_grabs(orca_modifiers)
                 added_count += 1
 
@@ -1154,50 +1153,33 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, False)
 
-    def _get_active_bindings(
-        self,
-        commands: dict[str, KeyboardCommand],
-    ) -> dict[tuple[str, int, int], keybindings.KeyBinding]:
-        """Returns a map of binding keys to KeyBinding objects for active commands."""
+    def _get_binding_maps(self, commands: dict[str, KeyboardCommand]) -> _BindingMaps:
+        """Returns active bindings and all command names by binding key."""
 
         bindings: dict[tuple[str, int, int], keybindings.KeyBinding] = {}
-        for cmd in commands.values():
-            if cmd.is_active():
-                kb = cmd.get_keybinding()
-                key = self._binding_key(kb)
-                if key is not None and kb is not None:
-                    bindings[key] = kb
-        return bindings
-
-    def _get_key_to_cmd_mapping(
-        self,
-        commands: dict[str, KeyboardCommand],
-    ) -> dict[tuple[str, int, int], str]:
-        """Returns a map of binding keys to command names."""
-
         key_to_cmd: dict[tuple[str, int, int], str] = {}
         for cmd in commands.values():
             kb = cmd.get_keybinding()
             key = self._binding_key(kb)
-            if key is not None:
-                key_to_cmd[key] = cmd.get_name()
-        return key_to_cmd
+            if key is None or kb is None:
+                continue
+            key_to_cmd[key] = cmd.get_name()
+            if cmd.is_active():
+                bindings[key] = kb
+        return bindings, key_to_cmd
 
     def _diff_and_update_grabs(
         self,
         new_commands: dict[str, KeyboardCommand],
         reason: str = "",
-        old_bindings: dict[tuple[str, int, int], keybindings.KeyBinding] | None = None,
-        old_key_to_cmd: dict[tuple[str, int, int], str] | None = None,
+        old_maps: _BindingMaps | None = None,
     ) -> None:
-        """Updates grabs by diffing old vs new bindings; computes old state if not provided."""
+        """Updates grabs for the bindings that changed."""
 
-        if old_bindings is None:
-            old_bindings = self._get_active_bindings(self._keyboard_commands)
-        if old_key_to_cmd is None:
-            old_key_to_cmd = self._get_key_to_cmd_mapping(self._keyboard_commands)
-        new_bindings = self._get_active_bindings(new_commands)
-        new_key_to_cmd = self._get_key_to_cmd_mapping(new_commands)
+        if old_maps is None:
+            old_maps = self._get_binding_maps(self._keyboard_commands)
+        old_bindings, old_key_to_cmd = old_maps
+        new_bindings, new_key_to_cmd = self._get_binding_maps(new_commands)
         self._diff_bindings(old_bindings, new_bindings, old_key_to_cmd, new_key_to_cmd, reason)
 
     def set_active_commands(self, commands: dict[str, KeyboardCommand], reason: str = "") -> None:
@@ -1208,8 +1190,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             tokens += [":", reason]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        old_bindings = self._get_active_bindings(self._keyboard_commands)
-        old_key_to_cmd = self._get_key_to_cmd_mapping(self._keyboard_commands)
+        old_maps = self._get_binding_maps(self._keyboard_commands)
 
         self._keyboard_commands = commands
         self._commands_by_keyval.clear()
@@ -1217,7 +1198,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         for cmd in commands.values():
             self._add_to_key_index(cmd)
 
-        self._diff_and_update_grabs(commands, reason, old_bindings, old_key_to_cmd)
+        self._diff_and_update_grabs(commands, reason, old_maps)
 
     def activate_commands(self, reason: str = "") -> None:
         """Applies user overrides and updates grabs for the active script."""
@@ -1227,10 +1208,9 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             tokens += [":", reason]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        old_bindings = self._get_active_bindings(self._keyboard_commands)
-        old_key_to_cmd = self._get_key_to_cmd_mapping(self._keyboard_commands)
+        old_maps = self._get_binding_maps(self._keyboard_commands)
         self.apply_user_overrides()
-        self._diff_and_update_grabs(self._keyboard_commands, reason, old_bindings, old_key_to_cmd)
+        self._diff_and_update_grabs(self._keyboard_commands, reason, old_maps)
 
     def get_keyboard_commands(self) -> dict[str, KeyboardCommand]:
         """Returns the current keyboard commands dict."""
