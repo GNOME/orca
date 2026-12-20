@@ -242,6 +242,12 @@ class Script(script.Script):
         if AXUtilities.is_defunct(new_focus):
             return True
 
+        if AXUtilities.is_toggle_button(new_focus):
+            combo_box = AXUtilities.find_ancestor(new_focus, AXUtilities.is_combo_box)
+            if combo_box is not None:
+                new_focus, caret_offset = combo_box, None
+                focus_manager.get_manager().set_locus_of_focus(event, new_focus, False)
+
         is_name_change = event and event.type.endswith("accessible-name")
         if old_focus == new_focus and not is_name_change:
             msg = "DEFAULT: old focus == new focus"
@@ -484,7 +490,13 @@ class Script(script.Script):
                 manager.set_locus_of_focus(event, event.source)
                 return True
 
-            if not AXUtilities.is_focused(event.source):
+            states = AXObject.get_state_set(event.source)
+            focused = AXUtilities.is_focused(event.source, states)
+            if not focused and AXUtilities.is_focusable(event.source, states):
+                AXObject.clear_cache(event.source, reason="Possible missing focus event.")
+                focused = AXUtilities.is_focused(event.source)
+
+            if not focused:
                 msg = "DEFAULT: Change is from unfocused source that is not the locus of focus"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
@@ -758,11 +770,13 @@ class Script(script.Script):
         if not event.detail1:
             return True
 
-        if not AXUtilities.is_focused(event.source):
+        states = AXObject.get_state_set(event.source)
+        if not AXUtilities.is_focused(event.source, states):
             tokens = ["DEFAULT:", event.source, "lacks focused state. Clearing cache."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             AXObject.clear_cache(event.source, reason="Event detail1 does not match state.")
-            if not AXUtilities.is_focused(event.source):
+            states = AXObject.get_state_set(event.source)
+            if not AXUtilities.is_focused(event.source, states):
                 msg = "DEFAULT: Clearing cache did not update state."
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
@@ -771,6 +785,17 @@ class Script(script.Script):
         window, dialog = self.utilities.frame_and_dialog(obj)
         if window and not AXUtilities.can_be_active_window(window) and not dialog:
             return True
+
+        if AXUtilities.manages_descendants(obj, states):
+            focus = focus_manager.get_manager().get_locus_of_focus()
+            if (
+                focus != obj
+                and AXUtilities.is_focused(focus)
+                and AXUtilities.is_ancestor(focus, obj)
+            ):
+                msg = "DEFAULT: Ignoring focus on a container whose descendant still has focus."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return True
 
         if AXObject.get_child_count(obj) and not AXUtilities.is_combo_box(obj):
             selected_children = AXUtilities.selected_children(obj)
@@ -804,6 +829,16 @@ class Script(script.Script):
         if not event.detail1:
             if AXUtilities.is_menu(obj, role) or AXUtilities.is_popup_menu(obj, role):
                 focus_manager.get_manager().handle_menu_dismissal(event)
+            return True
+
+        is_dialog = AXUtilities.is_dialog(obj, role)
+        if is_dialog or AXUtilities.is_alert(obj, role) or AXUtilities.is_info_bar(obj, role):
+            if AXUtilities.is_application(AXObject.get_parent(obj)):
+                return True
+            if is_dialog and not AXUtilities.get_is_popup_for(obj):
+                return True
+            presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
+            self.present_object(obj)
             return True
 
         if AXUtilities.is_notification(obj, role):

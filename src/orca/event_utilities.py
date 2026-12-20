@@ -988,6 +988,14 @@ class EventUtilities:
     def is_presentable_active_descendant_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as an active-descendant change."""
 
+        if not EventUtilities.has_focused_source_or_child(event):
+            return False
+        return not EventUtilities.is_from_other_tree(event)
+
+    @staticmethod
+    def has_focused_source_or_child(event: Atspi.Event) -> bool:
+        """Returns True if the source or its reported active descendant has focus."""
+
         if not event.any_data:
             msg = "EVENT UTILITIES: No any_data."
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1000,15 +1008,21 @@ class EventUtilities:
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return False
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if AXUtilitiesRole.is_table_cell(focus):
-            table = AXUtilitiesObject.find_ancestor(focus, AXUtilitiesRole.is_tree_or_tree_table)
-            if table is not None and table != event.source:
-                msg = "EVENT UTILITIES: Event is from a different tree or tree table."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return False
+        return True
 
-        msg = "EVENT UTILITIES: Event is presentable."
+    @staticmethod
+    def is_from_other_tree(event: Atspi.Event) -> bool:
+        """Returns True if the focused cell is in a different tree."""
+
+        focus = focus_manager.get_manager().get_locus_of_focus()
+        if not AXUtilitiesRole.is_table_cell(focus):
+            return False
+
+        table = AXUtilitiesObject.find_ancestor(focus, AXUtilitiesRole.is_tree_or_tree_table)
+        if table is None or table == event.source:
+            return False
+
+        msg = "EVENT UTILITIES: Event is from a different tree or tree table."
         debug.print_message(debug.LEVEL_INFO, msg, True)
         return True
 

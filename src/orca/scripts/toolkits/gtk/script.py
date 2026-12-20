@@ -25,9 +25,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from orca import debug, focus_manager, presentation_manager
+from orca import debug, focus_manager
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
+from orca.event_utilities import EventUtilities
 from orca.scripts import default
 
 if TYPE_CHECKING:
@@ -40,26 +41,6 @@ if TYPE_CHECKING:
 class Script(default.Script):
     """Custom script for GTK."""
 
-    def locus_of_focus_changed(
-        self,
-        event: Atspi.Event | None,
-        old_focus: Atspi.Accessible | None,
-        new_focus: Atspi.Accessible | None,
-        *,
-        caret_offset: int | None = None,
-    ) -> bool:
-        """Handles changes of focus of interest. Returns True if this script did all needed work."""
-
-        if AXUtilities.is_toggle_button(new_focus):
-            combo_box = AXUtilities.find_ancestor(new_focus, AXUtilities.is_combo_box)
-            if combo_box is not None:
-                new_focus, caret_offset = combo_box, None
-            focus_manager.get_manager().set_locus_of_focus(event, new_focus, False)
-
-        return super().locus_of_focus_changed(
-            event, old_focus, new_focus, caret_offset=caret_offset
-        )
-
     def _on_active_descendant_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:active-descendant-changed accessibility events."""
 
@@ -67,58 +48,14 @@ class Script(default.Script):
             AXObject.clear_cache(event.any_data, True, "active-descendant-changed event.")
             AXUtilities.clear_all_cache_now(event.source, "active-descendant-changed event.")
 
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if AXUtilities.is_table_cell(focus):
-            table = AXUtilities.find_ancestor(focus, AXUtilities.is_tree_or_tree_table)
-            if table is not None and table != event.source:
-                msg = "GTK: Event is from a different tree or tree table."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return True
+        if EventUtilities.is_from_other_tree(event):
+            return True
 
         child = AXObject.get_active_descendant_checked(event.source, event.any_data)
         if child is not None and child != event.any_data:
             tokens = ["GTK: Bogus any_data suspected. Setting focus to", child]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             focus_manager.get_manager().set_locus_of_focus(event, child)
-            return True
-
-        msg = "GTK: Passing event to super class for processing."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
-        return super()._on_active_descendant_changed(event)
-
-    def _on_caret_moved(self, event: Atspi.Event) -> bool:
-        """Callback for object:text-caret-moved accessibility events."""
-
-        if not AXUtilities.is_focused(event.source):
-            AXObject.clear_cache(event.source, False, "Work around possibly-missing focused state.")
-        return super()._on_caret_moved(event)
-
-    def _on_focused_changed(self, event: Atspi.Event) -> bool:
-        """Callback for object:state-changed:focused accessibility events."""
-
-        focus = focus_manager.get_manager().get_locus_of_focus()
-        if AXUtilities.is_ancestor(focus, event.source) and AXUtilities.is_focused(focus):
-            msg = "GTK: Ignoring focus change on ancestor of still-focused locusOfFocus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return True
-
-        return super()._on_focused_changed(event)
-
-    def _on_showing_changed(self, event: Atspi.Event) -> bool:
-        """Callback for object:state-changed:showing accessibility events."""
-
-        if not event.detail1:
-            return super()._on_showing_changed(event)
-
-        if (
-            AXUtilities.get_is_popup_for(event.source)
-            or AXUtilities.is_alert(event.source)
-            or AXUtilities.is_info_bar(event.source)
-        ):
-            if AXUtilities.is_application(AXObject.get_parent(event.source)):
-                return True
-            presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
-            self.present_object(event.source)
-            return True
-
-        return super()._on_showing_changed(event)
+        elif EventUtilities.has_focused_source_or_child(event):
+            focus_manager.get_manager().set_locus_of_focus(event, event.any_data)
+        return True
