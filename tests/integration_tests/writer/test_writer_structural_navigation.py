@@ -166,23 +166,27 @@ def test_dynamic_header_text(writer: NativeAppSession, read_only: bool) -> None:
 
     _start(writer, browse=not read_only)
     _move(writer, ord("t"))
-    helpers.check_dynamic_header_command(
-        writer, keyboard.KEYSYM_R, "Dynamic column header set for row 1"
-    )
-    helpers.check_dynamic_header_command(
-        writer, keyboard.KEYSYM_C, "Dynamic row header set for column A"
-    )
-    modifiers = [keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L]
-    for approach, enter, header in (
-        (keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_DOWN, "Peas row header"),
-        (keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT, "April column header"),
-    ):
-        _move(writer, approach, *modifiers)
-        keyboard.press_chord(modifiers, enter)
-        spoken, brailled = helpers.capture(writer, wait_async=True)
-        assert spoken == [f"{header} March", "Row 2, column 2."]
-        end = "" if read_only else " $l"
-        assert brailled[-1].full == f" Peas row header April column header March{end}"
+    try:
+        helpers.check_dynamic_header_command(
+            writer, keyboard.KEYSYM_R, "Dynamic column header set for row 1"
+        )
+        helpers.check_dynamic_header_command(
+            writer, keyboard.KEYSYM_C, "Dynamic row header set for column A"
+        )
+        modifiers = [keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L]
+        for approach, enter, header in (
+            (keyboard.KEYSYM_RIGHT, keyboard.KEYSYM_DOWN, "Peas row header"),
+            (keyboard.KEYSYM_LEFT, keyboard.KEYSYM_RIGHT, "April column header"),
+        ):
+            _move(writer, approach, *modifiers)
+            keyboard.press_chord(modifiers, enter)
+            spoken, brailled = helpers.capture(writer, wait_async=True)
+            assert spoken == [f"{header} March", "Row 2, column 2."]
+            end = "" if read_only else " $l"
+            assert brailled[-1].full == f" Peas row header April column header March{end}"
+    finally:
+        writer.orca.call("TableNavigator", "ClearDynamicColumnHeadersRow", False)
+        writer.orca.call("TableNavigator", "ClearDynamicRowHeadersColumn", False)
 
 
 @pytest.mark.parametrize("read_only", [True], ids=["read-only"], indirect=True)
