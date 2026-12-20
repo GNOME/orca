@@ -449,14 +449,11 @@ class SpeechManager(Extension):
         """Returns the names of configured voice sets (excluding primary)."""
 
         registry = gsettings_registry.get_registry()
-        profile = registry.get_active_profile()
-        gs = registry.get_settings(
-            "voice", profile, f"voice-sets/{gsettings_registry.PRIMARY_VOICE_SET}/default"
-        )
-        if gs is None:
+        if not registry.has_schema(self._VOICE_SCHEMA):
             return []
 
-        entries = gsettings_registry.get_registry().dconf_list(
+        profile = registry.get_active_profile()
+        entries = registry.dconf_list(
             f"{gsettings_registry.GSETTINGS_PATH_PREFIX}"
             f"{gsettings_registry.GSettingsRegistry.sanitize_gsettings_path(profile)}/voice-sets/"
         )

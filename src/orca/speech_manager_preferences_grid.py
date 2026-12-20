@@ -1055,6 +1055,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self.attach(header_box, 0, row, 1, 1)
         row += 1
 
+        gsettings_registry.get_registry().clear_dconf_listings()
         items = self._get_voice_set_items()
         self._voice_set_combo = Gtk.ComboBoxText()
         for item_id, display in items:

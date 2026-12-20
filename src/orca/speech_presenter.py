@@ -90,6 +90,15 @@ if TYPE_CHECKING:
     _Utterances = Iterator[tuple[speechserver.SayAllContext, ACSS]]
 
 
+class _Voices(dict[str, ACSS]):
+    """Loads each voice once per speech generator context, on first use."""
+
+    def __missing__(self, key: str) -> ACSS:
+        voice = speech_manager.get_manager().get_voice_properties(key)
+        self[key] = voice
+        return voice
+
+
 class VerbosityLevel(Enum):
     """Verbosity level enumeration."""
 
@@ -2357,7 +2366,7 @@ class SpeechPresenter(Extension):
             auto_language_switching_ui=speech_mgr.get_auto_language_switching_ui() and auto_switch,
             insert_pauses_between_utterances=speech_mgr.get_insert_pauses_between_utterances(),
             punctuation_level=speech_mgr.get_punctuation_level(),
-            voices={vt: speech_mgr.get_voice_properties(vt) for vt in VoiceType},
+            voices=_Voices(),
             speech_server=speech_mgr.get_server(),
             only_displayed_text=self.get_only_speak_displayed_text(),
             speak_description=self.get_speak_description(),

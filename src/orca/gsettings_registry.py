@@ -218,10 +218,16 @@ class GSettingsRegistry:
         tokens = ["GSETTINGS REGISTRY:", SettingPath(schema, key), reason, SettingValue(value)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-    def clear_value_cache(self) -> None:
-        """Clears the cached GSettings lookup values and dconf listings."""
+    def clear_value_cache(self, *, keep_listings: bool = False) -> None:
+        """Clears cached settings, keeping directory listings for in-memory changes."""
 
         self._cache.clear()
+        if not keep_listings:
+            self.clear_dconf_listings()
+
+    def clear_dconf_listings(self) -> None:
+        """Forgets cached directory listings so external changes are picked up."""
+
         self._dconf_listings.clear()
 
     def set_ignore_runtime(self, ignore: bool) -> None:
@@ -240,6 +246,12 @@ class GSettingsRegistry:
         handle = GSettingsSchemaHandle(schema_id, schema_name)
         self._handles[schema_name] = handle
         return handle
+
+    def has_schema(self, schema_name: str) -> bool:
+        """Returns True if the named schema is registered and installed."""
+
+        handle = self._get_handle(schema_name)
+        return handle is not None and handle.get_schema() is not None
 
     @overload
     def layered_lookup(
@@ -368,9 +380,10 @@ class GSettingsRegistry:
         """Sanitize a name for use in a GSettings path."""
 
         sanitized = name.lower()
-        sanitized = re.sub(r"[^a-z0-9-]", "-", sanitized)
-        sanitized = re.sub(r"-+", "-", sanitized)
-        return sanitized.strip("-")
+        if sanitized.isascii() and sanitized.isalnum():
+            return sanitized
+
+        return re.sub(r"[^a-z0-9]+", "-", sanitized).strip("-")
 
     @staticmethod
     def voice_set_sub_path(voice_type: str, voice_set: str = PRIMARY_VOICE_SET) -> str:
@@ -419,7 +432,7 @@ class GSettingsRegistry:
         """Stores a runtime value override."""
 
         self._runtime_values[(schema, key, voice_type, voice_set)] = value
-        self.clear_value_cache()
+        self.clear_value_cache(keep_listings=True)
 
     def get_runtime_value(
         self,
@@ -447,13 +460,13 @@ class GSettingsRegistry:
         """Removes a single runtime value override."""
 
         self._runtime_values.pop((schema, key, voice_type, voice_set), None)
-        self.clear_value_cache()
+        self.clear_value_cache(keep_listings=True)
 
     def clear_runtime_values(self) -> None:
         """Clears all runtime value overrides."""
 
         self._runtime_values.clear()
-        self.clear_value_cache()
+        self.clear_value_cache(keep_listings=True)
 
     def set_dict(
         self,
@@ -542,13 +555,13 @@ class GSettingsRegistry:
 
         self._app_name = app_name or None
         self._active_app_is_orca = is_orca
-        self.clear_value_cache()
+        self.clear_value_cache(keep_listings=True)
 
     def set_configured_app(self, app_name: str | None) -> None:
         """Sets the app whose preferences window is open, used while Orca's own window is active."""
 
         self._configured_app = app_name or None
-        self.clear_value_cache()
+        self.clear_value_cache(keep_listings=True)
 
     def get_configured_app(self) -> str | None:
         """Returns the app whose preferences window is open."""

@@ -333,10 +333,10 @@ class SpeechGenerator(_Base):
         voice_override: ACSS | None = None
         resolved_voice_type = VoiceType.DEFAULT
         if AXUtilities.is_link_descendant(obj, inclusive=True):
-            voice_override = context.voices.get(VoiceType.HYPERLINK)
+            voice_override = context.voices[VoiceType.HYPERLINK]
             resolved_voice_type = VoiceType.HYPERLINK
         elif isinstance(string, str) and string.isupper() and string.strip().isalpha():
-            voice_override = context.voices.get(VoiceType.UPPERCASE)
+            voice_override = context.voices[VoiceType.UPPERCASE]
             resolved_voice_type = VoiceType.UPPERCASE
 
         voice_props[ACSS.VOICE_TYPE] = resolved_voice_type
@@ -435,7 +435,7 @@ class SpeechGenerator(_Base):
         else:
             voice_type_name = voice_type.get(key or DEFAULT, voice_type[DEFAULT])
             voice[ACSS.VOICE_TYPE] = voice_type_name
-            override = effective_context.voices.get(voice_type_name)
+            override = effective_context.voices[voice_type_name]
             if override and override.get("established"):
                 voice.update_from_voice(override)
                 if ACSS.FAMILY in override:
