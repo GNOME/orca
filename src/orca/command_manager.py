@@ -121,6 +121,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         self._keyboard_commands: dict[str, KeyboardCommand] = {}
         self._braille_commands: dict[str, BrailleCommand] = {}
+        self._commands_by_activation_group: dict[str, tuple[KeyboardCommand, ...]] = {}
         self._commands_by_keyval: dict[int, list[KeyboardCommand]] = {}
         self._commands_by_keycode: dict[int, list[KeyboardCommand]] = {}
         self._is_desktop: bool = True
@@ -662,8 +663,10 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 tokens = ["COMMAND MANAGER: Unexpected re-registration of", command]
                 debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
                 self._remove_from_key_index(old_cmd)
+                self._commands_by_activation_group.pop(old_cmd.get_activation_group(), None)
 
             self._keyboard_commands[name] = command
+            self._commands_by_activation_group.pop(command.get_activation_group(), None)
             command.set_keybinding(command.get_default_keybinding(self._is_desktop))
             self._unbind_conflicting_user_extension_commands(command)
             self._add_to_key_index(command)
@@ -690,6 +693,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         command = self._keyboard_commands.pop(command_name, None)
         if command is not None:
+            self._commands_by_activation_group.pop(command.get_activation_group(), None)
             self._remove_from_key_index(command)
             self._clear_user_extension_keybinding_conflict(command_name)
             self._user_extension_command_names.pop(command_name, None)
@@ -748,11 +752,13 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
     ) -> tuple[KeyboardCommand, ...]:
         """Returns all keyboard commands in the specified activation group."""
 
-        return tuple(
-            cmd
-            for cmd in self._keyboard_commands.values()
-            if cmd.get_activation_group() == activation_group
-        )
+        if activation_group not in self._commands_by_activation_group:
+            self._commands_by_activation_group[activation_group] = tuple(
+                cmd
+                for cmd in self._keyboard_commands.values()
+                if cmd.get_activation_group() == activation_group
+            )
+        return self._commands_by_activation_group[activation_group]
 
     # pylint: disable-next=too-many-locals
     def apply_user_overrides(self) -> None:
@@ -1193,6 +1199,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         old_maps = self._get_binding_maps(self._keyboard_commands)
 
         self._keyboard_commands = commands
+        self._commands_by_activation_group.clear()
         self._commands_by_keyval.clear()
         self._commands_by_keycode.clear()
         for cmd in commands.values():
