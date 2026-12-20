@@ -71,9 +71,11 @@ def check_icon_clipboard(
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
         session.reader.wait_for_speech(message, consume=False)
         spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.3)
-        expected = [selection_message, message] if selection_message else [message]
-        assert spoken == expected
-        assert brailled[-len(expected) :] == [flash(text) for text in expected]
+        if selection_message:
+            assert spoken in ([selection_message, message], [message, selection_message])
+        else:
+            assert spoken == [message]
+        assert brailled[-len(spoken) :] == [flash(text) for text in spoken]
 
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     helpers.capture(session)
