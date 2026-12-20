@@ -112,11 +112,6 @@ class Command:
 
         return self._description
 
-    def set_group_label(self, group_label: str) -> None:
-        """Sets the group label."""
-
-        self._group_label = group_label
-
     def is_enabled(self) -> bool:
         """Returns True if the user has enabled this command."""
 
