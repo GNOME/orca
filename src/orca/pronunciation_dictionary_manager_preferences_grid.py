@@ -91,7 +91,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                     ),
                     actions=(
                         PreferenceActionDoc(
-                            label=guilabels.ADD_NEW_PRONUNCIATION,
+                            label=guilabels.DICTIONARY_NEW_ENTRY,
                             summary=(
                                 "Opens a dialog where you can add a word and the replacement "
                                 "text Orca should speak."
@@ -101,7 +101,7 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                     ),
                     item_actions=(
                         PreferenceActionDoc(
-                            label=guilabels.EDIT_PRONUNCIATION,
+                            label=guilabels.DIALOG_EDIT,
                             summary=(
                                 "Opens a dialog where you can change the selected pronunciation "
                                 "entry."

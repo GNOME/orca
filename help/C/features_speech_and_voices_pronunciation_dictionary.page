@@ -42,8 +42,8 @@
       <list>
         <item>
           <p>
-            <gui>Add New Pronunciation</gui>: Opens a dialog where you can add a word and the
-            replacement text Orca should speak.
+            <gui>New entry</gui>: Opens a dialog where you can add a word and the replacement
+            text Orca should speak.
           </p>
         </item>
         <item>
@@ -54,8 +54,8 @@
           <list>
             <item>
               <p>
-                <gui>Edit Pronunciation</gui>: Opens a dialog where you can change the selected
-                pronunciation entry.
+                <gui>Edit</gui>: Opens a dialog where you can change the selected pronunciation
+                entry.
               </p>
             </item>
             <item>

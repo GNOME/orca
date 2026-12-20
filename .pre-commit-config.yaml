@@ -19,6 +19,24 @@ repos:
         language: python
         pass_filenames: false
         files: '\.py(i|\.in)?$'
+      - id: help-documentation
+        name: help documentation
+        entry: python tools/generate_help_documentation.py --check
+        language: python
+        pass_filenames: false
+        files: '^(src/orca/.*\.py|help/C/.*\.(json|page)|tools/(find_missing_documentation|generate_gsettings_schemas|generate_help_documentation)\.py)$'
+      - id: dbus-documentation
+        name: D-Bus documentation
+        entry: python tools/generate_dbus_documentation.py --check
+        language: python
+        pass_filenames: false
+        files: '^(src/orca/.*\.py|docs/remote-controller-commands\.md|tools/generate_dbus_documentation\.py)$'
+      - id: gsettings-documentation
+        name: GSettings documentation
+        entry: python tools/generate_gsettings_documentation.py --check
+        language: python
+        pass_filenames: false
+        files: '^(src/orca/.*\.py|docs/gsettings-schemas\.md|tools/generate_gsettings_(documentation|schemas)\.py)$'
       - id: mypy
         name: mypy
         entry: mypy src/orca

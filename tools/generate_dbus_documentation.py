@@ -27,6 +27,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 import os
 import sys
@@ -479,11 +480,29 @@ def main() -> int:
     src_dir = os.path.join(parent_dir, "src", "orca")
     output_file = os.path.join(parent_dir, "docs", "remote-controller-commands.md")
 
+    parser = argparse.ArgumentParser(description="Generate Orca D-Bus markdown docs")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check that the generated file matches the committed file.",
+    )
+    args = parser.parse_args()
+
     print("Generating D-Bus documentation...", file=sys.stderr)
     try:
         documentation = generate_documentation(src_dir)
     except OSError as error:
         print(f"Error reading source files: {error}", file=sys.stderr)
+        return 1
+
+    if args.check:
+        if Path(output_file).read_text(encoding="utf-8") == documentation:
+            print(f"{output_file} is up to date.", file=sys.stderr)
+            return 0
+        print(
+            f"{output_file} is out of date. Run python tools/generate_dbus_documentation.py",
+            file=sys.stderr,
+        )
         return 1
 
     try:

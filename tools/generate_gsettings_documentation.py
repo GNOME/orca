@@ -281,6 +281,11 @@ def main() -> int:
         action="store_true",
         help="Include inline enum allowed-value lists in the Type column.",
     )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Check that the generated file matches the committed file.",
+    )
     args = parser.parse_args()
 
     try:
@@ -290,6 +295,16 @@ def main() -> int:
         )
     except Exception as error:  # pylint: disable=broad-exception-caught
         print(f"Error generating GSettings documentation: {error}", file=sys.stderr)
+        return 1
+
+    if args.check:
+        if Path(args.output).read_text(encoding="utf-8") == f"{content}\n":
+            print(f"{args.output} is up to date.", file=sys.stderr)
+            return 0
+        print(
+            f"{args.output} is out of date. Run python tools/generate_gsettings_documentation.py",
+            file=sys.stderr,
+        )
         return 1
 
     try:

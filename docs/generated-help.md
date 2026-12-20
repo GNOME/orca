@@ -27,6 +27,27 @@ preview is ignored by Git.
 Regenerate after changing documentation, commands, or preferences, and include the
 generated changes in your commit.
 
+## Missing Documentation
+
+The generator stops with an error if something is missing from the help, or if it
+cannot read the documentation. It looks for:
+
+- Commands which are not returned by `get_commands()` in a `*_command_definitions.py` file
+- Settings which are not documented
+- Preferences pages without `get_documentation()`
+- Labels, buttons, and choices in a preferences page which are not documented for that page
+
+Document whatever it reports. If something does not belong in the help, such as the text
+of an error message, add it to the exceptions in `tools/find_missing_documentation.py`.
+
+To check the help without changing it:
+
+```sh
+python tools/generate_help_documentation.py --check
+```
+
+A pre-commit hook and the unit tests run the same check.
+
 ## Update an Existing Feature
 
 - **Feature documentation:** Edit `intro` and `details` in

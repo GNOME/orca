@@ -71,7 +71,6 @@ unit_tests = [
   'unit_tests/test_orca_modifier_manager.py',
   'unit_tests/test_output_reader.py',
   'unit_tests/test_output_recorder.py',
-  'unit_tests/test_preferences_documentation_metadata.py',
   'unit_tests/test_preferences_grid_base.py',
   'unit_tests/test_presentation_manager.py',
   'unit_tests/test_pronunciation_dictionary_manager.py',
@@ -106,14 +105,22 @@ foreach test_file : unit_tests
   )
 endforeach
 
-test(
-  'generated-help-preview-current',
-  python,
-  args: [files('../tools/generate_help_documentation.py'), '--check'],
-  env: test_env,
-  suite: 'unit',
-  timeout: 120,
-)
+generated_documentation = {
+  'generated-dbus-documentation-current': '../tools/generate_dbus_documentation.py',
+  'generated-gsettings-documentation-current': '../tools/generate_gsettings_documentation.py',
+  'generated-help-preview-current': '../tools/generate_help_documentation.py',
+}
+
+foreach test_name, generator : generated_documentation
+  test(
+    test_name,
+    python,
+    args: [files(generator), '--check'],
+    env: test_env,
+    suite: 'unit',
+    timeout: 120,
+  )
+endforeach
 
 orca_integration_tests = {
   'core': [
