@@ -1403,11 +1403,13 @@ class Script(default.Script):
                 focus_manager.get_manager().set_locus_of_focus(event, event.source)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self, document)
+        position = focus_manager.get_manager().resolve_caret_position(self, document)
+        _root, obj, offset = position
         tokens = ["WEB: Reading position is", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
-        if not AXObject.is_valid(obj) or prev_document != document:
+        valid = AXObject.is_valid(obj)
+        if not valid or prev_document != document:
             tokens = ["WEB: Clearing context - obj", obj, "is not valid or document changed"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self.utilities.clear_content_cache()
@@ -1418,6 +1420,20 @@ class Script(default.Script):
             obj, offset = AXUtilities.find_reading_position(
                 event.source, self.utilities.caret_policy, self.utilities.is_document
             )
+            # The document can regain focus before the browser exposes the caret at the match.
+            if (
+                obj == document
+                and valid
+                and position.obj != document
+                and prev_document is None
+                and focus is not None
+                and self.utilities.in_find_container(focus)
+            ):
+                focus_manager.get_manager().set_locus_of_focus(
+                    event, position.obj, caret_offset=position.offset, root=document
+                )
+                return True
+
             if obj:
                 tokens = ["WEB: Updating focus and context to", obj, ", ", offset]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
