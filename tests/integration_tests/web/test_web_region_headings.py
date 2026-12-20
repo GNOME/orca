@@ -58,7 +58,7 @@ def test_caret_navigation_through_heading_labelled_regions(
 
     for expected in _TOP_TO_BOTTOM:
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        assert helpers.speech(session) == expected
+        assert helpers.speech(session, wait_async=True, quiescence=0.1) == expected
 
 
 @pytest.mark.native_app
