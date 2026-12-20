@@ -672,7 +672,8 @@ class FocusManagedListBox(Gtk.ListBox):
         def activate_widget() -> None:
             widget.grab_focus()
 
-        GLib.idle_add(activate_widget)
+        # Move focus to the widget before we present the row.
+        GLib.idle_add(activate_widget, priority=GLib.PRIORITY_HIGH_IDLE)
         return False
 
 
