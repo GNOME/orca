@@ -791,7 +791,11 @@ class Script(script.Script):
             return True
 
         role = AXObject.get_role(obj)
-        if AXUtilities.manages_descendants(obj, states) or AXUtilities.is_document_frame(obj, role):
+        if (
+            AXUtilities.manages_descendants(obj, states)
+            or AXUtilities.is_document_frame(obj, role)
+            or AXUtilities.is_table(obj, role)
+        ):
             focus = focus_manager.get_manager().get_locus_of_focus()
             if (
                 focus != obj
