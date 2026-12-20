@@ -69,7 +69,9 @@ def test_save_profile(preferences: NativeAppSession, rename_to: str | None) -> N
     title = f"Screen Reader Preferences, Profiles, {name}"
     spoken, brailled = helpers.capture(session)
     frame = f"orca application {title} frame"
-    assert spoken == [title, "Categories List with 17 items", "Profiles"]
+    # The frame role is spoken if the previous window still had focus.
+    sidebar = ["Categories List with 17 items", "Profiles"]
+    assert spoken in ([title, *sidebar], [f"{title} frame", *sidebar])
     assert [line.full for line in brailled[-2:]] == [
         frame,
         f"{frame} viewport Categories list box Profiles",
