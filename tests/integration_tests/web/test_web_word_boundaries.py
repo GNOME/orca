@@ -122,7 +122,7 @@ def test_word_navigation_preserves_adjacent_ranges(
     text = "".join(words)
     helpers.move_to_top(session)
     for _ in range(line):
-        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        keyboard.tap_key(keyboard.KEYSYM_DOWN, quick=True)
         helpers.capture(session)
     if backward:
         keyboard.tap_key(keyboard.KEYSYM_END)
@@ -136,7 +136,7 @@ def test_word_navigation_preserves_adjacent_ranges(
 
     key = keyboard.KEYSYM_LEFT if backward else keyboard.KEYSYM_RIGHT
     for word, start, end in reversed(ranges) if backward else ranges:
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key, quick=True)
         spoken, brailled = helpers.capture(session)
         assert spoken == [word]
         assert brailled[-1].visible == text

@@ -28,8 +28,9 @@ gi.require_version("Atspi", "2.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Atspi, Gdk
 
-# Hold each key briefly so its ~1ms-deferred command handler runs before the release event.
+# Use shorter presses for long navigation tests that wait for output after each key.
 _PRESS_RELEASE_GAP_SECONDS = 0.15
+_SHORT_PRESS_SECONDS = 0.02
 
 KEYSYM_A, KEYSYM_B, KEYSYM_C, KEYSYM_D, KEYSYM_E, KEYSYM_F, KEYSYM_G = (ord(c) for c in "abcdefg")
 KEYSYM_H, KEYSYM_I, KEYSYM_J, KEYSYM_K, KEYSYM_L, KEYSYM_M, KEYSYM_N = (ord(c) for c in "hijklmn")
@@ -114,7 +115,7 @@ def release_key(keysym: int) -> None:
     Atspi.generate_keyboard_event(_keycode_for_keysym(keysym), None, Atspi.KeySynthType.RELEASE)
 
 
-def tap_key(keysym: int, click_count: int = 1) -> None:
+def tap_key(keysym: int, click_count: int = 1, *, quick: bool = False) -> None:
     """Presses and releases keysym, repeated click_count times for multi-click commands."""
 
     for _ in range(click_count):
@@ -123,12 +124,17 @@ def tap_key(keysym: int, click_count: int = 1) -> None:
             Atspi.generate_keyboard_event(keysym, None, Atspi.KeySynthType.SYM)
             continue
         press_key(keysym)
-        time.sleep(_PRESS_RELEASE_GAP_SECONDS)
+        time.sleep(_SHORT_PRESS_SECONDS if quick else _PRESS_RELEASE_GAP_SECONDS)
         release_key(keysym)
 
 
 def press_chord(
-    modifiers: list[int], keysym: int, *, modifier_delay: float = 0.0, click_count: int = 1
+    modifiers: list[int],
+    keysym: int,
+    *,
+    modifier_delay: float = 0.0,
+    click_count: int = 1,
+    quick: bool = False,
 ) -> None:
     """Holds modifiers, taps keysym, releases the modifiers in reverse order."""
 
@@ -139,7 +145,7 @@ def press_chord(
             pressed.append(modifier)
         if pressed and modifier_delay:
             time.sleep(modifier_delay)
-        tap_key(keysym, click_count)
+        tap_key(keysym, click_count, quick=quick)
     finally:
         for modifier in reversed(pressed):
             release_key(modifier)

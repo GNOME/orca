@@ -375,7 +375,7 @@ def test_character_navigation_left_to_right(web_text_attributes: BrowserSession)
         "A higher word.A linked word.Normal heavy then slanted then lined then normal."
     )
     for char in stream:
-        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT, quick=True)
         assert helpers.speech(session) == [char]
 
 
@@ -393,7 +393,7 @@ def test_character_navigation_right_to_left(web_text_attributes: BrowserSession)
         ".drow rehgih A.drow rewol A.drow dekram A.drow dedda nA.drow devomer Asetubirtta txeT"
     )
     for char in stream:
-        keyboard.tap_key(keyboard.KEYSYM_LEFT)
+        keyboard.tap_key(keyboard.KEYSYM_LEFT, quick=True)
         assert helpers.speech(session) == [char]
 
 
@@ -455,7 +455,7 @@ def test_word_navigation_left_to_right(web_text_attributes: BrowserSession) -> N
     ]
     result = []
     for _ in expected:
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected
 
@@ -543,6 +543,6 @@ def test_word_navigation_right_to_left(web_text_attributes: BrowserSession) -> N
     )
     result = []
     for _ in expected:
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected

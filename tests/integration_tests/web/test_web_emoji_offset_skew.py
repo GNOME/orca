@@ -1489,7 +1489,7 @@ def _collect_speech(session: BrowserSession, key: int, count: int) -> list[list[
 
     results = []
     for _ in range(count):
-        keyboard.tap_key(key)
+        keyboard.tap_key(key, quick=True)
         results.append(helpers.speech(session))
     return results
 
@@ -1499,7 +1499,7 @@ def _collect_word_speech(session: BrowserSession, direction: int, count: int) ->
 
     results = []
     for _ in range(count):
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], direction)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], direction, quick=True)
         results.append(helpers.speech(session))
     return results
 

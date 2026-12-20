@@ -63,7 +63,7 @@ def native_selection(session: BrowserSession) -> Iterator[None]:
 def select_character(session: BrowserSession, key: str) -> list[str]:
     """Extends or retracts the browser's native selection by one character."""
 
-    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], key)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], key, quick=True)
     return helpers.speech(session)
 
 

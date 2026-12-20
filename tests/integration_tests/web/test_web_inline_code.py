@@ -124,7 +124,7 @@ def test_inline_code_line_navigation(web_inline_code: BrowserSession, inline: bo
                 key == keyboard.KEYSYM_UP and index == 7
             ):
                 spoken = ["leaving code.", *spoken]
-            keyboard.tap_key(key)
+            keyboard.tap_key(key, quick=True)
             assert helpers.capture(session) == (
                 _speech(spoken, inline, blocks, code_block=index == 8),
                 [helpers.BrailleLine(1, text, text, mask)],
@@ -168,7 +168,7 @@ def test_inline_code_character_navigation(
         (keyboard.KEYSYM_LEFT, range(len(text) - 2, -1, -1)),
     ):
         for offset in offsets:
-            keyboard.tap_key(key)
+            keyboard.tap_key(key, quick=True)
             assert helpers.speech(session) == [text[offset]]
 
 
@@ -193,7 +193,7 @@ def test_inline_code_word_navigation(web_inline_code: BrowserSession, inline: bo
         (keyboard.KEYSYM_LEFT, reversed(words)),
     ):
         for expected in expected_words:
-            keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key)
+            keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], key, quick=True)
             assert helpers.speech(session) == _speech(expected, inline, False)
 
 

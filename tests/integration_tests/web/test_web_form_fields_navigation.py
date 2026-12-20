@@ -525,7 +525,7 @@ def test_character_navigation_left_to_right(web_form_fields: BrowserSession) -> 
     )
     result = []
     for _ in expected:
-        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected
 
@@ -608,7 +608,7 @@ def test_character_navigation_right_to_left(web_form_fields: BrowserSession) -> 
     )
     result = []
     for _ in expected:
-        keyboard.tap_key(keyboard.KEYSYM_LEFT)
+        keyboard.tap_key(keyboard.KEYSYM_LEFT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected
 
@@ -724,7 +724,7 @@ def test_word_navigation_left_to_right(web_form_fields: BrowserSession) -> None:
     )
     result = []
     for _ in expected:
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected
 
@@ -839,6 +839,6 @@ def test_word_navigation_right_to_left(web_form_fields: BrowserSession) -> None:
     )
     result = []
     for _ in expected:
-        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT)
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected
