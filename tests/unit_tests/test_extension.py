@@ -518,12 +518,15 @@ import orca.extension
         """Test orca.extension can be the first Orca module imported."""
 
         src_dir = Path(__file__).resolve().parents[2] / "src"
+        pythonpath = os.environ.get("PYTHONPATH")
+        pythonpath = f"{src_dir}{os.pathsep}{pythonpath}" if pythonpath else str(src_dir)
+
         result = subprocess.run(
             [sys.executable, "-c", self._IMPORT_EXTENSION_FIRST],
             capture_output=True,
             check=False,
             cwd=tmp_path,
-            env={**os.environ, "PYTHONPATH": str(src_dir)},
+            env={**os.environ, "PYTHONPATH": pythonpath},
             text=True,
         )
         assert result.returncode == 0, result.stderr
