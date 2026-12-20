@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals
 """Tests caret navigation around and into compound widgets in browse modes."""
 
 from __future__ import annotations

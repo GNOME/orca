@@ -36,7 +36,9 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.native_app
 
 
-def _press(session: NativeAppSession, key: int, *modifiers: int):
+def _press(
+    session: NativeAppSession, key: int, *modifiers: int
+) -> tuple[list[str], list[helpers.BrailleLine]]:
     keyboard.press_chord(list(modifiers), key)
     return helpers.capture(session, wait_async=True, quiescence=0.2)
 

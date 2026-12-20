@@ -95,8 +95,8 @@ _OUTPUT_HOOKS = """
 """
 
 
-@pytest.fixture
-def extensions(
+@pytest.fixture(name="extensions")
+def _extensions(
     tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
 ) -> Iterator[NativeAppSession]:
     """Opens the User Extensions page with one unapproved extension."""

@@ -55,7 +55,7 @@ class OrcaSession:
         self._env = env
         self._rpc_secret = secrets.token_hex(32)
         self._env[self._RPC_ENV_VAR] = self._rpc_secret
-        self._process: subprocess.Popen | None = None
+        self._process: subprocess.Popen[bytes] | None = None
         self._bus = SessionMessageBus()
         self._orca_modifier_keysym: int | None = None
 
@@ -99,7 +99,7 @@ class OrcaSession:
             self._process.kill()
             self._process.wait()
 
-    def set(self, module: str, name: str, value: bool | float | str) -> None:
+    def set(self, module: str, name: str, value: bool | float | str | list[str]) -> None:
         """Sets an Orca D-Bus property; lets errors bubble up."""
 
         proxy = self._properties_proxy(module)

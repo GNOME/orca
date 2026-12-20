@@ -53,12 +53,12 @@ class TestFocusManager:
 
     def _setup_locus_of_focus_ax_mocks(
         self,
-        test_context,
-        mock_app=None,
-        is_dead=False,
-        cell_coords=(-1, -1),
-        caret_offset=-1,
-    ):
+        test_context: OrcaTestContext,
+        mock_app: MagicMock | None = None,
+        is_dead: bool = False,
+        cell_coords: tuple[int, int] = (-1, -1),
+        caret_offset: int = -1,
+    ) -> tuple[MagicMock, MagicMock, MagicMock]:
         """Set up common AX object mocks for set_locus_of_focus testing scenarios.
 
         Returns:
@@ -94,7 +94,7 @@ class TestFocusManager:
 
         return mock_get_cell_coordinates, mock_get_caret_offset, mock_update_cached_text
 
-    def _setup_dependencies(self, test_context) -> dict[str, MagicMock]:
+    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Set up mocks for focus_manager dependencies."""
 
         all_modules = [
@@ -231,7 +231,9 @@ class TestFocusManager:
             pytest.param("focus", "window", False, id="both_set"),
         ],
     )
-    def test_focus_and_window_are_unknown(self, test_context, focus, window, expected) -> None:
+    def test_focus_and_window_are_unknown(
+        self, test_context: OrcaTestContext, focus: str | None, window: str | None, expected: bool
+    ) -> None:
         """Test FocusManager.focus_and_window_are_unknown."""
 
         self._setup_dependencies(test_context)
@@ -253,7 +255,13 @@ class TestFocusManager:
             pytest.param(None, False, False, id="no_focus_set"),
         ],
     )
-    def test_focus_is_dead(self, test_context, focus_obj, focus_is_dead, expected) -> None:
+    def test_focus_is_dead(
+        self,
+        test_context: OrcaTestContext,
+        focus_obj: str | None,
+        focus_is_dead: bool,
+        expected: bool,
+    ) -> None:
         """Test FocusManager.focus_is_dead with various focus states."""
 
         self._setup_dependencies(test_context)
@@ -286,7 +294,9 @@ class TestFocusManager:
             pytest.param("focus_obj", "window_obj", False, id="focus_not_window"),
         ],
     )
-    def test_focus_is_active_window(self, test_context, focus, window, expected) -> None:
+    def test_focus_is_active_window(
+        self, test_context: OrcaTestContext, focus: str | None, window: str | None, expected: bool
+    ) -> None:
         """Test FocusManager.focus_is_active_window."""
 
         self._setup_dependencies(test_context)
@@ -315,11 +325,11 @@ class TestFocusManager:
     )
     def test_focus_is_in_active_window(
         self,
-        test_context,
-        focus,
-        window,
-        is_ancestor,
-        expected,
+        test_context: OrcaTestContext,
+        focus: str | None,
+        window: str | None,
+        is_ancestor: bool,
+        expected: bool,
     ) -> None:
         """Test FocusManager.focus_is_in_active_window."""
 
@@ -352,11 +362,11 @@ class TestFocusManager:
     )
     def test_emit_region_changed_scenarios(  # pylint: disable=too-many-arguments
         self,
-        test_context,
-        start_offset,
-        end_offset,
-        mode,
-        use_null_object,
+        test_context: OrcaTestContext,
+        start_offset: int | None,
+        end_offset: int | None,
+        mode: ActivePresentationMode | None,
+        use_null_object: bool,
     ) -> None:
         """Test FocusManager.emit_region_changed with various scenarios."""
         essential_modules = self._setup_dependencies(test_context)
@@ -396,7 +406,12 @@ class TestFocusManager:
             pytest.param(None, False, id="no_mode"),
         ],
     )
-    def test_in_say_all(self, test_context, active_mode, expected) -> None:
+    def test_in_say_all(
+        self,
+        test_context: OrcaTestContext,
+        active_mode: ActivePresentationMode | None,
+        expected: bool,
+    ) -> None:
         """Test FocusManager.in_say_all."""
 
         self._setup_dependencies(test_context)
@@ -418,10 +433,10 @@ class TestFocusManager:
     )
     def test_set_locus_of_focus(
         self,
-        test_context,
-        force,
-        obj_equals_current_focus,
-        notify_script,
+        test_context: OrcaTestContext,
+        force: bool,
+        obj_equals_current_focus: bool,
+        notify_script: bool,
     ) -> None:
         """Test FocusManager.set_locus_of_focus."""
 
@@ -523,11 +538,11 @@ class TestFocusManager:
     )
     def test_set_active_window(
         self,
-        test_context,
-        frame_equals_current,
-        set_window_as_focus,
-        focus_is_in_window,
-        has_broken_ancestry,
+        test_context: OrcaTestContext,
+        frame_equals_current: bool,
+        set_window_as_focus: bool,
+        focus_is_in_window: bool,
+        has_broken_ancestry: bool,
     ) -> None:
         """Test FocusManager.set_active_window."""
 

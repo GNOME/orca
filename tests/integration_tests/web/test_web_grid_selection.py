@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals
 """Tests grid selection and presentation."""
 
 from __future__ import annotations
@@ -125,24 +126,26 @@ def test_select_and_unselect_grid_cells(
         assert " ".join(spoken) == " ".join(expected)
         assert brailled[-1] == helpers.BrailleLine(1, full, text, "\x00" * len(full))
 
-    for key, text, header, column, expected in (
+    for arrow, text, header, column, announcement in (
         (None, "Reading", "Morning", 1, "selected"),
         (keyboard.KEYSYM_RIGHT, "Writing", "Afternoon", 2, "unselected"),
         (keyboard.KEYSYM_LEFT, "Reading", "Morning", 1, "unselected"),
         (keyboard.KEYSYM_RIGHT, "Writing", "Afternoon", 2, "selected"),
     ):
-        if key is not None:
-            keyboard.press_chord(modifiers, key)
+        if arrow is not None:
+            keyboard.press_chord(modifiers, arrow)
             spoken, brailled = helpers.capture(session)
             coordinates = f"Row 2, column {column}." if table_navigation else f"column {column}"
             full = f" {header} column header {text}"
-            state = "not selected " if expected == "selected" else ""
+            state = "not selected " if announcement == "selected" else ""
             assert " ".join(spoken) == f"{header} column header {text} {state}{coordinates}"
             assert brailled[-1] == helpers.BrailleLine(1, full, text, "\x00" * len(full))
         keyboard.tap_key(keyboard.KEYSYM_SPACE)
         spoken, brailled = helpers.capture(session)
-        assert spoken == [expected]
-        assert brailled[-1] == helpers.BrailleLine(0, expected, expected, "\x00" * len(expected))
+        assert spoken == [announcement]
+        assert brailled[-1] == helpers.BrailleLine(
+            0, announcement, announcement, "\x00" * len(announcement)
+        )
 
     keyboard.press_chord(modifiers, keyboard.KEYSYM_LEFT)
     spoken, brailled = helpers.capture(session)

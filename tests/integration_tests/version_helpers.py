@@ -105,7 +105,8 @@ def gtk_version(api_version: str) -> Version | None:
         (
             f"import gi; gi.require_version('Gtk', {api_version!r}); "
             "from gi.repository import Gtk; "
-            "print(f'{Gtk.get_major_version()}.{Gtk.get_minor_version()}.{Gtk.get_micro_version()}')"
+            "print(f'{Gtk.get_major_version()}."
+            "{Gtk.get_minor_version()}.{Gtk.get_micro_version()}')"
         ),
     )
     return command_version(command)
@@ -131,7 +132,8 @@ def requires_vte_version(
         (
             f"import gi; gi.require_version('Vte', {api_version!r}); "
             "from gi.repository import Vte; "
-            "print(f'{Vte.get_major_version()}.{Vte.get_minor_version()}.{Vte.get_micro_version()}')"
+            "print(f'{Vte.get_major_version()}."
+            "{Vte.get_minor_version()}.{Vte.get_micro_version()}')"
         ),
     )
     actual = command_version(command) if when else None

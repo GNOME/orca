@@ -37,6 +37,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -78,7 +80,7 @@ class TestSpeechPresenter:
         dbus_service_mock = essential_modules["orca.dbus_service"]
         dbus_service_mock.get_remote_controller.return_value = test_context.Mock()
 
-        def passthrough_decorator(func):
+        def passthrough_decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             return func
 
         dbus_service_mock.getter = passthrough_decorator
@@ -201,7 +203,7 @@ class TestSpeechPresenter:
         ],
         ids=lambda case: case["id"],
     )
-    def test_set_verbosity_level(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_set_verbosity_level(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test set_verbosity_level method."""
 
         self._setup_dependencies(test_context)
@@ -311,7 +313,7 @@ class TestSpeechPresenter:
         ],
         ids=lambda case: case["id"],
     )
-    def test_adjust_for_digits(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_adjust_for_digits(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test adjust_for_digits method with speakNumbersAsDigits on/off."""
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)

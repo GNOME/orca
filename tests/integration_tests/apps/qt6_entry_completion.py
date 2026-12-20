@@ -25,11 +25,11 @@ from . import qt6
 APP_TITLE = "OrcaEntryCompletion"
 
 
-def main():
+def main() -> int:
     """Shows the entry and runs the Qt main loop."""
 
     app = qt6.application(APP_TITLE)
-    from PySide6 import QtCore, QtWidgets
+    from PySide6 import QtCore, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QMainWindow()
     content = QtWidgets.QWidget()

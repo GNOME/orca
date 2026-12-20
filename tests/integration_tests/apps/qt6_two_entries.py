@@ -27,11 +27,11 @@ from . import qt6
 APP_TITLE = "OrcaTwoEntries"
 
 
-def main():
+def main() -> int:
     """Shows the entries and runs the Qt main loop."""
 
     app = qt6.application(APP_TITLE)
-    from PySide6 import QtWidgets
+    from PySide6 import QtWidgets  # pylint: disable=import-outside-toplevel
 
     content = QtWidgets.QWidget()
     if "--plain-widget" in sys.argv:

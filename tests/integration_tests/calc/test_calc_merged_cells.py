@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-locals,too-many-positional-arguments
 """Tests navigation and presentation of merged cells in Calc."""
 
 from __future__ import annotations

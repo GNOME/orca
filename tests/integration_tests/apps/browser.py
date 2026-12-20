@@ -39,7 +39,7 @@ _SELECTED_BROWSER: str | None = None
 def configure(user_agent: str | None) -> None:
     """Sets the browser selected by the Meson suite, if any."""
 
-    global _SELECTED_BROWSER  # noqa: PLW0603
+    global _SELECTED_BROWSER  # noqa: PLW0603  # pylint: disable=global-statement
     _SELECTED_BROWSER = USER_AGENTS[user_agent] if user_agent is not None else None
 
 

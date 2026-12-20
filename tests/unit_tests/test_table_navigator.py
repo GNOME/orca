@@ -21,6 +21,7 @@
 # pylint: disable=import-outside-toplevel
 # pylint: disable=protected-access
 
+# pylint: disable=no-member
 """Unit tests for table navigation."""
 
 from __future__ import annotations

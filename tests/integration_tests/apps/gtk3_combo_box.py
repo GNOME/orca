@@ -55,7 +55,7 @@ def main() -> None:
         box.pack_start(widget, False, False, 0)
     window.add(box)
 
-    def on_key(_widget, event):
+    def on_key(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
         if event.keyval == Gdk.KEY_F5:
             combo = city if event.state & Gdk.ModifierType.SHIFT_MASK else color
             combo.set_active((combo.get_active() + 1) % 3)

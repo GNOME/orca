@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-boolean-expressions
 """Tests caret navigation and selection in a wrapped PDF paragraph."""
 
 from __future__ import annotations
@@ -40,8 +41,8 @@ _SECOND = "across the quiet lake and"
 _THIRD = "returned to the shore."
 
 
-@pytest.fixture(params=("application", "orca"))
-def caret_control(wrapped_pdf: NativeAppSession, request: pytest.FixtureRequest) -> str:
+@pytest.fixture(params=("application", "orca"), name="caret_control")
+def _caret_control(wrapped_pdf: NativeAppSession, request: pytest.FixtureRequest) -> str:
     """Selects whether Orca or the viewer controls the caret."""
 
     session = wrapped_pdf

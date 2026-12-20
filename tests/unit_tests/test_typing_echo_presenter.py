@@ -31,6 +31,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from orca.typing_echo_presenter import TypingEchoPresenter
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -38,7 +40,7 @@ if TYPE_CHECKING:
 class TestTypingEchoPresenter:
     """Test TypingEchoPresenter class methods."""
 
-    def _setup_presenter(self, test_context: OrcaTestContext):
+    def _setup_presenter(self, test_context: OrcaTestContext) -> TypingEchoPresenter:
         """Isolate typing echo from the desktop and presentation."""
 
         test_context.setup_shared_dependencies(

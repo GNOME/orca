@@ -22,6 +22,8 @@
 # pylint: disable=import-outside-toplevel
 # pylint: disable=protected-access
 
+# pylint: disable=missing-class-docstring,missing-function-docstring,too-many-lines
+# pylint: disable=too-many-locals,too-many-public-methods,too-many-statements
 """Unit tests for extension_loader.py methods."""
 
 from __future__ import annotations
@@ -36,11 +38,15 @@ import pytest
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from unittest.mock import MagicMock
+
+    from orca.command import Command
+    from orca.extension import BrailleOutput, SpeechOutput
 
     from .orca_test_context import OrcaTestContext
 
 
-def _load_preferences_grid_module(test_context: OrcaTestContext):
+def _load_preferences_grid_module(test_context: OrcaTestContext) -> tuple[ModuleType, ModuleType]:
     """Loads the user-extension preferences grid with lightweight dependencies."""
 
     essential_modules = test_context.setup_shared_dependencies(
@@ -245,19 +251,19 @@ class TestExtensionLoaderDataclass:
         class FailingHookExtension(Extension):
             GROUP_LABEL = "Failing"
 
-            def on_region_changed(self, change):
+            def on_region_changed(self, change: RegionChange) -> None:
                 raise RuntimeError
 
         class EnabledHookExtension(Extension):
             GROUP_LABEL = "Enabled"
 
-            def on_region_changed(self, change):
+            def on_region_changed(self, change: RegionChange) -> None:
                 changes.append(change)
 
         class DisabledHookExtension(Extension):
             GROUP_LABEL = "Disabled"
 
-            def on_region_changed(self, change):
+            def on_region_changed(self, change: RegionChange) -> None:
                 changes.append(change)
 
         loader = ExtensionLoader()
@@ -627,7 +633,7 @@ class TestExtensionLoaderDataclass:
 
         assert not marker.exists()
         assert loader._user_extensions == []
-        assert loader._user_extensions_by_source == {}
+        assert loader._user_extensions_by_source == {}  # pylint: disable=use-implicit-booleaness-not-comparison
         assert "orca_user_extension.disabled" not in sys.modules
 
     def test_get_metadata_localizes_marked_package_strings_without_loading(
@@ -729,7 +735,7 @@ class TestExtensionLoaderDataclass:
             def on_disabled(self) -> None:
                 calls.append("old target disabled")
 
-            def on_speech_output(self, _output):
+            def on_speech_output(self, _output: SpeechOutput) -> None:
                 return None
 
         class NewTarget(Extension):
@@ -738,7 +744,7 @@ class TestExtensionLoaderDataclass:
             def on_enabled(self) -> None:
                 calls.append("new target enabled")
 
-            def on_braille_output(self, _output):
+            def on_braille_output(self, _output: BrailleOutput) -> None:
                 return None
 
         class UnrelatedExtension(Extension):
@@ -750,7 +756,7 @@ class TestExtensionLoaderDataclass:
             def on_disabled(self) -> None:
                 calls.append("unrelated disabled")
 
-            def on_speech_output(self, _output):
+            def on_speech_output(self, _output: SpeechOutput) -> None:
                 return None
 
         old_target = OldTarget()
@@ -986,7 +992,7 @@ class TestExtensionLoaderDataclass:
         from orca.extension import Extension
         from orca.extension_loader import ExtensionLoader
 
-        def create_binding():
+        def create_binding() -> MagicMock:
             binding = test_context.Mock()
             binding.keysymstring = "F9"
             binding.modifiers = 256
@@ -1001,11 +1007,11 @@ class TestExtensionLoaderDataclass:
         class FirstExtension(Extension):
             GROUP_LABEL = "First"
 
-            def _get_commands(self):
+            def _get_commands(self) -> list[Command]:
                 return [
                     command_manager.KeyboardCommand(
                         "first_command",
-                        lambda: None,
+                        lambda: True,
                         self.GROUP_LABEL,
                         desktop_keybinding=create_binding(),
                     )
@@ -1014,11 +1020,11 @@ class TestExtensionLoaderDataclass:
         class SecondExtension(Extension):
             GROUP_LABEL = "Second"
 
-            def _get_commands(self):
+            def _get_commands(self) -> list[Command]:
                 return [
                     command_manager.KeyboardCommand(
                         "second_command",
-                        lambda: None,
+                        lambda: True,
                         self.GROUP_LABEL,
                         desktop_keybinding=create_binding(),
                     )
@@ -1038,8 +1044,12 @@ class TestExtensionLoaderDataclass:
         loader.set_up_user_commands()
         manager = command_manager.get_manager()
 
-        assert manager.get_keyboard_command("first_command").get_keybinding() is not None
-        assert manager.get_keyboard_command("second_command").get_keybinding() is None
+        first_command = manager.get_keyboard_command("first_command")
+        assert first_command is not None
+        assert first_command.get_keybinding() is not None
+        second_command = manager.get_keyboard_command("second_command")
+        assert second_command is not None
+        assert second_command.get_keybinding() is None
         assert manager.has_user_extension_keybinding_conflicts("SecondExtension")
 
         loader._load_user_extension_source = test_context.Mock(return_value=None)
@@ -1047,7 +1057,9 @@ class TestExtensionLoaderDataclass:
 
         assert loader._user_extensions == [second]
         assert manager.get_keyboard_command("first_command") is None
-        assert manager.get_keyboard_command("second_command").get_keybinding() is not None
+        second_command = manager.get_keyboard_command("second_command")
+        assert second_command is not None
+        assert second_command.get_keybinding() is not None
         assert not manager.has_user_extension_keybinding_conflicts("SecondExtension")
 
         replacement = FirstExtension()
@@ -1056,8 +1068,12 @@ class TestExtensionLoaderDataclass:
         loader.reload_user_extension("/extensions", "a-first.py")
 
         assert loader._user_extensions == [replacement, second]
-        assert manager.get_keyboard_command("first_command").get_keybinding() is not None
-        assert manager.get_keyboard_command("second_command").get_keybinding() is None
+        first_command = manager.get_keyboard_command("first_command")
+        assert first_command is not None
+        assert first_command.get_keybinding() is not None
+        second_command = manager.get_keyboard_command("second_command")
+        assert second_command is not None
+        assert second_command.get_keybinding() is None
         assert manager.has_user_extension_keybinding_conflicts("SecondExtension")
 
 

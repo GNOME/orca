@@ -34,6 +34,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -102,7 +103,9 @@ class TestAXUtilitiesAction:
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
         test_context.patch_object(AXAction, "get_n_actions", return_value=2)
 
-        def mock_get_action_key_binding(_obj, index, _n_actions=None) -> str:
+        def mock_get_action_key_binding(
+            _obj: MagicMock, index: int, _n_actions: int | None = None
+        ) -> str:
             if index == 0:
                 return ""
             return "Alt+F"
@@ -182,7 +185,7 @@ class TestAXUtilitiesAction:
     def test_get_label_for_key_sequence(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesAction._get_label_for_key_sequence normalization and Gtk parsing."""
 
@@ -254,7 +257,7 @@ class TestAXUtilitiesAction:
     def test_get_accelerator(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesAction.get_accelerator parsing paths."""
 

@@ -22,6 +22,7 @@
 # pylint: disable=protected-access
 # pylint: disable=wrong-import-position
 
+# pylint: disable=no-member,too-many-locals
 """Unit tests for text_selection_presenter.py methods."""
 
 from __future__ import annotations
@@ -31,6 +32,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -39,7 +43,7 @@ class TestTextSelectionPresenter:
     """Test TextSelectionPresenter methods."""
 
     @staticmethod
-    def _setup_dependencies(test_context: OrcaTestContext):
+    def _setup_dependencies(test_context: OrcaTestContext) -> dict[str, MagicMock]:
         additional_modules = [
             "orca.document_presenter",
             "orca.input_event_manager",
@@ -162,7 +166,7 @@ class TestTextSelectionPresenter:
         presenter._present_changes(
             script,
             obj,
-            [[0, 1, messages.TEXT_SELECTED]],
+            [(0, 1, messages.TEXT_SELECTED)],
             True,
             True,
         )
@@ -625,7 +629,7 @@ class TestTextSelectionPresenter:
             return_value=(old_end, end, True, False, messages.TEXT_SELECTED),
         )
 
-        def expand_image(*_args, unexpanded_objects, **_kwargs):
+        def expand_image(*_args: Any, unexpanded_objects: Any, **_kwargs: Any) -> str:
             unexpanded_objects.append(image)
             return ""
 
@@ -687,7 +691,7 @@ class TestTextSelectionPresenter:
         presenter._present_changes(
             script,
             parent,
-            [[11, 12, messages.TEXT_UNSELECTED]],
+            [(11, 12, messages.TEXT_UNSELECTED)],
             True,
             False,
         )
@@ -725,7 +729,7 @@ class TestTextSelectionPresenter:
         presenter._present_changes(
             script,
             parent,
-            [[11, 12, messages.TEXT_SELECTED]],
+            [(11, 12, messages.TEXT_SELECTED)],
             True,
             False,
         )
@@ -775,7 +779,7 @@ class TestTextSelectionPresenter:
         presenter._present_changes(
             script,
             parent,
-            [[10, 12, messages.TEXT_SELECTED]],
+            [(10, 12, messages.TEXT_SELECTED)],
             True,
             False,
         )

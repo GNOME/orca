@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-positional-arguments
 """Navigation and selection helpers for the two-page PDF."""
 
 from __future__ import annotations
@@ -168,8 +169,8 @@ def assert_step(
         )
         expected = [f"Selected text is:  {selected}"] if selected else ["No selected text."]
         assert reported == expected, (command, reported, expected, actual_speech, actual_braille)
-    spoken, brailled = _viewer_presentation(spoken, brailled)
-    assert actual_speech == spoken, (command, actual_speech, spoken)
+    expected_speech, brailled = _viewer_presentation(spoken, brailled)
+    assert actual_speech == expected_speech, (command, actual_speech, expected_speech)
     actual_line = actual_braille[-1] if actual_braille else None
     assert actual_line == brailled, (command, actual_line, brailled)
 

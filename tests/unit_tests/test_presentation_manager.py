@@ -35,6 +35,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from pathlib import Path
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -170,7 +172,7 @@ class TestPresentationManager:
         events = []
 
         @contextmanager
-        def scope():
+        def scope() -> Iterator[None]:
             events.append("enter")
             try:
                 yield
@@ -366,7 +368,7 @@ class TestPresentationManager:
     def test_play_sound_file(
         self,
         test_context: OrcaTestContext,
-        tmp_path,
+        tmp_path: Path,
         volume: float | None,
         expected_volume: float,
     ) -> None:
@@ -395,7 +397,7 @@ class TestPresentationManager:
         assert args[2] == pytest.approx(expected_volume)
         sound_presenter.play.assert_called_once_with(icon, False)
 
-    def test_play_sound_file_missing(self, test_context: OrcaTestContext, tmp_path) -> None:
+    def test_play_sound_file_missing(self, test_context: OrcaTestContext, tmp_path: Path) -> None:
         """Test play_sound_file rejects a missing file."""
 
         essential_modules = self._setup_dependencies(test_context)

@@ -39,6 +39,11 @@ import pytest
 from orca.enums import ActivePresentationMode
 
 if TYPE_CHECKING:
+    from unittest.mock import MagicMock
+
+    from orca.enums import StructuralNavigationMode
+    from orca.structural_navigator import StructuralNavigator
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -46,7 +51,7 @@ if TYPE_CHECKING:
 class TestStructuralNavigator:
     """Test StructuralNavigator class methods."""
 
-    def _setup_dependencies(self, test_context):
+    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Set up dependencies for structural_navigator module testing."""
 
         additional_modules = [
@@ -79,11 +84,11 @@ class TestStructuralNavigator:
 
     def _setup_cycle_navigation_mode_mocks(
         self,
-        test_context,
-        nav,
-        current_mode,
-        supports_collection=True,
-    ):
+        test_context: OrcaTestContext,
+        nav: StructuralNavigator,
+        current_mode: StructuralNavigationMode,
+        supports_collection: bool = True,
+    ) -> tuple[MagicMock, MagicMock, MagicMock | None]:
         """Set up common navigator mocks for cycle_mode testing scenarios."""
 
         mock_get_mode = test_context.Mock(return_value=current_mode)
@@ -102,7 +107,9 @@ class TestStructuralNavigator:
 
         return mock_get_mode, mock_set_mode, mock_determine_root
 
-    def _setup_mocks(self, test_context, essential_modules) -> None:
+    def _setup_mocks(
+        self, test_context: OrcaTestContext, essential_modules: dict[str, MagicMock]
+    ) -> None:
         """Set up common mocks for StructuralNavigator tests."""
 
         input_event_handler_mock = test_context.Mock()
@@ -224,9 +231,9 @@ class TestStructuralNavigator:
     def test_cycle_mode_transitions(
         self,
         test_context: OrcaTestContext,
-        current_mode,
-        expected_next_mode,
-        supports_collection,
+        current_mode: str,
+        expected_next_mode: str,
+        supports_collection: bool,
     ) -> None:
         """Test StructuralNavigator.cycle_mode transitions."""
 
@@ -274,11 +281,11 @@ class TestStructuralNavigator:
     def test_cycle_mode_edge_scenarios(
         self,
         test_context: OrcaTestContext,
-        scenario,
-        notify_user,
-        is_active_script,
-        expected_result,
-        expects_message_call,
+        scenario: str,
+        notify_user: bool,
+        is_active_script: bool,
+        expected_result: bool,
+        expects_message_call: bool | None,
     ) -> None:
         """Test StructuralNavigator.cycle_mode edge scenarios."""
 
@@ -323,11 +330,11 @@ class TestStructuralNavigator:
     def test_suspend_commands_scenarios(
         self,
         test_context: OrcaTestContext,
-        suspend_value,
-        is_active,
-        initial_suspended,
-        expected_suspended,
-        expects_cmd_mgr,
+        suspend_value: bool,
+        is_active: bool,
+        initial_suspended: bool,
+        expected_suspended: bool,
+        expects_cmd_mgr: bool,
     ) -> None:
         """Test StructuralNavigator.suspend_commands various scenarios."""
 

@@ -49,7 +49,7 @@ def _marked_braille(session: BrowserSession) -> helpers.BrailleLine:
 
 def _line_down(
     session: BrowserSession,
-) -> tuple[list[str], list[tuple[int, str, str | None]]]:
+) -> tuple[list[str], list[helpers.BrailleLine]]:
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     return helpers.capture(session)
 

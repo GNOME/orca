@@ -49,7 +49,11 @@ from tests.integration_tests.dbus_fixtures import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from dasbus.connection import SessionMessageBus
+
+    _RunWithTimeout = Callable[..., dict[str, Any]]
 
 # Get configurable timeout values from environment variables
 DEFAULT_MODULE_TIMEOUT = 15
@@ -1019,7 +1023,7 @@ def get_test_value(
     return current_value
 
 
-def to_variant(value: str | bool | float | list, signature: str | None = None) -> Any:
+def to_variant(value: str | bool | float | list[str], signature: str | None = None) -> Any:
     """Convert a Python value to GLib.Variant. Uses signature if given, else infers from type."""
 
     if signature is not None:
@@ -1037,7 +1041,7 @@ def to_variant(value: str | bool | float | list, signature: str | None = None) -
     return GLib.Variant("s", str(value))
 
 
-def _module_is_testing_only(bus, module_name: str) -> bool:
+def _module_is_testing_only(bus: SessionMessageBus, module_name: str) -> bool:
     """Returns True if module_name exposes only gated *ForTesting members."""
 
     iface = module_interface_xml(bus, module_name)
@@ -1056,7 +1060,7 @@ class TestOrcaDBusIntegration:
     """Integration tests for Orca D-Bus service using pytest features."""
 
     @pytest.mark.dbus
-    def test_orca_dbus_service_running(self, dbus_service_proxy):
+    def test_orca_dbus_service_running(self, dbus_service_proxy: Any) -> None:
         """Test that Orca D-Bus service is running and accessible."""
 
         version = dbus_service_proxy.GetVersion()
@@ -1064,7 +1068,7 @@ class TestOrcaDBusIntegration:
         assert len(str(version)) > 0
 
     @pytest.mark.dbus
-    def test_get_atspi_version(self, dbus_service_proxy):
+    def test_get_atspi_version(self, dbus_service_proxy: Any) -> None:
         """Test the GetAtspiVersion service command."""
 
         version = str(dbus_service_proxy.GetAtspiVersion())
@@ -1073,7 +1077,7 @@ class TestOrcaDBusIntegration:
         assert all(part.isdigit() for part in parts), f"Non-numeric version part in: {version}"
 
     @pytest.mark.dbus
-    def test_list_modules(self, bus):
+    def test_list_modules(self, bus: SessionMessageBus) -> None:
         """Test listing available modules via introspection of the service root."""
 
         modules = list_module_names(bus)
@@ -1086,7 +1090,7 @@ class TestOrcaDBusIntegration:
         assert not missing_modules, f"Missing expected modules: {missing_modules}"
 
     @pytest.mark.dbus
-    def test_present_message(self, dbus_service_proxy):
+    def test_present_message(self, dbus_service_proxy: Any) -> None:
         """Test the PresentMessage service command."""
 
         dbus_service_proxy.PresentMessage("Integration test message")
@@ -1098,7 +1102,7 @@ class TestOrcaDBusIntegration:
         assert version is not None
 
     @pytest.mark.dbus
-    def test_error_handling(self, dbus_service_proxy):
+    def test_error_handling(self, dbus_service_proxy: Any) -> None:
         """Test error handling for invalid D-Bus calls."""
 
         with pytest.raises((DBusError, AttributeError, TypeError)):
@@ -1110,7 +1114,13 @@ class TestOrcaDBusIntegration:
         ids=list(MODULE_CONFIG.keys()),
     )
     @pytest.mark.dbus
-    def test_module_capabilities(self, bus, run_with_timeout, module_name, config):
+    def test_module_capabilities(
+        self,
+        bus: SessionMessageBus,
+        run_with_timeout: _RunWithTimeout,
+        module_name: str,
+        config: dict[str, list[str]],
+    ) -> None:
         """Test that each module's introspection XML matches the expected capabilities."""
 
         print(f"\n  Testing {module_name} capabilities:")
@@ -1123,7 +1133,7 @@ class TestOrcaDBusIntegration:
                 if len(items) > 5:
                     print(f"      - ... and {len(items) - 5} more")
 
-        def get_capabilities():
+        def get_capabilities() -> dict[str, Any]:
             iface = module_interface_xml(bus, module_name)
             return {
                 "commands": simple_command_names(iface),
@@ -1153,7 +1163,13 @@ class TestOrcaDBusIntegration:
         ids=[name for name, config in MODULE_CONFIG.items() if config.get("commands")],
     )
     @pytest.mark.dbus
-    def test_module_commands(self, module_proxy_factory, run_with_timeout, module_name, config):
+    def test_module_commands(
+        self,
+        module_proxy_factory: Callable[[str], Any],
+        run_with_timeout: _RunWithTimeout,
+        module_name: str,
+        config: dict[str, list[str]],
+    ) -> None:
         """Test that module commands execute without errors."""
 
         commands = config["commands"]
@@ -1172,7 +1188,13 @@ class TestOrcaDBusIntegration:
             status = f"({', '.join(status_parts)})" if status_parts else ""
             print(f"    • {cmd} {status}")
 
-        def test_single_command(proxy, cmd_name, ui_commands, toggle_commands, skip_commands):
+        def test_single_command(
+            proxy: Any,
+            cmd_name: str,
+            ui_commands: list[str],
+            toggle_commands: list[str],
+            skip_commands: list[str],
+        ) -> dict[str, Any]:
             if cmd_name in ui_commands or cmd_name in skip_commands:
                 return {"success": True, "skipped": True}
             try:
@@ -1187,7 +1209,7 @@ class TestOrcaDBusIntegration:
                     return {"success": True, "context_required": True}
                 return {"success": False, "error": error_str}
 
-        def test_commands():
+        def test_commands() -> dict[str, Any]:
             proxy = module_proxy_factory(module_name)
             ui_commands = config.get("ui_commands", [])
             toggle_commands = config.get("toggle_commands", [])
@@ -1222,12 +1244,12 @@ class TestOrcaDBusIntegration:
     @pytest.mark.dbus
     def test_module_parameterized_commands(
         self,
-        bus,
-        module_proxy_factory,
-        run_with_timeout,
-        module_name,
-        config,
-    ):
+        bus: SessionMessageBus,
+        module_proxy_factory: Callable[[str], Any],
+        run_with_timeout: _RunWithTimeout,
+        module_name: str,
+        config: dict[str, list[str]],
+    ) -> None:
         """Test that module parameterized commands execute with proper parameters."""
         param_commands = config["parameterized_commands"]
         print(f"\n  Testing {module_name} parameterized commands ({len(param_commands)} total):")
@@ -1238,7 +1260,7 @@ class TestOrcaDBusIntegration:
 
         iface = module_interface_xml(bus, module_name)
 
-        def test_single_param_command(proxy, cmd_name):
+        def test_single_param_command(proxy: Any, cmd_name: str) -> dict[str, Any]:
             params = PARAMETERIZED_TEST_PARAMS.get(cmd_name, {})
             if not params:
                 return {"success": False, "error": "No test parameters"}
@@ -1257,7 +1279,7 @@ class TestOrcaDBusIntegration:
                     return {"success": True, "context_required": True}
                 return {"success": False, "error": str(error)}
 
-        def test_parameterized_commands():
+        def test_parameterized_commands() -> dict[str, Any]:
             if GLib is None:
                 pytest.skip("GLib not available")
             proxy = module_proxy_factory(module_name)
@@ -1294,11 +1316,11 @@ class TestOrcaDBusIntegration:
     @pytest.mark.dbus
     def test_module_getters_setters(
         self,
-        bus,
-        run_with_timeout,
-        module_name,
-        config,
-    ):
+        bus: SessionMessageBus,
+        run_with_timeout: _RunWithTimeout,
+        module_name: str,
+        config: dict[str, list[str]],
+    ) -> None:
         """Test that module getter/setter pairs work correctly."""
 
         all_props = sorted(set(config.get("getters", []) + config.get("setters", [])))
@@ -1316,7 +1338,7 @@ class TestOrcaDBusIntegration:
 
         iface_xml = module_interface_xml(bus, module_name)
 
-        def test_single_property(prop_name, is_setter=False):
+        def test_single_property(prop_name: str, is_setter: bool = False) -> dict[str, Any]:
             try:
                 current_value = get_property(bus, module_name, prop_name)
                 if not is_setter:
@@ -1347,7 +1369,7 @@ class TestOrcaDBusIntegration:
             except (DBusError, AttributeError, TypeError, ValueError) as error:
                 return {"success": False, "error": str(error)}
 
-        def test_getters_setters():
+        def test_getters_setters() -> dict[str, Any]:
             results = {}
             getter_props = config.get("getters", [])
             setter_props = config.get("setters", [])
@@ -1405,10 +1427,12 @@ class TestOrcaDBusIntegration:
         assert not failed, f"{module_name} getter/setter failures: {failed}"
 
     @pytest.mark.dbus
-    def test_parameterized_command_signatures(self, bus, run_with_timeout):
+    def test_parameterized_command_signatures(
+        self, bus: SessionMessageBus, run_with_timeout: _RunWithTimeout
+    ) -> None:
         """Test that parameterized commands have correct parameter signatures."""
 
-        def get_signatures():
+        def get_signatures() -> dict[str, Any]:
             iface = module_interface_xml(bus, "SpeechManager")
             return {
                 name: command_signature(iface, name) for name in parameterized_command_names(iface)
@@ -1429,7 +1453,7 @@ class TestOrcaDBusIntegration:
             assert actual == expected, error_msg
 
     @pytest.mark.dbus
-    def test_no_unexpected_modules(self, bus):
+    def test_no_unexpected_modules(self, bus: SessionMessageBus) -> None:
         """Test that no unexpected modules exist - ensures test coverage for all modules."""
 
         actual_modules = set(list_module_names(bus))

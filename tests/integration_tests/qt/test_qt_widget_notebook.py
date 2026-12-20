@@ -86,7 +86,7 @@ def _assert(session: NativeAppSession, spoken: list[str], braille: str, cursor: 
     ],
 )
 def test_tab_navigation(
-    qt_widget_notebook: NativeAppSession, tabs, spoken, braille, cursor
+    qt_widget_notebook: NativeAppSession, tabs: int, spoken: list[str], braille: str, cursor: int
 ) -> None:
     """Announces each control reached with Tab."""
 

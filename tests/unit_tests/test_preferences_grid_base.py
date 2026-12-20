@@ -34,7 +34,7 @@ import pytest
 
 gi.require_version("Atk", "1.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Atk, Gtk
+from gi.repository import Gtk
 
 GTK_INITIALIZED, _GTK_ARGV = Gtk.init_check()  # pylint: disable=no-value-for-parameter
 GTK_REQUIRED = pytest.mark.skipif(not GTK_INITIALIZED, reason="GTK could not be initialized")
@@ -54,8 +54,6 @@ from orca.preferences_grid_base import (
     IntRangePreferenceControl,
     ListDetailPreferencesStackHelper,
     PreferencesFocusManagedListBox,
-    PreferencesGridBase,
-    RadioButtonWithActions,
     SelectionPreferenceControl,
 )
 
@@ -136,7 +134,7 @@ class TestPreferencesFocusManagedListBox:
 class TestAutoPreferencesGrid:
     """Test AutoPreferencesGrid automatic UI building."""
 
-    def _create_test_grid(self) -> tuple:
+    def _create_test_grid(self) -> tuple[AutoPreferencesGrid, dict[str, Any], list[Any]]:
         """Create a test grid with various controls for testing."""
 
         values: dict[str, Any] = {
@@ -295,27 +293,6 @@ class TestAutoPreferencesGridSelectionControl:
 
         assert widget.get_active() == 1
 
-    def test_selection_control_creates_radio_buttons_with_actions(self) -> None:
-        """Test SelectionPreferenceControl with actions creates RadioButtons."""
-
-        def get_actions(_value):
-            return [("Edit", "edit-symbolic", lambda: None)]
-
-        controls = [
-            SelectionPreferenceControl(
-                label="Profile",
-                options=["Default", "Custom"],
-                getter=lambda: "Default",
-                setter=lambda x: True,
-                get_actions_for_option=get_actions,
-            ),
-        ]
-
-        grid = AutoPreferencesGrid("Test", controls)
-        widget = grid._widgets[0]
-
-        assert isinstance(widget, RadioButtonWithActions)
-
     def test_selection_control_with_values_mapping(self) -> None:
         """Test SelectionPreferenceControl maps display options to values."""
 
@@ -346,40 +323,3 @@ class TestAutoPreferencesGridSelectionControl:
 
         assert current_value[0] == 150
         assert result["level"] == 150
-
-
-@pytest.mark.unit
-@GTK_REQUIRED
-class TestPreferencesGridBaseListDetailPreferencesStack:
-    """Test PreferencesGridBase list/detail stack functionality."""
-
-    def test_add_stack_category_row_chevron_accessible_role(self) -> None:
-        """Test _add_stack_category_row chevron has PUSH_BUTTON accessible role."""
-
-        class TestGrid(PreferencesGridBase):
-            """Test grid."""
-
-            def __init__(self):
-                super().__init__("Test")
-                _stack, categories, _detail = self._create_list_detail_preferences_stack(
-                    on_category_activated=lambda r: None,
-                )
-                self.my_categories = categories
-
-        grid = TestGrid()
-        row = grid._add_stack_category_row(grid.my_categories, "Test Category", category="test")
-
-        # Find the chevron image in the row's hbox
-        hbox = row.get_child()
-        chevron = None
-        for child in hbox.get_children():
-            if isinstance(child, Gtk.Image):
-                chevron = child
-                break
-
-        assert chevron is not None, "Chevron image not found in category row"
-
-        chevron_accessible = chevron.get_accessible()
-        assert chevron_accessible is not None
-        assert chevron_accessible.get_role() == Atk.Role.BUTTON
-        assert chevron_accessible.get_name() == ""

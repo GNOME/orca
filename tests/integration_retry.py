@@ -1,3 +1,4 @@
+# pylint: disable=too-many-locals
 """Runs integration tests with one CI-only retry for assertion and indexing failures."""
 
 from __future__ import annotations
@@ -9,8 +10,19 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
+
+
+class _Outcome(TypedDict, total=False):
+    """Stores the result of one pytest run."""
+
+    failed: list[str]
+    passed: list[str]
+    skipped: list[str]
+    blocked: bool
+    root: str
 
 
 class AttemptReport:
@@ -24,7 +36,7 @@ class AttemptReport:
         self.retryable: set[str] = set()
         self.blocked = False
 
-    def pytest_runtest_makereport(self, item: pytest.Item, call: pytest.CallInfo) -> None:
+    def pytest_runtest_makereport(self, item: pytest.Item, call: pytest.CallInfo[None]) -> None:
         """Identifies skips, and assertion and indexing failures in the test body."""
 
         if call.excinfo is None:
@@ -74,7 +86,7 @@ def _attempt(
     cwd: str | None = None,
     *,
     env: dict[str, str] | None = None,
-) -> tuple[int, dict]:
+) -> tuple[int, _Outcome]:
     """Runs pytest in a fresh process and retains its output."""
 
     with log.open("w", encoding="utf-8") as output:
@@ -89,7 +101,9 @@ def _attempt(
     with log.open(encoding="utf-8") as output:
         shutil.copyfileobj(output, sys.stdout)
     sys.stdout.flush()
-    data = json.loads(report.read_text(encoding="utf-8")) if report.exists() else {}
+    data: _Outcome = {}
+    if report.exists():
+        data = json.loads(report.read_text(encoding="utf-8"))
     return result.returncode, data
 
 

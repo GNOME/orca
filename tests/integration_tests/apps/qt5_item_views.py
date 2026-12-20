@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals,too-many-statements
 """Lists and tables for keyboard navigation and selection."""
 
 from . import qt5
@@ -25,11 +26,11 @@ from . import qt5
 APP_TITLE = "OrcaItemViews"
 
 
-def main():
+def main() -> int:
     """Shows the item views and runs the Qt main loop."""
 
     app = qt5.application(APP_TITLE)
-    from PyQt5 import QtCore, QtGui, QtWidgets
+    from PyQt5 import QtCore, QtGui, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QMainWindow()
     content = QtWidgets.QWidget()
@@ -61,7 +62,9 @@ def main():
             QtCore.Qt.CheckState.Checked if row == 1 else QtCore.Qt.CheckState.Unchecked
         )
         table.setItem(row, 3, done)
-    table.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
+    header = table.horizontalHeader()
+    assert header is not None
+    header.setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
     box.addWidget(table)
     for names in (("Readme.txt",), ("Readme.txt", "Notes.txt")):
         downloads = QtWidgets.QTreeView()
@@ -100,14 +103,16 @@ def main():
                 )
             )
 
-    def reset():
+    def reset() -> None:
         toppings.clearSelection()
         toppings.setCurrentRow(0)
         table.clearSelection()
         table.setCurrentCell(0, 0)
         tree.collapseAll()
         tree.setCurrentItem(tree.topLevelItem(0))
-        tree.topLevelItem(1).setCheckState(0, QtCore.Qt.CheckState.Checked)
+        second = tree.topLevelItem(1)
+        assert second is not None
+        second.setCheckState(0, QtCore.Qt.CheckState.Checked)
         toppings.setFocus()
 
     shortcut = QtWidgets.QShortcut(QtGui.QKeySequence("F12"), window)

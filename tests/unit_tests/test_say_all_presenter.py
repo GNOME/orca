@@ -27,6 +27,7 @@
 # pylint: disable=too-many-positional-arguments
 # pylint: disable=too-many-locals
 
+# pylint: disable=no-member,too-many-branches
 """Unit tests for say_all_presenter.py methods."""
 
 from __future__ import annotations

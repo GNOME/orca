@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import Mock
 
     from .orca_test_context import OrcaTestContext
@@ -287,11 +288,11 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
         manager.register_user_extension(second_handler)
 
         assert manager.set_modal_handler(first_handler) is True
-        assert manager.get_modal_handler() is first_handler
+        assert first_handler is manager.get_modal_handler()
         assert manager.set_modal_handler(first_handler) is True
-        assert manager.get_modal_handler() is first_handler
+        assert first_handler is manager.get_modal_handler()
         assert manager.set_modal_handler(second_handler) is False
-        assert manager.get_modal_handler() is first_handler
+        assert first_handler is manager.get_modal_handler()
         assert manager.clear_modal_handler(first_handler) is True
         assert manager.get_modal_handler() is None
         assert manager.set_modal_handler(second_handler) is True
@@ -313,9 +314,9 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
         manager.register_user_extension(second_handler)
 
         assert manager.set_modal_handler(first_handler) is True
-        assert manager.get_modal_handler() is first_handler
+        assert first_handler is manager.get_modal_handler()
         assert manager.clear_modal_handler(second_handler) is False
-        assert manager.get_modal_handler() is first_handler
+        assert first_handler is manager.get_modal_handler()
         assert manager.clear_modal_handler(first_handler) is True
         assert manager.get_modal_handler() is None
 
@@ -1105,7 +1106,7 @@ class TestDiffBasedGrabUpdates:
         old_commands = {"old_cmd": old_cmd}
 
         # Empty new commands
-        new_commands: dict = {}
+        new_commands: dict[str, Any] = {}
 
         manager._keyboard_commands = old_commands
         manager._diff_and_update_grabs(new_commands, "test")
@@ -1123,7 +1124,7 @@ class TestDiffBasedGrabUpdates:
         function = self._create_mock_function(test_context)
 
         # Empty old commands
-        old_commands: dict = {}
+        old_commands: dict[str, Any] = {}
 
         # New command without grabs
         new_kb = self._create_mock_keybinding(test_context, keysymstring="h", modifiers=256)

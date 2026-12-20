@@ -120,7 +120,7 @@ def resolve_enum_nick(value: Any, enum_map: dict[int, str]) -> str | None:
     return enum_map.get(value)
 
 
-def force_navigation_enabled(json_dict: dict) -> None:
+def force_navigation_enabled(json_dict: dict[str, Any]) -> None:
     """Force navigation-enabled keys to True during migration."""
 
     # In the old system these defaulted to False because per-script logic controlled
@@ -131,7 +131,7 @@ def force_navigation_enabled(json_dict: dict) -> None:
             json_dict[key] = True
 
 
-def fix_bool_enum_values(json_dict: dict) -> None:
+def fix_bool_enum_values(json_dict: dict[str, Any]) -> None:
     """Fix enum settings stored as booleans instead of integers in JSON."""
 
     # Some enum-typed settings are booleans in user JSON files instead of the
@@ -145,7 +145,7 @@ def fix_bool_enum_values(json_dict: dict) -> None:
             json_dict[key] = mapping[json_dict[key]]
 
 
-def apply_legacy_aliases(json_dict: dict) -> None:
+def apply_legacy_aliases(json_dict: dict[str, Any]) -> None:
     """Copy legacy key names to their modern equivalents if modern key is absent."""
 
     for legacy_key, modern_key in _LEGACY_KEY_ALIASES.items():
@@ -153,7 +153,7 @@ def apply_legacy_aliases(json_dict: dict) -> None:
             json_dict[modern_key] = json_dict[legacy_key]
 
 
-def hoist_keybindings_metadata(profile_prefs: dict) -> None:
+def hoist_keybindings_metadata(profile_prefs: dict[str, Any]) -> None:
     """Move keyboardLayout and orcaModifierKeys from keybindings to profile level."""
 
     keybindings = profile_prefs.get("keybindings", {})
@@ -164,7 +164,7 @@ def hoist_keybindings_metadata(profile_prefs: dict) -> None:
 
 def populate_per_layout_modifier_keys(
     gs: Gio.Settings,
-    profile_prefs: dict,
+    profile_prefs: dict[str, Any],
     skip_defaults: bool,
 ) -> bool:
     """Populates keyboard-layout and modifier keys from keybinding metadata during migration."""
@@ -231,7 +231,7 @@ def _write_one_mapping(
 
 
 def json_to_gsettings(
-    json_dict: dict,
+    json_dict: dict[str, Any],
     gs: Gio.Settings,
     mappings: list[SettingsMapping],
     skip_defaults: bool = True,
@@ -247,7 +247,7 @@ def json_to_gsettings(
     return wrote_any
 
 
-def import_voice(gs: Gio.Settings, voice_data: dict, skip_defaults: bool = True) -> bool:
+def import_voice(gs: Gio.Settings, voice_data: dict[str, Any], skip_defaults: bool = True) -> bool:
     """Import ACSS voice data to a Gio.Settings object. Returns True if any value was written."""
 
     migrated = False
@@ -281,7 +281,7 @@ def import_voice(gs: Gio.Settings, voice_data: dict, skip_defaults: bool = True)
     return migrated
 
 
-def import_synthesizer(gs: Gio.Settings, profile_prefs: dict) -> bool:
+def import_synthesizer(gs: Gio.Settings, profile_prefs: dict[str, Any]) -> bool:
     """Import speechServerInfo to GSettings. Returns True if written."""
 
     speech_server_info = profile_prefs.get("speechServerInfo")
@@ -296,7 +296,7 @@ def import_synthesizer(gs: Gio.Settings, profile_prefs: dict) -> bool:
     return True
 
 
-def import_pronunciations(gs: Gio.Settings, pronunciations_dict: dict) -> bool:
+def import_pronunciations(gs: Gio.Settings, pronunciations_dict: dict[str, Any]) -> bool:
     """Import pronunciation dictionary to GSettings. Returns True if written.
 
     JSON format: {word: [word, replacement]} or {word: replacement}
@@ -318,7 +318,7 @@ def import_pronunciations(gs: Gio.Settings, pronunciations_dict: dict) -> bool:
     return True
 
 
-def import_keybindings(gs: Gio.Settings, keybindings_dict: dict) -> bool:
+def import_keybindings(gs: Gio.Settings, keybindings_dict: dict[str, Any]) -> bool:
     """Import keybinding overrides to GSettings. Returns True if written.
 
     JSON format: {command_name: [[keysym, mask, mods, clicks], ...]}
@@ -432,7 +432,7 @@ def _import_mapped_settings(
     source: SchemaSource,
     schema_name: str,
     path: str,
-    json_dict: dict,
+    json_dict: dict[str, Any],
     label: str,
     dry_run: bool,
     skip_defaults: bool = True,
@@ -466,7 +466,7 @@ def _import_mapped_settings(
 
 def _import_synthesizer_for_profile(
     source: SchemaSource,
-    profile_prefs: dict,
+    profile_prefs: dict[str, Any],
     profile: str,
     label: str,
     dry_run: bool,
@@ -492,7 +492,7 @@ def _import_synthesizer_for_profile(
 
 def _import_voice_for_path(
     source: SchemaSource,
-    voice_data: dict,
+    voice_data: dict[str, Any],
     path: str,
     label: str,
     dry_run: bool,
@@ -527,7 +527,7 @@ def _import_voice_for_path(
 
 def _import_pronunciations_for_path(
     source: SchemaSource,
-    pronunciations_dict: dict,
+    pronunciations_dict: dict[str, Any],
     path: str,
     label: str,
     dry_run: bool,
@@ -553,7 +553,7 @@ def _import_pronunciations_for_path(
 
 def _import_keybindings_for_path(
     source: SchemaSource,
-    keybindings_dict: dict,
+    keybindings_dict: dict[str, Any],
     path: str,
     label: str,
     dry_run: bool,
@@ -607,7 +607,7 @@ def _write_metadata(
 
 def _import_per_layout_modifier_keys(
     source: SchemaSource,
-    profile_prefs: dict,
+    profile_prefs: dict[str, Any],
     profile: str,
     label: str,
     dry_run: bool,
@@ -648,7 +648,7 @@ def _import_per_layout_modifier_keys(
 def _import_profile(
     source: SchemaSource,
     profile_name: str,
-    profile_prefs: dict,
+    profile_prefs: dict[str, Any],
     dry_run: bool,
 ) -> None:
     """Import all settings for a single profile."""
@@ -794,7 +794,9 @@ def _import_app(
                 gs.set_string("internal-name", profile_name)
 
 
-def _get_dict_entries(source: SchemaSource, schema_name: str, profile: str, app_name: str) -> dict:
+def _get_dict_entries(
+    source: SchemaSource, schema_name: str, profile: str, app_name: str
+) -> dict[str, str | list[list[str]]]:
     """Read dict entries (keybindings or pronunciations) from a single dconf layer."""
 
     if app_name:

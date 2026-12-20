@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-statements
 """Tests Tab landings (incl. focus-mode entry/exit) and state changes per form control."""
 
 from __future__ import annotations

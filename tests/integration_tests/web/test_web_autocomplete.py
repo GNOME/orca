@@ -145,8 +145,8 @@ def test_entry_navigation_and_typing_after_suggestion(web_autocomplete: BrowserS
     session = web_autocomplete
     helpers.reset_web_state(session)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
-    for key in "ap":
-        keyboard.tap_key(ord(key))
+    for letter in "ap":
+        keyboard.tap_key(ord(letter))
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     helpers.speech(session)
     keyboard.tap_key(keyboard.KEYSYM_DOWN)

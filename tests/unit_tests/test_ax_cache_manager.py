@@ -21,6 +21,7 @@
 # pylint: disable=protected-access
 # pylint: disable=too-many-public-methods
 
+# pylint: disable=too-many-arguments
 """Unit tests for ax_cache_manager.py methods."""
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ from __future__ import annotations
 import gc
 import sys
 import weakref
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -44,6 +45,10 @@ from orca.ax_cache_manager import (
 )
 
 if TYPE_CHECKING:
+    from threading import RLock
+
+    from _typeshed import dict_items
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -61,21 +66,21 @@ class Owner:
     """Provides a weak-referenceable cache owner for tests."""
 
 
-class MutatingOwnerCaches(dict):
+class MutatingOwnerCaches(dict[int, ax_cache_manager._OwnerCaches]):
     """Simulates weak-owner cleanup mutating registrations during snapshot creation."""
 
-    def __init__(self, *args) -> None:
+    def __init__(self, *args: Any) -> None:
         super().__init__(*args)
         self.fail_once = True
 
-    def items(self):
+    def items(self) -> dict_items[int, ax_cache_manager._OwnerCaches]:
         if self.fail_once:
             self.fail_once = False
             raise RuntimeError("dictionary changed size during iteration")
         return super().items()
 
 
-def _lock_is_held_by_current_thread(lock) -> bool:
+def _lock_is_held_by_current_thread(lock: RLock) -> bool:
     """Returns True if lock is held by the current thread."""
 
     if sys.version_info >= (3, 14):
@@ -189,7 +194,12 @@ class TestAXCacheManager:
         manager = AXCacheManager()
         test_context.patch_object(debug, "print_message")
 
-        assert manager.register_cache(Owner(), "objects", lifetime=None) is False
+        registered = manager.register_cache(
+            Owner(),
+            "objects",
+            lifetime=None,  # type: ignore[arg-type]
+        )
+        assert registered is False
 
     def test_register_cache_rejects_invalid_on_demand_policy(
         self, test_context: OrcaTestContext
@@ -204,7 +214,7 @@ class TestAXCacheManager:
                 Owner(),
                 "objects",
                 lifetime=Lifetime.OWNER,
-                clear_on_demand=None,
+                clear_on_demand=None,  # type: ignore[arg-type]
             )
             is False
         )
@@ -305,7 +315,7 @@ class TestAXCacheManager:
         manager.register_cache(
             owner, "objects", lifetime=Lifetime.OWNER, clear_interval_seconds=None
         )
-        manager._owner_caches = MutatingOwnerCaches(manager._owner_caches)  # type: ignore[assignment]
+        manager._owner_caches = MutatingOwnerCaches(manager._owner_caches)
 
         with manager._lock:
             items = manager._get_owner_cache_items_locked()

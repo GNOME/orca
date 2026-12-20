@@ -37,8 +37,8 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-@pytest.fixture(scope="module")
-def layouts(request: pytest.FixtureRequest) -> Iterator[None]:
+@pytest.fixture(scope="module", name="layouts")
+def _layouts(request: pytest.FixtureRequest) -> Iterator[None]:
     """Loads two layouts on the test display before Orca starts."""
 
     display = os.environ.get("ORCA_TEST_XVFB_DISPLAY")
@@ -80,7 +80,10 @@ xkb_keymap {{
     scope="module",
 )
 def test_toggle_verbosity(
-    gtk_two_entries: NativeAppSession, layouts: None, switch: bool, letter: str
+    gtk_two_entries: NativeAppSession,
+    layouts: None,  # pylint: disable=unused-argument
+    switch: bool,
+    letter: str,
 ) -> None:
     """The V key types the current layout's letter and Orca+V announces the new verbosity."""
 

@@ -154,12 +154,20 @@ _LANGUAGE_PER_CHARACTER_LINE = [
 ]
 
 
-def _spoken(session: BrowserSession, **kwargs: float) -> list[tuple[str, str, str, str]]:
+def _spoken(
+    session: BrowserSession,
+    *,
+    quiescence: float | None = None,
+    overall: float = 2.0,
+    wait_async: bool = False,
+) -> list[tuple[str, str, str, str]]:
     """Returns the text, language, dialect, and voice name of each thing spoken."""
 
     return [
         (record.text, record.language, record.dialect, record.voice_name)
-        for record in helpers.speech_records(session, **kwargs)
+        for record in helpers.speech_records(
+            session, quiescence=quiescence, overall=overall, wait_async=wait_async
+        )
     ]
 
 

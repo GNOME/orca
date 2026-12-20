@@ -29,6 +29,9 @@ from typing import TYPE_CHECKING
 os.environ["GSETTINGS_BACKEND"] = "memory"
 
 from .apps import browser, gtk, pdf_viewer, qt, terminal
+
+# Pytest discovers the fixtures imported here.
+# pylint: disable=unused-import
 from .dbus_fixtures import (  # noqa: F401
     _bus,
     _dbus_service_proxy,
@@ -245,6 +248,8 @@ from .orca_fixtures import (  # noqa: F401
     _writer_for_file,
     _writer_read_only,
 )
+
+# pylint: enable=unused-import
 
 if TYPE_CHECKING:
     import pytest

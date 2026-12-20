@@ -87,7 +87,7 @@ _TRANSLATOR_COMMENT = (
 )
 
 
-def _get_table_name(table_path):
+def _get_table_name(table_path: Path) -> str:
     """Extract the best available name from a table file's header."""
 
     index_name = None
@@ -108,7 +108,7 @@ def _get_table_name(table_path):
     return index_name or display_name or table_path.stem
 
 
-def _build_tbl_name_map(tables_path):
+def _build_tbl_name_map(tables_path: Path) -> dict[str, str]:
     """Build a mapping from included .ctb/.utb filenames to .tbl metadata names."""
 
     name_map = {}
@@ -128,7 +128,7 @@ def _build_tbl_name_map(tables_path):
     return name_map
 
 
-def _get_table_entries(tables_dir):
+def _get_table_entries(tables_dir: Path) -> list[tuple[str, str]]:
     """Scan tables_dir for table files and extract their names."""
 
     tables_path = Path(tables_dir)
@@ -145,13 +145,13 @@ def _get_table_entries(tables_dir):
     return entries
 
 
-def _escape_for_python_string(text):
+def _escape_for_python_string(text: str) -> str:
     """Escape characters that would break a double-quoted Python string."""
 
     return text.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _generate_module(entries):
+def _generate_module(entries: list[tuple[str, str]]) -> str:
     """Generate the brltablenames.py content."""
 
     lines = [_FILE_HEADER, "TABLE_NAMES: dict[str, str] = {"]
@@ -164,7 +164,7 @@ def _generate_module(entries):
     return "\n".join(lines)
 
 
-def main():
+def main() -> None:
     """Performs the table-name generation."""
 
     output_path = Path(__file__).resolve().parent.parent / "src" / "orca" / "brltablenames.py"

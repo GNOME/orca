@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-statements
 """Tests Orca's presentation of emoji during caret navigation in a native GtkTextView.
 
 The fixture has five lines:

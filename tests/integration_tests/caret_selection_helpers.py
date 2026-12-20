@@ -49,7 +49,9 @@ def select(session: NativeAppSession, command: str) -> tuple[list[str], helpers.
     return spoken, brailled[-1]
 
 
-def select_without_notifying(session: NativeAppSession, command: str) -> tuple[list[str], list]:
+def select_without_notifying(
+    session: NativeAppSession, command: str
+) -> tuple[list[str], list[helpers.BrailleLine]]:
     """Runs a selection command which is not meant to present anything to the user."""
 
     session.orca.select_with_caret_navigator(command, notify_user=False)

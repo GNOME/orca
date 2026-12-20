@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA 02110-1301 USA.
 
+# pylint: disable=too-many-branches,too-many-lines,too-many-locals,too-many-statements
 """Tests for help generation, metadata validation, and documentation coverage."""
 
 from __future__ import annotations
@@ -138,7 +139,7 @@ def test_prose_bullet_lists(generator: dict[str, Any]) -> None:
     assert [child.tag.rsplit("}", 1)[-1] for child in parent] == ["p", "list", "p"]
     items = parent.findall("m:list/m:item", _NS)
     assert len(items) == 2
-    assert items[0].find("m:p/m:code", _NS).text == "orca --help"
+    assert items[0].findtext("m:p/m:code", namespaces=_NS) == "orca --help"
     assert [key.text for key in items[1].findall(".//m:key", _NS)] == ["Shift", "Tab"]
 
 
@@ -175,7 +176,7 @@ def test_prose_topic_titles_follow_metadata(generator: dict[str, Any], title: st
         [page.page_id for page in pages],
     )
     root = _parse_generated_page(rendered["features_referring.page"])
-    assert root.findtext("m:info/m:desc", namespaces=_NS).strip() == f'See "{title}".'
+    assert root.findtext("m:info/m:desc", "", _NS).strip() == f'See "{title}".'
     assert "".join(root.itertext()).count(f'"{title}"') == 6
     links = root.findall(".//m:link[@xref='features_target']", _NS)
     assert len(links) == 5
@@ -395,7 +396,7 @@ def test_topic_order_follows_metadata(
         filename = f"{page_id}.page"
         page = _parse_generated_page(rendered[filename])
         sort_title = page.find("m:info/m:title[@type='sort']", _NS)
-        assert sort_title is not None
+        assert sort_title is not None and sort_title.text is not None
         assert sort_title.text.startswith(f"{index:02d}. ")
 
 
@@ -502,10 +503,13 @@ def test_keyboard_and_braille_bindings_share_the_command(
     assert paragraphs[-1].text == "Braille: Freeze, Other binding"
     keyboard_paragraphs = paragraphs[:-1]
     if bindings in {"same", "unbound"}:
-        assert [p.text.split(":", 1)[0] for p in keyboard_paragraphs] == ["Keyboard"]
+        assert [(p.text or "").split(":", 1)[0] for p in keyboard_paragraphs] == ["Keyboard"]
         expected_keys = [["F1"]] if bindings == "same" else [[]]
     else:
-        assert [p.text.split(":", 1)[0] for p in keyboard_paragraphs] == ["Desktop", "Laptop"]
+        assert [(p.text or "").split(":", 1)[0] for p in keyboard_paragraphs] == [
+            "Desktop",
+            "Laptop",
+        ]
         expected_keys = [["F1"], ["F2"] if bindings == "different" else []]
     assert [
         [key.text for key in p.findall("m:keyseq/m:key", _NS)] for p in keyboard_paragraphs
@@ -1407,7 +1411,7 @@ def test_feature_prose_keeps_command_and_setting_details_with_their_owners(
     commands = generator["_collect_command_names"](_ROOT / "src")
     # Short names such as Read and Describe are also ordinary prose.
     names = {label for label in commands.values() if len(label) >= 12}
-    control_labels = set()
+    control_labels: set[str] = set()
     for path in (_ROOT / "src/orca").glob("*_preferences_grid.py"):
         for node in ast.walk(ast.parse(path.read_text())):
             if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
@@ -1618,21 +1622,22 @@ def get_feature_documentation():
     ]
     section = page.find("m:section[@id='versions']", _NS)
     assert section is not None
-    assert section.find("m:note/m:p", _NS).text.strip() == "Available in Orca 53 and later."
+    assert section.findtext("m:note/m:p", "", _NS).strip() == "Available in Orca 53 and later."
     additional = page.find("m:section[@id='additional-behavior']", _NS)
     assert additional is not None
-    assert additional.find("m:note/m:p", _NS).text.strip() == "Available in Orca 54 and later."
+    assert additional.findtext("m:note/m:p", "", _NS).strip() == "Available in Orca 54 and later."
     settings = section.find("m:section[@id='settings-versions']", _NS)
     assert settings is not None
     assert len(settings.findall("m:note", _NS)) == 2  # Category and panel.
     items = {
-        item.find("m:p/m:gui", _NS).text: item
+        gui.text: item
         for item in page.findall(".//m:item", _NS)
-        if item.find("m:p/m:gui", _NS) is not None
+        if (gui := item.find("m:p/m:gui", _NS)) is not None
     }
     for label, version in (("Mode", "52"), ("New", "53"), ("Nested", "52")):
         assert items[label].find("m:note", _NS) is None, label
         paragraph = items[label].find("m:p", _NS)
+        assert paragraph is not None
         text = " ".join("".join(paragraph.itertext()).split())
         assert f"Available in Orca {version} and later." in text, label
 
@@ -1640,14 +1645,16 @@ def get_feature_documentation():
     assert "Available in Orca 51 and later." in "".join(page.itertext())
     assert "Available in Orca 52 and later." in "".join(page.itertext())
     items = {
-        item.find("m:p/m:gui", _NS).text: item
+        gui.text: item
         for item in page.findall(".//m:item", _NS)
-        if item.find("m:p/m:gui", _NS) is not None
+        if (gui := item.find("m:p/m:gui", _NS)) is not None
     }
     assert len(items) == 1
     command = next(iter(items.values()))
     assert command.find("m:note", _NS) is None
-    text = " ".join("".join(command.find("m:p", _NS).itertext()).split())
+    paragraph = command.find("m:p", _NS)
+    assert paragraph is not None
+    text = " ".join("".join(paragraph.itertext()).split())
     assert "Available in Orca 52 and later." in text
 
     executable = shutil.which("xmllint")

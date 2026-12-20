@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals
 """Shared helpers for Orca integration tests, both web and native-app."""
 
 from __future__ import annotations
@@ -135,7 +136,7 @@ _ASYNC_QUIESCENCE = 0.5
 
 def _drain(
     session: NativeAppSession, quiescence: float | None, overall: float, wait_async: bool
-) -> list:
+) -> list[SpeechRecord | BrailleRecord]:
     """Drains output, idle-gated for prompt output and patient for app-delayed output."""
 
     if wait_async:
@@ -253,6 +254,7 @@ def move_to_top(
 def focus_window(title_prefix: str | re.Pattern[str], *, dialog: bool = False) -> None:
     """Focuses a window by title prefix or pattern, or its dialog if requested."""
 
+    # pylint: disable-next=import-outside-toplevel
     from Xlib import X, display, error  # type: ignore[import-untyped]
 
     if isinstance(title_prefix, str):
@@ -603,7 +605,7 @@ def check_progress_updates(session: NativeAppSession) -> None:
 
 def check_context_menu_reopening(
     session: NativeAppSession,
-    speech: list[str],
+    speech: list[str],  # pylint: disable=redefined-outer-name
     text: str,
     *,
     shift_f10: bool = False,
@@ -643,7 +645,10 @@ def check_window_information(session: NativeAppSession, title: str) -> None:
 
 
 def check_table_navigation(
-    session: NativeAppSession, key: int, speech: list[str], braille: list[str]
+    session: NativeAppSession,
+    key: int,
+    speech: list[str],  # pylint: disable=redefined-outer-name
+    braille: list[str],
 ) -> None:
     """Moves by cell and checks the contents and any coordinate or span messages."""
 

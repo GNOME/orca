@@ -24,6 +24,7 @@
 # pylint: disable=import-outside-toplevel
 # pylint: disable=too-many-statements
 
+# pylint: disable=protected-access,too-many-locals
 """Unit tests for ax_utilities.py methods."""
 
 from __future__ import annotations
@@ -38,6 +39,8 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -83,8 +86,10 @@ class TestAXUtilities:
         ax_object_class_mock.get_attributes_dict = test_context.Mock(return_value={})
         ax_object_class_mock.supports_collection = test_context.Mock(return_value=False)
 
-        def mock_iter_children(parent, predicate=None):  # pylint: disable=unused-argument
-            all_children = []
+        def mock_iter_children(
+            _parent: MagicMock, predicate: Callable[[MagicMock], bool] | None = None
+        ) -> list[MagicMock]:  # pylint: disable=unused-argument
+            all_children: list[MagicMock] = []
             if predicate:
                 return [obj for obj in all_children if predicate(obj)]
             return all_children
@@ -246,10 +251,10 @@ class TestAXUtilities:
         button = test_context.Mock(spec=Atspi.Accessible)
         parents = {button: section, section: embedded, embedded: None}
 
-        def is_embedded(obj, role=None):  # pylint: disable=unused-argument
+        def is_embedded(obj: MagicMock, role: Atspi.Role | None = None) -> bool:  # pylint: disable=unused-argument
             return obj is embedded
 
-        def find_ancestor(obj, pred):
+        def find_ancestor(obj: MagicMock, pred: Callable[[MagicMock], bool]) -> MagicMock | None:
             parent = parents.get(obj)
             while parent is not None:
                 if pred(parent):
@@ -287,7 +292,7 @@ class TestAXUtilities:
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
 
-        def mock_get_name(obj):
+        def mock_get_name(obj: MagicMock) -> str:
             if obj == "obj1":
                 return "Name1"
             return "Name2"
@@ -476,7 +481,7 @@ class TestAXUtilities:
     def test_is_layout_only_scenarios(  # pylint: disable=too-many-branches,too-many-statements
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilities.is_layout_only with various scenarios."""
         mocks_config = case["mocks_config"]
@@ -752,7 +757,7 @@ class TestAXUtilities:
     def test_is_message_dialog_scenarios(  # pylint: disable=too-many-branches,too-many-positional-arguments
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilities.is_message_dialog with various scenarios."""
         is_dialog = case["is_dialog"]
@@ -938,7 +943,9 @@ class TestAXUtilities:
             return_value=None,
         )
 
-        def mock_iter_children(parent, predicate=None):
+        def mock_iter_children(
+            parent: MagicMock, predicate: Callable[[MagicMock], bool] | None = None
+        ) -> list[MagicMock]:
             if parent == mock_app:
                 all_children = [mock_alert1, mock_alert2, mock_normal]
                 if predicate:
@@ -949,7 +956,7 @@ class TestAXUtilities:
         essential_modules["orca.ax_object"].AXObject.iter_children = mock_iter_children
         from orca.ax_utilities import AXUtilities
 
-        def mock_is_unfocused(obj):
+        def mock_is_unfocused(obj: MagicMock) -> bool:
             return obj in [mock_alert1, mock_alert2]
 
         test_context.patch_object(
@@ -1106,7 +1113,7 @@ class TestAXUtilities:
 
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
         result = AXUtilities.get_on_screen_objects(mock_obj)
-        assert result == []
+        assert result == []  # pylint: disable=use-implicit-booleaness-not-comparison
 
     def test_get_nesting_level_list_item(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.get_nesting_level with list item."""
@@ -1123,7 +1130,9 @@ class TestAXUtilities:
         )
         find_calls = []
 
-        def mock_find_ancestor(obj, _pred):
+        def mock_find_ancestor(
+            obj: MagicMock, _pred: Callable[[MagicMock], bool]
+        ) -> MagicMock | None:
             find_calls.append(obj)
             if obj == mock_obj:
                 return mock_ancestor1
@@ -1156,7 +1165,9 @@ class TestAXUtilities:
         ].AXUtilitiesRole.have_same_role = test_context.Mock(return_value=True)
         find_calls = []
 
-        def mock_find_ancestor(obj, _pred):
+        def mock_find_ancestor(
+            obj: MagicMock, _pred: Callable[[MagicMock], bool]
+        ) -> MagicMock | None:
             find_calls.append(obj)
             if obj == mock_obj:
                 return mock_ancestor1
@@ -1224,7 +1235,7 @@ class TestAXUtilities:
         from orca.ax_utilities import AXUtilities
 
         result = AXUtilities.get_set_members(mock_obj)
-        assert result == []
+        assert result == []  # pylint: disable=use-implicit-booleaness-not-comparison
 
     def test_get_set_members_internal_with_member_of_relation(
         self,
@@ -1291,12 +1302,12 @@ class TestAXUtilities:
             "orca.ax_utilities_role"
         ].AXUtilitiesRole.is_description_value = test_context.Mock(return_value=True)
 
-        def mock_get_previous_sibling(obj):
+        def mock_get_previous_sibling(obj: MagicMock) -> MagicMock | None:
             if obj == mock_obj:
                 return mock_prev
             return None
 
-        def mock_get_next_sibling(obj):
+        def mock_get_next_sibling(obj: MagicMock) -> MagicMock | None:
             if obj == mock_obj:
                 return mock_next
             return None
@@ -1452,7 +1463,7 @@ class TestAXUtilities:
     def test_is_on_screen_scenarios(  # pylint: disable=too-many-positional-arguments,too-many-locals
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilities.is_on_screen with various state combinations."""
         is_showing = case["is_showing"]

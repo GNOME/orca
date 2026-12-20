@@ -38,6 +38,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from types import ModuleType
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -69,23 +70,26 @@ class TestWebUtilitiesCache:
         class BaseUtilities:
             """Minimal base class for importing web utilities."""
 
-            def __init__(self, script) -> None:
+            def __init__(self, script: MagicMock) -> None:
                 self._script = script
 
-            def get_document_for_object(self, _obj):
+            def get_document_for_object(self, _obj: MagicMock) -> None:
+                """Simulates an object outside a document."""
                 return None
 
-            def get_top_level_document_for_object(self, _obj):
+            def get_top_level_document_for_object(self, _obj: MagicMock) -> None:
+                """Simulates an object without a top-level document."""
                 return None
 
-            def is_text_block_element(self, _obj):
+            def is_text_block_element(self, _obj: MagicMock) -> bool:
+                """Treats objects as inline elements."""
                 return False
 
         essential_modules["orca.script_utilities"].Utilities = BaseUtilities
         return essential_modules
 
     @staticmethod
-    def _load_script_utilities_module():
+    def _load_script_utilities_module() -> ModuleType:
         """Loads the web script_utilities module without importing the web package."""
 
         module_name = "tests.unit_tests._web_script_utilities_under_test"
@@ -240,7 +244,7 @@ class TestWebUtilitiesCache:
         test_context.patch_object(utilities, "active_document", return_value=document, create=True)
         test_context.patch_object(web_module.AXObject, "get_child_count", return_value=1)
 
-        def find_all_grids(current_obj):
+        def find_all_grids(current_obj: MagicMock) -> list[MagicMock]:
             if current_obj is document:
                 return [grid]
             return []

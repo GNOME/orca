@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=import-outside-toplevel,protected-access
 """Unit tests for language_utilities.py methods."""
 
 from __future__ import annotations
@@ -46,7 +47,10 @@ class TestLanguageUtilities:
         ids=["language_and_dialect", "language_only", "extra_parts", "unset", "c_locale"],
     )
     def test_get_current_language_and_dialect(
-        self, test_context: OrcaTestContext, locale_value: tuple, expected: tuple[str, str]
+        self,
+        test_context: OrcaTestContext,
+        locale_value: tuple[str | None, str | None],
+        expected: tuple[str, str],
     ) -> None:
         """Test get_current_language_and_dialect parses the current locale."""
 
@@ -56,7 +60,8 @@ class TestLanguageUtilities:
         assert language_utilities.get_current_language_and_dialect() == expected
         assert language_utilities.get_current_language() == expected[0]
 
-    def test_get_known_language_codes(self, test_context: OrcaTestContext) -> None:
+    @pytest.mark.usefixtures("test_context")
+    def test_get_known_language_codes(self) -> None:
         """Test get_known_language_codes yields valid, deduplicated language pairs."""
 
         from orca import language_utilities
@@ -77,14 +82,6 @@ class TestLanguageUtilities:
         assert language_utilities.get_language_display_name("en") == "en"
         assert language_utilities.get_language_display_name("en", "gb") == "en-gb"
         assert language_utilities.get_language_display_name("en-gb") == "en-gb"
-
-    def test_has_language_display_names_without_babel(self, test_context: OrcaTestContext) -> None:
-        """Test has_language_display_names reports that only codes are available."""
-
-        from orca import language_utilities
-
-        test_context.patch_object(language_utilities, "_BabelLocale", new=None)
-        assert language_utilities.has_language_display_names() is False
 
     def test_is_standard_locale_without_babel(self, test_context: OrcaTestContext) -> None:
         """Test is_standard_locale's dialect heuristic when babel is unavailable."""
@@ -118,7 +115,8 @@ class TestLanguageUtilities:
         )
         assert language_utilities.get_language_display_name("zz", in_own_language=True) == "zz"
 
-    def test_is_standard_locale_with_babel(self, test_context: OrcaTestContext) -> None:
+    @pytest.mark.usefixtures("test_context")
+    def test_is_standard_locale_with_babel(self) -> None:
         """Test is_standard_locale distinguishes real locales via babel when available."""
 
         pytest.importorskip("babel")

@@ -86,7 +86,9 @@ _UP_LINES = [
 ]
 
 
-def _assert_each_line(session, key, lines) -> None:
+def _assert_each_line(
+    session: BrowserSession, key: int, lines: list[tuple[list[str], str]]
+) -> None:
     """Arrows once per entry and asserts each landed on a single line with the whole content."""
 
     for expected_speech, expected_line in lines:

@@ -37,6 +37,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from types import ModuleType
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -280,7 +282,7 @@ class TestSystemInformationPresenter:
 
             original_import = builtins.__import__
 
-            def mock_import(name, *args, **kwargs):
+            def mock_import(name: str, *args: Any, **kwargs: Any) -> ModuleType:
                 if name == "psutil":
                     raise ModuleNotFoundError("No module named 'psutil'")
                 return original_import(name, *args, **kwargs)
@@ -392,7 +394,7 @@ class TestSystemInformationPresenter:
 
         original_import = builtins.__import__
 
-        def mock_import(name, *args, **kwargs):
+        def mock_import(name: str, *args: Any, **kwargs: Any) -> ModuleType:
             if name == "psutil":
                 raise ModuleNotFoundError("No module named 'psutil'")
             return original_import(name, *args, **kwargs)

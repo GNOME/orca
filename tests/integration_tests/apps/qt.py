@@ -27,7 +27,7 @@ _SELECTED_TOOLKIT: str | None = None
 def configure(toolkit: str | None) -> None:
     """Sets the toolkit selected by the Meson suite."""
 
-    global _SELECTED_TOOLKIT  # noqa: PLW0603
+    global _SELECTED_TOOLKIT  # noqa: PLW0603  # pylint: disable=global-statement
     _SELECTED_TOOLKIT = toolkit
 
 

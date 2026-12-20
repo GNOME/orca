@@ -34,6 +34,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from types import ModuleType
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -41,7 +44,9 @@ if TYPE_CHECKING:
 class TestDocumentPresenter:
     """Test DocumentPresenter class."""
 
-    def _setup_presenter(self, test_context: OrcaTestContext):
+    def _setup_presenter(
+        self, test_context: OrcaTestContext
+    ) -> tuple[ModuleType, dict[str, MagicMock]]:
         """Set up mocks for document_presenter dependencies."""
 
         additional_modules = [

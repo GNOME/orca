@@ -66,7 +66,10 @@ def open_preferences(session: NativeAppSession) -> None:
 def close_preferences() -> None:
     """Sends the close request a window manager would send for Alt+F4 on X11."""
 
+    # pylint: disable-next=import-outside-toplevel
     from Xlib import X, display  # type: ignore[import-untyped]
+
+    # pylint: disable-next=import-outside-toplevel
     from Xlib.protocol import event  # type: ignore[import-untyped]
 
     connection = display.Display()

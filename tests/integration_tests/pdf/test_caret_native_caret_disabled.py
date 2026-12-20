@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-positional-arguments
 """Tests navigation and selection with the PDF viewer's native caret disabled."""
 
 from __future__ import annotations
@@ -37,8 +38,8 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-@pytest.fixture
-def native_caret_disabled(pdf: NativeAppSession) -> Iterator[NativeAppSession]:
+@pytest.fixture(name="native_caret_disabled")
+def _native_caret_disabled(pdf: NativeAppSession) -> Iterator[NativeAppSession]:
     """Disables the viewer's native caret."""
 
     keyboard.tap_key(keyboard.KEYSYM_F7)

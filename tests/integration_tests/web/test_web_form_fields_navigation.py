@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-statements
 """Tests caret and word navigation within and across form controls."""
 
 from __future__ import annotations

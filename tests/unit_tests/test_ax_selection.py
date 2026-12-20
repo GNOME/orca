@@ -38,6 +38,8 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -74,7 +76,7 @@ class TestAXSelection:
         self,
         test_context: OrcaTestContext,
         has_selection_support: bool,
-        side_effect,
+        side_effect: Callable[[MagicMock], int] | None,
         expected_result: int,
     ) -> None:
         """Test AXSelection.get_selected_child_count with various scenarios."""
@@ -109,7 +111,13 @@ class TestAXSelection:
             pytest.param(3, -2, None, id="invalid_negative_index"),
         ],
     )
-    def test_get_selected_child(self, test_context, selected_count, index, expected_child) -> None:
+    def test_get_selected_child(
+        self,
+        test_context: OrcaTestContext,
+        selected_count: int,
+        index: int,
+        expected_child: str | None,
+    ) -> None:
         """Test AXSelection.get_selected_child."""
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
@@ -118,7 +126,7 @@ class TestAXSelection:
 
         mock_children = {i: f"child_{i}" for i in range(selected_count)}
 
-        def mock_get_selected_child(_obj, idx):
+        def mock_get_selected_child(_obj: MagicMock, idx: int) -> str | None:
             return mock_children.get(idx)
 
         test_context.patch_object(
@@ -145,7 +153,7 @@ class TestAXSelection:
         self,
         test_context: OrcaTestContext,
         error_scenario: str,
-        expected_result,
+        expected_result: None,
     ) -> None:
         """Test AXSelection.get_selected_child error scenarios."""
 
@@ -163,7 +171,7 @@ class TestAXSelection:
             )
         elif error_scenario == "glib_error":
 
-            def raise_glib_error(obj, idx):
+            def raise_glib_error(obj: MagicMock, idx: int) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(

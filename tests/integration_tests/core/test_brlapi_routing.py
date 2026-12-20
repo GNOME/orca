@@ -47,14 +47,16 @@ def _packet(kind: str, payload: bytes = b"") -> bytes:
     return struct.pack("!II", len(payload), ord(kind)) + payload
 
 
-@pytest.fixture
-def display_text_view(tmp_path: Path) -> Iterator[tuple[NativeAppSession, threading.Event]]:
+@pytest.fixture(name="display_text_view")
+def _display_text_view(tmp_path: Path) -> Iterator[tuple[NativeAppSession, threading.Event]]:
     """Opens the text view with a simulated 40-cell BrlAPI display."""
 
     brlapi = pytest.importorskip("brlapi")
     route = threading.Event()
 
     class Display(socketserver.StreamRequestHandler):
+        """Responds to Orca as a braille display with routing keys."""
+
         def handle(self) -> None:
             self.wfile.write(_packet("v", struct.pack("!I", 8)))
             while header := self.rfile.read(8):

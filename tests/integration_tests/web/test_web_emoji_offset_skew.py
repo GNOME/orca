@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-lines
 """Tests line, character, and word navigation through a page where emoji precede hyperlinks."""
 
 from __future__ import annotations
@@ -1477,7 +1478,9 @@ _FIREFOX_WORD_SPEECH: list[list[str]] = [
 ]
 
 
-def _assert_line(session: BrowserSession, key: int, speech: list[str], braille: list) -> None:
+def _assert_line(
+    session: BrowserSession, key: int, speech: list[str], braille: list[helpers.BrailleLine]
+) -> None:
     """Presses key once and asserts both speech and braille."""
 
     keyboard.tap_key(key)

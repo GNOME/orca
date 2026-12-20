@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals,too-many-statements
 """Lists and tables for keyboard navigation and selection."""
 
 from . import qt6
@@ -25,11 +26,11 @@ from . import qt6
 APP_TITLE = "OrcaItemViews"
 
 
-def main():
+def main() -> int:
     """Shows the item views and runs the Qt main loop."""
 
     app = qt6.application(APP_TITLE)
-    from PySide6 import QtCore, QtGui, QtWidgets
+    from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QMainWindow()
     content = QtWidgets.QWidget()
@@ -100,7 +101,7 @@ def main():
                 )
             )
 
-    def reset():
+    def reset() -> None:
         toppings.clearSelection()
         toppings.setCurrentRow(0)
         table.clearSelection()

@@ -27,6 +27,7 @@
 # pylint: disable=too-many-positional-arguments
 # pylint: disable=too-many-locals
 
+# pylint: disable=too-many-lines
 """Unit tests for caret_navigator.py methods."""
 
 from __future__ import annotations
@@ -355,9 +356,9 @@ class TestCaretNavigator:
         self,
         test_context: OrcaTestContext,
         direction: str,
-        boundary: tuple,
-        context_result: tuple,
-        word_contents: list,
+        boundary: tuple[str, int],
+        context_result: tuple[str, int],
+        word_contents: list[tuple[str, int, int, str]],
         expected_offset: int,
     ) -> None:
         """Test word navigation starts from the appropriate selection boundary."""
@@ -725,8 +726,8 @@ class TestCaretNavigator:
         test_context: OrcaTestContext,
         navigation_type: str,
         in_say_all: bool,
-        current_line: list | None,
-        next_prev_contents: list,
+        current_line: list[tuple[str, int, int, str]] | None,
+        next_prev_contents: list[tuple[str, int, int, str]],
         expected_result: bool,
     ) -> None:
         """Test line navigation including say-all mode handling."""

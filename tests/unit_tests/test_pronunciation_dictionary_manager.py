@@ -31,6 +31,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from types import ModuleType
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -38,7 +41,9 @@ if TYPE_CHECKING:
 class TestPronunciationDictionaryManager:
     """Test PronunciationDictionaryManager class."""
 
-    def _setup_manager(self, test_context: OrcaTestContext):
+    def _setup_manager(
+        self, test_context: OrcaTestContext
+    ) -> tuple[ModuleType, dict[str, MagicMock]]:
         """Set up mocks for pronunciation_dictionary_manager dependencies."""
 
         additional_modules = [
@@ -152,7 +157,9 @@ class TestPronunciationDictionaryManager:
 class TestPronunciationDictionaryManagerIntegration:
     """Integration tests for pronunciation dictionary manager."""
 
-    def _setup_manager(self, test_context: OrcaTestContext):
+    def _setup_manager(
+        self, test_context: OrcaTestContext
+    ) -> tuple[ModuleType, dict[str, MagicMock]]:
         """Set up mocks for pronunciation_dictionary_manager dependencies."""
 
         additional_modules = [

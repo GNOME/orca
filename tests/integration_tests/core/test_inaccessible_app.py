@@ -36,8 +36,8 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-@pytest.fixture
-def xterm(gtk_entry_completion: NativeAppSession, tmp_path: Path) -> Iterator[NativeAppSession]:
+@pytest.fixture(name="xterm")
+def _xterm(gtk_entry_completion: NativeAppSession, tmp_path: Path) -> Iterator[NativeAppSession]:
     """Moves from an accessible window to xterm."""
 
     session = gtk_entry_completion

@@ -26,6 +26,7 @@
 # pylint: disable=too-many-positional-arguments
 # pylint: disable=too-many-lines
 
+# pylint: disable=too-many-locals,unused-argument
 """Unit tests for D-Bus functionality."""
 
 from __future__ import annotations
@@ -41,13 +42,16 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
 
 
 class _MockDBusError(Exception):
-    def __init__(self, message="DBus error"):
+    def __init__(self, message: str = "DBus error") -> None:
         super().__init__(message)
         self.message = message
 
@@ -89,7 +93,7 @@ class TestDBusService:
         class MockGLibVariant:
             """Mock GLib.Variant for D-Bus type handling."""
 
-            def __init__(self, type_string: str, value):
+            def __init__(self, type_string: str, value: Any) -> None:
                 self._type_string = type_string
                 self._value = value
 
@@ -97,7 +101,7 @@ class TestDBusService:
                 """Return the GLib type string."""
                 return self._type_string
 
-            def unpack(self):
+            def unpack(self) -> Any:
                 """Unpack the variant value."""
                 return self._value
 
@@ -107,15 +111,15 @@ class TestDBusService:
         class MockPublishable:
             """Mock Publishable base class for inheritance."""
 
-            def __init__(self, *args, **kwargs):
+            def __init__(self, *args: Any, **kwargs: Any) -> None:
                 pass
 
         essential_modules["dasbus.server.publishable"].Publishable = MockPublishable
 
         essential_modules["dasbus.error"].DBusError = _MockDBusError
 
-        def mock_dbus_interface(_interface_name):
-            def decorator(cls):
+        def mock_dbus_interface(_interface_name: str) -> Callable[[type], type]:
+            def decorator(cls: type) -> type:
                 return cls
 
             return decorator
@@ -139,7 +143,7 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.command
-        def test_function(script=None, event=None, notify_user=False) -> bool:  # pylint: disable=unused-argument
+        def test_function(script: Any = None, event: Any = None, notify_user: bool = False) -> bool:  # pylint: disable=unused-argument
             """Test command function."""
 
             return True
@@ -212,7 +216,9 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.command
-        def test_function_no_doc(script=None, event=None, notify_user=False) -> bool:  # pylint: disable=unused-argument
+        def test_function_no_doc(
+            script: Any = None, event: Any = None, notify_user: bool = False
+        ) -> bool:  # pylint: disable=unused-argument
             return True
 
         assert (
@@ -227,11 +233,11 @@ class TestDBusService:
 
         @dbus_service.parameterized_command
         def test_function(
-            script=None,  # pylint: disable=unused-argument
-            event=None,  # pylint: disable=unused-argument
-            language="",  # pylint: disable=unused-argument
-            variant="",  # pylint: disable=unused-argument
-            notify_user=False,  # pylint: disable=unused-argument
+            script: Any = None,  # pylint: disable=unused-argument
+            event: Any = None,  # pylint: disable=unused-argument
+            language: str = "",  # pylint: disable=unused-argument
+            variant: str = "",  # pylint: disable=unused-argument
+            notify_user: bool = False,  # pylint: disable=unused-argument
         ) -> list[tuple[str, str, str]]:
             """Get voices for language."""
 
@@ -260,7 +266,7 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.setter
-        def set_rate(_value) -> bool:
+        def set_rate(_value: Any) -> bool:
             """Sets the current speech rate."""
 
             return True
@@ -275,10 +281,10 @@ class TestDBusService:
         self._setup_dependencies(test_context)
         from orca import dbus_service
 
-        def succeed(_value):
+        def succeed(_value: Any) -> bool:
             return True
 
-        def reject(_value):
+        def reject(_value: Any) -> bool:
             return False
 
         dbus_service._InterfaceBuilder._make_property_setter(succeed)(None, "value")
@@ -295,11 +301,13 @@ class TestDBusService:
         self._setup_dependencies(test_context)
         from orca import dbus_service
 
-        def returns_int(_value) -> int:
+        def returns_int(_value: Any) -> int:
             return 1
 
         with pytest.raises(TypeError):
-            dbus_service._InterfaceBuilder._make_property_setter(returns_int)
+            dbus_service._InterfaceBuilder._make_property_setter(
+                returns_int  # type: ignore[arg-type]
+            )
 
     def test_decorated_functions_remain_callable(self, test_context: OrcaTestContext) -> None:
         """Test decorated functions remain callable."""
@@ -308,7 +316,7 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.parameterized_command
-        def test_command(param1="default", notify_user=False) -> str:
+        def test_command(param1: str = "default", notify_user: bool = False) -> str:
             """Test parameterized command."""
 
             return f"param1={param1}, notify_user={notify_user}"
@@ -453,7 +461,9 @@ class TestDBusService:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_version_scenarios(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_version_scenarios(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test OrcaDBusServiceInterface.GetVersion with and without revision."""
         self._setup_dependencies(test_context)
         from orca import dbus_service, remote_controller_bridge
@@ -554,7 +564,7 @@ class TestDBusService:
         result = controller.start()
         assert result is True
         assert controller._is_running is True
-        assert controller._bus is mock_bus
+        assert mock_bus is controller._bus
         assert controller._dbus_service_interface is not None
         mock_bus.publish_object.assert_called_once()
         mock_bus.register_service.assert_called_once()
@@ -683,7 +693,7 @@ class TestDBusService:
     def test_deregister_module_commands_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test OrcaRemoteController.deregister_module_commands with various scenarios."""
         self._setup_dependencies(test_context)
@@ -770,19 +780,19 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.command
-        def cmd():
+        def cmd() -> None:
             """A command."""
 
         @dbus_service.parameterized_command
-        def pcmd():
+        def pcmd() -> None:
             """A parameterized command."""
 
         @dbus_service.getter
-        def get_thing():
+        def get_thing() -> None:
             """A getter."""
 
         @dbus_service.setter
-        def set_thing(_value):
+        def set_thing(_value: Any) -> None:
             """A setter."""
 
         classify = dbus_service._ModuleRegistration._classify_method
@@ -799,7 +809,7 @@ class TestDBusService:
         self._setup_dependencies(test_context)
         from orca import dbus_service
 
-        def plain():
+        def plain() -> None:
             return None
 
         assert dbus_service._ModuleRegistration._classify_method(plain) == (None, "")
@@ -813,7 +823,7 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.testing_command
-        def tcmd(token=""):  # pylint: disable=unused-argument
+        def tcmd(token: str = "") -> None:  # pylint: disable=unused-argument
             """A testing command."""
 
         classify = dbus_service._ModuleRegistration._classify_method
@@ -833,7 +843,7 @@ class TestDBusService:
         from orca import dbus_service
 
         @dbus_service.testing_user_command
-        def ucmd(token=""):  # pylint: disable=unused-argument
+        def ucmd(token: str = "") -> None:  # pylint: disable=unused-argument
             """A testing user command."""
 
         classify = dbus_service._ModuleRegistration._classify_method
@@ -871,7 +881,7 @@ class TestDBusService:
 
         called = []
 
-        def guarded(_self, token: str = "", script=None, event=None) -> bool:  # pylint: disable=unused-argument
+        def guarded(_self: Any, token: str = "", script: Any = None, event: Any = None) -> bool:  # pylint: disable=unused-argument
             called.append(True)
             return True
 
@@ -880,7 +890,7 @@ class TestDBusService:
         )
         with pytest.raises(PermissionError):
             method(None, token)
-        assert called == []
+        assert not called
 
     @pytest.mark.parametrize(
         ("snake", "kind_attr", "expected"),
@@ -921,7 +931,7 @@ class TestDBusService:
                 return True
 
             @dbus_service.parameterized_command
-            def get_voices_for_language(self, _language) -> list:
+            def get_voices_for_language(self, _language: str) -> list[tuple[str, str, str]]:
                 """Returns voices."""
 
                 return []
@@ -933,7 +943,7 @@ class TestDBusService:
                 return 1.0
 
             @dbus_service.setter
-            def set_rate(self, _value) -> bool:
+            def set_rate(self, _value: Any) -> bool:
                 """Sets rate."""
 
                 return True
@@ -970,7 +980,7 @@ class TestDBusService:
                 return 1.0
 
             @dbus_service.setter
-            def set_rate(self, _value) -> bool:
+            def set_rate(self, _value: Any) -> bool:
                 """Sets rate."""
 
                 return True
@@ -996,7 +1006,7 @@ class TestDBusService:
                 return True
 
             @dbus_service.parameterized_command
-            def query(self, _topic) -> bool:
+            def query(self, _topic: str) -> bool:
                 """Queries."""
 
                 return True
@@ -1008,7 +1018,7 @@ class TestDBusService:
                 return 1.0
 
             @dbus_service.setter
-            def set_rate(self, _value) -> bool:
+            def set_rate(self, _value: Any) -> bool:
                 """Sets rate."""
 
                 return True
@@ -1018,6 +1028,7 @@ class TestDBusService:
             "FakeManager", instance
         )
         # Bound methods are fresh objects each access, so compare with == not is.
+        # pylint: disable=comparison-with-callable
         assert registration.find_command("ToggleSpeech") == instance.toggle_speech
         assert registration.find_command("Query") == instance.query
         assert registration.find_command("Nope") is None
@@ -1049,10 +1060,10 @@ class TestDBusService:
         assert registration.get_dbus_object() is None
 
         registration.set_object_path("/org/gnome/Orca1/Service/FakeManager")
-        sentinel = object()
-        registration.set_dbus_object(sentinel)
+        dbus_object = object()
+        registration.set_dbus_object(dbus_object)
         assert registration.get_object_path() == "/org/gnome/Orca1/Service/FakeManager"
-        assert registration.get_dbus_object() is sentinel
+        assert registration.get_dbus_object() is dbus_object
 
 
 def _stub_orca_internals(test_context: OrcaTestContext) -> dict[str, object]:
@@ -1072,13 +1083,16 @@ def _stub_orca_internals(test_context: OrcaTestContext) -> dict[str, object]:
             self.last_event: object | None = None
 
         def process_remote_controller_event(self, event: object) -> None:
+            """Records the last remote event."""
             self.last_event = event
 
     class _StubScriptManager:
-        def get_active_script(self) -> object:
+        def get_active_script(self) -> str:
+            """Returns the active script marker."""
             return "active-script"
 
-        def get_default_script(self) -> object:
+        def get_default_script(self) -> str:
+            """Returns the default script marker."""
             return "default-script"
 
     iem_instance = _StubInputEventManager()
@@ -1146,14 +1160,16 @@ def _stub_orca_internals(test_context: OrcaTestContext) -> dict[str, object]:
 class TestInterfaceBuilder:
     """Tests for _InterfaceBuilder: builds D-Bus interface classes from a registration."""
 
-    def _build(self, ds):
+    def _build(self, ds: ModuleType) -> type:
         """Builds the FakeManager interface class used by these tests."""
 
         class FakeManager:
             """Fake manager exposing one of each decorator kind."""
 
             @ds.command
-            def toggle_speech(self, script=None, event=None, notify_user=True) -> bool:
+            def toggle_speech(
+                self, script: Any = None, event: Any = None, notify_user: bool = True
+            ) -> bool:
                 """Toggles speech."""
                 return True
 
@@ -1162,8 +1178,8 @@ class TestInterfaceBuilder:
                 self,
                 language: str,
                 variant: str = "",
-                script=None,
-                event=None,
+                script: Any = None,
+                event: Any = None,
                 notify_user: bool = False,
             ) -> list[tuple[str, str, str]]:
                 """Returns voices."""
@@ -1187,7 +1203,7 @@ class TestInterfaceBuilder:
         registration = ds._ModuleRegistration.from_module_instance("FakeManager", FakeManager())
         return ds._InterfaceBuilder.build(registration)
 
-    def _interface_xml(self, cls):
+    def _interface_xml(self, cls: Any) -> ET.Element | None:
         """Returns the <interface> element with our DBus name."""
 
         root = ET.fromstring(cls.__dbus_xml__)
@@ -1204,6 +1220,7 @@ class TestInterfaceBuilder:
 
         cls = self._build(dbus_service)
         iface = self._interface_xml(cls)
+        assert iface is not None
         method = next(m for m in iface.findall("method") if m.get("name") == "ToggleSpeech")
         in_args = [a for a in method.findall("arg") if a.get("direction") == "in"]
         out_args = [a for a in method.findall("arg") if a.get("direction") == "out"]
@@ -1219,6 +1236,7 @@ class TestInterfaceBuilder:
 
         cls = self._build(dbus_service)
         iface = self._interface_xml(cls)
+        assert iface is not None
         method = next(m for m in iface.findall("method") if m.get("name") == "GetVoicesForLanguage")
         in_args = [
             (a.get("name"), a.get("type"))
@@ -1237,6 +1255,7 @@ class TestInterfaceBuilder:
 
         cls = self._build(dbus_service)
         iface = self._interface_xml(cls)
+        assert iface is not None
         properties = {p.get("name"): p for p in iface.findall("property")}
         assert properties["Rate"].get("type") == "d"
         assert properties["Rate"].get("access") == "readwrite"
@@ -1253,6 +1272,8 @@ class TestInterfaceBuilder:
         from orca.dbus_service import UInt32
 
         class FakeManager:
+            """Provides methods for D-Bus registration."""
+
             @dbus_service.getter
             def get_volume(self) -> UInt32:
                 """Returns volume."""
@@ -1284,8 +1305,12 @@ class TestInterfaceBuilder:
         from orca import dbus_service
 
         class FakeManager:
+            """Provides methods for D-Bus registration."""
+
             @dbus_service.command
-            def toggle_speech(self, script=None, event=None, notify_user=True) -> bool:
+            def toggle_speech(
+                self, script: Any = None, event: Any = None, notify_user: bool = True
+            ) -> bool:
                 """Toggles speech on and off."""
                 return True
 
@@ -1345,7 +1370,8 @@ class TestInterfaceBuilder:
                 self,
                 language: str,
                 variant: str = "",
-                script: ThisIsNotImportedAtRuntime = None,  # type: ignore[name-defined]  # noqa: F821
+                # pylint: disable=undefined-variable
+                script: NotImportedAtRuntime = None,  # type: ignore[name-defined]  # noqa: F821
                 event: NeitherIsThis = None,  # type: ignore[name-defined]  # noqa: F821
                 notify_user: bool = False,
             ) -> list[tuple[str, str, str]]:
@@ -1381,13 +1407,15 @@ class TestInterfaceBuilder:
 
         dbus_service.get_remote_controller().set_handler(remote_controller_bridge.get_bridge())
 
-        calls: list[tuple] = []
+        calls: list[tuple[Any, ...]] = []
 
         class Tracker:
             """Records calls so the test can verify what the wrapper passed through."""
 
             @dbus_service.command
-            def toggle_speech(self, script=None, event=None, notify_user=True) -> bool:
+            def toggle_speech(
+                self, script: Any = None, event: Any = None, notify_user: bool = True
+            ) -> bool:
                 """Toggles."""
                 calls.append(("cmd", script, type(event).__name__, notify_user))
                 return True
@@ -1414,21 +1442,27 @@ class TestInterfaceBuilder:
 
         dbus_service.get_remote_controller().set_handler(remote_controller_bridge.get_bridge())
         monkeypatch.setenv("ORCA_TEST_RPC_SECRET", "s3cret")
-        calls: list[tuple] = []
+        calls: list[tuple[Any, ...]] = []
 
         class Tracker:
             """Records calls so the test can compare the two kinds of test-only command."""
 
             @dbus_service.testing_user_command
             def select_next_character_for_testing(
-                self, token: str = "", script=None, event=None, notify_user: bool = True
+                self,
+                token: str = "",
+                script: Any = None,
+                event: Any = None,
+                notify_user: bool = True,
             ) -> bool:
                 """Selects the next character."""
                 calls.append(("user", type(event).__name__, notify_user))
                 return True
 
             @dbus_service.testing_command
-            def is_idle_for_testing(self, token: str = "", script=None, event=None) -> bool:
+            def is_idle_for_testing(
+                self, token: str = "", script: Any = None, event: Any = None
+            ) -> bool:
                 """Returns whether Orca is idle."""
                 calls.append(("query", type(event).__name__, None))
                 return True
@@ -1458,14 +1492,14 @@ class TestInterfaceBuilder:
         from orca import dbus_service, remote_controller_bridge
 
         dbus_service.get_remote_controller().set_handler(remote_controller_bridge.get_bridge())
-        calls: list[tuple] = []
+        calls: list[tuple[Any, ...]] = []
 
         class Tracker:
             """Records calls so the test can verify what the wrapper passed through."""
 
             @dbus_service.parameterized_command
             def get_voices_for_language(
-                self, language: str, variant: str = "", script=None, event=None
+                self, language: str, variant: str = "", script: Any = None, event: Any = None
             ) -> list[tuple[str, str, str]]:
                 """Returns voices."""
                 calls.append((language, variant, script, type(event).__name__))
@@ -1491,14 +1525,16 @@ class TestInterfaceBuilder:
             """Records calls so the test can verify nothing ran."""
 
             @dbus_service.command
-            def toggle_speech(self, script=None, event=None, notify_user=True) -> bool:
+            def toggle_speech(
+                self, script: Any = None, event: Any = None, notify_user: bool = True
+            ) -> bool:
                 """Toggles."""
                 calls.append("toggle_speech")
                 return True
 
             @dbus_service.parameterized_command
             def get_voices_for_language(
-                self, language: str, script=None, event=None
+                self, language: str, script: Any = None, event: Any = None
             ) -> list[tuple[str, str, str]]:
                 """Returns voices."""
                 calls.append("get_voices_for_language")
@@ -1526,7 +1562,7 @@ class TestInterfaceBuilder:
         _stub_orca_internals(test_context)
         from orca import dbus_service
 
-        calls: list[tuple] = []
+        calls: list[tuple[Any, ...]] = []
 
         class Tracker:
             """Records setter calls so the test can verify routing."""
@@ -1555,14 +1591,18 @@ class TestInterfaceBuilder:
 class TestRemoteControllerInternalAPIs:
     """Internal-call APIs that extension code uses to bypass the bus."""
 
-    def _registered_controller(self, dbus_service, calls):
+    def _registered_controller(self, dbus_service: ModuleType, calls: list[tuple[Any, ...]]) -> Any:
         """Returns a controller with one FakeManager registered, ready for in-process use."""
 
         from orca import remote_controller_bridge
 
         class FakeManager:
+            """Provides methods for D-Bus registration."""
+
             @dbus_service.command
-            def toggle_speech(self, script=None, event=None, notify_user=True) -> bool:
+            def toggle_speech(
+                self, script: Any = None, event: Any = None, notify_user: bool = True
+            ) -> bool:
                 """Toggles."""
                 calls.append(("cmd", notify_user))
                 return True
@@ -1592,7 +1632,7 @@ class TestRemoteControllerInternalAPIs:
         _stub_orca_internals(test_context)
         from orca import dbus_service
 
-        calls: list[tuple] = []
+        calls: list[tuple[Any, ...]] = []
         controller = self._registered_controller(dbus_service, calls)
 
         assert controller.execute_command_internal("FakeManager", "ToggleSpeech", False) is True
@@ -1616,7 +1656,7 @@ class TestRemoteControllerInternalAPIs:
         _stub_orca_internals(test_context)
         from orca import dbus_service
 
-        calls: list[tuple] = []
+        calls: list[tuple[Any, ...]] = []
         controller = self._registered_controller(dbus_service, calls)
 
         assert controller.get_value_internal("FakeManager", "Rate") == 3.14
@@ -1799,8 +1839,12 @@ class TestRemoteControllerLifecycle:
         controller = dbus_service.OrcaRemoteController()
 
         class FakeManager:
+            """Provides methods for D-Bus registration."""
+
             @dbus_service.command
-            def toggle_speech(self, script=None, event=None, notify_user=True) -> bool:
+            def toggle_speech(
+                self, script: Any = None, event: Any = None, notify_user: bool = True
+            ) -> bool:
                 """Toggles."""
                 return True
 

@@ -57,7 +57,7 @@ class TestLivePoliteness:
             pytest.param(None, "OFF", id="none_defaults_to_off"),
         ],
     )
-    def test_from_string(self, input_str, expected) -> None:
+    def test_from_string(self, input_str: str | None, expected: str) -> None:
         """Test LivePoliteness.from_string conversion."""
 
         from orca.live_region_presenter import LivePoliteness
@@ -98,10 +98,10 @@ class TestLiveRegionMessage:
     def test_is_duplicate_of(
         self,
         test_context: OrcaTestContext,
-        text1,
-        text2,
-        time_diff,
-        expected_duplicate,
+        text1: str,
+        text2: str,
+        time_diff: float,
+        expected_duplicate: bool,
     ) -> None:
         """Test LiveRegionMessage.is_duplicate_of."""
 

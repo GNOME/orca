@@ -445,11 +445,11 @@ class TestAXUtilitiesHypertext:
     )
     def test_get_all_links_in_range(  # pylint: disable=too-many-arguments, too-many-positional-arguments
         self,
-        start_offset,
-        end_offset,
-        link_ranges,
-        expected_count,
-        test_context,
+        start_offset: int,
+        end_offset: int,
+        link_ranges: list[tuple[int, int]],
+        expected_count: int,
+        test_context: OrcaTestContext,
     ) -> None:
         """Test AXUtilitiesHypertext.get_all_links_in_range."""
 
@@ -459,7 +459,7 @@ class TestAXUtilitiesHypertext:
 
         mock_links = [test_context.Mock(spec=Atspi.Hyperlink) for _ in link_ranges]
 
-        def get_offset(link, is_start=True) -> int:
+        def get_offset(link: MagicMock, is_start: bool = True) -> int:
             for i, mock_link in enumerate(mock_links):
                 if link == mock_link:
                     return link_ranges[i][0 if is_start else 1]
@@ -470,7 +470,7 @@ class TestAXUtilitiesHypertext:
             return_value=len(mock_links),
         )
 
-        def mock_get_link_at_index(_obj, index):
+        def mock_get_link_at_index(_obj: MagicMock, index: int) -> MagicMock | None:
             return mock_links[index] if index < len(mock_links) else None
 
         test_context.patch(
@@ -525,10 +525,10 @@ class TestAXUtilitiesHypertext:
     )
     def test_get_link_basename(
         self,
-        uri,
-        remove_extension,
-        expected_result,
-        test_context,
+        uri: str,
+        remove_extension: bool,
+        expected_result: str,
+        test_context: OrcaTestContext,
     ) -> None:
         """Test AXUtilitiesHypertext.get_link_basename."""
 

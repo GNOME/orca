@@ -42,6 +42,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -51,7 +52,9 @@ if TYPE_CHECKING:
 class TestEventManager:
     """Test EventManager class methods."""
 
-    def _setup_ignore_event_ax_utilities_mocks(self, test_context, mock_time=5000.0, is_text=True):
+    def _setup_ignore_event_ax_utilities_mocks(
+        self, test_context: OrcaTestContext, mock_time: float = 5000.0, is_text: bool = True
+    ) -> None:
         """Set up common AXUtilities mocks for event ignore testing scenarios."""
 
         test_context.patch("time.time", return_value=mock_time)
@@ -212,7 +215,7 @@ class TestEventManager:
     def test_activation_operations(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager activate/deactivate operations."""
         self._setup_dependencies(test_context)
@@ -260,7 +263,7 @@ class TestEventManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_pause_queuing(self, test_context, case: dict) -> None:
+    def test_pause_queuing(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test EventManager.pause_queuing."""
 
         self._setup_dependencies(test_context)
@@ -313,7 +316,7 @@ class TestEventManager:
     def test_ignore_inactive_or_paused_manager(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._ignore when manager is inactive or paused."""
         self._setup_dependencies(test_context)
@@ -354,7 +357,7 @@ class TestEventManager:
     def test_ignore_window_and_mouse_events(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._ignore for window, mouse, and focused window events."""
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -475,7 +478,7 @@ class TestEventManager:
     def test_ignore_notification_and_alert_events(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._ignore for notification and alert events."""
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -624,7 +627,7 @@ class TestEventManager:
         mock_app = test_context.Mock()
         original_hash = hash
 
-        def mock_hash(obj):
+        def mock_hash(obj: MagicMock) -> int:
             if obj is mock_app:
                 return 12345
             return original_hash(obj)
@@ -706,7 +709,7 @@ class TestEventManager:
         mock_app = test_context.Mock()
         original_hash = hash
 
-        def mock_hash(obj):
+        def mock_hash(obj: MagicMock) -> int:
             if obj is mock_app:
                 return 12345
             return original_hash(obj)
@@ -836,7 +839,7 @@ class TestEventManager:
     def test_get_priority_various_event_types(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._get_priority with various event types and conditions."""
 
@@ -930,7 +933,7 @@ class TestEventManager:
     def test_ignore_event_conditions(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._ignore with various event conditions."""
 
@@ -1071,7 +1074,7 @@ class TestEventManager:
 
         original_hash = hash
 
-        def mock_hash(obj):
+        def mock_hash(obj: MagicMock) -> int:
             if obj is mock_app:
                 return 12345
             return original_hash(obj)
@@ -1159,7 +1162,7 @@ class TestEventManager:
     def test_is_obsolete_same_type_and_object(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._is_obsolete with same type and object conditions."""
 
@@ -1182,7 +1185,7 @@ class TestEventManager:
         """Test EventManager._is_obsolete with sibling event conditions."""
 
         self._setup_dependencies(test_context)
-        from orca.event_manager import EventManager
+        from orca.event_manager import EventManager, EventPriority
 
         manager = EventManager()
         parent_mock = test_context.Mock()
@@ -1210,9 +1213,7 @@ class TestEventManager:
             ),
         )
 
-        queue_data = [(4, 1, sibling_event, None)]
-        with manager._event_queue.mutex:
-            manager._event_queue.queue = queue_data
+        manager._event_queue.put((EventPriority.HIGH, 1, sibling_event, test_context.Mock()))
 
         result = manager._is_obsolete(mock_event)
         assert result is True
@@ -1221,7 +1222,7 @@ class TestEventManager:
         """Test EventManager._is_obsolete with window event conditions."""
 
         self._setup_dependencies(test_context)
-        from orca.event_manager import EventManager
+        from orca.event_manager import EventManager, EventPriority
 
         manager = EventManager()
         mock_source = test_context.Mock()
@@ -1234,9 +1235,7 @@ class TestEventManager:
         existing_event.type = "window:deactivate"
         existing_event.source = mock_source
 
-        queue_data = [(4, 1, existing_event, None)]
-        with manager._event_queue.mutex:
-            manager._event_queue.queue = queue_data
+        manager._event_queue.put((EventPriority.HIGH, 1, existing_event, test_context.Mock()))
 
         result = manager._is_obsolete(mock_event)
         assert result is True
@@ -1430,7 +1429,7 @@ class TestEventManager:
     def test_script_event_type_registration(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Tests reference counting for a script event type."""
         self._setup_dependencies(test_context)
@@ -1516,7 +1515,9 @@ class TestEventManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_script_event_types_operations(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_script_event_types_operations(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Tests registration and deregistration of all event types handled by a script."""
         self._setup_dependencies(test_context)
         from orca.event_manager import EventManager
@@ -1669,7 +1670,9 @@ class TestEventManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_script_activation_decision(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_script_activation_decision(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test EventManager._get_script_activation_decision."""
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -1777,7 +1780,7 @@ class TestEventManager:
     def test_should_process_event(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test EventManager._should_process_event."""
 
@@ -1883,7 +1886,7 @@ class TestEventManager:
         manager._enqueue_object_event(mock_event)
 
         assert not manager._event_queue.empty()
-        assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
+        assert mock_event is manager.get_queued_event(mock_script, mock_event.type)
         mock_idle_add.assert_called_once_with(manager._dequeue_object_event)
         assert manager._gidle_id == 456
 
@@ -1901,13 +1904,13 @@ class TestEventManager:
         newer.source = mock_event.source
         test_context.patch_object(manager, "_get_priority", return_value=EventPriority.HIGHEST)
         manager._enqueue_object_event(newer)
-        assert manager.get_queued_event(mock_script, mock_event.type) is newer
+        assert newer is manager.get_queued_event(mock_script, mock_event.type)
 
         test_context.patch_object(manager, "_process_object_event")
         manager._dequeue_object_event()
-        assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
+        assert mock_event is manager.get_queued_event(mock_script, mock_event.type)
         manager._dequeue_object_event()
-        assert manager.get_queued_event(mock_script, mock_event.type) is mock_event
+        assert mock_event is manager.get_queued_event(mock_script, mock_event.type)
         assert manager._is_obsolete(mock_event, 1) is True
         manager._dequeue_object_event()
         assert manager.get_queued_event(mock_script, mock_event.type) is None

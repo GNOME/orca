@@ -33,6 +33,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -78,7 +79,7 @@ class TestAXComponent:
     def test_get_position(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXComponent.get_position."""
 
@@ -136,7 +137,7 @@ class TestAXComponent:
         test_context: OrcaTestContext,
         method_name: str,
         atspi_method_name: str,
-        expected_result,
+        expected_result: bool | str | tuple[int, int],
     ) -> None:
         """Test AXComponent methods handle GLib.GError exceptions."""
 
@@ -149,7 +150,7 @@ class TestAXComponent:
         )
         from orca.ax_component import AXComponent
 
-        def raise_glib_error(*args, **kwargs):
+        def raise_glib_error(*args: Any, **kwargs: Any) -> NoReturn:
             raise GLib.GError(f"{method_name} error")
 
         test_context.patch_object(Atspi.Component, atspi_method_name, side_effect=raise_glib_error)
@@ -191,7 +192,7 @@ class TestAXComponent:
     def test_get_size(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXComponent.get_size."""
 
@@ -222,7 +223,7 @@ class TestAXComponent:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_rect(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_rect(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXComponent.get_rect."""
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
@@ -233,7 +234,7 @@ class TestAXComponent:
         )
         from orca.ax_component import AXComponent
 
-        def mock_get_extents(obj, coord_type):  # pylint: disable=unused-argument
+        def mock_get_extents(obj: MagicMock, coord_type: Atspi.CoordType) -> Atspi.Rect:  # pylint: disable=unused-argument
             return Atspi.Rect()
 
         test_context.patch_object(Atspi.Component, "get_extents", side_effect=mock_get_extents)
@@ -264,7 +265,7 @@ class TestAXComponent:
     def test_object_contains_point(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXComponent.object_contains_point."""
 
@@ -279,7 +280,7 @@ class TestAXComponent:
         )
         from orca.ax_component import AXComponent
 
-        def contains_func(obj, x, y, coord_type):  # pylint: disable=unused-argument
+        def contains_func(obj: MagicMock, x: int, y: int, coord_type: Atspi.CoordType) -> bool:  # pylint: disable=unused-argument
             if (
                 case["supports_component"]
                 and not case["is_bogus"]
@@ -307,7 +308,7 @@ class TestAXComponent:
     def test_scroll_object_to_point(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXComponent.scroll_object_to_point."""
 
@@ -339,7 +340,7 @@ class TestAXComponent:
     def test_scroll_object_to_location(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXComponent.scroll_object_to_location."""
 

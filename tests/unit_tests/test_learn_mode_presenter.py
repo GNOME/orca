@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -36,7 +38,7 @@ if TYPE_CHECKING:
 class TestLearnModePresenter:
     """Test LearnModePresenter class methods."""
 
-    def _setup_dependencies(self, test_context: OrcaTestContext):
+    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Isolate learn mode from the keyboard, command list and presentation."""
 
         modules = test_context.setup_shared_dependencies(
@@ -97,7 +99,9 @@ class TestLearnModePresenter:
         essential_modules = self._setup_dependencies(test_context)
         from orca.learn_mode_presenter import LearnModePresenter
 
-        def make_command(description, group, keybinding=None):
+        def make_command(
+            description: str, group: str, keybinding: MagicMock | None = None
+        ) -> MagicMock:
             command = test_context.Mock()
             command.get_description.return_value = description
             command.get_group_label.return_value = group

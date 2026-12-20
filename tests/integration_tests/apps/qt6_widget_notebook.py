@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals,too-many-statements
 """A notebook with common controls, menus, lists, and labels."""
 
 from . import qt6
@@ -25,11 +26,11 @@ from . import qt6
 APP_TITLE = "OrcaWidgetNotebook"
 
 
-def main():
+def main() -> int:
     """Shows the controls and runs the Qt main loop."""
 
     app = qt6.application(APP_TITLE)
-    from PySide6 import QtCore, QtGui, QtWidgets
+    from PySide6 import QtCore, QtGui, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QMainWindow()
     window.setFixedSize(500, 600)
@@ -127,7 +128,7 @@ def main():
     tabs.addTab(available, "Availability")
     window.statusBar().showMessage("Ready. 3 items.")
 
-    def reset():
+    def reset() -> None:
         tabs.setCurrentIndex(0)
         bold.setChecked(False)
         enabled.setChecked(False)

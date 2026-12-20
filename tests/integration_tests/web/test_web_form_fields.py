@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
-def _where_am_i(session: BrowserSession) -> tuple[list[str], list[tuple[int, str, str | None]]]:
+def _where_am_i(session: BrowserSession) -> tuple[list[str], list[helpers.BrailleLine]]:
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
     return helpers.capture(session)
 

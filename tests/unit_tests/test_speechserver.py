@@ -20,6 +20,7 @@
 
 # pylint: disable=protected-access
 
+# pylint: disable=import-outside-toplevel
 """Unit tests for speechserver.py methods."""
 
 from __future__ import annotations

@@ -31,9 +31,10 @@ import pytest
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import Any
 
 
-def _read_records(path: Path) -> list[dict]:
+def _read_records(path: Path) -> list[dict[str, Any]]:
     """Returns the JSON records written to path, one per line."""
 
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
@@ -51,7 +52,7 @@ class TestOutputRecorder:
         recorder = OutputRecorder("test")
         recorder.record(kind="speech", text="ignored")
         assert recorder.is_open() is False
-        assert list(tmp_path.iterdir()) == []
+        assert not list(tmp_path.iterdir())
 
     def test_set_path_writes_jsonl(self, tmp_path: Path) -> None:
         """Records are written as one JSON object per line."""

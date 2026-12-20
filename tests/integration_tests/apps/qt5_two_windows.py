@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals
 """Two windows for testing focus and flat review."""
 
 from . import qt5
@@ -25,11 +26,11 @@ from . import qt5
 APP_TITLE = "OrcaTwoWindows"
 
 
-def main():
+def main() -> int:
     """Shows the first window and runs the Qt main loop."""
 
     app = qt5.application(APP_TITLE)
-    from PyQt5 import QtCore, QtGui, QtWidgets
+    from PyQt5 import QtCore, QtGui, QtWidgets  # pylint: disable=import-outside-toplevel
 
     first = QtWidgets.QMainWindow()
     first_content = QtWidgets.QWidget()

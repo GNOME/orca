@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-positional-arguments
 """Tests clipboard presentation with a GTK application."""
 
 from __future__ import annotations

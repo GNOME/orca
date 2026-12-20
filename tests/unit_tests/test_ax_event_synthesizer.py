@@ -74,7 +74,7 @@ class TestAXEventSynthesizer:
         ax_utilities_component_mock.get_rect_intersection = test_context.Mock()
         ax_utilities_component_mock.is_empty_rect = test_context.Mock(return_value=False)
 
-        def mock_rect(x=0, y=0, width=100, height=50):
+        def mock_rect(x: int = 0, y: int = 0, width: int = 100, height: int = 50) -> MagicMock:
             rect = test_context.Mock()
             rect.x = x
             rect.y = y
@@ -102,7 +102,9 @@ class TestAXEventSynthesizer:
 
         return essential_modules
 
-    def _setup_successful_mouse_event_mocks(self, test_context, essential_modules) -> None:
+    def _setup_successful_mouse_event_mocks(
+        self, test_context: OrcaTestContext, essential_modules: dict[str, MagicMock]
+    ) -> None:
         """Helper method to set up mocks for successful mouse event completion."""
 
         ax_text_mock = essential_modules["orca.ax_text"].AXText
@@ -281,31 +283,32 @@ class TestAXEventSynthesizer:
     @pytest.mark.parametrize(
         "method_name,scroll_type",
         [
-            pytest.param("scroll_to_top_edge", "Atspi.ScrollType.TOP_EDGE", id="top_edge"),
-            pytest.param("scroll_to_top_left", "Atspi.ScrollType.TOP_LEFT", id="top_left"),
-            pytest.param("scroll_to_left_edge", "Atspi.ScrollType.LEFT_EDGE", id="left_edge"),
-            pytest.param("scroll_to_bottom_edge", "Atspi.ScrollType.BOTTOM_EDGE", id="bottom_edge"),
+            pytest.param("scroll_to_top_edge", Atspi.ScrollType.TOP_EDGE, id="top_edge"),
+            pytest.param("scroll_to_top_left", Atspi.ScrollType.TOP_LEFT, id="top_left"),
+            pytest.param("scroll_to_left_edge", Atspi.ScrollType.LEFT_EDGE, id="left_edge"),
+            pytest.param("scroll_to_bottom_edge", Atspi.ScrollType.BOTTOM_EDGE, id="bottom_edge"),
             pytest.param(
                 "scroll_to_bottom_right",
-                "Atspi.ScrollType.BOTTOM_RIGHT",
+                Atspi.ScrollType.BOTTOM_RIGHT,
                 id="bottom_right",
             ),
-            pytest.param("scroll_to_right_edge", "Atspi.ScrollType.RIGHT_EDGE", id="right_edge"),
+            pytest.param("scroll_to_right_edge", Atspi.ScrollType.RIGHT_EDGE, id="right_edge"),
         ],
     )
-    def test_scroll_direction_methods(self, test_context, method_name, scroll_type) -> None:
+    def test_scroll_direction_methods(
+        self, test_context: OrcaTestContext, method_name: str, scroll_type: Atspi.ScrollType
+    ) -> None:
         """Test all directional scroll methods call _scroll_to_location with correct type."""
 
         self._setup_dependencies(test_context)
         from orca.ax_event_synthesizer import AXEventSynthesizer
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        scroll_type_value = getattr(Atspi.ScrollType, scroll_type.split(".")[-1])
         mock_scroll = test_context.Mock()
         test_context.patch_object(AXEventSynthesizer, "_scroll_to_location", new=mock_scroll)
         method = getattr(AXEventSynthesizer, method_name)
         method(mock_accessible, 10, 20)
-        mock_scroll.assert_called_once_with(mock_accessible, scroll_type_value, 10, 20, None)
+        mock_scroll.assert_called_once_with(mock_accessible, scroll_type, 10, 20, None)
 
     def test_try_all_clickable_actions_success_on_first_action(
         self,
@@ -538,7 +541,7 @@ class TestAXEventSynthesizer:
 
         scroll_call_count = 0
 
-        def mock_scroll_into_view(_obj):
+        def mock_scroll_into_view(_obj: MagicMock) -> None:
             nonlocal scroll_call_count
             scroll_call_count += 1
 

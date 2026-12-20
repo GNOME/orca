@@ -476,7 +476,7 @@ def test_no_wrapping_when_disabled(web_landmarks: BrowserSession) -> None:
         session.orca.set("StructuralNavigator", "NavigationWraps", True)
 
 
-def _where_am_i(session: BrowserSession) -> tuple[list[str], list[tuple[int, str, str | None]]]:
+def _where_am_i(session: BrowserSession) -> tuple[list[str], list[helpers.BrailleLine]]:
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
     return helpers.capture(session)
 

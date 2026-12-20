@@ -98,6 +98,7 @@ def is_ready_title(title: str) -> bool:
 def prepare_window(pid: int) -> None:
     """Sizes and focuses the test window on Xvfb, which has no window manager."""
 
+    # pylint: disable-next=import-outside-toplevel
     from Xlib import X, display  # type: ignore[import-untyped]
 
     connection = display.Display()

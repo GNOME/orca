@@ -25,6 +25,7 @@
 # pylint: disable=too-many-branches
 # pylint: disable=too-many-nested-blocks
 
+# pylint: disable=too-many-locals
 """Generate GSettings schema XML files by parsing @gsetting decorators."""
 
 import argparse
@@ -167,12 +168,12 @@ def _resolve_imported_constant(
 
 def _extract_gsetting_decorators(
     tree: ast.Module, source_path: Path, parsed: dict[Path, ast.Module]
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Extract @gsetting decorator arguments from a parsed AST."""
 
     class_constants = _collect_class_constants(tree)
     imported = _imported_classes(tree, source_path)
-    settings: list[dict] = []
+    settings: list[dict[str, Any]] = []
     for node in ast.walk(tree):
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
@@ -190,8 +191,10 @@ def _extract_gsetting_decorators(
             else:
                 continue
 
-            setting: dict = {}
+            setting: dict[str, Any] = {}
             for keyword in decorator.keywords:
+                if keyword.arg is None:
+                    continue
                 if isinstance(keyword.value, ast.Constant):
                     setting[keyword.arg] = keyword.value.value
                 elif isinstance(keyword.value, ast.Name) and keyword.value.id in class_constants:
@@ -269,11 +272,11 @@ def _extract_gsettings_enums(tree: ast.Module) -> dict[str, dict[str, int]]:
 
 def _discover_schemas(
     src_dir: Path,
-) -> tuple[dict[str, str], list[dict], dict[str, dict[str, int]]]:
+) -> tuple[dict[str, str], list[dict[str, Any]], dict[str, dict[str, int]]]:
     """Scan source files for @gsettings_schema, @gsetting, and @gsettings_enum decorators."""
 
     schemas: dict[str, str] = {}
-    all_settings: list[dict] = []
+    all_settings: list[dict[str, Any]] = []
     all_enums: dict[str, dict[str, int]] = {}
 
     orca_dir = src_dir / "orca"

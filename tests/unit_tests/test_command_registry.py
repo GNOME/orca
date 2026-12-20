@@ -33,6 +33,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -457,17 +459,17 @@ class TestCommandRegistry:
             """Docstring for Screen."""
 
             @staticmethod
-            def get_windows_stacked():
+            def get_windows_stacked() -> list[MagicMock]:
                 """Docstring for get_windows_stacked."""
                 return []
 
             @staticmethod
-            def get_active_workspace():
+            def get_active_workspace() -> None:
                 """Docstring for get_active_workspace."""
                 return None
 
             @staticmethod
-            def connect(_fill1, _fill2):
+            def connect(_fill1: Any, _fill2: Any) -> None:
                 """Docstring for connect."""
                 return None
 
@@ -629,7 +631,7 @@ class TestCommandRegistry:
         controller_mock.register_decorated_module.return_value = None
         essential_modules["orca.dbus_service"].get_remote_controller.return_value = controller_mock
 
-        def passthrough_decorator(func):
+        def passthrough_decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             return func
 
         essential_modules["orca.dbus_service"].getter = passthrough_decorator

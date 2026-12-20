@@ -42,7 +42,9 @@ class TestAXDeviceManager:
     """Test AXDeviceManager class methods."""
 
     @staticmethod
-    def _frame(test_context: OrcaTestContext, filename: str, f_back=None):
+    def _frame(
+        test_context: OrcaTestContext, filename: str, f_back: MagicMock | None = None
+    ) -> MagicMock:
         """Return a lightweight frame mock for caller checks."""
 
         return test_context.Mock(

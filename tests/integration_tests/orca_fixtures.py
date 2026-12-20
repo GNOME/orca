@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-lines,too-many-locals
 """Session-scoped fixtures that own an Orca subprocess for integration tests."""
 
 from __future__ import annotations
@@ -654,6 +655,7 @@ def _notification_daemon(tmp_path_factory: pytest.TempPathFactory) -> Iterator[N
         pytest.skip("notify-send is not installed")
 
     sandbox_dir = tmp_path_factory.mktemp("orca-notifications")
+    # pylint: disable-next=consider-using-with
     process = subprocess.Popen([_NOTIFICATION_DAEMON], env=sandbox.build_sandbox_env(sandbox_dir))
     try:
         _wait_for_bus_name(process, "org.freedesktop.Notifications")
@@ -774,7 +776,7 @@ def _bus_name_has_owner(name: str) -> bool:
 
 
 def _wait_for_bus_name(
-    process: subprocess.Popen,
+    process: subprocess.Popen[bytes],
     name: str,
     timeout: float = 10.0,
     poll_interval: float = 0.05,
@@ -1010,7 +1012,7 @@ def _launch_subprocess(
     *,
     timeout: float = 30.0,
     poll_interval: float = 0.05,
-) -> Iterator[tuple[subprocess.Popen, Atspi.Accessible]]:
+) -> Iterator[tuple[subprocess.Popen[bytes], Atspi.Accessible]]:
     """Spawns argv, waits for its pid to appear in AT-SPI, yields (process, app_accessible)."""
 
     process = subprocess.Popen(argv, env=env)
@@ -1157,12 +1159,16 @@ def _run_browser_session(
             if not _font_is_installed(family):
                 pytest.skip(f"Font not installed: {family}")
         stylesheet = (_WEB_PAGES_DIR / "test_defaults.css").read_text(encoding="utf-8")
-        page_html, count = re.subn(
-            r"(<head\b[^>]*>)",
-            lambda match: (
+
+        def insert_defaults(match: re.Match[str]) -> str:
+            return (
                 f"{match[0]}\n<style>\n{stylesheet}</style>\n"
                 f"<script>const timeoutScale = {_TIMEOUT_SCALE:g};</script>\n"
-            ),
+            )
+
+        page_html, count = re.subn(
+            r"(<head\b[^>]*>)",
+            insert_defaults,
             source_page.read_text(encoding="utf-8"),
             count=1,
             flags=re.IGNORECASE,

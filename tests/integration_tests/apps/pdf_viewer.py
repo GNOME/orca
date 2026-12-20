@@ -31,13 +31,13 @@ gi.require_version("Gio", "2.0")
 from gi.repository import Gio
 
 VIEWERS = ("atril", "papers")
-_selected_viewer: str | None = None
+_selected_viewer: str | None = None  # pylint: disable=invalid-name
 
 
 def configure(viewer: str | None) -> None:
     """Selects the PDF viewer."""
 
-    global _selected_viewer  # noqa: PLW0603
+    global _selected_viewer  # noqa: PLW0603  # pylint: disable=global-statement
     _selected_viewer = viewer
 
 

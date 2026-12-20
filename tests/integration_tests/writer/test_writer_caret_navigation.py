@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments
 """Tests reading a LibreOffice Writer document."""
 
 from __future__ import annotations
@@ -55,8 +56,8 @@ def _check_key(
         assert brailled[-1].cursor_cell == cursor
 
 
-@pytest.fixture(params=("focus", "browse"))
-def writer_mode(writer: NativeAppSession, request: pytest.FixtureRequest) -> str:
+@pytest.fixture(params=("focus", "browse"), name="writer_mode")
+def _writer_mode(writer: NativeAppSession, request: pytest.FixtureRequest) -> str:
     """Switches Writer to the requested reading mode."""
 
     # Allow time for the release so the next Orca+A doesn't enable sticky focus mode.

@@ -50,17 +50,17 @@ def main() -> int:
             "The bread is on the table.\nPlease wash the apples.\nThe bowls are in the cupboard.",
         ),
     )
-    main = Gtk.Window(title="Notes", default_width=500, default_height=200)
-    main.connect("delete-event", lambda window, event: loop.quit())
+    notes_window = Gtk.Window(title="Notes", default_width=500, default_height=200)
+    notes_window.connect("delete-event", lambda window, event: loop.quit())
     listing = Gtk.ListBox()
-    main.add(listing)
+    notes_window.add(listing)
     for title, _text in notes:
         listing.add(Gtk.Label(label=title, xalign=0))
 
-    def open_note(_listing, row):
+    def open_note(_listing: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
         title, text = notes[row.get_index()]
         window = Gtk.Window(title=title, default_width=500, default_height=200)
-        window.set_transient_for(main)
+        window.set_transient_for(notes_window)
         document = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         document.get_accessible().set_role(Atk.Role.DOCUMENT_TEXT)
         view = Gtk.TextView(editable=False)
@@ -70,13 +70,13 @@ def main() -> int:
         document.add(view)
         window.add(document)
 
-        def close_note(window, _event=None):
+        def close_note(window: Gtk.Window, _event: Gdk.Event | None = None) -> bool:
             window.destroy()
-            main.present()
+            notes_window.present()
             row.grab_focus()
             return True
 
-        def on_key(_widget, event):
+        def on_key(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
             if event.keyval == Gdk.KEY_Escape:
                 return close_note(window)
             return False
@@ -88,8 +88,8 @@ def main() -> int:
         view.grab_focus()
 
     listing.connect("row-activated", open_note)
-    main.show_all()
-    main.present()
+    notes_window.show_all()
+    notes_window.present()
     listing.get_row_at_index(0).grab_focus()
     loop.run()
     return 0

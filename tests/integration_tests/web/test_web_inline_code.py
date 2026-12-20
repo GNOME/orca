@@ -75,7 +75,9 @@ _LINES = [
 ]
 
 
-def _set_announcements(session: BrowserSession, inline: bool, blocks: bool, *, say_all=False):
+def _set_announcements(
+    session: BrowserSession, inline: bool, blocks: bool, *, say_all: bool = False
+) -> None:
     helpers.reset_web_state(session)
     presenter = "SayAllPresenter" if say_all else "SpeechPresenter"
     other = "SpeechPresenter" if say_all else "SayAllPresenter"
@@ -109,7 +111,9 @@ def _say_all_speech(inline: bool, blocks: bool) -> list[str]:
 @pytest.mark.native_app
 @pytest.mark.parametrize("inline", [False, True])
 @pytest.mark.parametrize("blocks", [False, True])
-def test_inline_code_line_navigation(web_inline_code: BrowserSession, inline: bool, blocks: bool):
+def test_inline_code_line_navigation(
+    web_inline_code: BrowserSession, inline: bool, blocks: bool
+) -> None:
     """Inline settings preserve block announcements and braille in both directions."""
 
     session = web_inline_code
@@ -137,7 +141,7 @@ def test_inline_code_line_navigation(web_inline_code: BrowserSession, inline: bo
 @pytest.mark.parametrize("style", ["line", "sentence"])
 def test_inline_code_say_all(
     web_inline_code: BrowserSession, inline: bool, blocks: bool, style: str
-):
+) -> None:
     """Both Say All styles use their independent inline and block settings."""
 
     session = web_inline_code
@@ -155,7 +159,7 @@ def test_inline_code_say_all(
 )
 def test_inline_code_character_navigation(
     web_inline_code: BrowserSession, inline: bool, line: int, text: str
-):
+) -> None:
     """Character navigation speaks just the character, as with other inline markup."""
 
     session = web_inline_code
@@ -174,7 +178,7 @@ def test_inline_code_character_navigation(
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("inline", [False, True])
-def test_inline_code_word_navigation(web_inline_code: BrowserSession, inline: bool):
+def test_inline_code_word_navigation(web_inline_code: BrowserSession, inline: bool) -> None:
     """Forward and backward word navigation presents inline code independently of blocks."""
 
     session = web_inline_code
@@ -198,7 +202,7 @@ def test_inline_code_word_navigation(web_inline_code: BrowserSession, inline: bo
 
 
 @pytest.mark.native_app
-def test_inline_code_only_displayed_text(web_inline_code: BrowserSession):
+def test_inline_code_only_displayed_text(web_inline_code: BrowserSession) -> None:
     """Only-speak-displayed-text suppresses inline boundary announcements."""
 
     session = web_inline_code

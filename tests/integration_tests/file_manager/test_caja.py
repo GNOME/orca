@@ -247,7 +247,8 @@ def test_control_space_selection(caja: FileManagerSession) -> None:
         pytest.param(
             "icon",
             marks=pytest.mark.xfail(
-                reason="Icons lack SELECTED state: https://github.com/mate-desktop/caja/issues/1921",
+                reason="Icons lack SELECTED state: "
+                "https://github.com/mate-desktop/caja/issues/1921",
                 raises=AssertionError,
                 strict=False,
             ),

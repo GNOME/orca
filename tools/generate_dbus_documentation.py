@@ -21,12 +21,25 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-branches,too-many-locals,too-many-return-statements
+# pylint: disable=too-many-statements
 """Generate markdown documentation for Orca's D-Bus remote controller."""
+
+from __future__ import annotations
 
 import ast
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+_Function = ast.FunctionDef | ast.AsyncFunctionDef
+_Commands = list[tuple[str, str]]
+_Method = tuple[str, str, list[tuple[str, str]], str]
+_Properties = dict[str, tuple[str, str]]
 
 SERVICE_NAME = "org.gnome.Orca1.Service"
 SERVICE_PATH = "/org/gnome/Orca1/Service"
@@ -48,7 +61,7 @@ _BUILTIN_DBUS_SIGNATURE = {
 }
 
 
-def _decorator_kind(decorator):
+def _decorator_kind(decorator: ast.expr) -> str | None:
     """Returns the @dbus_service.X kind of a decorator node, or None."""
 
     if isinstance(decorator, ast.Attribute) and isinstance(decorator.value, ast.Name):
@@ -57,7 +70,7 @@ def _decorator_kind(decorator):
     return None
 
 
-def _classify_method(func_node):
+def _classify_method(func_node: _Function) -> str | None:
     """Returns the kind for a function with a @dbus_service.X decorator, or None."""
 
     kind = None
@@ -70,25 +83,25 @@ def _classify_method(func_node):
     return kind
 
 
-def _camelize(snake):
+def _camelize(snake: str) -> str:
     """Returns the CamelCase form of a snake_case name."""
 
     return "".join(word.capitalize() for word in snake.split("_"))
 
 
-def _strip_property_prefix(name):
+def _strip_property_prefix(name: str) -> str:
     """Drops a leading get_ or set_ used to derive a property name."""
 
     return name[4:] if name.startswith(("get_", "set_")) else name
 
 
-def _annotation_str(node):
+def _annotation_str(node: ast.expr | None) -> str:
     """Renders an AST annotation node as Python source, or '' if absent."""
 
     return ast.unparse(node) if node is not None else ""
 
 
-def _dbus_signature(annotation):
+def _dbus_signature(annotation: str) -> str:
     """Converts a Python annotation string (e.g. list[str]) to its D-Bus signature."""
 
     if not annotation:
@@ -100,7 +113,7 @@ def _dbus_signature(annotation):
     return _signature_from_node(tree.body)
 
 
-def _signature_from_node(node):
+def _signature_from_node(node: ast.expr) -> str:
     """Walks an AST type expression and returns a D-Bus signature, or '' if unmappable."""
 
     if isinstance(node, ast.Name):
@@ -127,7 +140,7 @@ def _signature_from_node(node):
     return ""
 
 
-def _user_facing_args(func_node):
+def _user_facing_args(func_node: _Function) -> Iterator[tuple[str, str]]:
     """Yields (name, annotation_str) for non-reserved positional args (notify_user kept)."""
 
     for arg in list(func_node.args.posonlyargs) + list(func_node.args.args):
@@ -136,7 +149,7 @@ def _user_facing_args(func_node):
         yield arg.arg, _annotation_str(arg.annotation)
 
 
-def _value_annotation(setter_node):
+def _value_annotation(setter_node: _Function) -> str:
     """Returns the annotation string of a setter's value parameter."""
 
     for arg in list(setter_node.args.posonlyargs) + list(setter_node.args.args):
@@ -146,7 +159,9 @@ def _value_annotation(setter_node):
     return ""
 
 
-def _module_members(class_node):
+def _module_members(
+    class_node: ast.ClassDef,
+) -> tuple[_Commands, list[_Method], _Properties, _Properties]:
     """Returns (commands, parameterized, getters, setters) for one class."""
 
     commands = []
@@ -178,7 +193,9 @@ def _module_members(class_node):
     return commands, parameterized, getters, setters
 
 
-def find_modules(orca_src_dir):
+def find_modules(
+    orca_src_dir: str,
+) -> Iterator[tuple[str, _Commands, list[_Method], _Properties, _Properties]]:
     """Yields (class_name, commands, parameterized, getters, setters) per D-Bus module."""
 
     for path in sorted(Path(orca_src_dir).glob("*.py")):
@@ -194,7 +211,7 @@ def find_modules(orca_src_dir):
                 yield (node.name, *members)
 
 
-def _is_service_interface_class(class_node):
+def _is_service_interface_class(class_node: ast.ClassDef) -> bool:
     """Returns True if class_node is decorated with @dbus_interface('org.gnome.Orca1.Service')."""
 
     for decorator in class_node.decorator_list:
@@ -208,7 +225,7 @@ def _is_service_interface_class(class_node):
     return False
 
 
-def _uses_meta_protocol(orca_src_dir):
+def _uses_meta_protocol(orca_src_dir: str) -> bool:
     """Returns True if the meta-protocol marker class is present in dbus_service.py."""
 
     path = Path(orca_src_dir) / DBUS_SERVICE_FILE
@@ -219,7 +236,7 @@ def _uses_meta_protocol(orca_src_dir):
     )
 
 
-def find_service_methods(orca_src_dir):
+def find_service_methods(orca_src_dir: str) -> list[_Method]:
     """Returns sorted (name, description, [(arg, ann), ...], ret) for the service interface."""
 
     path = Path(orca_src_dir) / DBUS_SERVICE_FILE
@@ -242,7 +259,7 @@ def find_service_methods(orca_src_dir):
     return out
 
 
-def _generalize_doc_for_readwrite(doc):
+def _generalize_doc_for_readwrite(doc: str) -> str:
     """Rewrites a getter-style or setter-style docstring to cover both read and write."""
 
     if doc.startswith("Returns "):
@@ -252,7 +269,7 @@ def _generalize_doc_for_readwrite(doc):
     return doc
 
 
-def _format_signature(args):
+def _format_signature(args: list[tuple[str, str]]) -> str:
     """Renders an argument list as a markdown-formatted signature using D-Bus types."""
 
     parts = []
@@ -262,7 +279,7 @@ def _format_signature(args):
     return ", ".join(parts)
 
 
-def _format_service_section(methods, *, meta_protocol):
+def _format_service_section(methods: list[_Method], *, meta_protocol: bool) -> str:
     lines = [
         "## Service-Level Commands",
         "",
@@ -283,7 +300,15 @@ def _format_service_section(methods, *, meta_protocol):
     return "\n".join(lines)
 
 
-def _format_module_section(name, commands, parameterized, getters, setters, *, meta_protocol):
+def _format_module_section(
+    name: str,
+    commands: _Commands,
+    parameterized: list[_Method],
+    getters: _Properties,
+    setters: _Properties,
+    *,
+    meta_protocol: bool,
+) -> str:
     object_path = f"{SERVICE_PATH}/{name}"
     lines = [
         f"### {name}",
@@ -396,7 +421,7 @@ def _format_module_section(name, commands, parameterized, getters, setters, *, m
     return "\n".join(lines)
 
 
-def generate_documentation(orca_src_dir):
+def generate_documentation(orca_src_dir: str) -> str:
     """Walks the source tree and renders the service interface plus each registered module."""
 
     meta_protocol = _uses_meta_protocol(orca_src_dir)
@@ -446,7 +471,7 @@ def generate_documentation(orca_src_dir):
     return "\n".join(sections)
 
 
-def main():
+def main() -> int:
     """Main entry point."""
 
     script_dir = os.path.dirname(os.path.abspath(__file__))

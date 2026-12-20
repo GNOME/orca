@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-statements
 """Tests presentation of ARIA tabs in web content."""
 
 from __future__ import annotations

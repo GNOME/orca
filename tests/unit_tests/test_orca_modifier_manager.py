@@ -38,6 +38,7 @@ from unittest.mock import call
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -131,7 +132,7 @@ class TestOrcaModifierManager:
     def test_on_device_changed(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test OrcaModifierManager._on_device_changed."""
 
@@ -227,8 +228,8 @@ class TestOrcaModifierManager:
     )
     def test_is_orca_modifier(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test OrcaModifierManager.is_orca_modifier."""
 
@@ -305,8 +306,8 @@ class TestOrcaModifierManager:
     )
     def test_is_modifier_grabbed(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test OrcaModifierManager.is_modifier_grabbed."""
 
@@ -333,9 +334,9 @@ class TestOrcaModifierManager:
     )
     def test_add_grabs_for_orca_modifiers(
         self,
-        test_context,
-        orca_modifier_keys,
-        expected_calls,
+        test_context: OrcaTestContext,
+        orca_modifier_keys: list[str],
+        expected_calls: list[str],
     ) -> None:
         """Test OrcaModifierManager.add_grabs_for_orca_modifiers."""
 
@@ -367,9 +368,9 @@ class TestOrcaModifierManager:
     )
     def test_remove_grabs_for_orca_modifiers(
         self,
-        test_context,
-        orca_modifier_keys,
-        expected_calls,
+        test_context: OrcaTestContext,
+        orca_modifier_keys: list[str],
+        expected_calls: list[str],
     ) -> None:
         """Test OrcaModifierManager.remove_grabs_for_orca_modifiers."""
 
@@ -398,7 +399,7 @@ class TestOrcaModifierManager:
     )
     def test_add_modifier_grab(
         self,
-        test_context,
+        test_context: OrcaTestContext,
         scenario: str,
         has_existing: bool,
         grab_result: int | None,
@@ -456,7 +457,7 @@ class TestOrcaModifierManager:
     )
     def test_remove_modifier_grab(
         self,
-        test_context,
+        test_context: OrcaTestContext,
         has_grabbed: bool,
         expects_call: bool,
     ) -> None:
@@ -494,9 +495,9 @@ class TestOrcaModifierManager:
     )
     def test_toggle_modifier(
         self,
-        test_context,
-        keyval_name,
-        expected_method,
+        test_context: OrcaTestContext,
+        keyval_name: str,
+        expected_method: str,
     ) -> None:
         """Test OrcaModifierManager.toggle_modifier."""
 
@@ -524,9 +525,9 @@ class TestOrcaModifierManager:
     def test_toggle_modifier_grab(
         self,
         test_context: OrcaTestContext,
-        is_pressed_key,
-        expects_remove_call,
-        expects_timeout_calls,
+        is_pressed_key: bool,
+        expects_remove_call: bool,
+        expects_timeout_calls: int,
     ) -> None:
         """Test OrcaModifierManager._toggle_modifier_grab with pressed and released keys."""
         self._setup_dependencies(test_context)
@@ -586,10 +587,10 @@ class TestOrcaModifierManager:
     )
     def test_toggle_modifier_lock(
         self,
-        test_context,
-        keyval_name,
-        is_pressed,
-        expected_modifier,
+        test_context: OrcaTestContext,
+        keyval_name: str,
+        is_pressed: bool,
+        expected_modifier: int | None,
     ) -> None:
         """Test OrcaModifierManager._toggle_modifier_lock."""
 
@@ -665,11 +666,11 @@ class TestOrcaModifierManager:
     )
     def test_create_orca_xmodmap(
         self,
-        test_context,
-        caps_lock_orca,
-        shift_lock_orca,
-        caps_cleared,
-        expected_calls,
+        test_context: OrcaTestContext,
+        caps_lock_orca: bool,
+        shift_lock_orca: bool,
+        caps_cleared: bool,
+        expected_calls: list[tuple[str, bool]],
     ) -> None:
         """Test OrcaModifierManager._create_orca_xmodmap."""
 
@@ -707,8 +708,8 @@ class TestOrcaModifierManager:
     def test_unset_orca_modifiers(
         self,
         test_context: OrcaTestContext,
-        has_xmodmap,
-        expects_popen_call,
+        has_xmodmap: bool,
+        expects_popen_call: bool,
     ) -> None:
         """Test OrcaModifierManager.unset_orca_modifiers with and without xmodmap."""
         self._setup_dependencies(test_context)
@@ -792,10 +793,10 @@ class TestOrcaModifierManager:
     def test_set_caps_lock_as_orca_modifier(
         self,
         test_context: OrcaTestContext,
-        enable,
-        xmodmap_content,
-        expects_popen_call,
-        expected_content,
+        enable: bool,
+        xmodmap_content: str,
+        expects_popen_call: bool,
+        expected_content: bytes | None,
     ) -> None:
         """Test OrcaModifierManager.set_caps_lock_as_orca_modifier with various scenarios."""
         self._setup_dependencies(test_context)

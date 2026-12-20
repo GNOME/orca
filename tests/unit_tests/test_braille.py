@@ -300,7 +300,7 @@ class TestBrailleLineRanges:
         api = test_context.Mock()
         api.readKey.side_effect = [39, 40, None]
         api.expandKeyCode.side_effect = lambda key: {"argument": key - 1}
-        events = []
+        events: list[dict[str, int]] = []
         test_context.patch_object(braille._STATE, "brlapi", new=api)
         test_context.patch_object(braille._STATE, "callback", new=events.append)
 

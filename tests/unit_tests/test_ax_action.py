@@ -34,6 +34,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -93,7 +94,7 @@ class TestAXAction:
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
 
-        def raise_glib_error(_obj) -> None:
+        def raise_glib_error(_obj: MagicMock) -> None:
             raise GLib.GError("Test n actions error")
 
         test_context.patch_object(AXObject, "supports_action", return_value=True)
@@ -125,7 +126,9 @@ class TestAXAction:
         ],
         ids=lambda case: case["id"],
     )
-    def test_normalize_action_name(self, case: dict, test_context) -> None:
+    def test_normalize_action_name(
+        self, case: dict[str, str], test_context: OrcaTestContext
+    ) -> None:
         """Test AXAction.normalize_action_name with various inputs."""
 
         self._setup_dependencies(test_context)
@@ -167,7 +170,7 @@ class TestAXAction:
     def test_get_action_name(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXAction.get_action_name with various scenarios."""
 
@@ -229,7 +232,7 @@ class TestAXAction:
     def test_get_action_description(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXAction.get_action_description with various scenarios."""
 
@@ -303,7 +306,7 @@ class TestAXAction:
     def test_get_action_key_binding(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXAction.get_action_key_binding with various scenarios."""
 

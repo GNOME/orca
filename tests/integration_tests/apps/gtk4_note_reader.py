@@ -49,17 +49,17 @@ def main() -> int:
             "The bread is on the table.\nPlease wash the apples.\nThe bowls are in the cupboard.",
         ),
     )
-    main = Gtk.Window(title="Notes", default_width=500, default_height=200)
-    main.connect("close-request", lambda window: loop.quit())
+    notes_window = Gtk.Window(title="Notes", default_width=500, default_height=200)
+    notes_window.connect("close-request", lambda window: loop.quit())
     listing = Gtk.ListBox()
-    main.set_child(listing)
+    notes_window.set_child(listing)
     for title, _text in notes:
         listing.append(Gtk.Label(label=title, xalign=0))
 
-    def open_note(_listing, row):
+    def open_note(_listing: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
         title, text = notes[row.get_index()]
         window = Gtk.Window(title=title, default_width=500, default_height=200)
-        window.set_transient_for(main)
+        window.set_transient_for(notes_window)
         document = Gtk.Box(
             orientation=Gtk.Orientation.VERTICAL, accessible_role=Gtk.AccessibleRole.DOCUMENT
         )
@@ -70,13 +70,15 @@ def main() -> int:
         document.append(view)
         window.set_child(document)
 
-        def close_note(window):
+        def close_note(window: Gtk.Window) -> bool:
             window.destroy()
-            main.present()
+            notes_window.present()
             row.grab_focus()
             return True
 
-        def on_key(_controller, key, _code, _modifiers):
+        def on_key(
+            _controller: Gtk.EventControllerKey, key: int, _code: int, _modifiers: Gdk.ModifierType
+        ) -> bool:
             if key == Gdk.KEY_Escape:
                 return close_note(window)
             return False
@@ -89,7 +91,7 @@ def main() -> int:
         view.grab_focus()
 
     listing.connect("row-activated", open_note)
-    main.present()
+    notes_window.present()
     listing.get_row_at_index(0).grab_focus()
     loop.run()
     return 0

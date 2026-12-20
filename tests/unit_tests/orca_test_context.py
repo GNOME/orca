@@ -32,6 +32,7 @@ gi.require_version("Gio", "2.0")
 from gi.repository import Atspi, Gio, GLib  # pylint: disable=wrong-import-position
 
 if TYPE_CHECKING:
+    from types import TracebackType
     from unittest.mock import MagicMock
 
     from _pytest.monkeypatch import MonkeyPatch
@@ -41,7 +42,7 @@ if TYPE_CHECKING:
 class OrcaTestContext:
     """Test isolation framework for Orca tests."""
 
-    def __init__(self, mocker: MockerFixture, monkeypatch: MonkeyPatch):
+    def __init__(self, mocker: MockerFixture, monkeypatch: MonkeyPatch) -> None:
         """Initialize the test context."""
 
         self.mocker: MockerFixture = mocker
@@ -49,17 +50,17 @@ class OrcaTestContext:
         self.patches: dict[str, Any] = {}
         self.mocks: dict[str, MagicMock] = {}
 
-    def patch(self, target: str, **kwargs) -> MagicMock:
+    def patch(self, target: str, **kwargs: Any) -> MagicMock:
         """Convenience method for creating patches."""
 
         return self.mocker.patch(target, **kwargs)
 
-    def patch_object(self, target: object, attribute: str, **kwargs) -> MagicMock:
+    def patch_object(self, target: object, attribute: str, **kwargs: Any) -> MagicMock:
         """Convenience method for patching object attributes."""
 
         return self.mocker.patch.object(target, attribute, **kwargs)
 
-    def Mock(self, **kwargs) -> MagicMock:  # pylint: disable=invalid-name
+    def Mock(self, **kwargs: Any) -> MagicMock:  # pylint: disable=invalid-name
         """Convenience method for creating Mock objects."""
 
         return self.mocker.Mock(**kwargs)
@@ -299,7 +300,12 @@ class OrcaTestContext:
 
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         """Exit the test context and clean up all patches."""
 
         for patch_obj in self.patches.values():

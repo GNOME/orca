@@ -31,6 +31,8 @@
 
 """Unit tests for event_utilities.py event-related utilities."""
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
 
 import gi
@@ -40,7 +42,10 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
+
+    from orca.event_utilities import EventUtilities
 
     from .orca_test_context import OrcaTestContext
 
@@ -55,19 +60,23 @@ _STATE_NAMESPACE_ATTRIBUTES = {
 }
 
 
-def _get_state_cache(event_utilities, change_type: str) -> str:
+def _get_state_cache(event_utilities: type[EventUtilities], change_type: str) -> str:
     """Returns the cache namespace for a presentable state change."""
 
     return getattr(event_utilities._CACHE, _STATE_NAMESPACE_ATTRIBUTES[change_type])
 
 
-def _set_last_known_state(event_utilities, change_type: str, obj, state: bool) -> None:
+def _set_last_known_state(
+    event_utilities: type[EventUtilities], change_type: str, obj: MagicMock, state: bool
+) -> None:
     """Stores a last-known state in EventUtilities's cache."""
 
     event_utilities._CACHE.set_state(_get_state_cache(event_utilities, change_type), obj, state)
 
 
-def _get_last_known_state(event_utilities, change_type: str, obj) -> bool | None:
+def _get_last_known_state(
+    event_utilities: type[EventUtilities], change_type: str, obj: MagicMock
+) -> bool | None:
     """Returns a last-known state from EventUtilities's cache."""
 
     return event_utilities._CACHE.get_state(_get_state_cache(event_utilities, change_type), obj)
@@ -77,7 +86,7 @@ def _get_last_known_state(event_utilities, change_type: str, obj) -> bool | None
 class TestEventUtilities:
     """Test event-related methods."""
 
-    def _setup_dependencies(self, test_context: "OrcaTestContext") -> "dict[str, MagicMock]":
+    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Set up dependencies for event_utilities testing."""
 
         additional_modules = [
@@ -243,18 +252,18 @@ class TestEventUtilities:
             (False, False, True, False, Atspi.Role.COMBO_BOX, False),
             (True, True, False, False, Atspi.Role.COMBO_BOX, False),
             (True, True, True, True, Atspi.Role.COMBO_BOX, False),
-            (True, True, True, False, Atspi.Role.PUSH_BUTTON, False),
+            (True, True, True, False, Atspi.Role.BUTTON, False),
         ],
     )
     def test_selection_change_from_hidden_combo_box_menu(
         self,
-        test_context,
-        parent_is_focus,
-        parent_focused,
-        parent_visible,
-        parent_expanded,
-        parent_role,
-        expected,
+        test_context: OrcaTestContext,
+        parent_is_focus: bool,
+        parent_focused: bool,
+        parent_visible: bool,
+        parent_expanded: bool,
+        parent_role: Atspi.Role,
+        expected: bool,
     ) -> None:
         """Presents a collapsed combo box's change without requiring visible options."""
 
@@ -308,7 +317,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_expanded_change(self, test_context, case: dict):
+    def test_is_presentable_expanded_change(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test EventUtilities.is_presentable_expanded_change."""
 
         self._setup_dependencies(test_context)
@@ -329,7 +340,7 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_expanded_change(mock_event)
         assert result is case["expected_result"]
 
-    def test_get_text_event_reason_with_cached_reason(self, test_context):
+    def test_get_text_event_reason_with_cached_reason(self, test_context: OrcaTestContext) -> None:
         """Test EventUtilities.get_text_event_reason with cached reason."""
 
         self._setup_dependencies(test_context)
@@ -362,7 +373,9 @@ class TestEventUtilities:
             ("", False),
         ],
     )
-    def test_is_terminal_escape_sequence(self, test_context, string, expected):
+    def test_is_terminal_escape_sequence(
+        self, test_context: OrcaTestContext, string: str, expected: bool
+    ) -> None:
         """Test EventUtilities._is_terminal_escape_sequence."""
 
         self._setup_dependencies(test_context)
@@ -406,7 +419,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_change_basic_scenarios(self, test_context, case: dict):
+    def test_is_presentable_change_basic_scenarios(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test EventUtilities.is_presentable_*_change methods with basic scenarios."""
 
         self._setup_dependencies(test_context)
@@ -456,7 +471,9 @@ class TestEventUtilities:
         result = method(mock_event)
         assert result is case["expected_result"]
 
-    def test_is_presentable_invalid_entry_change_same_state(self, test_context):
+    def test_is_presentable_invalid_entry_change_same_state(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test EventUtilities.is_presentable_invalid_entry_change when the state did not change."""
 
         self._setup_dependencies(test_context)
@@ -472,7 +489,7 @@ class TestEventUtilities:
 
         assert EventUtilities.is_presentable_invalid_entry_change(mock_event) is False
 
-    def test_save_object_info_for_events_with_object(self, test_context):
+    def test_save_object_info_for_events_with_object(self, test_context: OrcaTestContext) -> None:
         """Test EventUtilities.save_object_info_for_events with valid object."""
 
         self._setup_dependencies(test_context)
@@ -543,7 +560,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_text_event_reason_method_dispatch(self, test_context, case: dict):
+    def test_get_text_event_reason_method_dispatch(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test EventUtilities.get_text_event_reason dispatches correctly."""
 
         self._setup_dependencies(test_context)
@@ -564,7 +583,9 @@ class TestEventUtilities:
         assert result == expected_reason
         assert EventUtilities._CACHE.get_text_event_reason(mock_event) == expected_reason
 
-    def test_is_presentable_active_descendant_change_with_focused_source(self, test_context):
+    def test_is_presentable_active_descendant_change_with_focused_source(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test EventUtilities.is_presentable_active_descendant_change with focused source."""
 
         self._setup_dependencies(test_context)
@@ -594,7 +615,9 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_active_descendant_change(mock_event)
         assert result is True
 
-    def test_is_presentable_checked_change_with_focus_checking(self, test_context):
+    def test_is_presentable_checked_change_with_focus_checking(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test EventUtilities.is_presentable_checked_change with focus scenarios."""
 
         self._setup_dependencies(test_context)
@@ -637,7 +660,9 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_checked_change(mock_event)
         assert result is True
 
-    def test_is_presentable_description_change_with_focus_scenarios(self, test_context):
+    def test_is_presentable_description_change_with_focus_scenarios(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test EventUtilities.is_presentable_description_change with focus scenarios."""
 
         self._setup_dependencies(test_context)
@@ -669,7 +694,9 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_description_change(mock_event)
         assert result is True
 
-    def test_is_presentable_indeterminate_change_focus_check(self, test_context):
+    def test_is_presentable_indeterminate_change_focus_check(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test EventUtilities.is_presentable_indeterminate_change with focus check."""
 
         self._setup_dependencies(test_context)
@@ -692,7 +719,7 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_indeterminate_change(mock_event)
         assert result is True
 
-    def test_is_presentable_name_change_with_frame(self, test_context):
+    def test_is_presentable_name_change_with_frame(self, test_context: OrcaTestContext) -> None:
         """Test EventUtilities.is_presentable_name_change with frame scenarios."""
 
         self._setup_dependencies(test_context)
@@ -734,7 +761,9 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_name_change(mock_event)
         assert result is False
 
-    def test_is_presentable_text_event_editable_scenarios(self, test_context):
+    def test_is_presentable_text_event_editable_scenarios(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test EventUtilities._is_presentable_text_event with editable scenarios."""
 
         self._setup_dependencies(test_context)
@@ -853,7 +882,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_caret_moved_event_reason_consolidated(self, test_context, case: dict):
+    def test_get_caret_moved_event_reason_consolidated(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test EventUtilities._get_caret_moved_event_reason with various scenarios."""
 
         self._setup_dependencies(test_context)
@@ -980,8 +1011,8 @@ class TestEventUtilities:
     )
     def test_get_text_insertion_event_reason_input_scenarios(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test _get_text_insertion_event_reason with various input scenarios."""
 
@@ -1075,7 +1106,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_text_deletion_event_reason_caret_navigation(self, test_context, case):
+    def test_get_text_deletion_event_reason_caret_navigation(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test _get_text_deletion_event_reason for deletions which follow caret navigation."""
 
         self._setup_dependencies(test_context)
@@ -1237,7 +1270,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_text_insertion_event_reason_caret_navigation(self, test_context, case):
+    def test_get_text_insertion_event_reason_caret_navigation(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test _get_text_insertion_event_reason for insertions which follow caret navigation."""
 
         self._setup_dependencies(test_context)
@@ -1303,7 +1338,9 @@ class TestEventUtilities:
         result = EventUtilities._get_text_insertion_event_reason(mock_event)
         assert result == getattr(TextEventReason, case["expected"])
 
-    def test_manager_clear_cache_now_clears_event_cache(self, test_context):
+    def test_manager_clear_cache_now_clears_event_cache(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test routine manager clearing removes cached event values."""
 
         self._setup_dependencies(test_context)
@@ -1344,7 +1381,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_active_descendant_change_edge_cases(self, test_context, case: dict):
+    def test_is_presentable_active_descendant_change_edge_cases(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test is_presentable_active_descendant_change edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1394,7 +1433,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_checked_change_edge_cases(self, test_context, case: dict):
+    def test_is_presentable_checked_change_edge_cases(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test is_presentable_checked_change edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1446,7 +1487,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_description_change_edge_cases(self, test_context, case: dict):
+    def test_is_presentable_description_change_edge_cases(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test is_presentable_description_change edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1532,7 +1575,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_expanded_change_edge_cases(self, test_context, case: dict):
+    def test_is_presentable_expanded_change_edge_cases(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test is_presentable_expanded_change edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1594,7 +1639,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_simple_change_edge_cases(self, test_context, case: dict) -> None:
+    def test_is_presentable_simple_change_edge_cases(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test simple presentable change edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1619,7 +1666,7 @@ class TestEventUtilities:
         result = getattr(EventUtilities, method_name)(mock_event)
         assert result is case["expected_result"]
 
-    def test_is_presentable_name_change_edge_cases(self, test_context):
+    def test_is_presentable_name_change_edge_cases(self, test_context: OrcaTestContext) -> None:
         """Test is_presentable_name_change edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1686,7 +1733,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_presentable_state_change_edge_cases(self, test_context, case: dict) -> None:
+    def test_is_presentable_state_change_edge_cases(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test presentable state change edge cases not from focus."""
 
         self._setup_dependencies(test_context)
@@ -1711,7 +1760,7 @@ class TestEventUtilities:
         result = getattr(EventUtilities, method_name)(mock_event)
         assert result is case["expected_result"]
 
-    def test_is_presentable_text_event_edge_cases(self, test_context):
+    def test_is_presentable_text_event_edge_cases(self, test_context: OrcaTestContext) -> None:
         """Test _is_presentable_text_event edge cases."""
 
         self._setup_dependencies(test_context)
@@ -1744,7 +1793,9 @@ class TestEventUtilities:
         result = EventUtilities._is_presentable_text_event(mock_event)
         assert result is True
 
-    def test_ignore_name_changes_for_cleared_by_manager_clear_cache_now(self, test_context):
+    def test_ignore_name_changes_for_cleared_by_manager_clear_cache_now(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test routine manager clearing removes ignored name-change sources."""
 
         self._setup_dependencies(test_context)
@@ -1761,8 +1812,8 @@ class TestEventUtilities:
 
     def test_is_presentable_name_change_returns_false_when_source_in_ignore_list(
         self,
-        test_context,
-    ):
+        test_context: OrcaTestContext,
+    ) -> None:
         """Test is_presentable_name_change returns False when source is in ignore list."""
 
         self._setup_dependencies(test_context)
@@ -1779,7 +1830,9 @@ class TestEventUtilities:
         result = EventUtilities.is_presentable_name_change(mock_event)
         assert result is False
 
-    def test_is_presentable_name_change_list_item_with_progress_bar(self, test_context):
+    def test_is_presentable_name_change_list_item_with_progress_bar(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test is_presentable_name_change returns False for list item with progress bar."""
 
         self._setup_dependencies(test_context)
@@ -1814,7 +1867,9 @@ class TestEventUtilities:
         assert result is False
         assert EventUtilities._CACHE.is_ignoring_name_changes_for(mock_source) is True
 
-    def test_is_presentable_name_change_list_item_without_progress_bar(self, test_context):
+    def test_is_presentable_name_change_list_item_without_progress_bar(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test is_presentable_name_change returns True for list item without progress bar."""
 
         self._setup_dependencies(test_context)
@@ -1846,7 +1901,9 @@ class TestEventUtilities:
         assert result is True
         assert EventUtilities._CACHE.is_ignoring_name_changes_for(mock_source) is False
 
-    def test_is_presentable_name_change_subsequent_calls_ignored(self, test_context):
+    def test_is_presentable_name_change_subsequent_calls_ignored(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test that subsequent name changes are ignored after source added to ignore list."""
 
         self._setup_dependencies(test_context)
@@ -1961,7 +2018,9 @@ class TestEventUtilities:
         ],
         ids=lambda case: case["id"],
     )
-    def test_strings_are_redundant(self, test_context, case: dict):
+    def test_strings_are_redundant(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test EventUtilities._strings_are_redundant."""
 
         self._setup_dependencies(test_context)
@@ -1970,7 +2029,7 @@ class TestEventUtilities:
         result = EventUtilities._strings_are_redundant(case["str1"], case["str2"])
         assert result is case["expected"]
 
-    def test_strings_are_redundant_custom_threshold(self, test_context):
+    def test_strings_are_redundant_custom_threshold(self, test_context: OrcaTestContext) -> None:
         """Test EventUtilities._strings_are_redundant with custom threshold."""
 
         self._setup_dependencies(test_context)

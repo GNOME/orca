@@ -86,7 +86,7 @@ def _move(writer: NativeAppSession, key: int, *modifiers: int) -> tuple[list[str
     return spoken, brailled[-1].full
 
 
-def _lines(writer: NativeAppSession) -> list[tuple[list[str], str, str]]:
+def _lines(writer: NativeAppSession) -> list[tuple[list[str], str, str | None]]:
     result = []
     for _ in range(6):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
@@ -96,7 +96,7 @@ def _lines(writer: NativeAppSession) -> list[tuple[list[str], str, str]]:
     return result
 
 
-def _braille_lines(writer: NativeAppSession) -> list[tuple[str, str]]:
+def _braille_lines(writer: NativeAppSession) -> list[tuple[str, str | None]]:
     return [(full, mask) for _spoken, full, mask in _lines(writer)]
 
 
@@ -119,7 +119,7 @@ _BRAILLE_LINES = [
 
 def _with_braille(
     spoken: list[list[str]], read_only: bool = False
-) -> list[tuple[list[str], str, str]]:
+) -> list[tuple[list[str], str, str | None]]:
     lines = _BRAILLE_LINES
     if read_only:
         lines = [(full.removesuffix(" $l"), mask[:-3]) for full, mask in lines]

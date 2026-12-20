@@ -20,17 +20,23 @@
 
 """Application setup for Qt5 widget fixtures."""
 
+from __future__ import annotations
+
 import os
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from PyQt5 import QtWidgets
 
 
-def application(title):
+def application(title: str) -> QtWidgets.QApplication:
     """Creates an accessible Qt application with a consistent style and font."""
 
     os.environ["QT_QPA_PLATFORM"] = "xcb"
     os.environ["QT_LINUX_ACCESSIBILITY_ALWAYS_ON"] = "1"
     os.environ["QT_STYLE_OVERRIDE"] = "Fusion"
-    from PyQt5 import QtGui, QtWidgets
+    from PyQt5 import QtGui, QtWidgets  # pylint: disable=import-outside-toplevel
 
     app = QtWidgets.QApplication(sys.argv)
     app.setApplicationName(title)
@@ -38,10 +44,10 @@ def application(title):
     return app
 
 
-def show(window, focus):
+def show(window: QtWidgets.QWidget, focus: QtWidgets.QWidget) -> None:
     """Shows the fixture window and focuses its first control."""
 
-    from PyQt5 import QtCore, QtWidgets
+    from PyQt5 import QtCore, QtWidgets  # pylint: disable=import-outside-toplevel
 
     if not window.windowTitle():
         window.setWindowTitle(QtWidgets.QApplication.applicationName())

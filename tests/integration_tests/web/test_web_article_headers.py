@@ -108,6 +108,7 @@ def test_navigate_headers_and_footers(
 
     session = web_article_headers
     _set_announcements(session, enabled)
+    directions: list[tuple[int, list[int], list[tuple[int, list[str]]]]]
     if navigation == "line":
         directions = [
             (keyboard.KEYSYM_DOWN, [], _DOWN),

@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=unused-argument
 """A no-audio speech server used by integration tests."""
 
 from __future__ import annotations
@@ -33,6 +34,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
     from orca.acss import ACSS
+    from orca.input_event import InputEvent
+    from orca.script import Script
 
 
 class SpeechServer(speechserver.SpeechServer):
@@ -95,7 +98,11 @@ class SpeechServer(speechserver.SpeechServer):
 
     @dbus_service.testing_command
     def hold_say_all_at_for_testing(
-        self, token: str = "", text: str = "", script=None, event=None
+        self,
+        token: str = "",
+        text: str = "",
+        script: Script | None = None,
+        event: InputEvent | None = None,
     ) -> bool:
         """Holds the next matching utterance until speech is interrupted."""
 
@@ -128,7 +135,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         voices: list[tuple[str, str, str | None]] = [
             (
-                family[speechserver.VoiceFamily.NAME],
+                family[speechserver.VoiceFamily.NAME] or "",
                 f"{language_code}-{family[speechserver.VoiceFamily.DIALECT]}",
                 "",
             )

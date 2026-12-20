@@ -181,6 +181,7 @@ def test_flat_review_after_shell_output(
 ) -> None:
     """Tests line boundaries in both directions after several commands or one long output."""
 
+    commands: tuple[str, ...]
     if long_output:
         if shutil.which("seq") is None:
             pytest.skip("seq is not available")

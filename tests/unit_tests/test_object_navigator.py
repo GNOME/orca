@@ -65,7 +65,7 @@ class TestObjectNavigator:
     def test_present_respects_notify_user_parameter(
         self,
         test_context: OrcaTestContext,
-        notify_user,
+        notify_user: bool,
     ) -> None:
         """Test _present respects the notify_user parameter."""
 

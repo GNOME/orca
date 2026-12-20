@@ -82,7 +82,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(self) -> None:
+        def raise_glib_error(_obj: MagicMock) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("orca.ax_hypertext.AXObject.supports_hypertext", return_value=True)
@@ -119,7 +119,7 @@ class TestAXHypertext:
         )
         if raises_glib_error:
 
-            def raise_glib_error(self, index) -> None:
+            def raise_glib_error(_obj: MagicMock, index: int) -> None:
                 raise GLib.GError("Test error")
 
             test_context.patch(
@@ -141,7 +141,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(obj) -> None:
+        def raise_glib_error(obj: MagicMock) -> None:
             raise GLib.GError("No hyperlink")
 
         test_context.patch(
@@ -173,7 +173,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(link, index) -> None:
+        def raise_glib_error(link: MagicMock, index: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch(
@@ -205,7 +205,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(link) -> None:
+        def raise_glib_error(link: MagicMock) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch(
@@ -233,7 +233,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(link) -> None:
+        def raise_glib_error(link: MagicMock) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch(
@@ -301,7 +301,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(obj, offset) -> None:
+        def raise_glib_error(obj: MagicMock, offset: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("orca.ax_hypertext.AXObject.supports_hypertext", return_value=True)
@@ -323,7 +323,7 @@ class TestAXHypertext:
         self._setup_dependencies(test_context)
         from orca.ax_hypertext import AXHypertext
 
-        def raise_glib_error(link, index) -> None:
+        def raise_glib_error(link: MagicMock, index: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("orca.ax_hypertext.AXObject.supports_hypertext", return_value=True)

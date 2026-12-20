@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals
 """Checks browser accessibility, retrying with an environment override if needed."""
 
 from __future__ import annotations
@@ -45,8 +46,8 @@ if TYPE_CHECKING:
 _ACCESSIBILITY_VARIABLES = {"chromium": "ACCESSIBILITY_ENABLED", "firefox": "GNOME_ACCESSIBILITY"}
 
 
-@pytest.fixture(params=("chromium", "firefox"))
-def browser_accessibility(
+@pytest.fixture(params=("chromium", "firefox"), name="browser_accessibility")
+def _browser_accessibility(
     request: pytest.FixtureRequest, tmp_path: Path
 ) -> tuple[str, BrowserLaunch]:
     """Selects a system browser and provides fresh sessions for each attempt."""

@@ -29,6 +29,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -40,7 +42,7 @@ DEFAULT_BUTTON_NOT_FOUND_MSG = "Default button not found"
 class TestWhereAmIPresenter:
     """Test WhereAmIPresenter class methods."""
 
-    def _setup_dependencies(self, test_context: OrcaTestContext):
+    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Provide the window, text attributes and messages used by Where Am I."""
 
         modules = test_context.setup_shared_dependencies(
@@ -179,7 +181,7 @@ class TestWhereAmIPresenter:
             5,
         )
 
-        def _attr(name: str, localized_name: str):
+        def _attr(name: str, localized_name: str) -> MagicMock:
             attr = test_context.Mock()
             attr.get_attribute_name.return_value = name
             attr.get_localized_name.return_value = localized_name

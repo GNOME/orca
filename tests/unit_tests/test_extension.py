@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=import-outside-toplevel,protected-access
 """Unit tests for extension.py methods."""
 
 from __future__ import annotations
@@ -33,6 +34,10 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
+    from typing import Any
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -85,7 +90,7 @@ class TestExtensionTranslation:
     """Tests for package-scoped extension translations."""
 
     @staticmethod
-    def _setup(test_context: OrcaTestContext):
+    def _setup(test_context: OrcaTestContext) -> ModuleType:
         test_context.setup_shared_dependencies(["orca.command_manager"])
         from orca import extension
 
@@ -210,25 +215,32 @@ class TestExtensionCommands:
             return True
 
         class CachedCommand:
+            """Keeps a reference to the command callback."""
+
             def __init__(self) -> None:
                 self.function = callback
 
-            def get_function(self):
+            def get_function(self) -> Callable[..., bool]:
+                """Returns the current callback."""
                 return self.function
 
-            def set_function(self, function) -> None:
+            def set_function(self, function: Callable[..., bool]) -> None:
+                """Replaces the current callback."""
                 self.function = function
 
             @staticmethod
             def get_name() -> str:
+                """Returns the command name."""
                 return "cached_command"
 
         command = CachedCommand()
 
         class CachedCommandExtension(Extension):
+            """Returns the same command on each request."""
+
             GROUP_LABEL = "Cached command"
 
-            def _get_commands(self):
+            def _get_commands(self) -> list[CachedCommand]:  # type: ignore[override]
                 return [command]
 
         extension = CachedCommandExtension()
@@ -248,10 +260,10 @@ class TestExtensionCommands:
 class _VariantLike:
     """Simple object that mimics GLib.Variant.unpack()."""
 
-    def __init__(self, value):
+    def __init__(self, value: Any) -> None:
         self._value = value
 
-    def unpack(self):
+    def unpack(self) -> Any:
         """Return the stored value."""
 
         return self._value
@@ -260,10 +272,10 @@ class _VariantLike:
 class _SettingsLike:
     """Simple object that mimics the Gio.Settings calls used by ExtensionSettings."""
 
-    def __init__(self, registry):
+    def __init__(self, registry: _RegistryLike) -> None:
         self._registry = registry
 
-    def get_user_value(self, key):
+    def get_user_value(self, key: str) -> _VariantLike | None:
         """Return a variant-like local value."""
 
         local_values = self._registry.local_values.get(self._registry.current_sub_path, {})
@@ -275,29 +287,31 @@ class _SettingsLike:
 class _RegistryLike:
     """Simple registry used to test ExtensionSettings."""
 
-    def __init__(self):
-        self.local_values = {}
-        self.layered_values = {}
-        self.writes = []
+    def __init__(self) -> None:
+        self.local_values: dict[str, dict[str, Any]] = {}
+        self.layered_values: dict[str, dict[str, Any]] = {}
+        self.writes: list[tuple[str, str, str, Any, str]] = []
         self.current_sub_path = ""
 
-    def get_active_profile(self):
+    def get_active_profile(self) -> str:
         """Return the active profile."""
 
         return "default"
 
-    def get_settings(self, _schema, _profile, sub_path=""):
+    def get_settings(self, _schema: str, _profile: str, sub_path: str = "") -> _SettingsLike:
         """Return a settings-like object."""
 
         self.current_sub_path = sub_path
         return _SettingsLike(self)
 
-    def layered_lookup(self, _schema, key, _gtype, sub_path="", default=None):
+    def layered_lookup(
+        self, _schema: str, key: str, _gtype: str, sub_path: str = "", default: Any = None
+    ) -> Any:
         """Return layered settings."""
 
         return self.layered_values.get(sub_path, {}).get(key, default)
 
-    def set_dict(self, schema, key, gtype, value, sub_path=""):
+    def set_dict(self, schema: str, key: str, gtype: str, value: Any, sub_path: str = "") -> bool:
         """Store a settings dict."""
 
         if gtype == "a{sv}":
@@ -314,7 +328,7 @@ class _RegistryLike:
 class TestExtensionSettings:
     """Tests for extension-scoped settings."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> ModuleType:
         """Set up dependencies and return the imported module."""
 
         test_context.setup_shared_dependencies(["orca.command_manager"])
@@ -322,7 +336,9 @@ class TestExtensionSettings:
 
         return extension
 
-    def _patch_registry(self, test_context: OrcaTestContext, extension, registry) -> None:
+    def _patch_registry(
+        self, test_context: OrcaTestContext, extension: ModuleType, registry: _RegistryLike
+    ) -> None:
         """Patch the extension module to use a test registry."""
 
         test_context.patch_object(

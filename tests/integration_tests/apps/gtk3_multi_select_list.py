@@ -21,6 +21,7 @@
 # pylint: disable=no-member
 # pylint: disable=no-value-for-parameter
 
+# pylint: disable=arguments-differ
 """A GTK3 window with a list whose items can be selected and unselected."""
 
 import sys
@@ -40,7 +41,7 @@ ITEMS = ("Olives", "Peppers", "Mushrooms")
 class ItemAccessible(Gtk.LabelAccessible):
     """Exposes selection without claiming keyboard focus."""
 
-    def do_ref_state_set(self):
+    def do_ref_state_set(self) -> Atk.StateSet:
         states = Gtk.LabelAccessible.do_ref_state_set(self)
         states.add_state(Atk.StateType.SELECTABLE)
         if self.get_widget().get_parent().selected:
@@ -51,7 +52,7 @@ class ItemAccessible(Gtk.LabelAccessible):
 class Item(Gtk.Label):
     """Shows the selectable item."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(label="Read report")
         self.set_accessible_type(ItemAccessible)
         self.get_accessible().set_role(Atk.Role.LIST_ITEM)
@@ -60,27 +61,33 @@ class Item(Gtk.Label):
 class ListAccessible(Gtk.ContainerAccessible, Atk.Selection):
     """Exposes a list which manages its descendants."""
 
-    def do_ref_state_set(self):
+    def do_ref_state_set(self) -> Atk.StateSet:
         states = Gtk.ContainerAccessible.do_ref_state_set(self)
         states.add_state(Atk.StateType.MANAGES_DESCENDANTS)
         return states
 
-    def do_get_selection_count(self):
+    def do_get_selection_count(self) -> int:
+        """Returns the number of selected items."""
+
         return int(self.get_widget().selected)
 
-    def do_ref_selection(self, index):
+    def do_ref_selection(self, index: int) -> Atk.Object | None:
+        """Returns the selected item, if any."""
+
         if index == 0 and self.get_widget().selected:
             return self.ref_accessible_child(0)
         return None
 
-    def do_is_child_selected(self, index):
+    def do_is_child_selected(self, index: int) -> bool:
+        """Returns whether the child is selected."""
+
         return index == 0 and self.get_widget().selected
 
 
 class SelectableList(Gtk.Box):
     """Selects an item with Space and announces it as the active descendant."""
 
-    def __init__(self, selection_first):
+    def __init__(self, selection_first: bool) -> None:
         super().__init__()
         self.selected = False
         self.selection_first = selection_first
@@ -92,7 +99,9 @@ class SelectableList(Gtk.Box):
         accessible.set_name("Selection first" if selection_first else "Active descendant first")
         self.connect("key-press-event", self.on_key_press)
 
-    def on_key_press(self, _widget, event):
+    def on_key_press(self, _widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
+        """Selects the first item when the user presses Space."""
+
         if event.keyval != Gdk.KEY_space:
             return False
 
@@ -102,10 +111,10 @@ class SelectableList(Gtk.Box):
         item.get_accessible().notify_state_change(Atk.StateType.SELECTED, True)
         accessible = self.get_accessible()
 
-        def selection_changed():
+        def selection_changed() -> None:
             accessible.emit("selection-changed")
 
-        def active_descendant_changed():
+        def active_descendant_changed() -> None:
             child = accessible.ref_accessible_child(0)
             accessible.emit("active-descendant-changed", child.__gpointer__)
 

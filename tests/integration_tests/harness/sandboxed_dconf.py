@@ -37,7 +37,7 @@ class SandboxedDconf:
 
     def __init__(self, env: dict[str, str]) -> None:
         self._env = env
-        self._process: subprocess.Popen | None = None
+        self._process: subprocess.Popen[bytes] | None = None
 
     @staticmethod
     def get_service_name() -> str:
@@ -66,7 +66,7 @@ class SandboxedDconf:
 
         return SandboxedDconf.get_service_binary() is not None and shutil.which("dconf") is not None
 
-    def start(self) -> subprocess.Popen:
+    def start(self) -> subprocess.Popen[bytes]:
         """Starts the dconf service and returns its process."""
 
         binary = self.get_service_binary()

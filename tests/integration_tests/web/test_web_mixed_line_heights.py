@@ -56,7 +56,9 @@ _LINES = [
 _HEADING = (["Mixed line heights", "heading 1"], "Mixed line heights h1")
 
 
-def _assert_each_is_one_line(session, key, lines) -> None:
+def _assert_each_is_one_line(
+    session: BrowserSession, key: int, lines: list[tuple[list[str], str]]
+) -> None:
     """Arrows once per entry and asserts each landed on a single line with the whole content."""
 
     for expected_speech, expected_line in lines:

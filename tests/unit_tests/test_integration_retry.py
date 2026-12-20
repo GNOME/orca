@@ -1,3 +1,4 @@
+# pylint: disable=too-many-arguments
 """Checks retry decisions using real pytest subprocesses and fixtures."""
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ def _run(
     gtk_toolkit: str | None = None,
     qt_toolkit: str | None = None,
     pdf_viewer: str | None = None,
-) -> subprocess.CompletedProcess:
+) -> subprocess.CompletedProcess[str]:
     test_file = tmp_path / "test_example.py"
     test_file.write_text(source, encoding="utf-8")
     args = []
@@ -291,9 +292,9 @@ def test_toolkit_variants_preserve_each_others_results(
         "def test_example(request):\n"
         f"    assert request.config.getoption('{toolkit_option}') == {second!r}\n"
     )
-    failed = _run(tmp_path, source, **{toolkit_option: first})
+    failed = _run(tmp_path, source, retry=True, **{toolkit_option: first})
     assert failed.returncode == 1, failed.stdout + failed.stderr
-    passed = _run(tmp_path, source, **{toolkit_option: second})
+    passed = _run(tmp_path, source, retry=True, **{toolkit_option: second})
     assert passed.returncode == 0, passed.stdout + passed.stderr
     assert (tmp_path / "toolkits").read_text().splitlines() == [first, first, second]
     assert "FAILED ON RETRY" in (tmp_path / f"logs/test_example_{first}.summary").read_text()

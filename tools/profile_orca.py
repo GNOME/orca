@@ -27,12 +27,14 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-statements
 """Profiles a running Orca session under cProfile."""
 
 # pylint: disable=too-many-locals
 
 from __future__ import annotations
 
+import argparse
 import cProfile
 import glob
 import os
@@ -40,6 +42,11 @@ import pstats
 import runpy
 import shutil
 import sys
+
+_FunctionKey = tuple[str, int, str]
+_CallStats = tuple[int, int, float, float]
+_Stats = dict[_FunctionKey, tuple[int, int, float, float, dict[_FunctionKey, _CallStats]]]
+_Callees = dict[_FunctionKey, list[tuple[int, float, _FunctionKey]]]
 
 _TOP_N = 40
 _CALLERS_N = 10
@@ -61,7 +68,7 @@ def _format_key(key: tuple[str, int, str]) -> str:
     return f"{_short_path(key[0])}:{key[1]}({key[2]})"
 
 
-def _print_orca_stats(all_stats: dict) -> None:
+def _print_orca_stats(all_stats: _Stats) -> None:
     """Prints the top orca functions by total time."""
 
     sorted_keys = [key for key in all_stats if "/orca/" in key[0]]
@@ -84,7 +91,7 @@ def _print_orca_stats(all_stats: dict) -> None:
         )
 
 
-def _print_module(all_stats: dict, name: str) -> None:
+def _print_module(all_stats: _Stats, name: str) -> None:
     """Prints every profiled function whose file matches name, plus a module total."""
 
     keys = [key for key in all_stats if name in _short_path(key[0])]
@@ -132,7 +139,7 @@ def _print_module(all_stats: dict, name: str) -> None:
             print(f"  {caller_nc:>12d}   {_format_key(caller_key)}")
 
 
-def _print_callers(all_stats: dict) -> None:
+def _print_callers(all_stats: _Stats) -> None:
     """Prints the top callers for the most expensive functions."""
 
     sorted_keys = [key for key in all_stats if "/orca/" in key[0]]
@@ -156,13 +163,13 @@ def _print_callers(all_stats: dict) -> None:
             print(f"  {nc:>12d}   {_format_key(caller_key)}")
 
 
-def _print_callees(all_stats: dict) -> None:
+def _print_callees(all_stats: _Stats) -> None:
     """Prints the top callees for the functions with the highest cumulative time."""
 
     sorted_keys = [key for key in all_stats if "/orca/" in key[0]]
     sorted_keys.sort(key=lambda k: all_stats[k][3], reverse=True)
 
-    callees: dict[tuple, list[tuple[int, float, tuple]]] = {}
+    callees: _Callees = {}
     for callee_key, (_cc, _nc, _tt, _ct, callers) in all_stats.items():
         for caller_key, caller_data in callers.items():
             nc, _nrec, _callee_tt, callee_ct = caller_data
@@ -183,10 +190,10 @@ def _print_callees(all_stats: dict) -> None:
             print(f"  {nc:>12d}   {callee_ct:>8.3f}   {_format_key(callee_key)}")
 
 
-def _build_callees_map(all_stats: dict) -> dict[tuple, list[tuple[int, float, tuple]]]:
+def _build_callees_map(all_stats: _Stats) -> _Callees:
     """Builds a map of caller -> [(ncalls, cumtime, callee_key), ...]."""
 
-    callees: dict[tuple, list[tuple[int, float, tuple]]] = {}
+    callees: _Callees = {}
     for callee_key, (_cc, _nc, _tt, _ct, callers) in all_stats.items():
         for caller_key, caller_data in callers.items():
             nc, _nrec, _callee_tt, callee_ct = caller_data
@@ -194,7 +201,7 @@ def _build_callees_map(all_stats: dict) -> dict[tuple, list[tuple[int, float, tu
     return callees
 
 
-def _find_key(all_stats: dict, name: str) -> tuple | None:
+def _find_key(all_stats: _Stats, name: str) -> _FunctionKey | None:
     """Finds a stats key matching the given function name."""
 
     matches = [key for key in all_stats if key[2] == name and "/orca/" in key[0]]
@@ -204,7 +211,7 @@ def _find_key(all_stats: dict, name: str) -> tuple | None:
     return matches[0]
 
 
-def _print_target(all_stats: dict, name: str, depth: int) -> None:
+def _print_target(all_stats: _Stats, name: str, depth: int) -> None:
     """Prints a breakdown of where time is spent inside a function."""
 
     key = _find_key(all_stats, name)
@@ -239,8 +246,8 @@ def _print_target(all_stats: dict, name: str, depth: int) -> None:
 
 
 def _print_target_tree(
-    callees_map: dict,
-    key: tuple,
+    callees_map: _Callees,
+    key: _FunctionKey,
     depth: int,
     indent: int,
 ) -> None:
@@ -267,7 +274,7 @@ def _print_target_tree(
             _print_target_tree(callees_map, callee_key, depth - 1, indent + 4)
 
 
-def _load_merged_stats(directory: str) -> dict | None:
+def _load_merged_stats(directory: str) -> _Stats | None:
     """Merges the pstats files an integration run wrote to directory."""
 
     files = sorted(glob.glob(os.path.join(directory, "profile-*.pstats")))
@@ -284,8 +291,6 @@ def _load_merged_stats(directory: str) -> dict | None:
 
 def main() -> None:
     """Launches Orca under cProfile and prints the results."""
-
-    import argparse
 
     parser = argparse.ArgumentParser(description="Profile a running Orca session.")
     parser.add_argument(
@@ -315,7 +320,7 @@ def main() -> None:
         loaded = _load_merged_stats(args.load)
         if loaded is None:
             sys.exit(1)
-        all_stats: dict = loaded
+        all_stats: _Stats = loaded
     else:
         orca_bin = shutil.which("orca")
         if orca_bin is None:

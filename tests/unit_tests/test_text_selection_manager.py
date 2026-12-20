@@ -22,6 +22,8 @@
 # pylint: disable=wrong-import-position
 # pylint: disable=import-outside-toplevel
 
+# pylint: disable=too-many-arguments,too-many-lines,too-many-locals,too-many-positional-arguments
+# pylint: disable=too-many-public-methods
 """Unit tests for text_selection_manager.py methods."""
 
 from __future__ import annotations
@@ -1439,8 +1441,9 @@ class TestTextSelectionManager:
         root = test_context.Mock(spec=Atspi.Accessible)
         destination = test_context.Mock(spec=Atspi.Accessible)
         other_page = test_context.Mock(spec=Atspi.Accessible)
-        manager._selection_boundaries = test_context.Mock()
-        manager._selection_boundaries.get.return_value = ((other_page, 0), (other_page, 4))
+        boundaries = test_context.Mock()
+        boundaries.get.return_value = ((other_page, 0), (other_page, 4))
+        manager._selection_boundaries = boundaries
         test_context.patch_object(AXObject, "supports_text", return_value=True)
         test_context.patch_object(
             AXUtilities,
@@ -1549,7 +1552,7 @@ class TestTextSelectionManager:
             "clear_all_selected_text",
         )
 
-        assert manager.clear_selection_for_navigation(root, destination) == []
+        assert manager.clear_selection_for_navigation(root, destination) == []  # pylint: disable=use-implicit-booleaness-not-comparison
         get_endpoints.assert_not_called()
         clear_selected_text.assert_not_called()
 

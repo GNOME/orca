@@ -25,23 +25,28 @@ from . import qt5
 APP_TITLE = "OrcaToolbar"
 
 
-def main():
+def main() -> int:
     """Shows the toolbar and runs the Qt main loop."""
 
     app = qt5.application(APP_TITLE)
-    from PyQt5 import QtCore, QtWidgets
+    from PyQt5 import QtCore, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QMainWindow()
     window.setFixedSize(500, 200)
     toolbar = window.addToolBar("Editing")
-    actions = [toolbar.addAction(label) for label in ("New", "Open", "Save")]
-    for action in actions:
-        toolbar.widgetForAction(action).setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
+    assert toolbar is not None
+    buttons = []
+    for label in ("New", "Open", "Save"):
+        action = toolbar.addAction(label)
+        button = toolbar.widgetForAction(action)
+        assert button is not None
+        button.setFocusPolicy(QtCore.Qt.FocusPolicy.StrongFocus)
+        buttons.append(button)
     entry = QtWidgets.QLineEdit()
     entry.setAccessibleName("Search")
     toolbar.addWidget(entry)
     window.setCentralWidget(QtWidgets.QPushButton("After toolbar"))
-    qt5.show(window, toolbar.widgetForAction(actions[0]))
+    qt5.show(window, buttons[0])
     return app.exec()
 
 

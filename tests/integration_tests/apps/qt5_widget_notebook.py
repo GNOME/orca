@@ -18,25 +18,32 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-locals,too-many-statements
 """A notebook with common controls, menus, lists, and labels."""
+
+from typing import cast
 
 from . import qt5
 
 APP_TITLE = "OrcaWidgetNotebook"
 
 
-def main():
+def main() -> int:
     """Shows the controls and runs the Qt main loop."""
 
     app = qt5.application(APP_TITLE)
-    from PyQt5 import QtCore, QtGui, QtWidgets
+    from PyQt5 import QtCore, QtGui, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QMainWindow()
     window.setFixedSize(500, 600)
-    menu = window.menuBar().addMenu("&File")
+    menu_bar = window.menuBar()
+    assert menu_bar is not None
+    menu = menu_bar.addMenu("&File")
+    assert menu is not None
     menu.addAction("&New")
     menu.addAction("&Open")
     recent = menu.addMenu("&Recent")
+    assert recent is not None
     recent.addAction("&Report")
     recent.addAction("&Summary")
     menu.addAction("&Quit")
@@ -123,11 +130,14 @@ def main():
     available.addItems(["Unavailable first", "Available", "Unavailable last"])
     for index in (0, 2):
         item = available.item(index)
-        item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEnabled)
+        assert item is not None
+        item.setFlags(cast("QtCore.Qt.ItemFlags", item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEnabled))
     tabs.addTab(available, "Availability")
-    window.statusBar().showMessage("Ready. 3 items.")
+    status_bar = window.statusBar()
+    assert status_bar is not None
+    status_bar.showMessage("Ready. 3 items.")
 
-    def reset():
+    def reset() -> None:
         tabs.setCurrentIndex(0)
         bold.setChecked(False)
         enabled.setChecked(False)

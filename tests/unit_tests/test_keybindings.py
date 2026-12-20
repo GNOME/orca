@@ -30,6 +30,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from orca.keybindings import KeyBinding
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -58,7 +60,7 @@ class TestAltGrModifierSupport:
         modifiers: int,
         keyval: int = 0,
         keycode: int = 0,
-    ):
+    ) -> KeyBinding:
         """Creates a KeyBinding with pre-populated keyval/keycode to avoid Gdk.Keymap."""
 
         from orca.keybindings import KeyBinding

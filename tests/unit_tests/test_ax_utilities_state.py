@@ -35,6 +35,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -69,7 +70,7 @@ class TestAXUtilitiesState:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_checkable(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_is_checkable(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesState.is_checkable."""
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -186,7 +187,7 @@ class TestAXUtilitiesState:
         ],
         ids=lambda case: case["id"],
     )
-    def test_state_methods(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_state_methods(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesState methods that check more than one state."""
 
         self._setup_dependencies(test_context)
@@ -303,7 +304,7 @@ class TestAXUtilitiesState:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_read_only(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_is_read_only(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesState.is_read_only."""
 
         self._setup_dependencies(test_context)

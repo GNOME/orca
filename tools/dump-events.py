@@ -29,6 +29,8 @@
 
 """Command-line tool to listen for and display accessibility events for a named application."""
 
+from __future__ import annotations
+
 import signal
 import sys
 from types import SimpleNamespace
@@ -48,7 +50,7 @@ _state = SimpleNamespace(
 )
 
 
-def get_name_and_role(obj):
+def get_name_and_role(obj: Atspi.Accessible) -> tuple[str, str]:
     """Get the name and role of an accessible object, falling back on labelled-by."""
 
     try:
@@ -65,7 +67,7 @@ def get_name_and_role(obj):
     return name, role
 
 
-def _get_name_from_labelled_by(obj):
+def _get_name_from_labelled_by(obj: Atspi.Accessible) -> str:
     """Returns the name derived from the labelled-by relation, or empty string."""
 
     try:
@@ -91,7 +93,7 @@ def _get_name_from_labelled_by(obj):
     return ""
 
 
-def matches_app(obj):
+def matches_app(obj: Atspi.Accessible) -> bool:
     """Returns True if obj belongs to the target application."""
 
     try:
@@ -109,7 +111,7 @@ def matches_app(obj):
     return False
 
 
-def on_event(event):
+def on_event(event: Atspi.Event) -> None:
     """Callback for all accessibility events."""
 
     if not matches_app(event.source):
@@ -132,7 +134,7 @@ def on_event(event):
     )
 
 
-def get_desktop_apps():
+def get_desktop_apps() -> list[tuple[str, Atspi.Accessible]]:
     """Get all accessible applications from the desktop as (name, object) pairs."""
 
     apps = []
@@ -148,7 +150,7 @@ def get_desktop_apps():
     return apps
 
 
-def main():
+def main() -> None:
     """Starts listening for events from the specified application."""
 
     if len(sys.argv) < 2:
@@ -205,7 +207,7 @@ def main():
     Atspi.event_main()  # pylint: disable=no-value-for-parameter
 
 
-def _on_sigint():
+def _on_sigint() -> bool:
     """Handle Ctrl+C by quitting the event loop."""
 
     print(f"\nStopped. {_state.event_count} event(s) received.")

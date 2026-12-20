@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-statements
 """Tests presentation of grouped and multi-select ARIA listboxes in web content."""
 
 from __future__ import annotations

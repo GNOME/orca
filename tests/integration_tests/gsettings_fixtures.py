@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=protected-access
 """GSettings fixtures for integration tests."""
 
 from __future__ import annotations
@@ -33,7 +34,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator
+    from collections.abc import Callable, Iterator
+
+    from orca.gsettings_registry import GSettingsRegistry, GSettingsSchemaHandle
+
+    HandleFactory = Callable[[str], GSettingsSchemaHandle]
 
 
 def _inject_generated_module_stubs() -> None:
@@ -67,7 +72,7 @@ def _build_schemas(source_root: str, output_dir: str) -> None:
 
 
 @pytest.fixture(scope="session", name="gsettings_registry")
-def _gsettings_registry() -> Generator:
+def _gsettings_registry() -> Iterator[GSettingsRegistry]:
     """Session-scoped fixture providing a GSettingsRegistry backed by in-memory storage."""
 
     if os.environ.get("GSETTINGS_BACKEND") != "memory":
@@ -91,9 +96,8 @@ def _gsettings_registry() -> Generator:
 
     _inject_generated_module_stubs()
 
-    from orca import (
-        speech_presenter,  # noqa: F401  # pylint: disable=unused-import,import-outside-toplevel
-    )
+    # pylint: disable-next=unused-import,import-outside-toplevel
+    from orca import speech_presenter  # noqa: F401
     from orca.gsettings_registry import get_registry  # pylint: disable=import-outside-toplevel
 
     yield get_registry()
@@ -104,13 +108,13 @@ def _gsettings_registry() -> Generator:
 
 @pytest.fixture(name="gsettings_handle")
 def _gsettings_handle(
-    gsettings_registry,
-) -> Callable:
+    gsettings_registry: GSettingsRegistry,
+) -> Iterator[HandleFactory]:
     """Factory fixture returning a GSettingsSchemaHandle that resets user keys on teardown."""
 
-    handles_used: list = []
+    handles_used: list[GSettingsSchemaHandle] = []
 
-    def _get_handle(schema_name: str):
+    def _get_handle(schema_name: str) -> GSettingsSchemaHandle:
         handle = gsettings_registry._get_handle(schema_name)
         if handle is None:
             pytest.fail(f"No handle found for schema {schema_name!r}")
@@ -126,7 +130,7 @@ def _gsettings_handle(
 
 
 @pytest.fixture(name="gsettings_profile")
-def _gsettings_profile(gsettings_registry) -> Generator:
+def _gsettings_profile(gsettings_registry: GSettingsRegistry) -> Iterator[GSettingsRegistry]:
     """Ensures each test starts with the default profile and no active app."""
 
     gsettings_registry.set_active_profile("default")

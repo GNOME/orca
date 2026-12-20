@@ -37,6 +37,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -91,16 +92,12 @@ class TestAXUtilitiesRelation:
         """Mutating a stored or returned target list must not corrupt the cached value."""
 
         self._setup_dependencies(test_context)
-        import gi
-
-        gi.require_version("Atspi", "2.0")
-        from gi.repository import Atspi
 
         from orca.ax_utilities_relation import AXUtilitiesRelation
 
         obj = test_context.Mock()
         cache = AXUtilitiesRelation._CACHE
-        stored: list = []
+        stored: list[Any] = []
         cache.set_targets(obj, Atspi.RelationType.NODE_PARENT_OF, stored)
         stored.append("mutated after set")
         first = cache.get_targets(obj, Atspi.RelationType.NODE_PARENT_OF)
@@ -168,7 +165,7 @@ class TestAXUtilitiesRelation:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_relations(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_relations(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesRelation.get_relations with various scenarios."""
 
         self._setup_dependencies(test_context)
@@ -189,7 +186,7 @@ class TestAXUtilitiesRelation:
 
         if case["should_raise_error"]:
 
-            def raise_glib_error(self):
+            def raise_glib_error(_obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -232,7 +229,7 @@ class TestAXUtilitiesRelation:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_relation(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_relation(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesRelation._get_relation with various scenarios."""
 
         self._setup_dependencies(test_context)
@@ -302,7 +299,9 @@ class TestAXUtilitiesRelation:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_relation_targets(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_relation_targets(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXUtilitiesRelation._get_relation_targets with various scenarios."""
 
         self._setup_dependencies(test_context)
@@ -366,7 +365,7 @@ class TestAXUtilitiesRelation:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_is_labelled_by(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_is_labelled_by(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesRelation.get_is_labelled_by with and without ancestor filtering."""
 
         self._setup_dependencies(test_context)
@@ -407,7 +406,9 @@ class TestAXUtilitiesRelation:
         ],
         ids=lambda case: case["id"],
     )
-    def test_object_is_controlled_by(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_object_is_controlled_by(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXUtilitiesRelation.object_is_controlled_by with controlled/uncontrolled objects."""
 
         self._setup_dependencies(test_context)
@@ -433,7 +434,7 @@ class TestAXUtilitiesRelation:
         ],
         ids=lambda case: case["id"],
     )
-    def test_object_is_unrelated(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_object_is_unrelated(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXUtilitiesRelation.object_is_unrelated with objects with and without relations."""
 
         self._setup_dependencies(test_context)

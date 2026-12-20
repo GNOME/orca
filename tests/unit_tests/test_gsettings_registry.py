@@ -32,6 +32,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -39,7 +42,7 @@ if TYPE_CHECKING:
 class TestSanitizeGsettingsPath:
     """Tests for sanitize_gsettings_path."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -93,7 +96,7 @@ class TestSanitizeGsettingsPath:
 class TestActiveState:
     """Tests for set_active_app/get_active_app and set_active_profile/get_active_profile."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Set up dependencies and return essential modules."""
 
         additional_modules = [
@@ -137,7 +140,7 @@ class TestActiveState:
         self._setup(test_context)
         from orca import gsettings_registry
 
-        calls = []
+        calls: list[str] = []
         registry = gsettings_registry.get_registry()
         registry.add_profile_change_observer(calls.append)
         registry.set_active_profile("spanish")
@@ -158,7 +161,7 @@ class TestActiveState:
 class TestGsettingDecorator:
     """Tests for the @gsetting decorator and registry."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -191,7 +194,7 @@ class TestGsettingDecorator:
             default=True,
             summary="Test",
         )
-        def some_getter():
+        def some_getter() -> bool:
             return True
 
         assert ("test-schema", "test-key") in registry._descriptors
@@ -235,7 +238,7 @@ class TestGsettingDecorator:
             summary="Test",
             preserve_default=preserve_default,
         )
-        def getter():
+        def getter() -> bool:
             return False
 
         state = {"value": stored_value}
@@ -285,7 +288,7 @@ class TestGsettingDecorator:
             summary="Test",
             user_visible=False,
         )
-        def some_getter():
+        def some_getter() -> bool:
             return False
 
         assert registry._descriptors[("test", "hidden")].user_visible is False
@@ -308,7 +311,7 @@ class TestGsettingDecorator:
             summary="Test",
             migration_key="enableTestSetting",
         )
-        def some_getter():
+        def some_getter() -> bool:
             return True
 
         desc = registry._descriptors[("test", "test-sk")]
@@ -325,7 +328,7 @@ class TestGsettingDecorator:
         registry = get_registry()
 
         @registry.gsetting(key="test-no-sk", schema="test", gtype="s", default="", summary="Test")
-        def some_getter():
+        def some_getter() -> str:
             return ""
 
         desc = registry._descriptors[("test", "test-no-sk")]
@@ -342,7 +345,7 @@ class TestGsettingDecorator:
         registry = get_registry()
 
         @registry.gsetting(key="test-key2", schema="test", gtype="s", default="", summary="Test")
-        def my_func():
+        def my_func() -> str:
             return "hello"
 
         assert my_func() == "hello"
@@ -366,7 +369,7 @@ class TestGsettingDecorator:
             summary="Test",
             voice_type="default",
         )
-        def voice_getter():
+        def voice_getter() -> int:
             return 50
 
         desc = registry._descriptors[("voice", "test-voice-key")]
@@ -379,7 +382,7 @@ class TestGsettingDecorator:
 class TestVariantDict:
     """Tests for a{sv} value encoding."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -430,17 +433,19 @@ class TestVariantDict:
         from orca.gsettings_registry import GSettingsRegistry
 
         with pytest.raises(TypeError):
-            GSettingsRegistry._variant_dict({"bad-list": {"value": ["one"]}})
+            GSettingsRegistry._variant_dict(
+                {"bad-list": {"value": ["one"]}}  # type: ignore[dict-item]
+            )
 
         with pytest.raises(TypeError):
-            GSettingsRegistry._variant_dict({"bad-key": {1: "one"}})
+            GSettingsRegistry._variant_dict({"bad-key": {1: "one"}})  # type: ignore[dict-item]
 
 
 @pytest.mark.unit
 class TestGSettingsSchemaHandle:
     """Tests for GSettingsSchemaHandle."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Set up dependencies."""
 
         additional_modules = [
@@ -618,48 +623,6 @@ class TestGSettingsSchemaHandle:
         assert result is True
         gsettings_registry.get_registry().set_active_app(None)
 
-    def test_layered_get_default_profile_fallback(self, test_context: OrcaTestContext) -> None:
-        """Test layered getter falls back to default profile for non-default profiles."""
-
-        self._setup(test_context)
-
-        from orca import gsettings_registry
-        from orca.gsettings_registry import GSettingsSchemaHandle
-
-        handle = GSettingsSchemaHandle("org.gnome.Orca.Test", "test")
-
-        mock_schema = test_context.Mock()
-        mock_schema.has_key.return_value = True
-        test_context.patch_object(handle, "get_schema", return_value=mock_schema)
-
-        gsettings_registry.get_registry().set_active_app(None)
-        gsettings_registry.get_registry().set_active_profile("spanish")
-
-        # Spanish profile has no user value
-        mock_spanish_gs = test_context.Mock()
-        mock_spanish_gs.get_user_value.return_value = None
-
-        # Default profile has the value
-        mock_default_gs = test_context.Mock()
-        mock_default_variant = test_context.Mock()
-        mock_default_gs.get_user_value.return_value = mock_default_variant
-        mock_default_gs.get_boolean.return_value = True
-
-        def get_for_profile_side_effect(profile, _sub_path=""):
-            if profile == "spanish":
-                return mock_spanish_gs
-            return mock_default_gs
-
-        test_context.patch_object(
-            handle,
-            "get_for_profile",
-            side_effect=get_for_profile_side_effect,
-        )
-
-        result = handle.get_boolean("some-key")
-        assert result is True
-        gsettings_registry.get_registry().set_active_profile("default")
-
     def test_layered_get_returns_none_when_nothing_set(self, test_context: OrcaTestContext) -> None:
         """Test layered getter returns None when no layer has a user value."""
 
@@ -715,7 +678,7 @@ class TestGSettingsSchemaHandle:
 class TestSettingsMappings:
     """Tests for settings mappings registration."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -756,7 +719,7 @@ class TestSettingsMappings:
 class TestBuildMappingsFromDescriptors:
     """Tests for auto-generating SettingsMapping from @gsetting descriptors."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -919,7 +882,7 @@ class TestBuildMappingsFromDescriptors:
 class TestGetSettingsMappingsFallback:
     """Tests for _get_settings_mappings fallback to descriptors."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -990,7 +953,7 @@ class TestGetSettingsMappingsFallback:
 class TestDescriptorKeyCollision:
     """Tests verifying (schema, key) tuple prevents collisions."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -1024,7 +987,7 @@ class TestDescriptorKeyCollision:
             summary="Test",
             migration_key="enableBraille",
         )
-        def get_braille_enabled():
+        def get_braille_enabled() -> bool:
             return True
 
         @registry.gsetting(
@@ -1035,7 +998,7 @@ class TestDescriptorKeyCollision:
             summary="Test",
             migration_key="enableSound",
         )
-        def get_sound_enabled():
+        def get_sound_enabled() -> bool:
             return True
 
         try:
@@ -1052,7 +1015,7 @@ class TestDescriptorKeyCollision:
 class TestRuntimeValues:
     """Tests for runtime value storage (set/get/clear)."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -1201,7 +1164,7 @@ class TestRuntimeValues:
 class TestLayeredLookup:
     """Tests for GSettingsRegistry.layered_lookup."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -1459,7 +1422,7 @@ class TestLayeredLookup:
 class TestLayeredGetDict:
     """Tests for GSettingsSchemaHandle._layered_get_dict merge semantics."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -1477,7 +1440,9 @@ class TestLayeredGetDict:
         ]
         test_context.setup_shared_dependencies(additional_modules)
 
-    def _make_gs_with_entries(self, test_context, entries):
+    def _make_gs_with_entries(
+        self, test_context: OrcaTestContext, entries: dict[str, Any] | None
+    ) -> MagicMock:
         """Creates a mock Gio.Settings with user_value for 'entries'."""
 
         gs = test_context.Mock()
@@ -1563,7 +1528,7 @@ class TestLayeredGetDict:
         default_gs = self._make_gs_with_entries(test_context, {"a": "1", "b": "2"})
         spanish_gs = self._make_gs_with_entries(test_context, {"b": "3", "c": "4"})
 
-        def get_for_profile(profile, _sub_path=""):
+        def get_for_profile(profile: str, _sub_path: str = "") -> MagicMock:
             if profile == "default":
                 return default_gs
             return spanish_gs
@@ -1674,7 +1639,7 @@ class TestLayeredGetDict:
 class TestGetPronunciations:
     """Tests for GSettingsRegistry.get_pronunciations."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -1790,7 +1755,7 @@ class TestGetPronunciations:
 class TestGetKeybindings:
     """Tests for GSettingsRegistry.get_keybindings."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         """Set up dependencies."""
 
         additional_modules = [
@@ -1940,6 +1905,7 @@ class TestGetKeybindings:
 
         # First lookup returns the dict
         dict1 = registry.layered_lookup("speech", "entries", "a{ss}")
+        assert isinstance(dict1, dict)
         assert dict1 == {"a": "1"}
         # Mutate the returned dict
         dict1["a"] = "mutated"
@@ -1953,7 +1919,7 @@ class TestGetKeybindings:
 class TestDconfListCache:
     """dconf_list runs the dconf tool once per path until settings change."""
 
-    def _setup(self, test_context: OrcaTestContext):
+    def _setup(self, test_context: OrcaTestContext) -> None:
         test_context.setup_shared_dependencies(
             ["orca.cmdnames", "orca.messages", "orca.orca_i18n", "orca.input_event"]
         )

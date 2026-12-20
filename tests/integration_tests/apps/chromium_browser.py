@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments
 """Chromium launched in --app mode for integration tests."""
 
 import shutil
@@ -81,6 +82,7 @@ def build_argv(
     ]
 
 
+# pylint: disable-next=unused-argument
 def prepare_launch(profile_dir: Path, *, caret_browsing: bool = False) -> tuple[str, ...]:
     """Prepares browser-specific settings and returns additional launch flags."""
 

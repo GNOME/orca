@@ -128,7 +128,8 @@ def test_icon_row_boundary(nautilus: FileManagerSession) -> None:
             marks=pytest.mark.xfail(
                 strict=False,
                 raises=AssertionError,
-                reason="Intermittent missing name: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
+                reason="Intermittent missing name: "
+                "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
             ),
         ),
     ],
@@ -159,7 +160,8 @@ def test_home_end_and_boundaries(nautilus: FileManagerSession) -> None:
             marks=pytest.mark.xfail(
                 strict=False,
                 raises=AssertionError,
-                reason="Intermittent missing name: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
+                reason="Intermittent missing name: "
+                "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
             ),
         ),
     ],
@@ -252,7 +254,8 @@ def test_range_selection(nautilus: FileManagerSession) -> None:
             marks=pytest.mark.xfail(
                 strict=False,
                 raises=AssertionError,
-                reason="Intermittent missing name: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
+                reason="Intermittent missing name: "
+                "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
             ),
         ),
     ],
@@ -292,7 +295,8 @@ def test_selection_reporting(nautilus: FileManagerSession) -> None:
             marks=pytest.mark.xfail(
                 strict=False,
                 raises=AssertionError,
-                reason="Intermittent missing name: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
+                reason="Intermittent missing name: "
+                "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
             ),
         ),
     ],
@@ -441,7 +445,8 @@ def test_select_all(nautilus: FileManagerSession) -> None:
         pytest.param(
             "list",
             marks=pytest.mark.xfail(
-                reason="Intermittent missing name: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
+                reason="Intermittent missing name: "
+                "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8530",
                 raises=AssertionError,
                 strict=False,
             ),

@@ -68,6 +68,8 @@ class CapitalizationStyle(Enum):
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -94,7 +96,7 @@ class TestSpeechManager:
         dbus_service_mock = essential_modules["orca.dbus_service"]
         dbus_service_mock.get_remote_controller.return_value = test_context.Mock()
 
-        def passthrough_decorator(func):
+        def passthrough_decorator(func: Callable[..., Any]) -> Callable[..., Any]:
             return func
 
         dbus_service_mock.getter = passthrough_decorator
@@ -176,7 +178,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_server_scenarios(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_server_scenarios(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test _get_server method scenarios."""
         self._setup_dependencies(test_context)
         from orca.speech_manager import SpeechManager
@@ -202,7 +206,7 @@ class TestSpeechManager:
 
         test_context.patch_object(sm_module, "SPEECH_FACTORY_MODULES", new=["nonexistent_module"])
 
-        def mock_import_module(name) -> None:
+        def mock_import_module(name: str) -> None:
             raise ImportError("Module not found")
 
         test_context.patch("importlib.import_module", new=mock_import_module)
@@ -229,7 +233,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_current_server_scenarios(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_current_server_scenarios(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test get_current_server method with various scenarios."""
         self._setup_dependencies(test_context)
         from orca.speech_manager import SpeechManager
@@ -372,7 +378,7 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_methods_no_server(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_methods_no_server(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test various methods when speech server is None."""
         self._setup_dependencies(test_context)
         from orca.speech_manager import SpeechManager
@@ -398,7 +404,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_set_capitalization_style(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_set_capitalization_style(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test set_capitalization_style method."""
 
         self._setup_dependencies(test_context)
@@ -449,7 +457,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_set_punctuation_level(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_set_punctuation_level(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test set_punctuation_level method."""
 
         self._setup_dependencies(test_context)
@@ -502,7 +512,7 @@ class TestSpeechManager:
     def test_get_speech_is_enabled_and_not_muted(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test get_speech_is_enabled_and_not_muted method."""
 
@@ -534,7 +544,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_check_speech_setting(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_check_speech_setting(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test check_speech_setting method with various speech enabled settings."""
 
         self._setup_dependencies(test_context)
@@ -609,13 +621,13 @@ class TestSpeechManager:
         from orca.speech_manager import SpeechManager
 
         manager = SpeechManager()
-        established: dict[str, dict] = {
+        established: dict[str, dict[str, Any]] = {
             "default": {"established": True, "family": {"name": "luca"}}
         }
 
         def fake_get_voice_properties(  # pylint: disable=unused-argument
-            voice_type: str = "", app_name=None, voice_set: str = ""
-        ) -> dict:
+            voice_type: str = "", app_name: str | None = None, voice_set: str = ""
+        ) -> dict[str, Any]:
             return established.get(voice_type, {})
 
         test_context.patch_object(
@@ -648,7 +660,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_rate_adjustment_with_server(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_rate_adjustment_with_server(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test rate adjustment methods delegate to the speech server."""
 
         mock_server = test_context.Mock()
@@ -679,7 +693,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_pitch_adjustment_with_server(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_pitch_adjustment_with_server(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test pitch adjustment methods delegate to the speech server."""
 
         mock_server = test_context.Mock()
@@ -711,7 +727,7 @@ class TestSpeechManager:
         ids=lambda case: case["id"],
     )
     def test_pitch_range_adjustment_with_server(
-        self, test_context: OrcaTestContext, case: dict
+        self, test_context: OrcaTestContext, case: dict[str, Any]
     ) -> None:
         """Test pitch range adjustment methods delegate to the speech server."""
 
@@ -742,7 +758,9 @@ class TestSpeechManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_volume_adjustment_with_server(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_volume_adjustment_with_server(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test volume adjustment methods delegate to the speech server."""
 
         mock_server = test_context.Mock()

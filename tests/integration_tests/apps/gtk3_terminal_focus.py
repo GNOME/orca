@@ -27,7 +27,7 @@ import gi
 gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 gi.require_version("Vte", "2.91")
-from gi.repository import Gdk, GLib, Gtk, Vte
+from gi.repository import Gdk, GLib, Gtk, Vte  # pylint: disable=no-name-in-module
 
 APP_TITLE = "OrcaTerminalFocus"
 
@@ -41,7 +41,7 @@ def main() -> int:
     window.connect("destroy", Gtk.main_quit)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     window.add(box)
-    terminals = []
+    terminals: list[Vte.Terminal] = []
 
     def reset() -> None:
         for terminal in terminals:

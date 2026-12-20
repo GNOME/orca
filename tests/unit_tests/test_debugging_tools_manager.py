@@ -41,6 +41,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -292,7 +293,7 @@ class TestDebuggingToolsManager:
         self,
         test_context: OrcaTestContext,
         test_method: str,
-        scenario_data: dict,
+        scenario_data: dict[str, Any],
     ) -> None:
         """Test DebuggingToolsManager debug utility methods."""
         self._setup_dependencies(test_context)
@@ -349,7 +350,7 @@ class TestDebuggingToolsManager:
         debug_level: int,
         expects_method_call: bool,
         expects_stdout: bool,
-        capsys,
+        capsys: pytest.CaptureFixture[str],
     ) -> None:
         """Test DebuggingToolsManager.print_running_applications."""
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -431,7 +432,7 @@ class TestDebuggingToolsManager:
         expects_stdout: bool,
         expects_revision: bool,
         expects_session: bool,
-        capsys,
+        capsys: pytest.CaptureFixture[str],
     ) -> None:
         """Test DebuggingToolsManager.print_session_details with various scenarios."""
 

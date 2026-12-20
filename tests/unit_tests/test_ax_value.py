@@ -38,6 +38,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -93,7 +94,7 @@ class TestAXValue:
     def test_get_current_value(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXValue.get_current_value."""
 
@@ -110,7 +111,7 @@ class TestAXValue:
 
         if case["should_raise_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -202,8 +203,8 @@ class TestAXValue:
     )
     def test_get_value_as_percent(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXValue.get_value_as_percent."""
 
@@ -313,7 +314,7 @@ class TestAXValue:
     def test_get_minimum_maximum_value(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXValue.get_minimum_value and get_maximum_value with various scenarios."""
 
@@ -330,7 +331,7 @@ class TestAXValue:
 
         if case["should_raise_error"]:
 
-            def raise_glib_error(obj):  # pylint: disable=unused-argument
+            def raise_glib_error(obj: MagicMock) -> NoReturn:  # pylint: disable=unused-argument
                 error_type = "minimum" if "minimum" in case["method_name"] else "maximum"
                 raise GLib.GError(f"Test {error_type} value error")
 

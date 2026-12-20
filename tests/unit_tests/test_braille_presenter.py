@@ -81,7 +81,7 @@ class TestBraillePresenter:
 
         return essential_modules
 
-    def test_get_available_contraction_tables(self, test_context: OrcaTestContext):
+    def test_get_available_contraction_tables(self, test_context: OrcaTestContext) -> None:
         """Test getting available contraction tables."""
 
         self._setup_dependencies(test_context)
@@ -93,7 +93,7 @@ class TestBraillePresenter:
         expected = ["en-us-g1", "en-us-g2", "en-us-comp8", "fr-bfu-g2", "de-g2"]
         assert tables == expected
 
-    def test_set_contraction_table_valid(self, test_context: OrcaTestContext):
+    def test_set_contraction_table_valid(self, test_context: OrcaTestContext) -> None:
         """Test setting valid contraction table."""
 
         self._setup_dependencies(test_context)
@@ -109,7 +109,7 @@ class TestBraillePresenter:
         assert result is True
         assert presenter.get_contraction_table_path() == "/usr/share/liblouis/tables/en-us-g1.ctb"
 
-    def test_set_contraction_table_invalid(self, test_context: OrcaTestContext):
+    def test_set_contraction_table_invalid(self, test_context: OrcaTestContext) -> None:
         """Test setting invalid contraction table."""
 
         self._setup_dependencies(test_context)
@@ -123,7 +123,7 @@ class TestBraillePresenter:
         result = presenter.set_contraction_table("nonexistent.ctb")
         assert result is False
 
-    def test_set_contraction_table_empty_string(self, test_context: OrcaTestContext):
+    def test_set_contraction_table_empty_string(self, test_context: OrcaTestContext) -> None:
         """Test setting empty contraction table returns False."""
 
         self._setup_dependencies(test_context)
@@ -134,7 +134,7 @@ class TestBraillePresenter:
         result = presenter.set_contraction_table("")
         assert result is False
 
-    def test_set_indicator_styles(self, test_context: OrcaTestContext):
+    def test_set_indicator_styles(self, test_context: OrcaTestContext) -> None:
         """Test setting indicator styles."""
 
         self._setup_dependencies(test_context)
@@ -163,7 +163,7 @@ class TestBraillePresenter:
         result = presenter.set_text_attributes_indicator("invalid")
         assert result is False
 
-    def test_use_braille(self, test_context: OrcaTestContext):
+    def test_use_braille(self, test_context: OrcaTestContext) -> None:
         """Generate braille only when an enabled output has a consumer."""
 
         mocks = self._setup_dependencies(test_context)
@@ -198,7 +198,7 @@ class TestBraillePresenter:
         presenter.set_monitor_is_enabled(False)
         assert presenter.use_braille() is False
 
-    def test_set_verbosity_level(self, test_context: OrcaTestContext):
+    def test_set_verbosity_level(self, test_context: OrcaTestContext) -> None:
         """Test setting verbosity level."""
 
         self._setup_dependencies(test_context)
@@ -217,7 +217,7 @@ class TestBraillePresenter:
         result = presenter.set_verbosity_level("invalid")
         assert result is False
 
-    def test_set_rolename_style(self, test_context: OrcaTestContext):
+    def test_set_rolename_style(self, test_context: OrcaTestContext) -> None:
         """Test setting rolename style."""
 
         self._setup_dependencies(test_context)
@@ -236,7 +236,7 @@ class TestBraillePresenter:
         result = presenter.set_rolename_style("invalid")
         assert result is False
 
-    def test_get_flashtime_from_settings(self, test_context: OrcaTestContext):
+    def test_get_flashtime_from_settings(self, test_context: OrcaTestContext) -> None:
         """Test getting flashtime from settings."""
 
         self._setup_dependencies(test_context)
@@ -251,7 +251,7 @@ class TestBraillePresenter:
         presenter.set_flash_message_duration(3000)
         assert presenter.get_flashtime_from_settings() == 3000
 
-    def test_set_verbosity_is_detailed(self, test_context: OrcaTestContext):
+    def test_set_verbosity_is_detailed(self, test_context: OrcaTestContext) -> None:
         """Test _set_verbosity_is_detailed sets verbosity level from boolean."""
 
         self._setup_dependencies(test_context)
@@ -267,7 +267,7 @@ class TestBraillePresenter:
         assert result is True
         assert presenter.get_verbosity_level() == "brief"
 
-    def test_set_use_abbreviated_rolenames(self, test_context: OrcaTestContext):
+    def test_set_use_abbreviated_rolenames(self, test_context: OrcaTestContext) -> None:
         """Test _set_use_abbreviated_rolenames sets rolename style from boolean."""
 
         self._setup_dependencies(test_context)
@@ -283,7 +283,7 @@ class TestBraillePresenter:
         assert result is True
         assert presenter.get_rolename_style() == "verbose"
 
-    def test_get_flash_duration_seconds(self, test_context: OrcaTestContext):
+    def test_get_flash_duration_seconds(self, test_context: OrcaTestContext) -> None:
         """Test _get_flash_duration_seconds converts milliseconds to seconds."""
 
         self._setup_dependencies(test_context)
@@ -299,7 +299,7 @@ class TestBraillePresenter:
         presenter.set_flash_message_duration(1000)
         assert presenter._get_flash_duration_seconds() == 1
 
-    def test_set_flash_duration_seconds(self, test_context: OrcaTestContext):
+    def test_set_flash_duration_seconds(self, test_context: OrcaTestContext) -> None:
         """Test _set_flash_duration_seconds converts seconds to milliseconds."""
 
         self._setup_dependencies(test_context)
@@ -316,7 +316,9 @@ class TestBraillePresenter:
         presenter._set_flash_duration_seconds(10)
         assert presenter.get_flash_message_duration() == 10000
 
-    def test_set_braille_monitor_disabled_destroys_monitor(self, test_context: OrcaTestContext):
+    def test_set_braille_monitor_disabled_destroys_monitor(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test explicitly disabling braille monitor destroys the monitor widget."""
 
         self._setup_dependencies(test_context)
@@ -331,7 +333,7 @@ class TestBraillePresenter:
         mock_monitor.destroy.assert_called_once()
         assert presenter._monitor is None
 
-    def test_init_braille_registers_monitor_callback(self, test_context: OrcaTestContext):
+    def test_init_braille_registers_monitor_callback(self, test_context: OrcaTestContext) -> None:
         """Test init_braille registers the monitor callback with braille."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -344,7 +346,7 @@ class TestBraillePresenter:
 
         braille_mock.set_monitor_callback.assert_called_once_with(presenter.update_monitor)
 
-    def test_update_monitor_creates_when_enabled(self, test_context: OrcaTestContext):
+    def test_update_monitor_creates_when_enabled(self, test_context: OrcaTestContext) -> None:
         """Test update_monitor creates monitor on demand when enabled."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -370,7 +372,7 @@ class TestBraillePresenter:
         mock_monitor.show_all.assert_called_once()
         mock_monitor.write_text.assert_called_once_with(1, "hello", None)
 
-    def test_update_monitor_uses_cell_count_setting(self, test_context: OrcaTestContext):
+    def test_update_monitor_uses_cell_count_setting(self, test_context: OrcaTestContext) -> None:
         """Test update_monitor uses the configured cell count instead of display size."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -394,7 +396,9 @@ class TestBraillePresenter:
             background=unittest.mock.ANY,
         )
 
-    def test_update_monitor_mirrors_device_when_connected(self, test_context: OrcaTestContext):
+    def test_update_monitor_mirrors_device_when_connected(
+        self, test_context: OrcaTestContext
+    ) -> None:
         """Test update_monitor mirrors the device size, not the cell-count setting."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -418,7 +422,7 @@ class TestBraillePresenter:
             background=unittest.mock.ANY,
         )
 
-    def test_update_monitor_skips_when_disabled(self, test_context: OrcaTestContext):
+    def test_update_monitor_skips_when_disabled(self, test_context: OrcaTestContext) -> None:
         """Test update_monitor skips update when disabled without destroying."""
 
         self._setup_dependencies(test_context)
@@ -434,7 +438,7 @@ class TestBraillePresenter:
         mock_monitor.write_text.assert_not_called()
         assert presenter._monitor is mock_monitor
 
-    def test_destroy_monitor(self, test_context: OrcaTestContext):
+    def test_destroy_monitor(self, test_context: OrcaTestContext) -> None:
         """Test destroy_monitor destroys existing monitor."""
 
         self._setup_dependencies(test_context)
@@ -449,7 +453,7 @@ class TestBraillePresenter:
         mock_monitor.destroy.assert_called_once()
         assert presenter._monitor is None
 
-    def test_shutdown_braille_does_not_destroy_monitor(self, test_context: OrcaTestContext):
+    def test_shutdown_braille_does_not_destroy_monitor(self, test_context: OrcaTestContext) -> None:
         """Test shutdown_braille does not destroy the monitor."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -465,7 +469,7 @@ class TestBraillePresenter:
         assert presenter._monitor is mock_monitor
         essential_modules["orca.braille"].shutdown.assert_called_once()
 
-    def test_set_braille_disabled_keeps_monitor(self, test_context: OrcaTestContext):
+    def test_set_braille_disabled_keeps_monitor(self, test_context: OrcaTestContext) -> None:
         """Test disabling braille does not destroy the monitor."""
 
         self._setup_dependencies(test_context)

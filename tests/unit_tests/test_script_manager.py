@@ -40,6 +40,7 @@ from unittest.mock import Mock
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -84,7 +85,7 @@ class TestScriptManager:
         class UnionSupportingMock(Mock):
             """Mock that supports union operations for Atspi.Accessible."""
 
-            def __or__(self, other):
+            def __or__(self, other: Any) -> Any:
                 return UnionSupportingMock()
 
         atspi_mock.Accessible = UnionSupportingMock()
@@ -134,14 +135,14 @@ class TestScriptManager:
         class MockScript:
             """Mock script class for testing."""
 
-            def __init__(self, app=None):
+            def __init__(self, app: MagicMock | None = None) -> None:
                 self.app = app
                 self.register_event_types = test_context.Mock()
                 self.deregister_event_types = test_context.Mock()
                 self.activate = test_context.Mock()
                 self.deactivate = test_context.Mock()
 
-            def __or__(self, other):
+            def __or__(self, other: Any) -> Any:
                 return MockScript
 
         default_script_constructor = test_context.Mock(return_value=MockScript())
@@ -222,7 +223,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_activate(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_activate(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager.activate with different initial states."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -254,7 +255,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_deactivate(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_deactivate(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager.deactivate with different initial states."""
 
         self._setup_dependencies(test_context)
@@ -267,9 +268,9 @@ class TestScriptManager:
             mock_script = test_context.Mock()
             mock_script.deregister_event_types = test_context.Mock()
             manager._default_script = mock_script
-            manager.app_scripts = {"test": "script"}
-            manager.toolkit_scripts = {"test": "script"}
-            manager.custom_scripts = {"test": "script"}
+            manager.app_scripts = {"test": mock_script}
+            manager.toolkit_scripts = {"test": mock_script}
+            manager.custom_scripts = {"test": mock_script}
 
         manager.deactivate()
         assert manager._active is False
@@ -338,7 +339,9 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_module_name_scenarios(self, test_context, case: dict) -> None:
+    def test_get_module_name_scenarios(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test ScriptManager.get_module_name with various scenarios."""
         self._setup_dependencies(test_context)
         from orca.script_manager import ScriptManager
@@ -367,7 +370,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_toolkit_for_object(self, test_context, case: dict) -> None:
+    def test_toolkit_for_object(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager._toolkit_for_object."""
 
         self._setup_dependencies(test_context)
@@ -391,7 +394,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_script_for_role(self, test_context, case: dict) -> None:
+    def test_script_for_role(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager._script_for_role."""
 
         self._setup_dependencies(test_context)
@@ -467,7 +470,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_new_named_script(self, test_context, case: dict) -> None:
+    def test_new_named_script(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager._new_named_script."""
 
         self._setup_dependencies(test_context)
@@ -510,7 +513,7 @@ class TestScriptManager:
     def test_new_named_script_error_handling(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test ScriptManager._new_named_script handles various errors."""
 
@@ -547,7 +550,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_create_script(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_create_script(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager._create_script with different module name scenarios."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -681,7 +684,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_script(self, test_context, case: dict) -> None:
+    def test_get_script(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager.get_script."""
 
         essential_modules = self._setup_dependencies(test_context)
@@ -722,7 +725,7 @@ class TestScriptManager:
             return_value="gtk" if case["has_toolkit_script"] else None,
         )
 
-        def create_script_side_effect(_app, obj):
+        def create_script_side_effect(_app: MagicMock, obj: MagicMock) -> MagicMock:
             if obj and case["has_toolkit_script"]:
                 return mock_toolkit_script
             return mock_app_script
@@ -755,7 +758,7 @@ class TestScriptManager:
         test_context.patch_object(manager, "_script_for_role", return_value="")
         test_context.patch_object(manager, "_toolkit_for_object", return_value=None)
 
-        def create_script_side_effect(app, obj):
+        def create_script_side_effect(app: MagicMock, obj: MagicMock) -> MagicMock:
             raise KeyError("Script creation failed")
 
         test_context.patch_object(manager, "_create_script", side_effect=create_script_side_effect)
@@ -815,7 +818,7 @@ class TestScriptManager:
     def test_set_active_script_special_cases(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test ScriptManager.set_active_script special cases."""
         essential_modules = self._setup_dependencies(test_context)
@@ -853,7 +856,7 @@ class TestScriptManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_reclaim_scripts(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_reclaim_scripts(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test ScriptManager.reclaim_scripts with various scenarios."""
         self._setup_dependencies(test_context)
         from orca.script_manager import ScriptManager
@@ -874,7 +877,7 @@ class TestScriptManager:
             manager.custom_scripts = {app_not_in_desktop: test_context.Mock()}
             manager._sleep_mode_scripts = {app_not_in_desktop: test_context.Mock()}
 
-            def mock_is_in_desktop_func(app):
+            def mock_is_in_desktop_func(app: MagicMock) -> bool:
                 return app == app_in_desktop
 
             mock_is_in_desktop.side_effect = mock_is_in_desktop_func

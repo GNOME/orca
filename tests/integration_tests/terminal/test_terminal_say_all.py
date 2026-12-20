@@ -44,7 +44,8 @@ if TYPE_CHECKING:
             id="after-say-all",
             marks=pytest.mark.xfail(
                 terminal.selected_toolkit() == "gtk4",
-                reason="GTK4 VTE exposes stale text: https://gitlab.gnome.org/GNOME/vte/-/work_items/2972",
+                reason="GTK4 VTE exposes stale text: "
+                "https://gitlab.gnome.org/GNOME/vte/-/work_items/2972",
                 raises=AssertionError,
                 strict=True,
             ),

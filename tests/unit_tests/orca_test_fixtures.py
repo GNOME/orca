@@ -51,7 +51,9 @@ if TYPE_CHECKING:
 
 
 @pytest.fixture
-def test_context(mocker: MockerFixture, monkeypatch) -> Generator[OrcaTestContext, None, None]:
+def test_context(
+    mocker: MockerFixture, monkeypatch: pytest.MonkeyPatch
+) -> Generator[OrcaTestContext, None, None]:
     """Provides clean, isolated Orca test environment.
 
     This is the primary fixture for Orca tests. It provides a complete

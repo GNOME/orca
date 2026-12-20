@@ -27,11 +27,11 @@ from . import qt5
 APP_TITLE = "OrcaTwoEntries"
 
 
-def main():
+def main() -> int:
     """Shows the entries and runs the Qt main loop."""
 
     app = qt5.application(APP_TITLE)
-    from PyQt5 import QtWidgets
+    from PyQt5 import QtWidgets  # pylint: disable=import-outside-toplevel
 
     content = QtWidgets.QWidget()
     if "--plain-widget" in sys.argv:

@@ -32,6 +32,7 @@ from pathlib import Path
 def prepare_window(pid: int) -> None:
     """Waits for the owned Konsole window to be mapped, then focuses it on Xvfb."""
 
+    # pylint: disable-next=import-outside-toplevel
     from Xlib import X, display  # type: ignore[import-untyped]
 
     connection = display.Display()

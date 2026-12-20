@@ -25,11 +25,11 @@ from . import qt6
 APP_TITLE = "OrcaDisclosure"
 
 
-def main():
+def main() -> int:
     """Shows the dialog and runs the Qt main loop."""
 
     app = qt6.application(APP_TITLE)
-    from PySide6 import QtCore, QtWidgets
+    from PySide6 import QtCore, QtWidgets  # pylint: disable=import-outside-toplevel
 
     window = QtWidgets.QDialog()
     layout = QtWidgets.QVBoxLayout(window)

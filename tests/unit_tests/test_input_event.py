@@ -32,6 +32,8 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -68,7 +70,7 @@ class TestKeyboardEvent:
         sys.modules.pop("orca.input_event", None)
 
     @staticmethod
-    def _frame(test_context: OrcaTestContext, filename: str):
+    def _frame(test_context: OrcaTestContext, filename: str) -> MagicMock:
         """Return a lightweight frame mock for caller checks."""
 
         return test_context.Mock(

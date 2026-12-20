@@ -190,7 +190,7 @@ def _build_files_page() -> Gtk.Box:
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     listbox = Gtk.ListBox()
-    listbox.connect("popup-menu", _Widgets._show_options)
+    listbox.connect("popup-menu", _Widgets._show_options)  # pylint: disable=protected-access
     listbox.add(_file_row("report.pdf", "shared"))
     listbox.add(_file_row("notes.txt", "private"))
     listbox.add(_file_row("Budget", "2 MB", row_name="Budget"))
@@ -259,11 +259,11 @@ def main() -> int:
     def open_shortcuts(*_args: object) -> bool:
         panel = Gtk.Window(title="Shortcuts")
         panel.set_accept_focus(False)
-        bar = _build_menu_bar()
-        panel.add(bar)
-        bar.connect("deactivate", lambda _bar: panel.destroy())
+        shortcuts_menu = _build_menu_bar()
+        panel.add(shortcuts_menu)
+        shortcuts_menu.connect("deactivate", lambda _bar: panel.destroy())
         panel.show_all()
-        bar.select_first(False)
+        shortcuts_menu.select_first(False)
         return True
 
     accel_group.connect(*Gtk.accelerator_parse("F9"), Gtk.AccelFlags.VISIBLE, open_shortcuts)

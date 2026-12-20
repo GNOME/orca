@@ -230,7 +230,7 @@ def _build_folder_tree() -> Gtk.ListView:
     factory = Gtk.SignalListItemFactory()
     factory.connect("bind", bind)
     tree = Gtk.ListView.new(Gtk.SingleSelection.new(model), factory)
-    _Widgets._add_options(tree)
+    _Widgets._add_options(tree)  # pylint: disable=protected-access
     return tree
 
 
@@ -239,7 +239,7 @@ def _build_files_page() -> Gtk.Box:
 
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     listbox = Gtk.ListBox()
-    _Widgets._add_options(listbox)
+    _Widgets._add_options(listbox)  # pylint: disable=protected-access
     listbox.append(_file_row("report.pdf", "shared"))
     listbox.append(_file_row("notes.txt", "private"))
     listbox.append(_file_row("Budget", "2 MB", row_name="Budget"))

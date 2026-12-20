@@ -24,13 +24,23 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
 import pytest
 
+if TYPE_CHECKING:
+    from typing import Any, NoReturn
 
-@pytest.fixture
-def dispatcher(test_context, monkeypatch):
+    from orca.speechdispatcherfactory import SpeechServer
+
+    from .orca_test_context import OrcaTestContext
+
+    _Dispatcher = tuple[SpeechServer, list[str], list[tuple[str, str | None]]]
+
+
+@pytest.fixture(name="dispatcher")
+def _dispatcher(test_context: OrcaTestContext, monkeypatch: pytest.MonkeyPatch) -> _Dispatcher:
     """Use the real backend with a recording Speech Dispatcher connection."""
 
     speechd = pytest.importorskip("speechd")
@@ -54,12 +64,12 @@ def dispatcher(test_context, monkeypatch):
     requests = []
     queued = []
 
-    def set_punctuation(value):
+    def set_punctuation(value: str) -> None:
         nonlocal current
         current = value
         requests.append(value)
 
-    def record(text, **_kwargs):
+    def record(text: str, **_kwargs: Any) -> None:
         queued.append((text, current))
 
     server._client = Mock(set_punctuation=Mock(side_effect=set_punctuation))
@@ -75,7 +85,9 @@ def dispatcher(test_context, monkeypatch):
 @pytest.mark.unit
 @pytest.mark.parametrize("level", ["none", "some", "most", "all"])
 @pytest.mark.parametrize("failure", [False, True])
-def test_punctuation_override_is_scoped_to_utterance(dispatcher, level, failure):
+def test_punctuation_override_is_scoped_to_utterance(
+    dispatcher: _Dispatcher, level: str, failure: bool
+) -> None:
     """Code retains its override until the next ordinary utterance, even after failure."""
 
     from orca.acss import ACSS
@@ -86,9 +98,10 @@ def test_punctuation_override_is_scoped_to_utterance(dispatcher, level, failure)
     server.update_punctuation_level(initial)
     requests.clear()
     if failure:
+        assert server._client is not None
         record = server._client.speak.side_effect
 
-        def fail(text, **kwargs):
+        def fail(text: str, **kwargs: Any) -> NoReturn:
             record(text, **kwargs)
             raise RuntimeError("synthesis failed")
 
@@ -110,7 +123,9 @@ def test_punctuation_override_is_scoped_to_utterance(dispatcher, level, failure)
 
 @pytest.mark.unit
 @pytest.mark.parametrize("method", ["speak", "speak_character", "speak_key_event"])
-def test_character_after_code_uses_configured_punctuation(dispatcher, method):
+def test_character_after_code_uses_configured_punctuation(
+    dispatcher: _Dispatcher, method: str
+) -> None:
     """Character and key presentation also replace the preceding utterance's override."""
 
     from orca.acss import ACSS
@@ -132,7 +147,9 @@ def test_character_after_code_uses_configured_punctuation(dispatcher, method):
 
 
 @pytest.mark.unit
-def test_setting_changed_during_override_is_used_for_next_utterance(dispatcher):
+def test_setting_changed_during_override_is_used_for_next_utterance(
+    dispatcher: _Dispatcher,
+) -> None:
     """An override must not replace or restore an outdated user preference."""
 
     from orca.acss import ACSS
@@ -147,13 +164,14 @@ def test_setting_changed_during_override_is_used_for_next_utterance(dispatcher):
 
 
 @pytest.mark.unit
-def test_failed_punctuation_change_is_retried(dispatcher):
+def test_failed_punctuation_change_is_retried(dispatcher: _Dispatcher) -> None:
     """Only successful commands update the applied punctuation cache."""
 
     from orca.acss import ACSS
     from orca.speechserver import PunctuationStyle
 
     server, _requests, queued = dispatcher
+    assert server._client is not None
     setter = server._client.set_punctuation.side_effect
     server._client.set_punctuation.side_effect = RuntimeError("punctuation command failed")
     with pytest.raises(RuntimeError, match="punctuation command failed"):
@@ -164,7 +182,9 @@ def test_failed_punctuation_change_is_retried(dispatcher):
 
 
 @pytest.mark.unit
-def test_new_connection_reapplies_configured_punctuation(dispatcher, monkeypatch):
+def test_new_connection_reapplies_configured_punctuation(
+    dispatcher: _Dispatcher, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """A new connection must not inherit the previous connection's cached level."""
 
     import speechd

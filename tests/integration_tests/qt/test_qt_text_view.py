@@ -38,7 +38,9 @@ def _prepare(session: NativeAppSession) -> None:
     helpers.move_to_top(session)
 
 
-def _assert(session: NativeAppSession, spoken, text, cursor=1, selected=0) -> None:
+def _assert(
+    session: NativeAppSession, spoken: list[str], text: str, cursor: int = 1, selected: int = 0
+) -> None:
     actual, brailled = helpers.capture(session)
     assert actual == spoken
     assert brailled
@@ -70,7 +72,9 @@ def test_window_information(qt_text_view_short: NativeAppSession) -> None:
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("orca_controls", [False, True], ids=["native", "orca-controlled"])
-def test_character_and_line_navigation(qt_text_view_short: NativeAppSession, orca_controls) -> None:
+def test_character_and_line_navigation(
+    qt_text_view_short: NativeAppSession, orca_controls: bool
+) -> None:
     """Reads characters and crosses a blank line in both directions."""
 
     session = qt_text_view_short
@@ -96,7 +100,7 @@ def test_character_and_line_navigation(qt_text_view_short: NativeAppSession, orc
 
 @pytest.mark.native_app
 @pytest.mark.parametrize("orca_controls", [False, True], ids=["native", "orca-controlled"])
-def test_document_endpoints(qt_text_view_short: NativeAppSession, orca_controls) -> None:
+def test_document_endpoints(qt_text_view_short: NativeAppSession, orca_controls: bool) -> None:
     """Moves to the document end and back to its start."""
 
     session = qt_text_view_short

@@ -46,7 +46,9 @@ def _start(writer: NativeAppSession, browse: bool) -> None:
         assert helpers.capture(writer)[0] == ["Browse mode"]
 
 
-def _press(writer: NativeAppSession, key: int, *modifiers: int):
+def _press(
+    writer: NativeAppSession, key: int, *modifiers: int
+) -> tuple[list[str], list[helpers.BrailleLine]]:
     keyboard.press_chord(list(modifiers), key)
     return helpers.capture(writer, wait_async=True, quiescence=0.2)
 

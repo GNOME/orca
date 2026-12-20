@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-arguments,too-many-positional-arguments
 """Tests braille cursor routing and selection in a Qt text editor."""
 
 from __future__ import annotations

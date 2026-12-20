@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-branches
 """Unit tests for preferences documentation metadata."""
 
 from __future__ import annotations
@@ -263,7 +264,7 @@ def range_grid_fixture() -> ast.ClassDef:
 def test_matching_numeric_control_documentation(range_grid: ast.ClassDef) -> None:
     """Help can express a numeric bound as text without changing its value."""
 
-    assert _static_control_documentation_issues(range_grid) == []
+    assert not _static_control_documentation_issues(range_grid)
 
 
 def test_changed_numeric_control_bound(range_grid: ast.ClassDef) -> None:
@@ -296,4 +297,4 @@ def test_dynamic_controls_are_not_inferred(range_grid: ast.ClassDef) -> None:
             for keyword in call.keywords:
                 if keyword.arg == "label":
                     keyword.value = ast.Attribute(value=ast.Name(id="pref"), attr="label")
-    assert _static_control_documentation_issues(range_grid) == []
+    assert not _static_control_documentation_issues(range_grid)

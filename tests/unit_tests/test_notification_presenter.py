@@ -99,7 +99,9 @@ class TestNotificationPresenter:
             pytest.param(90000, "1 days ago", id="one_day"),
         ],
     )
-    def test_timestamp_to_string(self, test_context, time_diff, expected_result) -> None:
+    def test_timestamp_to_string(
+        self, test_context: OrcaTestContext, time_diff: float, expected_result: str
+    ) -> None:
         """Test NotificationPresenter._timestamp_to_string."""
 
         self._setup_dependencies(test_context)

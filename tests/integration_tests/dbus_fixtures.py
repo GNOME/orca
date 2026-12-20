@@ -56,7 +56,7 @@ def list_module_names(bus: SessionMessageBus) -> list[str]:
 
     proxy = bus.get_proxy(SERVICE_NAME, SERVICE_PATH, interface_name=INTROSPECTABLE_INTERFACE)
     root = ET.fromstring(proxy.Introspect())
-    return sorted(node.get("name") for node in root.findall("node") if node.get("name"))
+    return sorted(node.attrib["name"] for node in root.findall("node") if node.get("name"))
 
 
 def module_interface_xml(bus: SessionMessageBus, module_name: str) -> ET.Element | None:
@@ -84,7 +84,7 @@ def simple_command_names(iface_xml: ET.Element | None) -> list[str]:
     for method in iface_xml.findall("method"):
         in_args = [a for a in method.findall("arg") if a.get("direction") == "in"]
         if len(in_args) == 1 and in_args[0].get("name") == "notify_user":
-            out.append(method.get("name"))
+            out.append(method.attrib["name"])
     return out
 
 
@@ -98,7 +98,7 @@ def parameterized_command_names(iface_xml: ET.Element | None) -> list[str]:
         in_args = [a for a in method.findall("arg") if a.get("direction") == "in"]
         if len(in_args) == 1 and in_args[0].get("name") == "notify_user":
             continue
-        out.append(method.get("name"))
+        out.append(method.attrib["name"])
     return out
 
 
@@ -108,7 +108,7 @@ def property_names(iface_xml: ET.Element | None, *access_modes: str) -> list[str
     if iface_xml is None:
         return []
     return [
-        prop.get("name")
+        prop.attrib["name"]
         for prop in iface_xml.findall("property")
         if prop.get("access") in access_modes
     ]
@@ -137,7 +137,7 @@ def command_signature(iface_xml: ET.Element | None, command_name: str) -> list[t
     if method is None:
         return []
     return [
-        (arg.get("name"), arg.get("type"))
+        (arg.get("name", ""), arg.attrib["type"])
         for arg in method.findall("arg")
         if arg.get("direction") == "in"
     ]
@@ -186,7 +186,7 @@ def _dbus_service_proxy(bus: SessionMessageBus) -> Any:
 def _module_proxy_factory(bus: SessionMessageBus) -> Callable[[str], Any]:
     """Factory returning native dasbus proxies; skips when a module is not registered."""
 
-    def _create_proxy(module_name: str):
+    def _create_proxy(module_name: str) -> Any:
         target = module_interface_name(module_name)
         try:
             iface = module_interface_xml(bus, module_name)
@@ -220,7 +220,7 @@ def run_with_timeout(
         result_container = {}
         exception_container = {}
 
-        def target():
+        def target() -> None:
             """Target function to run in the thread."""
             try:
                 result = test_func()

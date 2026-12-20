@@ -33,7 +33,10 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
+
+    from orca.speech_generator import SpeechGeneratorContext
 
     from .orca_test_context import OrcaTestContext
 
@@ -67,7 +70,7 @@ class TestSpeechGeneratorVoice:
 
         return essential_modules
 
-    def _make_context(self, test_context: OrcaTestContext):
+    def _make_context(self, test_context: OrcaTestContext) -> MagicMock:
         """Returns a minimal speech-generator context with default and uppercase voices."""
 
         from orca.acss import ACSS
@@ -125,7 +128,9 @@ class TestSpeechGeneratorVoice:
 class TestSpeechGeneratorMisspelledIndicator:
     """Tests _generate_text_with_attribute_changes honors speak_misspelled_indicator."""
 
-    def _setup(self, test_context: OrcaTestContext, *, speak_misspelled: bool):
+    def _setup(
+        self, test_context: OrcaTestContext, *, speak_misspelled: bool
+    ) -> tuple[dict[str, MagicMock], MagicMock]:
         """Returns (essential_modules, context) with a single misspelled attribute run."""
 
         additional_modules = [
@@ -159,7 +164,12 @@ class TestSpeechGeneratorMisspelledIndicator:
         context.speak_misspelled_indicator = speak_misspelled
         return essential_modules, context
 
-    def _generate(self, test_context: OrcaTestContext, essential_modules, context) -> list:
+    def _generate(
+        self,
+        test_context: OrcaTestContext,
+        _essential_modules: dict[str, MagicMock],
+        context: MagicMock,
+    ) -> list[Any]:
         """Runs _generate_text_with_attribute_changes for the misspelled run."""
 
         from orca.speech_generator import SpeechGenerator
@@ -338,7 +348,9 @@ class TestGeneratorCache:
         from orca import ax_cache_manager
         from orca.generator import Generator, GeneratorMode
 
-        generator = Generator(test_context.Mock(), GeneratorMode.SPEECH)
+        generator: Generator[str, SpeechGeneratorContext, str] = Generator(
+            test_context.Mock(), GeneratorMode.SPEECH
+        )
         obj = test_context.Mock()
         key = ax_cache_manager.get_object_key(obj)
         Generator._CACHE.set_value(Generator._CACHE.STATIC_TEXT, key, ["cached"])
@@ -361,7 +373,9 @@ class TestGeneratorCache:
         label = test_context.Mock()
         obj = test_context.Mock()
         script.utilities.unrelated_labels.return_value = [label]
-        generator = Generator(script, GeneratorMode.SPEECH)
+        generator: Generator[str, SpeechGeneratorContext, str] = Generator(
+            script, GeneratorMode.SPEECH
+        )
         generator._generate_text_expanding_embedded_objects = test_context.Mock(return_value=[])
         generator._generate_accessible_name = test_context.Mock(return_value=["label name"])
         key = ax_cache_manager.get_object_key(obj)
@@ -395,10 +409,12 @@ class TestGeneratorContentSubjectBinding:
         )
         modules["orca.ax_utilities"].AXUtilities.is_ancestor.return_value = False
         modules["orca.ax_utilities"].AXUtilities.is_dialog_or_window.return_value = False
-        values = {field.name: None for field in fields(SpeechGeneratorContext)}
+        values: dict[str, Any] = {field.name: None for field in fields(SpeechGeneratorContext)}
         values["focus"] = label
         values["content_subject"] = control if is_content_subject else None
-        generator = Generator(test_context.Mock(), GeneratorMode.SPEECH)
+        generator: Generator[str, SpeechGeneratorContext, str] = Generator(
+            test_context.Mock(), GeneratorMode.SPEECH
+        )
         generator._context = SpeechGeneratorContext(**values)
         generator._generate_accessible_label = test_context.Mock(return_value=[])
 
@@ -415,7 +431,9 @@ class TestGeneratorContentSubjectBinding:
 
         subject = test_context.Mock()
         other = test_context.Mock()
-        field_values = {field.name: None for field in fields(SpeechGeneratorContext)}
+        field_values: dict[str, Any] = {
+            field.name: None for field in fields(SpeechGeneratorContext)
+        }
         field_values["content_subject"] = subject
         field_values["content_item"] = ContentItem(start_offset=0, end_offset=3, string="fix")
         field_values["content_position"] = ContentPosition(index=2, total=5)
@@ -450,7 +468,9 @@ class TestGeneratorRoleSubjectBinding:
 
         subject = test_context.Mock()
         other = test_context.Mock()
-        field_values = {field.name: None for field in fields(SpeechGeneratorContext)}
+        field_values: dict[str, Any] = {
+            field.name: None for field in fields(SpeechGeneratorContext)
+        }
         field_values["resolved_role"] = "link"
         field_values["role_subject"] = subject
         context = SpeechGeneratorContext(**field_values)

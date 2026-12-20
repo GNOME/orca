@@ -39,6 +39,8 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -109,9 +111,9 @@ class TestAXTable:
     def _setup_table_role_mocks(
         self,
         test_context: OrcaTestContext,
-        is_table_func=None,
-        is_tree_table=False,
-        is_tree=False,
+        is_table_func: Callable[[MagicMock], bool] | None = None,
+        is_tree_table: bool = False,
+        is_tree: bool = False,
     ) -> None:
         """Set up common table role checking mocks."""
 
@@ -129,8 +131,8 @@ class TestAXTable:
     def _setup_table_support_mocks(
         self,
         test_context: OrcaTestContext,
-        supports_table_cell=True,
-        supports_table=True,
+        supports_table_cell: bool = True,
+        supports_table: bool = True,
     ) -> None:
         """Set up common table support mocks."""
 
@@ -150,11 +152,11 @@ class TestAXTable:
     def _setup_layout_table_mocks(
         self,
         test_context: OrcaTestContext,
-        has_col_headers=False,
-        has_row_headers=False,
-        name="",
-        description="",
-        caption=None,
+        has_col_headers: bool = False,
+        has_row_headers: bool = False,
+        name: str = "",
+        description: str = "",
+        caption: MagicMock | None = None,
     ) -> None:
         """Set up common mocks for layout table testing."""
 
@@ -179,9 +181,9 @@ class TestAXTable:
     def _setup_cell_span_mocks(
         self,
         test_context: OrcaTestContext,
-        cell_index=5,
-        table_obj=None,
-        result_func=None,
+        cell_index: int = 5,
+        table_obj: MagicMock | None = None,
+        result_func: Callable[[MagicMock, int], MagicMock] | None = None,
     ) -> None:
         """Set up common mocks for cell span testing."""
 
@@ -233,10 +235,10 @@ class TestAXTable:
     def _setup_row_headers_mocks(
         self,
         test_context: OrcaTestContext,
-        table_obj,
-        coordinates=(2, 3),
-        spans=(2, 1),
-        headers=None,
+        table_obj: MagicMock,
+        coordinates: tuple[int, int] = (2, 3),
+        spans: tuple[int, int] = (2, 1),
+        headers: list[MagicMock] | None = None,
     ) -> None:
         """Set up common mocks for row headers testing."""
 
@@ -268,10 +270,10 @@ class TestAXTable:
     def _setup_table_description_mocks(
         self,
         test_context: OrcaTestContext,
-        row_count=5,
-        col_count=3,
-        is_non_uniform=False,
-        table_size_msg=None,
+        row_count: int = 5,
+        col_count: int = 3,
+        is_non_uniform: bool = False,
+        table_size_msg: Callable[[int, int], str] | None = None,
     ) -> None:
         """Set up common mocks for table description testing."""
 
@@ -313,7 +315,7 @@ class TestAXTable:
     def test_get_caption(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_caption with various support and error conditions."""
 
@@ -330,7 +332,7 @@ class TestAXTable:
 
         if case["raises_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(Atspi.Table, "get_caption", side_effect=raise_glib_error)
@@ -476,8 +478,8 @@ class TestAXTable:
     )
     def test_count_methods_scenarios(  # pylint: disable=too-many-locals
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_column_count, get_row_count and their attribute methods."""
 
@@ -511,7 +513,7 @@ class TestAXTable:
 
         if case["raises_error"] and case["supports_table"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(Atspi.Table, atspi_method_name, side_effect=raise_glib_error)
@@ -563,8 +565,8 @@ class TestAXTable:
     )
     def test_is_non_uniform_table(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.is_non_uniform_table."""
 
@@ -574,7 +576,7 @@ class TestAXTable:
 
         call_count = 0
 
-        def mock_get_extent(extent_type):
+        def mock_get_extent(extent_type: str) -> int:
             nonlocal call_count
             if extent_type == "row":
                 result = case["row_extents"][call_count % len(case["row_extents"])]
@@ -609,7 +611,7 @@ class TestAXTable:
         self._setup_dependencies(test_context)
         from orca.ax_table import AXTable
 
-        def raise_glib_error(obj, row, col):
+        def raise_glib_error(obj: MagicMock, row: int, col: int) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch_object(AXTable, "get_row_count", side_effect=lambda obj, prefer_attr: 1)
@@ -643,7 +645,7 @@ class TestAXTable:
     def test_get_selected_column_count(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_selected_column_count in various scenarios."""
 
@@ -656,7 +658,7 @@ class TestAXTable:
 
         if case["supports_table"] and case["raises_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -688,7 +690,7 @@ class TestAXTable:
     def test_get_selected_columns(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_selected_columns in various scenarios."""
 
@@ -701,7 +703,7 @@ class TestAXTable:
 
         if case["supports_table"] and case["raises_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -733,7 +735,7 @@ class TestAXTable:
     def test_get_selected_row_count(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_selected_row_count in various scenarios."""
 
@@ -746,7 +748,7 @@ class TestAXTable:
 
         if case["supports_table"] and case["raises_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -778,7 +780,7 @@ class TestAXTable:
     def test_get_selected_rows(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_selected_rows in various scenarios."""
 
@@ -791,7 +793,7 @@ class TestAXTable:
 
         if case["supports_table"] and case["raises_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -856,7 +858,7 @@ class TestAXTable:
     def test_all_cells_are_selected_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesTable.all_cells_are_selected with various scenarios."""
 
@@ -904,7 +906,7 @@ class TestAXTable:
     def test_get_cell_at(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_cell_at in various scenarios."""
 
@@ -917,7 +919,7 @@ class TestAXTable:
 
         if case["supports_table"] and case["raises_error"]:
 
-            def raise_glib_error(obj, row, col):
+            def raise_glib_error(obj: MagicMock, row: int, col: int) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(
@@ -955,8 +957,8 @@ class TestAXTable:
     )
     def test_get_cell_index(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable._get_cell_index."""
 
@@ -1037,8 +1039,8 @@ class TestAXTable:
     )
     def test_get_cell_spans(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_cell_spans."""
 
@@ -1100,8 +1102,8 @@ class TestAXTable:
     )
     def test_get_cell_spans_from_attribute(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable._get_cell_spans_from_attribute."""
 
@@ -1146,7 +1148,7 @@ class TestAXTable:
     def test_get_cell_spans_from_table_cell(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable._get_cell_spans_from_table_cell in various scenarios."""
 
@@ -1166,7 +1168,7 @@ class TestAXTable:
             test_context.patch_object(Atspi.TableCell, "get_column_span", return_value=3)
         elif case["supports_table_cell"] and case["raises_error"]:
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(Atspi.TableCell, "get_row_span", side_effect=raise_glib_error)
@@ -1206,7 +1208,7 @@ class TestAXTable:
     def test_get_table(  # pylint: disable=too-many-locals
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesTable.get_table with various scenarios."""
 
@@ -1234,10 +1236,10 @@ class TestAXTable:
             test_context.patch_object(AXObject, "supports_table", return_value=True)
         elif case["scenario"] == "table_cell_error":
 
-            def raise_glib_error(obj):
+            def raise_glib_error(obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
-            def is_table(obj):
+            def is_table(obj: MagicMock) -> bool:
                 return obj == mock_table
 
             self._setup_table_support_mocks(test_context, supports_table_cell=True)
@@ -1381,8 +1383,8 @@ class TestAXTable:
     )
     def test_get_cell_formula(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesTable.get_cell_formula."""
 
@@ -1540,7 +1542,7 @@ class TestAXTable:
     def test_get_cell_spans_from_table_error_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_cell_spans_from_table error handling scenarios."""
 
@@ -1560,7 +1562,7 @@ class TestAXTable:
             from orca.ax_table import AXTable
             from orca.ax_utilities_role import AXUtilitiesRole
 
-            def raise_glib_error(obj, index):
+            def raise_glib_error(obj: MagicMock, index: int) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(AXTable, "_get_cell_index", return_value=5)
@@ -1665,7 +1667,7 @@ class TestAXTable:
     def test_get_column_headers_from_table_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_column_headers_from_table with different scenarios."""
 
@@ -1686,7 +1688,7 @@ class TestAXTable:
             assert result == [mock_header]
         else:  # glib_error
 
-            def raise_glib_error(obj, column):
+            def raise_glib_error(obj: MagicMock, column: int) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(AXObject, "supports_table", return_value=True)
@@ -1756,7 +1758,7 @@ class TestAXTable:
         from orca.ax_object import AXObject
         from orca.ax_table import AXTable
 
-        def raise_glib_error(obj):
+        def raise_glib_error(obj: MagicMock) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch_object(AXObject, "supports_table_cell", return_value=True)
@@ -1779,7 +1781,7 @@ class TestAXTable:
     def test_get_row_headers_from_table_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTable.get_row_headers_from_table with different scenarios."""
 
@@ -1800,7 +1802,7 @@ class TestAXTable:
             assert result == [mock_header]
         else:  # glib_error
 
-            def raise_glib_error(obj, row):
+            def raise_glib_error(obj: MagicMock, row: int) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(AXObject, "supports_table", return_value=True)
@@ -1863,7 +1865,7 @@ class TestAXTable:
         from orca.ax_object import AXObject
         from orca.ax_table import AXTable
 
-        def raise_glib_error(obj):
+        def raise_glib_error(obj: MagicMock) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch_object(AXObject, "supports_table_cell", return_value=True)
@@ -1887,7 +1889,7 @@ class TestAXTable:
     def test_get_new_row_headers_scenarios(  # pylint: disable=too-many-locals
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesTable.get_new_row_headers with various scenarios."""
 
@@ -1934,7 +1936,7 @@ class TestAXTable:
             mock_header2 = test_context.Mock(spec=Atspi.Accessible)
             mock_header3 = test_context.Mock(spec=Atspi.Accessible)
 
-            def get_headers(obj):
+            def get_headers(obj: MagicMock) -> list[MagicMock]:
                 if obj == mock_cell:
                     return [mock_header1, mock_header2, mock_header3]
                 return [mock_header1, mock_header2]
@@ -2001,7 +2003,7 @@ class TestAXTable:
             mock_header2 = test_context.Mock(spec=Atspi.Accessible)
             mock_header3 = test_context.Mock(spec=Atspi.Accessible)
 
-            def get_headers(obj):
+            def get_headers(obj: MagicMock) -> list[MagicMock]:
                 if obj == mock_cell:
                     return [mock_header1, mock_header2, mock_header3]
                 return [mock_header1, mock_header2]
@@ -2075,7 +2077,7 @@ class TestAXTable:
             mock_header2 = test_context.Mock(spec=Atspi.Accessible)
             call_count = 0
 
-            def mock_get_row_headers(_obj):
+            def mock_get_row_headers(_obj: MagicMock) -> list[MagicMock]:
                 nonlocal call_count
                 call_count += 1
                 if call_count == 1:
@@ -2267,7 +2269,7 @@ class TestAXTable:
             mock_header2 = test_context.Mock(spec=Atspi.Accessible)
             call_count = 0
 
-            def mock_get_column_headers(_obj):
+            def mock_get_column_headers(_obj: MagicMock) -> list[MagicMock]:
                 nonlocal call_count
                 call_count += 1
                 if call_count == 1:
@@ -2478,7 +2480,7 @@ class TestAXTable:
             self._setup_dependencies(test_context)
             from orca.ax_table import AXTable
 
-            def raise_glib_error(obj, index):
+            def raise_glib_error(obj: MagicMock, index: int) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(AXTable, "_get_cell_index", return_value=5)
@@ -2510,7 +2512,7 @@ class TestAXTable:
         from orca.ax_object import AXObject
         from orca.ax_table import AXTable
 
-        def raise_glib_error(obj):
+        def raise_glib_error(obj: MagicMock) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch_object(AXObject, "supports_table_cell", return_value=True)
@@ -2561,7 +2563,7 @@ class TestAXTable:
 
         mock_row = test_context.Mock(spec=Atspi.Accessible)
 
-        def get_attrs(obj):
+        def get_attrs(obj: MagicMock) -> dict[str, str]:
             if obj == mock_cell:
                 return {"rowindex": "2"}
             return {"rowindex": "2", "colindex": "5"}

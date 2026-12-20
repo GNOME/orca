@@ -150,6 +150,10 @@ module = "dasbus.*"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
+module = ["PyQt5.*", "PySide6.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
 module = "tests.*"
 disable_error_code = ["method-assign", "attr-defined"]
 

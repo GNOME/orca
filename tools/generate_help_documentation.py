@@ -21,6 +21,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-boolean-expressions,too-many-statements
 """Generate Mallard documentation for Orca help."""
 
 # pylint: disable=too-many-arguments
@@ -393,7 +394,7 @@ class SourceEvaluator:
             return self._eval_attribute(node)
         return None
 
-    def text(self, node: ast.AST | None) -> str:
+    def text(self, node: ast.expr | None) -> str:
         """Rejects unresolved documentation text instead of silently dropping it."""
 
         if node is None:
@@ -499,7 +500,7 @@ def _is_named_call(node: ast.AST, name: str) -> bool:
     return isinstance(node, ast.Call) and _call_name(node) == name
 
 
-def _find_keyword(node: ast.Call, name: str) -> ast.AST | None:
+def _find_keyword(node: ast.Call, name: str) -> ast.expr | None:
     """Returns a named or positional metadata argument."""
 
     names = _PREFERENCE_FIELDS.get(_call_name(node) or "")
@@ -3565,13 +3566,14 @@ _PROSE_TOPIC_PATTERN = re.compile(r"\[\[([^\[\]\n]+)\]\]")
 
 
 def _resolve_prose_topic_links(
-    root: ET.Element,
+    root: ET.Element | None,
     targets: dict[str, str],
     link_text: dict[str, LinkTextDoc],
     quote_titles: bool = True,
 ) -> None:
     """Links prose topic references and removes duplicate related-topic entries."""
 
+    assert root is not None
     quote = '"' if quote_titles else ""
     destinations: set[str] = set()
     related_lists: list[tuple[ET.Element | None, ET.Element, ET.Element, ET.Element]] = []

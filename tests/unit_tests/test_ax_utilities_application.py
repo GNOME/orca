@@ -40,6 +40,10 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from types import ModuleType
+    from typing import NoReturn
+    from unittest.mock import MagicMock
+
     from .orca_test_context import OrcaTestContext
 
 
@@ -47,7 +51,7 @@ if TYPE_CHECKING:
 class TestAXUtilitiesApplication:
     """Test AXUtilitiesApplication class methods."""
 
-    def _setup_dependencies(self, test_context: OrcaTestContext):
+    def _setup_dependencies(self, test_context: OrcaTestContext) -> dict[str, MagicMock]:
         """Set up mocks for ax_utilities_application dependencies."""
 
         essential_modules = test_context.setup_shared_dependencies()
@@ -124,9 +128,9 @@ class TestAXUtilitiesApplication:
     )
     def test_toolkit_info_methods(
         self,
-        test_context,
-        method_name,
-        atspi_method_name,
+        test_context: OrcaTestContext,
+        method_name: str,
+        atspi_method_name: str,
     ) -> None:
         """Test AXUtilitiesApplication toolkit methods."""
 
@@ -143,7 +147,7 @@ class TestAXUtilitiesApplication:
 
         test_context.patch_object(AXUtilitiesApplication, "get_application", return_value=mock_app)
 
-        def raise_glib_error(self):
+        def raise_glib_error(_obj: MagicMock) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Accessible, atspi_method_name, side_effect=raise_glib_error)
@@ -165,11 +169,11 @@ class TestAXUtilitiesApplication:
     )
     def test_glib_error_handling_methods(
         self,
-        test_context,
-        method_name,
-        atspi_method,
-        mock_method_name,
-        error_return,
+        test_context: OrcaTestContext,
+        method_name: str,
+        atspi_method: ModuleType | type[Atspi.Accessible],
+        mock_method_name: str,
+        error_return: int | None,
     ) -> None:
         """Test AXUtilitiesApplication GLib error handling."""
 
@@ -178,7 +182,7 @@ class TestAXUtilitiesApplication:
 
         if method_name == "get_desktop":
 
-            def raise_glib_error(self):
+            def raise_glib_error(_obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(atspi_method, mock_method_name, side_effect=raise_glib_error)
@@ -188,7 +192,7 @@ class TestAXUtilitiesApplication:
             mock_obj = test_context.Mock(spec=Atspi.Accessible)
             method = getattr(AXUtilitiesApplication, method_name)
 
-            def raise_glib_error(self):
+            def raise_glib_error(_obj: MagicMock) -> NoReturn:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(atspi_method, mock_method_name, side_effect=raise_glib_error)
@@ -407,7 +411,7 @@ class TestAXUtilitiesApplication:
 
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
 
-        def raise_glib_error(self):
+        def raise_glib_error(_obj: MagicMock) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Accessible, "get_application", side_effect=raise_glib_error)

@@ -35,14 +35,15 @@ from gi.repository import GLib
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
+    from orca.acss import ACSS
     from orca.speechserver import SayAllContext
     from tests.integration_tests.harness.dummy_speech_server import SpeechServer
 
     from .orca_test_context import OrcaTestContext
 
 
-@pytest.fixture
-def server(test_context: OrcaTestContext) -> Iterator[SpeechServer]:
+@pytest.fixture(name="server")
+def _server(test_context: OrcaTestContext) -> Iterator[SpeechServer]:
     """Loads the harness without importing application fixtures."""
 
     i18n = test_context.Mock()
@@ -73,12 +74,13 @@ def _dispatch_until(predicate: Callable[[], bool]) -> None:
     pytest.fail("Speech did not finish within the expected event turns")
 
 
-def _utterance(text: str) -> tuple[SayAllContext, None]:
+def _utterance(text: str) -> tuple[SayAllContext, ACSS]:
     """Creates a speech context without requiring an accessible application."""
 
+    from orca.acss import ACSS
     from orca.speechserver import SayAllContext
 
-    return SayAllContext(None, text, 3, 7), None
+    return SayAllContext(None, text, 3, 7), ACSS()
 
 
 def test_say_all_delivers_events_between_utterances(server: SpeechServer) -> None:
@@ -86,7 +88,7 @@ def test_say_all_delivers_events_between_utterances(server: SpeechServer) -> Non
 
     from orca.speechserver import SayAllContext
 
-    observed = []
+    observed: list[str | tuple[str, int]] = []
     callbacks = []
 
     def progress(context: SayAllContext, kind: int) -> None:
@@ -97,7 +99,7 @@ def test_say_all_delivers_events_between_utterances(server: SpeechServer) -> Non
         observed.append(f"event {number}")
         return GLib.SOURCE_REMOVE
 
-    def utterances() -> Iterator[tuple[SayAllContext, None]]:
+    def utterances() -> Iterator[tuple[SayAllContext, ACSS]]:
         for number in (1, 2):
             observed.append(f"utterance {number}")
             GLib.idle_add(event, number, priority=GLib.PRIORITY_DEFAULT)
@@ -126,9 +128,9 @@ def test_stop_cancels_remaining_say_all(server: SpeechServer, method: str) -> No
 
     from orca.speechserver import SayAllContext
 
-    observed = []
+    observed: list[str | int] = []
 
-    def utterances() -> Iterator[tuple[SayAllContext, None]]:
+    def utterances() -> Iterator[tuple[SayAllContext, ACSS]]:
         for number in (1, 2):
             observed.append(number)
             yield _utterance(str(number))
@@ -137,7 +139,12 @@ def test_stop_cancels_remaining_say_all(server: SpeechServer, method: str) -> No
     server.say_all(utterances(), lambda _context, kind: callbacks.append(kind))
     _dispatch_until(lambda: bool(observed))
     getattr(server, method)()
-    GLib.idle_add(lambda: observed.append("done") or False)
+
+    def done() -> bool:
+        observed.append("done")
+        return GLib.SOURCE_REMOVE
+
+    GLib.idle_add(done)
     _dispatch_until(lambda: "done" in observed)
     assert observed == [1, "done"]
     assert callbacks == [SayAllContext.PROGRESS]
@@ -148,7 +155,7 @@ def test_new_say_all_replaces_pending_reading(server: SpeechServer) -> None:
 
     observed = []
 
-    def utterances(label: str) -> Iterator[tuple[SayAllContext, None]]:
+    def utterances(label: str) -> Iterator[tuple[SayAllContext, ACSS]]:
         observed.append(label)
         yield _utterance(label)
         observed.append("finished")

@@ -42,6 +42,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
+    from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -53,10 +54,10 @@ class TestAXObject:
 
     def _setup_soffice_collection_mocks(
         self,
-        test_context,
-        has_document_text=False,
-        has_spreadsheet=False,
-    ):
+        test_context: OrcaTestContext,
+        has_document_text: bool = False,
+        has_spreadsheet: bool = False,
+    ) -> MagicMock:
         """Set up common mocks for soffice collection testing scenarios."""
 
         from orca.ax_object import AXObject
@@ -151,7 +152,7 @@ class TestAXObject:
     def test_is_bogus(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.is_bogus with various object types."""
 
@@ -220,7 +221,7 @@ class TestAXObject:
     def test_has_broken_ancestry(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.has_broken_ancestry with various scenarios."""
 
@@ -242,7 +243,7 @@ class TestAXObject:
         if case["toolkit"] == "qt":
             mock_parent = test_context.Mock(spec=Atspi.Accessible)
 
-            def mock_get_parent(obj) -> object:
+            def mock_get_parent(obj: MagicMock) -> MagicMock | None:
                 if obj == mock_accessible:
                     return mock_parent
                 if case["has_grandparent"] and obj == mock_parent:
@@ -250,7 +251,7 @@ class TestAXObject:
                     return mock_app
                 return None
 
-            def mock_get_role(obj) -> object:
+            def mock_get_role(obj: MagicMock) -> Atspi.Role:
                 if obj == mock_parent and case["parent_role"] == "window":
                     return Atspi.Role.WINDOW
                 if case["has_grandparent"] and obj not in (mock_accessible, mock_parent):
@@ -290,7 +291,7 @@ class TestAXObject:
     def test_get_toolkit_name(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_toolkit_name with various scenarios."""
 
@@ -303,7 +304,7 @@ class TestAXObject:
 
         if case["expects_error"]:
 
-            def raise_glib_error(app):
+            def raise_glib_error(app: MagicMock) -> NoReturn:
                 raise case["toolkit_result"]
 
             test_context.patch_object(
@@ -565,7 +566,7 @@ class TestAXObject:
     def test_supports_collection(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.supports_collection with various scenarios."""
 
@@ -593,7 +594,7 @@ class TestAXObject:
 
             if case["raises_app_error"]:
 
-                def raise_app_error(_obj) -> None:
+                def raise_app_error(_obj: MagicMock) -> None:
                     raise GLib.GError("Test application error")
 
                 test_context.patch_object(
@@ -603,7 +604,7 @@ class TestAXObject:
                 )
             elif case["raises_iface_error"]:
 
-                def raise_iface_error(_obj) -> None:
+                def raise_iface_error(_obj: MagicMock) -> None:
                     raise GLib.GError("Test collection iface error")
 
                 handle_error_mock = test_context.Mock()
@@ -679,7 +680,7 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_valid(self, test_context, case: dict) -> None:
+    def test_is_valid(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXObject.is_valid with different object scenarios."""
 
         self._setup_dependencies(test_context)
@@ -762,7 +763,7 @@ class TestAXObject:
     def test_object_is_known_dead_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.object_is_known_dead with various scenarios."""
 
@@ -820,7 +821,7 @@ class TestAXObject:
     def test_set_known_dead_status_scenarios(  # pylint: disable=too-many-arguments
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject._set_known_dead_status with various scenarios."""
 
@@ -862,7 +863,9 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_handle_error_marks_object_dead(self, test_context, case: dict) -> None:
+    def test_handle_error_marks_object_dead(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXObject.handle_error marks defunct objects as known dead."""
 
         self._setup_dependencies(test_context)
@@ -919,7 +922,7 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_path(self, test_context, case: dict) -> None:
+    def test_get_path(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXObject.get_path with different scenarios."""
 
         self._setup_dependencies(test_context)
@@ -933,7 +936,7 @@ class TestAXObject:
         if case["scenario"] == "valid_object":
             mock_parent = test_context.Mock(spec=Atspi.Accessible)
 
-            def mock_get_index(obj) -> int:
+            def mock_get_index(obj: MagicMock) -> int:
                 if obj == mock_accessible:
                     return 2
                 if obj == mock_parent:
@@ -942,7 +945,7 @@ class TestAXObject:
 
             test_context.patch_object(Atspi.Accessible, "get_index_in_parent", new=mock_get_index)
 
-            def mock_get_parent_checked(obj) -> object:
+            def mock_get_parent_checked(obj: MagicMock) -> MagicMock | None:
                 if obj == mock_accessible:
                     return mock_parent
                 return None
@@ -951,7 +954,7 @@ class TestAXObject:
 
         elif case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test path error")
 
             test_context.patch_object(
@@ -980,7 +983,7 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_index_in_parent(self, test_context, case: dict) -> None:
+    def test_get_index_in_parent(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXObject.get_index_in_parent with different scenarios."""
 
         self._setup_dependencies(test_context)
@@ -992,7 +995,7 @@ class TestAXObject:
 
         if case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test index error")
 
             test_context.patch_object(
@@ -1016,7 +1019,7 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_parent(self, test_context, case: dict) -> None:
+    def test_get_parent(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXObject.get_parent with different scenarios."""
 
         self._setup_dependencies(test_context)
@@ -1028,7 +1031,7 @@ class TestAXObject:
 
         if case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test parent error")
 
             test_context.patch_object(Atspi.Accessible, "get_parent", side_effect=raise_glib_error)
@@ -1069,8 +1072,8 @@ class TestAXObject:
     )
     def test_get_role(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_role with different scenarios."""
 
@@ -1094,7 +1097,7 @@ class TestAXObject:
             test_context.patch_object(AXObject, "is_valid", return_value=False)
         elif case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test role error")
 
             test_context.patch_object(AXObject, "is_valid", return_value=True)
@@ -1149,8 +1152,8 @@ class TestAXObject:
     )
     def test_get_role_name(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_role_name with different scenarios."""
 
@@ -1179,7 +1182,7 @@ class TestAXObject:
             result = AXObject.get_role_name(mock_accessible, localized=case["localized"])
         elif case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test role name error")
 
             test_context.patch_object(AXObject, "is_valid", return_value=True)
@@ -1280,7 +1283,7 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_accessible_id(self, test_context, case: dict) -> None:
+    def test_get_accessible_id(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXObject.get_accessible_id with different scenarios."""
 
         self._setup_dependencies(test_context)
@@ -1294,7 +1297,7 @@ class TestAXObject:
             test_context.patch_object(AXObject, "is_valid", return_value=False)
         elif case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test accessible id error")
 
             test_context.patch_object(AXObject, "is_valid", return_value=True)
@@ -1330,7 +1333,7 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_name(self, test_context, case: dict) -> None:
+    def test_get_name(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXObject.get_name with different scenarios."""
 
         self._setup_dependencies(test_context)
@@ -1344,7 +1347,7 @@ class TestAXObject:
             test_context.patch_object(AXObject, "is_valid", return_value=False)
         elif case["scenario"] == "glib_error":
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test name error")
 
             test_context.patch_object(AXObject, "is_valid", return_value=True)
@@ -1370,7 +1373,7 @@ class TestAXObject:
     def test_get_state_set(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_state_set with various scenarios."""
 
@@ -1399,7 +1402,7 @@ class TestAXObject:
             set_known_dead_status_mock.assert_called_once_with(mock_accessible, False)
         elif case["raises_glib_error"]:
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test state set error")
 
             test_context.patch_object(
@@ -1457,7 +1460,7 @@ class TestAXObject:
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
 
-        def raise_glib_error(_obj) -> None:
+        def raise_glib_error(_obj: MagicMock) -> None:
             raise GLib.GError("Test clear cache error")
 
         test_context.patch_object(
@@ -1486,7 +1489,7 @@ class TestAXObject:
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
 
-        def raise_glib_error(_obj) -> None:
+        def raise_glib_error(_obj: MagicMock) -> None:
             raise GLib.GError("Test clear cache recursive error")
 
         test_context.patch_object(Atspi.Accessible, "clear_cache", side_effect=raise_glib_error)
@@ -1567,7 +1570,7 @@ class TestAXObject:
     def test_get_attributes_dict_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_attributes_dict with various scenarios."""
 
@@ -1589,7 +1592,7 @@ class TestAXObject:
 
         if case["raises_error"]:
 
-            def raise_glib_error(_obj) -> None:
+            def raise_glib_error(_obj: MagicMock) -> None:
                 raise GLib.GError("Test attributes error")
 
             test_context.patch_object(
@@ -1631,6 +1634,7 @@ class TestAXObject:
         AXObject._CACHE.set_attributes(obj, stored)
         stored["mutated"] = "after set"
         first = AXObject._CACHE.get_attributes(obj)
+        assert isinstance(first, dict)
         assert first == {"level": "2"}
 
         first["mutated"] = "by caller"
@@ -1669,7 +1673,7 @@ class TestAXObject:
     def test_get_attribute_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_attribute with various scenarios."""
 
@@ -1732,7 +1736,7 @@ class TestAXObject:
         test_context.patch_object(AXObject, "is_valid", return_value=True)
         test_context.patch_object(AXObject, "get_child_count", return_value=3)
 
-        def mock_get_child_at_index(_obj, index) -> object:
+        def mock_get_child_at_index(_obj: MagicMock, index: int) -> MagicMock | None:
             if index == 2:
                 return mock_child
             return None
@@ -1750,7 +1754,7 @@ class TestAXObject:
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
         mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
 
-        def mock_get_name(obj) -> str:
+        def mock_get_name(obj: MagicMock) -> str:
             if obj == mock_accessible:
                 return ""
             return "test"
@@ -1821,8 +1825,8 @@ class TestAXObject:
     )
     def test_getter_methods_with_error_handling_scenarios(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject getter methods with invalid_obj/success/glib_error scenarios."""
 
@@ -1946,7 +1950,7 @@ class TestAXObject:
     def test_get_image_size_various_conditions(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_image_size with various conditions."""
 
@@ -1977,7 +1981,9 @@ class TestAXObject:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_image_size_error_handling(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_image_size_error_handling(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXObject.get_image_size error handling."""
 
         self._setup_dependencies(test_context)
@@ -2040,7 +2046,7 @@ class TestAXObject:
     def test_get_help_text_various_conditions(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_help_text with various conditions."""
 
@@ -2132,7 +2138,7 @@ class TestAXObject:
     def test_get_previous_sibling(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_previous_sibling with various conditions."""
 
@@ -2228,7 +2234,7 @@ class TestAXObject:
     def test_get_next_sibling(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.get_next_sibling with various conditions."""
 
@@ -2333,7 +2339,7 @@ class TestAXObject:
     def test_iter_children(  # pylint: disable=too-many-locals
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXObject.iter_children with various conditions."""
 
@@ -2351,7 +2357,7 @@ class TestAXObject:
 
         valid_calls = [0]
 
-        def mock_is_valid(obj):
+        def mock_is_valid(obj: MagicMock) -> bool:
             if obj == mock_obj:
                 if case["becomes_invalid"] and valid_calls[0] > 0:
                     return False
@@ -2361,7 +2367,9 @@ class TestAXObject:
 
         child_calls = [0]
 
-        def mock_get_child(parent, index, _n_children=None):  # pylint: disable=unused-argument
+        def mock_get_child(
+            _parent: MagicMock, index: int, _n_children: int | None = None
+        ) -> MagicMock | None:  # pylint: disable=unused-argument
             if case["becomes_invalid"] and child_calls[0] >= 1:
                 return None
             child_calls[0] += 1
@@ -2373,7 +2381,7 @@ class TestAXObject:
         test_context.patch_object(AXObject, "get_child_count", return_value=case["child_count"])
         test_context.patch_object(AXObject, "get_child", new=mock_get_child)
 
-        def pred_func(child):
+        def pred_func(child: MagicMock) -> bool:
             return child.index % 2 == 0
 
         predicate = pred_func if case["predicate_filter"] == "filter_odd" else None

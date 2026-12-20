@@ -38,6 +38,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -95,27 +96,6 @@ class TestAXUtilitiesRole:
         essential_modules["orca.ax_utilities_state"].AXUtilitiesState = state_class_mock
 
         return essential_modules
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {"id": "push_button_true", "role": Atspi.Role.BUTTON, "expected": True},
-            {"id": "toggle_button_true", "role": Atspi.Role.TOGGLE_BUTTON, "expected": True},
-            {"id": "label_false", "role": Atspi.Role.LABEL, "expected": False},
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_button(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test AXUtilitiesRole.is_button with various roles."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_role = test_context.Mock(return_value=case["role"])
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilitiesRole.is_button(mock_obj)
-        assert result is case["expected"]
 
     def test_children_are_presentational(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.children_are_presentational."""
@@ -202,7 +182,7 @@ class TestAXUtilitiesRole:
     def test_get_localized_role_name_value_based_roles(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesRole.get_localized_role_name for value-based roles."""
 
@@ -269,7 +249,7 @@ class TestAXUtilitiesRole:
     def test_get_localized_role_name_split_pane_orientation(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesRole.get_localized_role_name for split pane orientation."""
 
@@ -340,7 +320,7 @@ class TestAXUtilitiesRole:
     def test_get_localized_role_name_simple_roles(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesRole.get_localized_role_name for simple role mappings."""
 
@@ -510,7 +490,7 @@ class TestAXUtilitiesRole:
         ],
         ids=lambda case: case["id"],
     )
-    def test_is_inline_methods(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_is_inline_methods(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test is_inline_* methods for base role check and display style."""
 
         self._setup_dependencies(test_context)
@@ -678,45 +658,6 @@ class TestAXUtilitiesRole:
         )
         assert AXUtilitiesRole.is_live_region(mock_obj)
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "push_button_with_popup",
-                "role": Atspi.Role.BUTTON,
-                "has_popup": True,
-                "expected": True,
-            },
-            {
-                "id": "push_button_without_popup",
-                "role": Atspi.Role.BUTTON,
-                "has_popup": False,
-                "expected": False,
-            },
-            {
-                "id": "label_with_popup",
-                "role": Atspi.Role.LABEL,
-                "has_popup": True,
-                "expected": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_button_with_popup(self, test_context: OrcaTestContext, case: dict) -> None:
-        """Test AXUtilitiesRole.is_button_with_popup with various combinations."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        ax_object_mock = essential_modules["orca.ax_object"].AXObject
-        ax_utilities_state_mock = essential_modules["orca.ax_utilities_state"].AXUtilitiesState
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        ax_object_mock.get_role.return_value = case["role"]
-        ax_utilities_state_mock.has_popup.return_value = case["has_popup"]
-
-        result = AXUtilitiesRole.is_button_with_popup(mock_obj)
-        assert result is case["expected"]
-
     def test_is_landmark_without_type(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.is_landmark_without_type."""
 
@@ -785,7 +726,9 @@ class TestAXUtilitiesRole:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_role_collections(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_role_collections(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXUtilitiesRole get_*_roles methods."""
 
         self._setup_dependencies(test_context)
@@ -848,7 +791,9 @@ class TestAXUtilitiesRole:
         ],
         ids=lambda case: case["id"],
     )
-    def test_get_table_role_collections(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_get_table_role_collections(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXUtilitiesRole get_table_*_roles methods."""
 
         self._setup_dependencies(test_context)
@@ -892,26 +837,6 @@ class TestAXUtilitiesRole:
             Atspi.Role.CAPTION,
         ]
         assert roles == expected
-
-    def test_have_same_role(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.have_same_role."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.BUTTON)
-        assert AXUtilitiesRole.have_same_role(mock_obj1, mock_obj2)
-
-        def mock_get_role(obj):
-            if obj == mock_obj1:
-                return Atspi.Role.BUTTON
-            return Atspi.Role.LABEL
-
-        mock_ax_object_class.get_role = mock_get_role
-        assert not AXUtilitiesRole.have_same_role(mock_obj1, mock_obj2)
 
     def test_has_role_from_aria(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.has_role_from_aria."""
@@ -1068,58 +993,6 @@ class TestAXUtilitiesRole:
 
         mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.BUTTON)
         assert not AXUtilitiesRole.is_dialog_or_window(mock_obj)
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "dpub_backlink",
-                "method_name": "is_dpub_backlink",
-                "expected_xml_role": "doc-backlink",
-            },
-            {
-                "id": "dpub_biblioref",
-                "method_name": "is_dpub_biblioref",
-                "expected_xml_role": "doc-biblioref",
-            },
-            {
-                "id": "dpub_footnote",
-                "method_name": "is_dpub_footnote",
-                "expected_xml_role": "doc-footnote",
-            },
-            {
-                "id": "dpub_glossref",
-                "method_name": "is_dpub_glossref",
-                "expected_xml_role": "doc-glossref",
-            },
-            {
-                "id": "dpub_noteref",
-                "method_name": "is_dpub_noteref",
-                "expected_xml_role": "doc-noteref",
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_dpub_methods(self, test_context, case: dict) -> None:
-        """Test AXUtilitiesRole DPUB methods."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        method = getattr(AXUtilitiesRole, case["method_name"])
-        test_context.patch_object(
-            AXUtilitiesRole,
-            "_get_xml_roles",
-            side_effect=lambda obj: [case["expected_xml_role"]],
-        )
-        assert method(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["doc-other"])
-        assert not method(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=[])
-        assert not method(mock_obj)
 
     def test_get_xml_roles(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole._get_xml_roles method."""

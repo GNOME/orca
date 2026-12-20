@@ -41,6 +41,7 @@ from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+    from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -276,7 +277,7 @@ class TestAXTextAttribute:
     def test_get_localized_value_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTextAttribute.get_localized_value with various scenarios."""
 
@@ -295,7 +296,9 @@ class TestAXTextAttribute:
         ],
         ids=lambda case: case["id"],
     )
-    def test_should_present_by_default(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_should_present_by_default(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXTextAttribute.should_present_by_default."""
 
         self._setup_dependencies(test_context)
@@ -330,7 +333,7 @@ class TestAXTextAttribute:
         ],
         ids=lambda case: case["id"],
     )
-    def test_value_is_default(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_value_is_default(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXTextAttribute.value_is_default."""
 
         self._setup_dependencies(test_context)
@@ -813,7 +816,7 @@ class TestAXText:
         self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
-        def raise_glib_error(_obj) -> None:
+        def raise_glib_error(_obj: MagicMock) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Text, "get_caret_offset", new=raise_glib_error)
@@ -826,7 +829,7 @@ class TestAXText:
         self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
-        def raise_glib_error(_obj, _offset) -> None:
+        def raise_glib_error(_obj: MagicMock, _offset: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Text, "set_caret_offset", new=raise_glib_error)
@@ -854,7 +857,7 @@ class TestAXText:
         self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
-        def raise_glib_error(_obj) -> None:
+        def raise_glib_error(_obj: MagicMock) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch_object(Atspi.Text, "get_n_selections", new=raise_glib_error)
@@ -894,7 +897,9 @@ class TestAXText:
         ],
         ids=lambda case: case["id"],
     )
-    def test_rect_is_fully_contained_in(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_rect_is_fully_contained_in(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test AXText._rect_is_fully_contained_in."""
 
         self._setup_dependencies(test_context)
@@ -927,7 +932,7 @@ class TestAXText:
         ],
         ids=lambda case: case["id"],
     )
-    def test_line_comparison(self, test_context: OrcaTestContext, case: dict) -> None:
+    def test_line_comparison(self, test_context: OrcaTestContext, case: dict[str, Any]) -> None:
         """Test AXText._line_comparison."""
 
         self._setup_dependencies(test_context)
@@ -947,7 +952,7 @@ class TestAXText:
     def test_get_word_at_offset(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText.get_word_at_offset successful case and GLib.GError handling."""
 
@@ -959,7 +964,9 @@ class TestAXText:
 
         if case["should_raise_error"]:
 
-            def mock_get_string_at_offset(_obj, _offset, _granularity) -> None:
+            def mock_get_string_at_offset(
+                _obj: MagicMock, _offset: int, _granularity: Atspi.TextGranularity
+            ) -> None:
                 raise GLib.GError("Test error")
 
             test_context.patch(
@@ -987,7 +994,7 @@ class TestAXText:
 
         test_context.patch_object(AXText, "get_character_count", return_value=25)
 
-        def mock_get_text(_obj, _start, _end) -> None:
+        def mock_get_text(_obj: MagicMock, _start: int, _end: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.get_text", new=mock_get_text)
@@ -1008,7 +1015,11 @@ class TestAXText:
         test_context.patch_object(AXText, "get_caret_offset", return_value=5)
         test_context.patch_object(AXText, "get_character_count", return_value=20)
 
-        def mock_get_attribute_run(_obj, _offset, include_defaults=True) -> None:
+        def mock_get_attribute_run(
+            _obj: MagicMock,
+            _offset: int,
+            include_defaults: bool = True,  # pylint: disable=unused-argument
+        ) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.get_attribute_run", new=mock_get_attribute_run)
@@ -1031,7 +1042,11 @@ class TestAXText:
 
         # An app that is crashing can return a null hash table for the attributes while still
         # providing the start and end offsets, which PyGObject packs as (None, start, end).
-        def mock_get_attribute_run(_obj, _offset, include_defaults=True):
+        def mock_get_attribute_run(
+            _obj: MagicMock,
+            _offset: int,
+            include_defaults: bool = True,  # pylint: disable=unused-argument
+        ) -> tuple[None, int, int]:
             return None, 0, 10
 
         test_context.patch("gi.repository.Atspi.Text.get_attribute_run", new=mock_get_attribute_run)
@@ -1097,7 +1112,7 @@ class TestAXText:
         from orca.ax_text import AXText
         from orca.ax_utilities_text import AXUtilitiesText
 
-        def line_at_offset(_obj, offset):
+        def line_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
             if offset <= 10:
                 return "First line", 0, 10
             if offset <= 20:
@@ -1122,12 +1137,12 @@ class TestAXText:
 
         test_context.patch_object(AXText, "get_caret_offset", return_value=0)
 
-        def mock_get_sentence_at_offset(_obj, offset) -> tuple[str, int, int]:
+        def mock_get_sentence_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
             if offset is None:
                 offset = 0
             return ("Test sentence", 0, 15)
 
-        def mock_get_next_sentence(_obj, _offset) -> tuple[str, int, int]:
+        def mock_get_next_sentence(_obj: MagicMock, _offset: int) -> tuple[str, int, int]:
             return ("Next sentence", 0, 15)
 
         test_context.patch_object(AXText, "get_sentence_at_offset", new=mock_get_sentence_at_offset)
@@ -1154,7 +1169,7 @@ class TestAXText:
         )
 
         # get_next_sentence advances to a distinct second sentence only once
-        def mock_get_next_sentence(_obj, offset) -> tuple[str, int, int]:
+        def mock_get_next_sentence(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
             if offset == 0:
                 return ("Second sentence.", 12, 25)
             return ("", 0, 0)
@@ -1243,7 +1258,7 @@ class TestAXText:
     def test_get_at_point_methods_scenarios(  # pylint: disable=too-many-locals
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText get_*_at_point methods with various scenarios."""
 
@@ -1256,7 +1271,9 @@ class TestAXText:
 
         if case["method_type"] == "offset":
 
-            def raise_glib_error(_obj, _x, _y, _coord_type) -> None:
+            def raise_glib_error(
+                _obj: MagicMock, _x: int, _y: int, _coord_type: Atspi.CoordType
+            ) -> None:
                 raise GLib.GError("Test error")
 
             test_context.patch_object(Atspi.Text, "get_offset_at_point", new=raise_glib_error)
@@ -1497,7 +1514,7 @@ class TestAXText:
     def test_selection_offset_methods(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText selection offset methods with and without selection."""
 
@@ -1521,7 +1538,7 @@ class TestAXText:
 
         removed_selections = []
 
-        def mock_remove_selection(_obj, selection_number) -> None:
+        def mock_remove_selection(_obj: MagicMock, selection_number: int) -> None:
             removed_selections.append(selection_number)
 
         test_context.patch_object(AXText, "get_n_selections", return_value=3)
@@ -1552,7 +1569,7 @@ class TestAXText:
 
         test_context.patch_object(AXObject, "supports_text", return_value=True)
 
-        def mock_remove_selection(obj, selection_number) -> None:
+        def mock_remove_selection(obj: MagicMock, selection_number: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.remove_selection", new=mock_remove_selection)
@@ -1567,7 +1584,7 @@ class TestAXText:
 
         test_context.patch_object(AXText, "get_n_selections", return_value=2)
 
-        def mock_get_selection(_obj, selection_num) -> None:
+        def mock_get_selection(_obj: MagicMock, selection_num: int) -> MagicMock:
             results = [
                 test_context.Mock(start_offset=5, end_offset=10),
                 test_context.Mock(start_offset=15, end_offset=20),
@@ -1586,7 +1603,7 @@ class TestAXText:
 
         test_context.patch_object(AXText, "get_n_selections", return_value=1)
 
-        def mock_get_selection(obj, selection_num) -> None:
+        def mock_get_selection(obj: MagicMock, selection_num: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.get_selection", new=mock_get_selection)
@@ -1602,7 +1619,7 @@ class TestAXText:
 
         test_context.patch_object(AXObject, "supports_text", return_value=True)
 
-        def mock_add_selection(obj, start, end) -> None:
+        def mock_add_selection(obj: MagicMock, start: int, end: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.add_selection", new=mock_add_selection)
@@ -1618,7 +1635,7 @@ class TestAXText:
 
         test_context.patch_object(AXObject, "supports_text", return_value=True)
 
-        def mock_set_selection(obj, num, start, end) -> None:
+        def mock_set_selection(obj: MagicMock, num: int, start: int, end: int) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.set_selection", new=mock_set_selection)
@@ -1688,7 +1705,9 @@ class TestAXText:
         test_context.patch_object(AXObject, "supports_text", return_value=True)
         test_context.patch_object(AXText, "get_caret_offset", return_value=5)
 
-        def mock_get_character_extents(obj, offset, coord_type) -> None:
+        def mock_get_character_extents(
+            obj: MagicMock, offset: int, coord_type: Atspi.CoordType
+        ) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch(
@@ -1707,7 +1726,9 @@ class TestAXText:
 
         test_context.patch_object(AXObject, "supports_text", return_value=True)
 
-        def mock_get_range_extents(obj, start, end, coord_type) -> None:
+        def mock_get_range_extents(
+            obj: MagicMock, start: int, end: int, coord_type: Atspi.CoordType
+        ) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.get_range_extents", new=mock_get_range_extents)
@@ -1722,7 +1743,9 @@ class TestAXText:
 
         test_context.patch_object(AXText, "get_character_count", return_value=20)
 
-        def mock_scroll_substring_to_point(obj, start, end, coord_type, x, y) -> None:
+        def mock_scroll_substring_to_point(
+            obj: MagicMock, start: int, end: int, coord_type: Atspi.CoordType, x: int, y: int
+        ) -> None:
             raise GLib.GError("Test error")
 
         test_context.patch(
@@ -1749,7 +1772,9 @@ class TestAXText:
 
         test_context.patch_object(AXText, "get_character_count", return_value=20)
 
-        def mock_scroll_substring_to(obj, start, end, location) -> None:
+        def mock_scroll_substring_to(
+            obj: MagicMock, start: int, end: int, location: Atspi.ScrollType
+        ) -> None:
             raise GLib.GError("Test error")
 
         mock_scroll_type = test_context.Mock()
@@ -1773,7 +1798,9 @@ class TestAXText:
             return_value=("First line", 0, 10),
         )
 
-        def mock_iter_line(_obj, _offset) -> Generator[tuple[str, int, int], None, None]:
+        def mock_iter_line(
+            _obj: MagicMock, _offset: int
+        ) -> Generator[tuple[str, int, int], None, None]:
             lines = [("Second line", 10, 20), ("Third line", 20, 30)]
             yield from lines
 
@@ -1836,7 +1863,7 @@ class TestAXText:
     def test_get_line_at_offset(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText.get_line_at_offset successful case and GLib.GError handling."""
 
@@ -1848,7 +1875,9 @@ class TestAXText:
 
         if case["should_raise_error"]:
 
-            def mock_get_string_at_offset(_obj, _offset, _granularity) -> None:
+            def mock_get_string_at_offset(
+                _obj: MagicMock, _offset: int, _granularity: Atspi.TextGranularity
+            ) -> None:
                 raise GLib.GError("Test error")
 
             test_context.patch(
@@ -1909,7 +1938,7 @@ class TestAXText:
     def test_get_sentence_at_offset(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText.get_sentence_at_offset successful case and GLib.GError handling."""
 
@@ -1921,7 +1950,9 @@ class TestAXText:
 
         if case["should_raise_error"]:
 
-            def mock_get_string_at_offset(_obj, _offset, _granularity) -> None:
+            def mock_get_string_at_offset(
+                _obj: MagicMock, _offset: int, _granularity: Atspi.TextGranularity
+            ) -> None:
                 raise GLib.GError("Test error")
 
             test_context.patch(
@@ -1957,7 +1988,7 @@ class TestAXText:
     def test_get_paragraph_at_offset(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText.get_paragraph_at_offset successful case and GLib.GError handling."""
 
@@ -1969,7 +2000,9 @@ class TestAXText:
 
         if case["should_raise_error"]:
 
-            def mock_get_string_at_offset(_obj, _offset, _granularity) -> None:
+            def mock_get_string_at_offset(
+                _obj: MagicMock, _offset: int, _granularity: Atspi.TextGranularity
+            ) -> None:
                 raise GLib.GError("Test error")
 
             test_context.patch(
@@ -2045,7 +2078,7 @@ class TestAXText:
     def test_value_is_default_language_attribute(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXTextAttribute.value_is_default for LANGUAGE attribute."""
 
@@ -2481,7 +2514,7 @@ class TestAXText:
     def test_get_next_text_unit_scenarios(  # pylint: disable=too-many-branches,too-many-statements
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXText.get_next_* and get_previous_* methods with various scenarios."""
 
@@ -2510,7 +2543,7 @@ class TestAXText:
 
         if unit_type == "character":
 
-            def mock_get_character_at_offset(_obj, offset) -> tuple[str, int, int]:
+            def mock_get_character_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
                 return setup_params["data"].get(str(offset), ("", 0, 0))
 
             test_context.patch_object(
@@ -2531,7 +2564,7 @@ class TestAXText:
                 result = AXUtilitiesText.get_previous_character(mock_obj)
         elif unit_type == "word":
 
-            def mock_get_word_at_offset(_obj, offset) -> tuple[str, int, int]:
+            def mock_get_word_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
                 for range_key, data in setup_params.get("word_data", {}).items():
                     if "-" in range_key:
                         start, end = map(int, range_key.split("-"))
@@ -2553,7 +2586,7 @@ class TestAXText:
                 result = AXUtilitiesText.get_previous_word(mock_obj)
         elif unit_type == "line":
 
-            def mock_get_line_at_offset(_obj, offset) -> tuple[str, int, int]:
+            def mock_get_line_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
                 for range_key, data in setup_params.get("line_data", {}).items():
                     if "-" in range_key:
                         start, end = map(int, range_key.split("-"))
@@ -2575,7 +2608,7 @@ class TestAXText:
                 result = AXUtilitiesText.get_previous_line(mock_obj)
         elif unit_type == "sentence":
 
-            def mock_get_sentence_at_offset(_obj, offset) -> tuple[str, int, int]:
+            def mock_get_sentence_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
                 for range_key, data in setup_params.get("sentence_data", {}).items():
                     if "-" in range_key:
                         start, end = map(int, range_key.split("-"))
@@ -2601,7 +2634,7 @@ class TestAXText:
                 result = AXUtilitiesText.get_previous_sentence(mock_obj)
         elif unit_type == "paragraph":
 
-            def mock_get_paragraph_at_offset(_obj, offset) -> tuple[str, int, int]:
+            def mock_get_paragraph_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
                 for range_key, data in setup_params.get("paragraph_data", {}).items():
                     if "-" in range_key:
                         start, end = map(int, range_key.split("-"))
@@ -2658,7 +2691,9 @@ class TestAXText:
         self._setup_dependencies(test_context)
         from orca.ax_text import AXText
 
-        def raise_glib_error(_obj, _offset, _granularity):
+        def raise_glib_error(
+            _obj: MagicMock, _offset: int, _granularity: Atspi.TextGranularity
+        ) -> NoReturn:
             raise GLib.GError("Test error")
 
         test_context.patch("gi.repository.Atspi.Text.get_character_count", return_value=10)
@@ -2683,7 +2718,7 @@ class TestAXText:
         test_context.patch_object(AXText, "get_character_count", return_value=12)
 
         # Mock get_line_at_offset for the sequence
-        def mock_get_line_at_offset(_obj, offset):
+        def mock_get_line_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
             if offset == 12:  # At end of text - empty line
                 return ("", 12, 12)
             if offset == 11:  # One character back - line ending with newline
@@ -2716,7 +2751,7 @@ class TestAXText:
         test_context.patch_object(AXText, "get_character_count", return_value=11)
 
         # Mock get_line_at_offset scenarios
-        def mock_get_line_at_offset(_obj, offset):
+        def mock_get_line_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
             if offset == 11:  # At end of text
                 return ("", 11, 11)
             if offset == 10:  # One character back - no newline
@@ -2747,7 +2782,7 @@ class TestAXText:
         test_context.patch_object(AXText, "get_character_count", return_value=5)
 
         # Mock get_line_at_offset to return empty line not at end of text
-        def mock_get_line_at_offset(_obj, _offset):
+        def mock_get_line_at_offset(_obj: MagicMock, _offset: int) -> tuple[str, int, int]:
             return ("", 3, 3)
 
         test_context.patch_object(AXText, "get_line_at_offset", new=mock_get_line_at_offset)

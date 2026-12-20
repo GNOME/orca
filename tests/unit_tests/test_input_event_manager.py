@@ -39,7 +39,10 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
+
+    from orca.input_event_manager import InputEventManager
 
     from .orca_test_context import OrcaTestContext
 
@@ -49,7 +52,9 @@ class TestInputEventManager:
     """Test InputEventManager class methods."""
 
     @staticmethod
-    def _frame(test_context: OrcaTestContext, filename: str, f_back=None):
+    def _frame(
+        test_context: OrcaTestContext, filename: str, f_back: MagicMock | None = None
+    ) -> MagicMock:
         """Return a lightweight frame mock for caller checks."""
 
         return test_context.Mock(
@@ -97,7 +102,14 @@ class TestInputEventManager:
         class MockKeyboardEvent:
             """Mock KeyboardEvent class for testing."""
 
-            def __init__(self, pressed=True, keycode=65, keysym=97, modifiers=0, text="a"):
+            def __init__(
+                self,
+                pressed: bool = True,
+                keycode: int = 65,
+                keysym: int = 97,
+                modifiers: int = 0,
+                text: str = "a",
+            ) -> None:
                 self.process = test_context.Mock()
                 self.set_window = test_context.Mock()
                 self.set_object = test_context.Mock()
@@ -123,12 +135,12 @@ class TestInputEventManager:
                 self.time = 1000
                 self.button = None
 
-            def is_within_double_click_time_of(self, _earlier_event):
+            def is_within_double_click_time_of(self, _earlier_event: MagicMock) -> bool:
                 """Returns True because these tests only press keys in quick succession."""
 
                 return True
 
-            def __eq__(self, other):
+            def __eq__(self, other: object) -> bool:
                 """Enable equality comparison for duplicate detection."""
 
                 if not isinstance(other, MockKeyboardEvent):
@@ -141,19 +153,19 @@ class TestInputEventManager:
                     and self.text == other.text
                 )
 
-            def __hash__(self):
+            def __hash__(self) -> int:
                 return hash((self.pressed, self.keycode, self.keysym, self.modifiers, self.text))
 
         class MockBrailleEvent:
             """Mock BrailleEvent class for testing."""
 
-            def __init__(self, *_args, **_kwargs):
+            def __init__(self, *_args: Any, **_kwargs: Any) -> None:
                 self.process = test_context.Mock(return_value=True)
 
         class MockMouseButtonEvent:
             """Mock MouseButtonEvent class for testing."""
 
-            def __init__(self, *_args, **_kwargs):
+            def __init__(self, *_args: Any, **_kwargs: Any) -> None:
                 self.set_click_count = test_context.Mock()
                 self.get_click_count = test_context.Mock(return_value=1)
                 self.button = "1"
@@ -201,7 +213,9 @@ class TestInputEventManager:
         essential_modules["atspi"] = atspi_mock
         return essential_modules
 
-    def _setup_input_event_manager(self, test_context) -> tuple:
+    def _setup_input_event_manager(
+        self, test_context: OrcaTestContext
+    ) -> tuple[InputEventManager, dict[str, MagicMock]]:
         """Helper method to set up InputEventManager with dependencies."""
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -271,7 +285,7 @@ class TestInputEventManager:
 
         assert input_event_manager.get_last_input_event() is input_event_manager._last_input_event
 
-    def test_start_key_watcher(self, test_context) -> None:
+    def test_start_key_watcher(self, test_context: OrcaTestContext) -> None:
         """Test InputEventManager.start_key_watcher."""
 
         input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
@@ -366,7 +380,9 @@ class TestInputEventManager:
         ],
         ids=lambda case: case["id"],
     )
-    def test_process_keyboard_event(self, test_context, case: dict) -> None:
+    def test_process_keyboard_event(
+        self, test_context: OrcaTestContext, case: dict[str, Any]
+    ) -> None:
         """Test InputEventManager.process_keyboard_event."""
 
         input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
@@ -453,7 +469,7 @@ class TestInputEventManager:
     def test_last_event_was_basic_event_types(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager basic event type detection methods."""
 
@@ -572,8 +588,8 @@ class TestInputEventManager:
     )
     def test_is_release_for(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.is_release_for."""
 
@@ -649,6 +665,9 @@ class TestInputEventManager:
         manager.process_mouse_button_event(test_context.Mock())
         manager.process_keyboard_event(None, False, 55, 118, 0, "v")
 
+        from orca.input_event import KeyboardEvent
+
+        assert isinstance(manager._last_input_event, KeyboardEvent)
         assert manager._last_input_event.keyval_name == "v"
         assert not manager._last_input_event.is_pressed_key()
         assert manager._last_key_and_modifiers() == ("", 0)
@@ -683,8 +702,8 @@ class TestInputEventManager:
     )
     def test_last_key_and_modifiers(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager._last_key_and_modifiers."""
 
@@ -732,8 +751,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_shortcut_for(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_shortcut_for."""
 
@@ -746,72 +765,6 @@ class TestInputEventManager:
         ax_utilities_class.has_matching_shortcut.return_value = case["has_shortcut"]
         result = input_event_manager.last_event_was_shortcut_for(mock_obj)
         assert result == case["expected_result"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "printable_key_true",
-                "is_keyboard": True,
-                "is_printable": True,
-                "is_modified": False,
-                "unmodified_only": False,
-                "expected_result": True,
-            },
-            {
-                "id": "modified_printable_key_allowed_by_default",
-                "is_keyboard": True,
-                "is_printable": True,
-                "is_modified": True,
-                "unmodified_only": False,
-                "expected_result": True,
-            },
-            {
-                "id": "modified_printable_key_excluded_when_requested",
-                "is_keyboard": True,
-                "is_printable": True,
-                "is_modified": True,
-                "unmodified_only": True,
-                "expected_result": False,
-            },
-            {
-                "id": "not_keyboard",
-                "is_keyboard": False,
-                "is_printable": None,
-                "is_modified": None,
-                "unmodified_only": False,
-                "expected_result": False,
-            },
-            {
-                "id": "not_printable",
-                "is_keyboard": True,
-                "is_printable": False,
-                "is_modified": False,
-                "unmodified_only": False,
-                "expected_result": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_last_event_was_printable_key(
-        self,
-        test_context: OrcaTestContext,
-        case: dict,
-    ) -> None:
-        """Test InputEventManager.last_event_was_printable_key with various scenarios."""
-
-        input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
-        if case["is_keyboard"] and case["is_printable"] is not None:
-            mock_last_event = essential_modules["orca.input_event"].KeyboardEvent()
-            mock_last_event.is_printable_key.return_value = case["is_printable"]
-            mock_last_event.is_alt_control_or_orca_modified.return_value = case["is_modified"]
-            input_event_manager._last_input_event = mock_last_event
-            input_event_manager._last_non_modifier_key_event = mock_last_event
-
-        result = input_event_manager.last_event_was_printable_key(
-            unmodified=case["unmodified_only"]
-        )
-        assert result is case["expected_result"]
 
     @pytest.mark.parametrize(
         "case",
@@ -852,8 +805,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_forward_caret_selection(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_forward_caret_selection."""
 
@@ -920,8 +873,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_page_navigation(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_page_navigation."""
 
@@ -983,8 +936,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_page_switch(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_page_switch."""
 
@@ -1028,8 +981,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_tab_navigation(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_tab_navigation."""
 
@@ -1102,8 +1055,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_table_sort(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_table_sort."""
 
@@ -1216,8 +1169,8 @@ class TestInputEventManager:
     )
     def test_terminal_aware_editing_actions(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager terminal-aware editing action methods."""
 
@@ -1317,8 +1270,8 @@ class TestInputEventManager:
     )
     def test_primary_mouse_button_actions(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager primary mouse button action methods."""
 
@@ -1364,8 +1317,8 @@ class TestInputEventManager:
     )
     def test_last_event_was_primary_click_or_release(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager.last_event_was_primary_click_or_release."""
 
@@ -1513,8 +1466,8 @@ class TestInputEventManager:
     )
     def test_middle_secondary_mouse_button_actions(
         self,
-        test_context,
-        case: dict,
+        test_context: OrcaTestContext,
+        case: dict[str, Any],
     ) -> None:
         """Test InputEventManager middle and secondary mouse button action methods."""
 

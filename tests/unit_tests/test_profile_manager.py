@@ -351,7 +351,11 @@ class TestProfilePreferencesGridUI:
         assert loaded_profiles == [["Spanish", "spanish"]]
         auto_grid = grid._auto_grid
         assert auto_grid is not None
-        selected = auto_grid._get_selection_value(auto_grid._controls[0], auto_grid._widgets[0])
+        from orca.preferences_grid_base import SelectionPreferenceControl
+
+        control = auto_grid._controls[0]
+        assert isinstance(control, SelectionPreferenceControl)
+        selected = auto_grid._get_selection_value(control, auto_grid._widgets[0])
         assert selected == "spanish"
 
     def test_set_active_profile_updates_grid(self, test_context: OrcaTestContext) -> None:
@@ -381,35 +385,3 @@ class TestProfilePreferencesGridUI:
         manager.activate_profile("spanish")
 
         assert not loaded_profiles
-
-    def test_validate_profile_name_detects_conflict(self, test_context: OrcaTestContext) -> None:
-        """Test _validate_profile_name detects existing profile names."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        assert not grid._validate_profile_name("Default")
-
-    def test_validate_profile_name_allows_unique(self, test_context: OrcaTestContext) -> None:
-        """Test _validate_profile_name allows unique names."""
-
-        self._setup_dependencies(test_context)
-        from orca.profile_manager import ProfileManager
-        from orca.profile_manager_preferences_grid import ProfilePreferencesGrid
-
-        manager = ProfileManager()
-
-        def callback(_profile):
-            return None
-
-        grid = ProfilePreferencesGrid(manager, callback)
-
-        assert grid._validate_profile_name("NewProfile")

@@ -523,7 +523,8 @@ def test_say_selected_text_when_nothing_is_selected(gtk_text_view: NativeAppSess
         "and https://gitlab.gnome.org/GNOME/gtk/-/work_items/7461"
         if gtk.is_gtk4()
         and version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 23, 1)
-        else "Braille does not show the selected word: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8186"
+        else "Braille does not show the selected word: "
+        "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8186"
     ),
     strict=True,
     raises=AssertionError,

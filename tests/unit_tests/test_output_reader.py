@@ -33,9 +33,10 @@ import pytest
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import Any
 
 
-def _write_line(path: Path, payload: dict) -> None:
+def _write_line(path: Path, payload: dict[str, Any]) -> None:
     """Appends a single JSON line to path."""
 
     with open(path, "a", encoding="utf-8") as handle:
@@ -100,7 +101,7 @@ def test_drain_returns_empty_when_no_output(tmp_path: Path) -> None:
     reader = OutputReader(str(speech_path), str(braille_path))
     reader.start()
     try:
-        assert reader.drain(quiescence_timeout=0.15) == []
+        assert reader.drain(quiescence_timeout=0.15) == []  # pylint: disable=use-implicit-booleaness-not-comparison
     finally:
         reader.stop()
 
@@ -152,10 +153,10 @@ def test_reader_waits_for_files_that_do_not_yet_exist(tmp_path: Path) -> None:
 def test_parse_speech_handles_missing_text_field() -> None:
     """Missing 'text' defaults to empty string rather than crashing."""
 
-    from orca.output_reader import OutputReader
+    from orca.output_reader import OutputReader, SpeechRecord
 
     record = OutputReader._parse_speech(json.dumps({"kind": "speech"}))
-    assert record is not None
+    assert isinstance(record, SpeechRecord)
     assert record.text == ""
     assert record.language == ""
     assert record.dialect == ""
@@ -164,12 +165,12 @@ def test_parse_speech_handles_missing_text_field() -> None:
 def test_parse_speech_captures_language_and_dialect() -> None:
     """A speech record carries the synthesizer's language and dialect."""
 
-    from orca.output_reader import OutputReader
+    from orca.output_reader import OutputReader, SpeechRecord
 
     record = OutputReader._parse_speech(
         json.dumps({"kind": "speech", "text": "Italiano", "language": "it", "dialect": ""})
     )
-    assert record is not None
+    assert isinstance(record, SpeechRecord)
     assert record.text == "Italiano"
     assert record.language == "it"
     assert record.dialect == ""
@@ -239,8 +240,6 @@ def test_wait_for_braille_returns_matching_record(tmp_path: Path) -> None:
 def test_wait_for_speech_raises_on_timeout(tmp_path: Path) -> None:
     """wait_for_speech() raises TimeoutError if no matching record arrives in time."""
 
-    import pytest
-
     from orca.output_reader import OutputReader
 
     speech_path = tmp_path / "s.jsonl"
@@ -286,8 +285,6 @@ def test_wait_for_speech_does_not_consume_braille(tmp_path: Path) -> None:
 
 def test_reset_discards_pending_and_queued_records(tmp_path: Path) -> None:
     """reset() drops already-seen records so the next wait sees only new activity."""
-
-    import pytest
 
     from orca.output_reader import OutputReader
 

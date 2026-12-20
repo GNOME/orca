@@ -27,12 +27,18 @@
 
 """Command-line tool to dump the tree of accessible objects for a given application."""
 
+from __future__ import annotations
+
 import sys
+from typing import TYPE_CHECKING
 
 import gi
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 
 def as_string(
@@ -86,7 +92,7 @@ def as_string(
     return result
 
 
-def supports_interface(obj: Atspi.Accessible, getter) -> bool:
+def supports_interface(obj: Atspi.Accessible, getter: Callable[[Atspi.Accessible], object]) -> bool:
     "Check if an accessible object supports a specific interface."
 
     try:
@@ -142,6 +148,7 @@ def get_selection_info(obj: Atspi.Accessible, indent: str) -> str:
             return f"SELECTED CHILD [{index}]: (null)"
         return f"SELECTED CHILD [{index}]: {get_role_as_string(child)} NAME: '{get_name(child)}'"
 
+    indices: Sequence[int]
     if count <= 10:
         indices = range(count)
     else:
@@ -421,7 +428,7 @@ def get_text_attributes(obj: Atspi.Accessible, indent: str) -> str:
     return result
 
 
-def get_parent(obj: Atspi.Accessible) -> Atspi.Accessible:
+def get_parent(obj: Atspi.Accessible) -> Atspi.Accessible | None:
     "Get the parent of an accessible object."
 
     try:
@@ -520,7 +527,7 @@ def print_available_apps(apps: list[Atspi.Accessible]) -> None:
         print(f"  {i + 1}. {get_name(app, False)}")
 
 
-def find_application_with_name(app_name: str) -> Atspi.Accessible:
+def find_application_with_name(app_name: str) -> Atspi.Accessible | None:
     "Find the accessible application with the specified name."
 
     apps = get_desktop_apps()
@@ -533,7 +540,7 @@ def find_application_with_name(app_name: str) -> Atspi.Accessible:
     return None
 
 
-def main():
+def main() -> None:
     """Starts the tree dumper and waits for events."""
 
     if len(sys.argv) != 2:

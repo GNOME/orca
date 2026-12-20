@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-lines
 """Tests GTK widget roles, notebook navigation, and static-text techniques.
 
 One session-scoped notebook app covers it all: an F12 reset restores widget state and
@@ -1072,7 +1073,8 @@ def test_reopen_context_menu_in_files(gtk_widget_notebook: NativeAppSession, vie
 @pytest.mark.native_app
 @pytest.mark.xfail(
     gtk.is_gtk4(),
-    reason="Left closes the parent menu in GTK4: https://gitlab.gnome.org/GNOME/gtk/-/work_items/8615",
+    reason="Left closes the parent menu in GTK4: "
+    "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8615",
     strict=True,
     raises=AssertionError,
 )

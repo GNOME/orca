@@ -98,7 +98,7 @@ class TestAXDocument:
         self,
         test_context: OrcaTestContext,
         method_name: str,
-        expected_result,
+        expected_result: str | int | tuple[bool, list[Atspi.TextSelection]],
     ) -> None:
         """Test AXDocument methods return defaults when object doesn't support document."""
 

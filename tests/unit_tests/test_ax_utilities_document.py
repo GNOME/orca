@@ -22,6 +22,7 @@
 # pylint: disable=import-outside-toplevel
 # pylint: disable=protected-access
 
+# pylint: disable=too-many-locals
 """Unit tests for ax_utilities_document.py methods."""
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -163,7 +165,7 @@ class TestAXUtilitiesDocument:
     def test_get_document_selected_texts_preserves_getter_status(
         self,
         test_context: OrcaTestContext,
-        getter_result: tuple[bool, list],
+        getter_result: tuple[bool, list[Atspi.TextSelection]],
         expected_result: tuple[bool, list[str]],
     ) -> None:
         """Test callers can distinguish getter failure from no document selection."""
@@ -417,7 +419,7 @@ class TestAXUtilitiesDocument:
     def test_get_uri(
         self,
         test_context: OrcaTestContext,
-        attributes: dict,
+        attributes: dict[str, str],
         expected_uri: str,
     ) -> None:
         """Test AXUtilitiesDocument.get_uri with different attribute scenarios."""
@@ -572,7 +574,7 @@ class TestAXUtilitiesDocument:
     def test_get_document_summary(
         self,
         test_context: OrcaTestContext,
-        object_counts: dict,
+        object_counts: dict[str, Any],
         expected_summary: str,
     ) -> None:
         """Test AXUtilitiesDocument.get_document_summary with different object count scenarios."""

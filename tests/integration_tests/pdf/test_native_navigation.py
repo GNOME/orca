@@ -18,6 +18,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
+# pylint: disable=too-many-lines
 """Tests navigation with the PDF viewer controlling the caret."""
 
 from __future__ import annotations

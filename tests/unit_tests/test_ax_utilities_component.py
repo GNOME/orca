@@ -36,6 +36,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
+    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -303,7 +304,7 @@ class TestAXUtilitiesComponent:
     def test_get_rect_intersection_scenarios(
         self,
         test_context: OrcaTestContext,
-        case: dict,
+        case: dict[str, Any],
     ) -> None:
         """Test AXUtilitiesComponent.get_rect_intersection with different rectangle scenarios."""
 
@@ -333,9 +334,9 @@ class TestAXUtilitiesComponent:
     def test_object_intersects_rect(
         self,
         test_context: OrcaTestContext,
-        obj_coords,
-        test_coords,
-        expected_result,
+        obj_coords: tuple[int, int, int, int],
+        test_coords: tuple[int, int, int, int],
+        expected_result: bool,
     ) -> None:
         """Test AXUtilitiesComponent.object_intersects_rect intersection scenarios."""
 
@@ -416,7 +417,7 @@ class TestAXUtilitiesComponent:
         rect2.width = 100
         rect2.height = 50
 
-        def get_rect_for_obj(obj):
+        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
             return rect1 if obj == obj1 else rect2
 
         essential_modules["orca.ax_component"].AXComponent.get_rect.side_effect = get_rect_for_obj
@@ -447,7 +448,7 @@ class TestAXUtilitiesComponent:
         rect2.width = 80
         rect2.height = 60
 
-        def get_rect_for_obj(obj):
+        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
             return rect1 if obj == obj1 else rect2
 
         essential_modules["orca.ax_component"].AXComponent.get_rect.side_effect = get_rect_for_obj
@@ -474,7 +475,7 @@ class TestAXUtilitiesComponent:
         rect2.width = 60
         rect2.height = 26
 
-        def get_rect_for_obj(obj):
+        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
             return rect1 if obj == obj1 else rect2
 
         essential_modules["orca.ax_component"].AXComponent.get_rect.side_effect = get_rect_for_obj
@@ -504,7 +505,7 @@ class TestAXUtilitiesComponent:
         rect2.width = 60
         rect2.height = 20
 
-        def get_rect_for_obj(obj):
+        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
             return rect1 if obj == obj1 else rect2
 
         essential_modules["orca.ax_component"].AXComponent.get_rect.side_effect = get_rect_for_obj
@@ -535,7 +536,7 @@ class TestAXUtilitiesComponent:
         rect_large.width = 30
         rect_large.height = 20
 
-        def get_rect_for_obj(obj):
+        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
             if obj == obj_small:
                 return rect_small
             if obj == obj_medium:
@@ -566,7 +567,7 @@ class TestAXUtilitiesComponent:
         rect_bottom_left.x = 10
         rect_bottom_left.y = 100
 
-        def get_rect_for_obj(obj):
+        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
             if obj == obj_top_left:
                 return rect_top_left
             if obj == obj_top_right:

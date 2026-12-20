@@ -27,13 +27,15 @@
 
 """Command-line tool to dump window activation and deactivation events."""
 
+from __future__ import annotations
+
 import gi
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 
-def clear_atspi_cache(obj):
+def clear_atspi_cache(obj: Atspi.Accessible) -> None:
     """Clear the AT-SPI cache for a specific object."""
 
     try:
@@ -51,7 +53,7 @@ def clear_atspi_cache(obj):
         return
 
 
-def get_all_applications():
+def get_all_applications() -> list[Atspi.Accessible]:
     """Get all running accessible applications."""
 
     apps = []
@@ -69,7 +71,7 @@ def get_all_applications():
     return apps
 
 
-def find_all_active_windows(apps=None):
+def find_all_active_windows(apps: list[Atspi.Accessible] | None = None) -> list[Atspi.Accessible]:
     """Find all windows which claim to be active.."""
 
     active_windows = []
@@ -91,7 +93,7 @@ def find_all_active_windows(apps=None):
     return active_windows
 
 
-def get_name_and_role(obj):
+def get_name_and_role(obj: Atspi.Accessible) -> str:
     """Get the name and role of an accessible object."""
 
     try:
@@ -102,7 +104,7 @@ def get_name_and_role(obj):
         return f"(error getting name and role: {error})"
 
 
-def get_top_level_object(obj):
+def get_top_level_object(obj: Atspi.Accessible) -> Atspi.Accessible | None:
     """Get the highest level accessible object for a given object."""
 
     # In well-behaved applications, this should work.
@@ -131,7 +133,7 @@ def get_top_level_object(obj):
     return result
 
 
-def get_object_info(obj):
+def get_object_info(obj: Atspi.Accessible) -> str:
     """Returns basic info about an accessible object."""
 
     name_and_role = get_name_and_role(obj)
@@ -139,7 +141,7 @@ def get_object_info(obj):
     return f"{name_and_role} from: {top_level_name_and_role}"
 
 
-def on_window_event(e):
+def on_window_event(e: Atspi.Event) -> None:
     """Handle window activation and deactivation events."""
 
     event_type = e.type.split(":")[-1].upper()
@@ -168,7 +170,7 @@ def on_window_event(e):
             print(f"{i + 1:2}. {error}")
 
 
-def on_focus_event(e):
+def on_focus_event(e: Atspi.Event) -> None:
     """Handle focus events for exit condition."""
 
     if not e.detail1:
@@ -182,7 +184,7 @@ def on_focus_event(e):
         pass
 
 
-def main():
+def main() -> None:
     """Starts the window event dumper and waits for events."""
 
     window_listener = Atspi.EventListener.new(on_window_event)
