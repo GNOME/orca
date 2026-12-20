@@ -621,8 +621,11 @@ def check_context_menu_reopening(
         else:
             keyboard.tap_key(keyboard.KEYSYM_MENU)
         try:
+            # If the menu is silent, let the assertion report what we received.
+            with contextlib.suppress(TimeoutError):
+                session.reader.wait_for_speech(speech[0], consume=False)
             spoken, brailled = capture(session, quiescence=0.3)
-            assert spoken == speech
+            assert spoken == speech, spoken
             assert brailled and brailled[-1] == BrailleLine(1, text, text, "\x00" * len(text))
         finally:
             keyboard.tap_key(keyboard.KEYSYM_ESCAPE)

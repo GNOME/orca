@@ -23,6 +23,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from typing import TYPE_CHECKING
 
 import pytest
@@ -90,14 +91,23 @@ def test_cut(web_form_fields: BrowserSession, field: str) -> None:
     for _ in range(4 if field == "input" else 5):
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
     helpers.capture(session)
-    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_X)
-    _assert_text(
-        session,
-        field,
-        ["Cut selection to clipboard."],
-        (" Doe" if field == "input" else " line of bio. Second "),
-        0,
-    )
+    # The clipboard announcement can cover the edited text if it arrives after the deletion.
+    previous = session.orca.get("BraillePresenter", "FlashMessagesAreEnabled")
+    session.orca.set("BraillePresenter", "FlashMessagesAreEnabled", False)
+    try:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_X)
+        with contextlib.suppress(TimeoutError):
+            session.reader.wait_for_speech("Cut selection to clipboard.", consume=False)
+        _assert_text(
+            session,
+            field,
+            ["Cut selection to clipboard."],
+            (" Doe" if field == "input" else " line of bio. Second "),
+            0,
+        )
+    finally:
+        session.orca.set("BraillePresenter", "FlashMessagesAreEnabled", previous)
+
     session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
     assert helpers.speech(session) == [
         "Clipboard contains: Jane" if field == "input" else "Clipboard contains: First"

@@ -828,7 +828,7 @@ def test_position_in_set_when_arrowing_a_combo_box(web_form_fields: BrowserSessi
         helpers.tab_and_swallow_presentation(session)
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.capture(session) == (
+    assert helpers.capture(session, wait_async=True, quiescence=0.1) == (
         ["Banana", "2 of 3"],
         [helpers.BrailleLine(7, "Fruit Banana combo box", "Fruit Banana combo box", "\x00" * 22)],
     ), (
@@ -839,7 +839,7 @@ def test_position_in_set_when_arrowing_a_combo_box(web_form_fields: BrowserSessi
     )
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.capture(session) == (
+    assert helpers.capture(session, wait_async=True, quiescence=0.1) == (
         ["Cherry", "3 of 3"],
         [helpers.BrailleLine(7, "Fruit Cherry combo box", "Fruit Cherry combo box", "\x00" * 22)],
     )

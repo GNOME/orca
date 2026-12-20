@@ -56,6 +56,7 @@ def test_navigation_in_second_document(
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     helpers.capture(session)
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("The garden gate is open.")
     helpers.capture(session)
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
@@ -75,6 +76,7 @@ def test_navigation_in_second_document(
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     helpers.capture(session)
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("The bread is on the table.")
     helpers.capture(session)
 
     try:
