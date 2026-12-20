@@ -111,6 +111,24 @@ voice_type = {
 }
 
 
+_ROLES_NOT_SPOKEN_BY_DEFAULT = frozenset(
+    (
+        Atspi.Role.ARTICLE,
+        Atspi.Role.EXTENDED,
+        Atspi.Role.FILLER,
+        Atspi.Role.FOOTER,
+        Atspi.Role.FORM,
+        Atspi.Role.LABEL,
+        Atspi.Role.MENU_ITEM,
+        Atspi.Role.PARAGRAPH,
+        Atspi.Role.REDUNDANT_OBJECT,
+        Atspi.Role.STATIC,
+        Atspi.Role.TABLE_CELL,
+        Atspi.Role.UNKNOWN,
+    )
+)
+
+
 class SpeechGenerator(_Base):
     """Produces speech presentation for accessible objects."""
 
@@ -622,48 +640,44 @@ class SpeechGenerator(_Base):
         if role == Atspi.Role.SECTION and not AXUtilities.is_dpub(obj):
             return False
 
-        enabled, disabled = self._get_enabled_and_disabled_context_roles()
-
-        do_not_speak = list(disabled)
-        do_not_speak.extend(
-            [
-                Atspi.Role.ARTICLE,
-                Atspi.Role.EXTENDED,
-                Atspi.Role.FILLER,
-                Atspi.Role.FOOTER,
-                Atspi.Role.FORM,
-                Atspi.Role.LABEL,
-                Atspi.Role.MENU_ITEM,
-                Atspi.Role.PARAGRAPH,
-                Atspi.Role.REDUNDANT_OBJECT,
-                Atspi.Role.STATIC,
-                Atspi.Role.TABLE_CELL,
-                Atspi.Role.UNKNOWN,
-            ]
-        )
-        if self._context is not None and not self._context.verbose:
-            do_not_speak.extend([Atspi.Role.CANVAS, Atspi.Role.ICON])
-        if self._get_content_string(obj):
-            do_not_speak.append("ROLE_CONTENT_SUGGESTION")
-        if self._context is not None and self._get_reason() != PresentationReason.WHERE_AM_I_BASIC:
-            do_not_speak.extend([Atspi.Role.LIST, Atspi.Role.LIST_ITEM])
-        if self._get_start_offset(obj) is not None or self._get_end_offset(obj) is not None:
-            do_not_speak.extend(
-                [
-                    Atspi.Role.ALERT,
-                    Atspi.Role.DOCUMENT_FRAME,
-                    Atspi.Role.DOCUMENT_PRESENTATION,
-                    Atspi.Role.DOCUMENT_SPREADSHEET,
-                    Atspi.Role.DOCUMENT_TEXT,
-                    Atspi.Role.DOCUMENT_WEB,
-                ]
-            )
-        if self._get_content_position(obj).total > 1 and not self._is_where_am_i():
-            do_not_speak.append(Atspi.Role.ROW_HEADER)
-
-        is_enabled_ancestor = self._is_ancestor() and role in enabled
-        if role in do_not_speak and not is_enabled_ancestor:
+        setting = self._get_context_role_setting(role)
+        if setting is False:
             return False
+
+        if not (setting and self._is_ancestor()):
+            if role in _ROLES_NOT_SPOKEN_BY_DEFAULT:
+                return False
+            if (
+                role in (Atspi.Role.CANVAS, Atspi.Role.ICON)
+                and self._context
+                and not self._context.verbose
+            ):
+                return False
+            if role == "ROLE_CONTENT_SUGGESTION" and self._get_content_string(obj):
+                return False
+            if (
+                role in (Atspi.Role.LIST, Atspi.Role.LIST_ITEM)
+                and self._context
+                and self._get_reason() != PresentationReason.WHERE_AM_I_BASIC
+            ):
+                return False
+            if role in (
+                Atspi.Role.ALERT,
+                Atspi.Role.DOCUMENT_FRAME,
+                Atspi.Role.DOCUMENT_PRESENTATION,
+                Atspi.Role.DOCUMENT_SPREADSHEET,
+                Atspi.Role.DOCUMENT_TEXT,
+                Atspi.Role.DOCUMENT_WEB,
+            ) and (
+                self._get_start_offset(obj) is not None or self._get_end_offset(obj) is not None
+            ):
+                return False
+            if (
+                role == Atspi.Role.ROW_HEADER
+                and self._get_content_position(obj).total > 1
+                and not self._is_where_am_i()
+            ):
+                return False
 
         if (
             AXUtilities.is_combo_box(AXObject.get_parent(obj))
@@ -877,77 +891,35 @@ class SpeechGenerator(_Base):
             result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
-    def _get_enabled_and_disabled_context_roles(
-        self,
-    ) -> tuple[list[Atspi.Role | str], list[Atspi.Role | str]]:
-        all_roles = [
-            Atspi.Role.ARTICLE,
-            Atspi.Role.BLOCK_QUOTE,
-            "ROLE_CODE_BLOCK",
-            Atspi.Role.CONTENT_DELETION,
-            Atspi.Role.CONTENT_INSERTION,
-            Atspi.Role.DESCRIPTION_LIST,
-            Atspi.Role.DOCUMENT_FRAME,
-            "ROLE_FEED",
-            Atspi.Role.FORM,
-            Atspi.Role.FOOTER,
-            Atspi.Role.GROUPING,
-            Atspi.Role.HEADER,
-            Atspi.Role.LANDMARK,
-            Atspi.Role.LIST,
-            Atspi.Role.MARK,
-            Atspi.Role.PANEL,
-            "ROLE_REGION",
-            Atspi.Role.SECTION,
-            Atspi.Role.SUGGESTION,
-            Atspi.Role.TABLE,
-            Atspi.Role.TOOL_TIP,
-        ]
+    def _get_context_role_setting(self, role: Atspi.Role | str | None) -> bool | None:
+        """Returns whether to announce role as context, or None if it has no setting."""
 
-        if self._context is None:
-            return list(all_roles), []
-
-        enabled = []
-
-        if self._context.announce_article:
-            enabled.append(Atspi.Role.ARTICLE)
-        if self._context.announce_blockquote:
-            enabled.append(Atspi.Role.BLOCK_QUOTE)
-        if self._context.announce_code_block:
-            enabled.append("ROLE_CODE_BLOCK")
-        if self._context.announce_document:
-            enabled.append(Atspi.Role.DOCUMENT_FRAME)
-        if self._context.announce_form:
-            enabled.append(Atspi.Role.FORM)
-        if self._context.announce_grouping:
-            enabled.extend(
-                [
-                    Atspi.Role.PANEL,
-                    Atspi.Role.TOOL_TIP,
-                    Atspi.Role.GROUPING,
-                    Atspi.Role.SECTION,
-                ],
-            )
-        if self._context.announce_header_and_footer:
-            enabled.extend([Atspi.Role.HEADER, Atspi.Role.FOOTER])
-        if self._context.announce_landmark:
-            enabled.extend([Atspi.Role.LANDMARK, "ROLE_REGION"])
-        if self._context.announce_list:
-            enabled.extend([Atspi.Role.LIST, Atspi.Role.DESCRIPTION_LIST, "ROLE_FEED"])
-        if self._context.announce_table:
-            enabled.append(Atspi.Role.TABLE)
-        if self._context.announce_tracked_changes:
-            enabled.extend(
-                [
-                    Atspi.Role.CONTENT_DELETION,
-                    Atspi.Role.CONTENT_INSERTION,
-                    Atspi.Role.MARK,
-                    Atspi.Role.SUGGESTION,
-                ],
-            )
-
-        disabled = list(set(all_roles).symmetric_difference(enabled))
-        return enabled, disabled
+        context = self._context
+        roles = Atspi.Role
+        match role:
+            case roles.ARTICLE:
+                return context is None or context.announce_article
+            case roles.BLOCK_QUOTE:
+                return context is None or context.announce_blockquote
+            case "ROLE_CODE_BLOCK":
+                return context is None or context.announce_code_block
+            case roles.DOCUMENT_FRAME:
+                return context is None or context.announce_document
+            case roles.FORM:
+                return context is None or context.announce_form
+            case roles.PANEL | roles.TOOL_TIP | roles.GROUPING | roles.SECTION:
+                return context is None or context.announce_grouping
+            case roles.HEADER | roles.FOOTER:
+                return context is None or context.announce_header_and_footer
+            case roles.LANDMARK | "ROLE_REGION":
+                return context is None or context.announce_landmark
+            case roles.LIST | roles.DESCRIPTION_LIST | "ROLE_FEED":
+                return context is None or context.announce_list
+            case roles.CONTENT_DELETION | roles.CONTENT_INSERTION | roles.MARK | roles.SUGGESTION:
+                return context is None or context.announce_tracked_changes
+            case roles.TABLE:
+                return context is None or context.announce_table
+        return None
 
     @log_generator_output
     def _get_dpub_landmark_leaving_message(self, obj: Atspi.Accessible) -> str:
@@ -1022,9 +994,8 @@ class SpeechGenerator(_Base):
             return []
 
         role = self._get_resolved_role(obj)
-        enabled, _disabled = self._get_enabled_and_disabled_context_roles()
         is_details = bool(AXUtilities.get_is_details_for(obj))
-        if not (role in enabled or is_details):
+        if not (is_details or self._get_context_role_setting(role)):
             return []
 
         result = self._get_leaving_message(obj, role, self._leaving_count, is_details)
@@ -1203,8 +1174,6 @@ class SpeechGenerator(_Base):
 
         skip_roles = list(skip_roles) if skip_roles else []
         skip_roles.append(Atspi.Role.TREE_ITEM)
-        _enabled, disabled = self._get_enabled_and_disabled_context_roles()
-        skip_roles.extend(disabled)
 
         stop_at_roles = list(stop_at_roles) if stop_at_roles else []
         stop_at_roles.extend([Atspi.Role.APPLICATION, Atspi.Role.MENU_BAR])
@@ -1247,9 +1216,10 @@ class SpeechGenerator(_Base):
                 skip_role = leaving
             else:
                 # TODO - JD: Create an alternative role for this.
-                skip_role = parent_role in skip_roles and not AXUtilities.is_spreadsheet_table(
-                    parent
-                )
+                skip_role = (
+                    parent_role in skip_roles
+                    or self._get_context_role_setting(parent_role) is False
+                ) and not AXUtilities.is_spreadsheet_table(parent)
 
             should_skip = (
                 skip_role
@@ -2002,8 +1972,7 @@ class SpeechGenerator(_Base):
 
         if AXUtilities.is_text_document_table(obj):
             role = self._get_resolved_role(obj)
-            _enabled, disabled = self._get_enabled_and_disabled_context_roles()
-            if role in disabled:
+            if self._get_context_role_setting(role) is False:
                 return []
 
         rows = AXTable.get_row_count(obj)
