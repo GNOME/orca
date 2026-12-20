@@ -920,7 +920,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         for cmd in self._get_keyboard_commands_by_activation_group(activation_group):
             # Group toggle commands are skipped since they must remain active to re-enable
             # the group.
-            if cmd.is_group_toggle():
+            if cmd.is_group_toggle() or cmd.is_enabled() == enabled:
                 continue
 
             was_active = cmd.is_active()
@@ -961,7 +961,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         removed_count = 0
 
         for cmd in self._get_keyboard_commands_by_activation_group(activation_group):
-            if cmd.is_group_toggle():
+            if cmd.is_group_toggle() or cmd.is_suspended() == suspended:
                 continue
 
             was_active = cmd.is_active()

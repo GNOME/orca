@@ -338,7 +338,6 @@ class Script(script.Script):
             )
 
         table_navigator.get_navigator().refresh_enabled_state()
-        command_manager.get_manager().activate_commands(f"activated {self.name}")
 
     def deactivate(self) -> None:
         """Called when this script is deactivated."""

@@ -369,8 +369,8 @@ class ScriptManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         new_script.activate()
 
-        speech_manager.get_manager().check_speech_setting()
         command_manager.get_manager().check_keyboard_settings()
+        speech_manager.get_manager().check_speech_setting()
 
     def reclaim_scripts(self) -> None:
         """Compares the list of known scripts to the list of known apps,
