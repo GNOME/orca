@@ -831,29 +831,37 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         if role == Atspi.Role.PANEL and AXUtilities.is_dpub_example(obj):
             return Atspi.Role.SECTION
 
-        if AXUtilities.is_anchor(obj):
+        if AXUtilities.is_anchor(obj, role):
             return Atspi.Role.STATIC
-        if AXUtilities.is_block_quote(obj, role):
+        if role == Atspi.Role.BLOCK_QUOTE:
+            return role
+
+        attrs = AXObject.get_attributes_dict(obj)
+        tag = attrs.get("tag", "")
+        if AXUtilities.is_block_quote(obj, role, tag=tag):
             return Atspi.Role.BLOCK_QUOTE
-        if AXUtilities.is_comment(obj, role):
+        xml_roles = attrs.get("xml-roles", "").split()
+        if AXUtilities.is_comment(obj, role, xml_roles=xml_roles):
             return Atspi.Role.COMMENT
-        if AXUtilities.is_description_list(obj, role):
+        if AXUtilities.is_description_list(obj, role, tag=tag):
             return Atspi.Role.DESCRIPTION_LIST
-        if AXUtilities.is_description_term(obj, role):
+        if AXUtilities.is_description_term(obj, role, tag=tag):
             return Atspi.Role.DESCRIPTION_TERM
-        if AXUtilities.is_description_value(obj, role):
+        if AXUtilities.is_description_value(obj, role, tag=tag):
             return Atspi.Role.DESCRIPTION_VALUE
 
-        if AXUtilities.is_code_block(obj) and not AXUtilities.is_plain_text(
+        if AXUtilities.is_code_block(
+            obj, attrs=attrs, xml_roles=xml_roles
+        ) and not AXUtilities.is_plain_text(
             AXUtilities.find_ancestor_inclusive(obj, AXUtilities.is_document)
         ):
             return "ROLE_CODE_BLOCK"
 
         if AXUtilities.is_feed_article(obj, role):
             return "ROLE_ARTICLE_IN_FEED"
-        if AXUtilities.is_feed(obj, role):
+        if AXUtilities.is_feed(obj, role, xml_roles=xml_roles):
             return "ROLE_FEED"
-        if AXUtilities.is_switch(obj, role):
+        if AXUtilities.is_switch(obj, role, xml_roles=xml_roles):
             return Atspi.Role.SWITCH
 
         if (

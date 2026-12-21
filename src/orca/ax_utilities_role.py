@@ -736,11 +736,11 @@ class AXUtilitiesRole:
         return role == Atspi.Role.ARROW
 
     @staticmethod
-    def is_anchor(obj: Atspi.Accessible) -> bool:
+    def is_anchor(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj is an anchor."""
 
         return (
-            AXUtilitiesRole.is_link(obj)
+            AXUtilitiesRole.is_link(obj, role)
             and not AXUtilitiesState.is_focusable(obj)
             and not AXUtilitiesAction.has_action(obj, "jump")
             and not AXUtilitiesRole.has_role_from_aria(obj)
@@ -771,12 +771,18 @@ class AXUtilitiesRole:
         return role == Atspi.Role.AUTOCOMPLETE
 
     @staticmethod
-    def is_block_quote(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+    def is_block_quote(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, tag: str | None = None
+    ) -> bool:
         """Returns True if obj has the block quote role"""
 
         if role is None:
             role = AXObject.get_role(obj)
-        return role == Atspi.Role.BLOCK_QUOTE or AXUtilitiesRole._get_tag(obj) == "blockquote"
+        if role == Atspi.Role.BLOCK_QUOTE:
+            return True
+        if tag is None:
+            tag = AXUtilitiesRole._get_tag(obj)
+        return tag == "blockquote"
 
     @staticmethod
     def is_button(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -849,21 +855,32 @@ class AXUtilitiesRole:
         return AXUtilitiesRole._has_code_attributes(AXObject.get_attributes_dict(obj))
 
     @staticmethod
-    def _has_code_attributes(attrs: dict[str, str]) -> bool:
+    def _has_code_attributes(attrs: dict[str, str], xml_roles: list[str] | None = None) -> bool:
         """Returns True if the attributes identify code or preformatted text."""
 
         tag = attrs.get("tag")
-        if tag == "code" or "code" in attrs.get("xml-roles", "").split():
+        if tag == "code":
+            return True
+        if xml_roles is None:
+            xml_roles = attrs.get("xml-roles", "").split()
+        if "code" in xml_roles:
             return True
         # Thunderbird uses <pre class="moz-quote-pre"> for quoted email replies.
         return tag == "pre" and "quote" not in attrs.get("class", "")
 
     @staticmethod
-    def is_code_block(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
+    def is_code_block(
+        obj: Atspi.Accessible,
+        _role: Atspi.Role | None = None,
+        *,
+        attrs: dict[str, str] | None = None,
+        xml_roles: list[str] | None = None,
+    ) -> bool:
         """Returns True if obj is a block-level code element."""
 
-        attrs = AXObject.get_attributes_dict(obj)
-        if not AXUtilitiesRole._has_code_attributes(attrs):
+        if attrs is None:
+            attrs = AXObject.get_attributes_dict(obj)
+        if not AXUtilitiesRole._has_code_attributes(attrs, xml_roles):
             return False
         if attrs.get("tag") == "pre":
             if AXObject.supports_collection(obj):
@@ -911,12 +928,18 @@ class AXUtilitiesRole:
         return attrs.get("window-type") == "combo"
 
     @staticmethod
-    def is_comment(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+    def is_comment(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, xml_roles: list[str] | None = None
+    ) -> bool:
         """Returns True if obj has the comment role"""
 
         if role is None:
             role = AXObject.get_role(obj)
-        return role == Atspi.Role.COMMENT or "comment" in AXUtilitiesRole._get_xml_roles(obj)
+        if role == Atspi.Role.COMMENT:
+            return True
+        if xml_roles is None:
+            xml_roles = AXUtilitiesRole._get_xml_roles(obj)
+        return "comment" in xml_roles
 
     @staticmethod
     def is_content_deletion(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -968,28 +991,46 @@ class AXUtilitiesRole:
         return role == Atspi.Role.DEFINITION
 
     @staticmethod
-    def is_description_list(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+    def is_description_list(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, tag: str | None = None
+    ) -> bool:
         """Returns True if obj has the description list role"""
 
         if role is None:
             role = AXObject.get_role(obj)
-        return role == Atspi.Role.DESCRIPTION_LIST or AXUtilitiesRole._get_tag(obj) == "dl"
+        if role == Atspi.Role.DESCRIPTION_LIST:
+            return True
+        if tag is None:
+            tag = AXUtilitiesRole._get_tag(obj)
+        return tag == "dl"
 
     @staticmethod
-    def is_description_term(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+    def is_description_term(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, tag: str | None = None
+    ) -> bool:
         """Returns True if obj has the description term role"""
 
         if role is None:
             role = AXObject.get_role(obj)
-        return role == Atspi.Role.DESCRIPTION_TERM or AXUtilitiesRole._get_tag(obj) == "dt"
+        if role == Atspi.Role.DESCRIPTION_TERM:
+            return True
+        if tag is None:
+            tag = AXUtilitiesRole._get_tag(obj)
+        return tag == "dt"
 
     @staticmethod
-    def is_description_value(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+    def is_description_value(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, tag: str | None = None
+    ) -> bool:
         """Returns True if obj has the description value role"""
 
         if role is None:
             role = AXObject.get_role(obj)
-        return role == Atspi.Role.DESCRIPTION_VALUE or AXUtilitiesRole._get_tag(obj) == "dd"
+        if role == Atspi.Role.DESCRIPTION_VALUE:
+            return True
+        if tag is None:
+            tag = AXUtilitiesRole._get_tag(obj)
+        return tag == "dd"
 
     @staticmethod
     def is_desktop_frame(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -1439,10 +1480,17 @@ class AXUtilitiesRole:
         return role == Atspi.Role.EXTENDED
 
     @staticmethod
-    def is_feed(obj: Atspi.Accessible, _role: Atspi.Role | None = None) -> bool:
+    def is_feed(
+        obj: Atspi.Accessible,
+        _role: Atspi.Role | None = None,
+        *,
+        xml_roles: list[str] | None = None,
+    ) -> bool:
         """Returns True if obj has the feed role"""
 
-        return "feed" in AXUtilitiesRole._get_xml_roles(obj)
+        if xml_roles is None:
+            xml_roles = AXUtilitiesRole._get_xml_roles(obj)
+        return "feed" in xml_roles
 
     @staticmethod
     def is_feed_article(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -2411,7 +2459,9 @@ class AXUtilitiesRole:
         return AXUtilitiesRole._get_tag(obj) == "svg"
 
     @staticmethod
-    def is_switch(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+    def is_switch(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, xml_roles: list[str] | None = None
+    ) -> bool:
         """Returns True if obj has the switch role."""
 
         if role is None:
@@ -2420,7 +2470,9 @@ class AXUtilitiesRole:
         if role == Atspi.Role.SWITCH:
             return True
 
-        return "switch" in AXUtilitiesRole._get_xml_roles(obj)
+        if xml_roles is None:
+            xml_roles = AXUtilitiesRole._get_xml_roles(obj)
+        return "switch" in xml_roles
 
     @staticmethod
     def is_table(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
