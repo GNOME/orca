@@ -2836,15 +2836,15 @@ class Utilities(script_utilities.Utilities):
             tokens = ["WEB: Editable object can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
-        elif AXUtilities.is_landmark(obj):
+        elif AXUtilities.is_landmark(obj, role := AXObject.get_role(obj)):
             tokens = ["WEB: Landmark can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
-        elif AXUtilities.is_table_related(obj, True):
+        elif AXUtilities.is_table_related(obj, role, include_caption=True):
             tokens = ["WEB: Table-related object can contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = True
-        elif AXUtilities.is_tool_tip(obj):
+        elif AXUtilities.is_tool_tip(obj, role):
             tokens = ["WEB: Non-focusable tooltip cannot contain a reading position", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             rv = False
