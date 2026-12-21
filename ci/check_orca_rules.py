@@ -418,6 +418,25 @@ class ImportsOutsideTopLevel(Rule):
                     yield node.lineno, "import inside a function or class; move it to the top"
 
 
+class GSettingsKeys(Rule):
+    """Requires settings key constants in registry calls."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports hardcoded keys in settings lookups and runtime overrides."""
+
+        for call in ast.walk(tree):
+            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+                continue
+            if call.func.attr not in ("layered_lookup", "set_runtime_value", "get_runtime_value"):
+                continue
+            key = next((kw.value for kw in call.keywords if kw.arg == "key"), None)
+            if len(call.args) > 1:
+                key = call.args[1]
+            if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                yield key.lineno, f"use the settings key constant for {key.value!r}"
+
+
 class DynamicAttributes(Rule):
     """Discourages dynamic attribute access."""
 
@@ -758,6 +777,7 @@ class Checker:
             "boolean-parameters": BooleanParameters,
             "dynamic-attributes": DynamicAttributes,
             "function-names": FunctionNames,
+            "gsettings-keys": GSettingsKeys,
             "imports-outside-top-level": ImportsOutsideTopLevel,
             "lookup-before-return": LookupBeforeReturn,
             "private-fields": PrivateFields,

@@ -41,6 +41,7 @@ _Function = ast.FunctionDef | ast.AsyncFunctionDef
 _Commands = list[tuple[str, str]]
 _Method = tuple[str, str, list[tuple[str, str]], str]
 _Properties = dict[str, tuple[str, str]]
+_Module = tuple[str, _Commands, list[_Method], _Properties, _Properties]
 
 SERVICE_NAME = "org.gnome.Orca1.Service"
 SERVICE_PATH = "/org/gnome/Orca1/Service"
@@ -195,9 +196,7 @@ def _module_members(
     return commands, parameterized, getters, setters
 
 
-def find_modules(
-    orca_src_dir: str,
-) -> Iterator[tuple[str, _Commands, list[_Method], _Properties, _Properties]]:
+def find_modules(orca_src_dir: str) -> Iterator[_Module]:
     """Yields (class_name, commands, parameterized, getters, setters) per D-Bus module."""
 
     for path in sorted(Path(orca_src_dir).glob("*.py")):
@@ -423,7 +422,43 @@ def _format_module_section(
     return "\n".join(lines)
 
 
-def generate_documentation(orca_src_dir: str) -> str:
+def _check_test_config(path: Path, modules: list[_Module]) -> bool:
+    """Checks the expected D-Bus members without importing the integration test."""
+
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and ast.unparse(node.targets[0]) == "MODULE_CONFIG":
+            expected = ast.literal_eval(node.value)
+            break
+    else:
+        raise ValueError(f"{path}: missing MODULE_CONFIG")
+
+    valid = True
+    for name, commands, parameterized, getters, setters in modules:
+        config = expected.pop(name, {})
+        actual = {
+            "commands": {item[0] for item in commands},
+            "parameterized_commands": {item[0] for item in parameterized},
+            "getters": set(getters),
+            "setters": set(setters),
+        }
+        for kind, members in actual.items():
+            listed = set(config.get(kind, []))
+            for action, changes in (("add", members - listed), ("remove", listed - members)):
+                if changes:
+                    print(
+                        f"{path}: update MODULE_CONFIG for {name} {kind}. "
+                        f"{action.capitalize()} {', '.join(sorted(changes))}.",
+                        file=sys.stderr,
+                    )
+                    valid = False
+    for name in sorted(expected):
+        print(f"{path}: remove {name} from MODULE_CONFIG.", file=sys.stderr)
+        valid = False
+    return valid
+
+
+def generate_documentation(orca_src_dir: str, modules: list[_Module]) -> str:
     """Walks the source tree and renders the service interface plus each registered module."""
 
     meta_protocol = _uses_meta_protocol(orca_src_dir)
@@ -465,7 +500,7 @@ def generate_documentation(orca_src_dir: str) -> str:
             f"at `{SERVICE_PATH}/ModuleName`."
         )
         sections.append("")
-    for entry in sorted(find_modules(orca_src_dir), key=lambda e: e[0]):
+    for entry in sorted(modules, key=lambda e: e[0]):
         sections.append(_format_module_section(*entry, meta_protocol=meta_protocol))
         sections.append("---")
         sections.append("")
@@ -491,15 +526,19 @@ def main() -> int:
 
     print("Generating D-Bus documentation...", file=sys.stderr)
     try:
-        documentation = generate_documentation(src_dir)
-    except OSError as error:
+        modules = list(find_modules(src_dir))
+        documentation = generate_documentation(src_dir, modules)
+        if args.check:
+            test = Path(parent_dir) / "tests/integration_tests/core/test_dbus_with_orca.py"
+            valid = _check_test_config(test, modules)
+    except (OSError, ValueError, SyntaxError) as error:
         print(f"Error reading source files: {error}", file=sys.stderr)
         return 1
 
     if args.check:
         if Path(output_file).read_text(encoding="utf-8") == documentation:
             print(f"{output_file} is up to date.", file=sys.stderr)
-            return 0
+            return 0 if valid else 1
         print(
             f"{output_file} is out of date. Run python tools/generate_dbus_documentation.py",
             file=sys.stderr,

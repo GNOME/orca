@@ -233,6 +233,11 @@ linters:
     - ruff format --check src/orca || status=1
     - ruff check src/orca || status=1
     - python ci/check_orca_rules.py || status=1
+    - python tools/check_integration_tests.py || status=1
+    - |
+      if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]; then
+        python tools/check_integration_tests.py --base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
+      fi
     - mypy src/orca || status=1
     - exit $status
   allow_failure: false

@@ -66,6 +66,7 @@ from .ax_utilities import AXUtilities
 from .enums import PresentationReason, VoiceType
 from .extension import Extension, SpeechOutput, SpeechOutputResult
 from .generator_context import ContentPosition, SpeechGeneratorContext
+from .speech_manager_settings import SpeechManagerSettings
 from .speech_presenter_preferences_grid import SpeechPreferencesGrid
 from .speech_presenter_settings import ProgressBarVerbosity, SpeechPreference, SpeechSettings
 from .speechserver import VoiceFamily
@@ -1477,7 +1478,7 @@ class SpeechPresenter(Extension):
 
         speak_digits = gsettings_registry.get_registry().layered_lookup(
             "speech",
-            "speak-numbers-as-digits",
+            SpeechManagerSettings.KEY_SPEAK_NUMBERS_AS_DIGITS,
             "b",
             default=False,
         )

@@ -1,4 +1,3 @@
-fail_fast: true
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.16.9
@@ -30,13 +29,26 @@ repos:
         entry: python tools/generate_dbus_documentation.py --check
         language: python
         pass_filenames: false
-        files: '^(src/orca/.*\.py|docs/remote-controller-commands\.md|tools/generate_dbus_documentation\.py)$'
+        files: '^(src/orca/.*\.py|tests/integration_tests/core/test_dbus_with_orca\.py|docs/remote-controller-commands\.md|tools/generate_dbus_documentation\.py)$'
       - id: gsettings-documentation
         name: GSettings documentation
         entry: python tools/generate_gsettings_documentation.py --check
         language: python
         pass_filenames: false
         files: '^(src/orca/.*\.py|docs/gsettings-schemas\.md|tools/generate_gsettings_(documentation|schemas)\.py)$'
+      - id: integration-test-registration
+        name: integration test registration
+        entry: python tools/check_integration_tests.py
+        language: python
+        pass_filenames: false
+        files: '^(tests/(meson\.build|integration_tests/(.*/)?test_.*\.py)|tools/check_integration_tests\.py)$'
+      - id: integration-test-suggestions
+        name: integration test suggestions
+        entry: python tools/check_integration_tests.py --base HEAD
+        language: python
+        pass_filenames: false
+        verbose: true
+        files: '^src/orca/.*\.py$'
       - id: mypy
         name: mypy
         entry: mypy src/orca

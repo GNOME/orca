@@ -3779,7 +3779,11 @@ def main() -> int:
             if setting.get("user_visible", True)
         }
         if missing := MissingDocumentation(src_dir, labels, settings, panels).find():
-            raise ValueError("\n  ".join(("Missing documentation:", *missing)))
+            instructions = (
+                "Update get_documentation() for the affected preferences or commands, "
+                "then run python tools/generate_help_documentation.py"
+            )
+            raise ValueError("\n  ".join(("Missing documentation:", *missing, instructions)))
         command_page_groups = collect_command_page_groups(src_dir)
         feature_page_docs, reusable_feature_sections = collect_feature_documentation(src_dir)
         targets = _merge_registries(
