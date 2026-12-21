@@ -80,6 +80,18 @@ if TYPE_CHECKING:
 class Script(default.Script):
     """Provides support for accessing user-agent-agnostic web-content."""
 
+    _FIND_ENTRY_NAVIGATION_REASONS = (
+        TextEventReason.NAVIGATION_BY_CHARACTER,
+        TextEventReason.NAVIGATION_BY_WORD,
+        TextEventReason.NAVIGATION_TO_LINE_BOUNDARY,
+    )
+    _EDITING_REASONS = (
+        TextEventReason.TYPING,
+        TextEventReason.TYPING_ECHOABLE,
+        TextEventReason.DELETE,
+        TextEventReason.BACKSPACE,
+    )
+
     # Type annotations to override the base class types
     utilities: Utilities
     label_inference: LabelInference
@@ -878,10 +890,9 @@ class Script(default.Script):
 
         document = self.utilities.get_top_level_document_for_object(event.source)
         if not document:
-            if self.utilities.in_find_container() and reason not in (
-                TextEventReason.NAVIGATION_BY_CHARACTER,
-                TextEventReason.NAVIGATION_BY_WORD,
-                TextEventReason.NAVIGATION_TO_LINE_BOUNDARY,
+            if (
+                self.utilities.in_find_container()
+                and reason not in self._FIND_ENTRY_NAVIGATION_REASONS
             ):
                 msg = "WEB: Event handled: Presenting find results"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -898,17 +909,8 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        selection_reasons = {
-            TextEventReason.SELECTION_BY_CHARACTER,
-            TextEventReason.SELECTION_BY_LINE,
-            TextEventReason.SELECTION_BY_PARAGRAPH,
-            TextEventReason.SELECTION_BY_PAGE,
-            TextEventReason.SELECTION_BY_WORD,
-            TextEventReason.SELECTION_TO_FILE_BOUNDARY,
-            TextEventReason.SELECTION_TO_LINE_BOUNDARY,
-        }
         if (
-            reason in selection_reasons
+            reason in self._SELECTION_REASONS
             and (
                 command := text_selection_manager.get_manager().get_current_selection_command(
                     document
@@ -1002,12 +1004,7 @@ class Script(default.Script):
             return True
 
         focus = focus_manager.get_manager().get_locus_of_focus()
-        if reason in (
-            TextEventReason.TYPING,
-            TextEventReason.TYPING_ECHOABLE,
-            TextEventReason.DELETE,
-            TextEventReason.BACKSPACE,
-        ):
+        if reason in self._EDITING_REASONS:
             tokens = ["WEB: Event handled: Updating position due to", reason]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             if (
@@ -1038,7 +1035,7 @@ class Script(default.Script):
         if not self.utilities.treat_as_text_object(event.source) and not AXUtilities.is_editable(
             event.source,
         ):
-            if reason in selection_reasons:
+            if reason in self._SELECTION_REASONS:
                 text_selection_presenter.get_presenter().present_text_selection_change(
                     self, event.source
                 )

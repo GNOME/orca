@@ -26,7 +26,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from orca import debug, script_utilities
-from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 
 if TYPE_CHECKING:
@@ -53,10 +52,7 @@ class Utilities(script_utilities.Utilities):
         if result is None:
             result = AXUtilities.find_window_with_descendant(obj)
 
-        if (
-            result is not None
-            and AXObject.get_role(result) not in AXUtilities.get_top_level_roles()
-        ):
+        if result is not None and not AXUtilities.has_top_level_role(result):
             tokens = ["QT: Top level object", result, "lacks expected role."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 

@@ -40,6 +40,13 @@ if TYPE_CHECKING:
 class AXUtilitiesObject:
     """Utilities for obtaining information about accessible objects."""
 
+    _ANCESTOR_STOP_ROLES = frozenset(
+        (
+            Atspi.Role.INVALID,
+            Atspi.Role.APPLICATION,
+        )
+    )
+
     @staticmethod
     def _iter_ancestors(obj: Atspi.Accessible) -> Iterator[Atspi.Accessible]:
         """Yields the ancestors of obj, starting with its parent."""
@@ -155,7 +162,7 @@ class AXUtilitiesObject:
         for ancestor in AXUtilitiesObject._iter_ancestors(obj):
             if pred(ancestor):
                 return ancestor
-            if AXObject.get_role(ancestor) in (Atspi.Role.INVALID, Atspi.Role.APPLICATION):
+            if AXObject.get_role(ancestor) in AXUtilitiesObject._ANCESTOR_STOP_ROLES:
                 break
 
         return None

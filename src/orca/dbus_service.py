@@ -166,6 +166,8 @@ class _Kind(enum.Enum):
 class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
     """Tracks a module's decorated methods and its published D-Bus interface."""
 
+    _PROPERTY_KINDS = (_Kind.GETTER, _Kind.SETTER)
+
     def __init__(self, module_name: str) -> None:
         self._module_name: str = module_name
         self._commands: dict[str, _Method] = {}
@@ -296,7 +298,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
     def _dbus_name_for(attr_name: str, kind: _Kind) -> str:
         """Returns the CamelCase D-Bus name for a Python attribute name and decorator kind."""
 
-        if kind in (_Kind.GETTER, _Kind.SETTER) and attr_name.startswith(("get_", "set_")):
+        if kind in _ModuleRegistration._PROPERTY_KINDS and attr_name.startswith(("get_", "set_")):
             attr_name = attr_name[4:]
         return "".join(word.capitalize() for word in attr_name.split("_"))
 

@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 from orca import (
     action_presenter,
@@ -98,6 +98,47 @@ if TYPE_CHECKING:
 
 class Script(script.Script):
     """The default Script for presenting information to the user."""
+
+    _TEXT_REMOVAL_REASONS = (TextEventReason.CUT, TextEventReason.BACKSPACE, TextEventReason.DELETE)
+    _LINE_PRESENTATION_REASONS = (
+        TextEventReason.NAVIGATION_BY_LINE,
+        TextEventReason.NAVIGATION_BY_PAGE,
+        TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,
+    )
+    _SELECTION_REASONS = (
+        TextEventReason.SELECTION_BY_CHARACTER,
+        TextEventReason.SELECTION_BY_LINE,
+        TextEventReason.SELECTION_BY_PARAGRAPH,
+        TextEventReason.SELECTION_BY_PAGE,
+        TextEventReason.SELECTION_BY_WORD,
+        TextEventReason.SELECTION_TO_FILE_BOUNDARY,
+        TextEventReason.SELECTION_TO_LINE_BOUNDARY,
+    )
+    _NAVIGATION_REASONS = (
+        TextEventReason.NAVIGATION_BY_WORD,
+        TextEventReason.NAVIGATION_BY_CHARACTER,
+        TextEventReason.NAVIGATION_BY_LINE,
+        TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,
+    )
+    _CARET_REASONS_ALREADY_PRESENTED = (
+        TextEventReason.BACKSPACE,
+        TextEventReason.CUT,
+        TextEventReason.DELETE,
+        TextEventReason.PASTE,
+        TextEventReason.REDO,
+        TextEventReason.SPIN_BUTTON_VALUE_CHANGE,
+        TextEventReason.UNDO,
+    )
+    _INSERTION_DESCRIPTIONS: ClassVar[dict[TextEventReason, str]] = {
+        TextEventReason.PAGE_SWITCH: "due to page switch",
+        TextEventReason.PASTE: "due to paste",
+        TextEventReason.UNSPECIFIED_COMMAND: "due to command",
+        TextEventReason.MOUSE_MIDDLE_BUTTON: "due to middle mouse button",
+        TextEventReason.TYPING_ECHOABLE: "echoable",
+        TextEventReason.AUTO_INSERTION_PRESENTABLE: "presentable auto text event",
+        TextEventReason.SELECTED_TEXT_INSERTION: "also selected",
+    }
+    _SILENT_INSERTION_REASONS = (TextEventReason.PAGE_SWITCH, TextEventReason.PASTE)
 
     _commands_initialized: bool = False
 
@@ -445,17 +486,8 @@ class Script(script.Script):
         """Callback for object:text-caret-moved accessibility events."""
 
         reason = EventUtilities.get_text_event_reason(event)
-        selection_reasons = {
-            TextEventReason.SELECTION_BY_CHARACTER,
-            TextEventReason.SELECTION_BY_LINE,
-            TextEventReason.SELECTION_BY_PARAGRAPH,
-            TextEventReason.SELECTION_BY_PAGE,
-            TextEventReason.SELECTION_BY_WORD,
-            TextEventReason.SELECTION_TO_FILE_BOUNDARY,
-            TextEventReason.SELECTION_TO_LINE_BOUNDARY,
-        }
         if (
-            reason in selection_reasons
+            reason in self._SELECTION_REASONS
             and text_selection_manager.get_manager().get_current_selection_command(event.source)
             is not None
         ):
@@ -513,13 +545,7 @@ class Script(script.Script):
 
         obj, previous_offset = manager.get_last_cursor_position()
         if previous_offset == event.detail1 and obj == event.source:
-            navigation_reasons = {
-                TextEventReason.NAVIGATION_BY_WORD,
-                TextEventReason.NAVIGATION_BY_CHARACTER,
-                TextEventReason.NAVIGATION_BY_LINE,
-                TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,
-            }
-            if reason not in navigation_reasons:
+            if reason not in self._NAVIGATION_REASONS:
                 msg = "DEFAULT: Event is for last saved cursor position"
                 debug.print_message(debug.LEVEL_INFO, msg, True)
                 return True
@@ -548,16 +574,7 @@ class Script(script.Script):
         # The text-changed and text-selection-changed handlers already refreshed braille
         # and presented speech for these reasons. Letting caret-moved also run would
         # re-emit the same braille line a second time for the same logical operation.
-        ignore = [
-            TextEventReason.BACKSPACE,
-            TextEventReason.CUT,
-            TextEventReason.DELETE,
-            TextEventReason.PASTE,
-            TextEventReason.REDO,
-            TextEventReason.SPIN_BUTTON_VALUE_CHANGE,
-            TextEventReason.UNDO,
-        ]
-        if reason in ignore:
+        if reason in self._CARET_REASONS_ALREADY_PRESENTED:
             tokens = ["DEFAULT: Ignoring event due to reason (", reason, ")"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             AXUtilities.update_cached_selected_text(event.source)
@@ -1012,21 +1029,11 @@ class Script(script.Script):
             live_region_presenter.get_presenter().handle_event(self, event)
             return True
 
-        reason_messages: dict[TextEventReason, str] = {
-            TextEventReason.PAGE_SWITCH: "due to page switch",
-            TextEventReason.PASTE: "due to paste",
-            TextEventReason.UNSPECIFIED_COMMAND: "due to command",
-            TextEventReason.MOUSE_MIDDLE_BUTTON: "due to middle mouse button",
-            TextEventReason.TYPING_ECHOABLE: "echoable",
-            TextEventReason.AUTO_INSERTION_PRESENTABLE: "presentable auto text event",
-            TextEventReason.SELECTED_TEXT_INSERTION: "also selected",
-        }
-        silent_reasons = {TextEventReason.PAGE_SWITCH, TextEventReason.PASTE}
-        description = reason_messages.get(reason)
+        description = self._INSERTION_DESCRIPTIONS.get(reason)
         if description is not None:
             tokens = ["DEFAULT: Insertion is believed to be", description]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            speak_string = reason not in silent_reasons
+            speak_string = reason not in self._SILENT_INSERTION_REASONS
         else:
             msg = "DEFAULT: Not speaking inserted string due to lack of cause"
             debug.print_message(debug.LEVEL_INFO, msg, True)
@@ -1097,7 +1104,7 @@ class Script(script.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
-        if reason in [TextEventReason.CUT, TextEventReason.BACKSPACE, TextEventReason.DELETE]:
+        if reason in self._TEXT_REMOVAL_REASONS:
             msg = "DEFAULT: Ignoring event believed to be text removal"
             debug.print_message(debug.LEVEL_INFO, msg, True)
             AXUtilities.update_cached_selected_text(event.source)
@@ -1308,12 +1315,7 @@ class Script(script.Script):
             debug.print_message(debug.LEVEL_INFO, msg, True)
             return True
 
-        line_reasons = (
-            TextEventReason.NAVIGATION_BY_LINE,
-            TextEventReason.NAVIGATION_BY_PAGE,
-            TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,
-        )
-        if reason in line_reasons:
+        if reason in self._LINE_PRESENTATION_REASONS:
             self.say_line(obj, event.detail1)
             return True
 

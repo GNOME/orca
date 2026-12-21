@@ -86,23 +86,33 @@ class _GeneratorCache:
     IS_DESCRIPTION_USED_FOR_STATIC_TEXT = "Generator.is-description-used-for-static-text"
     _CACHE_CLEAR_INTERVAL_SECONDS = 2
 
+    _NAMESPACES = (
+        DESCRIPTION,
+        IMAGE_DESCRIPTION,
+        STATIC_TEXT,
+        TEXT_SUBSTRING,
+        TEXT_LINE,
+        TEXT,
+        TEXT_EXPANDING_EOCS,
+        DESCENDANTS,
+        NESTING_LEVEL,
+        TREE_ITEM_LEVEL,
+        IS_NAMELESS_TOGGLE,
+        IS_DESCRIPTION_USED_FOR_NAME,
+        IS_DESCRIPTION_USED_FOR_STATIC_TEXT,
+    )
+    _TEXT_NAMESPACES = (
+        STATIC_TEXT,
+        TEXT_SUBSTRING,
+        TEXT_LINE,
+        TEXT,
+        TEXT_EXPANDING_EOCS,
+        IS_DESCRIPTION_USED_FOR_STATIC_TEXT,
+    )
+
     def __init__(self) -> None:
         manager = ax_cache_manager.get_manager()
-        for namespace in (
-            self.DESCRIPTION,
-            self.IMAGE_DESCRIPTION,
-            self.STATIC_TEXT,
-            self.TEXT_SUBSTRING,
-            self.TEXT_LINE,
-            self.TEXT,
-            self.TEXT_EXPANDING_EOCS,
-            self.DESCENDANTS,
-            self.NESTING_LEVEL,
-            self.TREE_ITEM_LEVEL,
-            self.IS_NAMELESS_TOGGLE,
-            self.IS_DESCRIPTION_USED_FOR_NAME,
-            self.IS_DESCRIPTION_USED_FOR_STATIC_TEXT,
-        ):
+        for namespace in self._NAMESPACES:
             manager.register_cache(
                 self,
                 namespace,
@@ -111,22 +121,7 @@ class _GeneratorCache:
                 clear_interval_seconds=self._CACHE_CLEAR_INTERVAL_SECONDS,
             )
         self._caches = {
-            namespace: manager.get_cache(self, namespace)
-            for namespace in (
-                self.DESCRIPTION,
-                self.IMAGE_DESCRIPTION,
-                self.STATIC_TEXT,
-                self.TEXT_SUBSTRING,
-                self.TEXT_LINE,
-                self.TEXT,
-                self.TEXT_EXPANDING_EOCS,
-                self.DESCENDANTS,
-                self.NESTING_LEVEL,
-                self.TREE_ITEM_LEVEL,
-                self.IS_NAMELESS_TOGGLE,
-                self.IS_DESCRIPTION_USED_FOR_NAME,
-                self.IS_DESCRIPTION_USED_FOR_STATIC_TEXT,
-            )
+            namespace: manager.get_cache(self, namespace) for namespace in self._NAMESPACES
         }
 
     def get_value(
@@ -184,14 +179,7 @@ class _GeneratorCache:
 
         key = ax_cache_manager.get_object_key(obj)
         scope = ax_cache_manager.active_stable_tree_scope()
-        for namespace in (
-            self.STATIC_TEXT,
-            self.TEXT_SUBSTRING,
-            self.TEXT_LINE,
-            self.TEXT,
-            self.TEXT_EXPANDING_EOCS,
-            self.IS_DESCRIPTION_USED_FOR_STATIC_TEXT,
-        ):
+        for namespace in self._TEXT_NAMESPACES:
             cache = self._caches[namespace]
             if cache is not None:
                 cache.discard(key)

@@ -90,6 +90,15 @@ class BraillePresenter(Extension):
 
     GROUP_LABEL = guilabels.BRAILLE
 
+    _CARET_MODES = frozenset(
+        (
+            ActivePresentationMode.CARET_TRACKING,
+            ActivePresentationMode.CARET_NAVIGATOR,
+            ActivePresentationMode.STRUCTURAL_NAVIGATOR,
+            ActivePresentationMode.TABLE_NAVIGATOR,
+        )
+    )
+
     _SCHEMA = "braille"
 
     def _get_setting(self, key: str, gtype: str, default: SettingType) -> SettingType:
@@ -1728,12 +1737,7 @@ class BraillePresenter(Extension):
             return
 
         offset = None
-        if mode in (
-            ActivePresentationMode.CARET_TRACKING,
-            ActivePresentationMode.CARET_NAVIGATOR,
-            ActivePresentationMode.STRUCTURAL_NAVIGATOR,
-            ActivePresentationMode.TABLE_NAVIGATOR,
-        ):
+        if mode in self._CARET_MODES:
             _root, caret_obj, caret_offset = manager.resolve_caret_position(
                 script, search_if_needed=False
             )

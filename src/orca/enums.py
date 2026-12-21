@@ -71,13 +71,16 @@ class CaretSetReason(Enum):
     def is_text_selection(self) -> bool:
         """Returns True if the caret was set while changing a text selection."""
 
-        return self in {
-            CaretSetReason.TEXT_SELECTION_BY_CHARACTER,
-            CaretSetReason.TEXT_SELECTION_BY_LINE,
-            CaretSetReason.TEXT_SELECTION_BY_WORD,
-            CaretSetReason.TEXT_SELECTION_TO_FILE_BOUNDARY,
-            CaretSetReason.TEXT_SELECTION_TO_LINE_BOUNDARY,
-        }
+        return self in _TEXT_SELECTION_REASONS
+
+
+_TEXT_SELECTION_REASONS = (
+    CaretSetReason.TEXT_SELECTION_BY_CHARACTER,
+    CaretSetReason.TEXT_SELECTION_BY_LINE,
+    CaretSetReason.TEXT_SELECTION_BY_WORD,
+    CaretSetReason.TEXT_SELECTION_TO_FILE_BOUNDARY,
+    CaretSetReason.TEXT_SELECTION_TO_LINE_BOUNDARY,
+)
 
 
 class PresentationReason(Enum):
@@ -94,11 +97,14 @@ class PresentationReason(Enum):
     def is_state_change(self) -> bool:
         """Returns whether this presentation is caused by a state change."""
 
-        return self in (
-            PresentationReason.STATE_CHANGE,
-            PresentationReason.CHECKED_STATE_CHANGE,
-            PresentationReason.EXPANDED_STATE_CHANGE,
-        )
+        return self in _STATE_CHANGE_REASONS
+
+
+_STATE_CHANGE_REASONS = (
+    PresentationReason.STATE_CHANGE,
+    PresentationReason.CHECKED_STATE_CHANGE,
+    PresentationReason.EXPANDED_STATE_CHANGE,
+)
 
 
 class StructuralNavigationMode(Enum):

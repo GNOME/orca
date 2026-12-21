@@ -78,6 +78,20 @@ class SpeechManager(Extension):
     SPEECH_SCHEMA = "speech"
     _VOICE_SCHEMA = "voice"
 
+    _VOICE_FAMILY_KEYS = (
+        (SpeechManagerSettings.KEY_FAMILY_NAME, speechserver.VoiceFamily.NAME),
+        (SpeechManagerSettings.KEY_FAMILY_LANG, speechserver.VoiceFamily.LANG),
+        (SpeechManagerSettings.KEY_FAMILY_DIALECT, speechserver.VoiceFamily.DIALECT),
+        (SpeechManagerSettings.KEY_FAMILY_GENDER, speechserver.VoiceFamily.GENDER),
+        (SpeechManagerSettings.KEY_FAMILY_VARIANT, speechserver.VoiceFamily.VARIANT),
+    )
+    _VOICE_PROPERTY_KEYS = (
+        (SpeechManagerSettings.KEY_RATE, ACSS.RATE),
+        (SpeechManagerSettings.KEY_PITCH, ACSS.AVERAGE_PITCH),
+        (SpeechManagerSettings.KEY_PITCH_RANGE, ACSS.PITCH_RANGE),
+        (SpeechManagerSettings.KEY_VOLUME, ACSS.GAIN),
+    )
+
     def _get_setting(
         self,
         key: str,
@@ -161,13 +175,7 @@ class SpeechManager(Extension):
             voice[ACSS.GAIN] = volume
 
         family: dict[str, str] = {}
-        for dconf_key, family_key in (
-            (SpeechManagerSettings.KEY_FAMILY_NAME, speechserver.VoiceFamily.NAME),
-            (SpeechManagerSettings.KEY_FAMILY_LANG, speechserver.VoiceFamily.LANG),
-            (SpeechManagerSettings.KEY_FAMILY_DIALECT, speechserver.VoiceFamily.DIALECT),
-            (SpeechManagerSettings.KEY_FAMILY_GENDER, speechserver.VoiceFamily.GENDER),
-            (SpeechManagerSettings.KEY_FAMILY_VARIANT, speechserver.VoiceFamily.VARIANT),
-        ):
+        for dconf_key, family_key in self._VOICE_FAMILY_KEYS:
             value = lookup(self._VOICE_SCHEMA, dconf_key, "s", voice_type=vtype, app_name=app_name)
             if isinstance(value, str) and value:
                 family[family_key] = value
@@ -195,13 +203,7 @@ class SpeechManager(Extension):
         """Overrides the runtime voice family for voice_type, clearing any previous override."""
 
         registry = gsettings_registry.get_registry()
-        for family_key, key in (
-            (speechserver.VoiceFamily.NAME, SpeechManagerSettings.KEY_FAMILY_NAME),
-            (speechserver.VoiceFamily.LANG, SpeechManagerSettings.KEY_FAMILY_LANG),
-            (speechserver.VoiceFamily.DIALECT, SpeechManagerSettings.KEY_FAMILY_DIALECT),
-            (speechserver.VoiceFamily.GENDER, SpeechManagerSettings.KEY_FAMILY_GENDER),
-            (speechserver.VoiceFamily.VARIANT, SpeechManagerSettings.KEY_FAMILY_VARIANT),
-        ):
+        for key, family_key in self._VOICE_FAMILY_KEYS:
             registry.remove_runtime_value(self._VOICE_SCHEMA, key, voice_type=voice_type)
             if value := family.get(family_key):
                 registry.set_runtime_value(self._VOICE_SCHEMA, key, value, voice_type=voice_type)
@@ -361,12 +363,7 @@ class SpeechManager(Extension):
             return voice
 
         registry = gsettings_registry.get_registry()
-        for key, acss_key in (
-            (SpeechManagerSettings.KEY_RATE, ACSS.RATE),
-            (SpeechManagerSettings.KEY_PITCH, ACSS.AVERAGE_PITCH),
-            (SpeechManagerSettings.KEY_PITCH_RANGE, ACSS.PITCH_RANGE),
-            (SpeechManagerSettings.KEY_VOLUME, ACSS.GAIN),
-        ):
+        for key, acss_key in self._VOICE_PROPERTY_KEYS:
             found, value = registry.get_runtime_value(self._VOICE_SCHEMA, key, voice_set=voice_set)
             if found:
                 config[acss_key] = value
@@ -385,12 +382,7 @@ class SpeechManager(Extension):
             return ACSS({})
 
         voice: VoiceProperties = {}
-        for key, acss_key in (
-            (SpeechManagerSettings.KEY_RATE, ACSS.RATE),
-            (SpeechManagerSettings.KEY_PITCH, ACSS.AVERAGE_PITCH),
-            (SpeechManagerSettings.KEY_PITCH_RANGE, ACSS.PITCH_RANGE),
-            (SpeechManagerSettings.KEY_VOLUME, ACSS.GAIN),
-        ):
+        for key, acss_key in self._VOICE_PROPERTY_KEYS:
             if gs.get_user_value(key) is not None:
                 voice[acss_key] = gs.get_value(key).unpack()
 
@@ -399,13 +391,7 @@ class SpeechManager(Extension):
             voice["established"] = established.get_boolean()
 
         family: dict[str, str] = {}
-        for dconf_key, family_key in (
-            (SpeechManagerSettings.KEY_FAMILY_NAME, speechserver.VoiceFamily.NAME),
-            (SpeechManagerSettings.KEY_FAMILY_LANG, speechserver.VoiceFamily.LANG),
-            (SpeechManagerSettings.KEY_FAMILY_DIALECT, speechserver.VoiceFamily.DIALECT),
-            (SpeechManagerSettings.KEY_FAMILY_GENDER, speechserver.VoiceFamily.GENDER),
-            (SpeechManagerSettings.KEY_FAMILY_VARIANT, speechserver.VoiceFamily.VARIANT),
-        ):
+        for dconf_key, family_key in self._VOICE_FAMILY_KEYS:
             val = gs.get_user_value(dconf_key)
             if val is not None:
                 family[family_key] = val.get_string()
@@ -435,13 +421,7 @@ class SpeechManager(Extension):
                 setter(key, properties[acss_key])
 
         family = properties.get(ACSS.FAMILY, {})
-        for dconf_key, family_key in (
-            (SpeechManagerSettings.KEY_FAMILY_NAME, speechserver.VoiceFamily.NAME),
-            (SpeechManagerSettings.KEY_FAMILY_LANG, speechserver.VoiceFamily.LANG),
-            (SpeechManagerSettings.KEY_FAMILY_DIALECT, speechserver.VoiceFamily.DIALECT),
-            (SpeechManagerSettings.KEY_FAMILY_GENDER, speechserver.VoiceFamily.GENDER),
-            (SpeechManagerSettings.KEY_FAMILY_VARIANT, speechserver.VoiceFamily.VARIANT),
-        ):
+        for dconf_key, family_key in self._VOICE_FAMILY_KEYS:
             if family.get(family_key):
                 gs.set_string(dconf_key, family[family_key])
 

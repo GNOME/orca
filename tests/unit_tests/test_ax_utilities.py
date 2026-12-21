@@ -110,7 +110,7 @@ class TestAXUtilities:
         ].AXUtilitiesAction = action_utilities_class_mock
 
         role_class_mock = test_context.Mock()
-        role_class_mock.get_layout_only_roles = test_context.Mock(return_value=[Atspi.Role.FILLER])
+        role_class_mock.LAYOUT_ONLY_ROLES = (Atspi.Role.FILLER,)
         role_class_mock.is_layered_pane = test_context.Mock(return_value=False)
         role_class_mock.is_desktop_frame = test_context.Mock(return_value=False)
         role_class_mock.is_menu = test_context.Mock(return_value=False)

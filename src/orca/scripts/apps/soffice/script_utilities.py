@@ -89,7 +89,7 @@ class Utilities(script_utilities.Utilities):
         return word, start, end
 
     def _is_top_level_object(self, obj: Atspi.Accessible) -> bool:
-        if AXObject.get_role(obj) not in AXUtilities.get_top_level_roles():
+        if not AXUtilities.has_top_level_role(obj):
             return False
 
         # https://bugs.documentfoundation.org/show_bug.cgi?id=160806

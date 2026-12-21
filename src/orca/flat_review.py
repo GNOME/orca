@@ -653,6 +653,14 @@ class Line:
 class Context:
     """Contains the flat review regions for the current top-level object."""
 
+    _TEXT_ENTRY_ROLES = frozenset(
+        (
+            Atspi.Role.ENTRY,
+            Atspi.Role.TEXT,
+            Atspi.Role.PASSWORD_TEXT,
+        )
+    )
+
     CHAR = 0
     WORD = 1
     ZONE = 2
@@ -857,11 +865,7 @@ class Context:
                 role = AXObject.get_role(obj)
                 if not AXUtilities.is_table_row(obj, role):
                     string = self._script.get_speech_generator().get_name(obj, in_flat_review=True)
-                if role in (
-                    Atspi.Role.ENTRY,
-                    Atspi.Role.TEXT,
-                    Atspi.Role.PASSWORD_TEXT,
-                ):
+                if role in self._TEXT_ENTRY_ROLES:
                     role_name = self._script.get_speech_generator().get_localized_role_name(
                         obj, role=role
                     )

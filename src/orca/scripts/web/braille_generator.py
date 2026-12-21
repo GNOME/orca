@@ -53,6 +53,30 @@ if TYPE_CHECKING:
 class BrailleGenerator(braille_generator.BrailleGenerator):
     """Produces braille presentation for accessible objects."""
 
+    _CONTAINING_HEADING_ROLES = frozenset(
+        (
+            Atspi.Role.IMAGE,
+            Atspi.Role.BUTTON,
+            Atspi.Role.TOGGLE_BUTTON,
+            Atspi.Role.STATIC,
+        )
+    )
+    _ROLES_NOT_DISPLAYED_IN_CONTENT = (
+        Atspi.Role.FORM,
+        Atspi.Role.PARAGRAPH,
+        Atspi.Role.STATIC,
+        Atspi.Role.REDUNDANT_OBJECT,
+        Atspi.Role.UNKNOWN,
+    )
+    _ROLES_NOT_DISPLAYED_UNLESS_FOCUSABLE = (
+        Atspi.Role.LIST,
+        Atspi.Role.LIST_ITEM,
+        Atspi.Role.COLUMN_HEADER,
+        Atspi.Role.ROW_HEADER,
+        Atspi.Role.TABLE_CELL,
+        Atspi.Role.PANEL,
+    )
+
     # Type annotation to override the base class script type
     _script: script.Script
 
@@ -96,25 +120,10 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             return [object_properties.ROLE_HEADING_LEVEL_BRAILLE % level]
 
         # TODO - JD: Can this logic be moved to the default braille generator?
-        do_not_display = [
-            Atspi.Role.FORM,
-            Atspi.Role.PARAGRAPH,
-            Atspi.Role.STATIC,
-            Atspi.Role.REDUNDANT_OBJECT,
-            Atspi.Role.UNKNOWN,
-        ]
+        do_not_display = list(self._ROLES_NOT_DISPLAYED_IN_CONTENT)
 
         if not AXUtilities.is_focusable(obj):
-            do_not_display.extend(
-                [
-                    Atspi.Role.LIST,
-                    Atspi.Role.LIST_ITEM,
-                    Atspi.Role.COLUMN_HEADER,
-                    Atspi.Role.ROW_HEADER,
-                    Atspi.Role.TABLE_CELL,
-                    Atspi.Role.PANEL,
-                ],
-            )
+            do_not_display.extend(self._ROLES_NOT_DISPLAYED_UNLESS_FOCUSABLE)
 
         if self._get_start_offset(obj) is not None and self._get_end_offset(obj) is not None:
             do_not_display.append(Atspi.Role.ALERT)
@@ -146,12 +155,10 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if position.index + 1 < position.total:
             return []
 
-        if role not in (
-            Atspi.Role.IMAGE,
-            Atspi.Role.BUTTON,
-            Atspi.Role.TOGGLE_BUTTON,
-            Atspi.Role.STATIC,
-        ) and not self._script.utilities.treat_as_text_object(obj):
+        if (
+            role not in self._CONTAINING_HEADING_ROLES
+            and not self._script.utilities.treat_as_text_object(obj)
+        ):
             return []
 
         heading = AXUtilities.find_ancestor(obj, AXUtilities.is_heading)
@@ -179,14 +186,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
     @log_generator_output
     def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[str]:
-        # Gecko exposes READ_ONLY unconditionally for this non-editable content.
-        if AXObject.get_role(obj) in (
-            Atspi.Role.DOCUMENT_WEB,
-            Atspi.Role.DOCUMENT_FRAME,
-            Atspi.Role.LIST,
-            Atspi.Role.DESCRIPTION_LIST,
-            Atspi.Role.DESCRIPTION_TERM,
-        ):
+        if AXObject.get_role(obj) in self._script.utilities.ROLES_WITH_REDUNDANT_READ_ONLY_STATE:
             return []
         return super()._generate_state_read_only(obj)
 

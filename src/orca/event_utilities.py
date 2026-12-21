@@ -33,7 +33,7 @@ import re
 import time
 import weakref
 from difflib import SequenceMatcher
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, ClassVar, NamedTuple
 
 from . import (
     ax_cache_manager,
@@ -272,6 +272,19 @@ class EventUtilities:
     # How recent a caret set must be for its resulting event to be attributed to it.
     CARET_SET_EVENT_WINDOW_SECONDS = 1.0
     TERMINAL_REPAINT_EVENT_WINDOW_SECONDS = 1.0
+
+    _TEXT_EVENT_REASONS: ClassVar[dict[CaretSetReason, TextEventReason]] = {
+        CaretSetReason.BRAILLE_PANNING: TextEventReason.BRAILLE_PANNING,
+        CaretSetReason.TEXT_SELECTION_BY_CHARACTER: TextEventReason.SELECTION_BY_CHARACTER,
+        CaretSetReason.TEXT_SELECTION_BY_LINE: TextEventReason.SELECTION_BY_LINE,
+        CaretSetReason.TEXT_SELECTION_BY_WORD: TextEventReason.SELECTION_BY_WORD,
+        CaretSetReason.TEXT_SELECTION_TO_FILE_BOUNDARY: (
+            TextEventReason.SELECTION_TO_FILE_BOUNDARY
+        ),
+        CaretSetReason.TEXT_SELECTION_TO_LINE_BOUNDARY: (
+            TextEventReason.SELECTION_TO_LINE_BOUNDARY
+        ),
+    }
 
     _CACHE = _EventUtilitiesCache()
     _LAST_FOCUS_NAME: str | None = None
@@ -564,7 +577,7 @@ class EventUtilities:
         obj = event.source
         if AXUtilitiesRole.is_live_region(obj):
             return TextEventReason.LIVE_REGION_UPDATE
-        if AXObject.get_role(obj) in AXUtilitiesRole.get_text_ui_roles():
+        if AXObject.get_role(obj) in AXUtilitiesRole.TEXT_UI_ROLES:
             return TextEventReason.UI_UPDATE
         if event.type.endswith("system"):
             return TextEventReason.SYSTEM_UPDATE
@@ -613,19 +626,7 @@ class EventUtilities:
     ) -> TextEventReason | None:
         """Returns the text-event reason corresponding to why Orca set the caret."""
 
-        reasons = {
-            CaretSetReason.BRAILLE_PANNING: TextEventReason.BRAILLE_PANNING,
-            CaretSetReason.TEXT_SELECTION_BY_CHARACTER: TextEventReason.SELECTION_BY_CHARACTER,
-            CaretSetReason.TEXT_SELECTION_BY_LINE: TextEventReason.SELECTION_BY_LINE,
-            CaretSetReason.TEXT_SELECTION_BY_WORD: TextEventReason.SELECTION_BY_WORD,
-            CaretSetReason.TEXT_SELECTION_TO_FILE_BOUNDARY: (
-                TextEventReason.SELECTION_TO_FILE_BOUNDARY
-            ),
-            CaretSetReason.TEXT_SELECTION_TO_LINE_BOUNDARY: (
-                TextEventReason.SELECTION_TO_LINE_BOUNDARY
-            ),
-        }
-        return reasons.get(reason)
+        return EventUtilities._TEXT_EVENT_REASONS.get(reason)
 
     @staticmethod
     def _get_caret_navigation_reason() -> TextEventReason:

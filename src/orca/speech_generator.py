@@ -65,7 +65,7 @@ from .generator import GeneratorMode
 from .speechserver import VoiceFamily
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from typing import ParamSpec, TypeVar
 
     from . import script
@@ -110,6 +110,17 @@ voice_type = {
     VALUE: VoiceType.SYSTEM,  # Users may prefer VoiceType.DEFAULT here
 }
 
+
+_ROLES_SKIPPED_FOR_SUBSTRINGS = frozenset(
+    (
+        Atspi.Role.ALERT,
+        Atspi.Role.DOCUMENT_FRAME,
+        Atspi.Role.DOCUMENT_PRESENTATION,
+        Atspi.Role.DOCUMENT_SPREADSHEET,
+        Atspi.Role.DOCUMENT_TEXT,
+        Atspi.Role.DOCUMENT_WEB,
+    )
+)
 
 _ROLES_NOT_SPOKEN_BY_DEFAULT = frozenset(
     (
@@ -661,14 +672,7 @@ class SpeechGenerator(_Base):
                 and self._get_reason() != PresentationReason.WHERE_AM_I_BASIC
             ):
                 return False
-            if role in (
-                Atspi.Role.ALERT,
-                Atspi.Role.DOCUMENT_FRAME,
-                Atspi.Role.DOCUMENT_PRESENTATION,
-                Atspi.Role.DOCUMENT_SPREADSHEET,
-                Atspi.Role.DOCUMENT_TEXT,
-                Atspi.Role.DOCUMENT_WEB,
-            ) and (
+            if role in _ROLES_SKIPPED_FOR_SUBSTRINGS and (
                 self._get_start_offset(obj) is not None or self._get_end_offset(obj) is not None
             ):
                 return False
@@ -1132,9 +1136,9 @@ class SpeechGenerator(_Base):
         obj: Atspi.Accessible,
         *,
         include_only: list[Atspi.Role | str] | None = None,
-        skip_roles: list[Atspi.Role | str] | None = None,
-        stop_at_roles: list[Atspi.Role | str] | None = None,
-        stop_after_roles: list[Atspi.Role | str] | None = None,
+        skip_roles: Sequence[Atspi.Role | str] | None = None,
+        stop_at_roles: Sequence[Atspi.Role | str] | None = None,
+        stop_after_roles: Sequence[Atspi.Role | str] | None = None,
     ) -> list[SpeechItem]:
         if self._context.active_mode == ActivePresentationMode.FLAT_REVIEW:
             return []

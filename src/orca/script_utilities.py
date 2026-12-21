@@ -61,6 +61,45 @@ if TYPE_CHECKING:
 class Utilities:
     """Utilities for providing app/toolkit-specific information about objects and events."""
 
+    _DIALOG_ROLES = frozenset(
+        (
+            Atspi.Role.DIALOG,
+            Atspi.Role.FILE_CHOOSER,
+            Atspi.Role.ALERT,
+        )
+    )
+    _LABEL_ROLES = frozenset(
+        (
+            Atspi.Role.LABEL,
+            Atspi.Role.STATIC,
+        )
+    )
+    _SKIP_UNRELATED_LABEL_ROLES = frozenset(
+        (
+            Atspi.Role.BUTTON,
+            Atspi.Role.COMBO_BOX,
+            Atspi.Role.DOCUMENT_EMAIL,
+            Atspi.Role.DOCUMENT_FRAME,
+            Atspi.Role.DOCUMENT_PRESENTATION,
+            Atspi.Role.DOCUMENT_SPREADSHEET,
+            Atspi.Role.DOCUMENT_TEXT,
+            Atspi.Role.DOCUMENT_WEB,
+            Atspi.Role.FRAME,
+            Atspi.Role.LIST_BOX,
+            Atspi.Role.LIST,
+            Atspi.Role.LIST_ITEM,
+            Atspi.Role.MENU,
+            Atspi.Role.MENU_BAR,
+            Atspi.Role.SCROLL_PANE,
+            Atspi.Role.SPLIT_PANE,
+            Atspi.Role.TABLE,
+            Atspi.Role.TOGGLE_BUTTON,
+            Atspi.Role.TREE,
+            Atspi.Role.TREE_TABLE,
+            Atspi.Role.WINDOW,
+        )
+    )
+
     caret_policy: CaretPolicy | None = None
     ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
@@ -145,14 +184,13 @@ class Utilities:
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return results
 
-        dialog_roles = [Atspi.Role.DIALOG, Atspi.Role.FILE_CHOOSER, Atspi.Role.ALERT]
         role = AXObject.get_role(top_level)
-        if role in dialog_roles:
+        if role in self._DIALOG_ROLES:
             results[1] = top_level
         else:
 
             def is_dialog(x: Atspi.Accessible) -> bool:
-                return AXObject.get_role(x) in dialog_roles
+                return AXObject.get_role(x) in self._DIALOG_ROLES
 
             results[1] = AXUtilities.find_ancestor_inclusive(obj, is_dialog)
             # Qt can expose a top-level widget without a frame. See QTBUG-129656.
@@ -318,7 +356,7 @@ class Utilities:
 
     def _is_top_level_object(self, obj: Atspi.Accessible) -> bool:
         return (
-            AXObject.get_role(obj) in AXUtilities.get_top_level_roles()
+            AXUtilities.has_top_level_role(obj)
             and AXObject.get_role(AXObject.get_parent(obj)) == Atspi.Role.APPLICATION
         )
 
@@ -366,38 +404,13 @@ class Utilities:
         if spellcheck_presenter.get_presenter().is_active():
             return []
 
-        label_roles = [Atspi.Role.LABEL, Atspi.Role.STATIC]
-        skip_roles = [
-            Atspi.Role.BUTTON,
-            Atspi.Role.COMBO_BOX,
-            Atspi.Role.DOCUMENT_EMAIL,
-            Atspi.Role.DOCUMENT_FRAME,
-            Atspi.Role.DOCUMENT_PRESENTATION,
-            Atspi.Role.DOCUMENT_SPREADSHEET,
-            Atspi.Role.DOCUMENT_TEXT,
-            Atspi.Role.DOCUMENT_WEB,
-            Atspi.Role.FRAME,
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.LIST,
-            Atspi.Role.LIST_ITEM,
-            Atspi.Role.MENU,
-            Atspi.Role.MENU_BAR,
-            Atspi.Role.SCROLL_PANE,
-            Atspi.Role.SPLIT_PANE,
-            Atspi.Role.TABLE,
-            Atspi.Role.TOGGLE_BUTTON,
-            Atspi.Role.TREE,
-            Atspi.Role.TREE_TABLE,
-            Atspi.Role.WINDOW,
-        ]
-
-        if AXObject.get_role(root) in skip_roles:
+        if AXObject.get_role(root) in self._SKIP_UNRELATED_LABEL_ROLES:
             return []
 
         root_is_notification = AXUtilities.is_notification(root)
 
         def _include(x: Atspi.Accessible) -> bool:
-            if not (x and AXObject.get_role(x) in label_roles):
+            if not (x and AXObject.get_role(x) in self._LABEL_ROLES):
                 return False
             if not AXUtilities.object_is_unrelated(x):
                 return False
@@ -406,7 +419,7 @@ class Utilities:
             return not (only_showing and not AXUtilities.is_showing(x))
 
         def _exclude(x: Atspi.Accessible) -> bool:
-            if not x or AXObject.get_role(x) in skip_roles:
+            if not x or AXObject.get_role(x) in self._SKIP_UNRELATED_LABEL_ROLES:
                 return True
             return only_showing and not AXUtilities.is_showing(x)
 

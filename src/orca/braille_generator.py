@@ -78,6 +78,16 @@ SPACE = [Space()]
 class BrailleGenerator(_Base):
     """Produces a list of braille Regions for accessible objects."""
 
+    _ROLES_NOT_DISPLAYED = frozenset(
+        (
+            Atspi.Role.UNKNOWN,
+            Atspi.Role.REDUNDANT_OBJECT,
+            Atspi.Role.FILLER,
+            Atspi.Role.EXTENDED,
+            Atspi.Role.LINK,
+        )
+    )
+
     SKIP_CONTEXT_ROLES = (
         Atspi.Role.MENU,
         Atspi.Role.MENU_BAR,
@@ -313,13 +323,7 @@ class BrailleGenerator(_Base):
             return []
 
         role = self._get_resolved_role(obj)
-        if role in (
-            Atspi.Role.UNKNOWN,
-            Atspi.Role.REDUNDANT_OBJECT,
-            Atspi.Role.FILLER,
-            Atspi.Role.EXTENDED,
-            Atspi.Role.LINK,
-        ):
+        if role in self._ROLES_NOT_DISPLAYED:
             return []
 
         # egg-list-box, e.g. privacy panel in gnome-control-center

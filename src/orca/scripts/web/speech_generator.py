@@ -56,7 +56,7 @@ from orca.enums import ActivePresentationMode, PresentationReason, VoiceType
 from orca.generator_context import ContentItem, ContentPosition
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from typing import ParamSpec, TypeVar
 
     from orca.acss import ACSS
@@ -71,6 +71,33 @@ if TYPE_CHECKING:
 
 class SpeechGenerator(speech_generator.SpeechGenerator):
     """Produces speech presentation for accessible objects."""
+
+    _LIST_ITEM_CONTENT_ROLES = frozenset(
+        (
+            Atspi.Role.LINK,
+            Atspi.Role.LABEL,
+            Atspi.Role.PARAGRAPH,
+        )
+    )
+    _ANCESTOR_STOP_ROLES = (
+        Atspi.Role.DOCUMENT_WEB,
+        Atspi.Role.EMBEDDED,
+        Atspi.Role.FRAME,
+        Atspi.Role.INTERNAL_FRAME,
+        Atspi.Role.MATH,
+        Atspi.Role.MENU_BAR,
+    )
+    _ANCESTOR_SKIP_ROLES = (
+        Atspi.Role.PARAGRAPH,
+        Atspi.Role.HEADING,
+        Atspi.Role.LABEL,
+        Atspi.Role.LINK,
+        Atspi.Role.LIST_ITEM,
+        Atspi.Role.TEXT,
+    )
+
+    _ANCESTOR_SKIP_ROLES_IN_COMBO_BOX = (*_ANCESTOR_SKIP_ROLES, Atspi.Role.COMBO_BOX)
+    _ANCESTOR_STOP_AFTER_ROLES = (Atspi.Role.TOOL_BAR,)
 
     # Type annotation to override the base class script type
     _script: script.Script
@@ -109,9 +136,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         obj: Atspi.Accessible,
         *,
         include_only: list[Atspi.Role | str] | None = None,
-        skip_roles: list[Atspi.Role | str] | None = None,
-        stop_at_roles: list[Atspi.Role | str] | None = None,
-        stop_after_roles: list[Atspi.Role | str] | None = None,
+        skip_roles: Sequence[Atspi.Role | str] | None = None,
+        stop_at_roles: Sequence[Atspi.Role | str] | None = None,
+        stop_after_roles: Sequence[Atspi.Role | str] | None = None,
     ) -> list[SpeechItem]:
         prior_obj = self._get_prior_obj()
         if (
@@ -146,32 +173,17 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if AXUtilities.is_item_for_editable_combo_box(obj, prior_obj):
             return result
 
-        stop_at_roles = [
-            Atspi.Role.DOCUMENT_WEB,
-            Atspi.Role.EMBEDDED,
-            Atspi.Role.FRAME,
-            Atspi.Role.INTERNAL_FRAME,
-            Atspi.Role.MATH,
-            Atspi.Role.MENU_BAR,
-        ]
-        skip_roles = [
-            Atspi.Role.PARAGRAPH,
-            Atspi.Role.HEADING,
-            Atspi.Role.LABEL,
-            Atspi.Role.LINK,
-            Atspi.Role.LIST_ITEM,
-            Atspi.Role.TEXT,
-        ]
+        skip_roles = self._ANCESTOR_SKIP_ROLES
         if AXUtilities.find_ancestor(obj, AXUtilities.is_editable_combo_box):
-            skip_roles.append(Atspi.Role.COMBO_BOX)
+            skip_roles = self._ANCESTOR_SKIP_ROLES_IN_COMBO_BOX
 
         result.extend(
             super()._generate_ancestors(
                 obj,
                 include_only=include_only,
-                stop_at_roles=stop_at_roles,
+                stop_at_roles=self._ANCESTOR_STOP_ROLES,
                 skip_roles=skip_roles,
-                stop_after_roles=[Atspi.Role.TOOL_BAR],
+                stop_after_roles=self._ANCESTOR_STOP_AFTER_ROLES,
             ),
         )
 
@@ -179,14 +191,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
     @log_generator_output
     def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        # Gecko exposes READ_ONLY unconditionally for this non-editable content.
-        if AXObject.get_role(obj) in (
-            Atspi.Role.DOCUMENT_WEB,
-            Atspi.Role.DOCUMENT_FRAME,
-            Atspi.Role.LIST,
-            Atspi.Role.DESCRIPTION_LIST,
-            Atspi.Role.DESCRIPTION_TERM,
-        ):
+        if AXObject.get_role(obj) in self._script.utilities.ROLES_WITH_REDUNDANT_READ_ONLY_STATE:
             return []
         return super()._generate_state_read_only(obj)
 
@@ -694,7 +699,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         else:
             item = AXObject.get_parent(obj)
             role = AXObject.get_role(item)
-            if role in (Atspi.Role.LINK, Atspi.Role.LABEL, Atspi.Role.PARAGRAPH):
+            if role in self._LIST_ITEM_CONTENT_ROLES:
                 item = AXObject.get_parent(item)
                 role = AXObject.get_role(item)
             if role != Atspi.Role.LIST_ITEM:

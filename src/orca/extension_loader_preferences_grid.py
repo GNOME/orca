@@ -55,6 +55,18 @@ from .help_metadata import (
 class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     """Preferences grid for approving and disabling user extensions."""
 
+    _STATUSES_WITH_DESCRIPTION_ONLY = (
+        extension_loader.UserExtensionStatus.APPROVED,
+        extension_loader.UserExtensionStatus.DISABLED,
+        extension_loader.UserExtensionStatus.UNAPPROVED,
+    )
+    _STATUSES_WITH_APPROVAL_ACTION = (
+        extension_loader.UserExtensionStatus.UNAPPROVED,
+        extension_loader.UserExtensionStatus.MODIFIED,
+        extension_loader.UserExtensionStatus.APPROVED,
+        extension_loader.UserExtensionStatus.DISABLED,
+    )
+
     @classmethod
     def get_documentation(cls) -> PreferencePanelDoc:
         """Return documentation metadata for user extension preferences."""
@@ -372,12 +384,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         """Sync approval action button with status."""
 
         label = guilabels.EXTENSIONS_APPROVE
-        sensitive = status in (
-            extension_loader.UserExtensionStatus.UNAPPROVED,
-            extension_loader.UserExtensionStatus.MODIFIED,
-            extension_loader.UserExtensionStatus.APPROVED,
-            extension_loader.UserExtensionStatus.DISABLED,
-        )
+        sensitive = status in ExtensionLoaderPreferencesGrid._STATUSES_WITH_APPROVAL_ACTION
 
         if status is extension_loader.UserExtensionStatus.MODIFIED:
             label = guilabels.EXTENSIONS_REAPPROVE
@@ -395,11 +402,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _get_detail_text(self, info: extension_loader.UserExtensionInfo) -> str:
         """Returns the secondary row detail text for an extension."""
 
-        if info.status in (
-            extension_loader.UserExtensionStatus.APPROVED,
-            extension_loader.UserExtensionStatus.DISABLED,
-            extension_loader.UserExtensionStatus.UNAPPROVED,
-        ):
+        if info.status in self._STATUSES_WITH_DESCRIPTION_ONLY:
             return info.description
 
         if info.description:

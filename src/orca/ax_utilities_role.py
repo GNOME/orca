@@ -41,6 +41,194 @@ from .ax_utilities_state import AXUtilitiesState
 class AXUtilitiesRole:
     """Utilities for accessible roles."""
 
+    # List box options can have complex children in both ARIA and GTK.
+    _ROLES_WITH_PRESENTATIONAL_CHILDREN = frozenset(
+        (
+            Atspi.Role.BUTTON,
+            Atspi.Role.CHECK_BOX,
+            Atspi.Role.CHECK_MENU_ITEM,
+            Atspi.Role.IMAGE,
+            Atspi.Role.LEVEL_BAR,
+            # Included so that MathCAT can handle it.
+            Atspi.Role.MATH,
+            Atspi.Role.PAGE_TAB,
+            Atspi.Role.PROGRESS_BAR,
+            Atspi.Role.RADIO_BUTTON,
+            Atspi.Role.RADIO_MENU_ITEM,
+            Atspi.Role.SCROLL_BAR,
+            Atspi.Role.SEPARATOR,
+            Atspi.Role.SLIDER,
+            Atspi.Role.SWITCH,
+            Atspi.Role.TOGGLE_BUTTON,
+        )
+    )
+    _DIALOG_ROLES = (Atspi.Role.COLOR_CHOOSER, Atspi.Role.DIALOG, Atspi.Role.FILE_CHOOSER)
+    _DIALOG_AND_ALERT_ROLES = (*_DIALOG_ROLES, Atspi.Role.ALERT)
+    _DIALOG_AND_WINDOW_ROLES = (*_DIALOG_ROLES, Atspi.Role.FRAME, Atspi.Role.WINDOW)
+    _DOCUMENT_ROLES = (
+        Atspi.Role.DOCUMENT_EMAIL,
+        Atspi.Role.DOCUMENT_FRAME,
+        Atspi.Role.DOCUMENT_PRESENTATION,
+        Atspi.Role.DOCUMENT_SPREADSHEET,
+        Atspi.Role.DOCUMENT_TEXT,
+        Atspi.Role.DOCUMENT_WEB,
+    )
+    # Note: We are deliberately leaving out sections because those are often DIVs
+    # which are generic and often not large. The primary consumer of this function
+    # is structural navigation which uses it for the jump-to-edge functionality.
+    _LARGE_CONTAINER_ROLES = (
+        Atspi.Role.ARTICLE,
+        Atspi.Role.BLOCK_QUOTE,
+        Atspi.Role.DESCRIPTION_LIST,
+        Atspi.Role.FORM,
+        Atspi.Role.FOOTER,
+        Atspi.Role.GROUPING,
+        Atspi.Role.HEADER,
+        Atspi.Role.HTML_CONTAINER,
+        Atspi.Role.LANDMARK,
+        Atspi.Role.LOG,
+        Atspi.Role.LIST,
+        Atspi.Role.MARQUEE,
+        Atspi.Role.PANEL,
+        Atspi.Role.TABLE,
+        Atspi.Role.TREE,
+        Atspi.Role.TREE_TABLE,
+    )
+    LAYOUT_ONLY_ROLES = (
+        Atspi.Role.AUTOCOMPLETE,
+        Atspi.Role.FILLER,
+        Atspi.Role.REDUNDANT_OBJECT,
+        Atspi.Role.UNKNOWN,
+        Atspi.Role.SCROLL_PANE,
+        Atspi.Role.TEAROFF_MENU_ITEM,
+    )
+    _MENU_ITEM_ROLES = (
+        Atspi.Role.MENU_ITEM,
+        Atspi.Role.CHECK_MENU_ITEM,
+        Atspi.Role.RADIO_MENU_ITEM,
+        Atspi.Role.TEAROFF_MENU_ITEM,
+    )
+    _MENU_RELATED_ROLES = (
+        Atspi.Role.MENU,
+        Atspi.Role.MENU_BAR,
+        Atspi.Role.POPUP_MENU,
+        *_MENU_ITEM_ROLES,
+    )
+    SET_CONTAINER_ROLES = (
+        Atspi.Role.LIST,
+        Atspi.Role.MENU,
+        Atspi.Role.PAGE_TAB_LIST,
+        Atspi.Role.TABLE,
+        Atspi.Role.TREE,
+        Atspi.Role.TREE_TABLE,
+    )
+    _TABLE_HEADER_ROLES = (
+        Atspi.Role.TABLE_COLUMN_HEADER,
+        Atspi.Role.TABLE_ROW_HEADER,
+        Atspi.Role.COLUMN_HEADER,
+        Atspi.Role.ROW_HEADER,
+    )
+    _TABLE_CELL_ROLES = (Atspi.Role.TABLE_CELL, *_TABLE_HEADER_ROLES)
+    _TABLE_RELATED_ROLES = (Atspi.Role.TABLE, *_TABLE_CELL_ROLES)
+    TEXT_UI_ROLES = (
+        Atspi.Role.INFO_BAR,
+        Atspi.Role.LABEL,
+        Atspi.Role.PAGE_TAB,
+        Atspi.Role.STATUS_BAR,
+    )
+    _TOP_LEVEL_ROLES = (
+        Atspi.Role.DIALOG,
+        Atspi.Role.FILE_CHOOSER,
+        Atspi.Role.FRAME,
+        Atspi.Role.WINDOW,
+        Atspi.Role.ALERT,
+    )
+    _TREE_RELATED_ROLES = (Atspi.Role.TREE, Atspi.Role.TREE_ITEM, Atspi.Role.TREE_TABLE)
+    # TODO - JD: Enable suggestion once we bump to a version of AT-SPI2 that contains the
+    # fix for https://gitlab.gnome.org/GNOME/at-spi2-core/-/issues/222.
+    _ANNOTATION_ROLES = (
+        Atspi.Role.CONTENT_DELETION,
+        Atspi.Role.CONTENT_INSERTION,
+        Atspi.Role.MARK,
+        # Atspi.Role.SUGGESTION,
+    )
+    _FORM_FIELD_ROLES = (
+        Atspi.Role.BUTTON,
+        Atspi.Role.CHECK_BOX,
+        Atspi.Role.RADIO_BUTTON,
+        Atspi.Role.COMBO_BOX,
+        Atspi.Role.DOCUMENT_FRAME,  # rich text editing pred recommended
+        Atspi.Role.TEXT,  # predicate recommended to check it is editable
+        Atspi.Role.LIST_BOX,
+        Atspi.Role.ENTRY,
+        Atspi.Role.PASSWORD_TEXT,
+        Atspi.Role.SPIN_BUTTON,
+        Atspi.Role.TOGGLE_BUTTON,
+    )
+    _ROLES_EXCLUDED_FROM_CLICKABLES = (
+        Atspi.Role.COMBO_BOX,
+        Atspi.Role.ENTRY,
+        Atspi.Role.LIST_BOX,
+        Atspi.Role.MENU,
+        Atspi.Role.MENU_ITEM,
+        Atspi.Role.CHECK_MENU_ITEM,
+        Atspi.Role.RADIO_MENU_ITEM,
+        Atspi.Role.PAGE_TAB,
+        Atspi.Role.PAGE_TAB_LIST,
+        Atspi.Role.PASSWORD_TEXT,
+        Atspi.Role.PROGRESS_BAR,
+        Atspi.Role.SLIDER,
+        Atspi.Role.SPIN_BUTTON,
+        Atspi.Role.TOOL_BAR,
+        Atspi.Role.TREE_ITEM,
+        Atspi.Role.TREE_TABLE,
+        Atspi.Role.TREE,
+    )
+    # Gecko maps the ARIA alert role to the alert role (a type of dialog) rather than to
+    # the notification role specified by the Core-AAM.
+    _LIVE_REGION_ROLES = frozenset(
+        (
+            Atspi.Role.ALERT,
+            Atspi.Role.LOG,
+            Atspi.Role.NOTIFICATION,
+            Atspi.Role.PARAGRAPH,
+            Atspi.Role.SECTION,
+            Atspi.Role.STATUS_BAR,
+        )
+    )
+    _MATH_ROLES = frozenset(
+        (
+            Atspi.Role.MATH,
+            Atspi.Role.MATH_FRACTION,
+            Atspi.Role.MATH_ROOT,
+        )
+    )
+    _TEXT_INPUT_ROLES = frozenset(
+        (
+            Atspi.Role.ENTRY,
+            Atspi.Role.PASSWORD_TEXT,
+            Atspi.Role.SPIN_BUTTON,
+        )
+    )
+    _LINE_NAVIGATION_ROLES = frozenset(
+        (
+            Atspi.Role.COMBO_BOX,
+            Atspi.Role.LIST_BOX,
+            Atspi.Role.MENU,
+            Atspi.Role.SPIN_BUTTON,
+            Atspi.Role.TREE,
+            Atspi.Role.TREE_TABLE,
+        )
+    )
+    _VERTICAL_LINE_NAVIGATION_ROLES = frozenset(
+        (
+            Atspi.Role.SCROLL_BAR,
+            Atspi.Role.SEPARATOR,
+            Atspi.Role.SLIDER,
+            Atspi.Role.SPLIT_PANE,
+        )
+    )
+
     _TEXT_BLOCK_ROLES: frozenset[Atspi.Role] | None = None
     _WIDGET_ROLES: frozenset[Atspi.Role] | None = None
 
@@ -108,32 +296,10 @@ class AXUtilitiesRole:
     def children_are_presentational(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if the descendants of obj should be ignored. See ARIA spec."""
 
-        # Note: We are deliberately leaving out listbox options because they can be complex,
-        # both in ARIA and in GTK.
-
-        roles = [
-            Atspi.Role.BUTTON,
-            Atspi.Role.CHECK_BOX,
-            Atspi.Role.CHECK_MENU_ITEM,
-            Atspi.Role.IMAGE,
-            Atspi.Role.LEVEL_BAR,
-            # Included so that MathCAT can handle it.
-            Atspi.Role.MATH,
-            Atspi.Role.PAGE_TAB,
-            Atspi.Role.PROGRESS_BAR,
-            Atspi.Role.RADIO_BUTTON,
-            Atspi.Role.RADIO_MENU_ITEM,
-            Atspi.Role.SCROLL_BAR,
-            Atspi.Role.SEPARATOR,
-            Atspi.Role.SLIDER,
-            Atspi.Role.SWITCH,
-            Atspi.Role.TOGGLE_BUTTON,
-        ]
-
         if role is None:
             role = AXObject.get_role(obj)
 
-        if role in roles:
+        if role in AXUtilitiesRole._ROLES_WITH_PRESENTATIONAL_CHILDREN:
             tokens = ["AXUtilitiesRole:", obj, "has presentational children."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             return True
@@ -144,206 +310,83 @@ class AXUtilitiesRole:
     def get_annotation_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider annotations."""
 
-        # TODO - JD: Enable suggestion once we bump to a version of AT-SPI2 that contains the
-        # fix for https://gitlab.gnome.org/GNOME/at-spi2-core/-/issues/222.
-        roles = [
-            Atspi.Role.CONTENT_DELETION,
-            Atspi.Role.CONTENT_INSERTION,
-            Atspi.Role.MARK,
-            # Atspi.Role.SUGGESTION,
-        ]
-        return roles
+        return list(AXUtilitiesRole._ANNOTATION_ROLES)
 
     @staticmethod
     def get_dialog_roles(include_alert_as_dialog: bool = True) -> list[Atspi.Role]:
         """Returns the list of roles we consider documents"""
 
-        roles = [Atspi.Role.COLOR_CHOOSER, Atspi.Role.DIALOG, Atspi.Role.FILE_CHOOSER]
         if include_alert_as_dialog:
-            roles.append(Atspi.Role.ALERT)
-        return roles
+            return list(AXUtilitiesRole._DIALOG_AND_ALERT_ROLES)
+        return list(AXUtilitiesRole._DIALOG_ROLES)
 
     @staticmethod
     def get_document_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider documents"""
 
-        roles = [
-            Atspi.Role.DOCUMENT_EMAIL,
-            Atspi.Role.DOCUMENT_FRAME,
-            Atspi.Role.DOCUMENT_PRESENTATION,
-            Atspi.Role.DOCUMENT_SPREADSHEET,
-            Atspi.Role.DOCUMENT_TEXT,
-            Atspi.Role.DOCUMENT_WEB,
-        ]
-        return roles
+        return list(AXUtilitiesRole._DOCUMENT_ROLES)
 
     @staticmethod
     def get_form_field_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider form fields"""
 
-        roles = [
-            Atspi.Role.BUTTON,
-            Atspi.Role.CHECK_BOX,
-            Atspi.Role.RADIO_BUTTON,
-            Atspi.Role.COMBO_BOX,
-            Atspi.Role.DOCUMENT_FRAME,  # rich text editing pred recommended
-            Atspi.Role.TEXT,  # predicate recommended to check it is editable
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.ENTRY,
-            Atspi.Role.PASSWORD_TEXT,
-            Atspi.Role.SPIN_BUTTON,
-            Atspi.Role.TOGGLE_BUTTON,
-        ]
-        return roles
+        return list(AXUtilitiesRole._FORM_FIELD_ROLES)
 
     @staticmethod
     def get_large_container_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider a large container."""
 
-        # Note: We are deliberately leaving out sections because those are often DIVs
-        # which are generic and often not large. The primary consumer of this function
-        # is structural navigation which uses it for the jump-to-edge functionality.
-        roles = [
-            Atspi.Role.ARTICLE,
-            Atspi.Role.BLOCK_QUOTE,
-            Atspi.Role.DESCRIPTION_LIST,
-            Atspi.Role.FORM,
-            Atspi.Role.FOOTER,
-            Atspi.Role.GROUPING,
-            Atspi.Role.HEADER,
-            Atspi.Role.HTML_CONTAINER,
-            Atspi.Role.LANDMARK,
-            Atspi.Role.LOG,
-            Atspi.Role.LIST,
-            Atspi.Role.MARQUEE,
-            Atspi.Role.PANEL,
-            Atspi.Role.TABLE,
-            Atspi.Role.TREE,
-            Atspi.Role.TREE_TABLE,
-        ]
-
-        return roles
+        return list(AXUtilitiesRole._LARGE_CONTAINER_ROLES)
 
     @staticmethod
     def get_layout_only_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider are for layout only"""
 
-        roles = [
-            Atspi.Role.AUTOCOMPLETE,
-            Atspi.Role.FILLER,
-            Atspi.Role.REDUNDANT_OBJECT,
-            Atspi.Role.UNKNOWN,
-            Atspi.Role.SCROLL_PANE,
-            Atspi.Role.TEAROFF_MENU_ITEM,
-        ]
-        return roles
+        return list(AXUtilitiesRole.LAYOUT_ONLY_ROLES)
 
     @staticmethod
     def get_menu_item_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider menu items"""
 
-        roles = [
-            Atspi.Role.MENU_ITEM,
-            Atspi.Role.CHECK_MENU_ITEM,
-            Atspi.Role.RADIO_MENU_ITEM,
-            Atspi.Role.TEAROFF_MENU_ITEM,
-        ]
-        return roles
+        return list(AXUtilitiesRole._MENU_ITEM_ROLES)
 
     @staticmethod
     def get_menu_related_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider menu related"""
 
-        roles = [
-            Atspi.Role.MENU,
-            Atspi.Role.MENU_BAR,
-            Atspi.Role.POPUP_MENU,
-            Atspi.Role.MENU_ITEM,
-            Atspi.Role.CHECK_MENU_ITEM,
-            Atspi.Role.RADIO_MENU_ITEM,
-            Atspi.Role.TEAROFF_MENU_ITEM,
-        ]
-        return roles
+        return list(AXUtilitiesRole._MENU_RELATED_ROLES)
 
     @staticmethod
     def get_roles_to_exclude_from_clickables_list() -> list[Atspi.Role]:
         """Returns the list of roles we want to exclude from the list of clickables"""
 
-        roles = [
-            Atspi.Role.COMBO_BOX,
-            Atspi.Role.ENTRY,
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.MENU,
-            Atspi.Role.MENU_ITEM,
-            Atspi.Role.CHECK_MENU_ITEM,
-            Atspi.Role.RADIO_MENU_ITEM,
-            Atspi.Role.PAGE_TAB,
-            Atspi.Role.PAGE_TAB_LIST,
-            Atspi.Role.PASSWORD_TEXT,
-            Atspi.Role.PROGRESS_BAR,
-            Atspi.Role.SLIDER,
-            Atspi.Role.SPIN_BUTTON,
-            Atspi.Role.TOOL_BAR,
-            Atspi.Role.TREE_ITEM,
-            Atspi.Role.TREE_TABLE,
-            Atspi.Role.TREE,
-        ]
-        return roles
+        return list(AXUtilitiesRole._ROLES_EXCLUDED_FROM_CLICKABLES)
 
     @staticmethod
     def get_set_container_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider a set container"""
 
-        roles = [
-            Atspi.Role.LIST,
-            Atspi.Role.MENU,
-            Atspi.Role.PAGE_TAB_LIST,
-            Atspi.Role.TABLE,
-            Atspi.Role.TREE,
-            Atspi.Role.TREE_TABLE,
-        ]
-        return roles
+        return list(AXUtilitiesRole.SET_CONTAINER_ROLES)
 
     @staticmethod
     def get_table_cell_roles(include_headers: bool = True) -> list[Atspi.Role]:
         """Returns the list of roles we consider table cells"""
 
-        roles = [Atspi.Role.TABLE_CELL]
         if include_headers:
-            roles.extend(
-                [
-                    Atspi.Role.TABLE_COLUMN_HEADER,
-                    Atspi.Role.TABLE_ROW_HEADER,
-                    Atspi.Role.COLUMN_HEADER,
-                    Atspi.Role.ROW_HEADER,
-                ],
-            )
-        return roles
+            return list(AXUtilitiesRole._TABLE_CELL_ROLES)
+        return [Atspi.Role.TABLE_CELL]
 
     @staticmethod
     def get_table_header_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider table headers"""
 
-        roles = [
-            Atspi.Role.TABLE_COLUMN_HEADER,
-            Atspi.Role.TABLE_ROW_HEADER,
-            Atspi.Role.COLUMN_HEADER,
-            Atspi.Role.ROW_HEADER,
-        ]
-        return roles
+        return list(AXUtilitiesRole._TABLE_HEADER_ROLES)
 
     @staticmethod
     def get_table_related_roles(include_caption: bool = False) -> list[Atspi.Role]:
         """Returns the list of roles we consider table related"""
 
-        roles = [
-            Atspi.Role.TABLE,
-            Atspi.Role.TABLE_CELL,
-            Atspi.Role.TABLE_COLUMN_HEADER,
-            Atspi.Role.TABLE_ROW_HEADER,
-            Atspi.Role.COLUMN_HEADER,
-            Atspi.Role.ROW_HEADER,
-        ]
+        roles = list(AXUtilitiesRole._TABLE_RELATED_ROLES)
         if include_caption:
             roles.append(Atspi.Role.CAPTION)
         return roles
@@ -389,28 +432,19 @@ class AXUtilitiesRole:
     def get_text_ui_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider UI that displays static text"""
 
-        roles = [Atspi.Role.INFO_BAR, Atspi.Role.LABEL, Atspi.Role.PAGE_TAB, Atspi.Role.STATUS_BAR]
-        return roles
+        return list(AXUtilitiesRole.TEXT_UI_ROLES)
 
     @staticmethod
     def get_top_level_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider top-level objects"""
 
-        roles = [
-            Atspi.Role.DIALOG,
-            Atspi.Role.FILE_CHOOSER,
-            Atspi.Role.FRAME,
-            Atspi.Role.WINDOW,
-            Atspi.Role.ALERT,
-        ]
-        return roles
+        return list(AXUtilitiesRole._TOP_LEVEL_ROLES)
 
     @staticmethod
     def get_tree_related_roles() -> list[Atspi.Role]:
         """Returns the list of roles we consider tree related"""
 
-        roles = [Atspi.Role.TREE, Atspi.Role.TREE_ITEM, Atspi.Role.TREE_TABLE]
-        return roles
+        return list(AXUtilitiesRole._TREE_RELATED_ROLES)
 
     @staticmethod
     def get_widget_roles() -> frozenset[Atspi.Role]:
@@ -431,7 +465,7 @@ class AXUtilitiesRole:
                     Atspi.Role.SWITCH,
                     Atspi.Role.TEXT,  # predicate recommended to check it is editable
                     Atspi.Role.TOGGLE_BUTTON,
-                    *AXUtilitiesRole.get_menu_related_roles(),
+                    *AXUtilitiesRole._MENU_RELATED_ROLES,
                 )
             )
         return AXUtilitiesRole._WIDGET_ROLES
@@ -619,23 +653,19 @@ class AXUtilitiesRole:
         # object is a presentable live region is not cheap: We need to obtain the object attributes
         # and we cannot use a cached version because the aria-live value can change. And the reason
         # we need to do this check is to prevent the event manager's spam filtering from treating
-        # these events as spam, i.e. during an event flood. Therefore, the list below can be
+        # these events as spam, i.e. during an event flood. Therefore, _LIVE_REGION_ROLES can be
         # updated on a case-by-case basis but should remain small.
 
         if role is None:
             role = AXObject.get_role(obj)
 
-        # Gecko maps the ARIA alert role to the alert role (a type of dialog) rather than to
-        # the notification role specified by the Core-AAM.
-        roles = [
-            Atspi.Role.ALERT,
-            Atspi.Role.LOG,
-            Atspi.Role.NOTIFICATION,
-            Atspi.Role.PARAGRAPH,
-            Atspi.Role.SECTION,
-            Atspi.Role.STATUS_BAR,
-        ]
-        return role in roles
+        return role in AXUtilitiesRole._LIVE_REGION_ROLES
+
+    @staticmethod
+    def has_top_level_role(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj has a role used for top-level windows."""
+
+        return AXObject.get_role(obj) in AXUtilitiesRole._TOP_LEVEL_ROLES
 
     @staticmethod
     def has_role_from_aria(obj: Atspi.Accessible) -> bool:
@@ -1002,20 +1032,17 @@ class AXUtilitiesRole:
     def is_dialog_or_alert(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has any dialog or alert role"""
 
-        roles = AXUtilitiesRole.get_dialog_roles(True)
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._DIALOG_AND_ALERT_ROLES
 
     @staticmethod
     def is_dialog_or_window(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has any dialog or window-related role"""
 
-        roles = AXUtilitiesRole.get_dialog_roles(False)
-        roles.extend((Atspi.Role.FRAME, Atspi.Role.WINDOW))
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._DIALOG_AND_WINDOW_ROLES
 
     @staticmethod
     def is_directory_pane(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -1039,10 +1066,9 @@ class AXUtilitiesRole:
     def is_document(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has any document-related role"""
 
-        roles = AXUtilitiesRole.get_document_roles()
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._DOCUMENT_ROLES
 
     @staticmethod
     def is_editable_document(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -1806,7 +1832,7 @@ class AXUtilitiesRole:
         if role is None:
             role = AXObject.get_role(obj)
 
-        return role in AXUtilitiesRole.get_large_container_roles()
+        return role in AXUtilitiesRole._LARGE_CONTAINER_ROLES
 
     @staticmethod
     def is_layered_pane(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -1968,7 +1994,7 @@ class AXUtilitiesRole:
 
         if role is None:
             role = AXObject.get_role(obj)
-        if role in [Atspi.Role.MATH, Atspi.Role.MATH_FRACTION, Atspi.Role.MATH_ROOT]:
+        if role in AXUtilitiesRole._MATH_ROLES:
             return True
 
         if AXUtilitiesRole.is_terminal(obj, role):
@@ -2059,19 +2085,17 @@ class AXUtilitiesRole:
     def is_menu_item_of_any_kind(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has any menu item role"""
 
-        roles = AXUtilitiesRole.get_menu_item_roles()
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._MENU_ITEM_ROLES
 
     @staticmethod
     def is_menu_related(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has any menu-related role"""
 
-        roles = AXUtilitiesRole.get_menu_related_roles()
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._MENU_RELATED_ROLES
 
     @staticmethod
     def is_modal_dialog(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -2418,10 +2442,9 @@ class AXUtilitiesRole:
     def is_table_cell_or_header(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has a table cell or header related role"""
 
-        roles = AXUtilitiesRole.get_table_cell_roles()
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._TABLE_CELL_ROLES
 
     @staticmethod
     def is_table_column_header(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -2435,10 +2458,9 @@ class AXUtilitiesRole:
     def is_table_header(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has a table header related role"""
 
-        roles = AXUtilitiesRole.get_table_header_roles()
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._TABLE_HEADER_ROLES
 
     @staticmethod
     def is_table_related(
@@ -2448,10 +2470,11 @@ class AXUtilitiesRole:
     ) -> bool:
         """Returns True if obj has a table-related role"""
 
-        roles = AXUtilitiesRole.get_table_related_roles(include_caption)
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        if include_caption and role == Atspi.Role.CAPTION:
+            return True
+        return role in AXUtilitiesRole._TABLE_RELATED_ROLES
 
     @staticmethod
     def is_table_row(
@@ -2502,10 +2525,9 @@ class AXUtilitiesRole:
     def is_text_input(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has any role associated with textual input"""
 
-        roles = [Atspi.Role.ENTRY, Atspi.Role.PASSWORD_TEXT, Atspi.Role.SPIN_BUTTON]
         if role is None:
             role = AXObject.get_role(obj)
-        if role in roles:
+        if role in AXUtilitiesRole._TEXT_INPUT_ROLES:
             return True
         if role == Atspi.Role.TEXT:
             states = AXObject.get_state_set(obj)
@@ -2680,10 +2702,9 @@ class AXUtilitiesRole:
     def is_tree_related(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has a tree-related role"""
 
-        roles = [Atspi.Role.TREE, Atspi.Role.TREE_ITEM, Atspi.Role.TREE_TABLE]
         if role is None:
             role = AXObject.get_role(obj)
-        return role in roles
+        return role in AXUtilitiesRole._TREE_RELATED_ROLES
 
     @staticmethod
     def is_tree_item(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
@@ -2801,34 +2822,23 @@ class AXUtilitiesRole:
         if role is None:
             role = AXObject.get_role(obj)
 
-        roles = [
-            Atspi.Role.COMBO_BOX,
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.MENU,
-            Atspi.Role.SPIN_BUTTON,
-            Atspi.Role.TREE,
-            Atspi.Role.TREE_TABLE,
-        ]
-        if role in roles:
+        if role in AXUtilitiesRole._LINE_NAVIGATION_ROLES:
             return True
 
         if AXUtilitiesState.is_editable(obj, state_set) or AXUtilitiesState.is_selectable(
             obj, state_set
         ):
             return (
-                AXUtilitiesObject.find_ancestor(obj, lambda x: AXObject.get_role(x) in roles)
+                AXUtilitiesObject.find_ancestor(
+                    obj, lambda x: AXObject.get_role(x) in AXUtilitiesRole._LINE_NAVIGATION_ROLES
+                )
                 is not None
             )
 
         if not AXUtilitiesState.is_vertical(obj, state_set):
             return False
 
-        return role in [
-            Atspi.Role.SCROLL_BAR,
-            Atspi.Role.SEPARATOR,
-            Atspi.Role.SLIDER,
-            Atspi.Role.SPLIT_PANE,
-        ]
+        return role in AXUtilitiesRole._VERTICAL_LINE_NAVIGATION_ROLES
 
     @staticmethod
     def is_window(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:

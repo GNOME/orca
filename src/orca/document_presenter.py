@@ -110,6 +110,27 @@ class DocumentPresenter(Extension):
 
     GROUP_LABEL = guilabels.KB_GROUP_DOCUMENTS
 
+    _ALWAYS_FOCUS_MODE_ROLES = frozenset(
+        (
+            Atspi.Role.COMBO_BOX,
+            Atspi.Role.ENTRY,
+            Atspi.Role.LIST_BOX,
+            Atspi.Role.MENU,
+            Atspi.Role.MENU_ITEM,
+            Atspi.Role.CHECK_MENU_ITEM,
+            Atspi.Role.RADIO_MENU_ITEM,
+            Atspi.Role.PAGE_TAB,
+            Atspi.Role.PASSWORD_TEXT,
+            Atspi.Role.PROGRESS_BAR,
+            Atspi.Role.SLIDER,
+            Atspi.Role.SPIN_BUTTON,
+            Atspi.Role.TOOL_BAR,
+            Atspi.Role.TREE_ITEM,
+            Atspi.Role.TREE_TABLE,
+            Atspi.Role.TREE,
+        )
+    )
+
     _SCHEMA = "document"
 
     def _get_setting(self, key: str, gtype: str, default: SettingType) -> SettingType:
@@ -432,27 +453,8 @@ class DocumentPresenter(Extension):
     ) -> tuple[bool | None, str]:
         """Returns (True/False, reason) if role determines focus mode, or (None, '') if unclear."""
 
-        always_focus_mode_roles = [
-            Atspi.Role.COMBO_BOX,
-            Atspi.Role.ENTRY,
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.MENU,
-            Atspi.Role.MENU_ITEM,
-            Atspi.Role.CHECK_MENU_ITEM,
-            Atspi.Role.RADIO_MENU_ITEM,
-            Atspi.Role.PAGE_TAB,
-            Atspi.Role.PASSWORD_TEXT,
-            Atspi.Role.PROGRESS_BAR,
-            Atspi.Role.SLIDER,
-            Atspi.Role.SPIN_BUTTON,
-            Atspi.Role.TOOL_BAR,
-            Atspi.Role.TREE_ITEM,
-            Atspi.Role.TREE_TABLE,
-            Atspi.Role.TREE,
-        ]
-
         role = AXObject.get_role(obj)
-        if role in always_focus_mode_roles:
+        if role in self._ALWAYS_FOCUS_MODE_ROLES:
             return True, "due to its role"
 
         if role in (Atspi.Role.TABLE_CELL, Atspi.Role.TABLE):

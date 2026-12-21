@@ -235,6 +235,14 @@ class AXUtilities:
 
     COMPARE_COLLECTION_PERFORMANCE = False
 
+    _INLINE_TEXT_ROLES = frozenset(
+        (
+            Atspi.Role.LABEL,
+            Atspi.Role.PARAGRAPH,
+            Atspi.Role.SECTION,
+        )
+    )
+
     _CACHE = _AXUtilitiesCache()
 
     @staticmethod
@@ -773,8 +781,9 @@ class AXUtilities:
                 return True, "has same name as its only child"
             if not AXUtilitiesRole.is_label(child) and child in labelled_by:
                 return True, "is labelled by non-label only child"
-        set_roles = AXUtilitiesRole.get_set_container_roles()
-        ancestor = AXUtilitiesObject.find_ancestor(obj, lambda x: AXObject.get_role(x) in set_roles)
+        ancestor = AXUtilitiesObject.find_ancestor(
+            obj, lambda x: AXObject.get_role(x) in AXUtilitiesRole.SET_CONTAINER_ROLES
+        )
         if ancestor and AXObject.get_name(ancestor) == name:
             return True, "is in set container with same name"
         return False, ""
@@ -845,7 +854,7 @@ class AXUtilities:
         """Returns True and a string reason if obj is believed to serve only for layout."""
 
         role = AXObject.get_role(obj)
-        if role in AXUtilitiesRole.get_layout_only_roles():
+        if role in AXUtilitiesRole.LAYOUT_ONLY_ROLES:
             return True, "has layout-only role"
 
         result, reason = False, ""
@@ -1095,7 +1104,7 @@ class AXUtilities:
             inline = AXUtilitiesRole.is_inline_element(obj, role)
         if not inline and AXUtilitiesRole.is_widget(obj, role):
             inline = AXUtilitiesRole.children_are_presentational(obj, role)
-        if not inline and role in (Atspi.Role.LABEL, Atspi.Role.PARAGRAPH, Atspi.Role.SECTION):
+        if not inline and role in AXUtilities._INLINE_TEXT_ROLES:
             inline = (
                 "grid" not in AXObject.get_attribute(obj, "display")
                 and "grid" not in AXObject.get_attribute(parent, "display")

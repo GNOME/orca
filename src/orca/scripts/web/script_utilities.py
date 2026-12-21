@@ -281,6 +281,80 @@ class _WebUtilitiesCache:
 class Utilities(script_utilities.Utilities):
     """Utilities for providing information about objects and events in web content."""
 
+    # Gecko exposes READ_ONLY unconditionally for this non-editable content.
+    ROLES_WITH_REDUNDANT_READ_ONLY_STATE = frozenset(
+        (
+            Atspi.Role.DOCUMENT_WEB,
+            Atspi.Role.DOCUMENT_FRAME,
+            Atspi.Role.LIST,
+            Atspi.Role.DESCRIPTION_LIST,
+            Atspi.Role.DESCRIPTION_TERM,
+        )
+    )
+
+    _NON_TEXT_ROLES = frozenset(
+        (
+            Atspi.Role.LIST_BOX,
+            Atspi.Role.TABLE,
+            Atspi.Role.TABLE_ROW,
+        )
+    )
+    _TREAT_AS_WHOLE_ROLES = frozenset(
+        (
+            Atspi.Role.BUTTON,
+            Atspi.Role.CHECK_BOX,
+            Atspi.Role.CHECK_MENU_ITEM,
+            Atspi.Role.MATH,
+            Atspi.Role.MENU_ITEM,
+            Atspi.Role.PAGE_TAB,
+            Atspi.Role.RADIO_MENU_ITEM,
+            Atspi.Role.RADIO_BUTTON,
+            Atspi.Role.TOGGLE_BUTTON,
+        )
+    )
+    _DESCENDABLE_ROLES = frozenset(
+        (
+            Atspi.Role.MENU,
+            Atspi.Role.MENU_BAR,
+            Atspi.Role.TOOL_BAR,
+            Atspi.Role.TREE_ITEM,
+        )
+    )
+    _TREAT_AS_WHOLE_IN_BROWSE_MODE = frozenset(
+        (
+            Atspi.Role.EMBEDDED,
+            Atspi.Role.LIST_BOX,
+            Atspi.Role.TREE,
+            Atspi.Role.TREE_TABLE,
+        )
+    )
+    _POSSIBLY_USELESS_EMPTY_ROLES = frozenset(
+        (
+            Atspi.Role.PARAGRAPH,
+            Atspi.Role.SECTION,
+            Atspi.Role.STATIC,
+            Atspi.Role.TABLE_ROW,
+        )
+    )
+    _INFER_LABEL_ROLES = frozenset(
+        (
+            Atspi.Role.CHECK_BOX,
+            Atspi.Role.COMBO_BOX,
+            Atspi.Role.ENTRY,
+            Atspi.Role.LIST_BOX,
+            Atspi.Role.PASSWORD_TEXT,
+            Atspi.Role.RADIO_BUTTON,
+        )
+    )
+    _LOOK_IN_CHILD_ROLES = frozenset(
+        (
+            Atspi.Role.LIST,
+            Atspi.Role.INTERNAL_FRAME,
+            Atspi.Role.TABLE,
+            Atspi.Role.TABLE_ROW,
+        )
+    )
+
     _script: Script
 
     def __init__(self, script: Script) -> None:
@@ -792,13 +866,8 @@ class Utilities(script_utilities.Utilities):
             rv = False
 
         elif rv:
-            not_text_roles = [
-                Atspi.Role.LIST_BOX,
-                Atspi.Role.TABLE,
-                Atspi.Role.TABLE_ROW,
-            ]
             role = AXObject.get_role(obj)
-            if role in not_text_roles:
+            if role in self._NON_TEXT_ROLES:
                 tokens = ["WEB: Treating", obj, "as non-text due to role."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 rv = False
@@ -866,30 +935,11 @@ class Utilities(script_utilities.Utilities):
         return rv
 
     def _treat_object_as_whole(self, obj: Atspi.Accessible, offset: int | None = None) -> bool:
-        always = [
-            Atspi.Role.BUTTON,
-            Atspi.Role.CHECK_BOX,
-            Atspi.Role.CHECK_MENU_ITEM,
-            Atspi.Role.MATH,
-            Atspi.Role.MENU_ITEM,
-            Atspi.Role.PAGE_TAB,
-            Atspi.Role.RADIO_MENU_ITEM,
-            Atspi.Role.RADIO_BUTTON,
-            Atspi.Role.TOGGLE_BUTTON,
-        ]
-
-        descendable = [
-            Atspi.Role.MENU,
-            Atspi.Role.MENU_BAR,
-            Atspi.Role.TOOL_BAR,
-            Atspi.Role.TREE_ITEM,
-        ]
-
         role = AXObject.get_role(obj)
-        if role in always:
+        if role in self._TREAT_AS_WHOLE_ROLES:
             return True
 
-        if role in descendable:
+        if role in self._DESCENDABLE_ROLES:
             if document_presenter.get_presenter().in_focus_mode(self._script.app):
                 return True
 
@@ -921,12 +971,7 @@ class Utilities(script_utilities.Utilities):
         if role == Atspi.Role.COMBO_BOX:
             return True
 
-        if role in [
-            Atspi.Role.EMBEDDED,
-            Atspi.Role.LIST_BOX,
-            Atspi.Role.TREE,
-            Atspi.Role.TREE_TABLE,
-        ]:
+        if role in self._TREAT_AS_WHOLE_IN_BROWSE_MODE:
             return not document_presenter.get_presenter().browse_mode_is_sticky(self._script.app)
 
         if role == Atspi.Role.LINK:
@@ -2505,10 +2550,9 @@ class Utilities(script_utilities.Utilities):
         if cached is not ax_cache_manager.MISSING:
             return cached
 
-        roles = [Atspi.Role.PARAGRAPH, Atspi.Role.SECTION, Atspi.Role.STATIC, Atspi.Role.TABLE_ROW]
         role = AXObject.get_role(obj)
         reason = None
-        if role not in roles and not AXUtilities.is_aria_alert(obj):
+        if role not in self._POSSIBLY_USELESS_EMPTY_ROLES and not AXUtilities.is_aria_alert(obj):
             reason = "ineligible role"
         elif AXUtilities.is_focusable(obj):
             reason = "focusable"
@@ -2577,15 +2621,7 @@ class Utilities(script_utilities.Utilities):
         if AXObject.get_name(obj) or AXUtilities.has_role_from_aria(obj):
             rv = False
         elif not rv:
-            roles = [
-                Atspi.Role.CHECK_BOX,
-                Atspi.Role.COMBO_BOX,
-                Atspi.Role.ENTRY,
-                Atspi.Role.LIST_BOX,
-                Atspi.Role.PASSWORD_TEXT,
-                Atspi.Role.RADIO_BUTTON,
-            ]
-            rv = role in roles and not AXUtilities.get_displayed_label(obj)
+            rv = role in self._INFER_LABEL_ROLES and not AXUtilities.get_displayed_label(obj)
 
         self._cache.set_for_object(namespace, obj, rv)
         if (
@@ -3000,14 +3036,8 @@ class Utilities(script_utilities.Utilities):
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
         role = AXObject.get_role(obj)
-        look_in_child = [
-            Atspi.Role.LIST,
-            Atspi.Role.INTERNAL_FRAME,
-            Atspi.Role.TABLE,
-            Atspi.Role.TABLE_ROW,
-        ]
         if (
-            role in look_in_child
+            role in self._LOOK_IN_CHILD_ROLES
             and (child_count := AXObject.get_child_count(obj))
             and not self.treat_as_div(obj, offset)
         ):

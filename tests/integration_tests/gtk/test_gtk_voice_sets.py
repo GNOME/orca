@@ -127,6 +127,22 @@ def test_switching_to_a_voice_set(gtk_text_view_with_voice_sets: NativeAppSessio
 
 
 @pytest.mark.native_app
+def test_uppercase_voice_fallback(gtk_text_view_with_voice_sets: NativeAppSession) -> None:
+    """Uses the set's default voice for a capital letter when no uppercase voice is set."""
+
+    session = gtk_text_view_with_voice_sets
+    _start(session)
+    session.orca.set("SpeechManager", "ActiveVoiceSet", "it")
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture_records(session)
+    assert [(record.text, record.voice_name) for record in spoken] == [("L", "Test Italian voice")]
+    full = "OrcaTextView application frame Line one. $l"
+    assert brailled == [helpers.BrailleLine(1, full, "Line one. $l", "\x00" * len(full))]
+
+
+@pytest.mark.native_app
 def test_changing_rate_in_a_voice_set(gtk_text_view_with_voice_sets: NativeAppSession) -> None:
     """Tests changing the rate in a voice set."""
 

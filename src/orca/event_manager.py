@@ -78,6 +78,48 @@ class EventPriority(enum.IntEnum):
 class EventManager:
     """Manager for accessible object events."""
 
+    _IGNORE_NAME_CHANGE_ROLES = frozenset(
+        (
+            Atspi.Role.CANVAS,
+            Atspi.Role.CHECK_BOX,
+            Atspi.Role.ICON,
+            Atspi.Role.IMAGE,
+            Atspi.Role.LIST,
+            Atspi.Role.LIST_ITEM,
+            Atspi.Role.MENU,
+            Atspi.Role.MENU_ITEM,
+            Atspi.Role.PANEL,
+            Atspi.Role.RADIO_BUTTON,
+            Atspi.Role.SECTION,
+            Atspi.Role.TABLE_ROW,
+            Atspi.Role.TABLE_CELL,
+            Atspi.Role.TREE_ITEM,
+        )
+    )
+    _IGNORE_SYSTEM_CHANGE_ROLES = frozenset(
+        (
+            Atspi.Role.TABLE,
+            Atspi.Role.TABLE_CELL,
+            Atspi.Role.TABLE_ROW,
+            Atspi.Role.TREE,
+            Atspi.Role.TREE_ITEM,
+            Atspi.Role.TREE_TABLE,
+        )
+    )
+    _SHOWING_CHANGED_ROLES = frozenset(
+        (
+            Atspi.Role.ALERT,
+            Atspi.Role.ANIMATION,
+            Atspi.Role.DIALOG,
+            Atspi.Role.INFO_BAR,
+            Atspi.Role.MENU,
+            Atspi.Role.NOTIFICATION,
+            Atspi.Role.POPUP_MENU,
+            Atspi.Role.STATUS_BAR,
+            Atspi.Role.TOOL_TIP,
+        )
+    )
+
     _SKIPPABLE_SAME_TYPE_PREFIXES = (
         "document:page-changed",
         "object:active-descendant-changed",
@@ -557,23 +599,7 @@ class EventManager:
             return None
 
         if "name" in event_type:
-            ignore_name_roles = [
-                Atspi.Role.CANVAS,
-                Atspi.Role.CHECK_BOX,
-                Atspi.Role.ICON,
-                Atspi.Role.IMAGE,
-                Atspi.Role.LIST,
-                Atspi.Role.LIST_ITEM,
-                Atspi.Role.MENU,
-                Atspi.Role.MENU_ITEM,
-                Atspi.Role.PANEL,
-                Atspi.Role.RADIO_BUTTON,
-                Atspi.Role.SECTION,
-                Atspi.Role.TABLE_ROW,
-                Atspi.Role.TABLE_CELL,
-                Atspi.Role.TREE_ITEM,
-            ]
-            if role in ignore_name_roles:
+            if role in EventManager._IGNORE_NAME_CHANGE_ROLES:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "due to role of unfocused source"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return True
@@ -596,15 +622,7 @@ class EventManager:
             return None
 
         if event_type.endswith("system"):
-            system_ignore_roles = [
-                Atspi.Role.TABLE,
-                Atspi.Role.TABLE_CELL,
-                Atspi.Role.TABLE_ROW,
-                Atspi.Role.TREE,
-                Atspi.Role.TREE_ITEM,
-                Atspi.Role.TREE_TABLE,
-            ]
-            if role in system_ignore_roles:
+            if role in EventManager._IGNORE_SYSTEM_CHANGE_ROLES:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "based on role"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 return True
@@ -631,18 +649,7 @@ class EventManager:
             ignore = role not in [Atspi.Role.TEXT, Atspi.Role.ENTRY]
             reason = "role of unfocused source"
         elif "showing" in event_type:
-            showing_roles = [
-                Atspi.Role.ALERT,
-                Atspi.Role.ANIMATION,
-                Atspi.Role.DIALOG,
-                Atspi.Role.INFO_BAR,
-                Atspi.Role.MENU,
-                Atspi.Role.NOTIFICATION,
-                Atspi.Role.POPUP_MENU,
-                Atspi.Role.STATUS_BAR,
-                Atspi.Role.TOOL_TIP,
-            ]
-            ignore = role not in showing_roles
+            ignore = role not in EventManager._SHOWING_CHANGED_ROLES
             reason = "role"
 
         if not ignore:
