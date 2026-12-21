@@ -72,6 +72,7 @@ def test_navigation_in_second_document(
         assert brailled[-1].full == "The hose is beside the shed. rdonly"
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Garden note", consume=False)
     helpers.capture(session)
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     helpers.capture(session)
@@ -88,4 +89,5 @@ def test_navigation_in_second_document(
         _assert_line(session, "Kitchen note", "Please wash the apples.")
     finally:
         keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        session.reader.wait_for_speech("Kitchen note", consume=False)
         helpers.capture(session)
