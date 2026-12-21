@@ -42,12 +42,6 @@ class Rule:
         raise NotImplementedError
 
     @staticmethod
-    def problems_in(_path: str, breaks: list[tuple[int, str]]) -> list[tuple[int, str]]:
-        """Returns the line and the description of each break in this file to report."""
-
-        return breaks
-
-    @staticmethod
     def scopes(tree: ast.Module) -> Iterator[ast.AST]:
         """Yields the module and everything in it which has its own names."""
 
@@ -393,12 +387,6 @@ class ImportsOutsideTopLevel(Rule):
 
     ALLOWS_EXCEPTIONS = False
 
-    # The imports which were inside functions or classes when this rule was added. A file may not
-    # have more than its count. When one of them is moved, its file's count has to be lowered.
-    REMAINING: ClassVar[dict[str, int]] = {
-        "src/orca/command_manager.py": 1,
-    }
-
     @staticmethod
     def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
         """Reports each import inside a function or class."""
@@ -409,24 +397,6 @@ class ImportsOutsideTopLevel(Rule):
             for node in Rule.nodes_in(scope):
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
                     yield node.lineno, "import inside a function or class; move it to the top"
-
-    @staticmethod
-    def problems_in(path: str, breaks: list[tuple[int, str]]) -> list[tuple[int, str]]:
-        """Returns the breaks to report, given the number this file is still allowed."""
-
-        allowed = ImportsOutsideTopLevel.REMAINING.get(pathlib.Path(path).as_posix(), 0)
-        if len(breaks) > allowed:
-            return [
-                (line, f"{description} (this file is allowed {allowed})")
-                for line, description in breaks
-            ]
-        if len(breaks) < allowed:
-            description = (
-                f"has {len(breaks)} imports inside a function or class but is allowed "
-                f"{allowed}; lower its count in ci/check_orca_rules.py"
-            )
-            return [(1, description)]
-        return []
 
 
 class BooleanParameters(Rule):
@@ -726,18 +696,16 @@ class Checker:
         found = set()
         for name, rule in Checker.rules().items():
             if path.endswith((".py.in", ".pyi")) and rule not in (
+                ImportsOutsideTopLevel,
                 TypeAnnotations,
                 FunctionNames,
                 BooleanParameters,
                 AXBooleanArguments,
             ):
                 continue
-            breaks = [
-                (line, description)
-                for line, description in rule.check(tree)
-                if not (rule.ALLOWS_EXCEPTIONS and Checker._is_allowed(lines, line, name))
-            ]
-            for line, description in rule.problems_in(path, breaks):
+            for line, description in rule.check(tree):
+                if rule.ALLOWS_EXCEPTIONS and Checker._is_allowed(lines, line, name):
+                    continue
                 found.add(Problem(line, name, description))
         return sorted(found)
 
