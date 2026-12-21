@@ -460,8 +460,10 @@ class Script(default.Script):
         if offset > 0 and is_content_editable and self.utilities.treat_as_text_object(obj):
             offset = min(offset, AXText.get_character_count(obj))
 
-        contents = self.utilities.get_line_contents_at_offset(obj, offset)
-        presentation_manager.get_manager().display_contents(contents)
+        manager = presentation_manager.get_manager()
+        with manager.stable_tree_scope_for(obj):
+            contents = self.utilities.get_line_contents_at_offset(obj, offset)
+            manager.display_contents(contents)
 
     def handle_braille_pan_at_edge(
         self,

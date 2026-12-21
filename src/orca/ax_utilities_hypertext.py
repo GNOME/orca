@@ -372,11 +372,20 @@ class AXUtilitiesHypertext:
         if OBJECT_REPLACEMENT_CHARACTER not in text:
             return text
 
+        link_index = 0
+        if start_offset > 0:
+            link_index = AXText.get_substring(obj, 0, start_offset).count(
+                OBJECT_REPLACEMENT_CHARACTER
+            )
+
         to_build = [(char, False) for char in text]
-        for index, (char, _separate) in enumerate(to_build):
+        for index, char in enumerate(text):
             if char != OBJECT_REPLACEMENT_CHARACTER:
                 continue
-            child = AXUtilitiesHypertext.find_child_at_offset(obj, index + start_offset)
+            child = AXUtilitiesHypertext.find_child_at_offset(
+                obj, index + start_offset, link_index=link_index
+            )
+            link_index += 1
             result = (
                 AXUtilitiesHypertext.expand_eocs(
                     child,
@@ -474,29 +483,24 @@ class AXUtilitiesHypertext:
         )
 
     @staticmethod
-    def find_child_at_offset(obj: Atspi.Accessible, offset: int) -> Atspi.Accessible | None:
-        """Returns the child at offset, indexed by the object-replacement characters before it."""
-
-        text = AXText.get_all_text(obj)
-        if not (0 <= offset < len(text)) or text[offset] != OBJECT_REPLACEMENT_CHARACTER:
-            return None
-
-        return AXUtilitiesHypertext._get_embedded_child(obj, offset, text)
-
-    @staticmethod
-    def _get_embedded_child(
-        obj: Atspi.Accessible, offset: int, text: str
+    def find_child_at_offset(
+        obj: Atspi.Accessible, offset: int, *, link_index: int | None = None
     ) -> Atspi.Accessible | None:
-        """Returns the child represented by the embedded object character at offset."""
+        """Returns the embedded child at offset, using its link index if known."""
 
-        index = text.count(OBJECT_REPLACEMENT_CHARACTER, 0, offset)
-        child = AXHypertext.get_child_at_link_index(obj, index)
+        if link_index is None:
+            text = AXText.get_all_text(obj)
+            if not (0 <= offset < len(text)) or text[offset] != OBJECT_REPLACEMENT_CHARACTER:
+                return None
+            link_index = text.count(OBJECT_REPLACEMENT_CHARACTER, 0, offset)
+
+        child = AXHypertext.get_child_at_link_index(obj, link_index)
         if child is not None and AXHypertext.get_character_offset_in_parent(child) == offset:
             return child
 
         tokens = [
             "AXUtilitiesHypertext: object-replacement count",
-            index,
+            link_index,
             "for offset",
             offset,
             "did not yield a child in",
@@ -720,7 +724,8 @@ class AXUtilitiesHypertext:
         if char != OBJECT_REPLACEMENT_CHARACTER:
             return obj, offset
 
-        child = AXUtilitiesHypertext._get_embedded_child(obj, offset, text)
+        link_index = text.count(OBJECT_REPLACEMENT_CHARACTER, 0, offset)
+        child = AXUtilitiesHypertext.find_child_at_offset(obj, offset, link_index=link_index)
         if child is None or not policy.can_contain_reading_position(child):
             return None
         if policy.treat_as_whole(child, -1):

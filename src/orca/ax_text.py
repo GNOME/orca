@@ -255,9 +255,10 @@ class AXText:
 
     _CHARACTER_COUNT = "AXText.character-count"
     _ALL_TEXT = "AXText.all-text"
+    _LINE = "AXText.line"
     _ATTRIBUTE_RUN = "AXText.attribute-run"
     _CACHE = ax_cache_manager.ScopedCache(
-        (_CHARACTER_COUNT, _ALL_TEXT, _ATTRIBUTE_RUN),
+        (_CHARACTER_COUNT, _ALL_TEXT, _LINE, _ATTRIBUTE_RUN),
         ax_cache_manager.active_stable_tree_scope,
     )
     _ZERO_WIDTH_JOINER = "\u200d"
@@ -499,6 +500,13 @@ class AXText:
         else:
             offset = max(0, offset)
 
+        key = None
+        if ax_cache_manager.active_stable_tree_scope() is not None:
+            key = ax_cache_manager.get_object_key(obj)
+            cached = AXText._CACHE.get(AXText._LINE, key)
+            if cached is not ax_cache_manager.MISSING and cached[1] <= offset < cached[2]:
+                return cached
+
         try:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
         except GLib.GError as error:
@@ -562,7 +570,10 @@ class AXText:
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        return result.content, result.start_offset, result.end_offset
+        line = result.content, result.start_offset, result.end_offset
+        if key is not None and 0 <= result.start_offset <= offset < result.end_offset:
+            AXText._CACHE.set(AXText._LINE, key, line)
+        return line
 
     @staticmethod
     def _find_sentence_boundaries(text: str) -> list[int]:

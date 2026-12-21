@@ -2150,7 +2150,11 @@ class Utilities(script_utilities.Utilities):
 
         # TODO - JD: Is this still needed?
 
+        inferred_labels: set[tuple[Atspi.Accessible, str]] | None = None
+
         def _include(x: tuple[Atspi.Accessible, int, int, str]) -> bool:
+            nonlocal inferred_labels
+
             obj, _start, _end, string = x
             if not obj or AXObject.is_dead(obj):
                 return False
@@ -2183,9 +2187,9 @@ class Utilities(script_utilities.Utilities):
             elif AXUtilities.is_table_row(obj):
                 rv = AXUtilities.is_focused(obj) or AXUtilities.has_explicit_name(obj)
             else:
-                widget = self.is_inferred_label_for_contents(x, contents)
-                always_filter = [Atspi.Role.RADIO_BUTTON, Atspi.Role.CHECK_BOX]
-                if widget and (infer_labels or AXObject.get_role(widget) in always_filter):
+                if inferred_labels is None:
+                    inferred_labels = self._get_inferred_labels(contents, infer_labels=infer_labels)
+                if inferred_labels and (obj, string.strip()) in inferred_labels:
                     rv = False
 
             if reason:
@@ -2372,24 +2376,27 @@ class Utilities(script_utilities.Utilities):
         self._cache.set_for_object(namespace, obj, rv)
         return rv
 
-    def is_inferred_label_for_contents(
+    def _get_inferred_labels(
         self,
-        content: tuple[Atspi.Accessible, int, int, str],
         contents: list[tuple[Atspi.Accessible, int, int, str]],
-    ) -> bool:
-        """Returns true if content is an inferred label for contents."""
+        *,
+        infer_labels: bool,
+    ) -> set[tuple[Atspi.Accessible, str]]:
+        """Returns the sources and text of inferred labels to exclude from contents."""
 
-        obj, _start, _end, string = content
-        objs = list(filter(self._should_infer_label_for, [x[0] for x in contents]))
-        if not objs:
-            return False
-
-        for o in objs:
-            label, sources = self.infer_label_for(o)
-            if obj in sources and label and label.strip() == string.strip():
-                return True
-
-        return False
+        labels: set[tuple[Atspi.Accessible, str]] = set()
+        for obj in dict.fromkeys(item[0] for item in contents):
+            if not self._should_infer_label_for(obj):
+                continue
+            if not infer_labels and AXObject.get_role(obj) not in (
+                Atspi.Role.RADIO_BUTTON,
+                Atspi.Role.CHECK_BOX,
+            ):
+                continue
+            label, sources = self.infer_label_for(obj)
+            if label:
+                labels.update((source, label.strip()) for source in sources)
+        return labels
 
     def _is_labelling_contents(
         self,

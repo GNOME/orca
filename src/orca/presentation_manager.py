@@ -551,7 +551,7 @@ class PresentationManager:
         if not (generate_speech or generate_braille or generate_sound):
             return
 
-        with self._stable_tree_scope_for(obj):
+        with self.stable_tree_scope_for(obj):
             if generate_speech:
                 speech_presenter.get_presenter().present_generated_speech(
                     script,
@@ -578,7 +578,7 @@ class PresentationManager:
                 )
 
     @staticmethod
-    def _stable_tree_scope_for(
+    def stable_tree_scope_for(
         obj: Atspi.Accessible,
     ) -> contextlib.AbstractContextManager[None]:
         """Returns a scope treating the tree as stable, or a null one where it cannot be."""
@@ -600,7 +600,7 @@ class PresentationManager:
         if not contents:
             return
 
-        with self._stable_tree_scope_for(contents[0][0]):
+        with self.stable_tree_scope_for(contents[0][0]):
             self.speak_contents(contents, reason=reason, prior_obj=prior_obj)
             self.display_contents(contents)
 
