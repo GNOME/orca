@@ -420,6 +420,8 @@ def main() -> int:
         os.makedirs(tmp_dir, mode=0o700, exist_ok=True)
         child_env = os.environ.copy()
         child_env["XDG_RUNTIME_DIR"] = runtime_dir
+        # Discover GStreamer plugins once per test file, even when each test has its own home.
+        child_env["GST_REGISTRY"] = os.path.join(sandbox, "gst-registry.bin")
         # Our Xvfb does not exist yet. Do not inherit the caller's display.
         child_env.pop("DISPLAY", None)
         child_env.pop("WAYLAND_DISPLAY", None)

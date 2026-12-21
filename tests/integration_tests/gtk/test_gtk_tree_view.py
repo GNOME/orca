@@ -435,12 +435,13 @@ def test_focus_without_selection(gtk_tree_view: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     frame = "OrcaTreeView application frame tree table"
     london = " Locations column header London TREE LEVEL 1"
-    assert helpers.capture(session, wait_async=True) == (
-        ["tree table", "Locations column header London", "tree level 1 not selected"],
-        [
-            helpers.BrailleLine(1, frame, "tree table", "\x00" * len(frame)),
-            helpers.BrailleLine(1, london, "London TREE LEVEL 1", "\x00" * len(london)),
-        ],
+    speech = ["Locations column header London", "tree level 1 not selected"]
+    row = helpers.BrailleLine(1, london, "London TREE LEVEL 1", "\x00" * len(london))
+    tree = helpers.BrailleLine(1, frame, "tree table", "\x00" * len(frame))
+    # The second focus event for the tree can render the first one obsolete.
+    assert helpers.capture(session, wait_async=True) in (
+        (speech, [row]),
+        (["tree table", *speech], [tree, row]),
     )
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)

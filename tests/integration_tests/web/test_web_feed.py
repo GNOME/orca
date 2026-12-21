@@ -232,3 +232,28 @@ def test_moving_before_the_feed_in_focus_mode(web_feed: BrowserSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["leaving feed.", "Search trails", "button", "Browse mode"]
     assert brailled[-1] == helpers.BrailleLine(0, "Browse mode", "Browse mode", "\x00" * 11)
+
+
+@pytest.mark.native_app
+def test_comment_after_feed(web_feed: BrowserSession) -> None:
+    """Reads a named anchor as text and identifies the comment in both directions."""
+
+    session = web_feed
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+
+    anchor = (["Comments"], "Comments")
+    comment = (["comment", "The bridge is open."], "The bridge is open. comment")
+    for key, (speech, text) in (
+        (keyboard.KEYSYM_UP, comment),
+        (keyboard.KEYSYM_UP, anchor),
+        (keyboard.KEYSYM_UP, (["Add a report", "button"], "Add a report button")),
+        (keyboard.KEYSYM_DOWN, anchor),
+        (keyboard.KEYSYM_DOWN, comment),
+        (keyboard.KEYSYM_DOWN, (["Text after the feed."], "Text after the feed.")),
+    ):
+        keyboard.tap_key(key)
+        assert helpers.capture(session) == (
+            speech,
+            [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+        )

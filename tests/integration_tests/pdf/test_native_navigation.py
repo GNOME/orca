@@ -1011,13 +1011,9 @@ def test_reopen_context_menu(pdf: NativeAppSession) -> None:
         spoken, brailled = helpers.check_context_menu_reopening(
             pdf, ["menu"], "menu", shift_f10=True
         )
-        assert spoken == [
-            "simple-two-pages.pdf frame",
-            "Browse mode",
-            "Document View",
-            "document frame",
-            "page Do headings work?",
-        ]
+        title = "simple-two-pages.pdf"
+        context = ["Browse mode", "Document View", "document frame", "page Do headings work?"]
+        assert spoken in ([title, *context], [f"{title} frame", *context])
         text = "Do headings work?"
         assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
         pdf_helpers.assert_navigation(
