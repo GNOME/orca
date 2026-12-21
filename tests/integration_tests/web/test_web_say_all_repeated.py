@@ -26,13 +26,19 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
+from tests.integration_tests.apps import browser
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
+@pytest.mark.skipif(
+    browser.selected_browser() == "firefox"
+    and not version_helpers.browser_is_at_least("firefox", 162),
+    reason="Firefox reports a window reactivation that interrupts the first Say All.",
+)
 @pytest.mark.native_app
 def test_repeated_say_all(web_say_all_repeated: BrowserSession) -> None:
     """Say All reads the entire page each time, including both links."""
