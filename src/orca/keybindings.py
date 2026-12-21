@@ -100,19 +100,55 @@ class KeyBinding:
     """A single key binding, consisting of a keysymstring, modifiers, and click count."""
 
     def __init__(self, keysymstring: str, modifiers: int, click_count: int = 1) -> None:
-        self.keysymstring: str = keysymstring
-        self.modifier_mask: int = DEFAULT_MODIFIER_MASK
-        self.modifiers: int = modifiers
-        self.click_count: int = click_count
-        self.keycode: int = 0
-        self.keyval: int = 0
+        self._keysymstring: str = keysymstring
+        self._modifier_mask: int = DEFAULT_MODIFIER_MASK
+        self._modifiers: int = modifiers
+        self._click_count: int = click_count
+        self._keycode: int = 0
+        self._keyval: int = 0
         self._grab_ids: list[int] = []
 
     def __str__(self) -> str:
         return (
-            f"BINDING: {self.keysymstring} mods={self.modifiers} "
-            f"clicks={self.click_count} grab ids={self._grab_ids}"
+            f"BINDING: {self._keysymstring} mods={self._modifiers} "
+            f"clicks={self._click_count} grab ids={self._grab_ids}"
         )
+
+    @property
+    def keysymstring(self) -> str:
+        """Returns the bound keysym name."""
+
+        return self._keysymstring
+
+    @property
+    def modifiers(self) -> int:
+        """Returns the modifiers required by this binding."""
+
+        return self._modifiers
+
+    @property
+    def modifier_mask(self) -> int:
+        """Returns the modifiers to check when matching a key."""
+
+        return self._modifier_mask
+
+    @property
+    def click_count(self) -> int:
+        """Returns the number of presses required by this binding."""
+
+        return self._click_count
+
+    @property
+    def keycode(self) -> int:
+        """Returns the cached hardware keycode."""
+
+        return self._keycode
+
+    @property
+    def keyval(self) -> int:
+        """Returns the cached key value."""
+
+        return self._keyval
 
     @staticmethod
     def _create_key_definitions(
@@ -143,14 +179,16 @@ class KeyBinding:
             ret.append(kd)
         return ret
 
+    def resolve_keycodes(self) -> None:
+        """Looks up and stores the key value and hardware keycode for this binding."""
+
+        self._keyval, self._keycode = keymap.get_keymap().get_keycodes(self._keysymstring)
+
     def matches(self, keyval: int, keycode: int, modifiers: int) -> bool:
         """Returns true if this key binding matches the given keycode and modifier state."""
 
-        # We lazily bind the keycode. This is needed because in some environments
-        # (e.g., when the AT-SPI device isn't available), grabs may not be added
-        # and keyval/keycode won't be populated via key_definitions().
-        if not self.keycode:
-            self.keyval, self.keycode = keymap.get_keymap().get_keycodes(self.keysymstring)
+        if not self._keycode:
+            self.resolve_keycodes()
 
         # Prefer keyval matching (layout-correct for QWERTZ, AZERTY, Dvorak, etc.).
         # Fall back to keycode when a modifier changes the keyval (Shift: 'h' vs
@@ -160,25 +198,25 @@ class KeyBinding:
         # modifiers are present and the layout itself changed the keyval
         # (AZERTY: '&' on the '1' key), or for non-Latin layouts where the
         # keyval is outside the Latin range.
-        if self.keyval == keyval or (
-            self.keycode == keycode
+        if self._keyval == keyval or (
+            self._keycode == keycode
             and (
                 keyval > 0xFF
                 or modifiers & (SHIFT_MODIFIER_MASK | ALTGR_MODIFIER_MASK | ORCA_MODIFIER_MASK)
                 or not (modifiers & NON_LOCKING_MODIFIER_MASK)
             )
         ):
-            result = modifiers & self.modifier_mask
-            return result == self.modifiers
+            result = modifiers & self._modifier_mask
+            return result == self._modifiers
 
         return False
 
     def as_string(self) -> str:
         """Returns a more human-consumable string representing this binding."""
 
-        mods = get_modifier_names(self.modifiers)
-        click_count = keynames.get_click_count_string(self.click_count)
-        keysym = self.keysymstring
+        mods = get_modifier_names(self._modifiers)
+        click_count = keynames.get_click_count_string(self._click_count)
+        keysym = self._keysymstring
         string = f"{mods}{keysym} {click_count}"
         return string.strip()
 
@@ -186,15 +224,15 @@ class KeyBinding:
         """return a list of Atspi key definitions for the given binding."""
 
         ret = []
-        if not self.keycode:
-            self.keyval, self.keycode = keymap.get_keymap().get_keycodes(self.keysymstring)
-        ret.extend(self._create_key_definitions(self.keyval, self.modifiers, orca_modifiers))
+        if not self._keycode:
+            self.resolve_keycodes()
+        ret.extend(self._create_key_definitions(self._keyval, self._modifiers, orca_modifiers))
         # We need to bind the uppercase keysyms if requested, as well as the lowercase
         # ones, because keysyms represent characters, not key locations.
-        if self.modifiers & SHIFT_MODIFIER_MASK:
-            if (upper_keyval := Gdk.keyval_to_upper(self.keyval)) != self.keyval:
+        if self._modifiers & SHIFT_MODIFIER_MASK:
+            if (upper_keyval := Gdk.keyval_to_upper(self._keyval)) != self._keyval:
                 ret.extend(
-                    self._create_key_definitions(upper_keyval, self.modifiers, orca_modifiers),
+                    self._create_key_definitions(upper_keyval, self._modifiers, orca_modifiers),
                 )
         return ret
 

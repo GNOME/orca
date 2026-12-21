@@ -27,6 +27,7 @@ from __future__ import annotations
 import copy
 import re
 import time
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import gi
@@ -87,16 +88,16 @@ class _SearchQueryMatch:
         return hash((self._line_string, self._line, self._zone, self._word, self._char))
 
 
+@dataclass(eq=False, repr=False, kw_only=True)
 class SearchQuery:
     """Represents a search that the user wants to perform."""
 
-    def __init__(self) -> None:
-        self.search_string: str = ""
-        self.search_backwards: bool = False
-        self.case_sensitive: bool = False
-        self.match_entire_word: bool = False
-        self.window_wrap: bool = False
-        self.start_at_top: bool = False
+    search_string: str = ""
+    search_backwards: bool = False
+    case_sensitive: bool = False
+    match_entire_word: bool = False
+    window_wrap: bool = False
+    start_at_top: bool = False
 
     def __str__(self) -> str:
         string = f"'{self.search_string}'."
@@ -304,7 +305,7 @@ class FlatReviewFinderGUI:
         self._entry: Gtk.Entry | None = None
         self._gui: Gtk.Dialog = self._create_dialog()
         self._query: SearchQuery = SearchQuery()
-        self.on_apply: Callable[[SearchQuery], None] = query_handler
+        self._on_apply: Callable[[SearchQuery], None] = query_handler
         self._focus: Atspi.Accessible | None = None
 
     def _create_dialog(self) -> Gtk.Dialog:
@@ -414,9 +415,9 @@ class FlatReviewFinderGUI:
             return
 
         if response == Gtk.ResponseType.APPLY:
-            self.on_apply(copy.copy(self._query))
+            self._on_apply(copy.copy(self._query))
             dialog.destroy()
-            self._script.run_find_command_on = self._focus
+            self._script.set_find_target(self._focus)
 
     def show_gui(self, focus: Atspi.Accessible) -> None:
         """Shows the find dialog."""

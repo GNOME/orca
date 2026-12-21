@@ -25,7 +25,7 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 import gi
@@ -64,12 +64,12 @@ else:
     _Base = generator.Generator
 
 
+@dataclass(eq=False, repr=False)
 class Space:
     """A dummy class to indicate we want to insert a space into an
     utterance, but only if there is text prior to the space."""
 
-    def __init__(self, delimiter: str = " ") -> None:
-        self.delimiter = delimiter
+    delimiter: str = " "
 
 
 SPACE = [Space()]

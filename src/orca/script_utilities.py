@@ -100,7 +100,7 @@ class Utilities:
         )
     )
 
-    caret_policy: CaretPolicy | None = None
+    _caret_policy: CaretPolicy | None = None
     ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
     def __init__(self, script: Script) -> None:
@@ -506,7 +506,7 @@ class Utilities:
     def get_caret_policy(self) -> CaretPolicy | None:
         """Returns the policy used to find reading positions in hypertext."""
 
-        return self.caret_policy
+        return self._caret_policy
 
     def set_caret_position(
         self,

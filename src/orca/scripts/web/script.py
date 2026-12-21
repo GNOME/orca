@@ -94,13 +94,13 @@ class Script(default.Script):
 
     # Type annotations to override the base class types
     utilities: Utilities
-    label_inference: LabelInference
     caret_navigator: caret_navigator.CaretNavigator
 
     def __init__(self, app: Atspi.Accessible) -> None:
+        self._label_inference = LabelInference(self)
         super().__init__(app)
 
-        self.present_if_inactive: bool = False
+        self._present_if_inactive = False
         self._default_sn_mode = StructuralNavigationMode.DOCUMENT
         self._default_caret_navigation_enabled: bool = True
 
@@ -124,7 +124,7 @@ class Script(default.Script):
     def get_label_inference(self) -> LabelInference:
         """Returns the label inference functionality for this script."""
 
-        return LabelInference(self)
+        return self._label_inference
 
     def _create_speech_generator(self) -> SpeechGenerator:
         """Creates and returns the speech generator for this script."""
@@ -1422,7 +1422,7 @@ class Script(default.Script):
                 focus_manager.get_manager().clear_caret_position(self, document)
 
             obj, offset = AXUtilities.find_reading_position(
-                event.source, self.utilities.caret_policy, self.utilities.is_document
+                event.source, self.utilities.get_caret_policy(), self.utilities.is_document
             )
             # The document can regain focus before the browser exposes the caret at the match.
             if (

@@ -164,7 +164,7 @@ class TestDebuggingToolsManager:
         expected_brief: str,
         has_event: bool,
     ) -> None:
-        """Test DebuggingToolsManager._cycle_debug_level cycling through all levels."""
+        """Test DebuggingToolsManager.cycle_debug_level cycling through all levels."""
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
         essential_modules["orca.debug"].debugLevel = initial_level
@@ -174,7 +174,7 @@ class TestDebuggingToolsManager:
         script_mock = test_context.Mock()
         event_mock = test_context.Mock() if has_event else None
 
-        result = manager._cycle_debug_level(script_mock, event_mock)
+        result = manager.cycle_debug_level(script_mock, event_mock)
         assert result
         assert essential_modules["orca.debug"].debugLevel == expected_level
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
@@ -218,7 +218,7 @@ class TestDebuggingToolsManager:
         expected_message: str,
         expects_clear_cache: bool,
     ) -> None:
-        """Test DebuggingToolsManager._clear_atspi_app_cache with various scenarios."""
+        """Test DebuggingToolsManager.clear_atspi_app_cache with various scenarios."""
 
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
         from orca.debugging_tools_manager import DebuggingToolsManager
@@ -250,7 +250,7 @@ class TestDebuggingToolsManager:
 
         mock_clear_cache = test_context.patch("orca.debugging_tools_manager.AXObject.clear_cache")
 
-        result = manager._clear_atspi_app_cache(script_mock)
+        result = manager.clear_atspi_app_cache(script_mock)
         assert result
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
         pres_manager.present_message.assert_called_with(expected_message)

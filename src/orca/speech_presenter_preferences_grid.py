@@ -508,8 +508,8 @@ class VerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
             ),
             preferences_grid_base.BooleanPreferenceControl(
                 label=guilabels.OBJECT_PRESENTATION_IS_DETAILED,
-                getter=presenter._get_verbosity_is_verbose,
-                setter=presenter._set_verbosity_from_bool,
+                getter=presenter.get_verbosity_is_verbose,
+                setter=presenter.set_verbosity_from_bool,
                 member_of=guilabels.GENERAL,
             ),
             self._only_speak_displayed_control,

@@ -67,8 +67,8 @@ class BrailleDot(Gtk.Alignment):
             self.set(0.0, 0.5, 0.0, 0.0)
             self.set_padding(3, 0, 3, 0)
 
-        self.label = Gtk.Label()
-        self.add(self.label)
+        self._label = Gtk.Label()
+        self.add(self._label)
         if is_raised:
             self.raise_dot()
         else:
@@ -77,12 +77,12 @@ class BrailleDot(Gtk.Alignment):
     def raise_dot(self) -> None:
         """Raise the dot (make it visible/filled)."""
         self.set(0.5, 0.5, 0, 0)
-        self.label.set_markup(self.MARKUP_NORMAL % self.SYMBOL_RAISED)
+        self._label.set_markup(self.MARKUP_NORMAL % self.SYMBOL_RAISED)
 
     def lower_dot(self) -> None:
         """Lower the dot (make it invisible/empty)."""
         self.set(0.5, 0.5, 0, 0)
-        self.label.set_markup(self.MARKUP_NORMAL % self.SYMBOL_LOWERED)
+        self._label.set_markup(self.MARKUP_NORMAL % self.SYMBOL_LOWERED)
 
 
 class BrailleCell(Gtk.Button):
@@ -199,11 +199,11 @@ class BrailleMonitor(Gtk.Window):
         if os.environ.get("XDG_SESSION_TYPE", "").lower() == "wayland":
             cell_box.set_sensitive(False)
 
-        self.cells: list[BrailleCell] = []
+        self._cells: list[BrailleCell] = []
         for i in range(num_cells):
             cell = BrailleCell(i, on_cell_click)
             cell_box.attach(cell, i, 0, 1, 1)
-            self.cells.append(cell)
+            self._cells.append(cell)
 
         if BrailleMonitor._shared_css_provider is None:
             BrailleMonitor._shared_css_provider = Gtk.CssProvider()
@@ -271,7 +271,7 @@ class BrailleMonitor(Gtk.Window):
     def clear(self) -> None:
         """Clears the braille monitor display."""
 
-        for cell in self.cells:
+        for cell in self._cells:
             cell.clear()
 
     def write_text(self, cursor_cell: int, string: str, mask: str | None = None) -> None:
@@ -284,11 +284,11 @@ class BrailleMonitor(Gtk.Window):
         """
 
         self.clear()
-        length = min(len(string), len(self.cells))
+        length = min(len(string), len(self._cells))
         for i in range(length):
             is_cursor_cell = i == cursor_cell - 1
             try:
                 cell_mask = mask[i] if mask else None
             except (IndexError, TypeError):
                 cell_mask = None
-            self.cells[i].display(string[i], cell_mask, is_cursor_cell=is_cursor_cell)
+            self._cells[i].display(string[i], cell_mask, is_cursor_cell=is_cursor_cell)

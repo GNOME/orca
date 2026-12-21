@@ -385,33 +385,33 @@ class BraillePresenter(Extension):
 
         return BraillePreferencesGrid(self, title_change_callback)
 
-    def _get_verbosity_is_detailed(self) -> bool:
+    def get_verbosity_is_detailed(self) -> bool:
         """Returns whether braille verbosity is set to detailed/verbose."""
 
         return self.get_verbosity_level() == "verbose"
 
-    def _set_verbosity_is_detailed(self, value: bool) -> bool:
+    def set_verbosity_is_detailed(self, value: bool) -> bool:
         """Sets braille verbosity to detailed/verbose if True, brief if False."""
 
         return self.set_verbosity_level("verbose" if value else "brief")
 
-    def _get_use_abbreviated_rolenames(self) -> bool:
+    def get_use_abbreviated_rolenames(self) -> bool:
         """Returns whether abbreviated role names are used."""
 
         return self.get_rolename_style() == "brief"
 
-    def _set_use_abbreviated_rolenames(self, value: bool) -> bool:
+    def set_use_abbreviated_rolenames(self, value: bool) -> bool:
         """Sets whether abbreviated role names are used."""
 
         return self.set_rolename_style("brief" if value else "verbose")
 
-    def _get_flash_duration_seconds(self) -> int:
+    def get_flash_duration_seconds(self) -> int:
         """Returns flash duration in seconds (converted from milliseconds)."""
 
         duration_ms = self.get_flash_message_duration()
         return max(1, duration_ms // 1000)
 
-    def _set_flash_duration_seconds(self, value: int) -> None:
+    def set_flash_duration_seconds(self, value: int) -> None:
         """Sets flash duration in seconds (converts to milliseconds)."""
 
         duration_ms = value * 1000
@@ -1491,7 +1491,7 @@ class BraillePresenter(Extension):
         )
         return True
 
-    def _get_selector_indicator_as_int(self) -> int:
+    def get_selector_indicator_as_int(self) -> int:
         """Returns the braille selector indicator as an int."""
 
         nick = gsettings_registry.get_registry().layered_lookup(
@@ -1547,7 +1547,7 @@ class BraillePresenter(Extension):
         braille.set_selector_indicator(indicator.value)
         return True
 
-    def _get_link_indicator_as_int(self) -> int:
+    def get_link_indicator_as_int(self) -> int:
         """Returns the braille link indicator as an int."""
 
         nick = gsettings_registry.get_registry().layered_lookup(
@@ -1603,7 +1603,7 @@ class BraillePresenter(Extension):
         braille.set_link_indicator(indicator.value)
         return True
 
-    def _get_text_attributes_indicator_as_int(self) -> int:
+    def get_text_attributes_indicator_as_int(self) -> int:
         """Returns the braille text attributes indicator as an int."""
 
         nick = gsettings_registry.get_registry().layered_lookup(
@@ -1909,9 +1909,9 @@ class BraillePresenter(Extension):
         )
         braille.set_enable_eol(self.get_end_of_line_indicator_is_enabled())
         braille.set_enable_word_wrap(self.get_word_wrap_is_enabled())
-        braille.set_selector_indicator(self._get_selector_indicator_as_int())
-        braille.set_link_indicator(self._get_link_indicator_as_int())
-        braille.set_text_attributes_indicator(self._get_text_attributes_indicator_as_int())
+        braille.set_selector_indicator(self.get_selector_indicator_as_int())
+        braille.set_link_indicator(self.get_link_indicator_as_int())
+        braille.set_text_attributes_indicator(self.get_text_attributes_indicator_as_int())
 
     def shutdown_braille(self) -> None:
         """Shuts down braille."""

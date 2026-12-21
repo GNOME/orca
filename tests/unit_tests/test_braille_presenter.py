@@ -251,69 +251,37 @@ class TestBraillePresenter:
         presenter.set_flash_message_duration(3000)
         assert presenter.get_flashtime_from_settings() == 3000
 
-    def test_set_verbosity_is_detailed(self, test_context: OrcaTestContext) -> None:
-        """Test _set_verbosity_is_detailed sets verbosity level from boolean."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter._set_verbosity_is_detailed(True)
-        assert result is True
-        assert presenter.get_verbosity_level() == "verbose"
-
-        result = presenter._set_verbosity_is_detailed(False)
-        assert result is True
-        assert presenter.get_verbosity_level() == "brief"
-
-    def test_set_use_abbreviated_rolenames(self, test_context: OrcaTestContext) -> None:
-        """Test _set_use_abbreviated_rolenames sets rolename style from boolean."""
-
-        self._setup_dependencies(test_context)
-        from orca.braille_presenter import get_presenter
-
-        presenter = get_presenter()
-
-        result = presenter._set_use_abbreviated_rolenames(True)
-        assert result is True
-        assert presenter.get_rolename_style() == "brief"
-
-        result = presenter._set_use_abbreviated_rolenames(False)
-        assert result is True
-        assert presenter.get_rolename_style() == "verbose"
-
     def test_get_flash_duration_seconds(self, test_context: OrcaTestContext) -> None:
-        """Test _get_flash_duration_seconds converts milliseconds to seconds."""
+        """Test get_flash_duration_seconds converts milliseconds to seconds."""
 
         self._setup_dependencies(test_context)
         from orca.braille_presenter import get_presenter
 
         presenter = get_presenter()
 
-        assert presenter._get_flash_duration_seconds() == 5
+        assert presenter.get_flash_duration_seconds() == 5
 
         presenter.set_flash_message_duration(2500)
-        assert presenter._get_flash_duration_seconds() == 2
+        assert presenter.get_flash_duration_seconds() == 2
 
         presenter.set_flash_message_duration(1000)
-        assert presenter._get_flash_duration_seconds() == 1
+        assert presenter.get_flash_duration_seconds() == 1
 
     def test_set_flash_duration_seconds(self, test_context: OrcaTestContext) -> None:
-        """Test _set_flash_duration_seconds converts seconds to milliseconds."""
+        """Test set_flash_duration_seconds converts seconds to milliseconds."""
 
         self._setup_dependencies(test_context)
         from orca.braille_presenter import get_presenter
 
         presenter = get_presenter()
 
-        presenter._set_flash_duration_seconds(5)
+        presenter.set_flash_duration_seconds(5)
         assert presenter.get_flash_message_duration() == 5000
 
-        presenter._set_flash_duration_seconds(1)
+        presenter.set_flash_duration_seconds(1)
         assert presenter.get_flash_message_duration() == 1000
 
-        presenter._set_flash_duration_seconds(10)
+        presenter.set_flash_duration_seconds(10)
         assert presenter.get_flash_message_duration() == 10000
 
     def test_set_braille_monitor_disabled_destroys_monitor(

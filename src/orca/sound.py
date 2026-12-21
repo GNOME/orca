@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import os
+from dataclasses import dataclass
 
 import gi
 from gi.repository import GLib
@@ -41,19 +42,30 @@ class Icon:
     """Sound file representing a particular aspect of an object."""
 
     def __init__(self, location: str, filename: str, volume: float = 1.0) -> None:
-        self.path = os.path.join(location, filename)
-        self.volume = volume
+        self._path = os.path.join(location, filename)
+        self._volume = volume
         tokens = ["SOUND: Looking for '", filename, "' in", location]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def __str__(self) -> str:
-        return f"Icon(path: {self.path}, volume: {self.volume}, is_valid: {self.is_valid()})"
+        return f"Icon(path: {self._path}, volume: {self._volume}, is_valid: {self.is_valid()})"
 
     def is_valid(self) -> bool:
         """Returns True if the path associated with this icon is valid."""
-        return os.path.isfile(self.path)
+        return os.path.isfile(self._path)
+
+    def get_path(self) -> str:
+        """Returns the path to the sound file."""
+
+        return self._path
+
+    def get_volume(self) -> float:
+        """Returns the playback volume."""
+
+        return self._volume
 
 
+@dataclass(eq=False, repr=False)
 class Tone:
     """Tone representing a particular aspect of an object."""
 
@@ -71,17 +83,13 @@ class Tone:
     INVERTED_PINK_NOISE = 11
     INVERTED_RED_NOISE = 12
 
-    def __init__(
-        self,
-        duration: float,
-        frequency: int,
-        volume: float = 1.0,
-        wave: int = SINE_WAVE,
-    ) -> None:
-        self.duration = duration
-        self.frequency = min(max(0, frequency), 20000)
-        self.volume = volume
-        self.wave = wave
+    duration: float
+    frequency: int
+    volume: float = 1.0
+    wave: int = SINE_WAVE
+
+    def __post_init__(self) -> None:
+        self.frequency = min(max(0, self.frequency), 20000)
 
     def __str__(self) -> str:
         return (
@@ -138,8 +146,8 @@ class Player:
         if interrupt:
             self._player.set_state(Gst.State.NULL)
 
-        self._player.set_property("uri", f"file://{icon.path}")
-        self._player.set_property("volume", icon.volume)
+        self._player.set_property("uri", f"file://{icon.get_path()}")
+        self._player.set_property("volume", icon.get_volume())
         self._player.set_state(Gst.State.PLAYING)
 
     def _play_tone(self, tone: Tone, *, interrupt: bool = True) -> None:

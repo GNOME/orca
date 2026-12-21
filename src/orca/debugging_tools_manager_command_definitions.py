@@ -69,13 +69,13 @@ def get_commands(owner: DebuggingToolsManager) -> list[Command]:
     return [
         KeyboardCommand(
             "cycleDebugLevelHandler",
-            owner._cycle_debug_level,  # pylint: disable=protected-access
+            owner.cycle_debug_level,
             owner.GROUP_LABEL,
             cmdnames.DEBUG_CYCLE_LEVEL,
         ),
         KeyboardCommand(
             "clear_atspi_app_cache",
-            owner._clear_atspi_app_cache,  # pylint: disable=protected-access
+            owner.clear_atspi_app_cache,
             owner.GROUP_LABEL,
             cmdnames.DEBUG_CLEAR_ATSPI_CACHE_FOR_APPLICATION,
         ),

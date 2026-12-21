@@ -224,7 +224,7 @@ class Zone:
         self._string: str = string
         self._rect: Atspi.Rect = rect
         self._words: list[Word] = []
-        self.line: Line | None = None
+        self._line: Line | None = None
         self._braille_region: braille.Region | None = None
         self._word_rect_cache: dict[tuple[int, int], Atspi.Rect] = {}
         self._word_index_map: dict[tuple[int, str], int] = {}  # (start_offset, string) -> index
@@ -232,6 +232,16 @@ class Zone:
     def __str__(self) -> str:
         text = self._string.replace("\n", "\\n")
         return f"ZONE: '{text}' {AXObject.get_role_name(self._obj)}"
+
+    def get_line(self) -> Line | None:
+        """Returns the line containing this zone."""
+
+        return self._line
+
+    def set_line(self, line: Line) -> None:
+        """Sets the line containing this zone."""
+
+        self._line = line
 
     def _can_cache_braille_region(self) -> bool:
         """Returns True if we can cache the braille region for this Zone."""
@@ -1037,7 +1047,7 @@ class Context:
             line = Line(line_index, zones_in_line)
             lines.append(line)
             for zone in zones_in_line:
-                zone.line = line
+                zone.set_line(line)
                 tokens = ["FLAT REVIEW: Line", line_index, "has", zone, "at", zone.get_rect()]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
@@ -1048,9 +1058,8 @@ class Context:
     def get_current_line_string(self) -> str:
         """Returns the string of the current line."""
 
-        if zone := self._get_current_zone():
-            if zone.line:
-                return zone.line.get_string()
+        if (zone := self._get_current_zone()) and (line := zone.get_line()):
+            return line.get_string()
         return ""
 
     def get_current_zone_string(self) -> str:
@@ -1064,9 +1073,9 @@ class Context:
         """Returns a text offset only when the current line consists of a single TextZone."""
 
         zone = self._get_current_zone()
-        if zone is None or zone.line is None:
+        if zone is None or (line := zone.get_line()) is None:
             return None
-        zones = zone.line.get_zones()
+        zones = line.get_zones()
         if len(zones) != 1 or not isinstance(zones[0], TextZone):
             return None
         return zones[0].get_start_offset()
@@ -1184,10 +1193,10 @@ class Context:
     def set_current_zone(self, zone: Zone, offset_in_zone: int = 0) -> None:
         """Sets zone as the current zone."""
 
-        if zone is None or zone.line is None:
+        if zone is None or (line := zone.get_line()) is None:
             return
 
-        self._line_index = zone.line.get_line_number()
+        self._line_index = line.get_line_number()
         self._zone_index = self._lines[self._line_index].get_index_of_zone(zone)
         self._word_index = 0
         self._char_index = 0
@@ -1248,12 +1257,12 @@ class Context:
         if focused_region is None:
             return regions, None
 
-        focused_region.cursor_offset = 0
+        cursor_offset = 0
         if words := zone.get_words():
-            focused_region.cursor_offset += words[0].get_start_offset() - zone.get_start_offset()
+            cursor_offset += words[0].get_start_offset() - zone.get_start_offset()
             try:
                 for word_index in range(self._word_index):
-                    focused_region.cursor_offset += words[word_index].get_visible_length()
+                    cursor_offset += words[word_index].get_visible_length()
             except IndexError:
                 tokens = [
                     "FLAT REVIEW: Word index",
@@ -1264,7 +1273,8 @@ class Context:
                 ]
                 debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         if word := self._get_current_word():
-            focused_region.cursor_offset += word.get_visible_offset(self._char_index)
+            cursor_offset += word.get_visible_offset(self._char_index)
+        focused_region.set_cursor_offset(cursor_offset)
         # This is related to contracted braille.
         focused_region.reposition_cursor()
         return regions, focused_region

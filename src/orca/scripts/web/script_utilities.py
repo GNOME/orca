@@ -360,7 +360,7 @@ class Utilities(script_utilities.Utilities):
     def __init__(self, script: Script) -> None:
         super().__init__(script)
         self._cache = _WebUtilitiesCache()
-        self.caret_policy: CaretPolicy = CaretPolicy(
+        self._caret_policy: CaretPolicy = CaretPolicy(
             can_contain_reading_position=self._can_contain_reading_position,
             treat_as_text_object=self.treat_as_text_object,
             treat_as_whole=self._treat_object_as_whole,
@@ -368,6 +368,11 @@ class Utilities(script_utilities.Utilities):
             is_boundary=self.is_top_level_document,
             is_text_block_element=self.is_text_block_element,
         )
+
+    def get_caret_policy(self) -> CaretPolicy:
+        """Returns the caret navigation policy for web content."""
+
+        return self._caret_policy
 
     def get_caret_root_key(self, root: Atspi.Accessible) -> int:
         """Uses the document parent so a replacement document can recover the position."""
@@ -634,7 +639,7 @@ class Utilities(script_utilities.Utilities):
             if offset < len(text) and not (skip_space and text[offset].isspace()):
                 offset -= 1
 
-        next_obj, next_offset = AXUtilities.find_next_context(obj, offset, self.caret_policy)
+        next_obj, next_offset = AXUtilities.find_next_context(obj, offset, self._caret_policy)
         if skip_space:
             seen = {(next_obj, next_offset)}
             while (
@@ -642,7 +647,7 @@ class Utilities(script_utilities.Utilities):
                 and AXText.get_character_at_offset(next_obj, next_offset)[0].isspace()
             ):
                 next_obj, next_offset = AXUtilities.find_next_context(
-                    next_obj, next_offset, self.caret_policy
+                    next_obj, next_offset, self._caret_policy
                 )
                 if (next_obj, next_offset) in seen:
                     msg = "WEB: Cycle detected in next_context skip_space. Breaking."
@@ -665,7 +670,7 @@ class Utilities(script_utilities.Utilities):
         if obj is None:
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
-        prev_obj, prev_offset = AXUtilities.find_previous_context(obj, offset, self.caret_policy)
+        prev_obj, prev_offset = AXUtilities.find_previous_context(obj, offset, self._caret_policy)
         if skip_space:
             seen = {(prev_obj, prev_offset)}
             while (
@@ -673,7 +678,7 @@ class Utilities(script_utilities.Utilities):
                 and AXText.get_character_at_offset(prev_obj, prev_offset)[0].isspace()
             ):
                 prev_obj, prev_offset = AXUtilities.find_previous_context(
-                    prev_obj, prev_offset, self.caret_policy
+                    prev_obj, prev_offset, self._caret_policy
                 )
                 if (prev_obj, prev_offset) in seen:
                     msg = "WEB: Cycle detected in previous_context skip_space. Breaking."
@@ -1277,7 +1282,7 @@ class Utilities(script_utilities.Utilities):
                     break
 
             prev_object, prev_offset = AXUtilities.find_previous_context(
-                first_obj, first_start, self.caret_policy
+                first_obj, first_start, self._caret_policy
             )
             on_left = self._get_contents_for_obj(prev_object, prev_offset, granularity)
             on_left = list(filter(lambda x: x not in objects, on_left))
@@ -1296,7 +1301,7 @@ class Utilities(script_utilities.Utilities):
         while not _treat_as_sentence_end(objects[-1]):
             last_obj, _last_start, last_end, _last_string = objects[-1]
             next_obj, next_offset = AXUtilities.find_next_context(
-                last_obj, last_end - 1, self.caret_policy
+                last_obj, last_end - 1, self._caret_policy
             )
             on_right = self._get_contents_for_obj(next_obj, next_offset, granularity)
             on_right = list(filter(lambda x: x not in objects, on_right))
@@ -1419,7 +1424,7 @@ class Utilities(script_utilities.Utilities):
         # Check for things in the same word to the left of this object.
         first_obj, first_start, _first_end, first_string = objects[0]
         prev_obj, prev_offset = AXUtilities.find_previous_context(
-            first_obj, first_start, self.caret_policy
+            first_obj, first_start, self._caret_policy
         )
         while prev_obj and first_string and prev_obj != first_obj:
             char = AXText.get_character_at_offset(prev_obj, prev_offset)[0]
@@ -1434,14 +1439,14 @@ class Utilities(script_utilities.Utilities):
             objects[0:0] = on_left
             first_obj, first_start, _first_end, first_string = objects[0]
             prev_obj, prev_offset = AXUtilities.find_previous_context(
-                first_obj, first_start, self.caret_policy
+                first_obj, first_start, self._caret_policy
             )
 
         # Check for things in the same word to the right of this object.
         last_obj, _last_start, last_end, last_string = objects[-1]
         while last_obj and last_string and not last_string[-1].isspace():
             next_obj, next_offset = AXUtilities.find_next_context(
-                last_obj, last_end - 1, self.caret_policy
+                last_obj, last_end - 1, self._caret_policy
             )
             if next_obj == last_obj:
                 break
@@ -1544,7 +1549,7 @@ class Utilities(script_utilities.Utilities):
 
         last_obj, _last_start, last_end, _last_string = objects[-1]
         next_obj, next_offset = AXUtilities.find_next_context(
-            last_obj, last_end - 1, self.caret_policy
+            last_obj, last_end - 1, self._caret_policy
         )
         while next_obj:
             on_right = self._get_contents_for_obj(next_obj, next_offset, None)
@@ -1555,7 +1560,7 @@ class Utilities(script_utilities.Utilities):
             objects.extend(on_right)
             last_obj, last_end = objects[-1][0], objects[-1][2]
             next_obj, next_offset = AXUtilities.find_next_context(
-                last_obj, last_end - 1, self.caret_policy
+                last_obj, last_end - 1, self._caret_policy
             )
 
         if use_cache:
@@ -1861,10 +1866,10 @@ class Utilities(script_utilities.Utilities):
 
         document = self.get_document_for_object(obj)
         prev_obj, prev_offset = AXUtilities.find_previous_context(
-            first_obj, first_start, self.caret_policy
+            first_obj, first_start, self._caret_policy
         )
         next_obj, next_offset = AXUtilities.find_next_context(
-            last_obj, max(last_end - 1, last_start), self.caret_policy
+            last_obj, max(last_end - 1, last_start), self._caret_policy
         )
 
         # Check for things on the same line to the left of this object.
@@ -1878,7 +1883,7 @@ class Utilities(script_utilities.Utilities):
             seen.update(on_left)
             first_obj, first_start = objects[0][0], objects[0][1]
             prev_obj, prev_offset = AXUtilities.find_previous_context(
-                first_obj, first_start, self.caret_policy
+                first_obj, first_start, self._caret_policy
             )
 
         # Check for things on the same line to the right of this object.
@@ -1896,7 +1901,7 @@ class Utilities(script_utilities.Utilities):
                 last_end += 1
 
             next_obj, next_offset = AXUtilities.find_next_context(
-                last_obj, max(last_end - 1, last_start), self.caret_policy
+                last_obj, max(last_end - 1, last_start), self._caret_policy
             )
 
         if use_cache:
@@ -2646,7 +2651,7 @@ class Utilities(script_utilities.Utilities):
             label, sources = cached
             return label, list(sources)
 
-        label, sources = self._script.label_inference.infer(obj, focused_only=False)
+        label, sources = self._script.get_label_inference().infer(obj, focused_only=False)
         self._cache.set_for_object(namespace, obj, (label, list(sources)))
         return label, sources
 
@@ -3049,7 +3054,7 @@ class Utilities(script_utilities.Utilities):
                 event.source, recursive=False, reason="Handling event for removed child."
             )
             obj, offset = AXUtilities.find_reading_position(
-                event.source, self.caret_policy, self.is_document
+                event.source, self._caret_policy, self.is_document
             )
             if obj is None:
                 obj = AXUtilities.get_focused_object(event.source)

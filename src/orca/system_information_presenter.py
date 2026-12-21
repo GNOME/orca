@@ -94,17 +94,17 @@ class SystemInformationPresenter(Extension):
 
         return TimeAndDatePreferencesGrid(self)
 
-    def _get_date_format_string(self) -> str:
+    def get_date_format_string(self) -> str:
         """Returns the current date format string for internal use."""
 
         return self._get_setting(SystemInformationSettings.KEY_DATE_FORMAT, "s", "%x")
 
-    def _get_time_format_string(self) -> str:
+    def get_time_format_string(self) -> str:
         """Returns the current time format string for internal use."""
 
         return self._get_setting(SystemInformationSettings.KEY_TIME_FORMAT, "s", "%X")
 
-    def _set_date_format_string(self, value: str) -> bool:
+    def set_date_format_string(self, value: str) -> bool:
         """Sets the date format string directly for internal use."""
 
         gsettings_registry.get_registry().set_runtime_value(
@@ -112,7 +112,7 @@ class SystemInformationPresenter(Extension):
         )
         return True
 
-    def _set_time_format_string(self, value: str) -> bool:
+    def set_time_format_string(self, value: str) -> bool:
         """Sets the time format string directly for internal use."""
 
         gsettings_registry.get_registry().set_runtime_value(
@@ -132,7 +132,7 @@ class SystemInformationPresenter(Extension):
     def get_date_format(self) -> str:
         """Returns the current date format name."""
 
-        string_value = self._get_date_format_string()
+        string_value = self.get_date_format_string()
         for fmt in DateFormat:
             if fmt.value == string_value:
                 return fmt.string_name
@@ -174,7 +174,7 @@ class SystemInformationPresenter(Extension):
     def get_time_format(self) -> str:
         """Returns the current time format name."""
 
-        string_value = self._get_time_format_string()
+        string_value = self.get_time_format_string()
         for fmt in TimeFormat:
             if fmt.value == string_value:
                 return fmt.string_name
@@ -224,7 +224,7 @@ class SystemInformationPresenter(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        time_format = self._get_time_format_string()
+        time_format = self.get_time_format_string()
         presentation_manager.get_manager().present_message(
             time.strftime(time_format, time.localtime()),
         )
@@ -250,7 +250,7 @@ class SystemInformationPresenter(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        date_format = self._get_date_format_string()
+        date_format = self.get_date_format_string()
         presentation_manager.get_manager().present_message(
             time.strftime(date_format, time.localtime()),
         )

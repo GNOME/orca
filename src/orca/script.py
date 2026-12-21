@@ -29,7 +29,6 @@ from typing import TYPE_CHECKING
 
 from . import (
     braille_generator,
-    chat_presenter,
     debug,
     script_utilities,
     sound_generator,
@@ -46,7 +45,6 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
-    from . import label_inference
     from .enums import PresentationReason
 
 
@@ -54,34 +52,64 @@ class Script:
     """The base Script class."""
 
     def __init__(self, app: Atspi.Accessible) -> None:
-        self.app = app
-        self.app_name: str | None = AXObject.get_name(self.app) or None
-        self.name = f"{self.app_name or 'default'} (module={self.__module__})"
-        self.present_if_inactive: bool = True
-        self.run_find_command_on: Atspi.Accessible | None = None
+        self._app = app
+        self._app_name: str | None = AXObject.get_name(self._app) or None
+        self._name = f"{self._app_name or 'default'} (module={self.__module__})"
+        self._present_if_inactive: bool = True
+        self._find_target: Atspi.Accessible | None = None
 
         self._event_callbacks = self._create_event_callbacks()
-        self.utilities = self.get_utilities()
+        self._utilities = self.get_utilities()
 
         self._braille_generator = self._create_braille_generator()
         self._sound_generator = self._create_sound_generator()
         self._speech_generator = self._create_speech_generator()
-
-        # pylint:disable=assignment-from-none
-        self.label_inference = self.get_label_inference()
-        self.chat = self.get_chat()
-        # pylint:enable=assignment-from-none
 
         self.set_up_commands()
 
         self._default_sn_mode: StructuralNavigationMode = StructuralNavigationMode.OFF
         self._default_caret_navigation_enabled: bool = False
 
-        tokens = ["SCRIPT:", self.name, "initialized"]
+        tokens = ["SCRIPT:", self._name, "initialized"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def __str__(self) -> str:
-        return f"{self.name}"
+        return f"{self._name}"
+
+    @property
+    def app(self) -> Atspi.Accessible:
+        """Returns the application for this script."""
+
+        return self._app
+
+    @property
+    def app_name(self) -> str | None:
+        """Returns the application name."""
+
+        return self._app_name
+
+    @property
+    def name(self) -> str:
+        """Returns the name of this script."""
+
+        return self._name
+
+    @property
+    def utilities(self) -> script_utilities.Utilities:
+        """Creates the utilities for this script."""
+
+        return self._utilities
+
+    @property
+    def present_if_inactive(self) -> bool:
+        """Returns True if this script can present events while inactive."""
+
+        return self._present_if_inactive
+
+    def set_find_target(self, obj: Atspi.Accessible | None) -> None:
+        """Sets the object to focus before running the find command."""
+
+        self._find_target = obj
 
     def get_event_callbacks(self) -> dict[str, Callable[[Atspi.Event], bool]]:
         """Returns the script's callbacks keyed by AT-SPI event type."""
@@ -165,21 +193,10 @@ class Script:
 
         return self._speech_generator
 
-    def get_chat(self) -> chat_presenter.Chat:
-        """Returns the Chat object for this script."""
-
-        # In practice, self will always be an instance/subclass of default.Script.
-        return chat_presenter.Chat(self)  # type: ignore[arg-type]
-
     def get_utilities(self) -> script_utilities.Utilities:
-        """Returns the utilities for this script."""
+        """Creates the utilities for this script."""
 
         return script_utilities.Utilities(self)
-
-    def get_label_inference(self) -> label_inference.LabelInference | None:
-        """Returns the label inference functionality for this script."""
-
-        return None
 
     def locus_of_focus_changed(
         self,

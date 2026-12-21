@@ -134,6 +134,45 @@ def test_tab_through_switches(preferences: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_save_braille_verbosity(preferences: NativeAppSession) -> None:
+    """Presents the saved verbosity and abbreviated role name settings on reopening Preferences."""
+
+    session = preferences
+
+    def go_to_verbosity() -> None:
+        preferences_helpers.go_to_page(session, "Braille")
+        helpers.tab_and_swallow_presentation(session)
+        helpers.tab_and_swallow_presentation(session)
+
+    go_to_verbosity()
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    session.reader.wait_for_speech("Object presentation is detailed")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.wait_for_speech("off")
+    helpers.tab_and_swallow_presentation(session)
+    helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.wait_for_speech("on")
+    preferences_helpers.save_and_reopen(session)
+
+    go_to_verbosity()
+    group = "orca Screen Reader Preferences, Verbosity, Default   Verbosity"
+    _check_move(
+        session,
+        keyboard.KEYSYM_RIGHT,
+        ["Verbosity List with 4 items", "Object presentation is detailed off switch"],
+        f"{group}  & y Object presentation is detailed",
+    )
+    helpers.tab_and_swallow_presentation(session)
+    _check_move(
+        session,
+        keyboard.KEYSYM_TAB,
+        ["Abbreviated role names on switch"],
+        f"{group}  &=y Abbreviated role names",
+    )
+
+
+@pytest.mark.native_app
 def test_sidebar_and_options(preferences: NativeAppSession) -> None:
     """Left returns to the current category and Shift+Tab reaches Options."""
 

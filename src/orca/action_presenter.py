@@ -184,8 +184,8 @@ class ActionList(Gtk.Window):
         self.set_decorated(False)
 
         self.connect("destroy", self._on_hidden)
-        self.on_option_selected = action_handler
-        self.on_list_hidden = cleanup_handler
+        self._on_option_selected = action_handler
+        self._on_list_hidden = cleanup_handler
 
         self._list_box = Gtk.ListBox()
         self._list_box.set_selection_mode(Gtk.SelectionMode.SINGLE)
@@ -219,14 +219,14 @@ class ActionList(Gtk.Window):
 
         index = row.get_index()
         if index >= 0 and (action_name := self._action_names[index]):
-            self.on_option_selected(action_name)
+            self._on_option_selected(action_name)
 
     def _on_hidden(self, *_args: Gtk.Widget) -> None:
         """Handler for the 'destroy' window signal"""
 
         msg = "ACTION PRESENTER: ActionList destroyed"
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        self.on_list_hidden()
+        self._on_list_hidden()
 
     def show_gui(self) -> None:
         """Shows the window"""

@@ -280,11 +280,11 @@ class TestLiveRegionPresenter:
         presenter = LiveRegionPresenter()
         mock_obj = test_context.Mock()
         msg = LiveRegionMessage("Test", LivePoliteness.POLITE, mock_obj)
-        presenter.msg_queue.enqueue(msg)
+        presenter._msg_queue.enqueue(msg)
 
-        assert len(presenter.msg_queue) > 0
+        assert len(presenter._msg_queue) > 0
         presenter.flush_messages()
-        assert len(presenter.msg_queue) == 0
+        assert len(presenter._msg_queue) == 0
 
     def test_go_last_live_region_no_message(self, test_context: OrcaTestContext) -> None:
         """Test go_last_live_region with no last message."""

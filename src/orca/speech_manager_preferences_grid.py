@@ -1003,10 +1003,10 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             ),
         )
 
-    def __init__(self, voices_grid: VoicesPreferencesGrid) -> None:
+    def __init__(self, manager: SpeechManager, voices_grid: VoicesPreferencesGrid) -> None:
         super().__init__(guilabels.VOICE_TYPES)
         self._voices_grid = voices_grid
-        self._manager = voices_grid._manager
+        self._manager = manager
         self._staged_configs: dict[str, dict[str, ACSS | None]] = {}
         self._deleted_sets: set[str] = set()
         self._voice_set_combo: Gtk.ComboBoxText
@@ -1174,12 +1174,7 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _default_voice_set_config(self, lang_code: str) -> ACSS:
         """Returns a complete default voice config for a newly created voice set."""
 
-        props: VoiceProperties = {
-            ACSS.RATE: ACSS.settings[ACSS.RATE],
-            ACSS.AVERAGE_PITCH: ACSS.settings[ACSS.AVERAGE_PITCH],
-            ACSS.PITCH_RANGE: ACSS.settings[ACSS.PITCH_RANGE],
-            ACSS.GAIN: ACSS.settings[ACSS.GAIN],
-        }
+        props = ACSS.get_default_voice_properties()
         if families := self._families_for_language(lang_code):
             props[ACSS.FAMILY] = dict(families[0])
         return ACSS(props)

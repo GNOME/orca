@@ -110,42 +110,44 @@ class LookupCacheKey(NamedTuple):
 class SettingPath:
     """Wrapper representing the path of a setting, for debug logging."""
 
-    __slots__ = ("key", "schema")
+    __slots__ = ("_key", "_schema")
 
     def __init__(self, schema: str, key: str) -> None:
-        self.schema = schema
-        self.key = key
+        self._schema = schema
+        self._key = key
 
     def __str__(self) -> str:
-        return f"{self.schema}/{self.key}"
+        return f"{self._schema}/{self._key}"
 
 
 class SettingSource:
     """Wrapper representing the source of a setting, for debug logging."""
 
-    __slots__ = ("app", "checked", "profile")
+    __slots__ = ("_app", "_checked", "_profile")
 
     def __init__(self, app: str, profile: str, checked: tuple[str, ...]) -> None:
-        self.app = app
-        self.profile = profile
-        self.checked = checked
+        self._app = app
+        self._profile = profile
+        self._checked = checked
 
     def __str__(self) -> str:
-        where = f"app:{self.app} profile:{self.profile}" if self.app else f"profile:{self.profile}"
-        skipped = f" [{', '.join(self.checked)} not set]" if self.checked else ""
+        where = (
+            f"app:{self._app} profile:{self._profile}" if self._app else f"profile:{self._profile}"
+        )
+        skipped = f" [{', '.join(self._checked)} not set]" if self._checked else ""
         return f" ({where}){skipped}"
 
 
 class SettingValue:
     """Wrapper representing the value of a setting, for debug logging."""
 
-    __slots__ = ("value",)
+    __slots__ = ("_value",)
 
     def __init__(self, value: object) -> None:
-        self.value = value
+        self._value = value
 
     def __str__(self) -> str:
-        return repr(self.value)
+        return repr(self._value)
 
 
 class _GSettingsRegistryCache:

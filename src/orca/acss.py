@@ -51,7 +51,7 @@ class ACSS(VoiceProperties):
     PUNCTUATIONS = "punctuations"
     VOICE_TYPE = "voice-type"
 
-    settings: ClassVar[dict[str, str | int | None]] = {
+    _DEFAULTS: ClassVar[dict[str, str | int | None]] = {
         FAMILY: None,  # None means use the engine's default value.
         RATE: 50,
         GAIN: 10,
@@ -70,8 +70,19 @@ class ACSS(VoiceProperties):
             self["established"] = False
             return
         for key, value in props.items():
-            if key == "established" or key in ACSS.settings:
+            if key == "established" or key in ACSS._DEFAULTS:
                 self[key] = dict(value) if key == ACSS.FAMILY else value
+
+    @classmethod
+    def get_default_voice_properties(cls) -> VoiceProperties:
+        """Returns the default rate, pitch, pitch range, and volume for a new voice set."""
+
+        return {
+            cls.RATE: cls._DEFAULTS[cls.RATE],
+            cls.AVERAGE_PITCH: cls._DEFAULTS[cls.AVERAGE_PITCH],
+            cls.PITCH_RANGE: cls._DEFAULTS[cls.PITCH_RANGE],
+            cls.GAIN: cls._DEFAULTS[cls.GAIN],
+        }
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, ACSS):

@@ -101,7 +101,7 @@ def get_commands(owner: LiveRegionPresenter) -> list[Command]:
         ),
         KeyboardCommand(
             "advance_live_politeness",
-            owner._advance_politeness_level,  # pylint: disable=protected-access
+            owner.advance_politeness_level,
             owner.GROUP_LABEL,
             cmdnames.LIVE_REGIONS_ADVANCE_POLITENESS,
         ),

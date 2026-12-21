@@ -69,7 +69,7 @@ class DebuggingToolsManager(Extension):
     def _get_commands(self) -> list[Command]:
         return debugging_tools_manager_command_definitions.get_commands(self)
 
-    def _cycle_debug_level(
+    def cycle_debug_level(
         self,
         _script: default.Script,
         _event: input_event.InputEvent | None = None,
@@ -95,7 +95,7 @@ class DebuggingToolsManager(Extension):
         presentation_manager.get_manager().present_message(f"Debug level {brief}.", brief)
         return True
 
-    def _clear_atspi_app_cache(
+    def clear_atspi_app_cache(
         self,
         _script: default.Script,
         _event: input_event.InputEvent | None = None,

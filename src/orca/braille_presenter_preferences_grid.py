@@ -103,8 +103,8 @@ class BrailleVerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid)
         controls = [
             preferences_grid_base.BooleanPreferenceControl(
                 label=guilabels.OBJECT_PRESENTATION_IS_DETAILED,
-                getter=presenter._get_verbosity_is_detailed,
-                setter=presenter._set_verbosity_is_detailed,
+                getter=presenter.get_verbosity_is_detailed,
+                setter=presenter.set_verbosity_is_detailed,
             ),
             preferences_grid_base.BooleanPreferenceControl(
                 label=guilabels.BRAILLE_SHOW_CONTEXT,
@@ -114,8 +114,8 @@ class BrailleVerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid)
             ),
             preferences_grid_base.BooleanPreferenceControl(
                 label=guilabels.BRAILLE_ABBREVIATED_ROLE_NAMES,
-                getter=presenter._get_use_abbreviated_rolenames,
-                setter=presenter._set_use_abbreviated_rolenames,
+                getter=presenter.get_use_abbreviated_rolenames,
+                setter=presenter.set_use_abbreviated_rolenames,
             ),
             preferences_grid_base.BooleanPreferenceControl(
                 label=guilabels.PRESENT_OBJECT_MNEMONICS,
@@ -364,7 +364,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
                     BrailleIndicator.DOT8.value,
                     BrailleIndicator.DOTS78.value,
                 ],
-                getter=presenter._get_link_indicator_as_int,
+                getter=presenter.get_link_indicator_as_int,
                 setter=presenter.set_link_indicator_from_int,
                 prefs_key=BrailleSettings.KEY_LINK_INDICATOR,
                 member_of=guilabels.BRAILLE_INDICATORS,
@@ -383,7 +383,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
                     BrailleIndicator.DOT8.value,
                     BrailleIndicator.DOTS78.value,
                 ],
-                getter=presenter._get_selector_indicator_as_int,
+                getter=presenter.get_selector_indicator_as_int,
                 setter=presenter.set_selector_indicator_from_int,
                 prefs_key=BrailleSettings.KEY_SELECTOR_INDICATOR,
                 member_of=guilabels.BRAILLE_INDICATORS,
@@ -402,7 +402,7 @@ class BrailleDisplaySettingsPreferencesGrid(preferences_grid_base.AutoPreference
                     BrailleIndicator.DOT8.value,
                     BrailleIndicator.DOTS78.value,
                 ],
-                getter=presenter._get_text_attributes_indicator_as_int,
+                getter=presenter.get_text_attributes_indicator_as_int,
                 setter=presenter.set_text_attributes_indicator_from_int,
                 prefs_key=BrailleSettings.KEY_TEXT_ATTRIBUTES_INDICATOR,
                 member_of=guilabels.BRAILLE_INDICATORS,
@@ -504,8 +504,8 @@ class BrailleFlashMessagesPreferencesGrid(preferences_grid_base.AutoPreferencesG
                 label=guilabels.BRAILLE_DURATION_SECS,
                 minimum=1,
                 maximum=100,
-                getter=presenter._get_flash_duration_seconds,
-                setter=presenter._set_flash_duration_seconds,
+                getter=presenter.get_flash_duration_seconds,
+                setter=presenter.set_flash_duration_seconds,
                 determine_sensitivity=self._flash_not_persistent,
             ),
         ]

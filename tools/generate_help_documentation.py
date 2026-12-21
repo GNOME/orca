@@ -839,14 +839,13 @@ class _FakeCommandOwner(types.SimpleNamespace):
         callbacks = {
             name: _unused_callback
             for name in methods
-            if name not in {"__init__", "get_available_voice_sets", "_voice_set_display_name"}
+            if name not in {"__init__", "get_available_voice_sets", "get_voice_set_display_name"}
         }
         super().__init__(
             **{
                 **callbacks,
                 **constants,
                 "GROUP_LABEL": group_label,
-                "_suspended": False,
             }
         )
         self._voice_set_id, self._voice_set_label = voice_set
@@ -856,7 +855,7 @@ class _FakeCommandOwner(types.SimpleNamespace):
 
         return [self._voice_set_id]
 
-    def _voice_set_display_name(self, set_id: str) -> str:
+    def get_voice_set_display_name(self, set_id: str) -> str:
         """Returns a display name for a fake voice set."""
 
         if set_id == self._voice_set_id:

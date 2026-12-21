@@ -142,6 +142,16 @@ class Script(script.Script):
 
     _commands_initialized: bool = False
 
+    def __init__(self, app: Atspi.Accessible) -> None:
+        self._chat = chat_presenter.Chat(self)
+        super().__init__(app)
+
+    @property
+    def chat(self) -> chat_presenter.Chat:
+        """Returns the chat support for this script."""
+
+        return self._chat
+
     def _register_builtin_extensions(self) -> None:
         """Registers built-in extensions with the extension loader."""
 
@@ -297,9 +307,9 @@ class Script(script.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        if self.run_find_command_on:
-            if self.run_find_command_on == new_focus:
-                self.run_find_command_on = None
+        if self._find_target:
+            if self._find_target == new_focus:
+                self._find_target = None
                 flat_review_finder.get_finder().find(self)
             return True
 

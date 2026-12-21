@@ -83,35 +83,38 @@ class RadioButtonWithActions(Gtk.RadioButton):
 class ListDetailPreferencesStackHelper:
     """Helper for managing list/detail preferences stack."""
 
-    def __init__(self) -> None:
-        self.stack: Gtk.Stack | None = None
-        self.categories_listbox: Gtk.ListBox | None = None
-        self.detail_listbox: Gtk.ListBox | None = None
-        self.disable_widgets: list[Gtk.Widget] = []
-        self.on_category_activated_callback: Callable[[Gtk.ListBoxRow], None] | None = None
+    def __init__(
+        self, stack: Gtk.Stack, on_category_activated: Callable[[Gtk.ListBoxRow], None]
+    ) -> None:
+        self._stack = stack
+        self._disable_widgets: list[Gtk.Widget] = []
+        self._on_category_activated = on_category_activated
+
+    def activate_category(self, row: Gtk.ListBoxRow) -> None:
+        """Shows the details for the given category."""
+
+        self._on_category_activated(row)
 
     def show_categories(self) -> None:
         """Switch to categories view and show registered widgets."""
 
-        if self.stack:
-            self.stack.set_visible_child_name("categories")
+        self._stack.set_visible_child_name("categories")
 
-        for widget in self.disable_widgets:
+        for widget in self._disable_widgets:
             widget.show()
 
     def show_detail(self) -> None:
         """Switch to detail view and hide registered widgets."""
 
-        if self.stack:
-            self.stack.set_visible_child_name("detail")
+        self._stack.set_visible_child_name("detail")
 
-        for widget in self.disable_widgets:
+        for widget in self._disable_widgets:
             widget.hide()
 
     def register_disable_widgets(self, *widgets: Gtk.Widget) -> None:
         """Register widgets that should be disabled when in detail view."""
 
-        self.disable_widgets.extend(widgets)
+        self._disable_widgets.extend(widgets)
 
 
 @dataclass
@@ -333,34 +336,33 @@ class PreferencesGridBase(Gtk.Grid):
     ) -> tuple[Gtk.Stack, Gtk.ListBox, Gtk.ListBox]:
         """Create a category-list stack with one shared detail list."""
 
-        helper = ListDetailPreferencesStackHelper()
-        self._list_detail_stack_helper = helper
-
-        helper.stack = Gtk.Stack()
-        helper.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
-
-        helper.categories_listbox = Gtk.ListBox()
-        helper.categories_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        helper.categories_listbox.connect("key-press-event", self._on_stack_categories_key_press)
-        helper.categories_listbox.connect("row-activated", self._on_stack_category_activated)
-        helper.on_category_activated_callback = on_category_activated
-        categories_scrolled = orca_gui_helpers.create_preferences_scrolled_window(
-            helper.categories_listbox
+        stack = Gtk.Stack()
+        self._list_detail_stack_helper = ListDetailPreferencesStackHelper(
+            stack, on_category_activated
         )
-        helper.stack.add_named(categories_scrolled, "categories")
+        stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
 
-        helper.detail_listbox = Gtk.ListBox()
-        helper.detail_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
-        helper.detail_listbox.connect("key-press-event", self._on_stack_detail_key_press)
+        categories_listbox = Gtk.ListBox()
+        categories_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        categories_listbox.connect("key-press-event", self._on_stack_categories_key_press)
+        categories_listbox.connect("row-activated", self._on_stack_category_activated)
+        categories_scrolled = orca_gui_helpers.create_preferences_scrolled_window(
+            categories_listbox
+        )
+        stack.add_named(categories_scrolled, "categories")
+
+        detail_listbox = Gtk.ListBox()
+        detail_listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        detail_listbox.connect("key-press-event", self._on_stack_detail_key_press)
         if on_detail_row_activated:
-            helper.detail_listbox.connect("row-activated", on_detail_row_activated)
-        detail_scrolled = orca_gui_helpers.create_preferences_scrolled_window(helper.detail_listbox)
-        helper.stack.add_named(detail_scrolled, "detail")
+            detail_listbox.connect("row-activated", on_detail_row_activated)
+        detail_scrolled = orca_gui_helpers.create_preferences_scrolled_window(detail_listbox)
+        stack.add_named(detail_scrolled, "detail")
 
-        helper.stack.set_hexpand(True)
-        helper.stack.set_vexpand(True)
-        helper.stack.set_visible_child_name("categories")
-        return (helper.stack, helper.categories_listbox, helper.detail_listbox)
+        stack.set_hexpand(True)
+        stack.set_vexpand(True)
+        stack.set_visible_child_name("categories")
+        return (stack, categories_listbox, detail_listbox)
 
     def _add_stack_category_row(
         self,
@@ -414,27 +416,18 @@ class PreferencesGridBase(Gtk.Grid):
     def _on_stack_category_activated(self, _listbox: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
         """Internal handler for category activation - delegates to callback."""
 
-        if (
-            self._list_detail_stack_helper
-            and self._list_detail_stack_helper.on_category_activated_callback
-        ):
-            self._list_detail_stack_helper.on_category_activated_callback(row)
+        if self._list_detail_stack_helper:
+            self._list_detail_stack_helper.activate_category(row)
 
-    def _on_stack_categories_key_press(self, _widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
+    def _on_stack_categories_key_press(self, listbox: Gtk.ListBox, event: Gdk.EventKey) -> bool:
         """Handle key press in categories page - Right arrow activates focused row."""
 
         if event.keyval == Gdk.KEY_Right:
-            # Get the focused row (selection mode is NONE, so get_selected_row won't work)
-            categories_listbox = (
-                self._list_detail_stack_helper.categories_listbox
-                if self._list_detail_stack_helper
-                else None
-            )
-            if categories_listbox:
-                focused_child = categories_listbox.get_focus_child()
-                if focused_child and isinstance(focused_child, Gtk.ListBoxRow):
-                    self._on_stack_category_activated(categories_listbox, focused_child)
-                    return True
+            # Selection mode is NONE, so get_selected_row() won't work.
+            row = listbox.get_focus_child()
+            if isinstance(row, Gtk.ListBoxRow):
+                self._on_stack_category_activated(listbox, row)
+                return True
         return False
 
     def _on_stack_detail_key_press(self, widget: Gtk.Widget, event: Gdk.EventKey) -> bool:

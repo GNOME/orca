@@ -129,14 +129,14 @@ class TestScriptManager:
             "orca.script_manager.AXUtilities.is_application_in_desktop",
             side_effect=lambda app: app is running,
         )
-        manager.app_scripts = {app: test_context.Mock() for app in (running, closed, default_only)}
-        manager.toolkit_scripts[closed] = {"Qt": test_context.Mock()}
-        manager.custom_scripts[closed] = {"terminal": test_context.Mock()}
+        manager._app_scripts = {app: test_context.Mock() for app in (running, closed, default_only)}
+        manager._toolkit_scripts[closed] = {"Qt": test_context.Mock()}
+        manager._custom_scripts[closed] = {"terminal": test_context.Mock()}
         manager.get_or_create_sleep_mode_script(closed)
 
         manager.reclaim_scripts()
 
-        assert list(manager.app_scripts) == [running]
-        assert closed not in manager.toolkit_scripts
-        assert closed not in manager.custom_scripts
+        assert list(manager._app_scripts) == [running]
+        assert closed not in manager._toolkit_scripts
+        assert closed not in manager._custom_scripts
         assert closed not in manager._sleep_mode_scripts

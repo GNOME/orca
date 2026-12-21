@@ -66,8 +66,8 @@ class TestAltGrModifierSupport:
         from orca.keybindings import KeyBinding
 
         kb = KeyBinding(keysymstring, modifiers)
-        kb.keyval = keyval
-        kb.keycode = keycode
+        kb._keyval = keyval
+        kb._keycode = keycode
         return kb
 
     def test_extra_altgr_prevents_match(self, test_context: OrcaTestContext) -> None:

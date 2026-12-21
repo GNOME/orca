@@ -210,7 +210,7 @@ def get_voice_set_commands(owner: SpeechManager) -> list[KeyboardCommand]:
             f"switch-voice-set-{set_id}",
             functools.partial(owner.activate_voice_set, set_id),
             owner.GROUP_LABEL,
-            cmdnames.SWITCH_VOICE_SET % owner._voice_set_display_name(set_id),  # pylint: disable=protected-access
+            cmdnames.SWITCH_VOICE_SET % owner.get_voice_set_display_name(set_id),
             desktop_keybinding=None,
             laptop_keybinding=None,
             transient=True,

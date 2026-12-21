@@ -478,15 +478,15 @@ class TestSystemInformationPresenter:
         from orca.system_information_presenter import SystemInformationPresenter
 
         presenter = SystemInformationPresenter()
-        original_format = presenter._get_date_format_string()
+        original_format = presenter.get_date_format_string()
         result = presenter.set_date_format(format_name)
 
         assert result == expected_success
 
         if expected_success:
-            assert presenter._get_date_format_string() == expected_value
+            assert presenter.get_date_format_string() == expected_value
         else:
-            assert presenter._get_date_format_string() == original_format
+            assert presenter.get_date_format_string() == original_format
 
     @pytest.mark.parametrize(
         "format_value,expected_name",
@@ -558,15 +558,15 @@ class TestSystemInformationPresenter:
         from orca.system_information_presenter import SystemInformationPresenter
 
         presenter = SystemInformationPresenter()
-        original_format = presenter._get_time_format_string()
+        original_format = presenter.get_time_format_string()
         result = presenter.set_time_format(format_name)
 
         assert result == expected_success
 
         if expected_success:
-            assert presenter._get_time_format_string() == expected_value
+            assert presenter.get_time_format_string() == expected_value
         else:
-            assert presenter._get_time_format_string() == original_format
+            assert presenter.get_time_format_string() == original_format
 
     def test_get_available_date_formats(self, test_context: OrcaTestContext) -> None:
         """Test SystemInformationPresenter.get_available_date_formats returns all format names."""

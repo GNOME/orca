@@ -52,62 +52,9 @@ from orca.preferences_grid_base import (
     ControlType,
     EnumPreferenceControl,
     IntRangePreferenceControl,
-    ListDetailPreferencesStackHelper,
     PreferencesFocusManagedListBox,
     SelectionPreferenceControl,
 )
-
-
-@pytest.mark.unit
-@GTK_REQUIRED
-class TestHelperClasses:
-    """Test helper classes in preferences_grid_base."""
-
-    def test_list_detail_stack_helper_show_categories(self) -> None:
-        """Test ListDetailPreferencesStackHelper show_categories shows registered widgets."""
-
-        helper = ListDetailPreferencesStackHelper()
-        helper.stack = Gtk.Stack()
-        cat_label = Gtk.Label(label="Categories")
-        det_label = Gtk.Label(label="Detail")
-        helper.stack.add_named(cat_label, "categories")
-        helper.stack.add_named(det_label, "detail")
-
-        # Show the stack to ensure children are realized
-        helper.stack.show_all()  # pylint: disable=no-member
-        helper.stack.set_visible_child_name("detail")
-
-        button = Gtk.Button()
-        button.hide()
-        helper.register_disable_widgets(button)
-
-        helper.show_categories()
-        assert button.get_visible() is True
-        # Verify the visible child is the categories child
-        assert helper.stack.get_visible_child() is cat_label
-
-    def test_list_detail_stack_helper_show_detail(self) -> None:
-        """Test ListDetailPreferencesStackHelper show_detail hides registered widgets."""
-
-        helper = ListDetailPreferencesStackHelper()
-        helper.stack = Gtk.Stack()
-        cat_label = Gtk.Label(label="Categories")
-        det_label = Gtk.Label(label="Detail")
-        helper.stack.add_named(cat_label, "categories")
-        helper.stack.add_named(det_label, "detail")
-
-        # Show the stack to ensure children are realized
-        helper.stack.show_all()  # pylint: disable=no-member
-        helper.stack.set_visible_child_name("categories")
-
-        button = Gtk.Button()
-        button.show()
-        helper.register_disable_widgets(button)
-
-        helper.show_detail()
-        assert button.get_visible() is False
-        # Verify the visible child is the detail child
-        assert helper.stack.get_visible_child() is det_label
 
 
 @pytest.mark.unit

@@ -121,7 +121,7 @@ class Script(default.Script):
     ) -> bool:
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
-        if self.run_find_command_on:
+        if self._find_target:
             return super().locus_of_focus_changed(
                 event, old_focus, new_focus, caret_offset=caret_offset
             )

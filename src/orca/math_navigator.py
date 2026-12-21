@@ -269,20 +269,9 @@ class MathNavigator(Extension):
 
         if script is None:
             return False
-        return self._execute_command(mathcat_command, script, event, notify_user=notify_user)
-
-    def _execute_command(
-        self,
-        mathcat_command: str,
-        script: default.Script,
-        event: input_event.InputEvent | None = None,
-        *,
-        notify_user: bool = True,
-    ) -> bool:
-        """Executes a MathCAT navigation command and presents the result."""
 
         tokens = [
-            "MATH NAVIGATOR: _execute_command:",
+            "MATH NAVIGATOR: execute_mathcat_command:",
             mathcat_command,
             ". Script:",
             script,

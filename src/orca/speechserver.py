@@ -27,6 +27,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
 
@@ -96,7 +97,7 @@ class VoiceFamily(dict[str, str | None]):
     MALE = "male"
     FEMALE = "female"
 
-    settings: ClassVar[dict[str, str | None]] = {
+    _DEFAULTS: ClassVar[dict[str, str | None]] = {
         NAME: None,
         GENDER: None,
         LANG: None,
@@ -108,11 +109,12 @@ class VoiceFamily(dict[str, str | None]):
         """Create and initialize VoiceFamily."""
         dict.__init__(self)
 
-        self.update(VoiceFamily.settings)
+        self.update(VoiceFamily._DEFAULTS)
         if props:
             self.update(props)
 
 
+@dataclass(eq=False, repr=False)
 class SayAllContext:
     """Contains information about the current state of a Say All operation."""
 
@@ -120,19 +122,15 @@ class SayAllContext:
     INTERRUPTED = 1
     COMPLETED = 2
 
-    def __init__(
-        self,
-        obj: Atspi.Accessible,
-        utterance: str,
-        start_offset: int = -1,
-        end_offset: int = -1,
-    ) -> None:
-        self.obj = obj
-        self.utterance = utterance
-        self.start_offset = start_offset
-        self.end_offset = end_offset
-        self.current_offset = start_offset
-        self.current_end_offset: int | None = None
+    obj: Atspi.Accessible
+    utterance: str
+    start_offset: int = -1
+    end_offset: int = -1
+    current_offset: int = field(init=False)
+    current_end_offset: int | None = field(init=False, default=None)
+
+    def __post_init__(self) -> None:
+        self.current_offset = self.start_offset
 
     def __str__(self) -> str:
         obj_string = debug.token_as_string(self.obj)

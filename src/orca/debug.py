@@ -27,6 +27,7 @@ import sys
 import threading
 import traceback
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TextIO
 
@@ -43,10 +44,11 @@ debugFile: TextIO | None = None
 # pylint: enable=invalid-name
 
 
+@dataclass(eq=False, repr=False)
 class _PrintingState(threading.local):
     """Tracks nested debug output per thread."""
 
-    active = False
+    active: bool = False
 
 
 _printing = _PrintingState()

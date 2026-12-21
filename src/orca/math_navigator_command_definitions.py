@@ -405,7 +405,7 @@ def get_commands(owner: MathNavigator) -> list[Command]:
         elif mathcat_command == "Copy":
             handler = owner.copy_to_clipboard
         else:
-            handler = partial(owner._execute_command, mathcat_command)  # pylint: disable=protected-access
+            handler = partial(owner.execute_mathcat_command, mathcat_command)
         binding = _keybinding(key, modifier_name)
         commands.append(
             KeyboardCommand(
@@ -434,7 +434,7 @@ def get_commands(owner: MathNavigator) -> list[Command]:
             commands.append(
                 KeyboardCommand(
                     f"math_{command_prefix.lower()}_{digit}",
-                    partial(owner._execute_command, f"{command_prefix}{digit}"),  # pylint: disable=protected-access
+                    partial(owner.execute_mathcat_command, f"{command_prefix}{digit}"),
                     owner.GROUP_LABEL,
                     description,
                     desktop_keybinding=binding,

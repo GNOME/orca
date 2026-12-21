@@ -87,9 +87,9 @@ def get_commands(owner: CaretNavigator) -> list[Command]:
     kb_shift_end = keybindings.KeyBinding("End", keybindings.SHIFT_MODIFIER_MASK)
     kb_shift_home = keybindings.KeyBinding("Home", keybindings.SHIFT_MODIFIER_MASK)
 
-    enabled = owner.get_is_enabled() and not owner._suspended  # pylint: disable=protected-access
+    toggle_enabled = not owner.is_suspended()
+    enabled = owner.get_is_enabled() and toggle_enabled
     selection_enabled = owner.get_selection_enabled() and enabled
-    toggle_enabled = not owner._suspended  # pylint: disable=protected-access
 
     return [
         KeyboardCommand(

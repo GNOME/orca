@@ -55,9 +55,9 @@ class ScriptManager:
 
     def __init__(self) -> None:
         debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Initializing", timestamp=True)
-        self.app_scripts: dict[Atspi.Accessible, default.Script] = {}
-        self.toolkit_scripts: dict[Atspi.Accessible | None, dict[str, default.Script]] = {}
-        self.custom_scripts: dict[Atspi.Accessible | None, dict[str, default.Script | None]] = {}
+        self._app_scripts: dict[Atspi.Accessible, default.Script] = {}
+        self._toolkit_scripts: dict[Atspi.Accessible | None, dict[str, default.Script]] = {}
+        self._custom_scripts: dict[Atspi.Accessible | None, dict[str, default.Script | None]] = {}
         self._sleep_mode_scripts: dict[Atspi.Accessible | None, sleepmode.Script] = {}
         self._default_script: default.Script | None = None
         self._active_script: default.Script | None = None
@@ -99,9 +99,9 @@ class ScriptManager:
         self._default_script = None
         self.set_active_script(None, "deactivate")
         focus_manager.get_manager().clear_caret_positions()
-        self.app_scripts = {}
-        self.toolkit_scripts = {}
-        self.custom_scripts = {}
+        self._app_scripts = {}
+        self._toolkit_scripts = {}
+        self._custom_scripts = {}
         self._active = False
         debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Deactivated", timestamp=True)
 
@@ -265,34 +265,34 @@ class ScriptManager:
 
         role_name = self._script_for_role(obj)
         if role_name:
-            custom_scripts = self.custom_scripts.get(app, {})
+            custom_scripts = self._custom_scripts.get(app, {})
             custom_script = custom_scripts.get(role_name)
             if not custom_script:
                 custom_script = self._new_named_script(app, role_name)
                 custom_scripts[role_name] = custom_script
-            self.custom_scripts[app] = custom_scripts
+            self._custom_scripts[app] = custom_scripts
 
         obj_toolkit = self._toolkit_for_object(obj)
         if obj_toolkit:
-            toolkit_scripts = self.toolkit_scripts.get(app, {})
+            toolkit_scripts = self._toolkit_scripts.get(app, {})
             toolkit_script = toolkit_scripts.get(obj_toolkit)
             if not toolkit_script:
                 tokens = ["SCRIPT MANAGER: Creating toolkit script for", app, obj, obj_toolkit]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 toolkit_script = self._create_script(app, obj)
                 toolkit_scripts[obj_toolkit] = toolkit_script
-            self.toolkit_scripts[app] = toolkit_scripts
+            self._toolkit_scripts[app] = toolkit_scripts
 
         try:
             if not app:
                 app_script = self.get_default_script()
-            elif app in self.app_scripts:
-                app_script = self.app_scripts[app]
+            elif app in self._app_scripts:
+                app_script = self._app_scripts[app]
             else:
                 tokens = ["SCRIPT MANAGER: Creating app script for", app]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 app_script = self._create_script(app, None)
-                self.app_scripts[app] = app_script
+                self._app_scripts[app] = app_script
         except (KeyError, AttributeError, ImportError) as error:
             tokens = ["EXCEPTION: Exception getting app script for", app, ":", error]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -389,13 +389,13 @@ class ScriptManager:
         msg = "SCRIPT MANAGER: Checking and cleaning up scripts."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
-        app_list = list(self.app_scripts.keys())
+        app_list = list(self._app_scripts.keys())
         for app in app_list:
             if AXUtilities.is_application_in_desktop(app):
                 continue
 
             try:
-                app_script = self.app_scripts.pop(app)
+                app_script = self._app_scripts.pop(app)
             except KeyError:
                 tokens = ["SCRIPT MANAGER:", app, "not found in app_scripts"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -409,10 +409,10 @@ class ScriptManager:
                 self._sleep_mode_scripts.pop(app)
 
             with contextlib.suppress(KeyError):
-                self.toolkit_scripts.pop(app)
+                self._toolkit_scripts.pop(app)
 
             with contextlib.suppress(KeyError):
-                self.custom_scripts.pop(app)
+                self._custom_scripts.pop(app)
 
 
 _manager: ScriptManager = ScriptManager()

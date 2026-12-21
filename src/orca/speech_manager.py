@@ -1833,7 +1833,7 @@ class SpeechManager(Extension):
         self._active_voice_set = name
         return True
 
-    def _voice_set_display_name(self, set_id: str) -> str:
+    def get_voice_set_display_name(self, set_id: str) -> str:
         """Returns the user-facing name for the given voice set."""
 
         if set_id == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1859,7 +1859,7 @@ class SpeechManager(Extension):
 
         if script is not None and notify_user:
             presentation_manager.get_manager().present_message(
-                self._voice_set_display_name(set_id), voice_type=VoiceType.DEFAULT
+                self.get_voice_set_display_name(set_id), voice_type=VoiceType.DEFAULT
             )
         return True
 
@@ -2192,7 +2192,7 @@ class SpeechManager(Extension):
     ) -> VoiceTypesPreferencesGrid:
         """Returns the GtkGrid containing the voice types preferences UI."""
 
-        return VoiceTypesPreferencesGrid(voices_grid)
+        return VoiceTypesPreferencesGrid(self, voices_grid)
 
 
 _manager: SpeechManager = SpeechManager()

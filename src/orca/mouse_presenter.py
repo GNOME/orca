@@ -409,7 +409,6 @@ class MousePresenter(Extension):
         self._windows: list[Wnck.Window] = []
         self._all_windows: list[Wnck.Window] = []
         self._handler_ids: dict[int, Wnck.Screen] = {}
-        self.in_mouse_event: bool = False
         self._event_queue: deque[Atspi.Event | tuple[Atspi.Accessible, int, int]] = deque()
         self._mouse_review_capable: bool = False
         self._use_atspi: bool = False
@@ -956,9 +955,7 @@ class MousePresenter(Extension):
         tokens = ["\nvvvvv PROCESS OBJECT EVENT", event.type, "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
-        self.in_mouse_event = True
         self._on_mouse_moved_deprecated(event)
-        self.in_mouse_event = False
 
         tokens = [
             "TOTAL PROCESSING TIME:",
@@ -990,9 +987,7 @@ class MousePresenter(Extension):
         tokens: list[str | float] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
-        self.in_mouse_event = True
         self._on_mouse_moved(obj, x, y)
-        self.in_mouse_event = False
 
         tokens = [
             "TOTAL PROCESSING TIME:",

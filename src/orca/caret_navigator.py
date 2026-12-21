@@ -428,6 +428,11 @@ class CaretNavigator(Extension):
         self.set_is_enabled(enabled)
         return True
 
+    def is_suspended(self) -> bool:
+        """Returns True if caret navigation commands are suspended."""
+
+        return self._suspended
+
     def suspend_commands(
         self, script: default.Script, *, suspended: bool, reason: str = ""
     ) -> None:

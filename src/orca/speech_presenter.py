@@ -1127,12 +1127,12 @@ class SpeechPresenter(Extension):
         )
         return True
 
-    def _get_verbosity_is_verbose(self) -> bool:
+    def get_verbosity_is_verbose(self) -> bool:
         """Returns True if verbosity level is VERBOSE, False if BRIEF."""
 
         return self.get_verbosity_level() == VerbosityLevel.VERBOSE.string_name
 
-    def _set_verbosity_from_bool(self, value: bool) -> bool:
+    def set_verbosity_from_bool(self, value: bool) -> bool:
         """Sets verbosity level to VERBOSE if True, BRIEF if False."""
 
         if value:

@@ -66,21 +66,26 @@ class LivePoliteness(enum.Enum):
     OFF = (2, "off")
 
     def __init__(self, priority: int, name_str: str) -> None:
-        self.priority = priority
-        self.name_str = name_str
+        self._priority = priority
+        self._name_str = name_str
+
+    def get_priority(self) -> int:
+        """Returns the queue priority of this politeness level."""
+
+        return self._priority
 
     def from_string(self, value: str | None) -> LivePoliteness:
         """Convert string to LivePoliteness enum."""
 
         for member in LivePoliteness:
-            if member.name_str == value:
+            if member.get_name() == value:
                 return member
         return LivePoliteness.OFF
 
-    def to_string(self) -> str:
+    def get_name(self) -> str:
         """Convert LivePoliteness enum to string."""
 
-        return self.name_str
+        return self._name_str
 
 
 class LiveRegionMessage:
@@ -93,29 +98,51 @@ class LiveRegionMessage:
         obj: Atspi.Accessible,
         timestamp: float | None = None,
     ) -> None:
-        self.text = text
-        self.politeness = politeness
-        self.obj = obj
-        self.timestamp = timestamp if timestamp is not None else time.time()
+        self._text = text
+        self._politeness = politeness
+        self._obj = obj
+        self._timestamp = timestamp if timestamp is not None else time.time()
+
+    @property
+    def text(self) -> str:
+        """Returns the text of the message."""
+
+        return self._text
+
+    @property
+    def timestamp(self) -> float:
+        """Returns the time the message was created."""
+
+        return self._timestamp
+
+    def get_object(self) -> Atspi.Accessible:
+        """Returns the live region associated with the message."""
+
+        return self._obj
+
+    def get_priority(self) -> int:
+        """Returns the priority of the message in the queue."""
+
+        return self._politeness.get_priority()
 
     def __lt__(self, other: LiveRegionMessage) -> bool:
         """Compare messages for priority queue ordering."""
 
         # ASSERTIVE=0 before POLITE=1
-        if self.politeness.priority != other.politeness.priority:
-            return self.politeness.priority < other.politeness.priority
+        if self._politeness != other._politeness:
+            return self._politeness.get_priority() < other._politeness.get_priority()
 
         # Older before newer
-        return self.timestamp < other.timestamp
+        return self._timestamp < other._timestamp
 
     def is_duplicate_of(self, other: LiveRegionMessage | None) -> bool:
         """Check if this message is a duplicate of another based on text and time."""
 
         if other is None:
             return False
-        if self.text != other.text:
+        if self._text != other.text:
             return False
-        time_delta = self.timestamp - other.timestamp
+        time_delta = self._timestamp - other.timestamp
         return time_delta <= 0.25
 
 
@@ -165,7 +192,8 @@ class LiveRegionMessageQueue:
     def purge_by_priority(self, priority: LivePoliteness) -> None:
         """Purge items from the queue that have a lower than or equal priority to priority."""
 
-        self._heap = [msg for msg in self._heap if msg.politeness.priority < priority.priority]
+        threshold = priority.get_priority()
+        self._heap = [msg for msg in self._heap if msg.get_priority() < threshold]
         heapq.heapify(self._heap)
 
     def __len__(self) -> int:
@@ -198,9 +226,9 @@ class LiveRegionPresenter(Extension):
     GROUP_LABEL = guilabels.KB_GROUP_LIVE_REGIONS
 
     def __init__(self) -> None:
-        self.msg_queue = LiveRegionMessageQueue(max_size=self.QUEUE_SIZE)
+        self._msg_queue = LiveRegionMessageQueue(max_size=self.QUEUE_SIZE)
 
-        self.msg_cache: list[str] = []
+        self._msg_cache: list[str] = []
         self._politeness_overrides: dict[int, LivePoliteness] = {}
         self._restore_overrides: dict[int, LivePoliteness] = {}
 
@@ -309,7 +337,7 @@ class LiveRegionPresenter(Extension):
         """Queues text for presentation unless it duplicates the previous message."""
 
         if politeness == LivePoliteness.ASSERTIVE:
-            self.msg_queue.purge_by_priority(LivePoliteness.POLITE)
+            self._msg_queue.purge_by_priority(LivePoliteness.POLITE)
 
         message = LiveRegionMessage(text=text, politeness=politeness, obj=obj)
 
@@ -321,10 +349,10 @@ class LiveRegionPresenter(Extension):
 
         self._last_presented_message = message
 
-        if len(self.msg_queue) == 0:
+        if len(self._msg_queue) == 0:
             GLib.timeout_add(100, self._pump_messages)
 
-        self.msg_queue.enqueue(message)
+        self._msg_queue.enqueue(message)
 
     def is_presentable_live_region_event(self, script: default.Script, event: Atspi.Event) -> bool:
         """Returns whether the given event is a presentable live region event."""
@@ -376,31 +404,32 @@ class LiveRegionPresenter(Extension):
     def _pump_messages(self) -> bool:
         """Presents queued messages."""
 
-        if len(self.msg_queue) > 0:
+        if len(self._msg_queue) > 0:
             debug.print_message(debug.LEVEL_INFO, "\nvvvvv PRESENT LIVE REGION MESSAGE vvvvv")
-            self.msg_queue.purge_by_keep_alive()
-            message = self.msg_queue.dequeue()
+            self._msg_queue.purge_by_keep_alive()
+            message = self._msg_queue.dequeue()
             if message is None:
                 return False
 
+            text = message.text
             if self._monitoring:
-                presentation_manager.get_manager().present_message(message.text)
+                presentation_manager.get_manager().present_message(text)
             else:
                 msg = "INFO: Not presenting message because monitoring is off"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
-            self._cache_message(message.text)
+            self._cache_message(text)
 
         # We still want to maintain our queue if we are not monitoring.
         if not self._monitoring:
-            self.msg_queue.purge_by_keep_alive()
+            self._msg_queue.purge_by_keep_alive()
 
-        tokens = ["LIVE REGIONS: messages in queue:", len(self.msg_queue)]
+        tokens = ["LIVE REGIONS: messages in queue:", len(self._msg_queue)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         debug.print_message(debug.LEVEL_INFO, "^^^^^ PRESENT LIVE REGION MESSAGE ^^^^^\n")
-        return len(self.msg_queue) > 0
+        return len(self._msg_queue) > 0
 
-    def _advance_politeness_level(
+    def advance_politeness_level(
         self,
         _script: default.Script,
         _event: input_event.InputEvent,
@@ -455,7 +484,7 @@ class LiveRegionPresenter(Extension):
             )
             return False
 
-        obj = self._last_presented_message.obj
+        obj = self._last_presented_message.get_object()
         script.utilities.set_caret_position(obj, 0, reason=CaretSetReason.LIVE_REGION_NAVIGATION)
         presentation_manager.get_manager().present_contents(
             script.utilities.get_object_contents_at_offset(obj, 0),
@@ -483,14 +512,14 @@ class LiveRegionPresenter(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        if not self.msg_cache:
+        if not self._msg_cache:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_NO_MESSAGES)
             return True
 
-        oldest_index = -len(self.msg_cache)
+        oldest_index = -len(self._msg_cache)
         if self._current_index == oldest_index:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_LIST_TOP)
-            message = self.msg_cache[oldest_index]
+            message = self._msg_cache[oldest_index]
             presentation_manager.get_manager().present_message(message)
             return True
 
@@ -499,7 +528,7 @@ class LiveRegionPresenter(Extension):
         else:
             self._current_index -= 1
 
-        message = self.msg_cache[self._current_index]
+        message = self._msg_cache[self._current_index]
         presentation_manager.get_manager().present_message(message)
         return True
 
@@ -524,14 +553,14 @@ class LiveRegionPresenter(Extension):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        if not self.msg_cache:
+        if not self._msg_cache:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_NO_MESSAGES)
             return True
 
-        oldest_index = -len(self.msg_cache)
+        oldest_index = -len(self._msg_cache)
         if self._current_index == -1:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_LIST_BOTTOM)
-            message = self.msg_cache[-1]
+            message = self._msg_cache[-1]
             presentation_manager.get_manager().present_message(message)
             return True
 
@@ -542,7 +571,7 @@ class LiveRegionPresenter(Extension):
         else:
             self._current_index += 1
 
-        message = self.msg_cache[self._current_index]
+        message = self._msg_cache[self._current_index]
         presentation_manager.get_manager().present_message(message)
         return True
 
@@ -633,7 +662,7 @@ class LiveRegionPresenter(Extension):
         # change all live region politeness on page to LivePoliteness.OFF.
         if self._monitoring:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_ALL_OFF)
-            self.msg_queue.clear()
+            self._msg_queue.clear()
 
             self._restore_overrides = copy.copy(self._politeness_overrides)
             for override in self._politeness_overrides:
@@ -700,14 +729,14 @@ class LiveRegionPresenter(Extension):
     def flush_messages(self) -> None:
         """Flushes the message queue."""
 
-        self.msg_queue.clear()
+        self._msg_queue.clear()
 
     def _cache_message(self, utts: str) -> None:
         """Cache a message in our cache list of length QUEUE_SIZE"""
 
-        self.msg_cache.append(utts)
-        if len(self.msg_cache) > self.QUEUE_SIZE:
-            self.msg_cache.pop(0)
+        self._msg_cache.append(utts)
+        if len(self._msg_cache) > self.QUEUE_SIZE:
+            self._msg_cache.pop(0)
 
     def _get_live_event_type(self, obj: Atspi.Accessible) -> LivePoliteness:
         """Returns the live politeness setting for a given object."""

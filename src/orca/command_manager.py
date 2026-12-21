@@ -46,7 +46,6 @@ from . import (
     debug,
     gsettings_registry,
     keybindings,
-    keymap,
     messages,
     orca_modifier_manager,
 )
@@ -532,16 +531,18 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         if kb is None:
             return
 
-        if not kb.keycode:
-            kb.keyval, kb.keycode = keymap.get_keymap().get_keycodes(kb.keysymstring)
+        keycode = kb.keycode
+        if not keycode:
+            kb.resolve_keycodes()
+            keycode = kb.keycode
+        keyval = kb.keyval
+        if keyval not in self._commands_by_keyval:
+            self._commands_by_keyval[keyval] = []
+        self._commands_by_keyval[keyval].append(cmd)
 
-        if kb.keyval not in self._commands_by_keyval:
-            self._commands_by_keyval[kb.keyval] = []
-        self._commands_by_keyval[kb.keyval].append(cmd)
-
-        if kb.keycode not in self._commands_by_keycode:
-            self._commands_by_keycode[kb.keycode] = []
-        self._commands_by_keycode[kb.keycode].append(cmd)
+        if keycode not in self._commands_by_keycode:
+            self._commands_by_keycode[keycode] = []
+        self._commands_by_keycode[keycode].append(cmd)
 
     def _remove_from_key_index(self, cmd: KeyboardCommand) -> None:
         """Removes a command from the key indexes."""
@@ -550,13 +551,14 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         if kb is None:
             return
 
-        if kb.keyval in self._commands_by_keyval:
+        keyval, keycode = kb.keyval, kb.keycode
+        if keyval in self._commands_by_keyval:
             with contextlib.suppress(ValueError):
-                self._commands_by_keyval[kb.keyval].remove(cmd)
+                self._commands_by_keyval[keyval].remove(cmd)
 
-        if kb.keycode in self._commands_by_keycode:
+        if keycode in self._commands_by_keycode:
             with contextlib.suppress(ValueError):
-                self._commands_by_keycode[kb.keycode].remove(cmd)
+                self._commands_by_keycode[keycode].remove(cmd)
 
     def _is_user_extension_command(self, cmd: KeyboardCommand) -> bool:
         """Returns True if cmd belongs to a user extension."""

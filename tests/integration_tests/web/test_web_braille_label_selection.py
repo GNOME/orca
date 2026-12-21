@@ -34,13 +34,18 @@ if TYPE_CHECKING:
 
 
 @pytest.mark.native_app
-def test_selection_mask_contracted_label(web_labelled_braille: BrowserSession) -> None:
-    """Keep selection markers aligned after a contracted input label."""
+@pytest.mark.parametrize("contracted", [True, False])
+@pytest.mark.parametrize("show_eol", [True, False])
+def test_selection_mask_after_label(
+    web_labelled_braille: BrowserSession, contracted: bool, show_eol: bool
+) -> None:
+    """Marks the selected text after the label in contracted and uncontracted braille."""
 
     session = web_labelled_braille
     helpers.reset_web_state(session)
     session.orca.set("BraillePresenter", "DisplayAncestors", False)
-    session.orca.set("BraillePresenter", "ContractedBrailleIsEnabled", True)
+    session.orca.set("BraillePresenter", "ContractedBrailleIsEnabled", contracted)
+    session.orca.set("BraillePresenter", "EndOfLineIndicatorIsEnabled", show_eol)
     session.orca.set("BraillePresenter", "ContractionTable", "en-ueb-g2")
     session.orca.set("BraillePresenter", "ComputerBrailleAtCursorIsEnabled", False)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
@@ -54,6 +59,12 @@ def test_selection_mask_contracted_label(web_labelled_braille: BrowserSession) -
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["e", "selected"]
-    full = ',"n3 & ! p}son is gd $l'
-    mask = "\x00" * 5 + "\xc0" * 3 + "\x00" * (len(full) - 8)
-    assert brailled[-1] == helpers.BrailleLine(9, full, full, mask)
+    eol = " $l" if show_eol else " "
+    if contracted:
+        full = ',"n3 & ! p}son is gd' + eol
+        mask = "\x00" * 5 + "\xc0" * 3 + "\x00" * (len(full) - 8)
+        assert brailled[-1] == helpers.BrailleLine(9, full, full, mask)
+    else:
+        full = "Name: and the person is good" + eol
+        mask = "\x00" * 6 + "\xc0" * 7 + "\x00" * (len(full) - 13)
+        assert brailled[-1] == helpers.BrailleLine(14, full, full, mask)

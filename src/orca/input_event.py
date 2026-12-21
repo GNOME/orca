@@ -76,9 +76,21 @@ class InputEvent:
     def __init__(self, event_type: str) -> None:
         """Creates a new KEYBOARD_EVENT, BRAILLE_EVENT, or MOUSE_BUTTON_EVENT."""
 
-        self.type: str = event_type
-        self.time: float = time.time()
+        self._type: str = event_type
+        self._time: float = time.time()
         self._click_count: int = 0
+
+    @property
+    def time(self) -> float:
+        """Returns the time this event was created."""
+
+        return self._time
+
+    @property
+    def type(self) -> str:
+        """Returns the event type."""
+
+        return self._type
 
     def get_click_count(self) -> int:
         """Return the count of the number of clicks a user has made."""
@@ -94,12 +106,12 @@ class InputEvent:
         """Returns True if this event came soon enough after earlier_event to add to its clicks."""
 
         timeout = 0.05 if dbus_service.get_testing_secret() else 0.5
-        return self.time - earlier_event.time <= timeout
+        return self._time - earlier_event.time <= timeout
 
     def as_single_line_string(self) -> str:
         """Returns a single-line string representation of this event."""
 
-        return f"{self.type}"
+        return f"{self._type}"
 
 
 class KeyboardEvent(InputEvent):
@@ -380,17 +392,17 @@ class KeyboardEvent(InputEvent):
 
         super().__init__(KEYBOARD_EVENT)
         self._initialize_key_sets()
-        self.id: int = keysym
-        self.type: Atspi.EventType = (
+        self._id: int = keysym
+        self._type: Atspi.EventType = (
             Atspi.EventType.KEY_PRESSED_EVENT if pressed else Atspi.EventType.KEY_RELEASED_EVENT
         )
-        self.hw_code: int = keycode
+        self._hw_code: int = keycode
         self._text: str = text
-        self.modifiers: int = modifiers & Gdk.ModifierType.MODIFIER_MASK  # pylint: disable=no-member
+        self._modifiers: int = modifiers & Gdk.ModifierType.MODIFIER_MASK  # pylint: disable=no-member
         if modifiers & (1 << Atspi.ModifierType.NUMLOCK):
-            self.modifiers |= 1 << Atspi.ModifierType.NUMLOCK
-        self.keyval_name: str = Gdk.keyval_name(keysym) or ""
-        self.timestamp: float = time.time()
+            self._modifiers |= 1 << Atspi.ModifierType.NUMLOCK
+        self._keyval_name: str = Gdk.keyval_name(keysym) or ""
+        self._timestamp: float = time.time()
         self._script: default.Script | None = None
         self._window: Atspi.Accessible | None = None
         self._obj: Atspi.Accessible | None = None
@@ -400,52 +412,82 @@ class KeyboardEvent(InputEvent):
         # Some implementors don't include numlock in the modifiers. Unfortunately,
         # trying to heuristically hack around this just by looking at the event
         # is not reliable. Ditto regarding asking Gdk for the numlock state.
-        if self._is_keypad_key() and self.modifiers & (1 << Atspi.ModifierType.NUMLOCK):
+        if self._is_keypad_key() and self._modifiers & (1 << Atspi.ModifierType.NUMLOCK):
             self._is_kp_with_numlock = True
 
         modifier_manager = orca_modifier_manager.get_manager()
-        key_name = self.keyval_name
-        if self.id == Gdk.KEY_KP_0 and self.modifiers & keybindings.SHIFT_MODIFIER_MASK:
+        key_name = self._keyval_name
+        if self._id == Gdk.KEY_KP_0 and self._modifiers & keybindings.SHIFT_MODIFIER_MASK:
             key_name = "KP_Insert"
         self._is_orca_modifier = modifier_manager.update_pressed_state(
             keycode, key_name, pressed=pressed
         )
         if modifier_manager.get_pressed_state():
-            self.modifiers |= keybindings.ORCA_MODIFIER_MASK
+            self._modifiers |= keybindings.ORCA_MODIFIER_MASK
 
     # pylint:enable=too-many-arguments
     # pylint:enable=too-many-positional-arguments
+
+    @property
+    def type(self) -> Atspi.EventType:
+        """Returns the key press or release event type."""
+
+        return self._type
+
+    @property
+    def id(self) -> int:
+        """Returns the keysym."""
+
+        return self._id
+
+    @property
+    def hw_code(self) -> int:
+        """Returns the hardware keycode."""
+
+        return self._hw_code
+
+    @property
+    def modifiers(self) -> int:
+        """Returns the active modifiers."""
+
+        return self._modifiers
+
+    @property
+    def keyval_name(self) -> str:
+        """Returns the name of the keysym."""
+
+        return self._keyval_name
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, KeyboardEvent):
             return False
 
-        if self.type == other.type and self.hw_code == other.hw_code:
-            return self.timestamp == other.timestamp
+        if self._type == other._type and self._hw_code == other._hw_code:
+            return self._timestamp == other._timestamp
 
         return False
 
     def __hash__(self) -> int:
-        return hash((self.type, self.hw_code, self.timestamp))
+        return hash((self._type, self._hw_code, self._timestamp))
 
     def __str__(self) -> str:
         if self.should_obscure():
             keyid = hw_code = modifiers = text = keyval_name = "*"
         else:
-            keyid = str(self.id)
-            hw_code = str(self.hw_code)
-            modifiers = str(self.modifiers)
-            keyval_name = self.keyval_name
+            keyid = str(self._id)
+            hw_code = str(self._hw_code)
+            modifiers = str(self._modifiers)
+            keyval_name = self._keyval_name
             text = self._text
 
         return (
-            f"KEYBOARD_EVENT:  type={self.type.value_name.upper()}\n"
+            f"KEYBOARD_EVENT:  type={self._type.value_name.upper()}\n"
             f"                 id={keyid}\n"
             f"                 hw_code={hw_code}\n"
             f"                 modifiers={modifiers}\n"
             f"                 text='{text}'\n"
             f"                 keyval_name='{keyval_name}'\n"
-            f"                 timestamp={self.timestamp}\n"
+            f"                 timestamp={self._timestamp}\n"
             f"                 clickCount={self._click_count}"
         )
 
@@ -456,16 +498,17 @@ class KeyboardEvent(InputEvent):
             return "(obscured)"
 
         return (
-            f"'{self.keyval_name}' ({self.hw_code}) mods: {self.modifiers} {self.type.value_nick}"
+            f"'{self._keyval_name}' ({self._hw_code}) "
+            f"mods: {self._modifiers} {self._type.value_nick}"
         )
 
     def is_alt_control_or_orca_modified(self) -> bool:
         """Return True if this key is Alt, Control, or Orca modified."""
 
         return bool(
-            self.modifiers & keybindings.CTRL_MODIFIER_MASK
-            or self.modifiers & keybindings.ALT_MODIFIER_MASK
-            or self.modifiers & keybindings.ORCA_MODIFIER_MASK,
+            self._modifiers & keybindings.CTRL_MODIFIER_MASK
+            or self._modifiers & keybindings.ALT_MODIFIER_MASK
+            or self._modifiers & keybindings.ORCA_MODIFIER_MASK,
         )
 
     def should_obscure(self) -> bool:
@@ -482,12 +525,12 @@ class KeyboardEvent(InputEvent):
     def is_navigation_key(self) -> bool:
         """Return True if this is a navigation key."""
 
-        return self.id in self._NAVIGATION_KEYS
+        return self._id in self._NAVIGATION_KEYS
 
     def is_action_key(self) -> bool:
         """Return True if this is an action key."""
 
-        return self.id in self._ACTION_KEYS
+        return self._id in self._ACTION_KEYS
 
     def is_alphabetic_key(self) -> bool:
         """Return True if this is an alphabetic key."""
@@ -501,7 +544,7 @@ class KeyboardEvent(InputEvent):
     def is_diacritical_key(self) -> bool:
         """Return True if this is a non-spacing diacritical key."""
 
-        if self.id in self._DIACRITICAL_KEYS:
+        if self._id in self._DIACRITICAL_KEYS:
             return True
 
         name = self.get_key_name()
@@ -516,7 +559,7 @@ class KeyboardEvent(InputEvent):
     def is_function_key(self) -> bool:
         """Return True if this is a function key."""
 
-        return self.id in self._FUNCTION_KEYS
+        return self._id in self._FUNCTION_KEYS
 
     def is_locking_key(self) -> bool:
         """Return True if this is a locking key."""
@@ -524,17 +567,17 @@ class KeyboardEvent(InputEvent):
         if self.is_orca_modifier():
             return self._click_count == 2
 
-        return self.id in self._LOCKING_KEYS
+        return self._id in self._LOCKING_KEYS
 
     def is_modifier_key(self) -> bool:
         """Return True if this is a modifier key."""
 
-        return self.id in self._MODIFIER_KEYS or self.is_orca_modifier()
+        return self._id in self._MODIFIER_KEYS or self.is_orca_modifier()
 
     def is_numeric_key(self) -> bool:
         """Return True if this is a numeric key."""
 
-        return self.id in self._NUMERIC_KEYS
+        return self._id in self._NUMERIC_KEYS
 
     def is_orca_modifier(self) -> bool:
         """Return True if this is the Orca modifier key."""
@@ -547,14 +590,14 @@ class KeyboardEvent(InputEvent):
         if self.is_orca_modifier():
             return False
 
-        return bool(self.modifiers & keybindings.ORCA_MODIFIER_MASK)
+        return bool(self._modifiers & keybindings.ORCA_MODIFIER_MASK)
 
     def _is_keypad_key(self) -> bool:
         """Return True if this is a keypad key based on keyval name or hardware keycode."""
 
-        if self.keyval_name.startswith("KP"):
+        if self._keyval_name.startswith("KP"):
             return True
-        return self.hw_code in self._KEYPAD_KEYCODES
+        return self._hw_code in self._KEYPAD_KEYCODES
 
     def is_keypad_key_with_numlock_on(self) -> bool:
         """Return True if this is a key pad key with numlock on."""
@@ -573,17 +616,17 @@ class KeyboardEvent(InputEvent):
     def is_pressed_key(self) -> bool:
         """Returns True if the key is pressed"""
 
-        return self.type == Atspi.EventType.KEY_PRESSED_EVENT
+        return self._type == Atspi.EventType.KEY_PRESSED_EVENT
 
     def is_punctuation_key(self) -> bool:
         """Return True if this is a punctuation key."""
 
-        return self.id in self._PUNCTUATION_KEYS
+        return self._id in self._PUNCTUATION_KEYS
 
     def is_space(self) -> bool:
         """Return True if this is the space key."""
 
-        return self.id == Gdk.KEY_space
+        return self._id == Gdk.KEY_space
 
     def get_locking_state(self) -> bool | None:
         """Returns True if the event locked a locking key, False if the event unlocked it, and None
@@ -592,16 +635,16 @@ class KeyboardEvent(InputEvent):
         if not self.is_locking_key():
             return None
 
-        if self.id == Gdk.KEY_Caps_Lock:
+        if self._id == Gdk.KEY_Caps_Lock:
             mod = Atspi.ModifierType.SHIFTLOCK
-        elif self.id == Gdk.KEY_Shift_Lock:
+        elif self._id == Gdk.KEY_Shift_Lock:
             mod = Atspi.ModifierType.SHIFT
-        elif self.id == Gdk.KEY_Num_Lock:
+        elif self._id == Gdk.KEY_Num_Lock:
             mod = Atspi.ModifierType.NUMLOCK
         else:
             return None
 
-        return not self.modifiers & (1 << mod)
+        return not self._modifiers & (1 << mod)
 
     def get_locking_state_string(self) -> str:
         """Returns the string reflecting the locking state."""
@@ -621,17 +664,17 @@ class KeyboardEvent(InputEvent):
         if self._text.strip() and self._text.isprintable():
             return self._text
 
-        name = keynames.get_key_name(self.keyval_name)
+        name = keynames.get_key_name(self._keyval_name)
         if name is not None:
             return name
 
-        unicode_codepoint = Gdk.keyval_to_unicode(self.id)
+        unicode_codepoint = Gdk.keyval_to_unicode(self._id)
         if unicode_codepoint:
             char = chr(unicode_codepoint)
             if char.isprintable():
                 return char
 
-        return self.keyval_name
+        return self._keyval_name
 
     def get_object(self) -> Atspi.Accessible | None:
         """Returns the object believed to be associated with this key event."""
@@ -689,13 +732,13 @@ class KeyboardEvent(InputEvent):
         start_time = time.time()
         should_obscure = self.should_obscure()
         if not should_obscure:
-            data = f"'{self.keyval_name}' ({self.hw_code})"
+            data = f"'{self._keyval_name}' ({self._hw_code})"
         else:
             data = "(obscured)"
 
         debug.print_tokens(debug.LEVEL_INFO, ["\n", self])
 
-        tokens = ["\nvvvvv PROCESS", self.type.value_name.upper(), ":", data, "vvvvv"]
+        tokens = ["\nvvvvv PROCESS", self._type.value_name.upper(), ":", data, "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         tokens = ["SCRIPT:", self._script]
@@ -738,7 +781,7 @@ class KeyboardEvent(InputEvent):
             if self._click_count == 2:
                 orca_modifier_manager.get_manager().toggle_modifier(self)
 
-        if self.is_pressed_key() and self.keyval_name == "Num_Lock":
+        if self.is_pressed_key() and self._keyval_name == "Num_Lock":
             numlock_on = self.get_locking_state()
             if numlock_on is not None:
                 command_manager.get_manager().handle_numlock_toggled(numlock_on)
@@ -753,15 +796,15 @@ class KeyboardEvent(InputEvent):
         tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        tokens = ["^^^^^ PROCESS", self.type.value_name.upper(), ":", data, "^^^^^\n"]
+        tokens = ["^^^^^ PROCESS", self._type.value_name.upper(), ":", data, "^^^^^\n"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
     def _handle(self) -> bool:
         """Handles this event after the keyboard callback returns. Runs only once."""
 
         start_time = time.time()
-        data = f"'{self.keyval_name}' ({self.hw_code})"
-        tokens = ["\nvvvvv HANDLE", self.type.value_name.upper(), ":", data, "vvvvv"]
+        data = f"'{self._keyval_name}' ({self._hw_code})"
+        tokens = ["\nvvvvv HANDLE", self._type.value_name.upper(), ":", data, "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         if self._handler:
@@ -774,7 +817,7 @@ class KeyboardEvent(InputEvent):
         tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        tokens = ["^^^^^ HANDLE", self.type.value_name.upper(), ":", data, "^^^^^\n"]
+        tokens = ["^^^^^ HANDLE", self._type.value_name.upper(), ":", data, "^^^^^\n"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         return False
@@ -785,16 +828,22 @@ class BrailleEvent(InputEvent):
 
     def __init__(self, event: dict[str, int]) -> None:
         super().__init__(BRAILLE_EVENT)
-        self.event: dict[str, int] = event
+        self._event: dict[str, int] = event
         self._script: default.Script | None = script_manager.get_manager().get_active_script()
 
+    @property
+    def event(self) -> dict[str, int]:
+        """Returns the BrlAPI event."""
+
+        return self._event
+
     def __str__(self) -> str:
-        return f"{self.type.upper()} {self.event}"
+        return f"{self._type.upper()} {self._event}"
 
     def get_command(self) -> BrailleCommand | None:
         """Returns the BrailleCommand associated with this event."""
 
-        braille_key: int = self.event["command"]
+        braille_key: int = self._event["command"]
         command = command_manager.get_manager().get_command_for_braille_event(braille_key)
         tokens = ["BRAILLE EVENT: Command for braille key", braille_key, "is", command]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -863,41 +912,65 @@ class MouseButtonEvent(InputEvent):
 
     def __init__(self, event: Atspi.Event) -> None:
         super().__init__(MOUSE_BUTTON_EVENT)
-        self.x = event.detail1
-        self.y = event.detail2
-        self.pressed = event.type.endswith("p")
-        self.button = event.type[len("mouse:button:") : -1]
+        self._x = event.detail1
+        self._y = event.detail2
+        self._pressed = event.type.endswith("p")
+        self._button = event.type[len("mouse:button:") : -1]
         self._script = script_manager.get_manager().get_active_script()
-        self.window = focus_manager.get_manager().get_active_window()
-        self.app = None
+        self._window = focus_manager.get_manager().get_active_window()
+        self._app = None
 
-        if self.pressed:
+        if self._pressed:
             self._validate_coordinates()
 
         if not self._script:
             return
 
-        if not AXUtilities.can_be_active_window(self.window):
-            self.window = AXUtilities.find_active_window()
+        if not AXUtilities.can_be_active_window(self._window):
+            self._window = AXUtilities.find_active_window()
 
-        if not self.window:
+        if not self._window:
             return
 
-        self.app = AXUtilities.get_application(self.window)
+        self._app = AXUtilities.get_application(self._window)
+
+    @property
+    def button(self) -> str:
+        """Returns the mouse button number."""
+
+        return self._button
+
+    @property
+    def pressed(self) -> bool:
+        """Returns True for a button press."""
+
+        return self._pressed
+
+    @property
+    def app(self) -> Atspi.Accessible | None:
+        """Returns the application receiving the mouse event."""
+
+        return self._app
+
+    @property
+    def window(self) -> Atspi.Accessible | None:
+        """Returns the window receiving the mouse event."""
+
+        return self._window
 
     def _validate_coordinates(self) -> None:
         if not self._pointer:
             return
 
         x, y = self._pointer.get_position()[1:]
-        if math.sqrt((self.x - x) ** 2 + (self.y - y) ** 2) < 25:
+        if math.sqrt((self._x - x) ** 2 + (self._y - y) ** 2) < 25:
             return
 
         tokens = [
             "WARNING: Event coordinates (",
-            self.x,
+            self._x,
             ",",
-            self.y,
+            self._y,
             ") may be bogus. Updating to (",
             x,
             ",",
@@ -905,7 +978,7 @@ class MouseButtonEvent(InputEvent):
             ")",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        self.x, self.y = x, y
+        self._x, self._y = x, y
 
 
 class RemoteControllerEvent(InputEvent):

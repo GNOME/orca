@@ -1062,7 +1062,7 @@ class Region:
                 tokens = ["BRAILLE: Contracting '", string, "' with table", self._contraction_table]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-            self.string, self._in_position, self._out_position, self.cursor_offset = (
+            self._string, self._in_position, self._out_position, self._cursor_offset = (
                 self._contract_line(
                     self._raw_line, cursor_offset, expand_on_cursor=self._expand_on_cursor
                 )
@@ -1087,11 +1087,28 @@ class Region:
                     ]
                     debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
-            self.string = self._raw_line
-            self.cursor_offset = cursor_offset
+            self._string = self._raw_line
+            self._cursor_offset = cursor_offset
+
+    @property
+    def string(self) -> str:
+        """Returns the text displayed by this region."""
+
+        return self._string
+
+    @property
+    def cursor_offset(self) -> int:
+        """Returns the cursor offset in this region."""
+
+        return self._cursor_offset
+
+    def set_cursor_offset(self, offset: int) -> None:
+        """Sets the cursor offset in this region."""
+
+        self._cursor_offset = offset
 
     def __str__(self) -> str:
-        return f"REGION: '{self.string}', cursor offset:{self.cursor_offset}"
+        return f"REGION: '{self._string}', cursor offset:{self._cursor_offset}"
 
     def get_zone(self) -> Zone | None:
         """Returns the flat review zone associated with this region, if any."""
@@ -1107,7 +1124,7 @@ class Region:
     def get_attribute_mask(self) -> str:
         """Return the attrOr mask for this region."""
 
-        return "\x00" * len(self.string)
+        return "\x00" * len(self._string)
 
     def reposition_cursor(self) -> bool:
         """Recompute contracted text and cursor mapping after caret movement."""
@@ -1115,9 +1132,9 @@ class Region:
         if not self._contracted:
             return False
 
-        self.string, self._in_position, self._out_position, self.cursor_offset = (
+        self._string, self._in_position, self._out_position, self._cursor_offset = (
             self._contract_line(
-                self._raw_line, self.cursor_offset, expand_on_cursor=self._expand_on_cursor
+                self._raw_line, self._cursor_offset, expand_on_cursor=self._expand_on_cursor
             )
         )
         return True
@@ -1198,9 +1215,9 @@ class Region:
         """Contracts this region if not already contracted."""
         if self._contracted:
             return
-        self.string, self._in_position, self._out_position, self.cursor_offset = (
+        self._string, self._in_position, self._out_position, self._cursor_offset = (
             self._contract_line(
-                self._raw_line, self.cursor_offset, expand_on_cursor=self._expand_on_cursor
+                self._raw_line, self._cursor_offset, expand_on_cursor=self._expand_on_cursor
             )
         )
         self._contracted = True
@@ -1209,11 +1226,11 @@ class Region:
         """Expands this region if currently contracted."""
         if not self._contracted:
             return
-        self.string = self._raw_line
+        self._string = self._raw_line
         try:
-            self.cursor_offset = self._in_position[self.cursor_offset]
+            self._cursor_offset = self._in_position[self._cursor_offset]
         except IndexError:
-            self.cursor_offset = len(self.string)
+            self._cursor_offset = len(self._string)
         self._contracted = False
 
 
@@ -1234,15 +1251,21 @@ class Component(Region):
             self, string, cursor_offset, expand_on_cursor=expand_on_cursor, contracted=contracted
         )
         if indicator:
-            if self.string:
-                self.string = indicator + " " + self.string
+            if self._string:
+                self._string = indicator + " " + self._string
             else:
-                self.string = indicator
+                self._string = indicator
 
-        self.accessible = accessible
+        self._accessible = accessible
+
+    @property
+    def accessible(self) -> Atspi.Accessible:
+        """Returns the accessible represented by this region."""
+
+        return self._accessible
 
     def __str__(self) -> str:
-        return f"COMPONENT: '{self.string}', cursor offset:{self.cursor_offset}"
+        return f"COMPONENT: '{self._string}', cursor offset:{self._cursor_offset}"
 
     def get_caret_offset(self, _offset: int) -> int:
         """Return caret offset for a routing position, or -1 if not applicable."""
@@ -1256,16 +1279,16 @@ class Component(Region):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         script = script_manager.get_manager().get_active_script()
-        if script and script.utilities.grab_focus_before_routing(self.accessible):
-            AXObject.grab_focus(self.accessible)
+        if script and script.utilities.grab_focus_before_routing(self._accessible):
+            AXObject.grab_focus(self._accessible)
 
-        if AXEventSynthesizer.try_all_clickable_actions(self.accessible):
+        if AXEventSynthesizer.try_all_clickable_actions(self._accessible):
             return
 
         # Do a mouse button 1 click if we have to. For example, page tabs don't have any actions
         # but we want to be able to select them with the cursor routing key.
         try:
-            result = AXEventSynthesizer.click_object(self.accessible, 1)
+            result = AXEventSynthesizer.click_object(self._accessible, 1)
         except (GLib.GError, AttributeError, RuntimeError, TypeError) as error:
             tokens = ["ERROR: Could not process routing key:", error]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -1278,9 +1301,9 @@ class Component(Region):
         """Return an attrOr mask that marks cells which are inside a link."""
 
         if _STATE.link_indicator != INDICATOR_NONE and AXUtilities.is_link_descendant(
-            self.accessible
+            self._accessible
         ):
-            return chr(_STATE.link_indicator) * len(self.string)
+            return chr(_STATE.link_indicator) * len(self._string)
 
         return super().get_attribute_mask()
 
@@ -1292,28 +1315,28 @@ class Link(Component):
         super().__init__(accessible, string, cursor_offset, "", expand_on_cursor=True)
 
     def __str__(self) -> str:
-        return f"LINK: '{self.string}', cursor offset:{self.cursor_offset}"
+        return f"LINK: '{self._string}', cursor offset:{self._cursor_offset}"
 
     def get_attribute_mask(self) -> str:
         """Return an attrOr mask that marks link cells."""
 
-        if _STATE.link_indicator != INDICATOR_NONE and self.string:
+        if _STATE.link_indicator != INDICATOR_NONE and self._string:
             tokens = [
                 "BRAILLE: Link underline for link region: '",
-                self.string,
+                self._string,
                 "' (",
-                len(self.string),
+                len(self._string),
                 "cells)",
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return chr(_STATE.link_indicator) * len(self.string)
+        return chr(_STATE.link_indicator) * len(self._string)
 
 
 class _AccessibleTextRegion(Region):
     """Region backed by a range of accessible text. Provides shared attribute masking."""
 
-    accessible: Atspi.Accessible
-    line_offset: int
+    _accessible: Atspi.Accessible
+    _line_offset: int
     _start_offset: int = 0
     _label: str = ""
     _eol: str = ""
@@ -1322,11 +1345,23 @@ class _AccessibleTextRegion(Region):
     _ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
     _zero_width_offsets: frozenset[int] = frozenset()
 
+    @property
+    def accessible(self) -> Atspi.Accessible:
+        """Returns the accessible represented by this region."""
+
+        return self._accessible
+
+    @property
+    def line_offset(self) -> int:
+        """Returns the start offset of this line."""
+
+        return self._line_offset
+
     def _get_start_of_whole_character(self, offset: int) -> int:
         """Returns the start offset of the whole character at offset in the accessible text."""
 
         character, start, _end = AXText.get_character_at_offset(
-            self.accessible, offset, ensure_whole_characters=True
+            self._accessible, offset, ensure_whole_characters=True
         )
         if not character:
             return offset
@@ -1359,8 +1394,8 @@ class _AccessibleTextRegion(Region):
         if not string_length:
             return region_mask
 
-        region_start = self.line_offset + self._start_offset
-        links = AXUtilities.get_all_links(self.accessible)
+        region_start = self._line_offset + self._start_offset
+        links = AXUtilities.get_all_links(self._accessible)
         for link in links:
             end_offset = AXHypertext.get_link_end_offset(link)
             if end_offset <= region_start:
@@ -1376,7 +1411,7 @@ class _AccessibleTextRegion(Region):
                     ",",
                     end_offset,
                     "), line_offset",
-                    self.line_offset,
+                    self._line_offset,
                     ", mask cells [",
                     mask_start,
                     ",",
@@ -1396,7 +1431,7 @@ class _AccessibleTextRegion(Region):
 
         self._has_selection_indicator = False
         line = self._source_line if isinstance(self, Text) else self._raw_line
-        if (not line or line.isspace()) and AXUtilities.is_whitespace_or_empty(self.accessible):
+        if (not line or line.isspace()) and AXUtilities.is_whitespace_or_empty(self._accessible):
             return ""
 
         script = script_manager.get_manager().get_active_script()
@@ -1406,7 +1441,7 @@ class _AccessibleTextRegion(Region):
             return ""
 
         string_length = len(self._raw_line) - len(self._label) + len(self._zero_width_offsets)
-        line_end_offset = self.line_offset + string_length
+        line_end_offset = self._line_offset + string_length
         region_mask = [INDICATOR_NONE] * string_length
 
         attr_indicator = _STATE.text_attributes_indicator
@@ -1414,19 +1449,19 @@ class _AccessibleTextRegion(Region):
         link_indicator = _STATE.link_indicator
 
         is_link = link_indicator != INDICATOR_NONE and AXUtilities.is_link_descendant(
-            self.accessible
+            self._accessible
         )
         if is_link:
             region_mask = [link_indicator] * string_length
 
         if self._indicate_links and link_indicator != INDICATOR_NONE:
             cache_key = (
-                self.accessible,
-                self.line_offset,
+                self._accessible,
+                self._line_offset,
                 self._start_offset,
                 string_length,
                 self._raw_line,
-                self.caret_offset if isinstance(self, Text) else None,
+                self._caret_offset if isinstance(self, Text) else None,
                 link_indicator,
                 is_link,
             )
@@ -1442,10 +1477,10 @@ class _AccessibleTextRegion(Region):
             need_paragraph_attributes = (
                 AXTextAttribute.JUSTIFICATION in enabled or AXTextAttribute.INDENT in enabled
             )
-            offset = self.line_offset
+            offset = self._line_offset
             while enabled and offset < line_end_offset:
                 attributes, start_offset, end_offset = AXText.get_text_attributes_at_offset(
-                    self.accessible,
+                    self._accessible,
                     offset,
                     need_paragraph_attributes=need_paragraph_attributes,
                 )
@@ -1466,18 +1501,18 @@ class _AccessibleTextRegion(Region):
                             mask = attr_indicator
                             break
                 if mask != INDICATOR_NONE:
-                    mask_start = max(start_offset - self.line_offset - self._start_offset, 0)
+                    mask_start = max(start_offset - self._line_offset - self._start_offset, 0)
                     mask_end = min(
-                        end_offset - self.line_offset - self._start_offset, string_length
+                        end_offset - self._line_offset - self._start_offset, string_length
                     )
                     for i in range(mask_start, mask_end):
                         region_mask[i] |= attr_indicator
 
         if selection_indicator:
-            selections = AXText.get_selected_ranges(self.accessible)
+            selections = AXText.get_selected_ranges(self._accessible)
             for start_offset, end_offset in selections:
-                mask_start = max(start_offset - self.line_offset - self._start_offset, 0)
-                mask_end = min(end_offset - self.line_offset - self._start_offset, string_length)
+                mask_start = max(start_offset - self._line_offset - self._start_offset, 0)
+                mask_end = min(end_offset - self._line_offset - self._start_offset, string_length)
                 if mask_start < mask_end:
                     self._has_selection_indicator = True
                 for i in range(mask_start, mask_end):
@@ -1489,10 +1524,10 @@ class _AccessibleTextRegion(Region):
             ]
 
         if self._contracted:
-            # A contracted self.string already includes the EOL marker, which the code below
+            # A contracted self._string already includes the EOL marker, which the code below
             # pads for unconditionally; size the buffer to just the translated text so the EOL
             # is counted once.
-            contracted_mask = [0] * (len(self.string) - len(self._eol))
+            contracted_mask = [0] * (len(self._string) - len(self._eol))
             out_position = self._out_position[len(self._label) :]
             # Liblouis positions already address the complete contracted line,
             # including its contracted label. Do not subtract source-label lengths.
@@ -1513,7 +1548,7 @@ class _AccessibleTextRegion(Region):
         # Add empty mask characters for the label and pad the mask to the length of the string.
         if self._label and not self._contracted:
             region_mask = [0] * len(self._label) + region_mask
-        region_mask += [0] * (len(self.string) - len(region_mask))
+        region_mask += [0] * (len(self._string) - len(region_mask))
 
         return "".join(map(chr, region_mask))
 
@@ -1547,45 +1582,45 @@ class Text(_AccessibleTextRegion):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._indicate_links = indicate_links
-        self.accessible = accessible
+        self._accessible = accessible
         # Keep a cell for routing past the last character when the EOL indicator is off.
         self._eol = eol if _STATE.enable_eol else " "
         self._source_line = ""
         string = ""
-        self.caret_offset = 0
-        self.line_offset = 0
-        if self.accessible:
+        self._caret_offset = 0
+        self._line_offset = 0
+        if self._accessible:
             if caret_offset is not None:
-                self.caret_offset = caret_offset
+                self._caret_offset = caret_offset
             else:
-                self.caret_offset = AXText.get_caret_offset(self.accessible)
+                self._caret_offset = AXText.get_caret_offset(self._accessible)
             if start_offset is not None:
-                self.caret_offset = max(start_offset, self.caret_offset)
-            string, self.line_offset = AXText.get_line_at_offset(
-                self.accessible,
-                self.caret_offset,
+                self._caret_offset = max(start_offset, self._caret_offset)
+            string, self._line_offset = AXText.get_line_at_offset(
+                self._accessible,
+                self._caret_offset,
             )[0:2]
             self._source_line = string
-            if end_offset is not None and end_offset > self.line_offset + len(string):
+            if end_offset is not None and end_offset > self._line_offset + len(string):
                 # This can happen with CSSed-offscreen text in which the reported lines contain
                 # single characters or words.
-                string = AXText.get_substring(self.accessible, self.line_offset, end_offset)
+                string = AXText.get_substring(self._accessible, self._line_offset, end_offset)
             string = string.replace("\ufffc", " ")
 
         if end_offset is None:
             self._end_offset = len(string)
         else:
-            self._end_offset = end_offset - self.line_offset
+            self._end_offset = end_offset - self._line_offset
 
         if start_offset is None:
             self._start_offset = 0
         else:
-            self._start_offset = start_offset - self.line_offset
+            self._start_offset = start_offset - self._line_offset
 
         string = string[self._start_offset : self._end_offset]
-        self.caret_offset -= self._start_offset
-        cursor_offset = min(self.caret_offset - self.line_offset, len(string))
-        self._max_caret_offset = self.line_offset + len(string)
+        self._caret_offset -= self._start_offset
+        cursor_offset = min(self._caret_offset - self._line_offset, len(string))
+        self._max_caret_offset = self._line_offset + len(string)
 
         self._zero_width_offsets = frozenset(
             i for i, char in enumerate(string) if char == self._ZERO_WIDTH_NO_BREAK_SPACE
@@ -1603,12 +1638,18 @@ class Text(_AccessibleTextRegion):
         super().__init__(string, cursor_offset, expand_on_cursor=True)
 
         if not self._contracted:
-            self.string = self._raw_line + self._eol
+            self._string = self._raw_line + self._eol
+
+    @property
+    def caret_offset(self) -> int:
+        """Returns the caret offset in the accessible text."""
+
+        return self._caret_offset
 
     def __str__(self) -> str:
         return (
-            f"TEXT: '{self.string}', cursor offset:{self.cursor_offset} "
-            f"start offset:{self._start_offset}, line offset:{self.line_offset}"
+            f"TEXT: '{self._string}', cursor offset:{self._cursor_offset} "
+            f"start offset:{self._start_offset}, line offset:{self._line_offset}"
         )
 
     def reposition_cursor(self) -> bool:
@@ -1617,26 +1658,28 @@ class Text(_AccessibleTextRegion):
         if not _STATE.region_with_focus:
             return False
 
-        caret_offset = AXText.get_caret_offset(self.accessible)
-        string, line_offset = AXText.get_line_at_offset(self.accessible, caret_offset)[0:2]
-        if line_offset != self.line_offset or string != self._source_line:
+        caret_offset = AXText.get_caret_offset(self._accessible)
+        string, line_offset = AXText.get_line_at_offset(self._accessible, caret_offset)[0:2]
+        if line_offset != self._line_offset or string != self._source_line:
             return False
 
         cursor_offset = min(caret_offset - line_offset, len(string))
-        self.caret_offset = caret_offset
-        self.line_offset = line_offset
+        self._caret_offset = caret_offset
+        self._line_offset = line_offset
 
         cursor_offset = self._without_zero_width_offsets(cursor_offset)
         cursor_offset += len(self._label)
 
         if self._contracted:
-            self.string, self._in_position, self._out_position, cursor_offset = self._contract_line(
-                self._raw_line,
-                cursor_offset,
-                expand_on_cursor=True,
+            self._string, self._in_position, self._out_position, cursor_offset = (
+                self._contract_line(
+                    self._raw_line,
+                    cursor_offset,
+                    expand_on_cursor=True,
+                )
             )
 
-        self.cursor_offset = cursor_offset
+        self._cursor_offset = cursor_offset
 
         return True
 
@@ -1647,7 +1690,7 @@ class Text(_AccessibleTextRegion):
         if offset < 0:
             return -1
 
-        return min(self.line_offset + offset, self._max_caret_offset)
+        return min(self._line_offset + offset, self._max_caret_offset)
 
     def process_routing_key(self, offset: int) -> None:
         """Route the caret in accessible text for the given display offset."""
@@ -1666,12 +1709,12 @@ class Text(_AccessibleTextRegion):
             return
         caret_offset = self._get_start_of_whole_character(caret_offset)
         script.utilities.set_caret_offset(
-            self.accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
+            self._accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )
         if (
             self is _STATE.region_with_focus
             and self.has_selection_indicator()
-            and caret_offset == self.get_caret_offset(self.cursor_offset)
+            and caret_offset == self.get_caret_offset(self._cursor_offset)
         ):
             # Routing to the existing caret can clear selection without a caret-moved event.
             _STATE.lines[_STATE.viewport[1]].invalidate_cache_internal()
@@ -1706,7 +1749,7 @@ class Text(_AccessibleTextRegion):
         """Apply contracted mode and maintain EOL handling."""
         super().set_contracted_braille(contracted)
         if not contracted:
-            self.string = self._raw_line + self._eol
+            self._string = self._raw_line + self._eol
 
 
 class ReviewComponent(Component):
@@ -1724,15 +1767,15 @@ class ReviewComponent(Component):
         return self._zone
 
     def __str__(self) -> str:
-        return f"ReviewComponent: {self._zone}, {self.cursor_offset}"
+        return f"ReviewComponent: {self._zone}, {self._cursor_offset}"
 
     def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, ReviewComponent)
-            and self.accessible == other.accessible
+            and self._accessible == other._accessible
             and self._zone == other._zone
-            and self.string == other.string
-            and self.cursor_offset == other.cursor_offset
+            and self._string == other._string
+            and self._cursor_offset == other._cursor_offset
         )
 
     # Mutable: string and cursor_offset are modified after construction.
@@ -1749,8 +1792,8 @@ class ReviewText(_AccessibleTextRegion):
             i for i, char in enumerate(string) if char == self._ZERO_WIDTH_NO_BREAK_SPACE
         )
         super().__init__(string.replace(self._ZERO_WIDTH_NO_BREAK_SPACE, ""), expand_on_cursor=True)
-        self.accessible = accessible
-        self.line_offset = line_offset
+        self._accessible = accessible
+        self._line_offset = line_offset
         self._zone = zone
 
     def get_zone(self) -> TextZone:
@@ -1759,15 +1802,15 @@ class ReviewText(_AccessibleTextRegion):
         return self._zone
 
     def __str__(self) -> str:
-        return f"ReviewText: {self._zone}, {self.cursor_offset}"
+        return f"ReviewText: {self._zone}, {self._cursor_offset}"
 
     def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, ReviewText)
-            and self.accessible == other.accessible
-            and self.line_offset == other.line_offset
+            and self._accessible == other._accessible
+            and self._line_offset == other._line_offset
             and self._zone == other._zone
-            and self.string == other.string
+            and self._string == other._string
         )
 
     __hash__ = None  # type: ignore[assignment]
@@ -1780,7 +1823,7 @@ class ReviewText(_AccessibleTextRegion):
         if offset < 0:
             return -1
 
-        return self.line_offset + self._with_zero_width_offsets(offset)
+        return self._line_offset + self._with_zero_width_offsets(offset)
 
     def process_routing_key(self, offset: int) -> None:
         """Route caret for flat review based on the display offset."""
@@ -1795,7 +1838,7 @@ class ReviewText(_AccessibleTextRegion):
             return
         caret_offset = self._get_start_of_whole_character(self.get_caret_offset(offset))
         script.utilities.set_caret_offset(
-            self.accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
+            self._accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )
 
 

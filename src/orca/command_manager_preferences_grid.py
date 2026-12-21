@@ -70,11 +70,31 @@ if TYPE_CHECKING:
 class CommandListBoxRow(Gtk.ListBoxRow):
     """ListBoxRow for command keybindings with command details."""
 
-    def __init__(self) -> None:
+    def __init__(self, command: KeyboardCommand, vbox: Gtk.Box, binding_label: Gtk.Label) -> None:
         super().__init__()
-        self.command: KeyboardCommand | None = None
-        self.vbox: Gtk.Box | None = None
-        self.binding_label: Gtk.Label | None = None
+        self._command = command
+        self._vbox = vbox
+        self._binding_label = binding_label
+
+    def get_command(self) -> KeyboardCommand:
+        """Returns the command whose binding can be edited."""
+
+        return self._command
+
+    def get_binding_box(self) -> Gtk.Box:
+        """Returns the box containing the binding label or editor."""
+
+        return self._vbox
+
+    def get_binding_label(self) -> Gtk.Label:
+        """Returns the current binding label."""
+
+        return self._binding_label
+
+    def set_binding_label(self, label: Gtk.Label) -> None:
+        """Sets the binding label to use the next time we edit the command."""
+
+        self._binding_label = label
 
 
 class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
@@ -183,7 +203,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             self._manager.get_keyboard_layout_is_desktop()
         )
 
-        self.keyboard_layout_combo: Gtk.ComboBox | None = None
+        self._keyboard_layout_combo: Gtk.ComboBox | None = None
         self._modifier_switches: dict[str, Gtk.Switch] = {}
         self._settings_listbox: preferences_grid_base.PreferencesFocusManagedListBox | None = None
         self._commands_categories_listbox: Gtk.ListBox | None = None
@@ -220,7 +240,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             include_top_separator=False,
         )
         self._settings_listbox.add_row_with_widget(layout_row, layout_combo)
-        self.keyboard_layout_combo = layout_combo
+        self._keyboard_layout_combo = layout_combo
 
         self.attach(self._settings_listbox, 0, row, 1, 1)
         row += 1
@@ -398,9 +418,6 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         commands = self._categories[category_name]
         for i, cmd in enumerate(commands):
-            row = CommandListBoxRow()
-            row.set_activatable(True)
-
             outer_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
             if i > 0:
@@ -423,11 +440,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             vbox.pack_start(binding_label, False, False, 0)
 
             outer_vbox.pack_start(vbox, False, False, 0)
-            row.add(outer_vbox)
 
-            row.command = cmd
-            row.vbox = vbox
-            row.binding_label = binding_label
+            row = CommandListBoxRow(cmd, vbox, binding_label)
+            row.set_activatable(True)
+            row.add(outer_vbox)
             row.show_all()
             self._commands_detail_listbox.add(row)
 
@@ -442,16 +458,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         if not isinstance(row, CommandListBoxRow):
             return
 
-        command = row.command
-        if not command:
-            return
-
-        vbox = row.vbox
-        binding_label = row.binding_label
-        if not vbox or not binding_label:
-            return
-
-        self._start_inline_editing(row, command, vbox, binding_label)
+        self._start_inline_editing(row)
 
     def _binding_label(self, command: KeyboardCommand) -> str:
         """Returns the shortcut shown in the editor, including unsaved edits."""
@@ -459,15 +466,12 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         binding = self._modified_keybindings.get(command.get_name(), command.get_keybinding())
         return self._format_keybinding_text(binding) or ""
 
-    def _start_inline_editing(
-        self,
-        row: Gtk.ListBoxRow,
-        command: KeyboardCommand,
-        vbox: Gtk.Box,
-        binding_label: Gtk.Label,
-    ) -> None:
+    def _start_inline_editing(self, row: CommandListBoxRow) -> None:
         """Start inline editing of a keybinding."""
 
+        command = row.get_command()
+        vbox = row.get_binding_box()
+        binding_label = row.get_binding_label()
         binding_label.hide()
 
         capture_entry = Gtk.Entry()
@@ -595,7 +599,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
     def _finish_inline_editing(
         self,
-        row: Gtk.ListBoxRow,
+        row: CommandListBoxRow,
         command: KeyboardCommand,
         vbox: Gtk.Box,
         capture_entry: Gtk.Entry,
@@ -652,7 +656,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             f"<small>{GLib.markup_escape_text(binding_text, -1)}</small>",
         )
         new_label.get_style_context().add_class("dim-label")
-        row.binding_label = new_label
+        row.set_binding_label(new_label)
 
         capture_entry.hide()
         vbox.pack_start(new_label, False, False, 0)
@@ -757,10 +761,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         bindings: dict[str, list[list[str]]] = {}
 
         layout_value = self._manager.get_keyboard_layout_value()
-        if self.keyboard_layout_combo is not None:
-            layout_iter = self.keyboard_layout_combo.get_active_iter()
+        if self._keyboard_layout_combo is not None:
+            layout_iter = self._keyboard_layout_combo.get_active_iter()
             if layout_iter is not None:
-                layout_value = self.keyboard_layout_combo.get_model().get_value(layout_iter, 1)
+                layout_value = self._keyboard_layout_combo.get_model().get_value(layout_iter, 1)
         general[KeybindingsSettings.KEY_KEYBOARD_LAYOUT] = layout_value
 
         is_desktop = layout_value == KeyboardLayout.DESKTOP.value
@@ -849,13 +853,13 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self._initializing = True
 
-        if self.keyboard_layout_combo is not None:
+        if self._keyboard_layout_combo is not None:
             current_layout = self._manager.get_keyboard_layout_value()
-            model = self.keyboard_layout_combo.get_model()
+            model = self._keyboard_layout_combo.get_model()
             if model:
                 for i, row in enumerate(model):
                     if row[1] == current_layout:
-                        self.keyboard_layout_combo.set_active(i)
+                        self._keyboard_layout_combo.set_active(i)
                         break
 
         if self._modifier_switches:

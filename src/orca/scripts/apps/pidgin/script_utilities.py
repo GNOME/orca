@@ -35,9 +35,13 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
+    from .script import Script
+
 
 class Utilities(script_utilities.Utilities):
     """Custom script utilities for pidgin."""
+
+    _script: Script
 
     def get_expander_cell_for(self, obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the cell that is expandable in the row with obj."""

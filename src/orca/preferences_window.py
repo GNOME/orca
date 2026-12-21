@@ -106,11 +106,16 @@ def close_preferences_gui_for_shutdown() -> None:
 
 
 class NavigationRow(Gtk.ListBoxRow):
-    """ListBoxRow with a panel_id attribute for navigation."""
+    """Sidebar row identifying a preferences panel."""
 
-    def __init__(self, panel_id: str | None = None) -> None:
+    def __init__(self, panel_id: str) -> None:
         super().__init__()
-        self.panel_id = panel_id
+        self._panel_id = panel_id
+
+    def get_panel_id(self) -> str:
+        """Returns the identifier of the panel associated with this row."""
+
+        return self._panel_id
 
 
 class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-attributes
@@ -144,25 +149,25 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         self.connect("delete-event", self.window_closed)
 
         self._profile_name: str = profile_manager.get_manager().get_active_profile()
-        self.script = script
+        self._script = script
         self._app_name = app_name
         self._current_page_title: str = ""
         self._current_panel_id: str | None = None
 
         titlebar_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
 
-        self.left_headerbar = Gtk.HeaderBar()
-        self.left_headerbar.set_show_close_button(True)
-        self.left_headerbar.set_title(guilabels.DIALOG_SCREEN_READER_PREFERENCES)
-        self.left_headerbar.get_style_context().add_class("orca-left-headerbar")
+        self._left_headerbar = Gtk.HeaderBar()
+        self._left_headerbar.set_show_close_button(True)
+        self._left_headerbar.set_title(guilabels.DIALOG_SCREEN_READER_PREFERENCES)
+        self._left_headerbar.get_style_context().add_class("orca-left-headerbar")
 
         self._app_icon = Gtk.Image.new_from_icon_name("orca", Gtk.IconSize.MENU)
         self._app_icon.set_margin_start(2)
 
-        self.menu_button = Gtk.MenuButton()
+        self._menu_button = Gtk.MenuButton()
         menu_image = Gtk.Image.new_from_icon_name("open-menu-symbolic", Gtk.IconSize.BUTTON)
-        self.menu_button.set_image(menu_image)
-        self.menu_button.get_accessible().set_name(guilabels.MENU_BUTTON_OPTIONS)
+        self._menu_button.set_image(menu_image)
+        self._menu_button.get_accessible().set_name(guilabels.MENU_BUTTON_OPTIONS)
 
         popover = Gtk.Popover()
         menu_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -172,15 +177,15 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         help_item.connect("clicked", lambda _: self.help_button_clicked(None))
         menu_box.pack_start(help_item, False, False, 0)
 
-        self.apply_item = Gtk.ModelButton()
-        self.apply_item.set_property("text", guilabels.DIALOG_APPLY)
-        self.apply_item.connect("clicked", lambda _: self._apply_settings())
-        menu_box.pack_start(self.apply_item, False, False, 0)
+        self._apply_item = Gtk.ModelButton()
+        self._apply_item.set_property("text", guilabels.DIALOG_APPLY)
+        self._apply_item.connect("clicked", lambda _: self._apply_settings())
+        menu_box.pack_start(self._apply_item, False, False, 0)
 
-        self.save_item = Gtk.ModelButton()
-        self.save_item.set_property("text", guilabels.BTN_SAVE)
-        self.save_item.connect("clicked", lambda _: self.ok_button_clicked(None))
-        menu_box.pack_start(self.save_item, False, False, 0)
+        self._save_item = Gtk.ModelButton()
+        self._save_item.set_property("text", guilabels.BTN_SAVE)
+        self._save_item.connect("clicked", lambda _: self.ok_button_clicked(None))
+        menu_box.pack_start(self._save_item, False, False, 0)
 
         cancel_item = Gtk.ModelButton()
         cancel_item.set_property("text", guilabels.DIALOG_CANCEL)
@@ -189,21 +194,21 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         menu_box.show_all()
         popover.add(menu_box)
-        self.menu_button.set_popover(popover)
+        self._menu_button.set_popover(popover)
 
-        self.left_headerbar.pack_end(self.menu_button)
+        self._left_headerbar.pack_end(self._menu_button)
 
-        titlebar_box.pack_start(self.left_headerbar, False, False, 0)
+        titlebar_box.pack_start(self._left_headerbar, False, False, 0)
 
         titlebar_separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
         titlebar_box.pack_start(titlebar_separator, False, False, 0)
 
-        self.panel_headerbar = Gtk.HeaderBar()
-        self.panel_headerbar.set_show_close_button(True)
-        self.panel_headerbar.set_title("")
-        self.panel_headerbar.get_style_context().add_class("orca-panel-headerbar")
+        self._panel_headerbar = Gtk.HeaderBar()
+        self._panel_headerbar.set_show_close_button(True)
+        self._panel_headerbar.set_title("")
+        self._panel_headerbar.get_style_context().add_class("orca-panel-headerbar")
 
-        titlebar_box.pack_start(self.panel_headerbar, True, True, 0)
+        titlebar_box.pack_start(self._panel_headerbar, True, True, 0)
 
         self._apply_decoration_layout()
         gtk_settings = Gtk.Settings.get_default()  # pylint: disable=no-value-for-parameter
@@ -217,40 +222,40 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         main_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
-        self.hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        hbox = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
 
-        self.sidebar_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        self.sidebar_vbox.get_style_context().add_class("orca-sidebar")
+        self._sidebar_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        self._sidebar_vbox.get_style_context().add_class("orca-sidebar")
 
-        self.sidebar_scrolled = Gtk.ScrolledWindow()
-        self.sidebar_scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        self.listbox = Gtk.ListBox()
-        self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
-        self.listbox.get_accessible().set_name(guilabels.PREFERENCES_CATEGORIES)
-        self.listbox.connect("row-selected", self._on_row_selected)
-        self.sidebar_scrolled.add(self.listbox)
-        self.sidebar_vbox.pack_start(self.sidebar_scrolled, True, True, 0)
+        sidebar_scrolled = Gtk.ScrolledWindow()
+        sidebar_scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self._listbox = Gtk.ListBox()
+        self._listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self._listbox.get_accessible().set_name(guilabels.PREFERENCES_CATEGORIES)
+        self._listbox.connect("row-selected", self._on_row_selected)
+        sidebar_scrolled.add(self._listbox)
+        self._sidebar_vbox.pack_start(sidebar_scrolled, True, True, 0)
 
-        self.listbox.connect("key-press-event", self._on_listbox_key_press)
+        self._listbox.connect("key-press-event", self._on_listbox_key_press)
 
-        self.hbox.pack_start(self.sidebar_vbox, False, False, 0)
+        hbox.pack_start(self._sidebar_vbox, False, False, 0)
 
         separator = Gtk.Separator(orientation=Gtk.Orientation.VERTICAL)
-        self.hbox.pack_start(separator, False, False, 0)
+        hbox.pack_start(separator, False, False, 0)
 
-        self.content_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        content_vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
-        self.stack = Gtk.Stack()
-        self.stack.set_hexpand(True)
-        self.stack.set_vhomogeneous(False)
+        self._stack = Gtk.Stack()
+        self._stack.set_hexpand(True)
+        self._stack.set_vhomogeneous(False)
         stack_scrolled = Gtk.ScrolledWindow()
         stack_scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        stack_scrolled.add(self.stack)
-        self.content_vbox.pack_start(stack_scrolled, True, True, 0)
+        stack_scrolled.add(self._stack)
+        content_vbox.pack_start(stack_scrolled, True, True, 0)
 
-        self.hbox.pack_start(self.content_vbox, True, True, 0)
+        hbox.pack_start(content_vbox, True, True, 0)
 
-        main_vbox.pack_start(self.hbox, True, True, 0)
+        main_vbox.pack_start(hbox, True, True, 0)
 
         self.add(main_vbox)
 
@@ -262,21 +267,21 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         # Create all preference grids
         # Application preferences allow profile selection, but not profile management.
         prof_manager = profile_manager.get_manager()
-        self.profiles_grid = prof_manager.create_preferences_grid(
+        self._profiles_grid = prof_manager.create_preferences_grid(
             profile_loaded_callback=self._on_profile_loaded,
             is_app_specific=bool(self._app_name),
             labels_update_callback=self.update_menu_labels,
             unsaved_changes_checker=self._has_unsaved_changes,
         )
-        self.stack.add_named(self.profiles_grid, "profiles")
-        self._add_navigation_row("profiles", self.profiles_grid.get_title())
+        self._stack.add_named(self._profiles_grid, "profiles")
+        self._add_navigation_row("profiles", self._profiles_grid.get_title())
         self.update_menu_labels()
 
         if not self._app_name:
             sleep_mgr = sleep_mode_manager.get_manager()
-            self.sleep_mode_grid = sleep_mgr.create_preferences_grid()
-            self.stack.add_named(self.sleep_mode_grid, "sleep_mode")
-            self._add_navigation_row("sleep_mode", self.sleep_mode_grid.get_title())
+            sleep_mode_grid = sleep_mgr.create_preferences_grid()
+            self._stack.add_named(sleep_mode_grid, "sleep_mode")
+            self._add_navigation_row("sleep_mode", sleep_mode_grid.get_title())
 
         speech_pres = speech_presenter.get_presenter()
 
@@ -285,120 +290,118 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
             self._set_page_title(title)
 
-        self.speech_grid = speech_pres.create_speech_preferences_grid(
+        speech_grid = speech_pres.create_speech_preferences_grid(
             title_change_callback=update_title,
             app_name=self._app_name or "",
         )
-        self.stack.add_named(self.speech_grid, "speech")
-        self._add_navigation_row("speech", self.speech_grid.get_title())
+        self._stack.add_named(speech_grid, "speech")
+        self._add_navigation_row("speech", speech_grid.get_title())
 
         braille_pres = braille_presenter.get_presenter()
-        self.braille_grid = braille_pres.create_preferences_grid(title_change_callback=update_title)
-        self.stack.add_named(self.braille_grid, "braille")
-        self._add_navigation_row("braille", self.braille_grid.get_title())
+        braille_grid = braille_pres.create_preferences_grid(title_change_callback=update_title)
+        self._stack.add_named(braille_grid, "braille")
+        self._add_navigation_row("braille", braille_grid.get_title())
 
         sound_pres = sound_presenter.get_presenter()
-        self.sound_grid = sound_pres.create_preferences_grid(title_change_callback=update_title)
-        self.stack.add_named(self.sound_grid, "sound")
-        self._add_navigation_row("sound", self.sound_grid.get_title())
+        sound_grid = sound_pres.create_preferences_grid(title_change_callback=update_title)
+        self._stack.add_named(sound_grid, "sound")
+        self._add_navigation_row("sound", sound_grid.get_title())
 
         cmd_manager = command_manager.get_manager()
-        self.keybindings_grid = cmd_manager.create_preferences_grid(
-            self.script,
+        keybindings_grid = cmd_manager.create_preferences_grid(
+            self._script,
             title_change_callback=update_title,
         )
-        self.stack.add_named(self.keybindings_grid, "keybindings")
-        self._add_navigation_row("keybindings", self.keybindings_grid.get_title())
+        self._stack.add_named(keybindings_grid, "keybindings")
+        self._add_navigation_row("keybindings", keybindings_grid.get_title())
 
         typing_pres = typing_echo_presenter.get_presenter()
-        self.typing_echo_grid = typing_pres.create_preferences_grid()
-        self.stack.add_named(self.typing_echo_grid, "typing_echo")
-        self._add_navigation_row("typing_echo", self.typing_echo_grid.get_title())
+        typing_echo_grid = typing_pres.create_preferences_grid()
+        self._stack.add_named(typing_echo_grid, "typing_echo")
+        self._add_navigation_row("typing_echo", typing_echo_grid.get_title())
 
         flat_review_pres = flat_review_presenter.get_presenter()
-        self.flat_review_grid = flat_review_pres.create_preferences_grid()
-        self.stack.add_named(self.flat_review_grid, "flat_review")
-        self._add_navigation_row("flat_review", self.flat_review_grid.get_title())
+        flat_review_grid = flat_review_pres.create_preferences_grid()
+        self._stack.add_named(flat_review_grid, "flat_review")
+        self._add_navigation_row("flat_review", flat_review_grid.get_title())
 
         mouse_pres = mouse_presenter.get_presenter()
-        self.mouse_grid = mouse_pres.create_preferences_grid()
-        self.stack.add_named(self.mouse_grid, "mouse")
-        self._add_navigation_row("mouse", self.mouse_grid.get_title())
+        mouse_grid = mouse_pres.create_preferences_grid()
+        self._stack.add_named(mouse_grid, "mouse")
+        self._add_navigation_row("mouse", mouse_grid.get_title())
 
         doc_presenter = document_presenter.get_presenter()
-        self.document_grid = doc_presenter.create_preferences_grid(update_title)
-        self.stack.add_named(self.document_grid, "documents")
-        self._add_navigation_row("documents", self.document_grid.get_title())
+        document_grid = doc_presenter.create_preferences_grid(update_title)
+        self._stack.add_named(document_grid, "documents")
+        self._add_navigation_row("documents", document_grid.get_title())
 
         say_all_pres = say_all_presenter.get_presenter()
-        self.say_all_grid = say_all_pres.create_preferences_grid()
-        self.stack.add_named(self.say_all_grid, "say_all")
-        self._add_navigation_row("say_all", self.say_all_grid.get_title())
+        say_all_grid = say_all_pres.create_preferences_grid()
+        self._stack.add_named(say_all_grid, "say_all")
+        self._add_navigation_row("say_all", say_all_grid.get_title())
 
         pronunciation_manager = pronunciation_dictionary_manager.get_manager()
-        self.pronunciation_grid = pronunciation_manager.create_preferences_grid(self.script)
-        self.stack.add_named(self.pronunciation_grid, "pronunciation")
-        self._add_navigation_row("pronunciation", self.pronunciation_grid.get_title())
+        pronunciation_grid = pronunciation_manager.create_preferences_grid(self._script)
+        self._stack.add_named(pronunciation_grid, "pronunciation")
+        self._add_navigation_row("pronunciation", pronunciation_grid.get_title())
 
         spellcheck_pres = spellcheck_presenter.get_presenter()
-        self.spellcheck_grid = spellcheck_pres.create_preferences_grid()
-        self.stack.add_named(self.spellcheck_grid, "spellcheck")
-        self._add_navigation_row("spellcheck", self.spellcheck_grid.get_title())
+        spellcheck_grid = spellcheck_pres.create_preferences_grid()
+        self._stack.add_named(spellcheck_grid, "spellcheck")
+        self._add_navigation_row("spellcheck", spellcheck_grid.get_title())
 
         chat_pres = chat_presenter.get_presenter()
-        self.chat_grid = chat_pres.create_preferences_grid()
-        self.stack.add_named(self.chat_grid, "chat")
-        self._add_navigation_row("chat", self.chat_grid.get_title())
+        chat_grid = chat_pres.create_preferences_grid()
+        self._stack.add_named(chat_grid, "chat")
+        self._add_navigation_row("chat", chat_grid.get_title())
 
         text_attr_mgr = text_attribute_manager.get_manager()
-        self.text_attributes_grid = text_attr_mgr.create_preferences_grid()
-        self.stack.add_named(self.text_attributes_grid, "text_attributes")
+        text_attributes_grid = text_attr_mgr.create_preferences_grid()
+        self._stack.add_named(text_attributes_grid, "text_attributes")
         self._add_navigation_row(
             "text_attributes",
-            self.text_attributes_grid.get_title(),
+            text_attributes_grid.get_title(),
         )
 
         system_info_presenter = system_information_presenter.get_presenter()
-        self.time_and_date_grid = system_info_presenter.create_time_and_date_preferences_grid()
-        self.stack.add_named(self.time_and_date_grid, "time_and_date")
-        self._add_navigation_row("time_and_date", self.time_and_date_grid.get_title())
+        time_and_date_grid = system_info_presenter.create_time_and_date_preferences_grid()
+        self._stack.add_named(time_and_date_grid, "time_and_date")
+        self._add_navigation_row("time_and_date", time_and_date_grid.get_title())
 
         if not self._app_name:
-            self.extensions_grid = (
-                extension_loader_preferences_grid.ExtensionLoaderPreferencesGrid()
-            )
-            self.stack.add_named(self.extensions_grid, "extensions")
-            self._add_navigation_row("extensions", self.extensions_grid.get_title())
+            extensions_grid = extension_loader_preferences_grid.ExtensionLoaderPreferencesGrid()
+            self._stack.add_named(extensions_grid, "extensions")
+            self._add_navigation_row("extensions", extensions_grid.get_title())
 
         registry.set_ignore_runtime(False)
 
         self._page_to_grid: dict[str, preferences_grid_base.PreferencesGridBase] = {
-            "speech": self.speech_grid,
-            "braille": self.braille_grid,
-            "keybindings": self.keybindings_grid,
-            "typing_echo": self.typing_echo_grid,
-            "flat_review": self.flat_review_grid,
-            "say_all": self.say_all_grid,
-            "spellcheck": self.spellcheck_grid,
-            "chat": self.chat_grid,
-            "mouse": self.mouse_grid,
-            "documents": self.document_grid,
-            "pronunciation": self.pronunciation_grid,
-            "sound": self.sound_grid,
-            "time_and_date": self.time_and_date_grid,
-            "text_attributes": self.text_attributes_grid,
-            "profiles": self.profiles_grid,
+            "speech": speech_grid,
+            "braille": braille_grid,
+            "keybindings": keybindings_grid,
+            "typing_echo": typing_echo_grid,
+            "flat_review": flat_review_grid,
+            "say_all": say_all_grid,
+            "spellcheck": spellcheck_grid,
+            "chat": chat_grid,
+            "mouse": mouse_grid,
+            "documents": document_grid,
+            "pronunciation": pronunciation_grid,
+            "sound": sound_grid,
+            "time_and_date": time_and_date_grid,
+            "text_attributes": text_attributes_grid,
+            "profiles": self._profiles_grid,
         }
         if not self._app_name:
-            self._page_to_grid["sleep_mode"] = self.sleep_mode_grid
-            self._page_to_grid["extensions"] = self.extensions_grid
+            self._page_to_grid["sleep_mode"] = sleep_mode_grid
+            self._page_to_grid["extensions"] = extensions_grid
 
         for grid in self._page_to_grid.values():
             grid.set_focus_sidebar_callback(self._focus_sidebar)
 
-        first_row = self.listbox.get_row_at_index(0)
+        first_row = self._listbox.get_row_at_index(0)
         if first_row:
-            self.listbox.select_row(first_row)
+            self._listbox.select_row(first_row)
 
         msg = "PREFERENCES: Initializing UI complete"
         debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
@@ -413,56 +416,56 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         layout = gtk_settings.get_property("gtk-decoration-layout") or ":minimize,maximize,close"
         left_layout, _, right_layout = layout.partition(":")
 
-        self.left_headerbar.set_decoration_layout(f"{left_layout}:")
-        self.panel_headerbar.set_decoration_layout(f":{right_layout}")
+        self._left_headerbar.set_decoration_layout(f"{left_layout}:")
+        self._panel_headerbar.set_decoration_layout(f":{right_layout}")
 
         parent = self._app_icon.get_parent()
         if parent:
             parent.remove(self._app_icon)
 
         if "close" in left_layout:
-            self.panel_headerbar.pack_end(self._app_icon)
+            self._panel_headerbar.pack_end(self._app_icon)
         else:
-            self.left_headerbar.pack_start(self._app_icon)
+            self._left_headerbar.pack_start(self._app_icon)
         self._app_icon.show()
 
         if self.get_visible():
             GLib.idle_add(self._sync_headerbar_widths)
 
     def _sync_headerbar_widths(self) -> None:
-        headerbar_width = self.left_headerbar.get_allocated_width()
-        sidebar_width = self.sidebar_vbox.get_allocated_width()
+        headerbar_width = self._left_headerbar.get_allocated_width()
+        sidebar_width = self._sidebar_vbox.get_allocated_width()
         max_width = max(headerbar_width, sidebar_width)
 
-        self.left_headerbar.set_size_request(max_width, -1)
-        self.sidebar_vbox.set_size_request(max_width, -1)
+        self._left_headerbar.set_size_request(max_width, -1)
+        self._sidebar_vbox.set_size_request(max_width, -1)
 
     def _set_height_from_sidebar(self) -> None:
         """Set window height to fit the sidebar items, capped at 800px."""
 
-        sidebar_height = self.listbox.get_preferred_height()[1]
-        headerbar_height = self.left_headerbar.get_allocated_height()
+        sidebar_height = self._listbox.get_preferred_height()[1]
+        headerbar_height = self._left_headerbar.get_allocated_height()
         height = min(sidebar_height + headerbar_height, 800)
         self.resize(self.get_allocated_width(), height)
 
     def _on_listbox_key_press(self, _widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
         if event.keyval == Gdk.KEY_Tab:
-            self.stack.child_focus(Gtk.DirectionType.TAB_FORWARD)
+            self._stack.child_focus(Gtk.DirectionType.TAB_FORWARD)
             return True
         if event.keyval == Gdk.KEY_ISO_Left_Tab:
             # Shift+Tab from listbox should go back to menu button
-            self.menu_button.grab_focus()
+            self._menu_button.grab_focus()
             return True
         return False
 
     def _focus_sidebar(self) -> None:
         """Move focus to the sidebar navigation listbox."""
 
-        selected_row = self.listbox.get_selected_row()
+        selected_row = self._listbox.get_selected_row()
         if selected_row:
             selected_row.grab_focus()
         else:
-            self.listbox.grab_focus()
+            self._listbox.grab_focus()
 
     def _add_navigation_row(self, panel_id: str, label_text: str) -> NavigationRow:
         """Add a navigation row to the sidebar listbox and return it."""
@@ -476,7 +479,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         label.set_margin_bottom(6)
         row.add(label)
 
-        self.listbox.add(row)
+        self._listbox.add(row)
         return row
 
     def _on_row_selected(self, _listbox: Gtk.ListBox, row: Gtk.ListBoxRow | None) -> None:
@@ -485,27 +488,23 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         if row is None or not isinstance(row, NavigationRow):
             return
 
-        # Skip if this is a non-selectable header row
-        if row.panel_id is None:
-            return
-
-        panel_id = row.panel_id
+        panel_id = row.get_panel_id()
 
         # Update the panel title in headerbar and accessible name
         if panel_id == "application":
-            title = AXObject.get_name(self.script.app)
+            title = AXObject.get_name(self._script.app)
         else:
-            child = self.stack.get_child_by_name(panel_id)
+            child = self._stack.get_child_by_name(panel_id)
             title = child.get_title()
 
         self._set_page_title(title)
 
-        self.stack.set_visible_child_name(panel_id)
+        self._stack.set_visible_child_name(panel_id)
 
         # Only reset multi-page grids when switching to a different panel.
         # This preserves sub-category state when focus returns to the
         # sidebar via Shift-Tab without changing the selected row.
-        child = self.stack.get_child_by_name(panel_id)
+        child = self._stack.get_child_by_name(panel_id)
         if isinstance(child, preferences_grid_base.PreferencesGridBase):
             if panel_id != self._current_panel_id:
                 child.on_becoming_visible()
@@ -536,25 +535,25 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         OrcaSetupGUI.WINDOW.add_accel_group(accel_group)
 
         # Select first row and set visible child before showing dialog
-        first_row = self.listbox.get_row_at_index(0)
-        if first_row and isinstance(first_row, NavigationRow) and first_row.panel_id:
-            self.listbox.select_row(first_row)
-            panel_id = first_row.panel_id
+        first_row = self._listbox.get_row_at_index(0)
+        if isinstance(first_row, NavigationRow):
+            self._listbox.select_row(first_row)
+            panel_id = first_row.get_panel_id()
             # Set initial panel title in headerbar
             if panel_id == "application":
-                title = AXObject.get_name(self.script.app)
+                title = AXObject.get_name(self._script.app)
             else:
-                child = self.stack.get_child_by_name(panel_id)
+                child = self._stack.get_child_by_name(panel_id)
                 title = child.get_title()
             self._set_page_title(title)
-            self.stack.set_visible_child_name(panel_id)
+            self._stack.set_visible_child_name(panel_id)
 
         self.suspend_events("Window being shown.")
         OrcaSetupGUI.WINDOW.show_all()
         self._sync_headerbar_widths()
         self._set_height_from_sidebar()
-        self.stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
-        self.stack.set_transition_duration(150)
+        self._stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self._stack.set_transition_duration(150)
         OrcaSetupGUI.WINDOW.present_with_time(time.time())
         GLib.timeout_add(500, self.resume_events)
 
@@ -597,7 +596,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         registry.set_ignore_runtime(True)
         try:
             for grid in self._page_to_grid.values():
-                if grid is self.profiles_grid and not include_profiles:
+                if grid is self._profiles_grid and not include_profiles:
                     continue
                 grid.reload()
         finally:
@@ -614,13 +613,13 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         # Save profiles first so any renames happen before saving other settings
         # (profiles are global, not saved for app-specific preferences)
         if not self._app_name:
-            saved = self.profiles_grid.save_settings()
+            saved = self._profiles_grid.save_settings()
             self._profile_name = profile_manager.get_manager().get_active_profile()
             if not saved:
                 return False
 
         for grid in self._page_to_grid.values():
-            if grid is not self.profiles_grid:
+            if grid is not self._profiles_grid:
                 grid.save_settings(self._profile_name, save_app)
 
         gsettings_registry.get_registry().clear_runtime_values()
@@ -654,11 +653,11 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Asks which profile to keep and returns False if the user pressed Escape."""
 
         manager = profile_manager.get_manager()
-        original_profile = self.profiles_grid.get_original_profile()
+        original_profile = self._profiles_grid.get_original_profile()
         profile_to_restore = None
         if original_profile is not None and manager.get_active_profile() != original_profile:
             current_label = self._get_current_profile_label()
-            original_label = self.profiles_grid.get_profile_label(original_profile)
+            original_label = self._profiles_grid.get_profile_label(original_profile)
             response = orca_gui_helpers.run_alert_dialog(
                 guilabels.GENERAL_PROFILES,
                 guilabels.PREFERENCES_PROFILE_SWITCHED,
@@ -778,7 +777,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Returns True if any preference grid has unsaved changes."""
 
         for name, grid in self._page_to_grid.items():
-            if grid is self.profiles_grid and not include_profiles:
+            if grid is self._profiles_grid and not include_profiles:
                 continue
             if grid.has_changes():
                 tokens = ["PREFERENCES: Grid '", name, "' has unsaved changes"]
@@ -810,7 +809,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
     def _get_current_profile_label(self) -> str:
         """Get the display label for the current profile, including pending renames."""
 
-        return self.profiles_grid.get_current_profile_label()
+        return self._profiles_grid.get_current_profile_label()
 
     def _get_panel_title(self, page_title: str) -> str:
         """Build the panel header title with profile in parentheses."""
@@ -822,7 +821,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Set the current page title, updating panel header and accessible name."""
 
         self._current_page_title = title
-        self.panel_headerbar.set_title(self._get_panel_title(title))
+        self._panel_headerbar.set_title(self._get_panel_title(title))
         self.get_accessible().set_name(self._get_accessible_name(title))
 
     def _get_accessible_name(self, page_title: str = "") -> str:
@@ -843,13 +842,13 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Update Apply and Save menu items and panel title to show the current profile."""
 
         profile_label = self._get_current_profile_label()
-        self.apply_item.set_property("text", guilabels.MENU_APPLY_PROFILE % profile_label)
-        self.save_item.set_property("text", guilabels.MENU_SAVE_PROFILE % profile_label)
+        self._apply_item.set_property("text", guilabels.MENU_APPLY_PROFILE % profile_label)
+        self._save_item.set_property("text", guilabels.MENU_SAVE_PROFILE % profile_label)
 
         if self._app_name:
-            self.left_headerbar.set_subtitle(self._app_name)
+            self._left_headerbar.set_subtitle(self._app_name)
         else:
-            self.left_headerbar.set_subtitle(None)
+            self._left_headerbar.set_subtitle(None)
 
         if self._current_page_title:
             self._set_page_title(self._current_page_title)

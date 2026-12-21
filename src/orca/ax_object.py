@@ -108,13 +108,29 @@ class _AXObjectCache:
 
         scope = ax_cache_manager.active_stable_tree_scope()
         if scope is None or self._object_attributes is None:
-            return AXObject._fetch_attributes(obj)
+            return self.fetch_attributes(obj)
 
         key = ax_cache_manager.get_object_key(obj)
         attributes = self._object_attributes.get_scoped(scope, key)
         if attributes is ax_cache_manager.MISSING:
-            attributes = AXObject._fetch_attributes(obj)
+            attributes = self.fetch_attributes(obj)
             self._object_attributes.put_scoped(scope, key, attributes)
+        return attributes
+
+    def fetch_attributes(self, obj: Atspi.Accessible) -> dict[str, str]:
+        """Gets the attributes from AT-SPI and updates the cache."""
+
+        try:
+            attributes = Atspi.Accessible.get_attributes(obj)
+        except GLib.GError as error:
+            tokens = ["AXObject: Exception in get_attributes_dict:", error]
+            AXObject.handle_error(obj, error, tokens)
+            return {}
+
+        if attributes is None:
+            return {}
+
+        self.set_attributes(obj, attributes)
         return attributes
 
     def set_attributes(self, obj: Atspi.Accessible, attributes: dict[str, str]) -> None:
@@ -1117,24 +1133,7 @@ class AXObject:
             if attributes is not ax_cache_manager.MISSING:
                 return attributes
 
-        return AXObject._fetch_attributes(obj)
-
-    @staticmethod
-    def _fetch_attributes(obj: Atspi.Accessible) -> dict[str, str]:
-        """Gets the attributes from AT-SPI and updates the cache."""
-
-        try:
-            attributes = Atspi.Accessible.get_attributes(obj)
-        except GLib.GError as error:
-            tokens = ["AXObject: Exception in get_attributes_dict:", error]
-            AXObject.handle_error(obj, error, tokens)
-            return {}
-
-        if attributes is None:
-            return {}
-
-        AXObject._CACHE.set_attributes(obj, attributes)
-        return attributes
+        return AXObject._CACHE.fetch_attributes(obj)
 
     @staticmethod
     def get_attribute(obj: Atspi.Accessible, attribute_name: str, *, use_cache: bool = True) -> str:

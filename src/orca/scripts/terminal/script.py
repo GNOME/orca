@@ -62,7 +62,7 @@ class Script(default.Script):
 
     def __init__(self, app: Atspi.Accessible) -> None:
         super().__init__(app)
-        self.present_if_inactive: bool = False
+        self._present_if_inactive = False
         self._text_event: Atspi.Event | None = None
         self._pending_braille_object: Atspi.Accessible | None = None
         self._braille_timer_id: int = 0
