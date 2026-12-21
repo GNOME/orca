@@ -24,9 +24,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from orca import debug
+from orca import debug, focus_manager
+from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
-from orca.scripts.toolkits import WebKitGTK, gtk
+from orca.event_utilities import EventUtilities
+from orca.scripts.toolkits import WebKitGTK
 
 from .braille_generator import BrailleGenerator
 from .script_utilities import Utilities
@@ -39,7 +41,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
 
-class Script(WebKitGTK.Script, gtk.Script):
+class Script(WebKitGTK.Script):
     """Custom script for Evolution."""
 
     # For the no-such-function when the function is only in the subclass.
@@ -59,6 +61,18 @@ class Script(WebKitGTK.Script, gtk.Script):
         """Returns the utilities for this script."""
 
         return Utilities(self)
+
+    def _on_active_descendant_changed(self, event: Atspi.Event) -> bool:
+        """Recovers the current cell when the message list reports a deleted message."""
+
+        if event.any_data and AXUtilities.is_tree_table(event.source):
+            child = AXObject.get_active_descendant_checked(event.source, event.any_data)
+            if child is not None and child != event.any_data:
+                if not EventUtilities.is_from_other_tree(event):
+                    focus_manager.get_manager().set_locus_of_focus(event, child)
+                return True
+
+        return super()._on_active_descendant_changed(event)
 
     def _on_busy_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:busy accessibility events."""

@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 from orca import chat_presenter, debug, messages, presentation_manager
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
-from orca.scripts.toolkits import gtk
+from orca.scripts import default
 
 from .script_utilities import Utilities
 from .speech_generator import SpeechGenerator
@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
 
-class Script(gtk.Script):
+class Script(default.Script):
     """Custom script for pidgin."""
 
     # Override the base class type annotation

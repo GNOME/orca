@@ -256,6 +256,16 @@ class AXUtilities:
             )
 
     @staticmethod
+    def clear_cached_table_info_if_needed(app: Atspi.Accessible, reason: str) -> None:
+        """Clears cached table data when changes can go unreported."""
+
+        # GTK can add or remove rows without sending children-changed events.
+        if AXUtilitiesApplication.get_application_toolkit_name(app).lower() == "gtk":
+            ax_cache_manager.get_manager().invalidate_group(
+                AXTable.CACHE_INVALIDATION_GROUP, reason
+            )
+
+    @staticmethod
     def can_be_active_window(window: Atspi.Accessible, clear_cache: bool = True) -> bool:
         """Returns True if window can be the active window based on its state."""
 

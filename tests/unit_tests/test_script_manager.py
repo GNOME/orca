@@ -362,8 +362,6 @@ class TestScriptManager:
     @pytest.mark.parametrize(
         "case",
         [
-            {"id": "gtk_toolkit", "toolkit_attribute": "GTK", "expected_result": "gtk"},
-            {"id": "gail_mapped_to_gtk", "toolkit_attribute": "GAIL", "expected_result": "gtk"},
             {"id": "qt_toolkit", "toolkit_attribute": "Qt", "expected_result": "Qt"},
             {"id": "empty_toolkit", "toolkit_attribute": "", "expected_result": ""},
             {"id": "none_toolkit", "toolkit_attribute": None, "expected_result": None},

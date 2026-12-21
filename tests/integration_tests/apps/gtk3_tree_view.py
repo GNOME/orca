@@ -120,6 +120,20 @@ def main() -> int:
         tree_view.set_cursor(Gtk.TreePath.new_first(), tree_view.get_column(0), False)
 
     def on_key_press(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
+        if event.keyval == Gdk.KEY_F6:
+            if len(store) == len(ROWS):
+                store.append(["Katherine", "Mathematician", "Hampton", False])
+            else:
+                del store[-1]
+            return True
+
+        if event.keyval == Gdk.KEY_F7:
+            if tree_view.get_n_columns() == 4:
+                tree_view.append_column(Gtk.TreeViewColumn("Other", Gtk.CellRendererText(), text=0))
+            else:
+                tree_view.remove_column(tree_view.get_column(4))
+            return True
+
         if event.keyval == Gdk.KEY_Delete and tree_view.has_focus():
             path, column = tree_view.get_cursor()
             if path is not None and store.remove(store.get_iter(path)):

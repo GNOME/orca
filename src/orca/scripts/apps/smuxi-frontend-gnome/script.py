@@ -27,7 +27,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from orca import chat_presenter
-from orca.scripts.toolkits import gtk
+from orca.scripts import default
 
 if TYPE_CHECKING:
     import gi
@@ -36,7 +36,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
 
-class Script(gtk.Script):
+class Script(default.Script):
     """Custom script for Smuxi."""
 
     def _on_text_inserted(self, event: Atspi.Event) -> bool:

@@ -450,3 +450,31 @@ def test_focus_without_selection(gtk_tree_view: NativeAppSession) -> None:
         ["Boston", "not selected"],
         [helpers.BrailleLine(1, boston, "Boston TREE LEVEL 1", "\x00" * len(boston))],
     )
+
+
+@pytest.mark.native_app
+def test_table_size_changes(gtk_tree_view: NativeAppSession) -> None:
+    """Where Am I reports the new table size when rows or columns change without moving focus."""
+
+    session = gtk_tree_view
+    _reset_to_first_cell(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+
+    def check_size(rows: int, columns: int) -> None:
+        keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+        assert helpers.capture(session) == (
+            ["Name Grace", f"column 1 of {columns} row 2 of {rows}"],
+            [helpers.BrailleLine(1, " Name column header Grace", "Grace", "\x00" * 25)],
+        )
+
+    check_size(3, 4)
+    for key, rows, columns in (
+        (keyboard.KEYSYM_F6, 4, 4),
+        (keyboard.KEYSYM_F6, 3, 4),
+        (keyboard.KEYSYM_F7, 3, 5),
+        (keyboard.KEYSYM_F7, 3, 4),
+    ):
+        keyboard.tap_key(key)
+        helpers.capture(session)
+        check_size(rows, columns)

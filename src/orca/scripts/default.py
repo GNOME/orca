@@ -455,8 +455,16 @@ class Script(script.Script):
     def _on_active_descendant_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:active-descendant-changed accessibility events."""
 
-        if EventUtilities.is_presentable_active_descendant_change(event):
-            focus_manager.get_manager().set_locus_of_focus(event, event.any_data)
+        if not EventUtilities.is_presentable_active_descendant_change(event):
+            return True
+
+        child = event.any_data
+        role = AXObject.get_role(event.source)
+        if AXUtilities.is_table(event.source, role):
+            AXUtilities.clear_cached_table_info_if_needed(self.app, event.type)
+        elif AXUtilities.is_list_box(event.source, role) and not AXUtilities.is_showing(child):
+            child = AXObject.get_active_descendant_checked(event.source, child) or child
+        focus_manager.get_manager().set_locus_of_focus(event, child)
 
         return True
 

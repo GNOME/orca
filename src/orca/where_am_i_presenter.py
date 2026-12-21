@@ -574,10 +574,10 @@ class WhereAmIPresenter(Extension):
 
             return acc
 
-        script.present_object(
-            real_object(obj),
-            reason=reason,
-        )
+        obj = real_object(obj)
+        if AXUtilities.is_table_cell_or_header(obj):
+            AXUtilities.clear_cached_table_info_if_needed(script.app, "Where Am I")
+        script.present_object(obj, reason=reason)
 
         return True
 

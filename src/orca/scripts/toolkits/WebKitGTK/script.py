@@ -28,7 +28,6 @@ from typing import TYPE_CHECKING
 from orca import focus_manager
 from orca.ax_utilities import AXUtilities
 from orca.scripts import web
-from orca.scripts.toolkits import gtk
 
 if TYPE_CHECKING:
     import gi
@@ -37,7 +36,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
 
-class Script(web.ToolkitBridge, gtk.Script):
+class Script(web.ToolkitBridge):
     """Custom script for WebKitGTK."""
 
     def _on_caret_moved(self, event: Atspi.Event) -> bool:

@@ -143,9 +143,12 @@ class ScriptManager:
     def _toolkit_for_object(self, obj: Atspi.Accessible) -> str | None:
         """Returns the name of the toolkit associated with obj."""
 
-        names = {"GTK": "gtk", "GAIL": "gtk", "WPEWebKit": "WebKitGTK"}
         name = AXObject.get_attribute(obj, "toolkit")
-        return names.get(name, name)
+        if name == "WPEWebKit":
+            return "WebKitGTK"
+        if name and name not in toolkits.__all__:
+            return None
+        return name
 
     def _script_for_role(self, obj: Atspi.Accessible) -> str:
         """Returns the role-based script for obj."""
@@ -207,7 +210,8 @@ class ScriptManager:
         if script:
             return script
 
-        if app and (toolkit_name := AXUtilities.get_application_toolkit_name(app)):
+        toolkit_name = AXUtilities.get_application_toolkit_name(app) if app else ""
+        if toolkit_name in toolkits.__all__:
             script = self._new_named_script(app, toolkit_name)
 
         if not script:

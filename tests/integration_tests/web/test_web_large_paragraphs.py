@@ -181,29 +181,18 @@ def test_short_and_blank_paragraphs(web_large_paragraphs: BrowserSession) -> Non
         )
 
     assert _next(session, keyboard.KEYSYM_DOWN) == (
-        ["Visible heading text.", "11 of 2499", "selected"],
-        [
-            _row_braille("Visible heading text."),
-            helpers.BrailleLine(0, "selected", "selected", "\x00" * 8),
-        ],
+        ["Visible heading text.", "11 of 2499"],
+        [_row_braille("Visible heading text.")],
     )
 
     assert _next(session, keyboard.KEYSYM_UP) == (
-        ["Visible paragraph text.", "10 of 2499", "selected"],
-        [
-            _row_braille("Visible heading text."),
-            _row_braille("Visible paragraph text."),
-            helpers.BrailleLine(0, "selected", "selected", "\x00" * 8),
-        ],
+        ["Visible paragraph text.", "10 of 2499"],
+        [_row_braille("Visible paragraph text.")],
     )
 
     assert _next(session, keyboard.KEYSYM_UP) == (
-        ["Text after leading spaces.", "9 of 2499", "selected"],
-        [
-            _row_braille("Visible paragraph text."),
-            _row_braille("Text after leading spaces."),
-            helpers.BrailleLine(0, "selected", "selected", "\x00" * 8),
-        ],
+        ["Text after leading spaces.", "9 of 2499"],
+        [_row_braille("Text after leading spaces.")],
     )
 
     _next(session, keyboard.KEYSYM_ESCAPE)
