@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: Gnome Nepali Translation Project\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-10-29 13:57+0000\n"
-"PO-Revision-Date: 2026-11-18 22:51+0545\n"
-"Last-Translator: Aaditya Binod Yadav <aadityarayyadav@gmail.com>\n"
+"PO-Revision-Date: 2026-12-21 22:15+0545\n"
+"Last-Translator: Abhishek Kushwaha <abhishekkushwaha.np@gmail.com>\n"
 "Language-Team: Nepali Translation Team <chautari@gmail.com>\n"
 "Language: ne\n"
 "MIME-Version: 1.0\n"
@@ -6552,7 +6552,7 @@ msgstr ""
 #. are related to chat applications such as instant messaging.
 #: src/orca/guilabels.py:566
 msgid "Chat"
-msgstr ""
+msgstr "च्याट"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to the clipboard.
