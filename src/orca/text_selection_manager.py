@@ -464,12 +464,12 @@ class TextSelectionManager:
         if selection_root is None:
             return False
 
-        return self._has_cached_selection(ax_cache_manager.get_object_key(selection_root))
+        return self.has_cached_selection(selection_root)
 
-    def _has_cached_selection(self, key: Hashable) -> bool:
-        """Returns True if the cached boundaries for key describe selected text."""
+    def has_cached_selection(self, selection_root: Atspi.Accessible) -> bool:
+        """Returns True if selection_root has cached selection boundaries."""
 
-        start, end = self._get_cached_selection(key)
+        start, end = self._get_cached_selection(ax_cache_manager.get_object_key(selection_root))
         return start[0] is not None or end[0] is not None
 
     @staticmethod

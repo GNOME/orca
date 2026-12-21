@@ -92,6 +92,28 @@ def test_multiple_links_uncontracted(web_attribute_mask: BrowserSession) -> None
 
 
 @pytest.mark.native_app
+def test_select_and_unselect_links(web_attribute_mask: BrowserSession) -> None:
+    """Announces selecting and unselecting a line of links twice and updates the braille dots."""
+
+    session = web_attribute_mask
+    _setup(session, table=None)
+    _down(session, 1)
+    helpers.capture(session)
+
+    selected = _LINK * 9 + "\xc0" * 5 + _LINK * 6 + "\xc0" * 5 + _LINK * 9
+    for _ in range(2):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_END)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [_LINKS, "selected"]
+        assert brailled[-1] == helpers.BrailleLine(1, _LINKS, "character", selected)
+
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [_LINKS, "unselected"]
+        assert brailled[-1] == helpers.BrailleLine(1, _LINKS, _LINKS_VISIBLE, _LINKS_MASK)
+
+
+@pytest.mark.native_app
 def test_multiple_links_contracted(web_attribute_mask: BrowserSession) -> None:
     """Tests that the per-link underlines collapse onto each link's contracted cells."""
 
@@ -103,6 +125,27 @@ def test_multiple_links_contracted(web_attribute_mask: BrowserSession) -> None:
     assert brailled[-1] == helpers.BrailleLine(
         1, _LINKS_CONTRACTED, _LINKS_CONTRACTED, _LINKS_CONTRACTED_MASK
     )
+
+
+@pytest.mark.native_app
+def test_clear_line_selection(web_attribute_mask: BrowserSession) -> None:
+    """Shift+Home clears the selection dots and returns the cursor to the start of the line."""
+
+    session = web_attribute_mask
+    _setup(session, table=None)
+    _down(session, 2)
+    helpers.capture(session)
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_END)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [_FORMAT, "selected"]
+    length = len(_FORMAT)
+    assert brailled[-1] == helpers.BrailleLine(length + 1, _FORMAT, _FORMAT, "\xc0" * length)
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [_FORMAT, "unselected"]
+    assert brailled[-1] == helpers.BrailleLine(1, _FORMAT, _FORMAT, "\x00" * length)
 
 
 @pytest.mark.native_app

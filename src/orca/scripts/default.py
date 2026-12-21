@@ -615,6 +615,8 @@ class Script(script.Script):
             self,
             obj,
         ):
+            if reason in self._SELECTION_REASONS:
+                self._update_braille_caret_position(event.source)
             msg = "DEFAULT: Event handled as text selection change"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True

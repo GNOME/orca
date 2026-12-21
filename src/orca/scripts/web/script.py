@@ -1094,6 +1094,16 @@ class Script(default.Script):
         focus_manager.get_manager().set_locus_of_focus(
             event, obj, notify_script=notify, force=force
         )
+        # Moving focus saves the caret position, so the default script will
+        # ignore this event even if it is the only one clearing a selection.
+        if reason in self._SELECTION_REASONS and not in_focus_mode and obj != focus:
+            if (
+                text_selection_manager.get_manager().has_cached_selection(document)
+                and not AXUtilities.get_cached_selected_text(obj)[0]
+            ):
+                text_selection_presenter.get_presenter().present_text_selection_change(self, obj)
+            self._update_braille_caret_position(obj)
+            return True
         return handled
 
     def _on_checked_changed(self, event: Atspi.Event) -> bool:

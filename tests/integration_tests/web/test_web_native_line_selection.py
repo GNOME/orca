@@ -195,13 +195,6 @@ def test_retract_selection_to_heading(web_native_text_selection: BrowserSession)
         assert helpers.say_selection(session) == ["Selected text is:  Structural navigation"]
 
 
-# Gecko clears the selection with Shift+Down but emits only a caret-moved event.
-@pytest.mark.xfail(
-    browser.selected_browser() == "firefox",
-    reason="Gecko omits the selection-changed event when Shift+Down clears the selection",
-    raises=AssertionError,
-    strict=True,
-)
 @pytest.mark.native_app
 def test_selection_by_line_up_then_down(web_native_text_selection: BrowserSession) -> None:
     """Tests selection by line up and then down."""
