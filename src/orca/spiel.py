@@ -557,11 +557,8 @@ class SpeechServer(speechserver.SpeechServer):
                 ]
 
             # Use the range-started signal for progress, if supported
-            if hasattr(spiel_utterance, "props") and hasattr(spiel_utterance.props, "voice"):
-                voice = spiel_utterance.props.voice
-                features = voice.props.features
-            else:
-                features = 0
+            voice = spiel_utterance.get_voice()
+            features = voice.get_features() if voice is not None else 0
             if self._speaker is not None:
                 if features & Spiel.VoiceFeature.EVENTS_WORD:
                     handlers.append(

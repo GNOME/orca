@@ -399,6 +399,22 @@ class ImportsOutsideTopLevel(Rule):
                     yield node.lineno, "import inside a function or class; move it to the top"
 
 
+class DynamicAttributes(Rule):
+    """Discourages dynamic attribute access."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports calls to getattr, hasattr, and setattr."""
+
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            match node.func:
+                case ast.Name(id=name) | ast.Attribute(value=ast.Name(id="builtins"), attr=name):
+                    if name in ("getattr", "hasattr", "setattr"):
+                        yield node.lineno, f"avoid {name}()"
+
+
 class BooleanParameters(Rule):
     """Requires keyword-only boolean options. A single required value can be positional."""
 
@@ -677,6 +693,7 @@ class Checker:
         return {
             "ax-boolean-arguments": AXBooleanArguments,
             "boolean-parameters": BooleanParameters,
+            "dynamic-attributes": DynamicAttributes,
             "function-names": FunctionNames,
             "imports-outside-top-level": ImportsOutsideTopLevel,
             "lookup-before-return": LookupBeforeReturn,
@@ -700,6 +717,7 @@ class Checker:
                 TypeAnnotations,
                 FunctionNames,
                 BooleanParameters,
+                DynamicAttributes,
                 AXBooleanArguments,
             ):
                 continue

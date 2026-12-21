@@ -55,6 +55,7 @@ class ToolkitBridge(web.Script):
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return result
 
+            # orca-rules: dynamic-attributes - Dispatch the decorated handler by name.
             web_method = getattr(web.Script, name)
             if web_method(self, *args, **kwargs):
                 tokens = ["TOOLKIT BRIDGE:", name, "handled by web script"]
@@ -62,6 +63,7 @@ class ToolkitBridge(web.Script):
                 return True
 
             base_super = super(web.Script, self)
+            # orca-rules: dynamic-attributes - Dispatch the decorated handler by name.
             base_method = getattr(base_super, name)
             tokens = ["TOOLKIT BRIDGE:", name, "passing to", base_method]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)

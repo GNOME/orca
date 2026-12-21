@@ -79,14 +79,6 @@ class AXUtilitiesDebugging:
         return f"[{result} ({hex(id(obj))})]"
 
     @staticmethod
-    def _function_as_string(obj: types.FunctionType) -> str:
-        """Returns a human-consumable string for a function."""
-
-        if hasattr(obj, "__self__"):
-            return f"{obj.__module__}.{obj.__self__.__class__.__name__}.{obj.__name__}"
-        return f"{obj.__module__}.{obj.__name__}"
-
-    @staticmethod
     def as_string(obj: object) -> str:
         """Turns obj into a human-consumable string."""
 
@@ -142,7 +134,7 @@ class AXUtilitiesDebugging:
             string = f"{formatter.pformat(stringified)}"
 
         elif isinstance(obj, types.FunctionType):
-            string = AXUtilitiesDebugging._function_as_string(obj)
+            string = f"{obj.__module__}.{obj.__name__}"
 
         elif isinstance(obj, types.MethodType):
             module = obj.__func__.__module__.rsplit(".", 1)[-1]

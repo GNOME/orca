@@ -310,6 +310,7 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
 
         registration = cls(module_name)
         for attr_name in dir(module_instance):
+            # orca-rules: dynamic-attributes
             method = getattr(module_instance, attr_name, None)
             if not callable(method):
                 continue
@@ -324,14 +325,17 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
     def _classify_method(method: _Method) -> tuple[_Kind | None, str]:
         """Returns (kind, description) for a decorated method, or (None, '') if undecorated."""
 
+        # orca-rules: dynamic-attributes
         description = getattr(method, "dbus_command_description", None)
         if description is not None:
             return _Kind.COMMAND, description
 
+        # orca-rules: dynamic-attributes
         description = getattr(method, "dbus_parameterized_command_description", None)
         if description is not None:
             return _Kind.PARAMETERIZED, description
 
+        # orca-rules: dynamic-attributes
         description = getattr(method, "dbus_testing_command_description", None)
         if description is not None:
             # Register only when launched with the secret; otherwise the method is invisible.
@@ -339,10 +343,12 @@ class _ModuleRegistration:  # pylint: disable=too-many-instance-attributes
                 return None, ""
             return _Kind.TESTING, description
 
+        # orca-rules: dynamic-attributes
         description = getattr(method, "dbus_getter_description", None)
         if description is not None:
             return _Kind.GETTER, description
 
+        # orca-rules: dynamic-attributes
         description = getattr(method, "dbus_setter_description", None)
         if description is not None:
             return _Kind.SETTER, description
@@ -569,6 +575,7 @@ class _InterfaceBuilder:
                 debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
                 raise RuntimeError("no remote controller handler")
 
+            # orca-rules: dynamic-attributes
             is_user_command = getattr(method, "dbus_testing_command_is_user_command", False)
             is_testing = require_token and not is_user_command
             return handler.run_command(method, bound.arguments, is_testing=is_testing)

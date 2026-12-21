@@ -284,6 +284,7 @@ def _get_command_bindings() -> dict[str, keybindings.KeyBinding | None]:
 def _command_callback(owner: StructuralNavigator, method_name: str) -> CommandCallback:
     """Returns the command callback for method_name."""
 
+    # orca-rules: dynamic-attributes - The navigation type determines the callback name.
     return getattr(owner, method_name)  # pylint: disable=protected-access
 
 

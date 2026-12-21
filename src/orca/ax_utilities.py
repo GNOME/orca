@@ -2049,45 +2049,28 @@ def _wrap_collection_search(
     return search
 
 
-for method_name, method in inspect.getmembers(AXUtilitiesAction, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesApplication, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesHypertext, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesRelation, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesRole, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesState, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesSelection, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesCollection, predicate=inspect.isfunction):
-    if method_name.startswith("find"):
-        setattr(AXUtilities, method_name, _wrap_collection_search(method))
-
-for method_name, method in inspect.getmembers(AXUtilitiesMath, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesObject, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesComponent, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesDocument, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesTable, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
-
-for method_name, method in inspect.getmembers(AXUtilitiesText, predicate=inspect.isfunction):
-    setattr(AXUtilities, method_name, method)
+for _utilities in (
+    AXUtilitiesAction,
+    AXUtilitiesApplication,
+    AXUtilitiesHypertext,
+    AXUtilitiesRelation,
+    AXUtilitiesRole,
+    AXUtilitiesState,
+    AXUtilitiesSelection,
+    AXUtilitiesCollection,
+    AXUtilitiesMath,
+    AXUtilitiesObject,
+    AXUtilitiesComponent,
+    AXUtilitiesDocument,
+    AXUtilitiesTable,
+    AXUtilitiesText,
+):
+    for method_name, utility_method in inspect.getmembers(_utilities, predicate=inspect.isfunction):
+        if _utilities is AXUtilitiesCollection:
+            if not method_name.startswith("find"):
+                continue
+            exposed_method = _wrap_collection_search(utility_method)
+        else:
+            exposed_method = utility_method
+        # orca-rules: dynamic-attributes - Expose each utility method on AXUtilities.
+        setattr(AXUtilities, method_name, exposed_method)

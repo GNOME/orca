@@ -42,7 +42,14 @@ debugLevel: int = LEVEL_SEVERE
 debugFile: TextIO | None = None
 # pylint: enable=invalid-name
 
-_printing = threading.local()
+
+class _PrintingState(threading.local):
+    """Tracks nested debug output per thread."""
+
+    active = False
+
+
+_printing = _PrintingState()
 
 
 class _TokenFormatter:
@@ -165,7 +172,7 @@ def _print_text(
         return
 
     # Prevent reentrancy.
-    if getattr(_printing, "active", False):
+    if _printing.active:
         return
 
     _printing.active = True

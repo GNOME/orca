@@ -160,6 +160,7 @@ _BRLAPI_ATTR_NAMES = (
 if BRLAPI is None:
     _BRLAPI_ATTRS: dict[str, int | None] = dict.fromkeys(_BRLAPI_ATTR_NAMES)
 else:
+    # orca-rules: dynamic-attributes - BrlAPI constants vary by version.
     _BRLAPI_ATTRS = {name: getattr(BRLAPI, name, None) for name in _BRLAPI_ATTR_NAMES}
 
 BRLAPI_KEY_CMD_HWINLT = _BRLAPI_ATTRS["KEY_CMD_HWINLT"]
@@ -1092,6 +1093,11 @@ class Region:
     def __str__(self) -> str:
         return f"REGION: '{self.string}', cursor offset:{self.cursor_offset}"
 
+    def get_zone(self) -> Zone | None:
+        """Returns the flat review zone associated with this region, if any."""
+
+        return None
+
     def process_routing_key(self, offset: int) -> None:
         """Handle a routing key press relative to this region."""
 
@@ -1710,16 +1716,21 @@ class ReviewComponent(Component):
         self, accessible: Atspi.Accessible, string: str, cursor_offset: int, zone: Zone
     ) -> None:
         super().__init__(accessible, string, cursor_offset, expand_on_cursor=True)
-        self.zone = zone
+        self._zone = zone
+
+    def get_zone(self) -> Zone:
+        """Returns the flat review zone associated with this region."""
+
+        return self._zone
 
     def __str__(self) -> str:
-        return f"ReviewComponent: {self.zone}, {self.cursor_offset}"
+        return f"ReviewComponent: {self._zone}, {self.cursor_offset}"
 
     def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, ReviewComponent)
             and self.accessible == other.accessible
-            and self.zone == other.zone
+            and self._zone == other._zone
             and self.string == other.string
             and self.cursor_offset == other.cursor_offset
         )
@@ -1740,21 +1751,25 @@ class ReviewText(_AccessibleTextRegion):
         super().__init__(string.replace(self._ZERO_WIDTH_NO_BREAK_SPACE, ""), expand_on_cursor=True)
         self.accessible = accessible
         self.line_offset = line_offset
-        self.zone = zone
+        self._zone = zone
+
+    def get_zone(self) -> TextZone:
+        """Returns the flat review zone associated with this region."""
+
+        return self._zone
 
     def __str__(self) -> str:
-        return f"ReviewText: {self.zone}, {self.cursor_offset}"
+        return f"ReviewText: {self._zone}, {self.cursor_offset}"
 
     def __eq__(self, other: object) -> bool:
         return (
             isinstance(other, ReviewText)
             and self.accessible == other.accessible
             and self.line_offset == other.line_offset
-            and self.zone == other.zone
+            and self._zone == other._zone
             and self.string == other.string
         )
 
-    # Mutable: accessible, zone, and string are modified after construction.
     __hash__ = None  # type: ignore[assignment]
 
     def get_caret_offset(self, offset: int) -> int:
@@ -2885,6 +2900,7 @@ def press_braille_key_for_testing(key: str, cell: int) -> bool:
 
     if BRLAPI is None or BRLAPI_KEY_TYPE_CMD is None or _STATE.callback is None:
         return False
+    # orca-rules: dynamic-attributes - BrlAPI constants vary by version.
     command = getattr(BRLAPI, f"KEY_CMD_{key}", None)
     if command is None:
         return False

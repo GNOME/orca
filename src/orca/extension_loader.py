@@ -488,6 +488,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         if not self._orca_is_ready:
             return
         for extension in self._enabled_builtins:
+            # orca-rules: dynamic-attributes - Optional hook for built-in extensions.
             hook = getattr(extension, "on_settings_reloaded", None)
             if hook is not None:
                 self._run_lifecycle_hook(extension, hook)
@@ -727,7 +728,12 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         if not isinstance(value, ast.Call):
             return None, None
 
-        function_name = getattr(value.func, "id", getattr(value.func, "attr", None))
+        if isinstance(value.func, ast.Name):
+            function_name = value.func.id
+        elif isinstance(value.func, ast.Attribute):
+            function_name = value.func.attr
+        else:
+            return None, None
         if function_name in ("_", "gettext") and len(value.args) == 1:
             message = value.args[0]
             if isinstance(message, ast.Constant) and isinstance(message.value, str):

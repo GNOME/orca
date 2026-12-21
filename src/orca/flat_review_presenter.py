@@ -1404,28 +1404,17 @@ class FlatReviewPresenter(Extension):
             self._update_braille(script)
             return True
 
-        # After panning, find a region that has a zone attribute to sync flat review context.
-        # We do cell-by-cell panning here because not all braille regions have zones (e.g.,
-        # buttons don't have zones, only text regions do). This finds the first region with
-        # a zone so we can update the flat review position accordingly.
-        region_info = braille.get_region_at_cell(1)
-        braille_region = region_info.region
-        offset_in_zone = region_info.offset_in_region
-        while braille_region and not hasattr(braille_region, "zone"):
-            # Cell-by-cell panning (amount=1) to find the first region with a zone attribute.
-            if not braille.pan_left(1):
+        # Pan one cell at a time until the first cell belongs to a review region.
+        while (cell := braille.get_region_at_cell(1)).region is not None:
+            if (zone := cell.region.get_zone()) is not None:
+                self._context.set_current_zone(zone, cell.offset_in_region)
+                braille_presenter.get_presenter().refresh_braille(pan_to_cursor=False)
                 break
-            region_info = braille.get_region_at_cell(1)
-            braille_region = region_info.region
-            offset_in_zone = region_info.offset_in_region
-
-        if braille_region and not hasattr(braille_region, "zone"):
-            self._context.go_to_start_of(flat_review.Context.LINE)
-            self._context.go_previous_character()
-            self._update_braille(script)
-        elif braille_region and hasattr(braille_region, "zone"):
-            self._context.set_current_zone(braille_region.zone, offset_in_zone)
-            braille_presenter.get_presenter().refresh_braille(pan_to_cursor=False)
+            if not braille.pan_left(1):
+                self._context.go_to_start_of(flat_review.Context.LINE)
+                self._context.go_previous_character()
+                self._update_braille(script)
+                break
 
         return True
 
@@ -1446,27 +1435,16 @@ class FlatReviewPresenter(Extension):
             self._update_braille(script)
             return True
 
-        # After panning, find a region that has a zone attribute to sync flat review context.
-        # We do cell-by-cell panning here because not all braille regions have zones (e.g.,
-        # buttons don't have zones, only text regions do). This finds the first region with
-        # a zone so we can update the flat review position accordingly.
-        region_info = braille.get_region_at_cell(1)
-        braille_region = region_info.region
-        offset_in_zone = region_info.offset_in_region
-        while braille_region and not hasattr(braille_region, "zone"):
-            # Cell-by-cell panning (amount=1) to find the first region with a zone attribute.
-            if not braille.pan_right(1):
+        # Pan one cell at a time until the first cell belongs to a review region.
+        while (cell := braille.get_region_at_cell(1)).region is not None:
+            if (zone := cell.region.get_zone()) is not None:
+                self._context.set_current_zone(zone, cell.offset_in_region)
+                braille_presenter.get_presenter().refresh_braille(pan_to_cursor=False)
                 break
-            region_info = braille.get_region_at_cell(1)
-            braille_region = region_info.region
-            offset_in_zone = region_info.offset_in_region
-
-        if braille_region and not hasattr(braille_region, "zone"):
-            self._context.go_next_line()
-            self._update_braille(script)
-        elif braille_region and hasattr(braille_region, "zone"):
-            self._context.set_current_zone(braille_region.zone, offset_in_zone)
-            braille_presenter.get_presenter().refresh_braille(pan_to_cursor=False)
+            if not braille.pan_right(1):
+                self._context.go_next_line()
+                self._update_braille(script)
+                break
 
         return True
 

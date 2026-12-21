@@ -193,13 +193,13 @@ class ActionList(Gtk.Window):
         self._list_box.set_margin_top(5)
         self._list_box.set_margin_bottom(5)
 
-        for name, description in actions.items():
+        self._action_names = tuple(actions)
+        for description in actions.values():
             row = Gtk.ListBoxRow()
             label = Gtk.Label(label=description, xalign=0)
             label.set_margin_start(10)
             label.set_margin_end(10)
             row.add(label)  # pylint: disable=no-member
-            row._action_name = name
             self._list_box.add(row)  # pylint: disable=no-member
 
         self.add(self._list_box)  # pylint: disable=no-member
@@ -217,8 +217,8 @@ class ActionList(Gtk.Window):
     def _on_row_activated(self, _list_box: Gtk.ListBox, row: Gtk.ListBoxRow) -> None:
         """Handler for the 'row-activated' signal of the Gtk.ListBox"""
 
-        action_name = getattr(row, "_action_name", None)
-        if action_name:
+        index = row.get_index()
+        if index >= 0 and (action_name := self._action_names[index]):
             self.on_option_selected(action_name)
 
     def _on_hidden(self, *_args: Gtk.Widget) -> None:
