@@ -517,17 +517,40 @@ class AXBooleanArguments(Rule):
 
     @staticmethod
     def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
-        """Reports positional boolean literals in AX calls."""
+        """Reports positional boolean arguments in AX calls."""
 
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
-                continue
-            owner = node.func.value
-            if not isinstance(owner, ast.Name) or not owner.id.startswith("AX"):
-                continue
-            for arg in node.args:
-                if isinstance(arg, ast.Constant) and isinstance(arg.value, bool):
-                    yield arg.lineno, f"name the argument for {arg.value} in {node.func.attr}()"
+        for scope in Rule.scopes(tree):
+            assigned = None
+            for node in Rule.nodes_in(scope):
+                if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                    continue
+                owner = node.func.value
+                if not isinstance(owner, ast.Name) or not owner.id.startswith("AX"):
+                    continue
+                for arg in node.args:
+                    if isinstance(arg, ast.Name):
+                        if assigned is None:
+                            assigned = Rule.assignments_in(scope)
+                        values = Rule.values_above(arg, assigned, node.lineno)
+                        if not values or not all(AXBooleanArguments._is_boolean(v) for v in values):
+                            continue
+                    elif not AXBooleanArguments._is_boolean(arg):
+                        continue
+                    yield (
+                        arg.lineno,
+                        f"unexpected boolean argument {ast.unparse(arg)} in {node.func.attr}()",
+                    )
+
+    @staticmethod
+    def _is_boolean(value: ast.AST | None) -> bool:
+        """Checks for a boolean literal or a call to a predicate."""
+
+        if isinstance(value, ast.Constant):
+            return isinstance(value.value, bool)
+        if isinstance(value, ast.Call):
+            name = Rule.type_name(value.func).removeprefix("_")
+            return name == "bool" or name.startswith(PREDICATE_PREFIXES)
+        return False
 
 
 class TypeAnnotations(Rule):
