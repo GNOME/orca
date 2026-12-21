@@ -402,7 +402,7 @@ class InputEventManager:
         """Raise PermissionError if the caller is not Orca code."""
 
         try:
-            filename = sys._getframe(2).f_code.co_filename  # pylint: disable=protected-access
+            filename = sys._getframe(2).f_code.co_filename  # noqa: SLF001  # pylint: disable=protected-access
         except ValueError:
             filename = ""
 

@@ -288,9 +288,10 @@ class Extension:
         self._is_user_extension: bool = False
         self._disabled: bool = False
         self._registered_command_names: list[str] = []
+        # orca-rules: private-fields - Part of the public extension API.
         self.module_name: str = type(self).__name__
-        self.settings = ExtensionSettings(self.module_name)
-        self.controller = dbus_service.get_remote_controller()
+        self.settings = ExtensionSettings(self.module_name)  # orca-rules: private-fields
+        self.controller = dbus_service.get_remote_controller()  # orca-rules: private-fields
         tokens = ["EXTENSION:", self.module_name, "Registering D-Bus commands."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self.controller.register_decorated_module(self.module_name, self)

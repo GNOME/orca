@@ -42,6 +42,25 @@ class Rule:
         raise NotImplementedError
 
     @staticmethod
+    def type_name(expr: ast.expr | None) -> str:
+        """Returns the unqualified name of a type or decorator."""
+
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+            try:
+                expr = ast.parse(expr.value, mode="eval").body
+            except SyntaxError:
+                return ""
+        if isinstance(expr, ast.Subscript):
+            expr = expr.value
+        if isinstance(expr, ast.Name):
+            return expr.id
+        if isinstance(expr, ast.Attribute):
+            return expr.attr
+        if isinstance(expr, ast.Constant) and expr.value is None:
+            return "None"
+        return ""
+
+    @staticmethod
     def scopes(tree: ast.Module) -> Iterator[ast.AST]:
         """Yields the module and everything in it which has its own names."""
 
@@ -415,6 +434,46 @@ class DynamicAttributes(Rule):
                         yield node.lineno, f"avoid {name}()"
 
 
+class PrivateFields(Rule):
+    """Requires private storage for the state of ordinary classes."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports the first assignment to each public field in a class."""
+
+        for class_def in ast.walk(tree):
+            if not isinstance(class_def, ast.ClassDef):
+                continue
+            if any(
+                Rule.type_name(d.func if isinstance(d, ast.Call) else d) == "dataclass"
+                for d in class_def.decorator_list
+            ):
+                continue
+            seen: set[str] = set()
+            for line, name in PrivateFields._fields(class_def):
+                if not name.startswith("_") and name not in seen:
+                    seen.add(name)
+                    yield line, f"{class_def.name}.{name} should be private"
+
+    @staticmethod
+    def _fields(class_def: ast.ClassDef) -> Iterator[tuple[int, str]]:
+        """Yields class data and attributes written on self."""
+
+        for statement in class_def.body:
+            if isinstance(statement, (ast.Assign, ast.AnnAssign)) and statement.value is not None:
+                targets = (
+                    statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+                )
+                for target in targets:
+                    if isinstance(target, ast.Name) and not target.id.isupper():
+                        yield target.lineno, target.id
+            elif isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for node in Rule.nodes_in(statement):
+                    match node:
+                        case ast.Attribute(value=ast.Name(id="self"), attr=name, ctx=ast.Store()):
+                            yield node.lineno, name
+
+
 class BooleanParameters(Rule):
     """Requires keyword-only boolean options. A single required value can be positional."""
 
@@ -551,7 +610,7 @@ class FunctionNames(Rule):
         """Returns the naming problem, if any."""
 
         name = node.name.removeprefix("_")
-        result = FunctionNames._type_name(node.returns)
+        result = Rule.type_name(node.returns)
         if name.startswith(PREDICATE_PREFIXES):
             if result not in ("bool", "TypeGuard", "TypeIs"):
                 return "should return a boolean"
@@ -563,7 +622,7 @@ class FunctionNames(Rule):
             return "should return an iterator"
         if result in FunctionNames._ITERATORS and not name.startswith("iter_"):
             if not any(
-                FunctionNames._type_name(d) in ("contextmanager", "asynccontextmanager")
+                Rule.type_name(d) in ("contextmanager", "asynccontextmanager")
                 for d in node.decorator_list
             ):
                 return "should start with iter_ or _iter_"
@@ -592,25 +651,6 @@ class FunctionNames(Rule):
                 )
             ):
                 return "should start with set_ or _set_"
-        return ""
-
-    @staticmethod
-    def _type_name(expr: ast.expr | None) -> str:
-        """Returns the unqualified name of a type or decorator."""
-
-        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
-            try:
-                expr = ast.parse(expr.value, mode="eval").body
-            except SyntaxError:
-                return ""
-        if isinstance(expr, ast.Subscript):
-            expr = expr.value
-        if isinstance(expr, ast.Name):
-            return expr.id
-        if isinstance(expr, ast.Attribute):
-            return expr.attr
-        if isinstance(expr, ast.Constant) and expr.value is None:
-            return "None"
         return ""
 
     @staticmethod
@@ -697,6 +737,7 @@ class Checker:
             "function-names": FunctionNames,
             "imports-outside-top-level": ImportsOutsideTopLevel,
             "lookup-before-return": LookupBeforeReturn,
+            "private-fields": PrivateFields,
             "print-message-arguments": PrintMessageArguments,
             "print-tokens-items": PrintTokensItems,
             "type-annotations": TypeAnnotations,
@@ -718,6 +759,7 @@ class Checker:
                 FunctionNames,
                 BooleanParameters,
                 DynamicAttributes,
+                PrivateFields,
                 AXBooleanArguments,
             ):
                 continue
@@ -729,10 +771,13 @@ class Checker:
 
     @staticmethod
     def _is_allowed(lines: list[str], line: int, rule: str) -> bool:
-        """Returns True if this line, or the one above it, has a comment naming this rule."""
+        """Checks for an inline exception or a standalone comment on the preceding line."""
 
         allowed = f"orca-rules: {rule}"
-        return allowed in lines[line - 1] or (line > 1 and allowed in lines[line - 2])
+        if allowed in lines[line - 1]:
+            return True
+        previous = lines[line - 2].lstrip() if line > 1 else ""
+        return previous.startswith("#") and allowed in previous
 
     @staticmethod
     def check_files(paths: list[str]) -> int:

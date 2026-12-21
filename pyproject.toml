@@ -33,6 +33,7 @@ lint.select = [
   "RUF",    # ruff-specific rules
   "S",      # flake8-bandit: security checks
   "SIM",    # flake8-simplify: simplifiable code patterns
+  "SLF001", # Private member access
   "T20",    # flake8-print: no stray print statements
   "TC",     # flake8-type-checking: move imports behind TYPE_CHECKING
   "TID",    # flake8-tidy-imports
@@ -66,6 +67,7 @@ lint.ignore = [
 known-first-party = ["orca", "find_missing_documentation", "generate_gsettings_schemas"]
 
 [tool.ruff.lint.per-file-ignores]
+"!src/orca/**" = ["SLF001"]  # Tests and tools may need access to internal state
 "src/orca/dbus_service.py" = ["FA100", "TC002"]  # dasbus needs runtime type hints; future annotations breaks it
 "tests/integration_tests/dbus_fixtures.py" = ["S314"]  # parses XML produced by Orca's own service on the user's session bus
 "tests/unit_tests/test_dbus_service.py" = ["S314"]  # parses XML produced in-process by dasbus, not external input
