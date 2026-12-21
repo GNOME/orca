@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: Gnome Nepali Translation Project\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-10-29 13:57+0000\n"
-"PO-Revision-Date: 2026-12-21 22:51+0545\n"
+"PO-Revision-Date: 2026-12-21 22:15+0545\n"
 "Last-Translator: Abhishek Kushwaha <abhishekkushwaha.np@gmail.com>\n"
 "Language-Team: Nepali Translation Team <chautari@gmail.com>\n"
 "Language: ne\n"
@@ -6515,8 +6515,10 @@ msgstr "कार्यहरु"
 #. dialog. On that page there are settings related to navigating and reading documents,
 #. including web pages, word processor documents, and PDFs.
 #: src/orca/guilabels.py:531 src/orca/guilabels.py:2217
+#, fuzzy
+#| msgid "cents"
 msgid "Documents"
-msgstr "कागजातहरू"
+msgstr "cents"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to caret navigation, such as moving by character, word, and line.
@@ -6549,7 +6551,7 @@ msgstr ""
 #. are related to chat applications such as instant messaging.
 #: src/orca/guilabels.py:566
 msgid "Chat"
-msgstr ""
+msgstr "च्याट"
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to the clipboard.
