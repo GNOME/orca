@@ -190,10 +190,7 @@ class ScriptManager:
             with contextlib.suppress(ImportError):
                 module = importlib.import_module(f"{module_name}.script")
             try:
-                if hasattr(module, "get_script"):
-                    script = module.get_script(app)
-                else:
-                    script = module.Script(app)
+                script = module.Script(app)
                 break
             except (AttributeError, TypeError, ImportError) as error:
                 tokens = ["EXCEPTION: Could not load", module_name, ":", error]
