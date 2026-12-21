@@ -155,7 +155,7 @@ class ExtensionPreferencesDialog:
                 listbox = orca_gui_helpers.FocusManagedListBox()
                 listbox.set_hexpand(True)
 
-            row, widgets = self._create_row(pref, listbox_row_count > 0)
+            row, widgets = self._create_row(pref, include_separator=listbox_row_count > 0)
             listbox.add_row_with_widgets(row, widgets)
             listbox_row_count += 1
 
@@ -233,29 +233,31 @@ class ExtensionPreferencesDialog:
     def _create_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.Widget, ...]]:
         """Create a row for pref."""
 
         if pref.kind is ExtensionPreferenceKind.BOOLEAN:
-            return self._create_boolean_row(pref, include_separator)
+            return self._create_boolean_row(pref, include_separator=include_separator)
         if pref.kind is ExtensionPreferenceKind.STRING:
-            return self._create_string_row(pref, include_separator)
+            return self._create_string_row(pref, include_separator=include_separator)
         if pref.kind is ExtensionPreferenceKind.PATH:
-            return self._create_path_row(pref, include_separator)
+            return self._create_path_row(pref, include_separator=include_separator)
         if pref.kind is ExtensionPreferenceKind.COLOR:
-            return self._create_color_row(pref, include_separator)
+            return self._create_color_row(pref, include_separator=include_separator)
         if pref.kind is ExtensionPreferenceKind.INTEGER:
-            return self._create_integer_row(pref, include_separator)
+            return self._create_integer_row(pref, include_separator=include_separator)
         if pref.kind is ExtensionPreferenceKind.FLOAT:
-            return self._create_float_row(pref, include_separator)
+            return self._create_float_row(pref, include_separator=include_separator)
         if pref.kind is ExtensionPreferenceKind.ENUM:
-            return self._create_enum_row(pref, include_separator)
+            return self._create_enum_row(pref, include_separator=include_separator)
         raise ValueError(f"Unsupported extension preference kind: {pref.kind}")
 
     def _create_boolean_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.Switch]]:
         """Create a boolean row."""
@@ -263,7 +265,7 @@ class ExtensionPreferencesDialog:
         row, switch, _label = orca_gui_helpers.create_switch_row(
             pref.label,
             lambda widget, _pspec: self._set_value(pref.key, widget.get_active()),
-            bool(self._values[pref.key]),
+            state=bool(self._values[pref.key]),
             include_top_separator=include_separator,
             label_size_group=self._label_size_group,
         )
@@ -272,6 +274,7 @@ class ExtensionPreferencesDialog:
     def _create_string_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.Entry]]:
         """Create a string row."""
@@ -292,6 +295,7 @@ class ExtensionPreferencesDialog:
     def _create_path_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.Entry, Gtk.Button]]:
         """Create a path row with an entry and browse button."""
@@ -311,9 +315,9 @@ class ExtensionPreferencesDialog:
         input_box.pack_start(browse_button, False, False, 0)
 
         row, _hbox, label = orca_gui_helpers.create_row_structure(
-            include_separator,
-            pref.label,
-            input_box,
+            include_top_separator=include_separator,
+            label_text=pref.label,
+            widget=input_box,
             label_xalign=0,
             label_size_group=self._label_size_group,
             widget_expand=True,
@@ -363,6 +367,7 @@ class ExtensionPreferencesDialog:
     def _create_color_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.ColorButton]]:
         """Create a color row."""
@@ -382,6 +387,7 @@ class ExtensionPreferencesDialog:
     def _create_integer_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.SpinButton]]:
         """Create an integer row."""
@@ -405,6 +411,7 @@ class ExtensionPreferencesDialog:
     def _create_float_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.Scale]]:
         """Create a float row."""
@@ -426,6 +433,7 @@ class ExtensionPreferencesDialog:
     def _create_enum_row(
         self,
         pref: ExtensionPreference,
+        *,
         include_separator: bool,
     ) -> tuple[Gtk.ListBoxRow, tuple[Gtk.ComboBoxText]]:
         """Create an enum row."""
@@ -834,8 +842,8 @@ class ExtensionPreferencesDialog:
             self._sync_validation_accessibility(
                 key_entry,
                 key_error_label,
-                key_is_invalid,
-                key_state,
+                is_invalid=key_is_invalid,
+                validation_state=key_state,
             )
 
             value_error_label.set_text(value_error_message())
@@ -845,8 +853,8 @@ class ExtensionPreferencesDialog:
             self._sync_validation_accessibility(
                 value_entry,
                 value_error_label,
-                value_is_invalid,
-                value_state,
+                is_invalid=value_is_invalid,
+                validation_state=value_state,
             )
 
         def activate_entry(_widget: Gtk.Entry) -> None:
@@ -901,8 +909,12 @@ class ExtensionPreferencesDialog:
         update_ok_button(key_entry)
         key_entry.grab_focus()
         response = dialog.run()
-        self._sync_validation_accessibility(key_entry, key_error_label, False, key_state)
-        self._sync_validation_accessibility(value_entry, value_error_label, False, value_state)
+        self._sync_validation_accessibility(
+            key_entry, key_error_label, is_invalid=False, validation_state=key_state
+        )
+        self._sync_validation_accessibility(
+            value_entry, value_error_label, is_invalid=False, validation_state=value_state
+        )
         result = (
             (key_entry.get_text().strip(), value_entry.get_text().strip())
             if response == Gtk.ResponseType.OK
@@ -951,8 +963,8 @@ class ExtensionPreferencesDialog:
             self._sync_validation_accessibility(
                 widget,
                 error_label,
-                is_invalid,
-                validation_state,
+                is_invalid=is_invalid,
+                validation_state=validation_state,
             )
 
         def activate_entry(widget: Gtk.Entry) -> None:
@@ -991,10 +1003,14 @@ class ExtensionPreferencesDialog:
         error_label.set_visible(is_invalid)
         error_label.set_sensitive(is_invalid)
         error_label.set_can_focus(is_invalid)
-        self._sync_validation_accessibility(entry, error_label, is_invalid, validation_state)
+        self._sync_validation_accessibility(
+            entry, error_label, is_invalid=is_invalid, validation_state=validation_state
+        )
         entry.grab_focus()
         response = dialog.run()
-        self._sync_validation_accessibility(entry, error_label, False, validation_state)
+        self._sync_validation_accessibility(
+            entry, error_label, is_invalid=False, validation_state=validation_state
+        )
         result = entry.get_text().strip() if response == Gtk.ResponseType.OK else None
         dialog.destroy()
         return result or None
@@ -1017,6 +1033,7 @@ class ExtensionPreferencesDialog:
     def _sync_validation_accessibility(
         entry: Gtk.Entry,
         error_label: Gtk.Label,
+        *,
         is_invalid: bool,
         validation_state: dict[str, bool],
     ) -> None:

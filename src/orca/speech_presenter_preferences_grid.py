@@ -604,14 +604,14 @@ class VerbosityPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
     def _only_speak_displayed_text_is_off(self) -> bool:
         """Returns True if only-speak-displayed-text is off in the UI."""
 
-        return not self._get_control_value(self._only_speak_displayed_control, False)
+        return not self._get_control_value(self._only_speak_displayed_control, default=False)
 
     def _indentation_enabled(self) -> bool:
         """Check if speak indentation is enabled in the UI (widget state, not settings)."""
 
         if not self._only_speak_displayed_text_is_off():
             return False
-        return bool(self._get_control_value(self._enable_indentation_control, True))
+        return bool(self._get_control_value(self._enable_indentation_control, default=True))
 
 
 class TablesPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
@@ -1068,7 +1068,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._initializing = False
 
     def _save_voice(
-        self, voice_gs: Gio.Settings, voice_data: VoiceProperties, skip_defaults: bool
+        self, voice_gs: Gio.Settings, voice_data: VoiceProperties, *, skip_defaults: bool
     ) -> None:
         """Save voice properties and family for a profile."""
 
@@ -1191,7 +1191,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             app_synth = result.pop("synthesizer", None) if app_name else None
             app_server = result.pop("speech-server", None) if app_name else None
 
-            registry.save_schema("speech", result, p, app_name, skip)
+            registry.save_schema("speech", result, p, app_name, skip_defaults=skip)
 
             voices = result.get("voices", {})
             assert isinstance(voices, dict)
@@ -1216,7 +1216,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                         default_voice_gs,
                     )
                 else:
-                    self._save_voice(voice_gs, voice_data, skip)
+                    self._save_voice(voice_gs, voice_data, skip_defaults=skip)
 
             if app_name and app_synth is not None:
                 speech_gs = registry.get_settings("speech", p, "speech", app_name)

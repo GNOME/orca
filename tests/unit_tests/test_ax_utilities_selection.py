@@ -93,7 +93,7 @@ class TestAXUtilitiesSelectionCache:
         from orca.ax_utilities_selection import AXUtilitiesSelection
 
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        AXUtilitiesSelection.set_all_items_selected_state(mock_obj, True)
+        AXUtilitiesSelection.set_all_items_selected_state(mock_obj, selected=True)
 
         ax_cache_manager.get_manager().clear_cache_now("test reason")
 

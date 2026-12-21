@@ -72,6 +72,6 @@ class Script(default.Script):
             return super()._on_focused_changed(event)
 
         msg = "QT: WARNING - source lacks focused state. Setting focus anyway."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         focus_manager.get_manager().set_locus_of_focus(event, event.source)
         return True

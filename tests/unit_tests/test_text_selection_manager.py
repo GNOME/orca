@@ -576,7 +576,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (event_source,),
-            True,
+            notify_user=True,
             selection_container=document,
             selection_anchor=_TextSelectionEndpoint(anchor_obj, 0),
             selection_focus=_TextSelectionEndpoint(requested_end_obj, 8),
@@ -659,7 +659,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (event_source,),
-            True,
+            notify_user=True,
             selection_container=document,
             selection_anchor=_TextSelectionEndpoint(start[0], start[1]),
             selection_focus=_TextSelectionEndpoint(end[0], end[1]),
@@ -848,7 +848,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (focus_obj,),
-            True,
+            notify_user=True,
             selection_container=container,
             selection_anchor=_TextSelectionEndpoint(invalid_anchor_obj, 2),
             selection_focus=None,
@@ -1213,8 +1213,8 @@ class TestTextSelectionManager:
         assert (
             TextSelectionManager._get_selection_range_for_source_object(
                 snapshot,
-                selection_forward,
-                10,
+                selection_forward=selection_forward,
+                character_count=10,
             )
             == expected_range
         )
@@ -1362,7 +1362,7 @@ class TestTextSelectionManager:
             snapshot,
             _TextSelectionEndpoint(destination_obj, 5),
             destination_obj,
-            True,
+            selection_forward=True,
         )
 
         assert not result.succeeded
@@ -1589,7 +1589,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (descendant,),
-            True,
+            notify_user=True,
             selection_container=document,
             selection_anchor=None,
             selection_focus=None,
@@ -1618,7 +1618,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (obj, other_obj),
-            False,
+            notify_user=False,
             selection_container=None,
             selection_anchor=None,
             selection_focus=None,
@@ -1670,7 +1670,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (obj,),
-            True,
+            notify_user=True,
             selection_container=None,
             selection_anchor=None,
             selection_focus=None,
@@ -1698,7 +1698,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             event,
             (obj,),
-            True,
+            notify_user=True,
             selection_container=None,
             selection_anchor=None,
             selection_focus=None,
@@ -1731,7 +1731,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             first_event,
             (obj,),
-            True,
+            notify_user=True,
             selection_container=None,
             selection_anchor=None,
             selection_focus=None,
@@ -1742,7 +1742,7 @@ class TestTextSelectionManager:
         manager._record_selection_command(
             second_event,
             (obj,),
-            True,
+            notify_user=True,
             selection_container=None,
             selection_anchor=None,
             selection_focus=None,

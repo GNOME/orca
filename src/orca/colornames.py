@@ -646,7 +646,7 @@ def normalize_rgb_string(rgb_string: str) -> str:
     return f"{red} {green} {blue}"
 
 
-def get_presentable_color_name(value: str, use_color_names: bool) -> str:
+def get_presentable_color_name(value: str, *, use_color_names: bool) -> str:
     """Returns a presentable color name based on the user's settings."""
 
     if use_color_names:

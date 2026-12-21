@@ -223,12 +223,13 @@ class AXUtilitiesText:
             ancestor = AXObject.get_parent(ancestor)
 
         tokens = ["AXUtilitiesText: Text selection container for", obj, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
     def _find_text_selection_endpoint(
         root: Atspi.Accessible,
+        *,
         find_start: bool,
         ranges: list[tuple[int, int]] | None = None,
         selected_text: str | None = None,
@@ -254,7 +255,7 @@ class AXUtilitiesText:
                 if child is None or child in searched_children:
                     continue
                 searched_children.add(child)
-                result = AXUtilitiesText._find_text_selection_endpoint(child, find_start)
+                result = AXUtilitiesText._find_text_selection_endpoint(child, find_start=find_start)
                 if result is not None:
                     return result
                 if AXUtilitiesRole.is_image_or_canvas(child):
@@ -268,7 +269,7 @@ class AXUtilitiesText:
                 continue
             result = AXUtilitiesText._find_text_selection_endpoint(
                 child,
-                find_start,
+                find_start=find_start,
             )
             if result is not None:
                 return result
@@ -289,9 +290,16 @@ class AXUtilitiesText:
         start: tuple[Atspi.Accessible | None, int] = (None, -1)
         end: tuple[Atspi.Accessible | None, int] = (None, -1)
         text = AXText.get_substring(root, *ranges[0]) if len(ranges) == 1 else None
-        if found_start := AXUtilitiesText._find_text_selection_endpoint(root, True, ranges, text):
+        if found_start := AXUtilitiesText._find_text_selection_endpoint(
+            root, find_start=True, ranges=ranges, selected_text=text
+        ):
             start = found_start
-            end = AXUtilitiesText._find_text_selection_endpoint(root, False, ranges, text) or end
+            end = (
+                AXUtilitiesText._find_text_selection_endpoint(
+                    root, find_start=False, ranges=ranges, selected_text=text
+                )
+                or end
+            )
         tokens = [
             "AXUtilitiesText: Text selection endpoints under",
             root,
@@ -299,7 +307,7 @@ class AXUtilitiesText:
             start,
             end,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return start, end
 
     @staticmethod
@@ -313,7 +321,7 @@ class AXUtilitiesText:
             return []
         if AXObject.is_dead(start_obj):
             msg = "AXUtilitiesText: Cannot get selection elements: Start object is dead."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return []
 
         def _is_selection_element(x: Atspi.Accessible) -> bool:
@@ -387,7 +395,7 @@ class AXUtilitiesText:
                         "in",
                         obj,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return AXUtilitiesText.get_text_selection_endpoint_for_reading_position(
                         child,
                         child_offset,
@@ -410,7 +418,7 @@ class AXUtilitiesText:
                         "for",
                         obj,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return parent, result
             child = parent
             parent = AXObject.get_parent(child)
@@ -447,7 +455,7 @@ class AXUtilitiesText:
             "in",
             obj,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return AXUtilitiesText.get_reading_position_for_text_selection_endpoint(
             child,
             child_offset,
@@ -591,7 +599,7 @@ class AXUtilitiesText:
 
         if all_raw_changes:
             tokens = ["AXText: All attribute changes for", obj, ":", all_raw_changes]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         changes: list[tuple[AXTextAttribute, str | None, str | None]] = []
         changed_attrs: set[AXTextAttribute] = set()
@@ -1133,7 +1141,7 @@ class AXUtilitiesText:
         string, start, end = AXText.get_paragraph_at_offset(obj, 0)
         result = string and 0 <= start < end
         tokens = ["AXText: Paragraph iteration supported on", obj, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return bool(result)
 
     @staticmethod
@@ -1153,7 +1161,7 @@ class AXUtilitiesText:
         result = reason.is_text_selection() or AXText.set_caret_offset(obj, offset)
         AXUtilitiesText.LAST_CARET_SET = LastCaretSet(obj, offset, time.monotonic(), reason)
         tokens = ["AXUtilitiesText: Caret target", offset, "in", obj, "reason:", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -1241,7 +1249,7 @@ class AXUtilitiesText:
             end,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return string, start, end
 
     @staticmethod
@@ -1290,7 +1298,7 @@ class AXUtilitiesText:
                 end_offset,
                 ")",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return text, start_offset, end_offset
 
     @staticmethod
@@ -1310,7 +1318,7 @@ class AXUtilitiesText:
             selection = AXUtilitiesText.get_selected_text(obj)[0]
             if substring != selection:
                 msg = "AXText: Substring and selected text do not match."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         return result
 
@@ -1350,7 +1358,7 @@ class AXUtilitiesText:
             end_offset = AXText.get_character_count(obj)
 
         tokens = ["AXText: Getting attributes for", obj, "chars:", start_offset, "-", end_offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # VTE (at least in GTK3 terminals) reports attribute run boundaries in UTF-8 byte offsets
         # rather than character offsets. If the text has non-ASCII, convert start/end to byte
@@ -1390,7 +1398,7 @@ class AXUtilitiesText:
             else:
                 # TODO - JD: We're sometimes seeing this from WebKit, e.g. in Evo gitlab messages.
                 tokens = ["AXText: Start offset", start, "> end offset", end]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             offset = max(end, offset + 1)
 
         if byte_to_char is not None:
@@ -1404,7 +1412,7 @@ class AXUtilitiesText:
             ]
 
         tokens = ["AXText:", len(rv), "attribute ranges found."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     @staticmethod
@@ -1441,7 +1449,7 @@ class AXUtilitiesText:
         """Returns a list of (string, start, end, rect) for lines of obj inside clip_rect."""
 
         tokens = ["AXText: Getting visible lines for", obj, "inside", clip_rect]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line, start, end = AXUtilitiesText.find_first_visible_line(obj, clip_rect)
         debug_string = line.replace("\n", "\\n")
@@ -1456,7 +1464,7 @@ class AXUtilitiesText:
             end,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         result: list[tuple[str, int, int, Atspi.Rect | None]] = [(line, start, end, None)]
         offset = end
@@ -1479,7 +1487,7 @@ class AXUtilitiesText:
             end,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -1499,7 +1507,7 @@ class AXUtilitiesText:
 
             if start < 0:
                 tokens = ["AXText: Treating invalid offset as above", clip_rect]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 low = mid + 1
                 continue
 
@@ -1544,7 +1552,7 @@ class AXUtilitiesText:
 
             if end <= 0:
                 tokens = ["AXText: Treating invalid offset as below", clip_rect]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 high = mid
                 continue
 

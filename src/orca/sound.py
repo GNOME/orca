@@ -44,7 +44,7 @@ class Icon:
         self.path = os.path.join(location, filename)
         self.volume = volume
         tokens = ["SOUND: Looking for '", filename, "' in", location]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def __str__(self) -> str:
         return f"Icon(path: {self.path}, volume: {self.volume}, is_valid: {self.is_valid()})"
@@ -105,7 +105,7 @@ class Player:
 
         if not self._gstreamer_available:
             msg = "SOUND: Gstreamer is not available"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def _on_player_message(self, _bus: Gst.Bus, message: Gst.Message) -> None:
         assert self._player is not None
@@ -115,7 +115,7 @@ class Player:
             self._player.set_state(Gst.State.NULL)
             error, _info = message.parse_error()
             tokens = ["SOUND ERROR:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _on_pipeline_message(self, _bus: Gst.Bus, message: Gst.Message) -> None:
         assert self._pipeline is not None
@@ -125,13 +125,13 @@ class Player:
             self._pipeline.set_state(Gst.State.NULL)
             error, _info = message.parse_error()
             tokens = ["SOUND:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _on_timeout(self, element: Gst.Element) -> bool:
         element.set_state(Gst.State.NULL)
         return False
 
-    def _play_icon(self, icon: Icon, interrupt: bool = True) -> None:
+    def _play_icon(self, icon: Icon, *, interrupt: bool = True) -> None:
         """Plays a sound icon, interrupting the current play first unless specified."""
 
         assert self._player is not None
@@ -142,7 +142,7 @@ class Player:
         self._player.set_property("volume", icon.volume)
         self._player.set_state(Gst.State.PLAYING)
 
-    def _play_tone(self, tone: Tone, interrupt: bool = True) -> None:
+    def _play_tone(self, tone: Tone, *, interrupt: bool = True) -> None:
         """Plays a tone, interrupting the current play first unless specified."""
 
         assert self._pipeline is not None
@@ -171,7 +171,7 @@ class Player:
         self._player = Gst.ElementFactory.make("playbin", "player")
         if self._player is None:
             msg = "SOUND: Gstreamer is available, but player is None"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         bus = self._player.get_bus()
@@ -194,17 +194,17 @@ class Player:
 
         self._initialized = True
 
-    def play(self, item: Icon | Tone, interrupt: bool = True) -> None:
+    def play(self, item: Icon | Tone, *, interrupt: bool = True) -> None:
         """Plays a sound, interrupting the current play first unless specified."""
 
         self.init()
         if isinstance(item, Icon):
-            self._play_icon(item, interrupt)
+            self._play_icon(item, interrupt=interrupt)
         elif isinstance(item, Tone):
-            self._play_tone(item, interrupt)
+            self._play_tone(item, interrupt=interrupt)
         else:
             tokens = ["SOUND:", item, "is not an Icon or Tone"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def stop(self, element: Gst.Element | None = None) -> None:
         """Stops play."""

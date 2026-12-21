@@ -97,12 +97,12 @@ class AXEventSynthesizer:
         """Returns true if obj, or the caret offset therein, is scrolled off-screen."""
 
         tokens = ["AXEventSynthesizer: Checking if", obj, "is scrolled offscreen"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         ancestor = ancestor or AXUtilities.find_ancestor(obj, AXEventSynthesizer._highest_ancestor)
         if ancestor is None:
             tokens = ["AXEventSynthesizer: Could not get ancestor of", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         rect = AXComponent.get_rect(obj)
@@ -110,24 +110,24 @@ class AXEventSynthesizer:
         intersection = AXUtilitiesComponent.get_rect_intersection(ancestor_rect, rect)
         if AXUtilitiesComponent.is_empty_rect(intersection):
             tokens = ["AXEventSynthesizer:", obj, "is outside of", ancestor, ancestor_rect]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if offset is None:
             tokens = ["AXEventSynthesizer:", obj, "is not scrolled offscreen"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         extents = AXText.get_character_rect(obj, offset)
         if AXUtilitiesComponent.is_empty_rect(extents):
             tokens = ["AXEventSynthesizer: Could not get character rect of", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         intersection = AXUtilitiesComponent.get_rect_intersection(extents, rect)
         if AXUtilitiesComponent.is_empty_rect(intersection):
             tokens = ["AXEventSynthesizer:", obj, "'s caret", extents, "not in obj", rect]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -147,7 +147,7 @@ class AXEventSynthesizer:
             ",",
             relative_y,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return ax_device_manager.get_manager().generate_mouse_event(
             obj,
@@ -167,7 +167,7 @@ class AXEventSynthesizer:
             AXEventSynthesizer.scroll_into_view(obj, offset)
             if AXEventSynthesizer._is_scrolled_off_screen(obj, offset):
                 tokens = ["AXEventSynthesizer:", obj, "is still offscreen. Setting caret."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 AXUtilities.set_caret_offset_with_reason(
                     obj, offset, CaretSetReason.SCROLL_INTO_VIEW
                 )
@@ -180,7 +180,7 @@ class AXEventSynthesizer:
         intersection = AXUtilitiesComponent.get_rect_intersection(extents, rect)
         if AXUtilitiesComponent.is_empty_rect(intersection):
             tokens = ["AXEventSynthesizer:", obj, "'s caret", extents, "not in obj", rect]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         relative_x = (extents.x - rect.x) + extents.width / 2
@@ -195,7 +195,7 @@ class AXEventSynthesizer:
             AXEventSynthesizer.scroll_into_view(obj)
             if AXEventSynthesizer._is_scrolled_off_screen(obj):
                 tokens = ["AXEventSynthesizer:", obj, "is still offscreen. Grabbing focus."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 AXObject.grab_focus(obj)
 
         rect = AXComponent.get_rect(obj)
@@ -208,7 +208,7 @@ class AXEventSynthesizer:
         """Routes the pointer to the current character in obj."""
 
         tokens = ["AXEventSynthesizer: Attempting to route to offset", offset, "in", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return AXEventSynthesizer._mouse_event_on_character(obj, offset, "abs")
 
     @staticmethod
@@ -216,7 +216,7 @@ class AXEventSynthesizer:
         """Moves the mouse pointer to the center of obj."""
 
         tokens = ["AXEventSynthesizer: Attempting to route to", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return AXEventSynthesizer._mouse_event_on_object(obj, "abs")
 
     @staticmethod
@@ -224,7 +224,7 @@ class AXEventSynthesizer:
         """Single click on the current character in obj using the specified button."""
 
         tokens = ["AXEventSynthesizer: Attempting to click at offset", offset, "in", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return AXEventSynthesizer._mouse_event_on_character(obj, offset, f"b{button}c")
 
     @staticmethod
@@ -249,13 +249,13 @@ class AXEventSynthesizer:
         AXText.scroll_substring_to_location(obj, location, start_offset, end_offset)
         after = AXComponent.get_position(obj)
         tokens = ["AXEventSynthesizer: Text scroll, before:", before, "after:", after]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if before == after:
             AXComponent.scroll_object_to_location(obj, location)
             if debug.debugLevel <= debug.LEVEL_INFO:
                 after = AXComponent.get_position(obj)
                 tokens = ["AXEventSynthesizer: Object scroll, before:", before, "after:", after]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if root is None or snapshot is None:
             return obj
@@ -278,13 +278,13 @@ class AXEventSynthesizer:
         AXText.scroll_substring_to_point(obj, x_coord, y_coord, start_offset, end_offset)
         after = AXComponent.get_position(obj)
         tokens = ["AXEventSynthesizer: Text scroll, before:", before, "after:", after]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if before == after:
             AXComponent.scroll_object_to_point(obj, x_coord, y_coord)
             if debug.debugLevel <= debug.LEVEL_INFO:
                 after = AXComponent.get_position(obj)
                 tokens = ["AXEventSynthesizer: Object scroll, before:", before, "after:", after]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if root is None or snapshot is None:
             return obj
@@ -315,7 +315,7 @@ class AXEventSynthesizer:
         ancestor = AXUtilities.find_ancestor(obj, AXEventSynthesizer._highest_ancestor)
         if ancestor is None:
             tokens = ["AXEventSynthesizer: Could not get ancestor of", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return obj
 
         x_coord, y_coord = AXUtilitiesComponent.get_center_point(ancestor)
@@ -430,7 +430,9 @@ class AXEventSynthesizer:
 
         candidates: list[Atspi.Accessible] | None = None
         match = None
-        AXObject.clear_cache(obj, False, "To check if the scroll target still exists.")
+        AXObject.clear_cache(
+            obj, recursive=False, reason="To check if the scroll target still exists."
+        )
         for _attempt in range(3):
             time.sleep(0.05)
             if is_match(obj):
@@ -442,7 +444,7 @@ class AXEventSynthesizer:
                     len(candidates),
                     "role-matched candidates for replacement search.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if candidates is not None:
                 match = next((c for c in candidates if is_match(c)), None)
             else:
@@ -459,7 +461,7 @@ class AXEventSynthesizer:
             ":",
             match,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if match is not None:
             return match
@@ -473,7 +475,7 @@ class AXEventSynthesizer:
         for action in actions:
             if AXUtilitiesAction.do_named_action(obj, action):
                 tokens = ["AXEventSynthesizer: '", action, "' on", obj, "performed successfully"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
         if debug.debugLevel > debug.LEVEL_INFO:
@@ -485,7 +487,7 @@ class AXEventSynthesizer:
             ":",
             AXUtilitiesDebugging.actions_as_string(obj),
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     @staticmethod
@@ -496,7 +498,7 @@ class AXEventSynthesizer:
         for action in actions:
             if AXUtilitiesAction.do_named_action(obj, action):
                 tokens = ["AXEventSynthesizer: '", action, "' on", obj, "performed successfully"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
         if debug.debugLevel > debug.LEVEL_INFO:
@@ -508,7 +510,7 @@ class AXEventSynthesizer:
             ":",
             AXUtilitiesDebugging.actions_as_string(obj),
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
 

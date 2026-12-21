@@ -211,6 +211,7 @@ def _append_braille_command(
     group: str,
     description: str,
     bindings: tuple[int | None, ...],
+    *,
     executes_in_learn_mode: bool = False,
 ) -> None:
     """Appends a braille command when at least one binding is available."""
@@ -218,7 +219,7 @@ def _append_braille_command(
     available_bindings = tuple(binding for binding in bindings if binding is not None)
     if not available_bindings:
         tokens = ["BRAILLE PRESENTER: Braille bindings unavailable for", name]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return
 
     commands.append(

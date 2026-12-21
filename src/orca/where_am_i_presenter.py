@@ -109,7 +109,9 @@ class WhereAmIPresenter(Extension):
 
         localized_key = ax_text_attribute.get_localized_name()
         use_color_names = speech_manager.get_manager().get_use_color_names()
-        localized_value = ax_text_attribute.get_localized_value(value, use_color_names)
+        localized_value = ax_text_attribute.get_localized_value(
+            value, use_color_names=use_color_names
+        )
         return f"{localized_key}: {localized_value}"
 
     def _get_all_available_text_attributes(self, attrs: dict[str, str]) -> list[str]:
@@ -128,7 +130,9 @@ class WhereAmIPresenter(Extension):
 
             if ax_text_attribute is not None:
                 localized_key = ax_text_attribute.get_localized_name()
-                localized_value = ax_text_attribute.get_localized_value(value, use_color_names)
+                localized_value = ax_text_attribute.get_localized_value(
+                    value, use_color_names=use_color_names
+                )
                 description = f"{localized_key}: {localized_value}"
             else:
                 description = f"{key}: {value}"
@@ -148,6 +152,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the font and formatting details for the current character."""
@@ -160,7 +165,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         attrs, _char = self._get_current_character_info(script)
         attr_list = text_attribute_manager.get_manager().get_resolved_attributes_to_speak()
@@ -192,6 +197,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Shows the font and formatting details for the current character."""
@@ -204,7 +210,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         attrs, char = self._get_current_character_info(script)
         descriptions = self._get_all_available_text_attributes(attrs)
@@ -228,6 +234,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the size and position of the current object."""
@@ -240,7 +247,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if flat_review_presenter.get_presenter().is_active():
             obj = flat_review_presenter.get_presenter().get_current_object(script, event)
@@ -264,6 +271,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the title of the current window."""
@@ -276,7 +284,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         obj = focus_manager.get_manager().get_locus_of_focus()
         if AXObject.is_dead(obj):
@@ -295,6 +303,7 @@ class WhereAmIPresenter(Extension):
         script: default.Script,
         event: input_event.InputEvent | None = None,
         dialog: Atspi.Accessible | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the default button of the current dialog."""
@@ -307,7 +316,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         obj = focus_manager.get_manager().get_locus_of_focus()
         if dialog is None:
@@ -340,6 +349,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the formula associated with the current spreadsheet cell."""
@@ -352,7 +362,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         cell = AXUtilities.find_ancestor_inclusive(focus, AXUtilities.is_table_cell)
@@ -374,6 +384,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the status bar and info bar of the current window."""
@@ -386,7 +397,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         obj = focus_manager.get_manager().get_locus_of_focus()
         frame, _dialog = script.utilities.frame_and_dialog(obj)
@@ -411,6 +422,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents details about the current link."""
@@ -423,7 +435,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         link = focus_manager.get_manager().get_locus_of_focus()
         if not script.utilities.is_link(link):
@@ -431,13 +443,14 @@ class WhereAmIPresenter(Extension):
                 presentation_manager.get_manager().present_message(messages.NOT_ON_A_LINK)
             return True
 
-        return self._do_where_am_i(script, True, link)
+        return self._do_where_am_i(script, basic_only=True, obj=link)
 
     @dbus_service.command
     def present_selected_text(
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the selected text."""
@@ -450,7 +463,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         obj = focus_manager.get_manager().get_locus_of_focus()
         if obj is None:
@@ -464,6 +477,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the selected text or selected objects."""
@@ -476,7 +490,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         obj = focus_manager.get_manager().get_locus_of_focus()
         if obj is None:
@@ -485,7 +499,7 @@ class WhereAmIPresenter(Extension):
             return True
 
         tokens = ["WHERE AM I PRESENTER: presenting selection for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         spreadsheet = AXUtilities.find_ancestor(obj, AXUtilities.is_spreadsheet_table)
         if spreadsheet is not None and script.utilities.speak_selected_cell_range(spreadsheet):
@@ -494,7 +508,7 @@ class WhereAmIPresenter(Extension):
         container = AXUtilities.get_selection_container(obj)
         if container is None:
             tokens = ["WHERE AM I PRESENTER: Selection container not found for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return text_selection_presenter.get_presenter().present_selected_text(script, obj)
 
         selected_count = AXUtilities.selected_child_count(container)
@@ -525,6 +539,7 @@ class WhereAmIPresenter(Extension):
     def _do_where_am_i(
         self,
         script: default.Script,
+        *,
         basic_only: bool = True,
         obj: Atspi.Accessible | None = None,
         notify_user: bool = True,
@@ -533,7 +548,7 @@ class WhereAmIPresenter(Extension):
 
         presenter = spellcheck_presenter.get_presenter()
         if presenter.is_active():
-            presenter.present_error_details(not basic_only, script)
+            presenter.present_error_details(detailed=not basic_only, script=script)
 
         if math_navigator.get_navigator().is_active():
             if basic_only:
@@ -586,6 +601,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents basic information about the current location."""
@@ -598,7 +614,7 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._do_where_am_i(script, notify_user=notify_user)
 
     @dbus_service.command
@@ -606,6 +622,7 @@ class WhereAmIPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents detailed information about the current location."""
@@ -618,14 +635,14 @@ class WhereAmIPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # TODO - JD: For some reason, we are starting the basic where am I
         # in response to the first click. Then we do the detailed one in
         # response to the second click. Until that's fixed, interrupt the
         # first one.
         presentation_manager.get_manager().interrupt_presentation()
-        return self._do_where_am_i(script, False, notify_user=notify_user)
+        return self._do_where_am_i(script, basic_only=False, notify_user=notify_user)
 
 
 class CharacterAttributesGUI:

@@ -47,7 +47,7 @@ class Script(web.ToolkitBridge):
             AXObject.get_parent(event.source),
         ):
             msg = "CHROMIUM: Ignoring because source is not an element"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_caret_moved(event)
@@ -59,7 +59,7 @@ class Script(web.ToolkitBridge):
             event.any_data,
         ):
             msg = "CHROMIUM: Ignoring because child is not an element"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_children_added(event)
@@ -75,7 +75,7 @@ class Script(web.ToolkitBridge):
             event.any_data,
         ):
             msg = "CHROMIUM: Ignoring because child is not an element"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_children_removed(event)
@@ -85,7 +85,7 @@ class Script(web.ToolkitBridge):
 
         if self.utilities.is_document(event.source) and not AXUtilities.get_uri(event.source):
             msg = "CHROMIUM: Ignoring event from document with no URI."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_focused_changed(event)
@@ -98,7 +98,7 @@ class Script(web.ToolkitBridge):
                 parent = AXObject.get_parent(listbox)
                 if AXUtilities.is_frame(parent) and not AXObject.get_name(parent):
                     msg = "CHROMIUM: Event source believed to be in autocomplete popup"
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     focus_manager.get_manager().set_locus_of_focus(event, event.source)
                     return True
 
@@ -111,7 +111,7 @@ class Script(web.ToolkitBridge):
             AXObject.get_parent(event.source),
         ):
             msg = "CHROMIUM: Ignoring because source is not an element"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_text_selection_changed(event)

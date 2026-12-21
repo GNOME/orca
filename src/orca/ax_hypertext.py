@@ -51,11 +51,11 @@ class AXHypertext:
             count = Atspi.Hypertext.get_n_links(obj)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_link_count:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXHypertext:", obj, "reports", count, "hyperlinks"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return count
 
     @staticmethod
@@ -69,7 +69,7 @@ class AXHypertext:
             link = Atspi.Hypertext.get_link(obj, index)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_link_at_index:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return link
@@ -82,16 +82,16 @@ class AXHypertext:
             link = Atspi.Accessible.get_hyperlink(obj)
             if link is None:
                 tokens = ["AXHypertext: Couldn't get hyperlink for", obj]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return ""
             uri = Atspi.Hyperlink.get_uri(link, index)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_link_uri:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         tokens = ["AXHypertext: URI of", obj, "at index", index, "is", uri]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return uri
 
     @staticmethod
@@ -113,18 +113,18 @@ class AXHypertext:
 
         if link is None:
             tokens = ["AXHypertext: Couldn't get hyperlink for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         try:
             offset = Atspi.Hyperlink.get_start_index(link)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_link_start_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         tokens = ["AXHypertext: Start offset of", obj, "is", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not is_hyperlink:
             key = ax_cache_manager.get_object_key(obj)
             AXHypertext._CACHE.set(AXHypertext._LINK_START, key, offset)
@@ -143,18 +143,18 @@ class AXHypertext:
 
         if link is None:
             tokens = ["AXHypertext: Couldn't get hyperlink for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         try:
             offset = Atspi.Hyperlink.get_end_index(link)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_link_end_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         tokens = ["AXHypertext: End offset of", obj, "is", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return offset
 
     @staticmethod
@@ -168,7 +168,7 @@ class AXHypertext:
             index = Atspi.Hypertext.get_link_index(obj, offset)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_child_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if index < 0:
@@ -182,11 +182,11 @@ class AXHypertext:
             child = Atspi.Hyperlink.get_object(link, 0)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_child_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["AXHypertext: Child at offset", offset, "in", obj, "is", child]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return child
 
     @staticmethod
@@ -201,11 +201,11 @@ class AXHypertext:
             child = Atspi.Hyperlink.get_object(link, 0)
         except GLib.GError as error:
             tokens = ["AXHypertext: Exception in get_child_at_link_index:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["AXHypertext: Child for link index", index, "in", obj, "is", child]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return child
 
     @staticmethod

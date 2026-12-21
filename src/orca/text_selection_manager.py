@@ -74,7 +74,7 @@ class _PendingSelectionChange:
     focus: _TextSelectionEndpoint
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class _TextSelectionResult:
     """Result of an Orca text-selection command."""
 
@@ -186,7 +186,7 @@ class TextSelectionManager:
         result = manager.last_event_equals_or_is_release_for_event(event)
         string = event.as_single_line_string()
         tokens = ["TEXT SELECTION MANAGER: Last selection event (", string, ") is current:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return command if result else None
 
     def get_selection_command_for_object(
@@ -225,7 +225,7 @@ class TextSelectionManager:
 
         self._pending_page_change = command, page_number
         tokens = ["TEXT SELECTION MANAGER: Deferred page", page_number, "for selection command."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def take_deferred_page_change_for_selection(
@@ -261,7 +261,9 @@ class TextSelectionManager:
             return True
 
         container = command.get_selection_container()
-        return bool(container is not None and AXUtilities.is_ancestor(obj, container, True))
+        return bool(
+            container is not None and AXUtilities.is_ancestor(obj, container, inclusive=True)
+        )
 
     @staticmethod
     def _get_selected_text_with_eocs_expanded(obj: Atspi.Accessible) -> str:
@@ -355,7 +357,7 @@ class TextSelectionManager:
             return None
         if not AXObject.is_valid(anchor.accessible_object):
             msg = "TEXT SELECTION MANAGER: Discarding invalid retained selection anchor."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return None
 
         return anchor
@@ -381,7 +383,7 @@ class TextSelectionManager:
             "Boundaries:",
             boundaries,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return boundaries
 
     def _get_selection_change_state(
@@ -409,7 +411,7 @@ class TextSelectionManager:
         self._clear_selection_command()
         if result_is_requested:
             msg = "TEXT SELECTION MANAGER: Ignoring change from previous selection command."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return SelectionChangeState.UNPRESENTABLE, True
         return SelectionChangeState.NOT_ORCA, True
 
@@ -618,7 +620,7 @@ class TextSelectionManager:
             start,
             end,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         state, update_state = self._get_selection_change_state(
             selection_root,
@@ -633,7 +635,7 @@ class TextSelectionManager:
             and AXUtilities.has_selected_text(selection_root)
         ):
             msg = "TEXT SELECTION MANAGER: Ignoring indeterminate selection boundaries."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             state = SelectionChangeState.UNPRESENTABLE
             update_state = False
 
@@ -711,7 +713,7 @@ class TextSelectionManager:
             selection_container,
             focus,
             anchor_offset_in_focus,
-            selection_start != selection_end,
+            focus_object_has_selection=selection_start != selection_end,
         )
 
         return _TextSelectionSnapshot(
@@ -727,6 +729,7 @@ class TextSelectionManager:
         selection_container: Atspi.Accessible | None,
         focus: _TextSelectionEndpoint,
         anchor_offset_in_focus: int,
+        *,
         focus_object_has_selection: bool,
     ) -> _TextSelectionEndpoint:
         """Returns the fixed anchor for the selection."""
@@ -768,6 +771,7 @@ class TextSelectionManager:
     @staticmethod
     def _get_selection_range_for_source_object(
         snapshot: _TextSelectionSnapshot,
+        *,
         selection_forward: bool,
         character_count: int,
     ) -> tuple[int, int]:
@@ -796,6 +800,7 @@ class TextSelectionManager:
         current_selection_start: int,
         current_selection_end: int,
         new_focus_offset: int,
+        *,
         selection_forward: bool,
         character_count: int,
     ) -> tuple[int, int]:
@@ -824,7 +829,7 @@ class TextSelectionManager:
 
         result = AXUtilities.set_selected_text(obj, start, end)
         tokens = ["TEXT SELECTION MANAGER: Set selection:", result, obj, (start, end)]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def _apply_selection(
@@ -846,7 +851,7 @@ class TextSelectionManager:
             snapshot.anchor.accessible_object,
             snapshot.anchor.offset,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         result = self._apply_selection_with_document_interface(
             snapshot,
@@ -864,18 +869,18 @@ class TextSelectionManager:
                 snapshot,
                 new_focus,
                 new_caret_object,
-                selection_forward,
+                selection_forward=selection_forward,
             )
 
         if not result.succeeded:
             msg = "TEXT SELECTION MANAGER: Selection command failed."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         self._record_selection_command(
             event,
             result.objects,
-            notify_user,
+            notify_user=notify_user,
             selection_container=snapshot.selection_container,
             selection_anchor=result.anchor,
             selection_focus=new_focus if result.anchor is not None else None,
@@ -918,10 +923,10 @@ class TextSelectionManager:
             focus=new_focus,
         )
         return _TextSelectionResult(
-            True,
-            (new_caret_object,),
-            snapshot.anchor if selection_exists else None,
-            pending_change,
+            succeeded=True,
+            objects=(new_caret_object,),
+            anchor=snapshot.anchor if selection_exists else None,
+            pending_change=pending_change,
         )
 
     def _apply_selection_within_text_object(
@@ -950,7 +955,7 @@ class TextSelectionManager:
                 "in",
                 text_object,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         selection_exists = anchor_offset_in_focus != new_focus.offset
         if selection_exists:
@@ -963,9 +968,9 @@ class TextSelectionManager:
                 AXText.set_caret_offset(text_object, new_focus.offset)
 
         return _TextSelectionResult(
-            succeeded,
-            (new_caret_object,),
-            snapshot.anchor if snapshot.anchor != new_focus else None,
+            succeeded=succeeded,
+            objects=(new_caret_object,),
+            anchor=snapshot.anchor if snapshot.anchor != new_focus else None,
         )
 
     def _apply_selection_across_text_objects(
@@ -973,6 +978,7 @@ class TextSelectionManager:
         snapshot: _TextSelectionSnapshot,
         new_focus: _TextSelectionEndpoint,
         new_caret_object: Atspi.Accessible,
+        *,
         selection_forward: bool,
     ) -> _TextSelectionResult:
         """Applies a cross-object selection through the AtspiText fallback."""
@@ -980,8 +986,8 @@ class TextSelectionManager:
         source_object = snapshot.focus.accessible_object
         source_range = self._get_selection_range_for_source_object(
             snapshot,
-            selection_forward,
-            AXText.get_character_count(source_object),
+            selection_forward=selection_forward,
+            character_count=AXText.get_character_count(source_object),
         )
         destination_object = new_focus.accessible_object
         _string, destination_start, destination_end = AXUtilities.get_selected_text(
@@ -991,8 +997,8 @@ class TextSelectionManager:
             destination_start,
             destination_end,
             new_focus.offset,
-            selection_forward,
-            AXText.get_character_count(destination_object),
+            selection_forward=selection_forward,
+            character_count=AXText.get_character_count(destination_object),
         )
 
         old_source_range = (
@@ -1015,8 +1021,8 @@ class TextSelectionManager:
                     *old_source_range,
                 )
                 msg = "TEXT SELECTION MANAGER: Attempted to restore source after failure."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                return _TextSelectionResult(False, (), None)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+                return _TextSelectionResult(succeeded=False, objects=(), anchor=None)
 
         old_destination_range = destination_start, destination_end
         if not self._set_text_object_selection(
@@ -1033,16 +1039,16 @@ class TextSelectionManager:
                     *old_source_range,
                 )
             msg = "TEXT SELECTION MANAGER: Attempted to restore selection after failure."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return _TextSelectionResult(False, (), None)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            return _TextSelectionResult(succeeded=False, objects=(), anchor=None)
 
         # An empty selection in the newly focused object does not mean the selection
         # extending from the anchor has collapsed. It collapses when focus returns to the anchor.
         selection_exists = snapshot.anchor != new_focus
         return _TextSelectionResult(
-            True,
-            (source_object, new_caret_object),
-            snapshot.anchor if selection_exists else None,
+            succeeded=True,
+            objects=(source_object, new_caret_object),
+            anchor=snapshot.anchor if selection_exists else None,
         )
 
     def clear_selection_for_navigation(
@@ -1108,8 +1114,8 @@ class TextSelectionManager:
         self,
         event: input_event.InputEvent | None,
         objects: tuple[Atspi.Accessible, ...],
-        notify_user: bool,
         *,
+        notify_user: bool,
         selection_container: Atspi.Accessible | None,
         selection_anchor: _TextSelectionEndpoint | None,
         selection_focus: _TextSelectionEndpoint | None,

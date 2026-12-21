@@ -64,7 +64,7 @@ class AXUtilitiesCollection:
 
         start = time.time()
         tokens = ["AXUtilitiesCollection: Applying predicate ", pred]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         matches = list(filter(pred, matches))
         tokens = [
@@ -74,7 +74,7 @@ class AXUtilitiesCollection:
             round(time.time() - start, 4),
             "s",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return matches
 
     @staticmethod
@@ -97,7 +97,7 @@ class AXUtilitiesCollection:
             "of:",
             state_list,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         rule = AXCollection.create_match_rule(states=state_list, state_match_type=state_match_type)
         matches = AXCollection.get_all_matches(root, rule)
@@ -126,7 +126,7 @@ class AXUtilitiesCollection:
             "of:",
             role_list,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         rule = AXCollection.create_match_rule(roles=role_list, role_match_type=role_match_type)
         matches = AXCollection.get_all_matches(root, rule)
@@ -174,7 +174,7 @@ class AXUtilitiesCollection:
             "States:",
             state_list,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         rule = AXCollection.create_match_rule(
             roles=role_list,
@@ -212,7 +212,7 @@ class AXUtilitiesCollection:
             "States:",
             state_list,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         rule = AXCollection.create_match_rule(
             roles=role_list,
@@ -320,7 +320,7 @@ class AXUtilitiesCollection:
             ". pred:",
             pred,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         def is_match(obj: Atspi.Accessible) -> bool:
             result = AXUtilitiesAction.has_action(obj, "click")
@@ -332,7 +332,7 @@ class AXUtilitiesCollection:
                     "has click Action:",
                     result,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if not result:
                 return False
             return pred is None or pred(obj)
@@ -373,6 +373,7 @@ class AXUtilitiesCollection:
     @staticmethod
     def find_all_editable_objects(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
@@ -420,7 +421,7 @@ class AXUtilitiesCollection:
             ". pred:",
             pred,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         def is_match(obj: Atspi.Accessible) -> bool:
             result = AXUtilitiesAction.has_action(obj, "click-ancestor")
@@ -432,7 +433,7 @@ class AXUtilitiesCollection:
                     "has click-ancestor Action:",
                     result,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if not result:
                 return False
             return pred is None or pred(obj)
@@ -451,6 +452,7 @@ class AXUtilitiesCollection:
     @staticmethod
     def find_all_form_fields(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
@@ -474,7 +476,7 @@ class AXUtilitiesCollection:
             return []
 
         tokens = ["AXUtilitiesCollection:", inspect.currentframe(), "Root:", root, "pred:", pred]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         roles = [Atspi.Role.TABLE]
         attributes = ["xml-roles:grid"]
@@ -516,7 +518,7 @@ class AXUtilitiesCollection:
             "pred:",
             pred,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         roles = [Atspi.Role.HEADING]
         attributes = [f"level:{level}"]
@@ -569,6 +571,7 @@ class AXUtilitiesCollection:
     @staticmethod
     def find_all_links(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
@@ -592,7 +595,7 @@ class AXUtilitiesCollection:
             return []
 
         tokens = ["AXUtilitiesCollection:", inspect.currentframe(), "Root:", root, "pred:", pred]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         levels = ["off", "polite", "assertive"]
         attributes = ["container-live:" + level for level in levels]
@@ -611,6 +614,7 @@ class AXUtilitiesCollection:
     def find_all_lists(
         root: Atspi.Accessible,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
+        *,
         include_description_lists: bool = False,
         include_tab_lists: bool = False,
     ) -> list[Atspi.Accessible]:
@@ -627,6 +631,7 @@ class AXUtilitiesCollection:
     def find_all_list_items(
         root: Atspi.Accessible,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
+        *,
         include_description_terms: bool = False,
         include_tabs: bool = False,
     ) -> list[Atspi.Accessible]:
@@ -662,6 +667,7 @@ class AXUtilitiesCollection:
     @staticmethod
     def find_all_paragraphs(
         root: Atspi.Accessible,
+        *,
         treat_headings_as_paragraphs: bool = False,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
@@ -723,7 +729,7 @@ class AXUtilitiesCollection:
             return []
 
         tokens = ["AXUtilitiesCollection:", inspect.currentframe(), "Root:", root, "pred:", pred]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         roles = [Atspi.Role.TABLE]
         attributes = ["layout-guess:true"]
@@ -743,6 +749,7 @@ class AXUtilitiesCollection:
     @staticmethod
     def find_all_unvisited_links(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
@@ -758,6 +765,7 @@ class AXUtilitiesCollection:
     @staticmethod
     def find_all_visited_links(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:

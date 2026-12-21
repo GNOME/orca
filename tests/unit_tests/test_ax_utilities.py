@@ -224,7 +224,7 @@ class TestAXUtilities:
         AXUtilities._CACHE.set_members(mock_container, 1, members)
         AXUtilities._CACHE.set_layout_only(mock_obj, (True, "test"))
         AXUtilities._CACHE.set_classification(
-            AXUtilities._CACHE.IS_DOCUMENT_DESCENDANT, mock_obj, True
+            AXUtilities._CACHE.IS_DOCUMENT_DESCENDANT, mock_obj, result=True
         )
 
         ax_cache_manager.get_manager().clear_cache_now("test reason")

@@ -209,7 +209,7 @@ class TestWebUtilitiesCache:
         web_utilities_cache = self._load_script_utilities_module()._WebUtilitiesCache
         cache = web_utilities_cache()
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        cache.set_reading_position_eligibility(mock_obj, False)
+        cache.set_reading_position_eligibility(mock_obj, eligible=False)
 
         cache.clear_reading_position_eligibility("test reason")
 

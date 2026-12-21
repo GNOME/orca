@@ -55,17 +55,17 @@ class Script(script.Script):
         """Called when this script is activated."""
 
         tokens = ["SLEEP MODE: Activating script for", self.app]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         exceptions = frozenset({sleep_mode_manager.SleepModeManager.COMMAND_NAME})
-        command_manager.get_manager().set_all_suspended(True, exceptions)
+        command_manager.get_manager().set_all_suspended(suspended=True, exceptions=exceptions)
         orca_modifier_manager.get_manager().unset_orca_modifiers("Entering sleep mode.")
 
     def deactivate(self) -> None:
         """Called when this script is deactivated."""
 
         tokens = ["SLEEP MODE: De-activating script for", self.app]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        command_manager.get_manager().set_all_suspended(False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        command_manager.get_manager().set_all_suspended(suspended=False)
         orca_modifier_manager.get_manager().refresh_orca_modifiers("Leaving sleep mode.")
 
     def locus_of_focus_changed(
@@ -79,7 +79,7 @@ class Script(script.Script):
         """Handles changes of focus of interest. Returns True if this script did all needed work."""
 
         tokens = ["SLEEP MODE: focus changed from", old_focus, "to", new_focus, "due to", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if old_focus is None and AXUtilities.is_application(AXObject.get_parent(new_focus)):
             focus_manager.get_manager().clear_state("Sleep mode enabled for this app.")
             text = messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(self.app)
@@ -91,7 +91,7 @@ class Script(script.Script):
             return True
 
         msg = "SLEEP MODE: Ignoring event."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def _on_window_activated(self, event: Atspi.Event) -> bool:

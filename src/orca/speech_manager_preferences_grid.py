@@ -398,7 +398,7 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             row_widget, switch, _label = orca_gui_helpers.create_switch_row(
                 label_text,
                 handler,
-                state,
+                state=state,
                 include_top_separator=False,
             )
             global_listbox.add_row_with_widget(row_widget, switch)
@@ -445,7 +445,7 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             row_widget, switch, _label = orca_gui_helpers.create_switch_row(
                 label_text,
                 handler,
-                state,
+                state=state,
                 include_top_separator=False,
             )
             lang_switch_listbox.add_row_with_widget(row_widget, switch)
@@ -1075,7 +1075,10 @@ class VoiceTypesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         combo_box.pack_start(self._delete_button, False, False, 0)
 
         selector_row, _hbox, _label = orca_gui_helpers.create_row_structure(
-            False, guilabels.VOICE_SET, combo_box, label_halign=Gtk.Align.START
+            include_top_separator=False,
+            label_text=guilabels.VOICE_SET,
+            widget=combo_box,
+            label_halign=Gtk.Align.START,
         )
 
         selector_listbox = preferences_grid_base.PreferencesFocusManagedListBox()

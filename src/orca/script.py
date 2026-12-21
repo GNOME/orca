@@ -78,7 +78,7 @@ class Script:
         self._default_caret_navigation_enabled: bool = False
 
         tokens = ["SCRIPT:", self.name, "initialized"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def __str__(self) -> str:
         return f"{self.name}"
@@ -367,6 +367,7 @@ class Script:
         obj: Atspi.Accessible,
         offset: int | None = None,
         prior_obj: Atspi.Accessible | None = None,
+        *,
         generate_speech: bool = True,
         generate_braille: bool = True,
         reason: PresentationReason | None = None,

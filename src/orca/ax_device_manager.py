@@ -90,11 +90,11 @@ class AXDeviceManager:
         self._ensure_allowed_call("start_key_watcher")
 
         msg = "AXDeviceManager: Starting key watcher."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if self._device is None:
             msg = "AXDeviceManager: No device for key watcher."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         atspi_version = Atspi.get_version()  # pylint: disable=no-value-for-parameter
@@ -110,7 +110,7 @@ class AXDeviceManager:
         self._ensure_allowed_call("stop_key_watcher")
 
         msg = "AXDeviceManager: Stopping key watcher."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if self._device is None:
             return
@@ -137,7 +137,7 @@ class AXDeviceManager:
             )
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in enable_pointer_monitoring:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return bool(caps & Atspi.DeviceCapability.POINTER_MONITOR)
@@ -180,7 +180,7 @@ class AXDeviceManager:
         grab_id = self.add_key_grab(kd)
 
         tokens = ["AXDeviceManager: Grab id for", modifier, ":", grab_id]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return grab_id
 
     def remove_grab_for_modifier(self, modifier: str, grab_id: int) -> None:
@@ -190,7 +190,7 @@ class AXDeviceManager:
 
         self.remove_key_grab(grab_id)
         tokens = ["AXDeviceManager: Grab id removed for", modifier, ":", grab_id]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def add_key_grab(self, key_definition: Atspi.KeyDefinition, callback: object = None) -> int:
         """Adds a key grab, returns the grab ID or 0 on failure."""
@@ -204,7 +204,7 @@ class AXDeviceManager:
             return self._device.add_key_grab(key_definition, callback)
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in add_key_grab:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
     def remove_key_grab(self, grab_id: int) -> None:
@@ -219,7 +219,7 @@ class AXDeviceManager:
             self._device.remove_key_grab(grab_id)
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in remove_key_grab:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def grab_keyboard(self, reason: str = "") -> None:
         """Grabs the entire keyboard."""
@@ -229,7 +229,7 @@ class AXDeviceManager:
         tokens = ["AXDeviceManager: Grabbing keyboard"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._device is None:
             return
@@ -238,7 +238,7 @@ class AXDeviceManager:
             self._device.grab_keyboard()
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in grab_keyboard:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def ungrab_keyboard(self, reason: str = "") -> None:
         """Releases the keyboard grab."""
@@ -248,7 +248,7 @@ class AXDeviceManager:
         tokens = ["AXDeviceManager: Ungrabbing keyboard"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._device is None:
             return
@@ -257,7 +257,7 @@ class AXDeviceManager:
             self._device.ungrab_keyboard()
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in ungrab_keyboard:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     @staticmethod
     def _ensure_allowed_call(method_name: str) -> None:
@@ -272,7 +272,7 @@ class AXDeviceManager:
             return
 
         tokens = ["AXDeviceManager: Refusing", method_name, "call from outside Orca:", filename]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         raise PermissionError(f"AXDeviceManager: Refusing {method_name} call from outside Orca")
 
     def map_keysym_to_modifier(self, keysym: int) -> int:
@@ -288,7 +288,7 @@ class AXDeviceManager:
             return self._device.map_keysym_modifier(keysym)
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in map_keysym_modifier:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
     def _unmap_modifier(self, keycode: int) -> None:
@@ -299,7 +299,7 @@ class AXDeviceManager:
             self._device.unmap_modifier(keycode)
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in unmap_modifier:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _unmap_keysym_modifier(self, keysym: int) -> None:
         """Unmaps a single keysym modifier. Only called when device is active."""
@@ -309,7 +309,7 @@ class AXDeviceManager:
             self._device.unmap_keysym_modifier(keysym)
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in unmap_keysym_modifier:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def unmap_all_modifiers(self) -> None:
         """Unmaps all previously mapped modifiers."""
@@ -337,7 +337,7 @@ class AXDeviceManager:
             self._device.generate_mouse_event(obj, x, y, event)
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in generate_mouse_event:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
         return True
 
@@ -350,18 +350,18 @@ class AXDeviceManager:
 
         if self._device is None:
             msg = "AXDeviceManager: get_locked_modifiers called with no device"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return 0
 
         try:
             result = self._device.get_locked_modifiers()
         except GLib.GError as error:
             tokens = ["AXDeviceManager: Exception in get_locked_modifiers:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXDeviceManager: get_locked_modifiers returned", result, "(", hex(result), ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
 

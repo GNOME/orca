@@ -2418,7 +2418,7 @@ def files_found(count: int) -> str:
     return ngettext("%d file found", "%d files found", count) % count
 
 
-def form_count(count: int, only_if_found: bool = True) -> str:
+def form_count(count: int, *, only_if_found: bool = True) -> str:
     """Returns a string description of the number of forms in a document."""
 
     if not count and only_if_found:
@@ -2428,7 +2428,7 @@ def form_count(count: int, only_if_found: bool = True) -> str:
     return ngettext("%d form", "%d forms", count) % count
 
 
-def heading_count(count: int, only_if_found: bool = True) -> str:
+def heading_count(count: int, *, only_if_found: bool = True) -> str:
     """Returns a string description of the number of headings in a document."""
 
     if not count and only_if_found:
@@ -2446,7 +2446,7 @@ def item_count(count: int) -> str:
     return ngettext("%d item", "%d items", count) % count
 
 
-def landmark_count(count: int, only_if_found: bool = True) -> str:
+def landmark_count(count: int, *, only_if_found: bool = True) -> str:
     """Returns a string description of the number of landmarks in a document."""
 
     if not count and only_if_found:
@@ -2677,7 +2677,7 @@ def tabs_count(count: int) -> str:
     return ngettext("%d tab", "%d tabs", count) % count
 
 
-def table_count(count: int, only_if_found: bool = True) -> str:
+def table_count(count: int, *, only_if_found: bool = True) -> str:
     """Returns a string description of the number of tables in a document."""
 
     if not count and only_if_found:
@@ -2780,7 +2780,7 @@ def memory_usage_mb(used: float, total: float) -> str:
     return _("%(used).1f of %(total).1f MB used.") % {"used": used, "total": total}
 
 
-def unvisited_link_count(count: int, only_if_found: bool = True) -> str:
+def unvisited_link_count(count: int, *, only_if_found: bool = True) -> str:
     """Returns a string description of the number of unvisited links in a document."""
 
     if not count and only_if_found:
@@ -2791,7 +2791,7 @@ def unvisited_link_count(count: int, only_if_found: bool = True) -> str:
     return ngettext("%d unvisited link", "%d unvisited links", count) % count
 
 
-def visited_link_count(count: int, only_if_found: bool = True) -> str:
+def visited_link_count(count: int, *, only_if_found: bool = True) -> str:
     """Returns a string description of the number of visited links in a document."""
 
     if not count and only_if_found:

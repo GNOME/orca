@@ -71,7 +71,9 @@ def _set_last_known_state(
 ) -> None:
     """Stores a last-known state in EventUtilities's cache."""
 
-    event_utilities._CACHE.set_state(_get_state_cache(event_utilities, change_type), obj, state)
+    event_utilities._CACHE.set_state(
+        _get_state_cache(event_utilities, change_type), obj, state=state
+    )
 
 
 def _get_last_known_state(

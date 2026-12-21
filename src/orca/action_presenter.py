@@ -75,7 +75,7 @@ class ActionPresenter(Extension):
         """Restores focus to the object associated with the actions list."""
 
         tokens = ["ACTION PRESENTER: Restoring focus to", self._obj, "in", self._window]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         reason = "Action Presenter list is being destroyed"
         app = AXUtilities.get_application(self._obj)
@@ -98,13 +98,13 @@ class ActionPresenter(Extension):
 
         if self._gui is None:
             msg = "ACTION PRESENTER: _perform_action called when self._gui is None."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._gui.hide()
         result = AXUtilities.do_named_action(self._obj, action)
         tokens = ["ACTION PRESENTER: Performing", action, "on", self._obj, "succeeded:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         GLib.idle_add(self._gui.destroy)
 
     @dbus_service.command
@@ -112,6 +112,7 @@ class ActionPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Shows a list of all the accessible actions exposed by the focused object."""
@@ -124,7 +125,7 @@ class ActionPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         manager = focus_manager.get_manager()
         obj = manager.get_active_mode_and_object_of_interest()[1] or manager.get_locus_of_focus()
@@ -154,7 +155,7 @@ class ActionPresenter(Extension):
                 description,
                 "'",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             actions[name] = localized_name or description or name
 
         if not actions.items():
@@ -224,7 +225,7 @@ class ActionList(Gtk.Window):
         """Handler for the 'destroy' window signal"""
 
         msg = "ACTION PRESENTER: ActionList destroyed"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self.on_list_hidden()
 
     def show_gui(self) -> None:

@@ -84,7 +84,7 @@ class TypingEchoPresenter(Extension):
 
     _SCHEMA = "typing-echo"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -226,6 +226,7 @@ class TypingEchoPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycle through the key echo levels."""
@@ -238,7 +239,7 @@ class TypingEchoPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         (new_key, new_word, new_sentence) = (False, False, False)
         key = self.get_key_echo_enabled()
@@ -289,14 +290,14 @@ class TypingEchoPresenter(Extension):
     def get_key_echo_enabled(self) -> bool:
         """Returns whether echo of key presses is enabled. See also get_character_echo_enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_KEY_ECHO, True)
+        return self._get_setting(TypingEchoSettings.KEY_KEY_ECHO, default=True)
 
     @dbus_service.setter
     def set_key_echo_enabled(self, value: bool) -> bool:
         """Sets whether echo of key presses is enabled. See also set_character_echo_enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable key echo to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_KEY_ECHO, value
         )
@@ -314,14 +315,14 @@ class TypingEchoPresenter(Extension):
     def get_character_echo_enabled(self) -> bool:
         """Returns whether echo of inserted characters is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_CHARACTER_ECHO, False)
+        return self._get_setting(TypingEchoSettings.KEY_CHARACTER_ECHO, default=False)
 
     @dbus_service.setter
     def set_character_echo_enabled(self, value: bool) -> bool:
         """Sets whether echo of inserted characters is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable character echo to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_CHARACTER_ECHO, value
         )
@@ -339,14 +340,14 @@ class TypingEchoPresenter(Extension):
     def get_word_echo_enabled(self) -> bool:
         """Returns whether word echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_WORD_ECHO, False)
+        return self._get_setting(TypingEchoSettings.KEY_WORD_ECHO, default=False)
 
     @dbus_service.setter
     def set_word_echo_enabled(self, value: bool) -> bool:
         """Sets whether word echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable word echo to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_WORD_ECHO, value
         )
@@ -364,14 +365,14 @@ class TypingEchoPresenter(Extension):
     def get_sentence_echo_enabled(self) -> bool:
         """Returns whether sentence echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_SENTENCE_ECHO, False)
+        return self._get_setting(TypingEchoSettings.KEY_SENTENCE_ECHO, default=False)
 
     @dbus_service.setter
     def set_sentence_echo_enabled(self, value: bool) -> bool:
         """Sets whether sentence echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable sentence echo to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_SENTENCE_ECHO, value
         )
@@ -389,14 +390,14 @@ class TypingEchoPresenter(Extension):
     def get_alphabetic_keys_enabled(self) -> bool:
         """Returns whether alphabetic keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_ALPHABETIC_KEYS, True)
+        return self._get_setting(TypingEchoSettings.KEY_ALPHABETIC_KEYS, default=True)
 
     @dbus_service.setter
     def set_alphabetic_keys_enabled(self, value: bool) -> bool:
         """Sets whether alphabetic keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable alphabetic keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_ALPHABETIC_KEYS, value
         )
@@ -414,14 +415,14 @@ class TypingEchoPresenter(Extension):
     def get_numeric_keys_enabled(self) -> bool:
         """Returns whether numeric keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_NUMERIC_KEYS, True)
+        return self._get_setting(TypingEchoSettings.KEY_NUMERIC_KEYS, default=True)
 
     @dbus_service.setter
     def set_numeric_keys_enabled(self, value: bool) -> bool:
         """Sets whether numeric keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable numeric keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_NUMERIC_KEYS, value
         )
@@ -439,14 +440,14 @@ class TypingEchoPresenter(Extension):
     def get_punctuation_keys_enabled(self) -> bool:
         """Returns whether punctuation keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_PUNCTUATION_KEYS, True)
+        return self._get_setting(TypingEchoSettings.KEY_PUNCTUATION_KEYS, default=True)
 
     @dbus_service.setter
     def set_punctuation_keys_enabled(self, value: bool) -> bool:
         """Sets whether punctuation keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable punctuation keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_PUNCTUATION_KEYS, value
         )
@@ -464,14 +465,16 @@ class TypingEchoPresenter(Extension):
     def get_space_enabled(self) -> bool:
         """Returns whether space key will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_SPACE, self._echo_key_names_by_default)
+        return self._get_setting(
+            TypingEchoSettings.KEY_SPACE, default=self._echo_key_names_by_default
+        )
 
     @dbus_service.setter
     def set_space_enabled(self, value: bool) -> bool:
         """Sets whether space key will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable space to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_SPACE, value
         )
@@ -490,7 +493,7 @@ class TypingEchoPresenter(Extension):
         """Returns whether modifier keys will be echoed when key echo is enabled."""
 
         return self._get_setting(
-            TypingEchoSettings.KEY_MODIFIER_KEYS, self._echo_key_names_by_default
+            TypingEchoSettings.KEY_MODIFIER_KEYS, default=self._echo_key_names_by_default
         )
 
     @dbus_service.setter
@@ -498,7 +501,7 @@ class TypingEchoPresenter(Extension):
         """Sets whether modifier keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable modifier keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_MODIFIER_KEYS, value
         )
@@ -517,7 +520,7 @@ class TypingEchoPresenter(Extension):
         """Returns whether function keys will be echoed when key echo is enabled."""
 
         return self._get_setting(
-            TypingEchoSettings.KEY_FUNCTION_KEYS, self._echo_key_names_by_default
+            TypingEchoSettings.KEY_FUNCTION_KEYS, default=self._echo_key_names_by_default
         )
 
     @dbus_service.setter
@@ -525,7 +528,7 @@ class TypingEchoPresenter(Extension):
         """Sets whether function keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable function keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_FUNCTION_KEYS, value
         )
@@ -544,7 +547,7 @@ class TypingEchoPresenter(Extension):
         """Returns whether action keys will be echoed when key echo is enabled."""
 
         return self._get_setting(
-            TypingEchoSettings.KEY_ACTION_KEYS, self._echo_key_names_by_default
+            TypingEchoSettings.KEY_ACTION_KEYS, default=self._echo_key_names_by_default
         )
 
     @dbus_service.setter
@@ -552,7 +555,7 @@ class TypingEchoPresenter(Extension):
         """Sets whether action keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable action keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_ACTION_KEYS, value
         )
@@ -570,14 +573,14 @@ class TypingEchoPresenter(Extension):
     def get_navigation_keys_enabled(self) -> bool:
         """Returns whether navigation keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_NAVIGATION_KEYS, False)
+        return self._get_setting(TypingEchoSettings.KEY_NAVIGATION_KEYS, default=False)
 
     @dbus_service.setter
     def set_navigation_keys_enabled(self, value: bool) -> bool:
         """Sets whether navigation keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable navigation keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_NAVIGATION_KEYS, value
         )
@@ -595,14 +598,14 @@ class TypingEchoPresenter(Extension):
     def get_diacritical_keys_enabled(self) -> bool:
         """Returns whether diacritical keys will be echoed when key echo is enabled."""
 
-        return self._get_setting(TypingEchoSettings.KEY_DIACRITICAL_KEYS, False)
+        return self._get_setting(TypingEchoSettings.KEY_DIACRITICAL_KEYS, default=False)
 
     @dbus_service.setter
     def set_diacritical_keys_enabled(self, value: bool) -> bool:
         """Sets whether diacritical keys will be echoed when key echo is enabled."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting enable diacritical keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TypingEchoSettings.KEY_DIACRITICAL_KEYS, value
         )
@@ -624,7 +627,7 @@ class TypingEchoPresenter(Extension):
         """Sets whether locking keys are presented."""
 
         tokens = ["TYPING ECHO PRESENTER: Setting present locking keys to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._present_locking_keys = value
         return True
 
@@ -643,7 +646,7 @@ class TypingEchoPresenter(Extension):
         sentence = AXText.get_sentence_at_offset(obj, previous_start)[0]
         if not sentence:
             msg = "TYPING ECHO PRESENTER: At a sentence boundary, but no sentence found."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         presentation_manager.get_manager().speak_accessible_text(obj, sentence)
@@ -685,14 +688,14 @@ class TypingEchoPresenter(Extension):
         click_count = event.get_click_count()
         if click_count == 2:
             msg = "TYPING ECHO PRESENTER: Echoing Orca modifier double-click."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         result = (
             click_count == 1 and self.get_key_echo_enabled() and self.get_modifier_keys_enabled()
         )
         tokens = ["TYPING ECHO PRESENTER: Echoing modifier Orca modifier event:", result, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def _get_echo_for_key_type(self, event: input_event.KeyboardEvent) -> tuple[bool, str] | None:
@@ -734,11 +737,11 @@ class TypingEchoPresenter(Extension):
             name,
             "'?",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not event.is_pressed_key():
             msg = "TYPING ECHO PRESENTER: Not echoing keyboard event: key is not pressed."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if event.is_orca_modifier():
@@ -751,22 +754,22 @@ class TypingEchoPresenter(Extension):
                 or not (event.is_action_key() or event.is_navigation_key())
             ):
                 msg = "TYPING ECHO PRESENTER: Not echoing keyboard event: modifier."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
         elif self.is_character_echoable(event):
             msg = "TYPING ECHO PRESENTER: Not echoing keyboard event: character echoable."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if event.is_locking_key():
             result = self.get_locking_keys_presented()
             tokens = ["TYPING ECHO PRESENTER: Echoing locking keyboard event:", result, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         if not self.get_key_echo_enabled():
             msg = "TYPING ECHO PRESENTER: Not echoing keyboard event: key echo is not enabled."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         key_type_result = self._get_echo_for_key_type(event)
@@ -778,7 +781,7 @@ class TypingEchoPresenter(Extension):
             result,
             ".",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def is_character_echoable(self, event: input_event.KeyboardEvent) -> bool:
@@ -789,27 +792,27 @@ class TypingEchoPresenter(Extension):
 
         if event.is_alt_control_or_orca_modified():
             msg = "TYPING ECHO PRESENTER: Not character echoable due to modifier."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not event.is_printable_key():
             msg = "TYPING ECHO PRESENTER: Not character echoable, is not printable key."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         obj = event.get_object()
         if AXUtilities.is_password_text(obj):
             msg = "TYPING ECHO PRESENTER: Not character echoable, is password text."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilities.is_editable(obj) or AXUtilities.is_terminal(obj):
             msg = "TYPING ECHO PRESENTER: Character echoable, is editable or terminal."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         msg = "TYPING ECHO PRESENTER: Not character echoable, no reason to echo."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return False
 
     def echo_delayed_terminal_press(self, _script: default.Script, event: Atspi.Event) -> None:
@@ -817,12 +820,12 @@ class TypingEchoPresenter(Extension):
 
         if self._delayed_terminal_press is None:
             msg = "TYPING ECHO PRESENTER: No rejected terminal press to echo."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         if self._delayed_terminal_press.get_object() != event.source:
             msg = "TYPING ECHO PRESENTER: Delayed terminal press does not match event source."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         # A full-screen app such as Vim redraws from the cursor on each keystroke, so the
@@ -830,17 +833,17 @@ class TypingEchoPresenter(Extension):
         character = self._delayed_terminal_press.get_key_name().lower()
         if event.any_data.lower().startswith(character):
             msg = "TYPING ECHO PRESENTER: Echoing delayed terminal press."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             presentation_manager.get_manager().present_key_event(self._delayed_terminal_press)
             self._delayed_terminal_press = None
 
-    def suspend_key_echo(self, suspended: bool, reason: str = "") -> None:
+    def suspend_key_echo(self, *, suspended: bool, reason: str = "") -> None:
         """Suspends key echo independent of the key echo settings."""
 
         tokens = ["TYPING ECHO PRESENTER: Key echo suspended:", suspended]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._key_echo_suspended = suspended
 
     def echo_keyboard_event(self, event: input_event.KeyboardEvent) -> None:
@@ -864,7 +867,7 @@ class TypingEchoPresenter(Extension):
             # release event and echoed that. But that is laggy. So delay presentation until we
             # see the text appear. If it doesn't appear, we never echo it.
             msg = "TYPING ECHO PRESENTER: Delaying terminal key press echo."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self._delayed_terminal_press = event
             return
 

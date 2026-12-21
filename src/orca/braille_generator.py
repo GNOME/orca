@@ -107,7 +107,7 @@ class BrailleGenerator(_Base):
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["BRAILLE GENERATOR:", func.__name__, ":", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         return wrapper
@@ -198,7 +198,7 @@ class BrailleGenerator(_Base):
                 "Candidates:",
                 candidates,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if len(candidates) == 1:
                 focused_region = candidates[0]
 

@@ -185,7 +185,7 @@ class SpeechManager(Extension):
         return ACSS(voice)
 
     def get_voice_set_voice(
-        self, voice_type: str, voice_set: str, fall_back_to_default: bool = True
+        self, voice_type: str, voice_set: str, *, fall_back_to_default: bool = True
     ) -> ACSS:
         """Returns the set's voice for voice_type, optionally falling back to its default voice."""
 
@@ -281,7 +281,7 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._apply_settings_to_server(server)
@@ -304,7 +304,7 @@ class SpeechManager(Extension):
         synthesizer = self.get_synthesizer()
         if synthesizer and synthesizer != (active := server.get_output_module()):
             tokens = ["SPEECH MANAGER: Updating synthesizer from", active, "to", synthesizer, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             server.set_output_module(synthesizer)
 
     @staticmethod
@@ -312,7 +312,7 @@ class SpeechManager(Extension):
         """Overlays family and prosody from override onto base, returning the merged ACSS."""
 
         tokens = ["SPEECH MANAGER: Applying voice overrides:", override, "onto:", base]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if ACSS.FAMILY in override:
             family = dict(base.get(ACSS.FAMILY, {}))
@@ -358,7 +358,9 @@ class SpeechManager(Extension):
                 return voice
 
         voice.pop(ACSS.VOICE_TYPE, None)
-        config = self.get_voice_set_voice(voice_type, voice_set, fall_back_to_default)
+        config = self.get_voice_set_voice(
+            voice_type, voice_set, fall_back_to_default=fall_back_to_default
+        )
         if not config.get(SpeechManagerSettings.KEY_ESTABLISHED):
             return voice
 
@@ -369,7 +371,7 @@ class SpeechManager(Extension):
                 config[acss_key] = value
 
         tokens = ["SPEECH MANAGER: Applying voice set", voice_set, "for", voice_type]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self.apply_voice_overrides(voice, config)
 
     def _get_voice_set_properties(self, voice_type: str, voice_set: str) -> ACSS:
@@ -490,16 +492,16 @@ class SpeechManager(Extension):
         result = self._server
         if result is None:
             msg = "SPEECH MANAGER: Speech server is None."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return None
 
         if not result.is_responsive():
             msg = "SPEECH MANAGER: Speech server is not responsive."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return None
 
         tokens = ["SPEECH MANAGER: Speech server is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def _get_available_servers(self) -> list[str]:
@@ -527,7 +529,7 @@ class SpeechManager(Extension):
 
             except (AttributeError, TypeError, ImportError) as error:
                 tokens = ["SPEECH MANAGER:", module_name, "not available:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result
 
@@ -554,7 +556,7 @@ class SpeechManager(Extension):
 
         result = self._get_available_servers()
         tokens = ["SPEECH MANAGER: Available servers:", result, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @gsettings_registry.get_registry().gsetting(
@@ -571,12 +573,12 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return ""
 
         name = server.get_factory_name()
         tokens = ["SPEECH MANAGER: Server is:", name, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return name
 
     @dbus_service.setter
@@ -623,12 +625,12 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return ""
 
         result = server.get_output_module()
         tokens = ["SPEECH MANAGER: Synthesizer is:", result, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @dbus_service.setter
@@ -638,17 +640,17 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         available = self.get_available_synthesizers()
         if value not in available:
             tokens = ["SPEECH MANAGER: '", value, "' is not in", available]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["SPEECH MANAGER: Setting synthesizer to:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         server.set_output_module(value)
         return server.get_output_module() == value
 
@@ -664,13 +666,13 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return []
 
         synthesizers = server.get_speech_servers()
         result = [s.get_info()[1] for s in synthesizers]
         tokens = ["SPEECH MANAGER: Available synthesizers:", result, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @dbus_service.getter
@@ -724,7 +726,7 @@ class SpeechManager(Extension):
             "Event:",
             event,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
@@ -736,7 +738,7 @@ class SpeechManager(Extension):
             result.append((name, lang or "", var or ""))
 
         tokens = ["SPEECH MANAGER: Found", len(result), "voice(s) for '", language, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @gsettings_registry.get_registry().gsetting(
@@ -847,7 +849,7 @@ class SpeechManager(Extension):
         available = self.get_available_voices()
         if voice_name not in available:
             tokens: list[object] = ["SPEECH MANAGER: '", voice_name, "' is not in", available]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         voices = server.get_voice_families()
@@ -864,7 +866,7 @@ class SpeechManager(Extension):
                 break
 
         tokens = ["SPEECH MANAGER: Set voice to '", voice_name, "':", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def get_current_speech_server_info(self) -> tuple[str, str]:
@@ -879,7 +881,7 @@ class SpeechManager(Extension):
 
         server_name, server_id = server.get_info()
         tokens = ["SPEECH MANAGER: Speech server info:", server_name, ",", server_id, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return server_name, server_id
 
     def check_speech_setting(self) -> None:
@@ -887,12 +889,12 @@ class SpeechManager(Extension):
 
         if not self.get_speech_is_enabled():
             msg = "SPEECH MANAGER: Speech is not enabled. Shutting down speech."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.shutdown_speech()
             return
 
         msg = "SPEECH MANAGER: Speech is enabled."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self.start_speech()
 
     @dbus_service.command
@@ -900,6 +902,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = False,
     ) -> bool:
         """Starts the speech server."""
@@ -912,16 +915,18 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._init_server()
         return True
 
     def _init_server(self) -> None:
         """Initializes the speech server."""
 
-        debug.print_message(debug.LEVEL_INFO, "SPEECH MANAGER: Initializing server", True)
+        debug.print_message(debug.LEVEL_INFO, "SPEECH MANAGER: Initializing server", timestamp=True)
         if self._server:
-            debug.print_message(debug.LEVEL_INFO, "SPEECH MANAGER: Already initialized", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "SPEECH MANAGER: Already initialized", timestamp=True
+            )
             return
 
         factory = self.get_speech_server_factory()
@@ -937,7 +942,7 @@ class SpeechManager(Extension):
 
         if self._server:
             tokens = ["SPEECH MANAGER: Using speech server factory:", factory]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             synth = self._get_setting(SpeechManagerSettings.KEY_SYNTHESIZER, "s", "")
             if synth:
@@ -949,10 +954,10 @@ class SpeechManager(Extension):
             self._server.update_capitalization_style(self.get_capitalization_style())
         else:
             msg = "SPEECH MANAGER: Speech not available"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             systemd.get_manager().set_status("Speech", "not available")
 
-        debug.print_message(debug.LEVEL_INFO, "SPEECH MANAGER: Server initialized", True)
+        debug.print_message(debug.LEVEL_INFO, "SPEECH MANAGER: Server initialized", timestamp=True)
         if self._server:
             systemd.get_manager().set_status("Speech", "enabled")
 
@@ -980,7 +985,7 @@ class SpeechManager(Extension):
                 "SPEECH MANAGER: Failed to import module:",
                 module_name,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         server = None
@@ -993,12 +998,12 @@ class SpeechManager(Extension):
                     "SPEECH MANAGER: Could not use server info:",
                     speech_server_info,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             server = factory.SpeechServer.get_speech_server()
 
         if not server:
             tokens = ["SPEECH MANAGER: No speech server for factory:", module_name]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
         return server
 
@@ -1007,6 +1012,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = False,
     ) -> bool:
         """Interrupts the speech server."""
@@ -1019,7 +1025,7 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if server := self._get_server():
             server.stop()
@@ -1031,6 +1037,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = False,
     ) -> bool:
         """Shuts down the speech server."""
@@ -1043,7 +1050,7 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if server := self._get_server():
             server.shutdown_active_servers()
@@ -1056,6 +1063,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = False,
     ) -> bool:
         """Shuts down and re-initializes speech."""
@@ -1068,7 +1076,7 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self.shutdown_speech()
         self.start_speech()
@@ -1149,7 +1157,7 @@ class SpeechManager(Extension):
         self._set_active_voice_value(SpeechManagerSettings.KEY_RATE, value)
 
         tokens = ["SPEECH MANAGER: Set rate to:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @dbus_service.command
@@ -1157,6 +1165,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Decreases the speech rate."""
@@ -1169,12 +1178,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1192,6 +1201,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Increases the speech rate."""
@@ -1204,12 +1214,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1247,7 +1257,7 @@ class SpeechManager(Extension):
         self._set_active_voice_value(SpeechManagerSettings.KEY_PITCH, value)
 
         tokens = ["SPEECH MANAGER: Set pitch to:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @dbus_service.command
@@ -1255,6 +1265,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Decreases the speech pitch"""
@@ -1267,12 +1278,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1290,6 +1301,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Increase the speech pitch"""
@@ -1302,12 +1314,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1345,7 +1357,7 @@ class SpeechManager(Extension):
         self._set_active_voice_value(SpeechManagerSettings.KEY_PITCH_RANGE, value)
 
         tokens = ["SPEECH MANAGER: Set pitch range to:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @dbus_service.command
@@ -1353,6 +1365,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Decreases the speech inflection (pitch range)."""
@@ -1365,12 +1378,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1388,6 +1401,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Increases the speech inflection (pitch range)."""
@@ -1400,12 +1414,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1441,7 +1455,7 @@ class SpeechManager(Extension):
         self._set_active_voice_value(SpeechManagerSettings.KEY_VOLUME, value)
 
         tokens = ["SPEECH MANAGER: Set volume to:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @dbus_service.command
@@ -1449,6 +1463,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Decreases the speech volume"""
@@ -1461,12 +1476,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1484,6 +1499,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Increases the speech volume"""
@@ -1496,12 +1512,12 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._active_voice_set == gsettings_registry.PRIMARY_VOICE_SET:
@@ -1542,11 +1558,11 @@ class SpeechManager(Extension):
             style = CapitalizationStyle[value.upper()]
         except KeyError:
             tokens = ["SPEECH MANAGER: Invalid capitalization style:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["SPEECH MANAGER: Setting capitalization style to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_CAPITALIZATION_STYLE,
@@ -1560,6 +1576,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycle through the speech-dispatcher capitalization styles."""
@@ -1572,7 +1589,7 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         current_style = self.get_capitalization_style()
         if current_style == "none":
@@ -1598,7 +1615,7 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         server.update_capitalization_style(self.get_capitalization_style())
@@ -1632,11 +1649,11 @@ class SpeechManager(Extension):
             style = PunctuationStyle[value.upper()]
         except KeyError:
             tokens = ["SPEECH MANAGER: Invalid punctuation level:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["SPEECH MANAGER: Setting punctuation level to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_PUNCTUATION_LEVEL,
@@ -1650,6 +1667,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycles through punctuation levels for speech."""
@@ -1662,7 +1680,7 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         current_level = self.get_punctuation_level()
         if current_level == "none":
@@ -1692,7 +1710,7 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         level_str = self.get_punctuation_level()
@@ -1705,7 +1723,7 @@ class SpeechManager(Extension):
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         active_id = server.get_output_module()
@@ -1714,7 +1732,7 @@ class SpeechManager(Extension):
 
         if server_id and server_id != active_id:
             tokens = ["SPEECH MANAGER: Updating synthesizer from", active_id, "to", server_id, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             server.set_output_module(server_id)
 
     @dbus_service.command
@@ -1722,6 +1740,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycles through available speech synthesizers."""
@@ -1734,24 +1753,24 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         available = server.list_output_modules()
         if not available:
             msg = "SPEECH MANAGER: Cannot get output modules."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         current = server.get_output_module()
         if not current:
             msg = "SPEECH MANAGER: Cannot get current output module."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         try:
@@ -1782,7 +1801,7 @@ class SpeechManager(Extension):
         """Sets whether speech output is temporarily muted."""
 
         tokens = ["SPEECH MANAGER: Setting speech muted to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._mute_speech = value
         return True
 
@@ -1792,7 +1811,7 @@ class SpeechManager(Extension):
 
         result = [gsettings_registry.PRIMARY_VOICE_SET, *sorted(self.get_voice_set_names())]
         tokens = ["SPEECH MANAGER: Available voice sets:", result, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @dbus_service.getter
@@ -1807,10 +1826,10 @@ class SpeechManager(Extension):
 
         if name != gsettings_registry.PRIMARY_VOICE_SET and name not in self.get_voice_set_names():
             tokens = ["SPEECH MANAGER: Ignoring unknown voice set", name, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
         tokens = ["SPEECH MANAGER: Setting active voice set to", name, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._active_voice_set = name
         return True
 
@@ -1827,12 +1846,13 @@ class SpeechManager(Extension):
         set_id: str,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Makes set_id the active voice set and announces the change."""
 
         tokens = ["SPEECH MANAGER: activate_voice_set", set_id, "Script:", script, "Event:", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self.set_active_voice_set(set_id):
             return True
@@ -1848,12 +1868,13 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Switches to the next available voice set, wrapping after the last."""
 
         tokens = ["SPEECH MANAGER: cycle_voice_set. Script:", script, "Event:", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         available = self.get_available_voice_sets()
         try:
@@ -1863,7 +1884,7 @@ class SpeechManager(Extension):
         if index == len(available):
             index = 0
 
-        return self.activate_voice_set(available[index], script, event, notify_user)
+        return self.activate_voice_set(available[index], script, event, notify_user=notify_user)
 
     @gsettings_registry.get_registry().gsetting(
         key=SpeechManagerSettings.KEY_ENABLE,
@@ -1877,7 +1898,7 @@ class SpeechManager(Extension):
     def get_speech_is_enabled(self) -> bool:
         """Returns whether the speech server is enabled. See also is-muted."""
 
-        return self._get_setting(SpeechManagerSettings.KEY_ENABLE, "b", True)
+        return self._get_setting(SpeechManagerSettings.KEY_ENABLE, "b", default=True)
 
     @dbus_service.setter
     def set_speech_is_enabled(self, value: bool) -> bool:
@@ -1887,7 +1908,7 @@ class SpeechManager(Extension):
             return True
 
         tokens = ["SPEECH MANAGER: Setting speech enabled to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA, SpeechManagerSettings.KEY_ENABLE, value
@@ -1916,7 +1937,7 @@ class SpeechManager(Extension):
         """Returns whether numbers are spoken as digits."""
 
         return self._get_setting(
-            SpeechManagerSettings.KEY_SPEAK_NUMBERS_AS_DIGITS, "b", False, app_name=app_name
+            SpeechManagerSettings.KEY_SPEAK_NUMBERS_AS_DIGITS, "b", default=False, app_name=app_name
         )
 
     @dbus_service.setter
@@ -1924,7 +1945,7 @@ class SpeechManager(Extension):
         """Sets whether numbers are spoken as digits."""
 
         tokens = ["SPEECH MANAGER: Setting speak numbers as digits to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_SPEAK_NUMBERS_AS_DIGITS,
@@ -1945,7 +1966,7 @@ class SpeechManager(Extension):
         """Returns whether colors are announced by name or as RGB values."""
 
         return self._get_setting(
-            SpeechManagerSettings.KEY_USE_COLOR_NAMES, "b", True, app_name=app_name
+            SpeechManagerSettings.KEY_USE_COLOR_NAMES, "b", default=True, app_name=app_name
         )
 
     @dbus_service.setter
@@ -1953,7 +1974,7 @@ class SpeechManager(Extension):
         """Sets whether colors are announced by name or as RGB values."""
 
         tokens = ["SPEECH MANAGER: Setting use color names to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_USE_COLOR_NAMES,
@@ -1974,7 +1995,10 @@ class SpeechManager(Extension):
         """Returns whether pauses are inserted between utterances, e.g. between name and role."""
 
         return self._get_setting(
-            SpeechManagerSettings.KEY_INSERT_PAUSES_BETWEEN_UTTERANCES, "b", True, app_name=app_name
+            SpeechManagerSettings.KEY_INSERT_PAUSES_BETWEEN_UTTERANCES,
+            "b",
+            default=True,
+            app_name=app_name,
         )
 
     @dbus_service.setter
@@ -1982,7 +2006,7 @@ class SpeechManager(Extension):
         """Sets whether pauses are inserted between utterances, e.g. between name and role."""
 
         tokens = ["SPEECH MANAGER: Setting insert pauses to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_INSERT_PAUSES_BETWEEN_UTTERANCES,
@@ -2003,7 +2027,10 @@ class SpeechManager(Extension):
         """Returns whether the user's pronunciation dictionary should be applied."""
 
         return self._get_setting(
-            SpeechManagerSettings.KEY_USE_PRONUNCIATION_DICTIONARY, "b", True, app_name=app_name
+            SpeechManagerSettings.KEY_USE_PRONUNCIATION_DICTIONARY,
+            "b",
+            default=True,
+            app_name=app_name,
         )
 
     @dbus_service.setter
@@ -2011,7 +2038,7 @@ class SpeechManager(Extension):
         """Sets whether the user's pronunciation dictionary should be applied."""
 
         tokens = ["SPEECH MANAGER: Setting use pronunciation dictionary to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_USE_PRONUNCIATION_DICTIONARY,
@@ -2032,7 +2059,7 @@ class SpeechManager(Extension):
         """Returns whether automatic language switching for document content is enabled."""
 
         return self._get_setting(
-            SpeechManagerSettings.KEY_AUTO_LANGUAGE_SWITCHING, "b", True, app_name=app_name
+            SpeechManagerSettings.KEY_AUTO_LANGUAGE_SWITCHING, "b", default=True, app_name=app_name
         )
 
     @dbus_service.setter
@@ -2040,7 +2067,7 @@ class SpeechManager(Extension):
         """Sets whether automatic language switching for document content is enabled."""
 
         tokens = ["SPEECH MANAGER: Setting auto language switching for content to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_AUTO_LANGUAGE_SWITCHING,
@@ -2060,7 +2087,10 @@ class SpeechManager(Extension):
         """Returns whether automatic language switching for UI elements is enabled."""
 
         return self._get_setting(
-            SpeechManagerSettings.KEY_AUTO_LANGUAGE_SWITCHING_UI, "b", False, app_name=app_name
+            SpeechManagerSettings.KEY_AUTO_LANGUAGE_SWITCHING_UI,
+            "b",
+            default=False,
+            app_name=app_name,
         )
 
     @dbus_service.setter
@@ -2068,7 +2098,7 @@ class SpeechManager(Extension):
         """Sets whether automatic language switching for UI elements is enabled."""
 
         tokens = ["SPEECH MANAGER: Setting auto language switching for UI to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_AUTO_LANGUAGE_SWITCHING_UI,
@@ -2090,7 +2120,7 @@ class SpeechManager(Extension):
         return self._get_setting(
             SpeechManagerSettings.KEY_ONLY_SWITCH_CONFIGURED_LANGUAGES,
             "b",
-            False,
+            default=False,
             app_name=app_name,
         )
 
@@ -2099,7 +2129,7 @@ class SpeechManager(Extension):
         """Sets whether language switching is limited to configured voice sets."""
 
         tokens = ["SPEECH MANAGER: Setting only switch configured languages to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self.SPEECH_SCHEMA,
             SpeechManagerSettings.KEY_ONLY_SWITCH_CONFIGURED_LANGUAGES,
@@ -2112,6 +2142,7 @@ class SpeechManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles speech on and off."""
@@ -2124,7 +2155,7 @@ class SpeechManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if script is not None:
             presentation_manager.get_manager().interrupt_presentation()

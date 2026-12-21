@@ -71,7 +71,7 @@ class TestLabelInferenceCache:
 
         cache.set_line_contents(hash(obj), contents)
         cache.set_text_extents(obj, 0, -1, extents)
-        cache.set_is_widget(obj, False)
+        cache.set_is_widget(obj, is_widget=False)
 
         assert cache.get_line_contents(obj) == contents
         assert cache.get_text_extents(obj, 0, -1) == extents

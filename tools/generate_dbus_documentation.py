@@ -142,9 +142,10 @@ def _signature_from_node(node: ast.expr) -> str:
 
 
 def _user_facing_args(func_node: _Function) -> Iterator[tuple[str, str]]:
-    """Yields (name, annotation_str) for non-reserved positional args (notify_user kept)."""
+    """Yields (name, annotation_str) for non-reserved args (notify_user kept)."""
 
-    for arg in list(func_node.args.posonlyargs) + list(func_node.args.args):
+    args = func_node.args
+    for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs):
         if arg.arg in _RESERVED_PARAMS:
             continue
         yield arg.arg, _annotation_str(arg.annotation)

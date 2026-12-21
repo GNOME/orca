@@ -301,7 +301,7 @@ class AXUtilitiesRole:
 
         if role in AXUtilitiesRole._ROLES_WITH_PRESENTATIONAL_CHILDREN:
             tokens = ["AXUtilitiesRole:", obj, "has presentational children."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -313,7 +313,7 @@ class AXUtilitiesRole:
         return list(AXUtilitiesRole._ANNOTATION_ROLES)
 
     @staticmethod
-    def get_dialog_roles(include_alert_as_dialog: bool = True) -> list[Atspi.Role]:
+    def get_dialog_roles(*, include_alert_as_dialog: bool = True) -> list[Atspi.Role]:
         """Returns the list of roles we consider documents"""
 
         if include_alert_as_dialog:
@@ -369,7 +369,7 @@ class AXUtilitiesRole:
         return list(AXUtilitiesRole.SET_CONTAINER_ROLES)
 
     @staticmethod
-    def get_table_cell_roles(include_headers: bool = True) -> list[Atspi.Role]:
+    def get_table_cell_roles(*, include_headers: bool = True) -> list[Atspi.Role]:
         """Returns the list of roles we consider table cells"""
 
         if include_headers:
@@ -383,7 +383,7 @@ class AXUtilitiesRole:
         return list(AXUtilitiesRole._TABLE_HEADER_ROLES)
 
     @staticmethod
-    def get_table_related_roles(include_caption: bool = False) -> list[Atspi.Role]:
+    def get_table_related_roles(*, include_caption: bool = False) -> list[Atspi.Role]:
         """Returns the list of roles we consider table related"""
 
         roles = list(AXUtilitiesRole._TABLE_RELATED_ROLES)
@@ -641,7 +641,7 @@ class AXUtilitiesRole:
             role = Atspi.Role.COMMENT
 
         if not isinstance(role, Atspi.Role):
-            return AXObject.get_role_name(obj, True)
+            return AXObject.get_role_name(obj, localized=True)
 
         return Atspi.role_get_localized_name(role)
 
@@ -707,7 +707,7 @@ class AXUtilitiesRole:
 
         if role != Atspi.Role.NOTIFICATION:
             tokens = ["AXUtilitiesRole: Unexpected role for ARIA alert", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return True
 
@@ -2518,6 +2518,7 @@ class AXUtilitiesRole:
     def is_table_related(
         obj: Atspi.Accessible,
         role: Atspi.Role | None = None,
+        *,
         include_caption: bool = False,
     ) -> bool:
         """Returns True if obj has a table-related role"""
@@ -2532,6 +2533,7 @@ class AXUtilitiesRole:
     def is_table_row(
         obj: Atspi.Accessible,
         role: Atspi.Role | None = None,
+        *,
         include_display: bool = False,
     ) -> bool:
         """Returns True if obj is a table row by role, or CSS display if include_display."""
@@ -2834,7 +2836,7 @@ class AXUtilitiesRole:
         return role == Atspi.Role.VIEWPORT
 
     @staticmethod
-    def is_web_element(obj: Atspi.Accessible, exclude_pseudo_elements: bool = True) -> bool:
+    def is_web_element(obj: Atspi.Accessible, *, exclude_pseudo_elements: bool = True) -> bool:
         """Returns True if obj is a web element"""
 
         tag = AXUtilitiesRole._get_tag(obj)

@@ -133,24 +133,3 @@ class TestTableNavigator:
         navigator._previous_reported_row = 2
         navigator._previous_reported_col = 3
         assert navigator._get_cell_coordinates(cell) == ((2, 3) if same_cell else (1, 2))
-
-    def test_present_cell_with_text_descendant_and_gui_cell(
-        self, test_context: OrcaTestContext
-    ) -> None:
-        """Focus the text in a GUI cell without moving the caret."""
-
-        from orca import focus_manager, table_navigator
-        from orca.ax_object import AXObject
-        from orca.ax_utilities import AXUtilities
-
-        script = test_context.Mock()
-        cell = test_context.Mock()
-        text = test_context.Mock()
-        test_context.patch_object(AXUtilities, "is_table_cell_or_header", return_value=True)
-        test_context.patch_object(AXUtilities, "is_web_element", return_value=False)
-        test_context.patch_object(AXUtilities, "get_descendant_supporting_text", return_value=text)
-        test_context.patch_object(AXUtilities, "is_gui_cell", return_value=True)
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        table_navigator.get_navigator()._present_cell(script, cell, 1, 2, test_context.Mock())
-        focus_manager.get_manager().set_locus_of_focus.assert_called_once_with(None, text, False)
-        script.utilities.set_caret_position.assert_not_called()

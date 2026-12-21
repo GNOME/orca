@@ -26,9 +26,32 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Protocol, TypeVar
 
     from . import input_event, keybindings
     from .scripts import default
+
+    _Navigator_contra = TypeVar("_Navigator_contra", contravariant=True)
+    _Result_co = TypeVar("_Result_co", covariant=True)
+
+    class NavigationCommand(Protocol[_Navigator_contra, _Result_co]):
+        """A navigation command before its decorator adds the input event."""
+
+        def __call__(
+            self, navigator: _Navigator_contra, script: default.Script, /, *, notify_user: bool
+        ) -> _Result_co: ...
+
+    class CommandCallback(Protocol):
+        """A bound command that can suppress user feedback."""
+
+        def __call__(
+            self,
+            script: default.Script,
+            event: input_event.InputEvent | None,
+            /,
+            *,
+            notify_user: bool,
+        ) -> bool: ...
 
 
 class Command:
@@ -50,7 +73,7 @@ class Command:
     """
 
     # pylint: disable-next=too-many-arguments, too-many-positional-arguments
-    def __init__(
+    def __init__(  # orca-rules: boolean-parameters - Public extension API.
         self,
         name: str,
         function: Callable[..., bool],
@@ -157,7 +180,7 @@ class KeyboardCommand(Command):  # pylint: disable=too-many-instance-attributes
     """A command that can be bound to keyboard keys."""
 
     # pylint: disable-next=too-many-arguments, too-many-positional-arguments
-    def __init__(
+    def __init__(  # orca-rules: boolean-parameters - Public extension API.
         self,
         name: str,
         function: Callable[..., bool],
@@ -241,7 +264,7 @@ class BrailleCommand(Command):
     """A command that can only be triggered by braille hardware."""
 
     # pylint: disable=too-many-arguments, too-many-positional-arguments
-    def __init__(
+    def __init__(  # orca-rules: boolean-parameters - Public extension API.
         self,
         name: str,
         function: Callable[..., bool],
@@ -254,7 +277,9 @@ class BrailleCommand(Command):
     ) -> None:
         """Initializes a braille command."""
 
-        super().__init__(name, function, group_label, description, enabled, suspended)
+        super().__init__(
+            name, function, group_label, description, enabled=enabled, suspended=suspended
+        )
         self._braille_bindings = braille_bindings
         self._executes_in_learn_mode = executes_in_learn_mode
 

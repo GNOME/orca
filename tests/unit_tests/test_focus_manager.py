@@ -461,7 +461,7 @@ class TestFocusManager:
         self._setup_locus_of_focus_ax_mocks(test_context, mock_app=mock_app)
         mock_emit = test_context.Mock()
         test_context.patch_object(manager, "emit_region_changed", new=mock_emit)
-        manager.set_locus_of_focus(mock_event, mock_obj, notify_script, force)
+        manager.set_locus_of_focus(mock_event, mock_obj, notify_script=notify_script, force=force)
         if not force and obj_equals_current_focus:
             mock_emit.assert_not_called()
         else:
@@ -522,8 +522,8 @@ class TestFocusManager:
         assert result is True
         mock_clear.assert_called_once_with(
             mock_window,
-            False,
-            "Ensuring the active window is really active.",
+            recursive=False,
+            reason="Ensuring the active window is really active.",
         )
         mock_is_active.assert_called_once_with(mock_window)
 
@@ -582,11 +582,13 @@ class TestFocusManager:
         test_context.patch_object(AXUtilities, "get_application", return_value=mock_app)
         test_context.patch_object(AXUtilities, "is_combo_box_popup", return_value=False)
         test_context.patch_object(AXUtilities, "is_combo_box", return_value=False)
-        manager.set_active_window(mock_frame, mock_app, set_window_as_focus, False)
+        manager.set_active_window(
+            mock_frame, mock_app, set_window_as_focus=set_window_as_focus, notify_script=False
+        )
         if not frame_equals_current:
             assert manager._window == mock_frame
         if set_window_as_focus:
-            mock_set_focus.assert_called_with(None, mock_frame, False)
+            mock_set_focus.assert_called_with(None, mock_frame, notify_script=False)
         elif not focus_is_in_window and not has_broken_ancestry:
             mock_set_focus.assert_called_with(None, mock_frame, notify_script=True)
 

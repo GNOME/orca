@@ -82,7 +82,7 @@ class _ClipboardManagerBase:
         """Notifies the registered callback that the contents changed."""
 
         tokens = [self._name, ": Contents changed.", args, kwargs]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._contents = self._get_contents()
         self._change_callback(self._contents)
 
@@ -125,19 +125,19 @@ class _ClipboardManagerFallback(_ClipboardManagerBase):
         result = clipboard.wait_for_text()
         if result is None:
             msg = "FALLBACK: Have handler, but text is None"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return ""
 
         debug_string = result.replace("\n", "\\n")
         tokens = ["FALLBACK: Clipboard contents:", debug_string]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def set_contents(self, text: str) -> None:
         """Sets the contents of the clipboard to text."""
 
         tokens = ["FALLBACK: Setting clipboard contents to:", text]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         clipboard = Gtk.Clipboard.get(Gdk.Atom.intern("CLIPBOARD", False))
         clipboard.set_text(text, -1)
 
@@ -181,7 +181,7 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
             )
         except (DBusError, TimeoutError) as error:
             tokens = ["CLIPBOARD MANAGER: Could not access GPaste interface:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._gpaste_proxy = None
             self._props_proxy = None
             self._bus = None
@@ -190,7 +190,7 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
         try:
             if not self._original_active_state:
                 msg = "CLIPBOARD MANAGER: GPaste is not active. Enabling Tracking."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 self._set_active(True)
                 new_state = self._props_proxy.Get(
                     self._DBUS_INTERFACE,
@@ -198,13 +198,13 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
                     timeout=self._DBUS_TIMEOUT_MS,
                 )
                 tokens = ["CLIPBOARD MANAGER: Is active now:", bool(new_state)]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             self._signal_subscription = self._gpaste_proxy.Update.connect(self._on_contents_changed)
             self._is_active = True
         except (DBusError, TimeoutError) as error:
             tokens = ["CLIPBOARD MANAGER: Could not connect to GPaste signals:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._gpaste_proxy = None
             self._props_proxy = None
             self._bus = None
@@ -214,7 +214,7 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
 
         if self._gpaste_proxy is None or self._props_proxy is None:
             msg = "CLIPBOARD MANAGER: Cannot disconnect due to missing interface(s)."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         if self._signal_subscription is not None:
@@ -223,7 +223,7 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
 
         if not self._original_active_state:
             msg = "CLIPBOARD MANAGER: Restoring inactive state by disabling tracking."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             try:
                 self._set_active(False)
                 new_state = self._props_proxy.Get(
@@ -232,10 +232,10 @@ class _ClipboardManagerGPaste(_ClipboardManagerBase):
                     timeout=self._DBUS_TIMEOUT_MS,
                 )
                 tokens = ["CLIPBOARD MANAGER: Is active now:", bool(new_state)]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             except (DBusError, TimeoutError) as error:
                 tokens = ["CLIPBOARD MANAGER: Could not restore GPaste state:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._gpaste_proxy = None
         self._props_proxy = None
@@ -262,12 +262,12 @@ class _ClipboardManagerGPaste2(_ClipboardManagerGPaste):
             result = self._gpaste_proxy.GetElementAtIndex(0, timeout=self._DBUS_TIMEOUT_MS)[1]
         except (DBusError, TimeoutError) as error:
             tokens = ["GPASTE2: Could not get clipboard contents:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         debug_string = result.replace("\n", "\\n")
         tokens = ["GPASTE2: Clipboard contents:", debug_string]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def set_contents(self, text: str) -> None:
@@ -280,7 +280,7 @@ class _ClipboardManagerGPaste2(_ClipboardManagerGPaste):
             self._gpaste_proxy.Add(text, timeout=self._DBUS_TIMEOUT_MS)
         except (DBusError, TimeoutError) as error:
             tokens = ["GPASTE2: Could not set clipboard contents:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
 
 class _ClipboardManagerGPaste3(_ClipboardManagerGPaste):
@@ -302,12 +302,12 @@ class _ClipboardManagerGPaste3(_ClipboardManagerGPaste):
             result = self._gpaste_proxy.GetItemAtIndex(0, timeout=self._DBUS_TIMEOUT_MS)[1]
         except (DBusError, TimeoutError) as error:
             tokens = ["GPASTE3: Could not get clipboard contents:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         debug_string = result.replace("\n", "\\n")
         tokens = ["GPASTE3: Clipboard contents:", debug_string]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def set_contents(self, text: str) -> None:
@@ -320,7 +320,7 @@ class _ClipboardManagerGPaste3(_ClipboardManagerGPaste):
             self._gpaste_proxy.AddText(text, timeout=self._DBUS_TIMEOUT_MS)
         except (DBusError, TimeoutError) as error:
             tokens = ["GPASTE3: Could not set clipboard contents:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
 
 class _ClipboardManagerKlipper(_ClipboardManagerBase):
@@ -343,7 +343,7 @@ class _ClipboardManagerKlipper(_ClipboardManagerBase):
             self._klipper_proxy.getClipboardContents()
         except DBusError as error:
             tokens = ["CLIPBOARD MANAGER: Could not access klipper interface:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         try:
@@ -353,7 +353,7 @@ class _ClipboardManagerKlipper(_ClipboardManagerBase):
             self._is_active = True
         except DBusError as error:
             tokens = ["CLIPBOARD MANAGER: Could not connect to klipper signal:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._klipper_proxy = None
             self._bus = None
 
@@ -376,7 +376,7 @@ class _ClipboardManagerKlipper(_ClipboardManagerBase):
         result = self._klipper_proxy.getClipboardContents()
         debug_string = result.replace("\n", "\\n")
         tokens = ["KLIPPER: Clipboard contents:", debug_string]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def set_contents(self, text: str) -> None:
@@ -386,7 +386,7 @@ class _ClipboardManagerKlipper(_ClipboardManagerBase):
             return
 
         tokens = ["KLIPPER: Setting clipboard contents to:", text]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._klipper_proxy.setClipboardContents(text)
 
 
@@ -412,7 +412,7 @@ class ClipboardManager:
         if manager.is_active():
             self._manager = manager
             msg = "CLIPBOARD MANAGER: Using Klipper."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         # See comment above. Check for GPaste last.
@@ -421,7 +421,7 @@ class ClipboardManager:
         if manager.is_active():
             self._manager = manager
             msg = "CLIPBOARD MANAGER: Using GPaste3."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         manager = _ClipboardManagerGPaste2(change_callback)
@@ -429,13 +429,13 @@ class ClipboardManager:
         if manager.is_active():
             self._manager = manager
             msg = "CLIPBOARD MANAGER: Using GPaste2."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._manager = _ClipboardManagerFallback(change_callback)
         self._manager.connect()
         msg = "CLIPBOARD MANAGER: Using Gtk.Clipboard as fallback."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def disconnect(self) -> None:
         """Disconnects from the clipboard manager."""
@@ -454,13 +454,13 @@ class ClipboardManager:
 
         if self._manager is None:
             msg = "CLIPBOARD MANAGER: Cannot get contents, no active manager"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return ""
 
         result = self._manager.get_contents()
         debug_string = result.replace("\n", "\\n")
         tokens = ["CLIPBOARD MANAGER: Current contents:", debug_string]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def append_text(self, text: str, separator: str = "\n") -> None:
@@ -468,13 +468,13 @@ class ClipboardManager:
 
         if self._manager is None:
             msg = "CLIPBOARD MANAGER: Cannot append text, no active manager."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         old_text = self._manager.get_contents()
         new_text = f"{old_text}{separator}{text}"
         tokens = ["CLIPBOARD MANAGER: Appending '", text, "'. New contents: '", new_text, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._manager.set_contents(new_text)
 
     def set_text(self, text: str) -> None:
@@ -482,11 +482,11 @@ class ClipboardManager:
 
         if self._manager is None:
             msg = "CLIPBOARD MANAGER: Cannot set text, no active manager."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         tokens = ["CLIPBOARD MANAGER: Setting text to '", text, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._manager.set_contents(text)
 
 

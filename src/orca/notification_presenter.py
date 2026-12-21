@@ -80,7 +80,7 @@ class NotificationPresenter(Extension):
         """Adds message to the list of notification messages."""
 
         tokens = ["NOTIFICATION PRESENTER: Adding '", message, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         to_remove = max(len(self._notifications) - self._max_size + 1, 0)
         self._notifications = self._notifications[to_remove:]
         self._notifications.append((message, time.time()))
@@ -89,7 +89,7 @@ class NotificationPresenter(Extension):
         """Clears the notifications list."""
 
         msg = "NOTIFICATION PRESENTER: Clearing list."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._notifications = []
         self._current_index = -1
 
@@ -111,6 +111,7 @@ class NotificationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the last notification."""
@@ -123,7 +124,7 @@ class NotificationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self._notifications:
             if notify_user:
@@ -143,6 +144,7 @@ class NotificationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the previous notification."""
@@ -157,7 +159,7 @@ class NotificationPresenter(Extension):
             "Current index:",
             self._current_index,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self._notifications:
             if notify_user:
@@ -177,7 +179,7 @@ class NotificationPresenter(Extension):
                 self._current_index -= 1
             except IndexError:
                 msg = "NOTIFICATION PRESENTER: Handling IndexError exception."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 presentation_manager.get_manager().present_message(messages.NOTIFICATION_LIST_TOP)
                 message, timestamp = self._notifications[self._current_index]
 
@@ -190,6 +192,7 @@ class NotificationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the next notification."""
@@ -204,7 +207,7 @@ class NotificationPresenter(Extension):
             "Current index:",
             self._current_index,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self._notifications:
             if notify_user:
@@ -224,7 +227,7 @@ class NotificationPresenter(Extension):
                 self._current_index += 1
             except IndexError:
                 msg = "NOTIFICATION PRESENTER: Handling IndexError exception."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 presentation_manager.get_manager().present_message(
                     messages.NOTIFICATION_LIST_BOTTOM,
                 )
@@ -239,6 +242,7 @@ class NotificationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Opens a dialog with a list of the notifications."""
@@ -251,7 +255,7 @@ class NotificationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self._notifications:
             if notify_user:
@@ -262,7 +266,7 @@ class NotificationPresenter(Extension):
 
         if self._gui:
             msg = "NOTIFICATION PRESENTER: Notification list already exists. Showing."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self._gui.show_gui()
             return True
 

@@ -255,7 +255,7 @@ class Appearance:
             return self._refs
         except GLib.Error as error:
             tokens = ["ORCA GUI: Exception syncing appearance:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return None
 
     @staticmethod
@@ -792,6 +792,7 @@ def create_key_link_row(label_text: str, uri: str) -> Gtk.ListBoxRow:
 
 
 def create_row_structure(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    *,
     include_top_separator: bool = True,
     label_text: str | None = None,
     widget: Gtk.Widget | None = None,
@@ -836,6 +837,7 @@ def create_row_structure(  # pylint: disable=too-many-arguments,too-many-positio
 
 def create_switch_control(
     changed_handler: Callable[..., None] | None = None,
+    *,
     state: bool | None = None,
     accessible_name: str = "",
     handler_args: tuple[object, ...] = (),
@@ -857,17 +859,18 @@ def create_switch_control(
 def create_switch_row(
     label_text: str,
     changed_handler: Callable[..., None],
+    *,
     state: bool,
     include_top_separator: bool = True,
     label_size_group: Gtk.SizeGroup | None = None,
 ) -> tuple[Gtk.ListBoxRow, Gtk.Switch, Gtk.Label]:
     """Return a standard listbox row with a label and switch."""
 
-    switch = create_switch_control(changed_handler, state)
+    switch = create_switch_control(changed_handler, state=state)
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        switch,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=switch,
         label_xalign=0,
         label_size_group=label_size_group,
     )
@@ -879,6 +882,7 @@ def create_spin_button_row(
     label_text: str,
     adjustment: Gtk.Adjustment,
     changed_handler: Callable[[Gtk.SpinButton], None] | None = None,
+    *,
     include_top_separator: bool = True,
     digits: int = 0,
     label_size_group: Gtk.SizeGroup | None = None,
@@ -892,9 +896,9 @@ def create_spin_button_row(
         spin.connect("value-changed", changed_handler)
 
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        spin,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=spin,
         label_xalign=0,
         label_size_group=label_size_group,
     )
@@ -934,6 +938,7 @@ def create_slider_row(
     label_text: str,
     adjustment: Gtk.Adjustment,
     changed_handler: Callable[[Gtk.Scale], None] | None = None,
+    *,
     include_top_separator: bool = True,
     digits: int = 0,
     label_size_group: Gtk.SizeGroup | None = None,
@@ -950,9 +955,9 @@ def create_slider_row(
         scale.connect("value-changed", changed_handler)
 
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        scale,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=scale,
         label_halign=Gtk.Align.START,
         label_hexpand=False,
         widget_expand=True,
@@ -998,6 +1003,7 @@ def create_range_slider_row(
 def create_color_button_row(
     label_text: str,
     changed_handler: Callable[[Gtk.ColorButton], None] | None = None,
+    *,
     include_top_separator: bool = True,
     use_alpha: bool = False,
     label_size_group: Gtk.SizeGroup | None = None,
@@ -1011,9 +1017,9 @@ def create_color_button_row(
         color_button.connect("color-set", changed_handler)
 
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        color_button,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=color_button,
         label_xalign=0,
         label_size_group=label_size_group,
     )
@@ -1059,12 +1065,13 @@ def create_entry(
 def create_labeled_entry_row(
     label_text: str,
     entry: Gtk.Entry,
+    *,
     include_top_separator: bool = True,
     label_size_group: Gtk.SizeGroup | None = None,
 ) -> Gtk.ListBoxRow:
     """Return a standard listbox row with a label and entry field."""
 
-    row, hbox, _label = create_row_structure(include_top_separator)
+    row, hbox, _label = create_row_structure(include_top_separator=include_top_separator)
     hbox.pack_start(
         create_labeled_entry_box(label_text, entry, label_size_group),
         True,
@@ -1120,6 +1127,7 @@ def create_combo_box_row(
     label_text: str,
     model: Gtk.ListStore,
     changed_handler: Callable[[Gtk.ComboBox], None],
+    *,
     include_top_separator: bool = True,
     label_size_group: Gtk.SizeGroup | None = None,
 ) -> tuple[Gtk.ListBoxRow, Gtk.ComboBox, Gtk.Label]:
@@ -1127,9 +1135,9 @@ def create_combo_box_row(
 
     combo = create_combo_box(model, changed_handler, valign=Gtk.Align.CENTER)
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        combo,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=combo,
         label_halign=Gtk.Align.START,
         label_size_group=label_size_group,
     )
@@ -1165,6 +1173,7 @@ def enable_first_letter_nav(combo: Gtk.ComboBoxText) -> None:
 def create_combo_box_text_row(
     label_text: str,
     items: Sequence[tuple[str, str]],
+    *,
     include_top_separator: bool = True,
     changed_handler: Callable[[Gtk.ComboBoxText], None] | None = None,
     label_size_group: Gtk.SizeGroup | None = None,
@@ -1181,9 +1190,9 @@ def create_combo_box_text_row(
         combo.connect("changed", changed_handler)
 
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        combo,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=combo,
         label_xalign=0,
         label_halign=Gtk.Align.START,
         label_size_group=label_size_group,
@@ -1196,6 +1205,7 @@ def create_button_row(
     label_text: str,
     icon_name: str | None,
     clicked_handler: Callable[[Gtk.Button], None],
+    *,
     include_top_separator: bool = True,
 ) -> tuple[Gtk.ListBoxRow, Gtk.Button, Gtk.Label]:
     """Return a standard listbox row with a label and button."""
@@ -1208,9 +1218,9 @@ def create_button_row(
     button.connect("clicked", clicked_handler)
 
     row, _hbox, label = create_row_structure(
-        include_top_separator,
-        label_text,
-        button,
+        include_top_separator=include_top_separator,
+        label_text=label_text,
+        widget=button,
         label_halign=Gtk.Align.START,
         set_mnemonic_widget=False,
     )
@@ -1249,6 +1259,7 @@ def create_action_list_row(  # pylint: disable=too-many-arguments,too-many-posit
     primary_text: str,
     secondary_text: str,
     actions: Sequence[ListRowAction] = (),
+    *,
     include_top_separator: bool = True,
     primary_label_size_group: Gtk.SizeGroup | None = None,
     stack_labels: bool = False,

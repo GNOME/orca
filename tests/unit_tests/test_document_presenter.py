@@ -519,7 +519,7 @@ class TestDocumentPresenter:
         presenter = module.get_presenter()
         pres_manager = mocks["orca.presentation_manager"].get_manager()
         pres_manager.present_message.reset_mock()
-        result = presenter._set_presentation_mode(mock_script, True, obj=MagicMock())
+        result = presenter._set_presentation_mode(mock_script, use_focus_mode=True, obj=MagicMock())
 
         assert result is False
         pres_manager.present_message.assert_called_once()
@@ -543,7 +543,7 @@ class TestDocumentPresenter:
             browse_mode_is_sticky=False,
         )
 
-        result = presenter._set_presentation_mode(mock_script, True, obj=MagicMock())
+        result = presenter._set_presentation_mode(mock_script, use_focus_mode=True, obj=MagicMock())
 
         assert result is False
 
@@ -583,7 +583,7 @@ class TestDocumentPresenter:
         )
 
         dead_obj = MagicMock()
-        result = presenter._set_presentation_mode(mock_script, True, obj=dead_obj)
+        result = presenter._set_presentation_mode(mock_script, use_focus_mode=True, obj=dead_obj)
 
         assert result is True
         mock_script.utilities.in_document_content.assert_called_with(None)
@@ -603,18 +603,18 @@ class TestDocumentPresenter:
         struct_nav = mocks["orca.structural_navigator"]
 
         presenter = module.get_presenter()
-        result = presenter.suspend_navigators(mock_script, True, "test")
+        result = presenter.suspend_navigators(mock_script, suspended=True, reason="test")
 
         assert result is True
         caret_nav.get_navigator.return_value.suspend_commands.assert_called_with(
             mock_script,
-            True,
-            "test",
+            suspended=True,
+            reason="test",
         )
         struct_nav.get_navigator.return_value.suspend_commands.assert_called_with(
             mock_script,
-            True,
-            "test",
+            suspended=True,
+            reason="test",
         )
 
     def test_toggle_presentation_mode_not_in_document(self, test_context: OrcaTestContext) -> None:
@@ -722,7 +722,7 @@ class TestDocumentPresenter:
         struct_nav.get_navigator.return_value.set_mode.assert_called_once()
         caret_nav.get_navigator.return_value.set_enabled_for_script.assert_called_once_with(
             mock_script,
-            True,
+            enabled=True,
         )
 
     def test_update_mode_if_needed_not_in_doc(self, test_context: OrcaTestContext) -> None:

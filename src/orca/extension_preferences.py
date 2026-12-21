@@ -74,6 +74,7 @@ class ExtensionPreference:
         return cls("", message, None, ExtensionPreferenceKind.INFO)
 
     @classmethod
+    # orca-rules: boolean-parameters - Public extension API.
     def boolean(cls, key: str, label: str, default: bool = False) -> ExtensionPreference:
         """Return a boolean preference."""
 

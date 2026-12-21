@@ -313,7 +313,7 @@ class AXTable:
 
         row, column = AXTable._last_cell_row, AXTable._last_cell_column
         tokens = ["AXTable: Last known cell coordinates: row=", row, ", column=", column]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return row, column
 
     @staticmethod
@@ -322,7 +322,7 @@ class AXTable:
 
         row, column = AXTable.get_cell_coordinates(obj, find_cell=True)
         tokens = ["AXTable: Setting last cell coordinates to row=", row, ", column=", column]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._last_cell_row = row
         AXTable._last_cell_column = column
 
@@ -341,16 +341,16 @@ class AXTable:
             caption = Atspi.Table.get_caption(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_caption:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["AXTable: Caption for", table, "is", caption]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_caption(table, caption)
         return caption
 
     @staticmethod
-    def get_column_count(table: Atspi.Accessible, prefer_attribute: bool = True) -> int:
+    def get_column_count(table: Atspi.Accessible, *, prefer_attribute: bool = True) -> int:
         """Returns the column count of table."""
 
         if not AXObject.supports_table(table):
@@ -369,11 +369,11 @@ class AXTable:
             count = Atspi.Table.get_n_columns(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_column_count:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         tokens = ["AXTable: Column count for", table, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_physical_column_count(table, count)
         return count
 
@@ -387,7 +387,7 @@ class AXTable:
             return int(value)
         except ValueError as error:
             tokens = ["AXTable: Exception in _attribute_as_int:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
     @staticmethod
@@ -402,12 +402,12 @@ class AXTable:
         count = AXTable._attribute_as_int(attrs.get("colcount"))
 
         tokens = ["AXTable: Column count attribute for", table, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_presentable_column_count(table, count)
         return count
 
     @staticmethod
-    def get_row_count(table: Atspi.Accessible, prefer_attribute: bool = True) -> int:
+    def get_row_count(table: Atspi.Accessible, *, prefer_attribute: bool = True) -> int:
         """Returns the row count of table."""
 
         if not AXObject.supports_table(table):
@@ -426,11 +426,11 @@ class AXTable:
             count = Atspi.Table.get_n_rows(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_row_count:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         tokens = ["AXTable: Row count for", table, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_physical_row_count(table, count)
         return count
 
@@ -446,7 +446,7 @@ class AXTable:
         count = AXTable._attribute_as_int(attrs.get("rowcount"))
 
         tokens = ["AXTable: Row count attribute for", table, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_presentable_row_count(table, count)
         return count
 
@@ -459,15 +459,17 @@ class AXTable:
         """Returns True if table has at least one cell with a span > 1."""
 
         try:
-            for row in range(min(max_rows, AXTable.get_row_count(table, False))):
-                for col in range(min(max_cols, AXTable.get_column_count(table, False))):
+            for row in range(min(max_rows, AXTable.get_row_count(table, prefer_attribute=False))):
+                for col in range(
+                    min(max_cols, AXTable.get_column_count(table, prefer_attribute=False))
+                ):
                     if Atspi.Table.get_row_extent_at(table, row, col) > 1:
                         return True
                     if Atspi.Table.get_column_extent_at(table, row, col) > 1:
                         return True
         except GLib.GError as error:
             tokens = ["AXTable: Exception in is_non_uniform_table:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return False
@@ -483,11 +485,11 @@ class AXTable:
             count = Atspi.Table.get_n_selected_columns(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_selected_column_count", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXTable: Selected column count for", table, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return count
 
     @staticmethod
@@ -501,11 +503,11 @@ class AXTable:
             columns = Atspi.Table.get_selected_columns(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_selected_columns:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXTable: Selected columns for", table, "are", columns]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return columns
 
     @staticmethod
@@ -519,7 +521,7 @@ class AXTable:
             return Atspi.Table.is_row_selected(table, row)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in is_row_selected:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
     @staticmethod
@@ -533,11 +535,11 @@ class AXTable:
             count = Atspi.Table.get_n_selected_rows(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_selected_row_count", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXTable: Selected row count for", table, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return count
 
     @staticmethod
@@ -551,11 +553,11 @@ class AXTable:
             rows = Atspi.Table.get_selected_rows(table)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_selected_rows:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXTable: Selected rows for", table, "are", rows]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rows
 
     @staticmethod
@@ -578,11 +580,11 @@ class AXTable:
                 ":",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["AXTable: Cell at row:", row, "col:", column, "in", table, "is", cell]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return cell
 
     @staticmethod
@@ -603,7 +605,7 @@ class AXTable:
         return AXObject.get_index_in_parent(cell)
 
     @staticmethod
-    def get_cell_spans(cell: Atspi.Accessible, prefer_attribute: bool = True) -> tuple[int, int]:
+    def get_cell_spans(cell: Atspi.Accessible, *, prefer_attribute: bool = True) -> tuple[int, int]:
         """Returns the row and column spans."""
 
         if not AXUtilitiesRole.is_table_cell_or_header(cell):
@@ -638,7 +640,7 @@ class AXTable:
         col_span = attrs.get("colspan", None)
 
         tokens = ["AXTable: Row and col span attributes for", cell, ":", row_span, ",", col_span]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_presentable_spans(cell, (row_span, col_span))
         return row_span, col_span
 
@@ -654,7 +656,7 @@ class AXTable:
             result = Atspi.Table.get_row_column_extents_at_index(table, index)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_cell_spans_from_table:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         if result is None:
@@ -666,14 +668,14 @@ class AXTable:
                 "in",
                 table,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         if not result[0]:
             return -1, -1
 
         row_span = result.row_extents
-        row_count = AXTable.get_row_count(table, False)
+        row_count = AXTable.get_row_count(table, prefer_attribute=False)
         if row_span > row_count:
             tokens = [
                 "AXTable: Table iface row span for",
@@ -682,11 +684,11 @@ class AXTable:
                 "is greater than row count:",
                 row_count,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             row_span = 1
 
         col_span = result.col_extents
-        col_count = AXTable.get_column_count(table, False)
+        col_count = AXTable.get_column_count(table, prefer_attribute=False)
         if col_span > col_count:
             tokens = [
                 "AXTable: Table iface col span for",
@@ -695,7 +697,7 @@ class AXTable:
                 "is greater than col count:",
                 col_count,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             col_span = 1
 
         return row_span, col_span
@@ -730,7 +732,7 @@ class AXTable:
             ", colspan:",
             col_span,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_physical_spans_from_table(cell, (row_span, col_span))
         return row_span, col_span
 
@@ -752,7 +754,7 @@ class AXTable:
             col_span = Atspi.TableCell.get_column_span(cell)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_cell_spans_from_table_cell:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         tokens = [
@@ -763,7 +765,7 @@ class AXTable:
             ", colspan:",
             col_span,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_physical_spans_from_cell(cell, (row_span, col_span))
         return row_span, col_span
 
@@ -784,11 +786,11 @@ class AXTable:
             header = Atspi.Table.get_column_header(table, column)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_column_headers_from_table:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXTable: Table iface header for column", column, "of", table, "is", header]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if header is not None:
             return [header]
 
@@ -805,16 +807,16 @@ class AXTable:
             headers = Atspi.TableCell.get_column_header_cells(cell)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_column_headers_from_table_cell:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         if headers is None:
             tokens = ["AXTable: get_column_header_cells failed for", cell]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXTable: TableCell iface column headers for cell are:", headers]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return headers
 
     @staticmethod
@@ -831,11 +833,11 @@ class AXTable:
             header = Atspi.Table.get_row_header(table, row)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_row_headers_from_table:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXTable: Table iface header for row", row, "of", table, "is", header]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if header is not None:
             return [header]
 
@@ -852,21 +854,22 @@ class AXTable:
             headers = Atspi.TableCell.get_row_header_cells(cell)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_row_headers_from_table_cell:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         if headers is None:
             tokens = ["AXTable: get_row_header_cells failed for", cell]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXTable: TableCell iface row headers for cell are:", headers]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return headers
 
     @staticmethod
     def get_cell_coordinates(
         cell: Atspi.Accessible,
+        *,
         prefer_attribute: bool = True,
         find_cell: bool = False,
     ) -> tuple[int, int]:
@@ -913,7 +916,7 @@ class AXTable:
         table = AXTable._find_ancestor_table(cell)
         if table is None:
             tokens = ["AXTable: Couldn't find table-implementing ancestor for", cell]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         try:
@@ -921,11 +924,11 @@ class AXTable:
             column = Atspi.Table.get_column_at_index(table, index)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_cell_coordinates_from_table:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         tokens = ["AXTable: Table iface coords for", cell, "are row:", row, ", col:", column]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_physical_coordinates_from_table(cell, (row, column))
         return row, column
 
@@ -942,14 +945,14 @@ class AXTable:
         except GLib.GError as error:
             tokens = ["AXTable: Exception in _get_cell_coordinates_from_table_cell:", error]
 
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         if not success:
             return -1, -1
 
         tokens = ["AXTable: TableCell iface coords for", cell, "are row:", row, ", col:", column]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_physical_coordinates_from_cell(cell, (row, column))
         return row, column
 
@@ -971,7 +974,7 @@ class AXTable:
         col_index = attrs.get("colindex")
 
         tokens = ["AXTable: Row and col index attributes for", cell, ":", row_index, ",", col_index]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_presentable_coordinates(cell, (row_index, col_index))
         if row_index is not None and col_index is not None:
             return row_index, col_index
@@ -985,7 +988,7 @@ class AXTable:
         col_index = attrs.get("colindex", col_index)
 
         tokens = ["AXTable: Updated attributes based on", row, ":", row_index, col_index]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._CACHE.set_presentable_coordinates(cell, (row_index, col_index))
         return row_index, col_index
 
@@ -1000,7 +1003,7 @@ class AXTable:
             table = Atspi.TableCell.get_table(obj)
         except GLib.GError as error:
             tokens = ["AXTable: Exception in get_table_from_table_cell:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if AXObject.supports_table(table):

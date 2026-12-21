@@ -312,6 +312,7 @@ class AXUtilitiesTable:
     @staticmethod
     def get_presentable_sort_order_from_header(
         obj: Atspi.Accessible,
+        *,
         include_name: bool = False,
     ) -> str:
         """Returns the end-user-consumable row/column sort order from its header."""
@@ -372,7 +373,7 @@ class AXUtilitiesTable:
                 result, reason = False, "Has caption"
 
         tokens = ["AXUtilitiesTable:", table, "is layout only:", result, "(", reason, ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -568,7 +569,7 @@ class AXUtilitiesTable:
             result = f"{col_label}{row_label}"
 
         tokens = ["AXUtilitiesTable: Coordinates label for", cell, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if result:
             return result
 
@@ -583,7 +584,7 @@ class AXUtilitiesTable:
             result = f"{col_label}{row_label}"
 
         tokens = ["AXUtilitiesTable: Updated coordinates label based on", row, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -657,15 +658,15 @@ class AXUtilitiesTable:
 
         rect = AXComponent.get_rect(table)
         tokens = ["AXUtilitiesTable: Rect for", table, "is", rect]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         first_cell = AXUtilitiesComponent.get_descendant_at_point(table, rect.x + 1, rect.y + 1)
         tokens = ["AXUtilitiesTable: First visible cell for", table, "is", first_cell]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         start = AXTable.get_cell_coordinates(first_cell, prefer_attribute=False)
         tokens = ["AXUtilitiesTable: First visible cell is at row", start[0], "column", start[1]]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         last_cell = AXUtilitiesComponent.get_descendant_at_point(
             table,
@@ -673,20 +674,20 @@ class AXUtilitiesTable:
             rect.y + rect.height - 1,
         )
         tokens = ["AXUtilitiesTable: Last visible cell for", table, "is", last_cell]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         end = AXTable.get_cell_coordinates(last_cell, prefer_attribute=False)
         tokens = ["AXUtilitiesTable: Last visible cell is at row", end[0], "column", end[1]]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if end == (-1, -1):
             last_cell = AXTable.get_last_cell(table)
             tokens = ["AXUtilitiesTable: Adjusted last visible cell for", table, "is", last_cell]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             end = AXTable.get_cell_coordinates(last_cell, prefer_attribute=False)
             tokens = ["AXUtilitiesTable: Adjusted last cell is at row", end[0], "column", end[1]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if AXUtilitiesRole.is_table_cell(last_cell) and not AXUtilitiesRole.is_table_cell_or_header(
             first_cell,
@@ -702,7 +703,7 @@ class AXUtilitiesTable:
                 candidate = AXTable.get_cell_on_left(first_cell)
 
             tokens = ["AXUtilitiesTable: Adjusted first visible cell for", table, "is", first_cell]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             start = AXTable.get_cell_coordinates(first_cell, prefer_attribute=False)
             tokens = [
@@ -711,7 +712,7 @@ class AXUtilitiesTable:
                 "column",
                 start[1],
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return start, end
 
@@ -804,7 +805,7 @@ class AXUtilitiesTable:
 
         if not (AXObject.supports_table(obj) and AXObject.supports_selection(obj)):
             tokens = ["AXUtilitiesTable:", obj, "doesn't implement both selection and table"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return (-1, -1), (-1, -1)
 
         count = AXSelection.get_selected_child_count(obj)
@@ -824,6 +825,7 @@ class AXUtilitiesTable:
         obj: Atspi.Accessible,
         row: int,
         col: int,
+        *,
         include_contents: bool = False,
     ) -> str:
         """Returns the name of the cell at row, col in obj, optionally with its text."""
@@ -838,6 +840,7 @@ class AXUtilitiesTable:
     @staticmethod
     def get_showing_cells_in_same_row(
         cell: Atspi.Accessible,
+        *,
         clip_to_window: bool = False,
     ) -> list[Atspi.Accessible]:
         """Returns a list of all the cells in the same row as obj that are showing."""
@@ -847,7 +850,7 @@ class AXUtilitiesTable:
             return []
 
         table = AXUtilitiesTable.get_table(cell)
-        start_index, end_index = 0, AXTable.get_column_count(table, False)
+        start_index, end_index = 0, AXTable.get_column_count(table, prefer_attribute=False)
         if clip_to_window:
             rect = AXComponent.get_rect(table)
             if cell := AXUtilitiesComponent.get_descendant_at_point(table, rect.x + 1, rect.y):
@@ -870,11 +873,11 @@ class AXUtilitiesTable:
 
         if not cells:
             tokens = ["AXUtilitiesTable: No visible cells found in row with", cell]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = ["AXUtilitiesTable: First visible cell in row with", cell, "is", cells[0]]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         tokens = ["AXUtilitiesTable: Last visible cell in row with", cell, "is", cells[-1]]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return cells

@@ -125,6 +125,7 @@ class OutputReader:
         quiescence_timeout: float = 0.1,
         overall_timeout: float = 5.0,
         first_record_timeout: float = 0.3,
+        *,
         idle_aware: bool = True,
     ) -> list[SpeechRecord | BrailleRecord]:
         """Returns records that have arrived, waiting for the stream to go quiet."""

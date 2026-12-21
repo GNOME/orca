@@ -487,19 +487,20 @@ class _InterfaceBuilder:
     def _make_command_method(method: _Method) -> Callable[..., bool]:
         """Builds a D-Bus method (notify_user) -> bool wrapping an @command method."""
 
+        # orca-rules: boolean-parameters - D-Bus supplies positional arguments.
         def Method(_self: Publishable, notify_user: bool = True) -> bool:  # pylint: disable=invalid-name
             if (handler := get_remote_controller().get_handler()) is None:
                 msg = "DBUS SERVICE: Cannot run command; no handler."
-                debug.print_message(debug.LEVEL_WARNING, msg, True)
+                debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
                 return False
 
-            return bool(handler.run_command(method, {"notify_user": notify_user}, False))
+            return bool(handler.run_command(method, {"notify_user": notify_user}, is_testing=False))
 
         return Method
 
     @classmethod
     def _make_parameterized_command_method(
-        cls, method: _Method, require_token: bool = False
+        cls, method: _Method, *, require_token: bool = False
     ) -> _Method:
         """Builds a D-Bus method mirroring a @parameterized_command's user-facing signature."""
 
@@ -560,17 +561,17 @@ class _InterfaceBuilder:
                         method.__name__,
                         ": bad token.",
                     ]
-                    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                     raise PermissionError("invalid testing token")
 
             if (handler := get_remote_controller().get_handler()) is None:
                 msg = "DBUS SERVICE: Cannot run command; no handler."
-                debug.print_message(debug.LEVEL_WARNING, msg, True)
+                debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
                 raise RuntimeError("no remote controller handler")
 
             is_user_command = getattr(method, "dbus_testing_command_is_user_command", False)
             is_testing = require_token and not is_user_command
-            return handler.run_command(method, bound.arguments, is_testing)
+            return handler.run_command(method, bound.arguments, is_testing=is_testing)
 
         Method.__signature__ = new_sig  # type: ignore[attr-defined]
         Method.__annotations__ = annotations
@@ -650,16 +651,16 @@ class OrcaDBusServiceInterface(Publishable):
         """Shows Orca's preferences GUI."""
 
         msg = "DBUS SERVICE: ShowPreferences called."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot show preferences; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         if not handler.show_preferences():
             msg = "DBUS SERVICE: No script available"
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         return True
@@ -668,11 +669,11 @@ class OrcaDBusServiceInterface(Publishable):
         """Presents message to the user via speech and braille."""
 
         tokens = ["DBUS SERVICE: PresentMessage called with: '", message, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot present message; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         handler.present_message(message)
@@ -682,16 +683,17 @@ class OrcaDBusServiceInterface(Publishable):
         """Speaks message to the user."""
 
         tokens = ["DBUS SERVICE: SpeakMessage called with: '", message, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot speak message; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         handler.speak_message(message)
         return True
 
+    # orca-rules: boolean-parameters - D-Bus supplies positional arguments.
     def DisplayMessage(  # pylint: disable=invalid-name
         self,
         message: str,
@@ -705,14 +707,14 @@ class OrcaDBusServiceInterface(Publishable):
             "persistent=",
             persistent,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot display message; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
-        handler.display_message(message, persistent)
+        handler.display_message(message, persistent=persistent)
         return True
 
     def GetAtspiVersion(self) -> str:  # pylint: disable=invalid-name
@@ -720,12 +722,12 @@ class OrcaDBusServiceInterface(Publishable):
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot get AT-SPI2 version; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return ""
 
         result = handler.get_atspi_version()
         tokens = ["DBUS SERVICE: GetAtspiVersion called, returning:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def GetVersion(self) -> str:  # pylint: disable=invalid-name
@@ -733,23 +735,23 @@ class OrcaDBusServiceInterface(Publishable):
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot get version; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return ""
 
         result = handler.get_version()
         tokens = ["DBUS SERVICE: GetVersion called, returning:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def Quit(self) -> bool:  # pylint: disable=invalid-name
         """Quits Orca."""
 
         msg = "DBUS SERVICE: Quit called."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if (handler := get_remote_controller().get_handler()) is None:
             msg = "DBUS SERVICE: Cannot quit; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         # Quitting shuts down the dbus service, so send the response immediately and then
@@ -766,7 +768,7 @@ class RemoteControllerHandler(Protocol):
     """Handler for requests from the D-Bus remote controller."""
 
     def run_command(
-        self, method: Callable[..., _T], arguments: dict[str, object], is_testing: bool
+        self, method: Callable[..., _T], arguments: dict[str, object], *, is_testing: bool
     ) -> _T:
         """Runs method with the active script and a remote controller event."""
 
@@ -785,17 +787,17 @@ class RemoteControllerHandler(Protocol):
     def speak_message(self, message: str) -> None:
         """Speaks message."""
 
-    def display_message(self, message: str, persistent: bool) -> None:
+    def display_message(self, message: str, *, persistent: bool) -> None:
         """Displays message in braille."""
 
     def present_pretranslated_braille(self, cells: str) -> None:
         """Displays braille cells supplied by a user extension."""
 
-    def play_sound_file(self, path: str, interrupt: bool, volume: float) -> bool:
+    def play_sound_file(self, path: str, *, interrupt: bool, volume: float) -> bool:
         """Plays the sound file at path."""
 
     def play_tone(
-        self, duration: float, frequency: int, volume: float, wave: str, interrupt: bool
+        self, duration: float, frequency: int, volume: float, wave: str, *, interrupt: bool
     ) -> bool:
         """Plays a tone."""
 
@@ -834,12 +836,12 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler not in (None, handler):
             msg = "REMOTE CONTROLLER: Refusing to replace active handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler = handler
         msg = "REMOTE CONTROLLER: Handler is now set."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def clear_handler(self, handler: RemoteControllerHandler) -> bool:
@@ -847,12 +849,12 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is not handler:
             msg = "REMOTE CONTROLLER: Refusing to clear handler owned by another handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler = None
         msg = "REMOTE CONTROLLER: Handler is now cleared."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def get_handler(self) -> RemoteControllerHandler | None:
@@ -865,11 +867,11 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._is_running:
             msg = "REMOTE CONTROLLER: Start called but service is already running."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         msg = "REMOTE CONTROLLER: Attempting to start D-Bus service."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         try:
             self._bus = SessionMessageBus()
@@ -877,11 +879,11 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
                 "REMOTE CONTROLLER: SessionMessageBus acquired:",
                 self._bus.connection.get_unique_name(),
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         except DBusError as e:
             self._bus = None
             tokens = ["REMOTE CONTROLLER: Failed to acquire D-Bus session bus:", e]
-            debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+            debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
             return False
 
         self._dbus_service_interface = OrcaDBusServiceInterface()
@@ -890,7 +892,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             self._bus.register_service(self.SERVICE_NAME)
         except DBusError as e:
             tokens = ["REMOTE CONTROLLER: Failed to publish service or request name:", e]
-            debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+            debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
             if self._dbus_service_interface and self._bus:
                 with contextlib.suppress(DBusError):
                     self._bus.unpublish_object(self.OBJECT_PATH)
@@ -906,7 +908,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             self.OBJECT_PATH,
             ".",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._process_pending_registrations()
         self._print_registration_summary()
         return True
@@ -916,11 +918,11 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if not self._is_running:
             msg = "REMOTE CONTROLLER: Shutdown called but service is not running."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         msg = "REMOTE CONTROLLER: Attempting to shut down D-Bus service."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         for module_name in list(self._registered):
             self._unpublish_module(module_name)
@@ -938,7 +940,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         self._is_running = False
         msg = "REMOTE CONTROLLER: D-Bus service shut down."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._pending_registrations.clear()
 
     def register_decorated_module(self, module_name: str, module_instance: object) -> None:
@@ -950,7 +952,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
                 module_name,
                 ".",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._pending_registrations[module_name] = module_instance
             return
         self._publish_module(module_name, module_instance)
@@ -961,12 +963,12 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
         if module_name in self._pending_registrations:
             del self._pending_registrations[module_name]
             tokens = ["REMOTE CONTROLLER: Removed pending registration for", module_name, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if module_name not in self._registered:
             tokens = ["REMOTE CONTROLLER: Module '", module_name, "' is not registered."]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         return self._unpublish_module(module_name)
@@ -976,7 +978,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot get AT-SPI2 version; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return ""
 
         return self._handler.get_atspi_version()
@@ -986,7 +988,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot get version; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return ""
 
         return self._handler.get_version()
@@ -996,7 +998,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot present message; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler.present_message(message)
@@ -1007,21 +1009,22 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot speak message; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler.speak_message(message)
         return True
 
+    # orca-rules: boolean-parameters - Public extension API.
     def display_message_internal(self, message: str, persistent: bool = False) -> bool:
         """Displays a message in braille without a D-Bus round-trip."""
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot display message; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
-        self._handler.display_message(message, persistent)
+        self._handler.display_message(message, persistent=persistent)
         return True
 
     def present_pretranslated_braille_internal(self, cells: str) -> bool:
@@ -1029,12 +1032,13 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot present pretranslated braille; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler.present_pretranslated_braille(cells)
         return True
 
+    # orca-rules: boolean-parameters - Public extension API.
     def play_sound_file_internal(
         self,
         path: str,
@@ -1045,11 +1049,12 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot play sound file; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
-        return self._handler.play_sound_file(path, interrupt, volume)
+        return self._handler.play_sound_file(path, interrupt=interrupt, volume=volume)
 
+    # orca-rules: boolean-parameters - Public extension API.
     def play_tone_internal(
         self,
         duration: float,
@@ -1062,17 +1067,17 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot play tone; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
-        return self._handler.play_tone(duration, frequency, volume, wave, interrupt)
+        return self._handler.play_tone(duration, frequency, volume, wave, interrupt=interrupt)
 
     def set_clipboard_text_internal(self, text: str) -> bool:
         """Attempts to set the clipboard contents without a D-Bus round-trip."""
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot set clipboard text; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler.set_clipboard_text(text)
@@ -1083,7 +1088,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot append clipboard text; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._handler.append_clipboard_text(text, separator)
@@ -1105,6 +1110,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         return self._handler.get_current_object()
 
+    # orca-rules: boolean-parameters - Public extension API.
     def execute_command_internal(
         self,
         module_name: str,
@@ -1116,7 +1122,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
         registration = self._registered.get(module_name)
         if registration is None:
             tokens = ["REMOTE CONTROLLER: Module '", module_name, "' not found."]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         method = registration.find_command(command_name)
@@ -1128,15 +1134,17 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
                 module_name,
                 "'.",
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         if self._handler is None:
             msg = "REMOTE CONTROLLER: Cannot run command; no handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
-        return bool(self._handler.run_command(method, {"notify_user": notify_user}, False))
+        return bool(
+            self._handler.run_command(method, {"notify_user": notify_user}, is_testing=False)
+        )
 
     def get_value_internal(self, module_name: str, property_name: str) -> object:
         """Gets a runtime value from a module without a D-Bus round-trip."""
@@ -1144,7 +1152,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
         registration = self._registered.get(module_name)
         if registration is None:
             tokens = ["REMOTE CONTROLLER: Module '", module_name, "' not found."]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         method = registration.find_getter(property_name)
@@ -1156,7 +1164,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
                 module_name,
                 "'.",
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         return method()
@@ -1167,7 +1175,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
         registration = self._registered.get(module_name)
         if registration is None:
             tokens = ["REMOTE CONTROLLER: Module '", module_name, "' not found."]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         method = registration.find_setter(property_name)
@@ -1179,7 +1187,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
                 module_name,
                 "'.",
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         result = method(value)
@@ -1199,7 +1207,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
                 module_name,
                 "already registered. Replacing.",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._unpublish_module(module_name)
 
         registration = _ModuleRegistration.from_module_instance(module_name, module_instance)
@@ -1215,7 +1223,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             self._bus.publish_object(object_path, dbus_object)
         except DBusError as e:
             tokens = ["REMOTE CONTROLLER: Failed to publish module", module_name, ":", e]
-            debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+            debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
             return
 
         registration.set_dbus_object(dbus_object)
@@ -1231,7 +1239,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             object_path,
             ".",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _unpublish_module(self, module_name: str) -> bool:
         """Removes a module's D-Bus interface from the bus."""
@@ -1243,11 +1251,11 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             self._bus.unpublish_object(registration.get_object_path())
         except DBusError as e:
             tokens = ["REMOTE CONTROLLER: Error unpublishing", module_name, ":", e]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
         del self._registered[module_name]
         tokens = ["REMOTE CONTROLLER: Unpublished", module_name, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def _process_pending_registrations(self) -> None:
@@ -1260,7 +1268,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             len(self._pending_registrations),
             "pending module registrations.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         for module_name, module_instance in list(self._pending_registrations.items()):
             self._publish_module(module_name, module_instance)
         self._pending_registrations.clear()
@@ -1286,7 +1294,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
             setters,
             "setters.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
 
 _remote_controller: OrcaRemoteController = OrcaRemoteController()

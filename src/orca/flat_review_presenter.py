@@ -76,7 +76,7 @@ class FlatReviewPresenter(Extension):
 
     _SCHEMA = "flat-review"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -188,7 +188,7 @@ class FlatReviewPresenter(Extension):
                 "FLAT REVIEW PRESENTER: Not refreshing braille; "
                 "last input event was not a review command."
             )
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         script = script_manager.get_manager().get_active_script()
@@ -252,11 +252,11 @@ class FlatReviewPresenter(Extension):
             ") is last input event:",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def _can_use_existing_context(  # pylint: disable=too-many-return-statements
-        self, is_panning: bool = False
+        self, *, is_panning: bool = False
     ) -> bool:
         """Returns True if the existing context can be used."""
 
@@ -265,19 +265,19 @@ class FlatReviewPresenter(Extension):
 
         if self._context_invalidated:
             msg = "FLAT REVIEW PRESENTER: Context invalidated by an accessible event."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         manager = input_event_manager.get_manager()
         last_input_event = manager.get_last_input_event()
         if last_input_event is not None and last_input_event is self._context_input_event:
             msg = "FLAT REVIEW PRESENTER: No new input event since context was last validated."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._context.is_stale():
             msg = "FLAT REVIEW PRESENTER: Context is stale."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if self._last_input_event is None:
@@ -295,13 +295,13 @@ class FlatReviewPresenter(Extension):
 
     # pylint: disable-next=too-many-locals
     def get_or_create_context(
-        self, script: default.Script, is_panning: bool = False
+        self, script: default.Script, *, is_panning: bool = False
     ) -> flat_review.Context:
         """Returns the flat review context, creating one if necessary."""
 
-        if not self._can_use_existing_context(is_panning):
+        if not self._can_use_existing_context(is_panning=is_panning):
             tokens = ["FLAT REVIEW PRESENTER: Creating new context. Restrict:", self._restrict]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             previous_obj, previous_location = None, None
             if self._context is not None and not self._location_invalidated:
@@ -342,7 +342,7 @@ class FlatReviewPresenter(Extension):
                             current_obj,
                             fallback,
                         ]
-                        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                         self._context.set_current_location(fallback)
                         break
 
@@ -358,7 +358,7 @@ class FlatReviewPresenter(Extension):
 
         assert self._context is not None
         tokens = ["FLAT REVIEW PRESENTER: Using existing context. Restrict:", self._restrict]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # If we are in unrestricted mode, update the context as below.
         # If the context already exists, but the active mode is not flat review, update
@@ -384,13 +384,13 @@ class FlatReviewPresenter(Extension):
                 "to",
                 obj,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._context.set_current_to_zone_with_object(obj)
 
         # If we are restricting, and the current mode is not flat review, calculate a new context
         if self._restrict and mode != ActivePresentationMode.FLAT_REVIEW:
             msg = "FLAT REVIEW PRESENTER: Creating new restricted context."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self._context = flat_review.Context(script, obj)
 
         self._context_input_event = input_event_manager.get_manager().get_last_input_event()
@@ -405,11 +405,11 @@ class FlatReviewPresenter(Extension):
 
         if self.is_active():
             msg = "FLAT REVIEW PRESENTER: Already in flat review"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         msg = "FLAT REVIEW PRESENTER: Starting flat review"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if script is None:
             script = script_manager.get_manager().get_active_script()
@@ -440,11 +440,11 @@ class FlatReviewPresenter(Extension):
 
         if self._context is None:
             msg = "FLAT REVIEW PRESENTER: Not in flat review"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         msg = "FLAT REVIEW PRESENTER: Quitting flat review"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         self._last_input_event = None
         self._context = None
@@ -494,7 +494,7 @@ class FlatReviewPresenter(Extension):
             return
 
         msg = "FLAT REVIEW PRESENTER: Focus left flat review; resetting context."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._context_invalidated = True
         self._location_invalidated = True
         self._last_input_event = None
@@ -504,6 +504,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = False,
     ) -> bool:
         """Toggles between flat review mode and focus tracking mode."""
@@ -516,7 +517,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self.is_active():
             self.quit(script, event)
@@ -531,6 +532,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,  # pylint: disable=unused-argument
     ) -> bool:
         """Moves to the top left of the current window."""
@@ -543,7 +545,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._context.go_to_start_of(flat_review.Context.WINDOW)
@@ -556,6 +558,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the bottom right of the current window."""
@@ -568,7 +571,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._context.go_to_end_of(flat_review.Context.WINDOW)
@@ -581,6 +584,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the bottom left of the current window."""
@@ -593,7 +597,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._context.go_to_end_of(flat_review.Context.WINDOW)
@@ -607,6 +611,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the previous line."""
@@ -619,7 +624,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_previous_line():
@@ -632,6 +637,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current line."""
@@ -644,7 +650,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._line_presentation(script, event, 1)
         self._last_input_event = event
@@ -655,6 +661,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the next line."""
@@ -667,7 +674,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_next_line():
@@ -680,6 +687,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current line letter by letter."""
@@ -692,7 +700,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._line_presentation(script, event, 2)
         self._last_input_event = event
@@ -703,6 +711,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current line letter by letter phonetically."""
@@ -715,7 +724,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._line_presentation(script, event, 3)
         self._last_input_event = event
@@ -726,6 +735,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the beginning of the current line."""
@@ -738,7 +748,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._context.go_to_start_of(flat_review.Context.LINE)
@@ -751,6 +761,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the end of the line."""
@@ -763,7 +774,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._context.go_to_end_of(flat_review.Context.LINE)
@@ -776,6 +787,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the previous item or word."""
@@ -788,7 +800,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_previous_word():
@@ -801,6 +813,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current item/word."""
@@ -813,7 +826,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._item_presentation(script, event, 1)
         self._last_input_event = event
@@ -824,6 +837,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the next item or word."""
@@ -836,7 +850,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_next_word():
@@ -849,6 +863,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current item/word letter by letter."""
@@ -861,7 +876,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._item_presentation(script, event, 2)
         self._last_input_event = event
@@ -872,6 +887,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current word letter by letter phonetically."""
@@ -884,7 +900,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._item_presentation(script, event, 3)
         self._last_input_event = event
@@ -895,6 +911,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the previous character."""
@@ -907,7 +924,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_previous_character():
@@ -920,6 +937,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current character."""
@@ -932,7 +950,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._character_presentation(script, event, 1)
         self._last_input_event = event
@@ -943,6 +961,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the next character."""
@@ -955,7 +974,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_next_character():
@@ -968,6 +987,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current character phonetically."""
@@ -980,7 +1000,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._character_presentation(script, event, 2)
         self._last_input_event = event
@@ -991,6 +1011,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current character's unicode value."""
@@ -1003,7 +1024,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._character_presentation(script, event, 3)
         self._last_input_event = event
@@ -1014,6 +1035,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the character above."""
@@ -1026,7 +1048,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_up():
@@ -1039,6 +1061,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the character below."""
@@ -1051,7 +1074,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         if self._context.go_down():
@@ -1063,6 +1086,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> Atspi.Accessible:
         """Returns the current accessible object."""
@@ -1075,7 +1099,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._last_input_event = event
@@ -1086,12 +1110,13 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves the flat review location to the object with focus."""
 
         tokens = ["FLAT REVIEW PRESENTER: move_review_to_focus. Script:", script, "Event:", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._last_input_event = event
         context = self.get_or_create_context(script)
@@ -1106,12 +1131,13 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Attempts to move focus to the object at the flat review location."""
 
         tokens = ["FLAT REVIEW PRESENTER: move_focus_to_review. Script:", script, "Event:", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._last_input_event = event
@@ -1160,6 +1186,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current accessible object."""
@@ -1172,7 +1199,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         focus_manager.get_manager().emit_region_changed(
@@ -1190,6 +1217,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Attempts to synthesize a left click on the current accessible."""
@@ -1202,7 +1230,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._last_input_event = event
@@ -1217,6 +1245,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Attempts to synthesize a right click on the current accessible."""
@@ -1229,7 +1258,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._last_input_event = event
@@ -1244,6 +1273,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Routes the mouse pointer to the current accessible."""
@@ -1256,7 +1286,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._context = self.get_or_create_context(script)
         self._last_input_event = event
@@ -1292,7 +1322,7 @@ class FlatReviewPresenter(Extension):
             self._update_braille(script)
         return GLib.SOURCE_REMOVE
 
-    def _update_braille(self, script: default.Script, is_live_update: bool = False) -> None:
+    def _update_braille(self, script: default.Script, *, is_live_update: bool = False) -> None:
         """Obtains the braille regions for the current flat review line and displays them."""
 
         if not braille_presenter.get_presenter().use_braille():
@@ -1465,6 +1495,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Speaks the contents of the entire window."""
@@ -1477,7 +1508,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for string, obj in self._get_all_lines(script, event)[0]:
             if not string.isspace():
@@ -1491,6 +1522,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Displays the entire flat review contents in a text view."""
@@ -1503,7 +1535,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line_tuples, location = self._get_all_lines(script, event)
         text = "\n".join(string for string, _obj in line_tuples)
@@ -1518,6 +1550,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Copies the string just presented to the clipboard."""
@@ -1530,7 +1563,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self.is_active():
             if notify_user:
@@ -1548,6 +1581,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Appends the string just presented to the clipboard."""
@@ -1560,7 +1594,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self.is_active():
             if notify_user:
@@ -1590,14 +1624,14 @@ class FlatReviewPresenter(Extension):
     def get_is_restricted(self) -> bool:
         """Returns whether flat review is restricted to the current object."""
 
-        return self._get_setting(FlatReviewSettings.KEY_RESTRICTED, False)
+        return self._get_setting(FlatReviewSettings.KEY_RESTRICTED, default=False)
 
     @dbus_service.setter
     def set_is_restricted(self, value: bool) -> bool:
         """Sets whether flat review is restricted to the current object."""
 
         tokens = ["FLAT REVIEW PRESENTER: Setting is-restricted to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, FlatReviewSettings.KEY_RESTRICTED, value
         )
@@ -1614,14 +1648,14 @@ class FlatReviewPresenter(Extension):
     def get_speaks_updates(self) -> bool:
         """Returns whether changes at the review location are spoken automatically."""
 
-        return self._get_setting(FlatReviewSettings.KEY_SPEAK_UPDATES, False)
+        return self._get_setting(FlatReviewSettings.KEY_SPEAK_UPDATES, default=False)
 
     @dbus_service.setter
     def set_speaks_updates(self, value: bool) -> bool:
         """Sets whether changes at the review location are spoken automatically."""
 
         tokens = ["FLAT REVIEW PRESENTER: Setting speak-updates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, FlatReviewSettings.KEY_SPEAK_UPDATES, value
         )
@@ -1638,14 +1672,14 @@ class FlatReviewPresenter(Extension):
     def get_displays_updates(self) -> bool:
         """Returns whether changes at the review location refresh braille automatically."""
 
-        return self._get_setting(FlatReviewSettings.KEY_DISPLAY_UPDATES, True)
+        return self._get_setting(FlatReviewSettings.KEY_DISPLAY_UPDATES, default=True)
 
     @dbus_service.setter
     def set_displays_updates(self, value: bool) -> bool:
         """Sets whether changes at the review location refresh braille automatically."""
 
         tokens = ["FLAT REVIEW PRESENTER: Setting display-updates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, FlatReviewSettings.KEY_DISPLAY_UPDATES, value
         )
@@ -1679,7 +1713,7 @@ class FlatReviewPresenter(Extension):
         """Sets the flat review focus-tracking mode."""
 
         tokens = ["FLAT REVIEW PRESENTER: Setting focus-tracking to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         mode = FocusTracking(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, FlatReviewSettings.KEY_FOCUS_TRACKING, mode.name.lower()
@@ -1691,6 +1725,7 @@ class FlatReviewPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles the restricting of flat review to the current object."""
@@ -1703,7 +1738,7 @@ class FlatReviewPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._restrict = not self._restrict
         self.set_is_restricted(self._restrict)

@@ -66,7 +66,7 @@ class _AXUtilitiesSelectionCache:
 
         return self._all_items_selected_cache.get(ax_cache_manager.get_object_key(obj), False)
 
-    def set_all_items_selected(self, obj: Atspi.Accessible, selected: bool) -> None:
+    def set_all_items_selected(self, obj: Atspi.Accessible, *, selected: bool) -> None:
         """Stores the all-items-selected state for obj."""
 
         if self._all_items_selected_cache is not None:
@@ -85,10 +85,10 @@ class AXUtilitiesSelection:
         return AXUtilitiesSelection._CACHE.is_all_items_selected(obj)
 
     @staticmethod
-    def set_all_items_selected_state(obj: Atspi.Accessible, selected: bool) -> None:
+    def set_all_items_selected_state(obj: Atspi.Accessible, *, selected: bool) -> None:
         """Sets the cached all-items-selected state for obj."""
 
-        AXUtilitiesSelection._CACHE.set_all_items_selected(obj, selected)
+        AXUtilitiesSelection._CACHE.set_all_items_selected(obj, selected=selected)
 
     @staticmethod
     def get_selected_children(obj: Atspi.Accessible) -> list[Atspi.Accessible]:
@@ -118,13 +118,13 @@ class AXUtilitiesSelection:
 
         if obj in children:
             tokens = ["AXUtilitiesSelection:", obj, "claims to be its own selected child"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             del children[obj]
 
         result = list(children)
         if len(result) != count:
             tokens = ["AXUtilitiesSelection: Selected child count of", obj, "is", count]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result
 
@@ -244,7 +244,7 @@ class AXUtilitiesSelection:
                 return False
 
             tokens = ["AXUtilitiesSelection: All", child_count, "children believed to be selected"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return AXUtilitiesTable.all_cells_are_selected(obj)
@@ -263,13 +263,13 @@ class AXUtilitiesSelection:
             and AXSelection.is_child_selected(obj, AXObject.get_index_in_parent(focus))
         ):
             tokens = ["AXUtilitiesSelection: Focus", focus, "is already a selected child"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         selected = AXUtilitiesSelection.selected_children(obj)
         if focus in selected:
             tokens = ["AXUtilitiesSelection: Focus", focus, "is already in selected children"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         for child in selected:
@@ -278,7 +278,7 @@ class AXUtilitiesSelection:
 
             if AXUtilitiesObject.is_ancestor(focus, child):
                 tokens = ["AXUtilitiesSelection: Child", child, "is ancestor of focus"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return None
 
             if (
@@ -288,7 +288,7 @@ class AXUtilitiesSelection:
                 and not AXUtilitiesState.is_focused(obj)
             ):
                 tokens = ["AXUtilitiesSelection: Selected", child, "matches focus", focus]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return None
 
             return child

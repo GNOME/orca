@@ -537,5 +537,7 @@ class TestAXUtilitiesHypertext:
         from orca.ax_utilities_hypertext import AXUtilitiesHypertext
 
         test_context.patch("orca.ax_hypertext.AXHypertext.get_link_uri", return_value=uri)
-        result = AXUtilitiesHypertext.get_link_basename(mock_accessible, 0, remove_extension)
+        result = AXUtilitiesHypertext.get_link_basename(
+            mock_accessible, 0, remove_extension=remove_extension
+        )
         assert result == expected_result

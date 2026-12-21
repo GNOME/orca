@@ -362,3 +362,25 @@ def test_braille_line_navigation(gtk_text_view: NativeAppSession) -> None:
     """Line Up from the final blank line shows the last text line and Line Down returns."""
 
     helpers.check_braille_line_navigation(gtk_text_view)
+
+
+@pytest.mark.native_app
+def test_review_indented_line(gtk_text_view: NativeAppSession) -> None:
+    """Reviewing a long word keeps the leading spaces on the braille display."""
+
+    session = gtk_text_view
+    helpers.move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    line = "    " + "abcdefgh" * 5
+    keyboard.type_text(line)
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    helpers.capture(session, wait_async=True)
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    try:
+        text = f"{line} $l"
+        assert helpers.capture(session) == (
+            [line],
+            [helpers.BrailleLine(5, text, text[:32], "\x00" * len(text))],
+        )
+    finally:
+        helpers.toggle_flat_review(session)

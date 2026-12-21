@@ -49,7 +49,7 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
-    from .command import Command
+    from .command import Command, NavigationCommand
     from .scripts import default
 
 
@@ -67,7 +67,7 @@ class ObjectNavigator(Extension):
 
     @staticmethod
     def navigation_command(
-        func: Callable[[ObjectNavigator, default.Script, bool], None],
+        func: NavigationCommand[ObjectNavigator, None],
     ) -> Callable[..., bool]:
         """Decorator that logs the command and returns True."""
 
@@ -76,6 +76,7 @@ class ObjectNavigator(Extension):
             self: ObjectNavigator,
             script: default.Script,
             event: input_event.InputEvent | None = None,
+            *,
             notify_user: bool = True,
         ) -> bool:
             tokens = [
@@ -88,8 +89,8 @@ class ObjectNavigator(Extension):
                 "\nnotify_user:",
                 notify_user,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            func(self, script, notify_user)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            func(self, script, notify_user=notify_user)
             return True
 
         return wrapper
@@ -111,7 +112,7 @@ class ObjectNavigator(Extension):
 
         if self._include_in_simple_navigation(obj):
             tokens = ["OBJECT NAVIGATOR: Not excluding", obj, ": explicit inclusion"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         # is_layout_only should catch things that really should be skipped.
@@ -123,11 +124,11 @@ class ObjectNavigator(Extension):
         # selectable items in tables non-navigable (e.g. the mail folders in Evolution)
         if AXUtilities.is_layout_only(obj):
             tokens = ["OBJECT NAVIGATOR: Excluding", obj, ": is layout only"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         tokens = ["OBJECT NAVIGATOR: Not excluding", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def _iter_children(
@@ -173,38 +174,38 @@ class ObjectNavigator(Extension):
         self._navigator_focus = obj
         self._last_locus_of_focus = obj
 
-    def _present(self, script: default.Script, notify_user: bool = True) -> None:
+    def _present(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Presents the current navigator focus to the user."""
 
         tokens = ["OBJECT NAVIGATOR: Presenting", self._navigator_focus]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         focus_manager.get_manager().emit_region_changed(
             self._navigator_focus,
             mode=ActivePresentationMode.OBJECT_NAVIGATOR,
         )
         if not notify_user:
             msg = "OBJECT NAVIGATOR: _present called with notify_user=False"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         script.present_object(self._navigator_focus, prior_obj=self._last_navigator_focus)
 
     @dbus_service.command
     @navigation_command
-    def move_to_parent(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_parent(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves the navigator focus to the parent of the current focus."""
 
         self._update()
         parent = self._parent(script, self._navigator_focus)
         if parent is not None:
             self._set_navigator_focus(parent)
-            self._present(script, notify_user)
+            self._present(script, notify_user=notify_user)
         elif notify_user:
             presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_PARENT)
 
     @dbus_service.command
     @navigation_command
-    def move_to_first_child(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_first_child(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves the navigator focus to the first child of the current focus."""
 
         self._update()
@@ -215,11 +216,11 @@ class ObjectNavigator(Extension):
             return
 
         self._set_navigator_focus(child)
-        self._present(script, notify_user)
+        self._present(script, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_next_sibling(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_next_sibling(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves the navigator focus to the next sibling of the current focus."""
 
         self._update()
@@ -234,16 +235,16 @@ class ObjectNavigator(Extension):
             sibling = next(siblings, None)
             if sibling is not None:
                 self._set_navigator_focus(sibling)
-                self._present(script, notify_user)
+                self._present(script, notify_user=notify_user)
             elif notify_user:
                 presentation_manager.get_manager().present_message(messages.NAVIGATOR_NO_NEXT)
         else:
             self._set_navigator_focus(parent)
-            self._present(script, notify_user)
+            self._present(script, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_previous_sibling(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_previous_sibling(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves the navigator focus to the previous sibling of the current focus."""
 
         self._update()
@@ -258,7 +259,7 @@ class ObjectNavigator(Extension):
             if sibling == self._navigator_focus:
                 if previous is not None:
                     self._set_navigator_focus(previous)
-                    self._present(script, notify_user)
+                    self._present(script, notify_user=notify_user)
                 elif notify_user:
                     presentation_manager.get_manager().present_message(
                         messages.NAVIGATOR_NO_PREVIOUS
@@ -267,13 +268,14 @@ class ObjectNavigator(Extension):
             previous = sibling
 
         self._set_navigator_focus(parent)
-        self._present(script, notify_user)
+        self._present(script, notify_user=notify_user)
 
     @dbus_service.command
     def toggle_simplify(
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles simplified navigation."""
@@ -286,7 +288,7 @@ class ObjectNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._simplify = not self._simplify
         if notify_user:
@@ -305,6 +307,7 @@ class ObjectNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Attempts to click on the current focus."""
@@ -317,7 +320,7 @@ class ObjectNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._update()
         if self._navigator_focus is None:

@@ -72,7 +72,7 @@ class BypassModeManager(Extension):
             if event is not None:
                 presentation_manager.get_manager().present_message(messages.BYPASS_MODE_DISABLED)
             reason = "bypass mode disabled"
-            manager.set_all_suspended(False)
+            manager.set_all_suspended(suspended=False)
             orca_modifier_manager.get_manager().refresh_orca_modifiers(reason)
             return True
 
@@ -80,7 +80,7 @@ class BypassModeManager(Extension):
             presentation_manager.get_manager().present_message(messages.BYPASS_MODE_ENABLED)
 
         reason = "bypass mode enabled"
-        manager.set_all_suspended(True, frozenset({self.COMMAND_NAME}))
+        manager.set_all_suspended(suspended=True, exceptions=frozenset({self.COMMAND_NAME}))
         orca_modifier_manager.get_manager().unset_orca_modifiers(reason)
 
         return True

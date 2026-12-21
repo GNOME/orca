@@ -540,7 +540,7 @@ class PreferencesGridBase(Gtk.Grid):
             enable_row, enable_switch, _label = orca_gui_helpers.create_switch_row(
                 enable_label,
                 lambda switch, _param: self._on_multipage_enable_toggled(switch, enable_setter),
-                enable_getter(),
+                state=enable_getter(),
                 include_top_separator=False,
             )
             enable_listbox.add_row_with_widget(enable_row, enable_switch)
@@ -980,7 +980,7 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
         row, switch, _label = orca_gui_helpers.create_switch_row(
             control.label,
             self._on_value_changed,
-            bool(control.getter()),
+            state=bool(control.getter()),
             include_top_separator=False,
         )
         listbox.add_row_with_widget(row, switch)
@@ -1497,5 +1497,5 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
             result,
             profile,
             app_name,
-            skip_defaults,
+            skip_defaults=skip_defaults,
         )

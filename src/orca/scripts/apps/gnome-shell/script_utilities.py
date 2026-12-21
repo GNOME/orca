@@ -45,15 +45,15 @@ class Utilities(script_utilities.Utilities):
         # https://gitlab.gnome.org/GNOME/mutter/-/issues/3826
         if event.detail1 == -1:
             msg = "GNOME SHELL: Broken text insertion event"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
             string = AXText.get_all_text(event.source)
             if string:
                 tokens = ["GNOME SHELL: Returning last char in '", string, "'"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return string[-1]
 
             msg = "GNOME SHELL: Unable to correct broken text insertion event"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         return ""

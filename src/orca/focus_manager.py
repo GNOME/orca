@@ -107,7 +107,7 @@ class FocusManager:
         tokens = ["FOCUS MANAGER: Clearing all state"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._focus = None
         self._window = None
         self._object_of_interest = None
@@ -140,7 +140,7 @@ class FocusManager:
 
         result = AXUtilities.get_focused_object(self._window)
         tokens = ["FOCUS MANAGER: Focused object in", self._window, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def focus_and_window_are_unknown(self) -> bool:
@@ -149,7 +149,7 @@ class FocusManager:
         result = self._focus is None and self._window is None
         if result:
             msg = "FOCUS MANAGER: Focus and window are unknown"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         return result
 
@@ -160,7 +160,7 @@ class FocusManager:
             return False
 
         msg = "FOCUS MANAGER: Focus is dead"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def focus_is_active_window(self) -> bool:
@@ -202,7 +202,7 @@ class FocusManager:
                 "to",
                 mode,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._active_mode = mode
             if mode == ActivePresentationMode.FLAT_REVIEW:
                 braille_presenter.get_presenter().set_brlapi_priority(high=True)
@@ -218,7 +218,7 @@ class FocusManager:
             end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if obj is not None:
             obj.emit("region-changed", start_offset, end_offset)
 
@@ -229,7 +229,7 @@ class FocusManager:
                 "to",
                 obj,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._object_of_interest = obj
 
         for listener in self._region_changed_listeners:
@@ -248,7 +248,7 @@ class FocusManager:
         tokens = ["FOCUS MANAGER: Resetting active mode"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if self._focus is not None:
             self._active_mode = ActivePresentationMode.FOCUS_TRACKING
             self._focus.emit("mode-changed::" + ActivePresentationMode.FOCUS_TRACKING, 1, reason)
@@ -266,7 +266,7 @@ class FocusManager:
             "Object of interest:",
             self._object_of_interest,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._active_mode, self._object_of_interest
 
     def get_caret_position(
@@ -341,7 +341,7 @@ class FocusManager:
                 "in",
                 position.root,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return position
 
         if (root is not None or policy is not None) and not search_if_needed:
@@ -353,7 +353,7 @@ class FocusManager:
             AXText.get_caret_offset(obj) if policy is None or AXObject.supports_text(obj) else 0
         )
         tokens = ["FOCUS MANAGER: Returning focus and caret offset", obj, offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return CaretPosition(root, obj, offset)
 
     def clear_caret_position(self, script: Script, root: Atspi.Accessible | None = None) -> None:
@@ -443,7 +443,7 @@ class FocusManager:
 
         position = self._penultimate_cursor_position
         tokens = ["FOCUS MANAGER: Penultimate cursor position:", position.obj, position.offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return position.obj, position.offset
 
     def get_last_cursor_position(self) -> tuple[Atspi.Accessible | None, int]:
@@ -451,7 +451,7 @@ class FocusManager:
 
         position = self._last_cursor_position
         tokens = ["FOCUS MANAGER: Last cursor position:", position.obj, position.offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return position.obj, position.offset
 
     def set_last_cursor_position(
@@ -460,7 +460,7 @@ class FocusManager:
         """Records the cursor position and its root when known."""
 
         tokens = ["FOCUS MANAGER: Setting last cursor position to", obj, offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._penultimate_cursor_position = self._last_cursor_position
         self._last_cursor_position = CaretPosition(root, obj, offset)
 
@@ -468,7 +468,7 @@ class FocusManager:
         """Returns the current locus of focus (i.e. the object with visual focus)."""
 
         tokens = ["FOCUS MANAGER: Locus of focus is", self._focus]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._focus
 
     def _save_object_details(self, obj: Atspi.Accessible) -> None:
@@ -536,25 +536,25 @@ class FocusManager:
         self,
         event: Atspi.Event | None,
         obj: Atspi.Accessible | None,
+        *,
         notify_script: bool = True,
         force: bool = False,
-        *,
         caret_offset: int | None = None,
         root: Atspi.Accessible | None = None,
     ) -> None:
         """Sets the locus of focus (i.e., the object with visual focus)."""
 
         tokens = ["FOCUS MANAGER: Request to set locus of focus to", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         # We clear the cache on the locus of focus because too many apps and toolkits fail
         # to emit the correct accessibility events. We do so recursively on table cells
         # to handle bugs like https://gitlab.gnome.org/GNOME/nautilus/-/issues/3253.
         recursive = AXUtilities.is_table_cell(obj)
-        AXObject.clear_cache(obj, recursive, "Setting locus of focus.")
+        AXObject.clear_cache(obj, recursive=recursive, reason="Setting locus of focus.")
         if not force and obj == self._focus and caret_offset is None:
             msg = "FOCUS MANAGER: Setting locus of focus to existing locus of focus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         # TODO - JD: Consider always updating the active script here.
@@ -572,19 +572,19 @@ class FocusManager:
 
         if obj is None:
             msg = "FOCUS MANAGER: New locus of focus is null (being cleared)"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self._focus = None
             return
 
         if AXObject.is_dead(obj):
             tokens = ["FOCUS MANAGER: New locus of focus (", obj, ") is dead. Not updating."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         if script is not None:
             if not AXObject.is_valid(obj):
                 tokens = ["FOCUS MANAGER: New locus of focus (", obj, ") is invalid. Not updating."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return
 
         if caret_offset is not None and script is not None:
@@ -600,7 +600,7 @@ class FocusManager:
             ". Notify:",
             notify_script,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._focus = obj
 
         if notify_script and script is not None:
@@ -617,23 +617,26 @@ class FocusManager:
     def active_window_is_active(self) -> bool:
         """Returns True if the window we think is currently active is actually active."""
 
-        AXObject.clear_cache(self._window, False, "Ensuring the active window is really active.")
+        AXObject.clear_cache(
+            self._window, recursive=False, reason="Ensuring the active window is really active."
+        )
         is_active = AXUtilities.is_active(self._window)
         tokens = ["FOCUS MANAGER:", self._window, "is active:", is_active]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return is_active
 
     def get_active_window(self) -> Atspi.Accessible | None:
         """Returns the currently-active window (i.e. without searching or verifying)."""
 
         tokens = ["FOCUS MANAGER: Active window is", self._window]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
         return self._window
 
     def set_active_window(
         self,
         frame: Atspi.Accessible | None,
         app: Atspi.Accessible | None = None,
+        *,
         set_window_as_focus: bool = False,
         notify_script: bool = False,
     ) -> None:
@@ -642,7 +645,7 @@ class FocusManager:
         tokens = ["FOCUS MANAGER: Request to set active window to", frame]
         if app is not None:
             tokens.extend(["in", app])
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # Because Chromium-based browsers have Omnibox popup issues.
         if frame is None and AXObject.has_broken_popup_ancestry(self._focus):
@@ -651,12 +654,12 @@ class FocusManager:
                 self._focus,
                 "is in popup with broken ancestry",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         if frame == self._window:
             msg = "FOCUS MANAGER: Setting active window to existing active window"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         else:
             self._window = frame
 
@@ -664,19 +667,19 @@ class FocusManager:
             self._preferences_window = frame
             self._preferences_window_pending = False
             tokens = ["FOCUS MANAGER: Preferences window captured as", frame]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if set_window_as_focus:
-            self.set_locus_of_focus(None, self._window, notify_script)
+            self.set_locus_of_focus(None, self._window, notify_script=notify_script)
         elif not (self.focus_is_active_window() or self.focus_is_in_active_window()):
             tokens = ["FOCUS MANAGER: Focus", self._focus, "is not in", self._window]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             if AXUtilities.is_combo_box(self._focus) and (
                 self._window is None or AXUtilities.is_combo_box_popup(self._window)
             ):
                 tokens = ["FOCUS MANAGER: Saving focus to restore later", self._focus]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 self._object_to_restore = self._focus
             elif AXUtilities.is_ancestor(self._object_to_restore, self._window):
                 self._focus = AXObject.get_parent(self._object_to_restore)
@@ -686,7 +689,7 @@ class FocusManager:
                     "after adjusting focus to",
                     self._focus,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 self.set_locus_of_focus(None, self._object_to_restore, notify_script=True)
                 self._object_to_restore = None
             elif not AXObject.has_broken_ancestry(self._focus):

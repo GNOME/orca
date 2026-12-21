@@ -692,7 +692,7 @@ class TestAXObject:
         else:
             test_obj = test_context.Mock(spec=Atspi.Accessible)
             if case["is_dead"]:
-                AXObject._CACHE.set_dead_status(test_obj, True)
+                AXObject._CACHE.set_dead_status(test_obj, is_dead=True)
             if case["is_hung"]:
                 AXObject._CACHE.mark_hung(test_obj)
             if case.get("hung_app"):
@@ -779,7 +779,7 @@ class TestAXObject:
             if case["cache_status"] == "clear":
                 manager.invalidate_cache(AXObject._CACHE, AXObject._CACHE.KNOWN_DEAD)
             elif isinstance(case["cache_status"], bool):
-                AXObject._CACHE.set_dead_status(test_obj, case["cache_status"])
+                AXObject._CACHE.set_dead_status(test_obj, is_dead=case["cache_status"])
 
         result = AXObject.object_is_known_dead(test_obj)
         assert result is case["expected"]
@@ -832,15 +832,15 @@ class TestAXObject:
         manager = ax_cache_manager.get_manager()
         if case["use_none_object"]:
             test_obj = None
-            AXObject._set_known_dead_status(test_obj, case["new_status"])
+            AXObject._set_known_dead_status(test_obj, is_dead=case["new_status"])
         else:
             test_obj = test_context.Mock(spec=Atspi.Accessible)
             if case["initial_status"] == "clear":
                 manager.invalidate_cache(AXObject._CACHE, AXObject._CACHE.KNOWN_DEAD)
             elif isinstance(case["initial_status"], bool):
-                AXObject._CACHE.set_dead_status(test_obj, case["initial_status"])
+                AXObject._CACHE.set_dead_status(test_obj, is_dead=case["initial_status"])
 
-            AXObject._set_known_dead_status(test_obj, case["new_status"])
+            AXObject._set_known_dead_status(test_obj, is_dead=case["new_status"])
 
             if case["expected_status"] is not None:
                 assert AXObject._CACHE.get_dead_status(test_obj) is case["expected_status"]
@@ -872,7 +872,7 @@ class TestAXObject:
         from orca.ax_object import AXObject
 
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        AXObject._CACHE.set_dead_status(mock_accessible, False)
+        AXObject._CACHE.set_dead_status(mock_accessible, is_dead=False)
         error = Exception(case["error_string"])
         tokens = ["AXObject: Error calling method:", error]
         AXObject.handle_error(mock_accessible, error, tokens)
@@ -1112,7 +1112,7 @@ class TestAXObject:
             handle_error_mock.assert_not_called()
 
         if case["should_call_set_known_dead"]:
-            set_known_dead_status_mock.assert_called_once_with(mock_accessible, False)
+            set_known_dead_status_mock.assert_called_once_with(mock_accessible, is_dead=False)
         else:
             set_known_dead_status_mock.assert_not_called()
 
@@ -1399,7 +1399,7 @@ class TestAXObject:
 
             result = AXObject.get_state_set(mock_accessible)
             assert result == mock_state_set
-            set_known_dead_status_mock.assert_called_once_with(mock_accessible, False)
+            set_known_dead_status_mock.assert_called_once_with(mock_accessible, is_dead=False)
         elif case["raises_glib_error"]:
 
             def raise_glib_error(_obj: MagicMock) -> None:

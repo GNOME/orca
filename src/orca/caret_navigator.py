@@ -56,14 +56,28 @@ from .extension import Extension
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import Protocol
 
     import gi
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
-    from .command import Command
+    from .command import Command, CommandCallback
     from .scripts import default
+
+    class _CaretCommand(Protocol):
+        """A caret navigation command before decoration."""
+
+        def __call__(
+            self,
+            navigator: CaretNavigator,
+            script: default.Script,
+            event: input_event.InputEvent | None,
+            /,
+            *,
+            notify_user: bool,
+        ) -> bool: ...
 
 
 @gsettings_registry.get_registry().gsettings_schema(
@@ -76,7 +90,7 @@ class CaretNavigator(Extension):
     _SCHEMA = "caret-navigation"
     SELECTION_ACTIVATION_GROUP = "caret-selection"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -98,7 +112,7 @@ class CaretNavigator(Extension):
 
     @staticmethod
     def navigation_command(
-        func: Callable[[CaretNavigator, default.Script, input_event.InputEvent | None, bool], bool],
+        func: _CaretCommand,
     ) -> Callable[..., bool]:
         """Decorator that logs the command, then dispatches to it."""
 
@@ -107,6 +121,7 @@ class CaretNavigator(Extension):
             self: CaretNavigator,
             script: default.Script,
             event: input_event.InputEvent | None = None,
+            *,
             notify_user: bool = True,
         ) -> bool:
             tokens = [
@@ -119,8 +134,8 @@ class CaretNavigator(Extension):
                 "\nnotify_user:",
                 notify_user,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return func(self, script, event, notify_user)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            return func(self, script, event, notify_user=notify_user)
 
         return wrapper
 
@@ -133,7 +148,7 @@ class CaretNavigator(Extension):
             return True
 
         tokens = ["CARET NAVIGATOR:", script, "is not the active script", active_script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def create_preferences_grid(self) -> CaretNavigationPreferencesGrid:
@@ -153,7 +168,7 @@ class CaretNavigator(Extension):
     def get_is_enabled(self) -> bool:
         """Returns whether caret navigation is enabled."""
 
-        return self._get_setting(CaretNavigationSettings.KEY_ENABLED, True)
+        return self._get_setting(CaretNavigationSettings.KEY_ENABLED, default=True)
 
     @dbus_service.setter
     def set_is_enabled(self, value: bool) -> bool:
@@ -161,28 +176,30 @@ class CaretNavigator(Extension):
 
         if self.get_is_enabled() == value:
             tokens = ["CARET NAVIGATOR: Enabled already", value, ". Refreshing command group."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             command_manager.get_manager().set_group_enabled(
                 guilabels.KB_GROUP_CARET_NAVIGATION,
-                value,
+                enabled=value,
             )
             command_manager.get_manager().set_group_enabled(
                 self.SELECTION_ACTIVATION_GROUP,
-                value and self.get_selection_enabled(),
+                enabled=value and self.get_selection_enabled(),
             )
             return True
 
         tokens = ["CARET NAVIGATOR: Setting enabled to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, CaretNavigationSettings.KEY_ENABLED, value
         )
 
         self._last_input_event = None
-        command_manager.get_manager().set_group_enabled(guilabels.KB_GROUP_CARET_NAVIGATION, value)
+        command_manager.get_manager().set_group_enabled(
+            guilabels.KB_GROUP_CARET_NAVIGATION, enabled=value
+        )
         command_manager.get_manager().set_group_enabled(
             self.SELECTION_ACTIVATION_GROUP,
-            value and self.get_selection_enabled(),
+            enabled=value and self.get_selection_enabled(),
         )
 
         return True
@@ -198,7 +215,7 @@ class CaretNavigator(Extension):
     def get_selection_enabled(self) -> bool:
         """Returns whether Orca-controlled text selection is enabled."""
 
-        return self._get_setting(CaretNavigationSettings.KEY_SELECTION_ENABLED, False)
+        return self._get_setting(CaretNavigationSettings.KEY_SELECTION_ENABLED, default=False)
 
     @dbus_service.setter
     def set_selection_enabled(self, value: bool) -> bool:
@@ -206,7 +223,7 @@ class CaretNavigator(Extension):
 
         if self.get_selection_enabled() != value:
             tokens = ["CARET NAVIGATOR: Setting text selection enabled to", value, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             gsettings_registry.get_registry().set_runtime_value(
                 self._SCHEMA,
                 CaretNavigationSettings.KEY_SELECTION_ENABLED,
@@ -216,7 +233,7 @@ class CaretNavigator(Extension):
         manager = command_manager.get_manager()
         manager.set_group_enabled(
             self.SELECTION_ACTIVATION_GROUP,
-            value and manager.is_group_enabled(guilabels.KB_GROUP_CARET_NAVIGATION),
+            enabled=value and manager.is_group_enabled(guilabels.KB_GROUP_CARET_NAVIGATION),
         )
         return True
 
@@ -232,7 +249,7 @@ class CaretNavigator(Extension):
     def get_triggers_focus_mode(self) -> bool:
         """Returns whether caret navigation triggers focus mode."""
 
-        return self._get_setting(CaretNavigationSettings.KEY_TRIGGERS_FOCUS_MODE, False)
+        return self._get_setting(CaretNavigationSettings.KEY_TRIGGERS_FOCUS_MODE, default=False)
 
     @dbus_service.setter
     def set_triggers_focus_mode(self, value: bool) -> bool:
@@ -242,7 +259,7 @@ class CaretNavigator(Extension):
             return True
 
         tokens = ["CARET NAVIGATOR: Setting triggers focus mode to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             CaretNavigationSettings.KEY_TRIGGERS_FOCUS_MODE,
@@ -262,7 +279,7 @@ class CaretNavigator(Extension):
     def get_layout_mode(self) -> bool:
         """Returns whether layout mode is enabled."""
 
-        return self._get_setting(CaretNavigationSettings.KEY_LAYOUT_MODE, True)
+        return self._get_setting(CaretNavigationSettings.KEY_LAYOUT_MODE, default=True)
 
     @dbus_service.setter
     def set_layout_mode(self, value: bool) -> bool:
@@ -272,7 +289,7 @@ class CaretNavigator(Extension):
             return True
 
         tokens = ["CARET NAVIGATOR: Setting layout mode to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, CaretNavigationSettings.KEY_LAYOUT_MODE, value
         )
@@ -283,6 +300,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Switches between object mode and layout mode for line presentation."""
@@ -295,7 +313,7 @@ class CaretNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         layout_mode = not self.get_layout_mode()
         if notify_user:
@@ -311,14 +329,14 @@ class CaretNavigator(Extension):
 
         enabled = self._enabled_for_script.get(script, False)
         tokens = ["CARET NAVIGATOR: Enabled state for", script, "is", enabled]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return enabled
 
-    def set_enabled_for_script(self, script: default.Script, enabled: bool) -> None:
+    def set_enabled_for_script(self, script: default.Script, *, enabled: bool) -> None:
         """Sets the current caret-navigator enabled state associated with script."""
 
         tokens = ["CARET NAVIGATOR: Setting enabled state for", script, "to", enabled]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._enabled_for_script[script] = enabled
 
         if not (script and self._is_active_script(script)):
@@ -329,11 +347,11 @@ class CaretNavigator(Extension):
         effective = enabled and self.get_is_enabled()
         command_manager.get_manager().set_group_enabled(
             guilabels.KB_GROUP_CARET_NAVIGATION,
-            effective,
+            enabled=effective,
         )
         command_manager.get_manager().set_group_enabled(
             self.SELECTION_ACTIVATION_GROUP,
-            effective and self.get_selection_enabled(),
+            enabled=effective and self.get_selection_enabled(),
         )
 
     def last_input_event_was_navigation_command(self) -> bool:
@@ -355,7 +373,7 @@ class CaretNavigator(Extension):
             ") is last input event:",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def last_command_prevents_focus_mode(self) -> bool:
@@ -371,6 +389,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles caret navigation."""
@@ -383,7 +402,7 @@ class CaretNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         enabled = not command_manager.get_manager().is_group_enabled(
             guilabels.KB_GROUP_CARET_NAVIGATION,
@@ -409,7 +428,9 @@ class CaretNavigator(Extension):
         self.set_is_enabled(enabled)
         return True
 
-    def suspend_commands(self, script: default.Script, suspended: bool, reason: str = "") -> None:
+    def suspend_commands(
+        self, script: default.Script, *, suspended: bool, reason: str = ""
+    ) -> None:
         """Suspends caret navigation independent of the enabled setting."""
 
         if not (script and self._is_active_script(script)):
@@ -418,26 +439,27 @@ class CaretNavigator(Extension):
         tokens = ["CARET NAVIGATOR: Commands suspended:", suspended]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._suspended = suspended
         if suspended and not self.last_input_event_was_navigation_command():
             self._last_input_event = None
         command_manager.get_manager().set_group_suspended(
             guilabels.KB_GROUP_CARET_NAVIGATION,
-            suspended,
+            suspended=suspended,
         )
         command_manager.get_manager().set_group_suspended(
             self.SELECTION_ACTIVATION_GROUP,
-            suspended,
+            suspended=suspended,
         )
 
     def _select_with_command(
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
+        *,
         notify_user: bool,
-        command: Callable[[default.Script, input_event.InputEvent | None, bool], bool],
+        command: CommandCallback,
         selection_forward: bool,
     ) -> bool:
         """Extends a text selection by executing command."""
@@ -450,12 +472,12 @@ class CaretNavigator(Extension):
         )
         if obj is None:
             msg = "CARET NAVIGATOR: Cannot find an AtspiText endpoint for this object."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         selection_container = self._get_root_object(script, obj)
         # We'll present the selection change in response to the event that results.
-        if not command(script, event, False):
+        if not command(script, event, notify_user=False):
             return False
 
         _root, new_caret_obj, new_caret_offset = focus_manager.get_manager().resolve_caret_position(
@@ -468,7 +490,7 @@ class CaretNavigator(Extension):
         )
         if new_obj is None:
             msg = "CARET NAVIGATOR: Cannot find an AtspiText endpoint for the new object."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         return text_selection_manager.get_manager().set_text_selection(
@@ -498,7 +520,7 @@ class CaretNavigator(Extension):
                 root = obj
 
         tokens = ["CARET NAVIGATOR: Root is", root]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return root
 
     def _set_caret_position(
@@ -554,7 +576,7 @@ class CaretNavigator(Extension):
         if root is None:
             return False
 
-        return AXUtilities.is_ancestor(obj, root, True)
+        return AXUtilities.is_ancestor(obj, root, inclusive=True)
 
     def _line_contains_context(
         self,
@@ -586,7 +608,7 @@ class CaretNavigator(Extension):
             if prev_obj is None or (prev_obj, prev_offset) == (obj, offset):
                 break
             # The web context walkers ignore restrict_to, so enforce the frame boundary here.
-            if frame is not None and not AXUtilities.is_ancestor(prev_obj, frame, True):
+            if frame is not None and not AXUtilities.is_ancestor(prev_obj, frame, inclusive=True):
                 break
             obj, offset = prev_obj, prev_offset
 
@@ -630,7 +652,7 @@ class CaretNavigator(Extension):
             next_obj, next_offset = script.utilities.next_context(obj, offset, restrict_to=root)
             if next_obj is None or (next_obj, next_offset) == (obj, offset):
                 break
-            if not AXUtilities.is_ancestor(next_obj, root, True):
+            if not AXUtilities.is_ancestor(next_obj, root, inclusive=True):
                 break
             obj, offset = next_obj, next_offset
 
@@ -661,6 +683,7 @@ class CaretNavigator(Extension):
     def _get_text_selection_character_navigation_context(
         self,
         script: default.Script,
+        *,
         forward: bool,
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the context for moving a text-selection endpoint by character."""
@@ -686,7 +709,7 @@ class CaretNavigator(Extension):
                             "before crossing to",
                             next_obj,
                         ]
-                        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                         return obj, end
 
             if AXObject.supports_text(next_obj):
@@ -702,7 +725,7 @@ class CaretNavigator(Extension):
                         "after crossing from",
                         obj,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return next_obj, end
             return next_obj, next_offset
         return script.utilities.previous_context(obj, offset)
@@ -711,13 +734,13 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         forward: bool,
     ) -> bool:
         """Moves the active text-selection endpoint one character."""
 
-        obj, offset = self._get_text_selection_character_navigation_context(script, forward)
+        obj, offset = self._get_text_selection_character_navigation_context(script, forward=forward)
         if not self._is_navigable_object(script, obj):
             return False
 
@@ -753,6 +776,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the next character."""
@@ -804,6 +828,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the previous character."""
@@ -855,6 +880,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the next word."""
@@ -862,7 +888,7 @@ class CaretNavigator(Extension):
         return self._move_to_next_word(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -870,8 +896,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the next word."""
@@ -903,7 +929,7 @@ class CaretNavigator(Extension):
         # present the first word in that child.
         if len(contents) > 1 and contents[-1][3].isspace():
             msg = "CARET NAVIGATOR: Adjusting next word contents to eliminate trailing space."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             contents = contents[:-1]
 
         obj, start, end, string = contents[-1]
@@ -943,6 +969,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the previous word."""
@@ -950,7 +977,7 @@ class CaretNavigator(Extension):
         return self._move_to_previous_word(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -958,8 +985,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the previous word."""
@@ -1018,6 +1045,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the next line."""
@@ -1025,7 +1053,7 @@ class CaretNavigator(Extension):
         return self._move_to_next_line(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -1033,8 +1061,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the next line."""
@@ -1137,6 +1165,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the previous line."""
@@ -1144,7 +1173,7 @@ class CaretNavigator(Extension):
         return self._move_to_previous_line(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -1152,8 +1181,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the previous line."""
@@ -1249,6 +1278,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the start of the line."""
@@ -1256,7 +1286,7 @@ class CaretNavigator(Extension):
         return self._move_to_start_of_line(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -1264,8 +1294,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the start of the line."""
@@ -1304,6 +1334,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the end of the line."""
@@ -1311,7 +1342,7 @@ class CaretNavigator(Extension):
         return self._move_to_end_of_line(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -1319,8 +1350,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the end of the line."""
@@ -1362,6 +1393,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the start of the file."""
@@ -1369,7 +1401,7 @@ class CaretNavigator(Extension):
         return self._move_to_start_of_file(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -1377,8 +1409,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the start of the file."""
@@ -1423,6 +1455,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves to the end of the file."""
@@ -1430,7 +1463,7 @@ class CaretNavigator(Extension):
         return self._move_to_end_of_file(
             script,
             event,
-            notify_user,
+            notify_user=notify_user,
             caret_set_reason=CaretSetReason.CARET_NAVIGATION,
         )
 
@@ -1438,8 +1471,8 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None,
-        notify_user: bool,
         *,
+        notify_user: bool,
         caret_set_reason: CaretSetReason,
     ) -> bool:
         """Moves to the end of the file."""
@@ -1462,7 +1495,7 @@ class CaretNavigator(Extension):
         character_count = AXText.get_character_count(obj)
         if character_count > 0 and not 0 <= start <= end <= character_count:
             tokens = ["CARET NAVIGATOR: Invalid end-of-file line range:", contents[-1]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         caret_offset = end
@@ -1496,6 +1529,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the next character."""
@@ -1507,8 +1541,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=True,
         )
 
@@ -1518,6 +1552,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the previous character."""
@@ -1529,8 +1564,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=False,
         )
 
@@ -1540,6 +1575,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the next word."""
@@ -1551,8 +1587,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=True,
         )
 
@@ -1562,6 +1598,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the previous word."""
@@ -1573,8 +1610,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=False,
         )
 
@@ -1584,6 +1621,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the next line."""
@@ -1596,8 +1634,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=True,
         )
 
@@ -1607,6 +1645,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the previous line."""
@@ -1619,8 +1658,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=False,
         )
 
@@ -1630,6 +1669,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the start of the file."""
@@ -1641,8 +1681,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=False,
         )
 
@@ -1652,6 +1692,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the end of the file."""
@@ -1663,8 +1704,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=True,
         )
 
@@ -1674,6 +1715,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the start of the line."""
@@ -1685,8 +1727,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=False,
         )
 
@@ -1696,6 +1738,7 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the end of the line."""
@@ -1707,8 +1750,8 @@ class CaretNavigator(Extension):
         return self._select_with_command(
             script,
             event,
-            notify_user,
-            command,
+            notify_user=notify_user,
+            command=command,
             selection_forward=True,
         )
 
@@ -1718,13 +1761,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the next character during integration tests."""
 
         if script is None:
             return False
-        return self.select_next_character(script, event, notify_user)
+        return self.select_next_character(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_previous_character_for_testing(
@@ -1732,13 +1776,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the previous character during integration tests."""
 
         if script is None:
             return False
-        return self.select_previous_character(script, event, notify_user)
+        return self.select_previous_character(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_next_word_for_testing(
@@ -1746,13 +1791,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the next word during integration tests."""
 
         if script is None:
             return False
-        return self.select_next_word(script, event, notify_user)
+        return self.select_next_word(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_previous_word_for_testing(
@@ -1760,13 +1806,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the previous word during integration tests."""
 
         if script is None:
             return False
-        return self.select_previous_word(script, event, notify_user)
+        return self.select_previous_word(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_next_line_for_testing(
@@ -1774,13 +1821,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the next line during integration tests."""
 
         if script is None:
             return False
-        return self.select_next_line(script, event, notify_user)
+        return self.select_next_line(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_previous_line_for_testing(
@@ -1788,13 +1836,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the previous line during integration tests."""
 
         if script is None:
             return False
-        return self.select_previous_line(script, event, notify_user)
+        return self.select_previous_line(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_start_of_file_for_testing(
@@ -1802,13 +1851,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the start of the file during integration tests."""
 
         if script is None:
             return False
-        return self.select_start_of_file(script, event, notify_user)
+        return self.select_start_of_file(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_end_of_file_for_testing(
@@ -1816,13 +1866,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the end of the file during integration tests."""
 
         if script is None:
             return False
-        return self.select_end_of_file(script, event, notify_user)
+        return self.select_end_of_file(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_start_of_line_for_testing(
@@ -1830,13 +1881,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the start of the line during integration tests."""
 
         if script is None:
             return False
-        return self.select_start_of_line(script, event, notify_user)
+        return self.select_start_of_line(script, event, notify_user=notify_user)
 
     @dbus_service.testing_user_command
     def select_end_of_line_for_testing(
@@ -1844,13 +1896,14 @@ class CaretNavigator(Extension):
         token: str = "",  # pylint: disable=unused-argument
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Extends the selection to the end of the line during integration tests."""
 
         if script is None:
             return False
-        return self.select_end_of_line(script, event, notify_user)
+        return self.select_end_of_line(script, event, notify_user=notify_user)
 
 
 _navigator = CaretNavigator()

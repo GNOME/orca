@@ -421,4 +421,4 @@ class SayAllPreferencesGrid(preferences_grid_base.AutoPreferencesGrid):
     def _only_speak_displayed_text_is_off(self) -> bool:
         """Returns True if only-speak-displayed-text is off in the UI."""
 
-        return not self._get_control_value(self._only_speak_displayed_control, False)
+        return not self._get_control_value(self._only_speak_displayed_control, default=False)

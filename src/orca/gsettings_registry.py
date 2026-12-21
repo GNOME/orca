@@ -216,7 +216,7 @@ class GSettingsRegistry:
         if debug.debugLevel > debug.LEVEL_INFO:
             return
         tokens = ["GSETTINGS REGISTRY:", SettingPath(schema, key), reason, SettingValue(value)]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def clear_value_cache(self, *, keep_listings: bool = False) -> None:
         """Clears cached settings, keeping directory listings for in-memory changes."""
@@ -550,7 +550,7 @@ class GSettingsRegistry:
             return {}
         return user_value.unpack()
 
-    def set_active_app(self, app_name: str | None, is_orca: bool = False) -> None:
+    def set_active_app(self, app_name: str | None, *, is_orca: bool = False) -> None:
         """Sets the active app name for GSettings lookups."""
 
         self._app_name = app_name or None
@@ -603,6 +603,7 @@ class GSettingsRegistry:
         genum: str | None = None,
         voice_type: str | None = None,
         migration_key: str | None = None,
+        *,
         user_visible: bool = True,
         preserve_default: bool = False,
     ) -> Callable[[_F], _F]:
@@ -729,6 +730,7 @@ class GSettingsRegistry:
         settings: Mapping[str, _Setting | Mapping[str, _Setting] | None],
         profile: str,
         app_name: str = "",
+        *,
         skip_defaults: bool = False,
     ) -> None:
         """Writes settings keyed by GSettings keys directly to dconf."""
@@ -818,13 +820,13 @@ class GSettingsRegistry:
                     continue
             if value is None:
                 tokens = ["GSETTINGS: Skipping None value for", schema_name, "/", key]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 continue
             writer = writers.get(setting.gtype)
             if writer is not None:
                 writer(key, value)
 
-    def _iter_profile_paths(self, profile: str, include_apps: bool) -> Iterator[tuple[str, str]]:
+    def _iter_profile_paths(self, profile: str, *, include_apps: bool) -> Iterator[tuple[str, str]]:
         """Yields schema names and relative paths for the settings stored in a profile."""
 
         root = f"{GSETTINGS_PATH_PREFIX}{profile}/"
@@ -911,7 +913,9 @@ class GSettingsRegistry:
             try:
                 if self._list_dconf_directory(f"{GSETTINGS_PATH_PREFIX}{target}/"):
                     return False
-                for schema, path in self._iter_profile_paths(source, copy_apps or rename):
+                for schema, path in self._iter_profile_paths(
+                    source, include_apps=copy_apps or rename
+                ):
                     settings = self.get_settings(schema, source, path)
                     if settings is None:
                         return False
@@ -1010,16 +1014,16 @@ class GSettingsSchemaHandle:
         source = Gio.SettingsSchemaSource.get_default()  # pylint: disable=no-value-for-parameter
         if source is None:
             tokens = ["GSETTINGS REGISTRY: Schema source not available for", self._schema_id]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         self._schema = source.lookup(self._schema_id, True)
         if self._schema is None:
             tokens = ["GSETTINGS REGISTRY: Schema", self._schema_id, "not found"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             tokens = ["GSETTINGS REGISTRY: Schema", self._schema_id, "loaded"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._schema
 
     def has_key(self, key: str) -> bool:
@@ -1088,7 +1092,7 @@ class GSettingsSchemaHandle:
             SettingValue(value),
             SettingSource(app, profile, checked),
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _layered_get(
         self,
@@ -1145,7 +1149,7 @@ class GSettingsSchemaHandle:
             ", ".join(checked),
             "]",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return None
 
     def get_boolean(self, key: str, sub_path: str = "", app_name: str | None = None) -> bool | None:
@@ -1228,7 +1232,7 @@ class GSettingsSchemaHandle:
                 key,
                 "no dict values set",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = [
@@ -1240,7 +1244,7 @@ class GSettingsSchemaHandle:
             len(result),
             "entries)",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def get_dict(
@@ -1270,7 +1274,7 @@ class GSettingsSchemaHandle:
         get_registry().clear_value_cache()
         return True
 
-    def set_boolean(self, key: str, value: bool, sub_path: str = "") -> bool:
+    def set_boolean(self, key: str, *, value: bool, sub_path: str = "") -> bool:
         """Sets a boolean in the current profile."""
         return self._set_value(key, lambda gs, k: gs.set_boolean(k, value), sub_path)
 

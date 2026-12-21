@@ -173,7 +173,7 @@ class Script(default.Script):
                         max(1, int(remaining * 1000) + 1), self._flush_deferred_braille
                     )
                     tokens = ["TERMINAL: Scheduled deferred braille refresh for", event]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return
         self._cancel_braille_update()
         self._last_braille_update = time.monotonic()
@@ -189,11 +189,11 @@ class Script(default.Script):
             TextEventReason.TERMINAL_SCROLLING_REPAINT,
         ) or not self.utilities.treat_event_as_command(event):
             msg = "TERMINAL: Passing along event to default script."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return super()._on_text_inserted(event)
 
         msg = "TERMINAL: Insertion is believed to be due to terminal command"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         self.update_braille(event.source)
 
@@ -205,7 +205,7 @@ class Script(default.Script):
 
         if flat_review_presenter.get_presenter().is_active():
             msg = "TERMINAL: Flat review presenter is active. Ignoring insertion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         offset = AXText.get_caret_offset(event.source)

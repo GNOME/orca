@@ -632,7 +632,7 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
         manager.add_command(cmd2)
         manager.add_command(cmd3)
 
-        manager.set_group_enabled("Group A", False)
+        manager.set_group_enabled("Group A", enabled=False)
 
         assert cmd1.is_enabled() is False
         assert cmd2.is_enabled() is False
@@ -658,7 +658,7 @@ class TestCommandManager:  # pylint: disable=too-many-public-methods
         manager.add_command(cmd2)
         manager.add_command(cmd3)
 
-        manager.set_group_suspended("Group A", True)
+        manager.set_group_suspended("Group A", suspended=True)
 
         assert cmd1.is_suspended() is True
         assert cmd2.is_suspended() is True
@@ -1176,7 +1176,7 @@ class TestDiffBasedGrabUpdates:
         manager.add_command(cmd)
 
         # Suspend the group
-        manager.set_group_suspended("Test Group", True)
+        manager.set_group_suspended("Test Group", suspended=True)
 
         # Grabs should be removed
         kb.remove_grabs.assert_called_once()
@@ -1202,7 +1202,7 @@ class TestDiffBasedGrabUpdates:
         manager.add_command(cmd)
 
         # Unsuspend the group
-        manager.set_group_suspended("Test Group", False)
+        manager.set_group_suspended("Test Group", suspended=False)
 
         # Grabs should be added
         kb.add_grabs.assert_called_once()
@@ -1228,7 +1228,7 @@ class TestDiffBasedGrabUpdates:
         manager.add_command(cmd)
 
         # Suspend again (no change)
-        manager.set_group_suspended("Test Group", True)
+        manager.set_group_suspended("Test Group", suspended=True)
 
         # No grabs should be modified
         kb.add_grabs.assert_not_called()
@@ -1254,7 +1254,7 @@ class TestDiffBasedGrabUpdates:
         manager.add_command(cmd)
 
         # Disable the group
-        manager.set_group_enabled("Test Group", False)
+        manager.set_group_enabled("Test Group", enabled=False)
 
         # Grabs should be removed
         kb.remove_grabs.assert_called_once()
@@ -1286,7 +1286,7 @@ class TestDiffBasedGrabUpdates:
         manager.add_command(cmd)
 
         # Disable the group
-        manager.set_group_enabled("Test Group", False)
+        manager.set_group_enabled("Test Group", enabled=False)
 
         # Group toggle should not have grabs removed (it stays active)
         kb.remove_grabs.assert_not_called()

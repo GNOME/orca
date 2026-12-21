@@ -79,7 +79,7 @@ class OrcaModifierManager:
             device_manager.connect("device-removed", self._on_device_changed)
         else:
             msg = "ORCA MODIFIER MANAGER: Cannot listen for input device changes."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if display is not None and os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
             Gdk.Keymap.get_for_display(display).connect("keys-changed", self._on_keys_changed)
@@ -89,7 +89,7 @@ class OrcaModifierManager:
 
         source = device.get_source()
         tokens = ["ORCA MODIFIER MANAGER: Device changed", source]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if source == Gdk.InputSource.KEYBOARD:
             self.refresh_orca_modifiers("Keyboard change detected.")
 
@@ -100,7 +100,7 @@ class OrcaModifierManager:
             return
 
         msg = "ORCA MODIFIER MANAGER: Keymap changed. Scheduling check of the lock keys."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._keymap_check_id = GLib.idle_add(self._check_lock_keys_after_keymap_change)
 
     def _check_lock_keys_after_keymap_change(self) -> bool:
@@ -112,14 +112,14 @@ class OrcaModifierManager:
             return False
 
         keymap = self._get_xkbcomp_keymap(display)
-        orca_keymap = self._update_lock_key_actions(keymap, True)
+        orca_keymap = self._update_lock_key_actions(keymap, enable=True)
         if orca_keymap is None:
             msg = "ORCA MODIFIER MANAGER: Lock keys are still disabled"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "ORCA MODIFIER MANAGER: Keymap was replaced. Disabling the lock keys again."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._original_xmodmap = keymap
         self._apply_xkbcomp_keymap(display, orca_keymap)
         return False
@@ -140,7 +140,7 @@ class OrcaModifierManager:
 
         return bool(self._pressed_modifiers)
 
-    def update_pressed_state(self, keycode: int, key_name: str, pressed: bool) -> bool:
+    def update_pressed_state(self, keycode: int, key_name: str, *, pressed: bool) -> bool:
         """Tracks held Orca modifiers and returns whether this event is one of them."""
 
         # Without a hardware keycode, account for Num Lock renaming Keypad Insert.
@@ -180,7 +180,7 @@ class OrcaModifierManager:
                 self.remove_modifier_grab(modifier)
 
         msg = "ORCA MODIFIER MANAGER: Setting pressed state to False for grab removal"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._pressed_modifiers.clear()
 
     def add_modifier_grab(self, modifier: str) -> None:
@@ -229,15 +229,15 @@ class OrcaModifierManager:
             return False
 
         msg = "ORCA MODIFIER MANAGER: Removing grab pre-toggle"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self.remove_modifier_grab(keyboard_event.keyval_name)
 
         tokens = ["ORCA MODIFIER MANAGER: Scheduling toggle of", keyboard_event.keyval_name]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         GLib.timeout_add(1, toggle, keyboard_event.hw_code)
 
         msg = "ORCA MODIFIER MANAGER: Scheduling re-adding grab post-toggle"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         GLib.timeout_add(500, restore_grab, keyboard_event.keyval_name)
 
     def _toggle_modifier_lock(self, keyboard_event: KeyboardEvent) -> None:
@@ -250,11 +250,11 @@ class OrcaModifierManager:
             if modifiers & modifier:
                 lock = Atspi.KeySynthType.UNLOCKMODIFIERS
                 msg = "ORCA MODIFIER MANAGER: Unlocking CapsLock"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             else:
                 lock = Atspi.KeySynthType.LOCKMODIFIERS
                 msg = "ORCA MODIFIER MANAGER: Locking CapsLock"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             Atspi.generate_keyboard_event(modifier, "", lock)
 
         if keyboard_event.keyval_name == "Caps_Lock":
@@ -265,7 +265,7 @@ class OrcaModifierManager:
             return
 
         msg = "ORCA MODIFIER MANAGER: Scheduling lock change"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         GLib.timeout_add(1, toggle, keyboard_event.modifiers, modifier)
 
     def get_orca_modifier_keys(self) -> list[str]:
@@ -322,7 +322,7 @@ class OrcaModifierManager:
         tokens = ["ORCA MODIFIER MANAGER: Refreshing Orca modifiers"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for modifier in list(self._grabbed_modifiers.keys()):
             self.remove_modifier_grab(modifier)
@@ -334,7 +334,7 @@ class OrcaModifierManager:
         display = os.environ.get("DISPLAY")
         if not display:
             msg = "ORCA MODIFIER MANAGER: DISPLAY not set, skipping xkbcomp operations"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._restore_original_xkbcomp()
@@ -358,7 +358,7 @@ class OrcaModifierManager:
         """Uploads keymap in xkbcomp format to display."""
 
         msg = "ORCA MODIFIER MANAGER: Updating xmodmap"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         with subprocess.Popen(  # noqa: S603 - xkbcomp is a system dependency, not untrusted input
             ["xkbcomp", "-w0", "-", display],  # noqa: S607 - full path would break across distros
@@ -372,7 +372,7 @@ class OrcaModifierManager:
         """Makes an Orca-specific Xmodmap so that the Orca modifier works."""
 
         msg = "ORCA MODIFIER MANAGER: Creating Orca xmodmap"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         orca_modifiers = self.get_orca_modifier_keys()
         if "Caps_Lock" in orca_modifiers or "Shift_Lock" in orca_modifiers:
@@ -388,7 +388,7 @@ class OrcaModifierManager:
         tokens = ["ORCA MODIFIER MANAGER: Unsetting Orca modifiers"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._modifiers_are_set = False
         self._pressed_modifiers.clear()
@@ -400,24 +400,25 @@ class OrcaModifierManager:
 
         if not self._caps_lock_cleared or not self._original_xmodmap:
             msg = "ORCA MODIFIER MANAGER: No changed xmodmap to restore"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         display = os.environ.get("DISPLAY")
         if not display:
             msg = "ORCA MODIFIER MANAGER: DISPLAY not set, skipping xmodmap restoration"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._caps_lock_cleared = False
         self._apply_xkbcomp_keymap(display, self._original_xmodmap)
 
         msg = "ORCA MODIFIER MANAGER: Original xmodmap restored"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     @staticmethod
     def _update_xkb_line(
         line: str,
+        *,
         enable: bool,
         normal_pattern: re.Pattern[str],
         normal_line: str,
@@ -436,29 +437,29 @@ class OrcaModifierManager:
         """Enable or disable use of the caps lock key as an Orca modifier key."""
 
         msg = "ORCA MODIFIER MANAGER: Setting caps lock as the Orca modifier"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         display = os.environ.get("DISPLAY")
         if not display:
             msg = "ORCA MODIFIER MANAGER: DISPLAY not set, cannot modify caps lock"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         if not self._original_xmodmap:
             msg = "ORCA MODIFIER MANAGER: No xmodmap available, cannot modify caps lock"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
-        keymap = self._update_lock_key_actions(self._original_xmodmap, enable)
+        keymap = self._update_lock_key_actions(self._original_xmodmap, enable=enable)
         if keymap is None:
             msg = "ORCA MODIFIER MANAGER: Not updating xmodmap"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._apply_xkbcomp_keymap(display, keymap)
 
     @staticmethod
-    def _update_lock_key_actions(keymap: bytes, enable: bool) -> bytes | None:
+    def _update_lock_key_actions(keymap: bytes, *, enable: bool) -> bytes | None:
         """Returns keymap with the lock actions disabled or restored, or None if unchanged."""
 
         interpret_caps_line_prog = re.compile(
@@ -497,11 +498,11 @@ class OrcaModifierManager:
             elif found_caps_interpret_section:
                 lines[i], changed = OrcaModifierManager._update_xkb_line(
                     line,
-                    enable,
-                    normal_caps_line_prog,
-                    normal_caps_line,
-                    disabled_mod_line_prog,
-                    disabled_mod_line,
+                    enable=enable,
+                    normal_pattern=normal_caps_line_prog,
+                    normal_line=normal_caps_line,
+                    disabled_pattern=disabled_mod_line_prog,
+                    disabled_line=disabled_mod_line,
                 )
                 modified = modified or changed
                 if line.find("}"):
@@ -509,11 +510,11 @@ class OrcaModifierManager:
             elif found_shift_interpret_section:
                 lines[i], changed = OrcaModifierManager._update_xkb_line(
                     line,
-                    enable,
-                    normal_shift_line_prog,
-                    normal_shift_line,
-                    disabled_mod_line_prog,
-                    disabled_mod_line,
+                    enable=enable,
+                    normal_pattern=normal_shift_line_prog,
+                    normal_line=normal_shift_line,
+                    disabled_pattern=disabled_mod_line_prog,
+                    disabled_line=disabled_mod_line,
                 )
                 modified = modified or changed
                 if line.find("}"):

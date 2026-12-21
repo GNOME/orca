@@ -158,7 +158,7 @@ class Script(default.Script):
 
         if not AXObject.get_parent(event.source):
             msg = "SOFFICE: Event source lacks parent"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_active_changed(event)
@@ -180,7 +180,7 @@ class Script(default.Script):
             and not AXUtilities.is_focused(event.source)
         ):
             msg = "SOFFICE: Neither source nor child have focused state. Clearing cache on table."
-            AXObject.clear_cache(event.source, False, msg)
+            AXObject.clear_cache(event.source, recursive=False, reason=msg)
 
         if not AXUtilities.is_focused(event.source) and not AXUtilities.is_focused(event.any_data):
             return super()._on_active_descendant_changed(event)
@@ -189,10 +189,10 @@ class Script(default.Script):
             focus, lambda x: x == event.source
         ):
             msg = "SOFFICE: Working around LO bug 161444."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             # If we immediately set focus to the table, the lack of common ancestor will result in
             # the ancestry up to the frame being spoken.
-            manager.set_locus_of_focus(None, AXObject.get_parent(event.source), False)
+            manager.set_locus_of_focus(None, AXObject.get_parent(event.source), notify_script=False)
             # Now setting focus to the table should cause us to present it. Then we can handle the
             # presentation of the actual event we're processing without too much chattiness.
             manager.set_locus_of_focus(event, event.source)
@@ -207,12 +207,12 @@ class Script(default.Script):
 
         if table_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "SOFFICE: Event ignored: Last input event was table navigation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if structural_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "SOFFICE: Event ignored: Last input event was structural navigation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         manager = focus_manager.get_manager()
@@ -223,13 +223,13 @@ class Script(default.Script):
             TextEventReason.NAVIGATION_TO_FILE_BOUNDARY,
         ):
             msg = "SOFFICE: Event ignored: Event is for last saved cursor position."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if AXUtilities.is_spreadsheet_cell(focus_manager.get_manager().get_locus_of_focus()):
             if not self.utilities.is_cell_being_edited(event.source):
                 msg = "SOFFICE: Event ignored: Source is not cell being edited."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
         return super()._on_caret_moved(event)
@@ -250,7 +250,7 @@ class Script(default.Script):
                 return True
 
             if manager.focus_is_dead():
-                manager.set_locus_of_focus(event, event.source, False)
+                manager.set_locus_of_focus(event, event.source, notify_script=False)
 
             presentation_manager.get_manager().present_command_announcement()
             row_count = AXTable.get_row_count(event.source)
@@ -273,15 +273,17 @@ class Script(default.Script):
 
         if focus_manager.get_manager().focus_is_dead():
             msg = "SOFFICE: Event believed to be post-editing focus claim."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            focus_manager.get_manager().set_locus_of_focus(event, event.source, False)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            focus_manager.get_manager().set_locus_of_focus(event, event.source, notify_script=False)
             return True
 
         if AXUtilities.is_paragraph(focus) or AXUtilities.is_table_cell(focus):
             if AXUtilities.find_ancestor(focus, lambda x: x == event.source):
                 msg = "SOFFICE: Event believed to be post-editing focus claim based on role."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
-                focus_manager.get_manager().set_locus_of_focus(event, event.source, False)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+                focus_manager.get_manager().set_locus_of_focus(
+                    event, event.source, notify_script=False
+                )
                 return True
 
             # If we were in a cell, and a different table is claiming focus, it's likely that
@@ -292,7 +294,7 @@ class Script(default.Script):
             focus_manager.get_manager().set_locus_of_focus(
                 None,
                 AXObject.get_parent(event.source),
-                False,
+                notify_script=False,
             )
 
         return False
@@ -310,29 +312,31 @@ class Script(default.Script):
         focus = manager.get_locus_of_focus()
         if AXUtilities.is_ancestor(focus, event.source):
             msg = "SOFFICE: Event ignored: Source is ancestor of current focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if table_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "SOFFICE: Event ignored: Last input event was table navigation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if structural_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "SOFFICE: Event ignored: Last input event was structural navigation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if AXUtilities.is_text(event.source) or AXUtilities.is_list(event.source):
             combobox = AXUtilities.find_ancestor(event.source, AXUtilities.is_combo_box)
             if combobox:
-                focus_manager.get_manager().set_locus_of_focus(event, combobox, True)
+                focus_manager.get_manager().set_locus_of_focus(event, combobox, notify_script=True)
                 return True
 
         if AXUtilities.is_paragraph(event.source) or AXUtilities.is_heading(event.source):
             input_manager = input_event_manager.get_manager()
             if input_manager.last_event_was_left() or input_manager.last_event_was_right():
-                focus_manager.get_manager().set_locus_of_focus(event, event.source, False)
+                focus_manager.get_manager().set_locus_of_focus(
+                    event, event.source, notify_script=False
+                )
                 return True
 
         if self._handle_spreadsheet_focus(event, focus):
@@ -346,7 +350,7 @@ class Script(default.Script):
         # https://bugs.documentfoundation.org/show_bug.cgi?id=163801
         if AXUtilities.is_paragraph(event.source):
             msg = "SOFFICE: Ignoring event on unsupported role."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_selected_changed(event)
@@ -374,7 +378,7 @@ class Script(default.Script):
         # https://bugs.documentfoundation.org/show_bug.cgi?id=163801
         if AXUtilities.is_paragraph(event.source):
             msg = "SOFFICE: Ignoring event on unsupported role."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if AXUtilities.is_spreadsheet_table(event.source):

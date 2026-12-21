@@ -47,7 +47,7 @@ class Utilities(script_utilities.Utilities):
 
         adjusted = event.any_data[: match.start()]
         tokens = ["TERMINAL: Adjusted deletion: '", adjusted, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return adjusted
 
     def inserted_text(self, event: Atspi.Event) -> str:
@@ -66,20 +66,20 @@ class Utilities(script_utilities.Utilities):
         start, end = event.detail1, event.detail1 + len(event.any_data)
         first_line = AXText.get_line_at_offset(event.source, start)
         tokens = ["TERMINAL: First line of insertion:", first_line]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         last_line = AXText.get_line_at_offset(event.source, end - 1)
         tokens = ["TERMINAL: Last line of insertion:", last_line]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if first_line == last_line:
             msg = "TERMINAL: Not adjusting single-line insertion."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return event.any_data
 
         current_line = AXText.get_line_at_offset(event.source, None)
         tokens = ["TERMINAL: Current line:", current_line]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if first_line != ("", 0, 0):
             start = first_line[1]
@@ -99,10 +99,10 @@ class Utilities(script_utilities.Utilities):
         adjusted = AXText.get_substring(event.source, start, end)
         if adjusted:
             tokens = ["TERMINAL: Adjusted insertion: '", adjusted, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             msg = "TERMINAL: Adjustment failed. Returning any_data."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             adjusted = event.any_data
 
         return adjusted

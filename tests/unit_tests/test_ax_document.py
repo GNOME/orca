@@ -180,45 +180,6 @@ class TestAXDocument:
         assert AXDocument.get_text_selections(document) == (True, list(selections))
         getter.assert_called_once_with(document)
 
-    def test_set_text_selection_success(self, test_context: OrcaTestContext) -> None:
-        """Test AXDocument.set_text_selection constructs and sets the requested range."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_document import AXDocument
-
-        document = test_context.Mock(spec=Atspi.Accessible)
-        start_object = test_context.Mock(spec=Atspi.Accessible)
-        end_object = test_context.Mock(spec=Atspi.Accessible)
-        selection = test_context.Mock(spec=Atspi.TextSelection)
-        ax_object_mock = essential_modules["orca.ax_object"].AXObject
-        ax_object_mock.supports_document.return_value = True
-        constructor = test_context.patch(
-            "gi.repository.Atspi.TextSelection",
-            new=test_context.Mock(return_value=selection),
-        )
-        setter = test_context.patch(
-            "gi.repository.Atspi.Document.set_text_selections",
-            new=test_context.Mock(return_value=True),
-        )
-
-        result = AXDocument.set_text_selection(
-            document,
-            start_object,
-            3,
-            end_object,
-            8,
-            True,
-        )
-
-        assert result is True
-        constructor.assert_called_once_with()
-        assert selection.start_object == start_object
-        assert selection.start_offset == 3
-        assert selection.end_object == end_object
-        assert selection.end_offset == 8
-        assert selection.start_is_active is True
-        setter.assert_called_once_with(document, [selection])
-
     def test_get_attributes_dict_empty_when_not_document(
         self,
         test_context: OrcaTestContext,

@@ -78,7 +78,7 @@ class AXUtilitiesAction:
         index = AXUtilitiesAction.get_action_index(obj, action_name)
         if index == -1:
             tokens = ["INFO:", action_name, "not an available action for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return AXAction.do_action(obj, index)
@@ -133,7 +133,7 @@ class AXUtilitiesAction:
             result = Gtk.accelerator_get_label(key, mods)
         except GLib.GError as error:
             tokens = ["AXUtilitiesAction: Exception in _get_label_for_key_sequence:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             sequence = sequence.replace("<", "").replace(">", " ").strip()
         else:
             if result and not result.endswith("+"):

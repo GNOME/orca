@@ -178,7 +178,7 @@ class _EventUtilitiesCache:
 
         return cache.get(ax_cache_manager.get_object_key(obj), None)
 
-    def set_state(self, namespace: str, obj: Atspi.Accessible, state: bool) -> None:
+    def set_state(self, namespace: str, obj: Atspi.Accessible, *, state: bool) -> None:
         """Stores the state for obj."""
 
         cache = self._caches.get(namespace)
@@ -445,7 +445,7 @@ class EventUtilities:
             threshold,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return similarity >= threshold
 
     @staticmethod
@@ -463,34 +463,34 @@ class EventUtilities:
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_CHECKED,
             obj,
-            AXUtilitiesState.is_checked(obj, state_set),
+            state=AXUtilitiesState.is_checked(obj, state_set),
         )
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_EXPANDED,
             obj,
-            AXUtilitiesState.is_expanded(obj, state_set),
+            state=AXUtilitiesState.is_expanded(obj, state_set),
         )
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_INDETERMINATE,
             obj,
-            AXUtilitiesState.is_indeterminate(obj, state_set),
+            state=AXUtilitiesState.is_indeterminate(obj, state_set),
         )
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
             obj,
-            AXUtilitiesState.is_invalid_entry(obj, state_set),
+            state=AXUtilitiesState.is_invalid_entry(obj, state_set),
         )
         if AXUtilitiesRole.is_check_box(obj):
             EventUtilities._CACHE.set_checked_state(obj, EventUtilities._get_checked_state(obj))
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_PRESSED,
             obj,
-            AXUtilitiesState.is_pressed(obj, state_set),
+            state=AXUtilitiesState.is_pressed(obj, state_set),
         )
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_SELECTED,
             obj,
-            AXUtilitiesState.is_selected(obj, state_set),
+            state=AXUtilitiesState.is_selected(obj, state_set),
         )
 
         window = focus_manager.get_manager().get_active_window()
@@ -504,7 +504,7 @@ class EventUtilities:
         reason = EventUtilities._CACHE.get_text_event_reason(event)
         if reason is not None:
             tokens = ["EVENT UTILITIES: Cached reason for", event, ":", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return reason
 
         reason = TextEventReason.UNKNOWN
@@ -521,7 +521,7 @@ class EventUtilities:
 
         EventUtilities._CACHE.set_text_event_reason(event, reason)
         tokens = ["EVENT UTILITIES: Reason for", event, ":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return reason
 
     @staticmethod
@@ -780,7 +780,7 @@ class EventUtilities:
                     "ERROR: Cannot speak what BackSpace deleted: any_data should contain "
                     "only the deleted text."
                 )
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return TextEventReason.AUTO_DELETION_UNPRESENTABLE
         if reason != TextEventReason.UNKNOWN:
             return reason
@@ -1031,14 +1031,14 @@ class EventUtilities:
 
         if not event.any_data:
             msg = "EVENT UTILITIES: No any_data."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not (
             AXUtilitiesState.is_focused(event.source) or AXUtilitiesState.is_focused(event.any_data)
         ):
             msg = "EVENT UTILITIES: Neither source nor child have focused state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         return True
@@ -1056,7 +1056,7 @@ class EventUtilities:
             return False
 
         msg = "EVENT UTILITIES: Event is from a different tree or tree table."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1070,11 +1070,11 @@ class EventUtilities:
         if event.source != focus:
             if not AXUtilitiesObject.is_ancestor(event.source, focus):
                 msg = "EVENT UTILITIES: The source is not the locus of focus or its descendant."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             if not (AXUtilitiesRole.is_list_item(focus) or AXUtilitiesRole.is_tree_item(focus)):
                 msg = "EVENT UTILITIES: The source descends from non-interactive-item focus."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
         role = AXObject.get_role(event.source)
@@ -1082,7 +1082,7 @@ class EventUtilities:
             event.source
         ):
             msg = "EVENT UTILITIES: Checked change from an expandable toggle button."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         mgr = input_event_manager.get_manager()
@@ -1091,11 +1091,11 @@ class EventUtilities:
         # announcement of their state changes in the focus handling code.
         if AXUtilitiesRole.is_radio_button(event.source, role) and not mgr.last_event_was_space():
             msg = "EVENT UTILITIES: Only presentable for this role if toggled by user."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1115,11 +1115,13 @@ class EventUtilities:
         matches_msg = "EVENT UTILITIES: The new state matches the old state."
         if AXUtilitiesRole.is_check_box(event.source):
             old_value = EventUtilities._CACHE.get_checked_state(event.source)
-            AXObject.clear_cache(event.source, False, "Deriving the tri-state checked value.")
+            AXObject.clear_cache(
+                event.source, recursive=False, reason="Deriving the tri-state checked value."
+            )
             new_value = EventUtilities._get_checked_state(event.source)
             EventUtilities._CACHE.set_checked_state(event.source, new_value)
             if old_value == new_value:
-                debug.print_message(debug.LEVEL_INFO, matches_msg, True)
+                debug.print_message(debug.LEVEL_INFO, matches_msg, timestamp=True)
                 return False
             return True
 
@@ -1131,10 +1133,10 @@ class EventUtilities:
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_CHECKED,
             event.source,
-            new_state,
+            state=new_state,
         )
         if old_state == new_state:
-            debug.print_message(debug.LEVEL_INFO, matches_msg, True)
+            debug.print_message(debug.LEVEL_INFO, matches_msg, timestamp=True)
             return False
 
         return True
@@ -1145,14 +1147,14 @@ class EventUtilities:
 
         if not isinstance(event.any_data, str):
             msg = "EVENT UTILITIES: The any_data is not a string."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         old_description = EventUtilities._CACHE.get_description(event.source)
         new_description = event.any_data
         if old_description == new_description:
             msg = "EVENT UTILITIES: The new description matches the old description."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if EventUtilities._strings_are_redundant(old_description, new_description):
@@ -1163,13 +1165,13 @@ class EventUtilities:
                 old_description,
                 "').",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_description(event.source, new_description)
         if not new_description:
             msg = "EVENT UTILITIES: The description is empty."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         return True
@@ -1183,24 +1185,24 @@ class EventUtilities:
 
         if not AXUtilitiesState.is_showing(event.source):
             msg = "EVENT UTILITIES: The event source is not showing."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         manager = focus_manager.get_manager()
         focus = manager.get_locus_of_focus()
         if event.source != focus and not AXUtilitiesObject.is_ancestor(focus, event.source):
             msg = "EVENT UTILITIES: The event is not from the locus of focus or ancestor."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         window = manager.get_active_window()
         if event.source != window and event.any_data == AXObject.get_name(window):
             msg = "EVENT UTILITIES: The new description matches the active window's name."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1215,30 +1217,30 @@ class EventUtilities:
         new_state = AXUtilitiesState.is_expanded(event.source, states)
         if old_state == new_state:
             msg = "EVENT UTILITIES: The new state matches the old state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_EXPANDED,
             event.source,
-            new_state,
+            state=new_state,
         )
         focus = focus_manager.get_manager().get_locus_of_focus()
         if event.source == focus:
             msg = "EVENT UTILITIES: Event is presentable, from the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if not event.detail1 and not AXUtilitiesObject.is_ancestor(focus, event.source):
             msg = "EVENT UTILITIES: Event is not from the locus of focus or ancestor."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         role = AXObject.get_role(event.source)
         if not AXUtilitiesState.is_showing(event.source, states):
             if not AXUtilitiesState.is_visible(event.source, states):
                 msg = "EVENT UTILITIES: The event source is hidden."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             if AXUtilitiesRole.is_table_cell(event.source, role):
                 parent = AXObject.get_parent(event.source)
@@ -1246,14 +1248,14 @@ class EventUtilities:
                     parent
                 ) and not AXUtilitiesState.is_showing_or_visible(parent):
                     msg = "EVENT UTILITIES: The tree is hidden."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     return False
 
         if AXUtilitiesRole.is_table_row(event.source, role) or AXUtilitiesRole.is_list_box(
             event.source, role
         ):
             msg = "EVENT UTILITIES: Event is presentable based on role."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         is_button = AXUtilitiesRole.is_button(event.source, role)
@@ -1263,17 +1265,17 @@ class EventUtilities:
             or AXUtilitiesRole.is_menu_item_of_any_kind(event.source, role)
         ) and AXUtilitiesRole.is_menu_related(focus):
             msg = "EVENT UTILITIES: Ignoring expansion after focus moved into a menu."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if is_button or AXUtilitiesRole.is_combo_box(event.source, role):
             if not AXUtilitiesState.is_focused(event.source, states):
                 msg = "EVENT UTILITIES: Only presentable for this role if focused."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1293,29 +1295,29 @@ class EventUtilities:
         new_state = AXUtilitiesState.is_indeterminate(event.source)
         if old_state == new_state:
             msg = "EVENT UTILITIES: The new state matches the old state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_INDETERMINATE,
             event.source,
-            new_state,
+            state=new_state,
         )
 
         # If this state is cleared, the new state will become checked or unchecked
         # and we should get object:state-changed:checked events for those cases.
         if not new_state:
             msg = "EVENT UTILITIES: The new state should be presented as a checked-change."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if event.source != focus_manager.get_manager().get_locus_of_focus():
             msg = "EVENT UTILITIES: The event is not from the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1329,21 +1331,21 @@ class EventUtilities:
         new_state = AXUtilitiesState.is_invalid_entry(event.source)
         if old_state == new_state:
             msg = "EVENT UTILITIES: The new state matches the old state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
             event.source,
-            new_state,
+            state=new_state,
         )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
             msg = "EVENT UTILITIES: The event is not from the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1352,7 +1354,7 @@ class EventUtilities:
 
         if event.source != focus_manager.get_manager().get_active_window():
             msg = "EVENT UTILITIES: Event is for frame other than the active window."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         # Example: Typing the subject in an email client causing the window name to change.
@@ -1363,7 +1365,7 @@ class EventUtilities:
             and AXText.get_all_text(focus) in event.any_data
         ):
             msg = "EVENT UTILITIES: Event is redundant notification for the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilitiesRole.is_terminal(focus):
@@ -1376,11 +1378,11 @@ class EventUtilities:
                     text,
                     "').",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1389,12 +1391,12 @@ class EventUtilities:
 
         if EventUtilities._CACHE.is_ignoring_name_changes_for(event.source):
             msg = "EVENT UTILITIES: Ignoring name change for this source."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not isinstance(event.any_data, str):
             msg = "EVENT UTILITIES: The any_data is not a string."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         old_name = EventUtilities._CACHE.get_name(event.source)
@@ -1404,12 +1406,12 @@ class EventUtilities:
         new_name = event.any_data
         if old_name == new_name:
             msg = "EVENT UTILITIES: The new name matches the old name."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilitiesRole.is_combo_box(event.source):
             msg = "EVENT UTILITIES: The source is a combo box."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif EventUtilities._strings_are_redundant(old_name, new_name):
             tokens = [
                 "EVENT UTILITIES: The new name ('",
@@ -1418,13 +1420,13 @@ class EventUtilities:
                 old_name,
                 "').",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_name(event.source, new_name)
         if not new_name:
             msg = "EVENT UTILITIES: The name is empty."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         return True
@@ -1438,7 +1440,7 @@ class EventUtilities:
 
         if not AXUtilitiesState.is_showing(event.source):
             msg = "EVENT UTILITIES: The event source is not showing."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             if event.source != focus_manager.get_manager().get_locus_of_focus():
                 return False
 
@@ -1447,7 +1449,7 @@ class EventUtilities:
 
         if event.source != focus_manager.get_manager().get_locus_of_focus():
             msg = "EVENT UTILITIES: The event is not from the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilitiesRole.is_list_item(event.source):
@@ -1455,12 +1457,12 @@ class EventUtilities:
             # download progress. It's super chatty and stomps on the progress bar announcements.
             if AXUtilities.get_progress_bar(event.source) is not None:
                 msg = "EVENT UTILITIES: The list item contains a progress bar."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 EventUtilities._CACHE.ignore_name_changes_for(event.source)
                 return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1474,21 +1476,21 @@ class EventUtilities:
         new_state = AXUtilitiesState.is_pressed(event.source)
         if old_state == new_state:
             msg = "EVENT UTILITIES: The new state matches the old state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_PRESSED,
             event.source,
-            new_state,
+            state=new_state,
         )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
             msg = "EVENT UTILITIES: The event is not from the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1502,21 +1504,21 @@ class EventUtilities:
         new_state = AXUtilitiesState.is_selected(event.source)
         if old_state == new_state:
             msg = "EVENT UTILITIES: The new state matches the old state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         EventUtilities._CACHE.set_state(
             EventUtilities._CACHE.LAST_KNOWN_SELECTED,
             event.source,
-            new_state,
+            state=new_state,
         )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
             msg = "EVENT UTILITIES: The event is not from the locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1528,10 +1530,10 @@ class EventUtilities:
         is_space = mgr.last_event_was_space()
         if is_space:
             # An ignored selection change can invalidate the previous Select All result.
-            AXUtilitiesSelection.set_all_items_selected_state(event.source, False)
+            AXUtilitiesSelection.set_all_items_selected_state(event.source, selected=False)
             if event.source != focus:
                 msg = "EVENT UTILITIES: Selection toggled via space; handled elsewhere."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
         source_states = AXObject.get_state_set(event.source)
@@ -1540,18 +1542,18 @@ class EventUtilities:
             and not mgr.last_event_was_select_all()
             and not (is_space and event.source == focus)
         ):
-            AXUtilitiesSelection.set_all_items_selected_state(event.source, False)
+            AXUtilitiesSelection.set_all_items_selected_state(event.source, selected=False)
             if not AXUtilitiesState.is_focused(event.source, source_states) or (
                 focus is not None and not AXObject.is_dead(focus)
             ):
                 msg = "EVENT UTILITIES: Source manages descendants; handled elsewhere."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
         if AXUtilitiesRole.is_menu(event.source):
             if AXUtilitiesState.is_showing_and_visible(event.source, source_states):
                 msg = "EVENT UTILITIES: Event is presentable: Source is a menu."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
             parent = AXObject.get_parent(event.source)
@@ -1563,7 +1565,7 @@ class EventUtilities:
                     and (parent == focus or AXUtilitiesState.is_focused(parent, parent_states))
                 ):
                     msg = "EVENT UTILITIES: Selection changed in a focused, collapsed combo box."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     return True
 
             # This is a sad workaround for GTK2 menu items with submenus losing their showing state
@@ -1575,11 +1577,11 @@ class EventUtilities:
                     child,
                     "is showing and visible",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
             tokens = ["EVENT UTILITIES: Menu lacks showing + visible:", event.source]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if AXUtilitiesRole.is_combo_box(event.source) and not AXUtilitiesState.is_expanded(
@@ -1594,16 +1596,16 @@ class EventUtilities:
                     "EVENT UTILITIES: Collapsed combo box is unfocused "
                     "and unrelated to the locus of focus."
                 )
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             text_input = AXUtilities.get_text_input(event.source)
             if text_input is not None and AXUtilitiesState.is_focused(text_input):
                 msg = "EVENT UTILITIES: Combo box text input is focused; not a user selection."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             if event.source == focus and mgr.last_event_was_return():
                 msg = "EVENT UTILITIES: Selection change after collapsing combo box."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
         if (
@@ -1613,7 +1615,7 @@ class EventUtilities:
         ):
             if AXUtilitiesRelation.object_is_controlled_by(event.source, focus):
                 msg = "EVENT UTILITIES: Source is autocomplete for focused widget; not presenting."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
         if event.source != focus and not AXUtilitiesState.is_showing_and_visible(
             event.source, source_states
@@ -1621,17 +1623,17 @@ class EventUtilities:
             combobox = AXUtilitiesObject.find_ancestor(event.source, AXUtilitiesRole.is_combo_box)
             if combobox != focus and event.source != AXObject.get_parent(focus):
                 tokens = ["EVENT UTILITIES: Source lacks showing + visible:", event.source]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
         active_window = focus_manager.get_manager().get_active_window()
         if active_window and not AXUtilitiesObject.is_ancestor(event.source, active_window):
             tokens = ["EVENT UTILITIES:", event.source, "is not inside", active_window]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         msg = "EVENT UTILITIES: Event is presentable: Not ruled out by any checks."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1648,7 +1650,7 @@ class EventUtilities:
 
         if old_value == new_value and old_value_text == new_value_text:
             msg = "EVENT UTILITIES: The new value matches the old value."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilitiesRole.is_progress_bar(event.source):
@@ -1657,19 +1659,19 @@ class EventUtilities:
                 and event.source != focus_manager.get_manager().get_locus_of_focus()
             ):
                 msg = "EVENT UTILITIES: The progress bar is hidden."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             if AXUtilitiesComponent.has_no_size(event.source):
                 tokens = ["EVENT UTILITIES:", event.source, "has no size."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
             if AXUtilitiesObject.find_ancestor(event.source, AXUtilitiesRole.is_status_bar):
                 tokens = ["EVENT UTILITIES:", event.source, "is in a status bar."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -1682,30 +1684,30 @@ class EventUtilities:
             or AXUtilitiesRole.is_terminal(event.source)
         ):
             msg = "EVENT UTILITIES: The source is neither editable nor a terminal."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         if focus != event.source and not AXUtilitiesState.is_focused(event.source, source_states):
             msg = "EVENT UTILITIES: The source is neither focused, nor the locus of focus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
             # This can happen in web content where the focus is a contenteditable element and a
             # new child element is created for new or changed text.
             if AXUtilitiesObject.is_ancestor(event.source, focus):
                 msg = "EVENT UTILITIES: The locus of focus is an ancestor of the source."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
             if AXUtilities.is_item_for_editable_combo_box(focus, event.source):
                 msg = "EVENT UTILITIES: The locus of focus is an item of the source."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
             return False
 
         msg = "EVENT UTILITIES: Event is presentable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod

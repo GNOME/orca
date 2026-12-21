@@ -50,6 +50,7 @@ class AXCollection:
         role_match_type: Atspi.CollectionMatchType = Atspi.CollectionMatchType.ALL,
         interfaces: list[str] | None = None,
         interface_match_type: Atspi.CollectionMatchType = Atspi.CollectionMatchType.ALL,
+        *,
         invert: bool = False,
     ) -> Atspi.MatchRule | None:
         """Creates a match rule based on the supplied criteria."""
@@ -92,7 +93,7 @@ class AXCollection:
             )
         except GLib.GError as error:
             tokens = ["AXCollection: Exception in create_match_rule:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return rule
@@ -117,7 +118,7 @@ class AXCollection:
             matches = Atspi.Collection.get_matches(obj, rule, order, 0, True)
         except GLib.GError as error:
             tokens = ["AXCollection: Exception in get_all_matches:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         tokens = [
@@ -127,7 +128,7 @@ class AXCollection:
             round(time.time() - start, 4),
             "s",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return matches
 
     @staticmethod
@@ -148,7 +149,7 @@ class AXCollection:
             matches = Atspi.Collection.get_matches(obj, rule, order, 1, True)
         except GLib.GError as error:
             tokens = ["AXCollection: Exception in get_first_match:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         match = None
@@ -156,5 +157,5 @@ class AXCollection:
             match = matches[0]
 
         tokens = ["AXCollection: found", match, "in", round(time.time() - start, 4), "s"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return match

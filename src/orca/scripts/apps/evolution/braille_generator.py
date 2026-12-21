@@ -58,7 +58,7 @@ class BrailleGenerator(web.BrailleGenerator, braille_generator.BrailleGenerator)
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["EVOLUTION BRAILLE GENERATOR:", func.__name__, ":", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         return wrapper

@@ -199,6 +199,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         attribute: AXTextAttribute,
         presentation_mode: PresentationMode,
         index: int,
+        *,
         include_top_separator: bool = True,
     ) -> Gtk.ListBoxRow:
         """Create a ListBoxRow for a text attribute."""
@@ -505,7 +506,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
                 result,
                 profile,
                 app_name,
-                skip,
+                skip_defaults=skip,
             )
 
         self._has_unsaved_changes = False

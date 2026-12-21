@@ -365,7 +365,9 @@ class KeyboardEvent(InputEvent):
 
     # pylint:disable=too-many-arguments
     # pylint:disable=too-many-positional-arguments
-    def __init__(self, pressed: bool, keycode: int, keysym: int, modifiers: int, text: str) -> None:
+    def __init__(
+        self, *, pressed: bool, keycode: int, keysym: int, modifiers: int, text: str
+    ) -> None:
         """Creates a new InputEvent of type KEYBOARD_EVENT.
 
         Arguments:
@@ -405,7 +407,9 @@ class KeyboardEvent(InputEvent):
         key_name = self.keyval_name
         if self.id == Gdk.KEY_KP_0 and self.modifiers & keybindings.SHIFT_MODIFIER_MASK:
             key_name = "KP_Insert"
-        self._is_orca_modifier = modifier_manager.update_pressed_state(keycode, key_name, pressed)
+        self._is_orca_modifier = modifier_manager.update_pressed_state(
+            keycode, key_name, pressed=pressed
+        )
         if modifier_manager.get_pressed_state():
             self.modifiers |= keybindings.ORCA_MODIFIER_MASK
 
@@ -692,23 +696,23 @@ class KeyboardEvent(InputEvent):
         debug.print_tokens(debug.LEVEL_INFO, ["\n", self])
 
         tokens = ["\nvvvvv PROCESS", self.type.value_name.upper(), ":", data, "vvvvv"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         tokens = ["SCRIPT:", self._script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["WINDOW:", self._window]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["LOCATION:", self._obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._script:
             script = self._script
             command = command_manager.get_manager().get_command_for_event(self)
             if not should_obscure and command is not None:
                 tokens = ["COMMAND:", command.get_name()]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             cmd_manager = command_manager.get_manager()
             modal_handler = cmd_manager.get_modal_handler()
@@ -720,10 +724,10 @@ class KeyboardEvent(InputEvent):
                 )
                 if not can_handle_modal_event:
                     msg = "KEYBOARD EVENT: Skipping user-extension modal handler without command"
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 elif modal_handler.will_handle_event(script, self, command):
                     msg = "KEYBOARD EVENT: Modal handler claimed the event"
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     self._handler = lambda: modal_handler.handle_event(script, self, command)
                     modal_handler_claimed_event = True
 
@@ -747,10 +751,10 @@ class KeyboardEvent(InputEvent):
             GLib.idle_add(self._handle, priority=GLib.PRIORITY_DEFAULT)
 
         tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["^^^^^ PROCESS", self.type.value_name.upper(), ":", data, "^^^^^\n"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
     def _handle(self) -> bool:
         """Handles this event after the keyboard callback returns. Runs only once."""
@@ -758,20 +762,20 @@ class KeyboardEvent(InputEvent):
         start_time = time.time()
         data = f"'{self.keyval_name}' ({self.hw_code})"
         tokens = ["\nvvvvv HANDLE", self.type.value_name.upper(), ":", data, "vvvvv"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         if self._handler:
             try:
                 self._handler()
             except GLib.GError as error:
                 tokens = ["KEYBOARD EVENT: Exception calling handler:", error]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
         tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["^^^^^ HANDLE", self.type.value_name.upper(), ":", data, "^^^^^\n"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         return False
 
@@ -793,44 +797,44 @@ class BrailleEvent(InputEvent):
         braille_key: int = self.event["command"]
         command = command_manager.get_manager().get_command_for_braille_event(braille_key)
         tokens = ["BRAILLE EVENT: Command for braille key", braille_key, "is", command]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return command
 
     def process(self) -> None:
         """Processes this event."""
 
         tokens = ["\nvvvvv PROCESS", self, "vvvvv"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         start_time = time.time()
         self._process()
         tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         tokens = ["^^^^^ PROCESS", self, "^^^^^"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
     def _process(self) -> None:
         if self._script is None:
             tokens = ["BRAILLE EVENT: No active script for", self]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         command = self.get_command()
         if not command:
             tokens = ["BRAILLE EVENT: No command found for", self]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         tokens = ["BRAILLE EVENT: Command is:", command]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         modal_handler = command_manager.get_manager().get_modal_braille_handler()
         if modal_handler is not None and modal_handler.will_handle_braille_event(
             self._script, self, command
         ):
             tokens = ["BRAILLE EVENT: Modal handler claimed the event", self]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             modal_handler.handle_braille_event(self._script, self, command)
             return
 
@@ -900,7 +904,7 @@ class MouseButtonEvent(InputEvent):
             y,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self.x, self.y = x, y
 
 

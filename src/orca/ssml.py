@@ -166,7 +166,7 @@ class SSML(dict[str, str | SSMLCapabilities]):
                 if i >= len(offsets):
                     # This is really not supposed to happen
                     tokens = [i, "th U+E000 does not have corresponding index"]
-                    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 else:
                     ssml += f'<mark name="{offsets[i][0]}:{offsets[i][1]}"/>'
                 i += 1

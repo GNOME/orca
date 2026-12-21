@@ -76,7 +76,9 @@ def has_language_display_names() -> bool:
     return _BabelLocale is not None
 
 
-def get_language_display_name(lang: str, dialect: str = "", in_own_language: bool = False) -> str:
+def get_language_display_name(
+    lang: str, dialect: str = "", *, in_own_language: bool = False
+) -> str:
     """Returns a human-readable display name for a language code."""
 
     if not dialect and "-" in lang:

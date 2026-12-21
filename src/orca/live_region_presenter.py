@@ -182,7 +182,7 @@ class LiveRegionPresenter(Extension):
 
     _SCHEMA = "live-regions"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -255,28 +255,28 @@ class LiveRegionPresenter(Extension):
     def _defer_until_not_busy(self, obj: Atspi.Accessible) -> bool:
         """Returns True if obj's live region is busy, deferring its update until it is not."""
 
-        attrs = AXObject.get_attributes_dict(obj, False)
+        attrs = AXObject.get_attributes_dict(obj, use_cache=False)
         if attrs.get("container-busy") != "true":
             return False
 
         container = AXUtilities.find_ancestor_inclusive(obj, AXUtilities.is_busy)
         if container is None:
             tokens = ["LIVE REGION PRESENTER: Could not find busy container for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if container not in self._deferred_containers:
             self._deferred_containers.append(container)
 
         tokens = ["LIVE REGION PRESENTER: Deferring update until", container, "is not busy"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def _take_deferred_container(self, obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns and forgets the deferred container of obj, if there is one."""
 
         for container in self._deferred_containers:
-            if AXUtilities.is_ancestor(obj, container, True):
+            if AXUtilities.is_ancestor(obj, container, inclusive=True):
                 self._deferred_containers.remove(container)
                 return container
 
@@ -292,11 +292,11 @@ class LiveRegionPresenter(Extension):
         text = self._add_name_to_content(container, AXUtilities.expand_eocs(container))
         if not text:
             tokens = ["LIVE REGION PRESENTER: Could not get deferred update from", container]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["LIVE REGION PRESENTER: Presenting deferred update from", container]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._enqueue_message(text, politeness, container)
         return True
 
@@ -316,7 +316,7 @@ class LiveRegionPresenter(Extension):
         # Check for duplicate and update tracking.
         if message.is_duplicate_of(self._last_presented_message):
             tokens = ["LIVE REGION PRESENTER: Ignoring duplicate message:", text]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         self._last_presented_message = message
@@ -339,17 +339,17 @@ class LiveRegionPresenter(Extension):
         # TODO - JD: Now that we have the "notification" event in AT-SPI, handle that here is well.
         if not event.type.startswith("object:text-changed:insert"):
             tokens = ["LIVE REGION PRESENTER: Ignoring event of type", event.type]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if not self.get_is_enabled():
             msg = "LIVE REGION PRESENTER: Live region presenter is not enabled."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not AXUtilities.is_live_region(event.source):
             msg = "LIVE REGION PRESENTER: Event is not from a live region."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not self.get_present_live_region_from_inactive_tab():
@@ -362,13 +362,13 @@ class LiveRegionPresenter(Extension):
                     "but active document is",
                     active_doc,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
         alert = AXUtilities.find_ancestor(event.source, AXUtilities.is_aria_alert)
         if alert and AXUtilities.get_focused_object(alert) == event.source:
             msg = "LIVE REGION PRESENTER: Focused source will be presented as part of alert"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         return True
@@ -387,7 +387,7 @@ class LiveRegionPresenter(Extension):
                 presentation_manager.get_manager().present_message(message.text)
             else:
                 msg = "INFO: Not presenting message because monitoring is off"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
             self._cache_message(message.text)
 
@@ -396,7 +396,7 @@ class LiveRegionPresenter(Extension):
             self.msg_queue.purge_by_keep_alive()
 
         tokens = ["LIVE REGIONS: messages in queue:", len(self.msg_queue)]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         debug.print_message(debug.LEVEL_INFO, "^^^^^ PRESENT LIVE REGION MESSAGE ^^^^^\n")
         return len(self.msg_queue) > 0
 
@@ -421,7 +421,7 @@ class LiveRegionPresenter(Extension):
             # does not have live markup. In either case, set the override to LivePoliteness.OFF.
             cur_priority = self._politeness_overrides[object_id]
         except KeyError:
-            attrs = AXObject.get_attributes_dict(obj, False)
+            attrs = AXObject.get_attributes_dict(obj, use_cache=False)
             cur_priority = LivePoliteness.OFF.from_string(attrs.get("container-live"))
 
         if cur_priority == LivePoliteness.OFF:
@@ -446,7 +446,7 @@ class LiveRegionPresenter(Extension):
 
         if self._last_presented_message is None:
             msg = "LIVE REGION PRESENTER: No last presented live region message."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not self.get_is_enabled():
@@ -481,7 +481,7 @@ class LiveRegionPresenter(Extension):
             "Current index:",
             self._current_index,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self.msg_cache:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_NO_MESSAGES)
@@ -522,7 +522,7 @@ class LiveRegionPresenter(Extension):
             "Current index:",
             self._current_index,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self.msg_cache:
             presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_NO_MESSAGES)
@@ -557,7 +557,7 @@ class LiveRegionPresenter(Extension):
     def get_is_enabled(self) -> bool:
         """Returns whether live region support is enabled."""
 
-        return self._get_setting(LiveRegionSettings.KEY_ENABLED, True)
+        return self._get_setting(LiveRegionSettings.KEY_ENABLED, default=True)
 
     def set_is_enabled(self, value: bool) -> bool:
         """Sets whether live region support is enabled."""
@@ -566,7 +566,7 @@ class LiveRegionPresenter(Extension):
             return True
 
         tokens = ["LIVE REGION PRESENTER: Setting enabled to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, LiveRegionSettings.KEY_ENABLED, value
         )
@@ -583,7 +583,7 @@ class LiveRegionPresenter(Extension):
     def get_present_live_region_from_inactive_tab(self) -> bool:
         """Returns whether live region messages are presented from inactive tabs."""
 
-        return self._get_setting(LiveRegionSettings.KEY_PRESENT_FROM_INACTIVE_TAB, False)
+        return self._get_setting(LiveRegionSettings.KEY_PRESENT_FROM_INACTIVE_TAB, default=False)
 
     def set_present_live_region_from_inactive_tab(self, value: bool) -> bool:
         """Sets whether live region messages are presented from inactive tabs."""
@@ -592,7 +592,7 @@ class LiveRegionPresenter(Extension):
             return True
 
         tokens = ["LIVE REGION PRESENTER: Setting presentLiveRegionFromInactiveTab to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             LiveRegionSettings.KEY_PRESENT_FROM_INACTIVE_TAB,
@@ -655,12 +655,12 @@ class LiveRegionPresenter(Extension):
 
     def _find_container(self, obj: Atspi.Accessible) -> Atspi.Accessible | None:
         def is_container(x: Atspi.Accessible) -> bool:
-            attrs = AXObject.get_attributes_dict(x, False)
+            attrs = AXObject.get_attributes_dict(x, use_cache=False)
             return bool(attrs.get("atomic"))
 
         container = AXUtilities.find_ancestor_inclusive(obj, is_container)
         tokens = ["LIVE REGION PRESENTER: Container for", obj, "is", container]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return container
 
     def _get_message(self, event: Atspi.Event) -> str | None:
@@ -669,7 +669,7 @@ class LiveRegionPresenter(Extension):
         if script_manager.get_manager().get_active_script() is None:
             return None
 
-        attrs = AXObject.get_attributes_dict(event.source, False)
+        attrs = AXObject.get_attributes_dict(event.source, use_cache=False)
         if attrs.get("container-atomic") != "true":
             if "\ufffc" not in event.any_data:
                 content = event.any_data
@@ -716,13 +716,13 @@ class LiveRegionPresenter(Extension):
         if object_id in self._politeness_overrides:
             return self._politeness_overrides[object_id]
 
-        attrs = AXObject.get_attributes_dict(obj, False)
+        attrs = AXObject.get_attributes_dict(obj, use_cache=False)
         return LivePoliteness.OFF.from_string(attrs.get("container-live"))
 
     def _get_object_id(self, obj: Atspi.Accessible) -> int:
         """Returns the HTML 'id' or a path to the object is an HTML id is unavailable."""
 
-        attrs = AXObject.get_attributes_dict(obj, False)
+        attrs = AXObject.get_attributes_dict(obj, use_cache=False)
         return hash(attrs.get("id") or obj)
 
 

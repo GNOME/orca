@@ -90,17 +90,17 @@ class AXUtilitiesDebugging:
     def as_string(obj: object) -> str:
         """Turns obj into a human-consumable string."""
 
-        return AXUtilitiesDebugging._as_string(obj, False)
+        return AXUtilitiesDebugging._as_string(obj, format_strings=False)
 
     @staticmethod
-    def _as_string(obj: object, format_strings: bool) -> str:
+    def _as_string(obj: object, *, format_strings: bool) -> str:
         """Turns obj into a human-consumable string, optionally formatting string values."""
 
         if isinstance(obj, Atspi.Accessible):
             string = AXUtilitiesDebugging._accessible_as_string(obj)
 
         elif isinstance(obj, Atspi.Event):
-            any_data = AXUtilitiesDebugging._as_string(obj.any_data, True)
+            any_data = AXUtilitiesDebugging._as_string(obj.any_data, format_strings=True)
             string = (
                 f"{obj.type} for {AXUtilitiesDebugging.as_string(obj.source)} in "
                 f"{AXUtilitiesApplication.application_as_string(obj.source)} "
@@ -127,12 +127,15 @@ class AXUtilitiesDebugging:
             string = f"{module_name}.{obj.function}:{obj.lineno}"
 
         elif isinstance(obj, (list, set, tuple)):
-            values = (AXUtilitiesDebugging._as_string(value, format_strings) for value in obj)
+            values = (
+                AXUtilitiesDebugging._as_string(value, format_strings=format_strings)
+                for value in obj
+            )
             string = f"[{', '.join(values)}]"
 
         elif isinstance(obj, dict):
             stringified = {
-                key: AXUtilitiesDebugging._as_string(value, format_strings)
+                key: AXUtilitiesDebugging._as_string(value, format_strings=format_strings)
                 for key, value in obj.items()
             }
             formatter = pprint.PrettyPrinter(width=150)
@@ -267,6 +270,7 @@ class AXUtilitiesDebugging:
     def object_details_as_string(
         obj: Atspi.Accessible,
         indent: str = "",
+        *,
         include_app: bool = True,
     ) -> str:
         """Returns a string, suitable for printing, that describes details about obj."""
@@ -310,8 +314,12 @@ class AXUtilitiesDebugging:
         if event.type.startswith("mouse:"):
             return ""
 
-        source = AXUtilitiesDebugging.object_details_as_string(event.source, indent, True)
-        any_data = AXUtilitiesDebugging.object_details_as_string(event.any_data, indent, False)
+        source = AXUtilitiesDebugging.object_details_as_string(
+            event.source, indent, include_app=True
+        )
+        any_data = AXUtilitiesDebugging.object_details_as_string(
+            event.any_data, indent, include_app=False
+        )
         string = f"EVENT SOURCE:\n{source}\n"
         if any_data:
             string += f"\nEVENT ANY DATA:\n{any_data}\n"

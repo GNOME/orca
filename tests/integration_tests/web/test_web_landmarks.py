@@ -533,3 +533,25 @@ def test_where_am_i_on_link(web_landmarks: BrowserSession) -> None:
     spoken, brailled = _where_am_i(session)
     assert spoken == ["https link Home", "different site"]
     assert brailled[-1] == helpers.BrailleLine(1, "Home", "Home", "\xc0" * 4)
+
+
+@pytest.mark.native_app
+def test_present_link(web_landmarks: BrowserSession) -> None:
+    """Reports when there is no link, then describes the Home link after Tab."""
+
+    session = web_landmarks
+    helpers.reset_web_state(session)
+    key, modifiers = session.orca.available_keybindings()[0]
+    with session.orca.bound_command("whereAmILinkHandler", key, modifiers):
+        session.orca.press_bound_key(key)
+        message = "Not on a link."
+        assert helpers.capture(session) == (
+            [message],
+            [helpers.BrailleLine(0, message, message, "\x00" * len(message))],
+        )
+        helpers.tab_and_swallow_presentation(session)
+        session.orca.press_bound_key(key)
+        assert helpers.capture(session) == (
+            ["https link Home", "different site"],
+            [helpers.BrailleLine(1, "Home", "Home", "\xc0" * 4)],
+        )

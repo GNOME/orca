@@ -87,7 +87,7 @@ class _AXObjectCache:
             return None
         return self._known_dead.get(key, None)
 
-    def set_dead_status(self, obj: Atspi.Accessible, is_dead: bool) -> None:
+    def set_dead_status(self, obj: Atspi.Accessible, *, is_dead: bool) -> None:
         """Stores the result of a deadness probe."""
 
         if self._known_dead is not None:
@@ -130,7 +130,7 @@ class _AXObjectCache:
             return None
         return self._supported_interfaces.get((ax_cache_manager.get_object_key(obj), name), None)
 
-    def set_interface_support(self, obj: Atspi.Accessible, name: str, supported: bool) -> None:
+    def set_interface_support(self, obj: Atspi.Accessible, name: str, *, supported: bool) -> None:
         """Stores interface support."""
 
         if self._supported_interfaces is not None:
@@ -182,7 +182,7 @@ class AXObject:
             name = Atspi.Accessible.get_toolkit_name(app) or ""
         except GLib.GError as error:
             tokens = ["AXObject: Exception calling _get_toolkit_name_on", app, ":", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         return name.lower()
@@ -201,7 +201,7 @@ class AXObject:
             and AXObject.get_toolkit_name(obj) == "gecko"
         ):
             tokens = ["AXObject:", obj, "is bogus. See mozilla bug 1879750."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
             return True
 
         return False
@@ -232,7 +232,7 @@ class AXObject:
 
         if not AXObject._can_reach_application(obj):
             tokens = ["AXObject:", obj, "has broken ancestry. See qt bug 130116."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -255,7 +255,7 @@ class AXObject:
 
         if not AXObject._can_reach_application(obj):
             tokens = ["AXObject:", obj, "has broken ancestry."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -271,7 +271,7 @@ class AXObject:
             obj_key = ax_cache_manager.get_object_key(obj)
         except RuntimeError as error:
             tokens = ["AXObject: Cannot create cache key for invalid object:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
         if AXObject._CACHE.get_dead_status_for_key(obj_key):
             return False
@@ -307,7 +307,7 @@ class AXObject:
         if role == Atspi.Role.INVALID:
             return False
 
-        AXObject._set_known_dead_status(obj, False)
+        AXObject._set_known_dead_status(obj, is_dead=False)
         return True
 
     @staticmethod
@@ -321,13 +321,13 @@ class AXObject:
         app_hung_ts = AXObject._CACHE.get_hung_timestamp(app)
         if obj_hung_ts is not None and app is not None and app_hung_ts is None:
             tokens = ["AXObject: Marking", app, "as hung due to hung source"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             AXObject._CACHE.mark_hung(app, obj_hung_ts)
             app_hung_ts = AXObject._CACHE.get_hung_timestamp(app)
         return obj_hung_ts is not None or app_hung_ts is not None
 
     @staticmethod
-    def _set_known_dead_status(obj: Atspi.Accessible, is_dead: bool) -> None:
+    def _set_known_dead_status(obj: Atspi.Accessible, *, is_dead: bool) -> None:
         """Updates the known-dead status of obj"""
 
         if obj is None:
@@ -337,15 +337,15 @@ class AXObject:
         if current_status == is_dead:
             return
 
-        AXObject._CACHE.set_dead_status(obj, is_dead)
+        AXObject._CACHE.set_dead_status(obj, is_dead=is_dead)
         if is_dead:
             msg = "AXObject: Adding to known dead objects"
-            debug.print_message(debug.LEVEL_INFO, msg, True, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True, stack=True)
             return
 
         if current_status:
             tokens = ["AXObject: Removing", obj, "from known-dead objects"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     @staticmethod
     def handle_error(obj: Atspi.Accessible, error: Exception, tokens: Sequence[object]) -> None:
@@ -359,21 +359,25 @@ class AXObject:
 
         error_string = str(error)
         if "Object does not exist at path" in error_string:
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         elif "The application no longer exists" in error_string:
-            debug.print_tokens(debug.LEVEL_INFO, without_the_error("app no longer exists"), True)
+            debug.print_tokens(
+                debug.LEVEL_INFO, without_the_error("app no longer exists"), timestamp=True
+            )
         elif "The process appears to be hung" in error_string:
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             AXObject._CACHE.mark_hung(obj)
             return
         elif re.search(r"accessible/\d+ does not exist", error_string):
-            debug.print_tokens(debug.LEVEL_INFO, without_the_error("object no longer exists"), True)
+            debug.print_tokens(
+                debug.LEVEL_INFO, without_the_error("object no longer exists"), timestamp=True
+            )
         else:
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         if AXObject._CACHE.get_dead_status(obj) is False:
-            AXObject._set_known_dead_status(obj, True)
+            AXObject._set_known_dead_status(obj, is_dead=True)
 
     @staticmethod
     def _supports_interface(obj: Atspi.Accessible, getter: Callable[..., object]) -> bool:
@@ -395,7 +399,7 @@ class AXObject:
             return False
 
         result = iface is not None
-        AXObject._CACHE.set_interface_support(obj, name, result)
+        AXObject._CACHE.set_interface_support(obj, name, supported=result)
         return result
 
     @staticmethod
@@ -438,7 +442,7 @@ class AXObject:
             )
         except GLib.GError as error:
             tokens = ["AXObject: Exception creating match rule:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return bool(
@@ -456,7 +460,7 @@ class AXObject:
             app = Atspi.Accessible.get_application(obj)
         except GLib.GError as error:
             tokens = ["AXObject: Exception in supports_collection:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         try:
@@ -473,7 +477,7 @@ class AXObject:
             result = True
         elif AXObject._has_document_spreadsheet(obj):
             msg = "AXObject: Treating soffice as not supporting collection due to spreadsheet."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             result = False
         else:
             result = True
@@ -598,7 +602,7 @@ class AXObject:
 
         if parent == obj:
             tokens = ["AXObject:", obj, "claims to be its own parent"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if parent is None and AXObject.get_role(obj) not in [
@@ -606,7 +610,7 @@ class AXObject:
             Atspi.Role.DESKTOP_FRAME,
         ]:
             tokens = ["AXObject:", obj, "claims to have no parent"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return parent
 
@@ -638,7 +642,7 @@ class AXObject:
                 n_children,
                 "children",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             # This performs our check and includes any errors.
             AXObject.get_active_descendant_checked(parent, obj)
@@ -677,7 +681,7 @@ class AXObject:
 
         if child == obj:
             tokens = ["AXObject:", obj, "claims to be its own child"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return child
@@ -700,7 +704,7 @@ class AXObject:
         parent = AXObject.get_parent(child)
         if obj != parent:
             tokens = ["AXObject:", obj, "claims", child, "as child; child's parent is", parent]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return child
 
@@ -733,7 +737,7 @@ class AXObject:
                 "; not reported child",
                 reported_child,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return real_child
 
@@ -751,11 +755,11 @@ class AXObject:
             AXObject.handle_error(obj, error, tokens)
             return Atspi.Role.INVALID
 
-        AXObject._set_known_dead_status(obj, False)
+        AXObject._set_known_dead_status(obj, is_dead=False)
         return role
 
     @staticmethod
-    def get_role_name(obj: Atspi.Accessible, localized: bool = False) -> str:
+    def get_role_name(obj: Atspi.Accessible, *, localized: bool = False) -> str:
         """Returns the accessible role name of obj"""
 
         if not AXObject.is_valid(obj):
@@ -774,7 +778,7 @@ class AXObject:
         return role_name
 
     @staticmethod
-    def get_role_description(obj: Atspi.Accessible, is_braille: bool = False) -> str:
+    def get_role_description(obj: Atspi.Accessible, *, is_braille: bool = False) -> str:
         """Returns the accessible role description of obj"""
 
         if not AXObject.is_valid(obj):
@@ -800,7 +804,7 @@ class AXObject:
             AXObject.handle_error(obj, error, tokens)
             return ""
 
-        AXObject._set_known_dead_status(obj, False)
+        AXObject._set_known_dead_status(obj, is_dead=False)
         return result
 
     @staticmethod
@@ -817,7 +821,7 @@ class AXObject:
             AXObject.handle_error(obj, error, tokens)
             return ""
 
-        AXObject._set_known_dead_status(obj, False)
+        AXObject._set_known_dead_status(obj, is_dead=False)
         return name
 
     @staticmethod
@@ -925,13 +929,13 @@ class AXObject:
         child_count = AXObject.get_child_count(obj)
         if child_count > 500:
             tokens = ["AXObject:", obj, "has more than 500 children"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         for index in range(child_count):
             child = AXObject.get_child(obj, index, child_count)
             if child is None and not AXObject.is_valid(obj):
                 tokens = ["AXObject:", obj, "is no longer valid"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return
 
             if child is not None and (pred is None or pred(child)):
@@ -955,7 +959,7 @@ class AXObject:
         sibling = AXObject.get_child(parent, index - 1)
         if sibling == obj:
             tokens = ["AXObject:", obj, "claims to be its own sibling"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return sibling
@@ -978,7 +982,7 @@ class AXObject:
         sibling = AXObject.get_child(parent, index + 1)
         if sibling == obj:
             tokens = ["AXObject:", obj, "claims to be its own sibling"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return sibling
@@ -1015,10 +1019,10 @@ class AXObject:
 
         if state_set is None:
             tokens = ["AXObject: get_state_set failed for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return Atspi.StateSet()
 
-        AXObject._set_known_dead_status(obj, False)
+        AXObject._set_known_dead_status(obj, is_dead=False)
         return state_set
 
     @staticmethod
@@ -1038,7 +1042,7 @@ class AXObject:
         return AXObject.get_state_set(obj).contains(state)
 
     @staticmethod
-    def clear_cache(obj: Atspi.Accessible, recursive: bool = False, reason: str = "") -> None:
+    def clear_cache(obj: Atspi.Accessible, *, recursive: bool = False, reason: str = "") -> None:
         """Clears the Atspi cached information associated with obj"""
 
         if obj is None:
@@ -1047,14 +1051,14 @@ class AXObject:
         tokens = ["AXObject: Clearing AT-SPI cache on", obj, "Recursive: ", recursive, "."]
         if reason:
             tokens.extend([" Reason:", reason])
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not recursive:
             try:
                 Atspi.Accessible.clear_cache_single(obj)
             except GLib.GError as error:
                 tokens = ["AXObject: Exception in clear_cache_single:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         try:
@@ -1098,11 +1102,11 @@ class AXObject:
             AXObject.handle_error(obj, error, tokens)
             return True
 
-        AXObject._set_known_dead_status(obj, False)
+        AXObject._set_known_dead_status(obj, is_dead=False)
         return False
 
     @staticmethod
-    def get_attributes_dict(obj: Atspi.Accessible, use_cache: bool = True) -> dict[str, str]:
+    def get_attributes_dict(obj: Atspi.Accessible, *, use_cache: bool = True) -> dict[str, str]:
         """Returns the object attributes of obj as a dictionary."""
 
         if not AXObject.is_valid(obj):
@@ -1133,13 +1137,13 @@ class AXObject:
         return attributes
 
     @staticmethod
-    def get_attribute(obj: Atspi.Accessible, attribute_name: str, use_cache: bool = True) -> str:
+    def get_attribute(obj: Atspi.Accessible, attribute_name: str, *, use_cache: bool = True) -> str:
         """Returns the value of the specified attribute as a string."""
 
         if not AXObject.is_valid(obj):
             return ""
 
-        attributes = AXObject.get_attributes_dict(obj, use_cache)
+        attributes = AXObject.get_attributes_dict(obj, use_cache=use_cache)
         return attributes.get(attribute_name, "")
 
     @staticmethod
@@ -1176,6 +1180,6 @@ class AXObject:
 
         if result and not AXObject.has_state(obj, Atspi.StateType.FOCUSED):
             tokens = ["AXObject:", obj, "lacks focused state after focus grab"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result

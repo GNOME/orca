@@ -82,17 +82,19 @@ class ScreenReaderManager(Extension):
 
         if self._is_shutting_down:
             msg = "SCREEN READER MANAGER: Shutdown already in progress"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         self._is_shutting_down = True
 
         def _timeout(_signum: int | None = None, _frame: FrameType | None = None) -> None:
             msg = "TIMEOUT: something has hung. Aborting."
-            debug.print_message(debug.LEVEL_SEVERE, msg, True)
+            debug.print_message(debug.LEVEL_SEVERE, msg, timestamp=True)
             os.kill(os.getpid(), signal.SIGKILL)
 
-        debug.print_message(debug.LEVEL_INFO, "SCREEN READER MANAGER: Shutting down", True)
+        debug.print_message(
+            debug.LEVEL_INFO, "SCREEN READER MANAGER: Shutting down", timestamp=True
+        )
         signal.signal(signal.SIGALRM, _timeout)
         signal.alarm(5)
 
@@ -108,7 +110,9 @@ class ScreenReaderManager(Extension):
         # events. Then let the script manager unregister script event listeners as well
         # as key grabs. Finally deactivate the event manager and the device
         # manager, which will cause the Atspi.Device to be set to None.
-        event_manager.get_manager().pause_queuing(True, True, "Shutting down.")
+        event_manager.get_manager().pause_queuing(
+            pause=True, clear_queue=True, reason="Shutting down."
+        )
         script_manager.get_manager().deactivate()
         event_manager.get_manager().deactivate()
 
@@ -120,10 +124,14 @@ class ScreenReaderManager(Extension):
         systemd.get_manager().notify_stopping()
         signal.alarm(0)
         debug.print_message(
-            debug.LEVEL_INFO, "SCREEN READER MANAGER: Quitting Atspi main event loop", True
+            debug.LEVEL_INFO,
+            "SCREEN READER MANAGER: Quitting Atspi main event loop",
+            timestamp=True,
         )
         Atspi.event_quit()  # pylint: disable=no-value-for-parameter
-        debug.print_message(debug.LEVEL_INFO, "SCREEN READER MANAGER: Shutdown complete", True)
+        debug.print_message(
+            debug.LEVEL_INFO, "SCREEN READER MANAGER: Shutdown complete", timestamp=True
+        )
         debug.shutdown()
         return True
 

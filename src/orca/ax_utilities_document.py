@@ -65,7 +65,7 @@ class AXUtilitiesDocument:
                     document,
                     selection,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
 
             string = AXUtilitiesHypertext.expand_eocs_in_range(
@@ -86,13 +86,14 @@ class AXUtilitiesDocument:
             len(strings),
             "selected text range(s).",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True, strings
 
     @staticmethod
     def get_document_text_selection_endpoints(
         document: Atspi.Accessible | None,
         root: Atspi.Accessible,
+        *,
         search_text_objects: bool = True,
         ranges: list[tuple[int, int]] | None = None,
     ) -> tuple[
@@ -109,11 +110,11 @@ class AXUtilitiesDocument:
 
         if not search_text_objects:
             msg = "AXUtilitiesDocument: Not searching text objects for selection boundaries."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return (None, -1), (None, -1)
 
         msg = "AXUtilitiesDocument: Getting text selection boundaries from text objects."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         start, end = AXUtilitiesText.get_text_selection_endpoints(root, ranges)
         if end[0] is not None:
             end = end[0], end[1] + 1
@@ -157,7 +158,7 @@ class AXUtilitiesDocument:
             start,
             end,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return success, (start, end)
 
     @staticmethod
@@ -183,7 +184,7 @@ class AXUtilitiesDocument:
                 anchor_offset,
                 active_obj,
                 active_offset,
-                False,
+                start_is_active=False,
             )
 
         return AXDocument.set_text_selection(
@@ -192,7 +193,7 @@ class AXUtilitiesDocument:
             active_offset,
             anchor_obj,
             anchor_offset,
-            True,
+            start_is_active=True,
         )
 
     @staticmethod
@@ -284,18 +285,26 @@ class AXUtilitiesDocument:
         return result
 
     @staticmethod
-    def get_document_summary(document: Atspi.Accessible, only_if_found: bool = True) -> str:
+    def get_document_summary(document: Atspi.Accessible, *, only_if_found: bool = True) -> str:
         """Returns a string summarizing the document's structure and objects of interest."""
 
         result = []
         counts = AXUtilitiesDocument._get_object_counts(document)
-        result.append(messages.landmark_count(counts.get("landmarks", 0), only_if_found))
-        result.append(messages.heading_count(counts.get("headings", 0), only_if_found))
-        result.append(messages.form_count(counts.get("forms", 0), only_if_found))
-        result.append(messages.table_count(counts.get("tables", 0), only_if_found))
-        result.append(messages.visited_link_count(counts.get("visited_links", 0), only_if_found))
         result.append(
-            messages.unvisited_link_count(counts.get("unvisited_links", 0), only_if_found),
+            messages.landmark_count(counts.get("landmarks", 0), only_if_found=only_if_found)
+        )
+        result.append(
+            messages.heading_count(counts.get("headings", 0), only_if_found=only_if_found)
+        )
+        result.append(messages.form_count(counts.get("forms", 0), only_if_found=only_if_found))
+        result.append(messages.table_count(counts.get("tables", 0), only_if_found=only_if_found))
+        result.append(
+            messages.visited_link_count(counts.get("visited_links", 0), only_if_found=only_if_found)
+        )
+        result.append(
+            messages.unvisited_link_count(
+                counts.get("unvisited_links", 0), only_if_found=only_if_found
+            ),
         )
         result = list(filter(lambda x: x, result))
         if not result:

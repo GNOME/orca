@@ -193,7 +193,7 @@ class FlatReviewFinder(Extension):
             presenter.present_find_result(script, context)
 
     def _find_in_zone(
-        self, context: Context, pattern: re.Pattern[str], backwards: bool, from_end: bool
+        self, context: Context, pattern: re.Pattern[str], *, backwards: bool, from_end: bool
     ) -> bool:
         """Moves to the word containing the start of a match, including a phrase."""
 
@@ -235,7 +235,7 @@ class FlatReviewFinder(Extension):
         move = context.go_previous_zone if backwards else context.go_next_zone
         wrapped = False
         from_end = False
-        while not self._find_in_zone(context, pattern, backwards, from_end):
+        while not self._find_in_zone(context, pattern, backwards=backwards, from_end=from_end):
             if move():
                 from_end = backwards
                 continue
@@ -257,7 +257,7 @@ class FlatReviewFinder(Extension):
         tokens = ["FLAT REVIEW FINDER: Searching for", query]
         if self._match:
             tokens += [". Last match:", self._match]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         flags = re.UNICODE
         if not query.case_sensitive:

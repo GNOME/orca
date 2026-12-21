@@ -51,7 +51,7 @@ class RemoteControllerBridge:
     """Handles requests from the D-Bus remote controller."""
 
     def run_command(
-        self, method: Callable[..., _T], arguments: dict[str, object], is_testing: bool
+        self, method: Callable[..., _T], arguments: dict[str, object], *, is_testing: bool
     ) -> _T:
         """Runs method with the active script and a remote controller event."""
 
@@ -101,7 +101,7 @@ class RemoteControllerBridge:
 
         presentation_manager.get_manager().speak_message(message)
 
-    def display_message(self, message: str, persistent: bool) -> None:
+    def display_message(self, message: str, *, persistent: bool) -> None:
         """Displays message in braille."""
 
         presentation_manager.get_manager().display_message(message, persistent=persistent)
@@ -111,7 +111,7 @@ class RemoteControllerBridge:
 
         presentation_manager.get_manager().present_pretranslated_braille(cells)
 
-    def play_sound_file(self, path: str, interrupt: bool, volume: float) -> bool:
+    def play_sound_file(self, path: str, *, interrupt: bool, volume: float) -> bool:
         """Plays the sound file at path."""
 
         return presentation_manager.get_manager().play_sound_file(
@@ -121,7 +121,7 @@ class RemoteControllerBridge:
         )
 
     def play_tone(
-        self, duration: float, frequency: int, volume: float, wave: str, interrupt: bool
+        self, duration: float, frequency: int, volume: float, wave: str, *, interrupt: bool
     ) -> bool:
         """Plays a tone."""
 

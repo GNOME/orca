@@ -101,11 +101,11 @@ class SpeechServer(speechserver.SpeechServer):
         ] = {}
         if not _SPEECHD_AVAILABLE:
             msg = "ERROR: Speech Dispatcher is not available"
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return
         if not _SPEECHD_VERSION_OK:
             msg = "ERROR: Speech Dispatcher version 0.6.2 or later is required."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return
         # The following constants must be initialized in runtime since they
         # depend on the speechd module being available.
@@ -133,7 +133,7 @@ class SpeechServer(speechserver.SpeechServer):
         except Exception:
             debug.print_exception(debug.LEVEL_WARNING)
             msg = "ERROR: Speech Dispatcher service failed to connect"
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
         else:
             SpeechServer._active_servers[server_id] = self
 
@@ -143,7 +143,7 @@ class SpeechServer(speechserver.SpeechServer):
             self._client = client = speechd.SSIPClient("Orca", component=self._id)
         except (speechd.SSIPCommunicationError, speechd.SpawnError) as error:
             tokens = ["ERROR: Failed to connect to Speech Dispatcher:", error]
-            debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+            debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
             self._client = None
             systemd.get_manager().set_status("Speech", f"not connected ({error})")
             return
@@ -186,13 +186,13 @@ class SpeechServer(speechserver.SpeechServer):
             self._client.set_cap_let_recogn(sd_style)
         except speechd.SSIPCommunicationError:
             msg = "SPEECH DISPATCHER: Connection lost. Trying to reconnect."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.reset()
             if self._client is not None:
                 self._client.set_cap_let_recogn(sd_style)
         except Exception as error:
             tokens = ["SPEECH DISPATCHER: set_cap_let_recogn failed:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
     def update_punctuation_level(self, level: PunctuationStyle) -> None:
         """Punctuation level changed, inform this speechServer."""
@@ -213,7 +213,7 @@ class SpeechServer(speechserver.SpeechServer):
             return command(*args, **kwargs)
         except speechd.SSIPCommunicationError:
             msg = "SPEECH DISPATCHER: Connection lost. Trying to reconnect."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.reset()
             if self._client is None:
                 return None
@@ -221,7 +221,7 @@ class SpeechServer(speechserver.SpeechServer):
                 return command(*args, **kwargs)
             except (AttributeError, speechd.SSIPCommandError) as error:
                 tokens = ["SPEECH DISPATCHER: Failed to reconnect:", error]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 return None
         except Exception:
             return None
@@ -311,7 +311,7 @@ class SpeechServer(speechserver.SpeechServer):
             ", language",
             sd_language,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _apply_acss(self, acss: ACSS | None) -> None:
         super()._apply_acss(acss)
@@ -387,7 +387,7 @@ class SpeechServer(speechserver.SpeechServer):
                                 ":",
                                 context.end_offset,
                             ]
-                            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     else:
                         context.current_offset = context.start_offset
                         context.current_end_offset = None
@@ -427,7 +427,7 @@ class SpeechServer(speechserver.SpeechServer):
                         voices = tuple(result)
                 except Exception as error:
                     tokens = ["SPEECH DISPATCHER: list_synthesis_voices failed:", error]
-                    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
         return self._build_voice_families(voices)
 
@@ -446,13 +446,13 @@ class SpeechServer(speechserver.SpeechServer):
                 self._speak(text, acss)
                 return
             tokens = ["SPEECH DISPATCHER: Speaking '", text, "' as char"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._apply_acss(acss)
             if self._client is not None:
                 self._send_command(self._client.char, text)
         else:
             tokens = ["SPEECH DISPATCHER: Speaking '", text, "' as string"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._speak(text, acss)
 
     def say_all(
@@ -484,7 +484,7 @@ class SpeechServer(speechserver.SpeechServer):
                 self._speak(character, acss)
                 return
             tokens = ["SPEECH DISPATCHER: Speaking '", character, "' as char"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if self._client is not None:
                 if cap_style == CapitalizationStyle.SPELL:
                     self._send_command(self._client.set_cap_let_recogn, "spell")
@@ -510,20 +510,20 @@ class SpeechServer(speechserver.SpeechServer):
         # be the same.
         if len(event_string) == 1:
             tokens = ["SPEECH DISPATCHER: Speaking '", event_string, "' as char"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._apply_acss(acss)
             if self._client is not None:
                 self._send_command(self._client.char, event_string)
         else:
             tokens = ["SPEECH DISPATCHER: Speaking '", event_string, "' as string"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.speak(event_string, acss=acss)
 
     def clear_voice_families_cache(self) -> None:
         """Clear the cache for voice family lookups."""
 
         msg = "SPEECH DISPATCHER: Clearing voice families cache"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._voice_families_cache.clear()
 
     def get_voice_families_for_language(
@@ -553,7 +553,7 @@ class SpeechServer(speechserver.SpeechServer):
                 variant,
                 "'",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return self._voice_families_cache[cache_key]
         start = time.time()
         target_language, target_dialect = self._normalized_language_and_dialect(language, dialect)
@@ -571,7 +571,7 @@ class SpeechServer(speechserver.SpeechServer):
             variant,
             "'.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         language_with_dialect = f"{language}-{dialect}" if dialect else language
         try:
@@ -581,7 +581,7 @@ class SpeechServer(speechserver.SpeechServer):
                 len(voices),
                 "entries.",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if not voices:
                 voices = self._client.list_synthesis_voices(language, variant)
                 tokens = [
@@ -589,22 +589,22 @@ class SpeechServer(speechserver.SpeechServer):
                     len(voices),
                     "entries.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         except (AttributeError, ValueError) as error:
             tokens = [
                 "SPEECH DISPATCHER: specifying language and variant failed:",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             try:
                 voices = self._client.list_synthesis_voices()
             except (AttributeError, ValueError, speechd.SSIPCommandError) as error2:
                 tokens = ["SPEECH DISPATCHER: Error listing synthesis voices:", error2]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 return []
         except speechd.SSIPCommandError as error:
             tokens = ["SPEECH DISPATCHER: Error listing synthesis voices:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return []
 
         candidates, fallbacks = self._filter_voices_for_language(
@@ -627,14 +627,14 @@ class SpeechServer(speechserver.SpeechServer):
             round(time.time() - start, 4),
             "s.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not candidates and fallbacks:
             tokens = [
                 "SPEECH DISPATCHER: No direct matches found, using",
                 len(fallbacks),
                 "fallback(s).",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             candidates = fallbacks
 
         self._voice_families_cache[cache_key] = candidates
@@ -689,7 +689,7 @@ class SpeechServer(speechserver.SpeechServer):
             return result.get(timeout=timeout)
         except queue.Empty:
             tokens = [self._LOG_PREFIX, ": Speech server health check timed out"]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
     def set_output_module(self, module_id: str) -> None:
@@ -725,7 +725,7 @@ class SpeechServer(speechserver.SpeechServer):
                 gc.collect()
         except Exception as error:
             tokens = ["SPEECH DISPATCHER: Error during shutdown of server", self._id, ":", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         finally:
             if self._id in SpeechServer._active_servers:
                 del SpeechServer._active_servers[self._id]
@@ -736,7 +736,7 @@ class SpeechServer(speechserver.SpeechServer):
                 "SPEECH DISPATCHER: Resetting server",
                 self._id,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if self._client is not None:
                 self._client.close()
         except Exception as error:
@@ -746,7 +746,7 @@ class SpeechServer(speechserver.SpeechServer):
                 ":",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         finally:
             self.clear_voice_families_cache()
             self._init()
@@ -777,7 +777,7 @@ class SpeechServer(speechserver.SpeechServer):
                 language = self._send_command(self._client.get_language) or ""
         except (AttributeError, speechd.SSIPCommandError) as error:
             tokens = ["SPEECH DISPATCHER: Error getting language:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
         lang_parts = language.partition("-")
         lang = lang_parts[0]
@@ -810,7 +810,7 @@ class SpeechServer(speechserver.SpeechServer):
                 self._current_synthesis_voice = voice_name
             except AttributeError as error:
                 tokens = ["SPEECH DISPATCHER: Synthesis voice not supported:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 self._current_synthesis_voice = None
             except speechd.SSIPCommandError as error:
                 tokens = [
@@ -819,11 +819,11 @@ class SpeechServer(speechserver.SpeechServer):
                     ":",
                     error,
                 ]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
         if language:
             try:
                 self._send_command(self._client.set_language, language)
             except speechd.SSIPCommandError as error:
                 tokens = ["SPEECH DISPATCHER: Error setting language", language, ":", error]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)

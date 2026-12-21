@@ -803,7 +803,7 @@ class TestAXCacheManager:
         owner = Owner()
         test_context.patch_object(manager, "_start_cache_cleanup_thread")
 
-        def assert_unlocked(*_args: object) -> None:
+        def assert_unlocked(*_args: object, **_kwargs: object) -> None:
             assert not _lock_is_held_by_current_thread(manager._lock)
 
         test_context.patch_object(debug, "print_message", side_effect=assert_unlocked)

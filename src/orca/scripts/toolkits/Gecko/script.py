@@ -45,12 +45,12 @@ class Script(web.ToolkitBridge):
         if AXUtilities.is_panel(event.source):
             if focus_manager.get_manager().focus_is_active_window():
                 msg = "GECKO: Ignoring event believed to be noise."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
         if AXUtilities.is_frame(event.source):
             msg = "GECKO: Ignoring event believed to be noise."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super()._on_focused_changed(event)
@@ -65,7 +65,7 @@ class Script(web.ToolkitBridge):
             and not self.utilities.in_document_content(event.source)
         ):
             msg = "GECKO: Setting locus of focus to newly shown menu."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             focus_manager.get_manager().set_focus_on_menu(event, self)
             return True
 

@@ -62,20 +62,20 @@ class Script(default.Script):
 
         if not self.utilities.is_switcher_container(event.source):
             msg = "SWITCHER: Event is not from switcher container"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not self.utilities.is_switcher_selection_change_event_type(event):
             msg = "SWITCHER: Not treating event as selection change."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         msg = "SWITCHER: Treating event as selection change"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         presentation_manager.get_manager().interrupt_presentation()
         focus_manager.get_manager().set_active_window(self.utilities.top_level_object(event.source))
-        focus_manager.get_manager().set_locus_of_focus(event, event.source, False)
+        focus_manager.get_manager().set_locus_of_focus(event, event.source, notify_script=False)
         name = self.utilities.get_selection_name(event.source)
         presenter = presentation_manager.get_manager()
         presenter.speak_accessible_text(event.source, name)
@@ -94,7 +94,7 @@ class Script(default.Script):
 
         if AXUtilities.is_window(new_focus) and not AXObject.get_name(new_focus):
             msg = "SWITCHER: Not presenting newly-focused nameless window."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return super().locus_of_focus_changed(

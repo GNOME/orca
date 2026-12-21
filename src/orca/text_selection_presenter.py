@@ -158,7 +158,7 @@ class TextSelectionPresenter:
                 preceding_child_change_presented = self._handle_basic_change(
                     script,
                     child,
-                    False,
+                    speak_message=False,
                 )
         else:
             changes.append((change_start, change_end, messages.TEXT_UNSELECTED))
@@ -167,7 +167,7 @@ class TextSelectionPresenter:
                 preceding_child_change_presented = self._handle_basic_change(
                     script,
                     child,
-                    False,
+                    speak_message=False,
                 )
         return changes, preceding_child_change_presented
 
@@ -176,6 +176,7 @@ class TextSelectionPresenter:
         script: default.Script,
         obj: Atspi.Accessible,
         changes: list[tuple[int, int, str]],
+        *,
         speak_message: bool,
         preceding_child_change_presented: bool,
     ) -> None:
@@ -204,7 +205,7 @@ class TextSelectionPresenter:
                 "ends with child:",
                 ends_with_child,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             child_processed = False
             message_presented = False
@@ -214,14 +215,14 @@ class TextSelectionPresenter:
                 destination_child_change_presented = self._handle_basic_change(
                     script,
                     child,
-                    speak_message,
+                    speak_message=speak_message,
                 )
                 if destination_child_change_presented:
                     tokens = [
                         "TEXT SELECTION PRESENTER: Suppressing whitespace before changed child",
                         child,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     continue
 
             if len(string) > 5000 and speak_message:
@@ -247,7 +248,7 @@ class TextSelectionPresenter:
                     destination_child_change_presented = self._handle_basic_change(
                         script,
                         child,
-                        speak_message,
+                        speak_message=speak_message,
                     )
                 else:
                     presentation_manager.get_manager().present_object(
@@ -272,6 +273,7 @@ class TextSelectionPresenter:
         self,
         script: default.Script,
         obj: Atspi.Accessible,
+        *,
         speak_message: bool,
     ) -> bool:
         """Handles a selection change in obj."""
@@ -281,7 +283,7 @@ class TextSelectionPresenter:
             or input_event_manager.get_manager().last_event_was_cut()
         ):
             tokens = ["TEXT SELECTION PRESENTER: Ignoring basic change for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         old_string, old_start, old_end = AXUtilities.get_cached_selected_text(obj)
@@ -305,7 +307,7 @@ class TextSelectionPresenter:
             len(new_string),
             "chars)",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if input_event_manager.get_manager().last_event_was_select_all() and new_string:
             if new_string != old_string:
@@ -332,7 +334,7 @@ class TextSelectionPresenter:
             new_end,
         )
         tokens = ["TEXT SELECTION PRESENTER: Computed changes for", obj, changes]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not changes:
             return False
 
@@ -341,8 +343,8 @@ class TextSelectionPresenter:
             script,
             obj,
             changes,
-            speak_message,
-            preceding_child_change_presented,
+            speak_message=speak_message,
+            preceding_child_change_presented=preceding_child_change_presented,
         )
         return True
 
@@ -393,8 +395,8 @@ class TextSelectionPresenter:
         old_end: tuple[Atspi.Accessible | None, int],
         start: tuple[Atspi.Accessible | None, int],
         end: tuple[Atspi.Accessible | None, int],
-        speak_message: bool,
         *,
+        speak_message: bool,
         change: DocumentTextChange | None = None,
     ) -> bool:
         """Presents a document text selection change as a single phrase."""
@@ -403,7 +405,7 @@ class TextSelectionPresenter:
             change = self._get_document_text_change(old_start, old_end, start, end)
         if change is None:
             msg = "TEXT SELECTION PRESENTER: Could not identify changed document text range."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         range_start, range_end, include_start, include_end, message = change
@@ -414,11 +416,11 @@ class TextSelectionPresenter:
             selection_was_removed = start[0] is None and end[0] is None
             if not selection_was_removed:
                 msg = "TEXT SELECTION PRESENTER: Change is not from a selection command."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
             msg = "TEXT SELECTION PRESENTER: Presenting selection removal."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             if speak_message:
                 self.present_selection_removed(selection_obj)
             return True
@@ -450,7 +452,7 @@ class TextSelectionPresenter:
             message,
             "'",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         speak_message = (
             speak_message and not speech_presenter.get_presenter().get_only_speak_displayed_text()
         )
@@ -501,6 +503,7 @@ class TextSelectionPresenter:
         self,
         script: default.Script,
         obj: Atspi.Accessible,
+        *,
         speak_message: bool,
     ) -> bool:
         state, old_selection, selection = (
@@ -508,7 +511,7 @@ class TextSelectionPresenter:
         )
         if state == text_selection_manager.SelectionChangeState.UNPRESENTABLE:
             msg = "TEXT SELECTION PRESENTER: Ignoring unpresentable document selection state."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         old_start, old_end = old_selection
@@ -523,7 +526,7 @@ class TextSelectionPresenter:
             start,
             end,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         old_start_obj, _old_start_offset = old_start
         old_end_obj, _old_end_offset = old_end
@@ -531,12 +534,12 @@ class TextSelectionPresenter:
         end_obj, _end_offset = end
         if start_obj is not None and start == old_start and end == old_end:
             msg = "TEXT SELECTION PRESENTER: Ignoring duplicate document selection boundaries."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         change = self._get_document_text_change(old_start, old_end, start, end)
         if change is not None and self._present_document_text_change(
-            script, old_start, old_end, start, end, speak_message, change=change
+            script, old_start, old_end, start, end, speak_message=speak_message, change=change
         ):
             range_start, range_end, _include_start, _include_end, _message = change
             elements = dict.fromkeys(
@@ -570,12 +573,15 @@ class TextSelectionPresenter:
                 presented = False
                 for selection_obj in command.get_objects():
                     presented = (
-                        self._handle_basic_change(script, selection_obj, speak_message) or presented
+                        self._handle_basic_change(
+                            script, selection_obj, speak_message=speak_message
+                        )
+                        or presented
                     )
                 return presented
             msg = "TEXT SELECTION PRESENTER: Falling back to event source selection change."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            return self._handle_basic_change(script, obj, speak_message)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            return self._handle_basic_change(script, obj, speak_message=speak_message)
 
         elements = dict.fromkeys(old_elements + new_elements)
 
@@ -583,7 +589,7 @@ class TextSelectionPresenter:
             "TEXT SELECTION PRESENTER: Document selection element count:",
             len(elements),
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not elements:
             return False
@@ -595,18 +601,19 @@ class TextSelectionPresenter:
                 lambda x: x in elements,
             ):
                 tokens = ["TEXT SELECTION PRESENTER: Updating nested selection cache for", element]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 AXUtilities.update_cached_selected_text(element)
             else:
                 tokens = ["TEXT SELECTION PRESENTER: Presenting selection change for", element]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                self._handle_basic_change(script, element, speak_message)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+                self._handle_basic_change(script, element, speak_message=speak_message)
         return True
 
     def present_text_selection_change(
         self,
         script: default.Script,
         obj: Atspi.Accessible,
+        *,
         speak_message: bool = True,
     ) -> bool:
         """Presents a change in selected text."""
@@ -633,14 +640,14 @@ class TextSelectionPresenter:
             "is document selection:",
             is_document,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if (
             is_document
             and script.utilities.in_document_content(obj)
             and not document_presenter.get_presenter().in_focus_mode(script.app)
         ):
-            return self._handle_document_change(script, obj, speak_message)
-        return self._handle_basic_change(script, obj, speak_message)
+            return self._handle_document_change(script, obj, speak_message=speak_message)
+        return self._handle_basic_change(script, obj, speak_message=speak_message)
 
 
 _presenter: TextSelectionPresenter = TextSelectionPresenter()

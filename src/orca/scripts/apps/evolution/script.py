@@ -79,11 +79,11 @@ class Script(WebKitGTK.Script):
 
         if self.utilities.is_ignorable_event_from_document_preview(event):
             msg = "EVOLUTION: Ignoring event from document preview"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         msg = "EVOLUTION: Passing event to super class for processing."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return super()._on_busy_changed(event)
 
     def _on_caret_moved(self, event: Atspi.Event) -> bool:
@@ -91,11 +91,11 @@ class Script(WebKitGTK.Script):
 
         if self.utilities.is_ignorable_event_from_document_preview(event):
             msg = "EVOLUTION: Ignoring event from document preview"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         msg = "EVOLUTION: Passing event to super class for processing."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return super()._on_caret_moved(event)
 
     def _on_focused_changed(self, event: Atspi.Event) -> bool:
@@ -103,7 +103,7 @@ class Script(WebKitGTK.Script):
 
         if self.utilities.is_ignorable_event_from_document_preview(event):
             msg = "EVOLUTION: Ignoring event from document preview"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         # TODO - JD: Figure out what's causing this in Evolution or WebKit and file a bug.
@@ -111,9 +111,9 @@ class Script(WebKitGTK.Script):
         # `iframe` tag claims focus. We don't want to update our location in response.
         if AXUtilities.is_internal_frame(event.source):
             tokens = ["EVOLUTION: Ignoring event from internal frame", event.source]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         msg = "EVOLUTION: Passing event to super class for processing."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return super()._on_focused_changed(event)

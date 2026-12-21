@@ -73,7 +73,7 @@ from .structural_navigator_settings import StructuralNavigationSettings
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .command import Command
+    from .command import Command, NavigationCommand
     from .dbus_service import UInt32
     from .gsettings_registry import SettingType
     from .input_event import InputEvent
@@ -142,7 +142,7 @@ class StructuralNavigator(Extension):
 
     @staticmethod
     def navigation_command(
-        func: Callable[[StructuralNavigator, default.Script, bool], None],
+        func: NavigationCommand[StructuralNavigator, None],
     ) -> Callable[..., bool]:
         """Decorator that logs the command, records the input event, and returns True."""
 
@@ -151,6 +151,7 @@ class StructuralNavigator(Extension):
             self: StructuralNavigator,
             script: default.Script,
             event: InputEvent | None = None,
+            *,
             notify_user: bool = True,
         ) -> bool:
             tokens = [
@@ -163,9 +164,9 @@ class StructuralNavigator(Extension):
                 "\nnotify_user:",
                 notify_user,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.set_last_input_event(event)
-            func(self, script, notify_user)
+            func(self, script, notify_user=notify_user)
             return True
 
         return wrapper
@@ -179,7 +180,7 @@ class StructuralNavigator(Extension):
             return True
 
         tokens = ["STRUCTURAL NAVIGATOR:", script, "is not the active script", active_script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def get_mode(self, script: default.Script) -> StructuralNavigationMode:
@@ -191,7 +192,7 @@ class StructuralNavigator(Extension):
         """Sets the structural-navigator mode."""
 
         tokens = ["STRUCTURAL NAVIGATOR: Setting mode for", script, "to", mode]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._mode_for_script[script] = mode
 
         if not (script and self._is_active_script(script)):
@@ -202,7 +203,7 @@ class StructuralNavigator(Extension):
         effective = mode != StructuralNavigationMode.OFF and self.get_is_enabled()
         command_manager.get_manager().set_group_enabled(
             guilabels.KB_GROUP_STRUCTURAL_NAVIGATION,
-            effective,
+            enabled=effective,
         )
 
     def set_last_input_event(self, event: InputEvent | None) -> None:
@@ -229,7 +230,7 @@ class StructuralNavigator(Extension):
             ") is last input event:",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def last_command_prevents_focus_mode(self) -> bool:
@@ -252,14 +253,14 @@ class StructuralNavigator(Extension):
     def get_navigation_wraps(self) -> bool:
         """Returns whether navigation wraps when reaching the top/bottom of the document."""
 
-        return self._get_setting(StructuralNavigationSettings.KEY_WRAPS, "b", True)
+        return self._get_setting(StructuralNavigationSettings.KEY_WRAPS, "b", default=True)
 
     @dbus_service.setter
     def set_navigation_wraps(self, value: bool) -> bool:
         """Sets whether navigation wraps when reaching the top/bottom of the document."""
 
         tokens = ["STRUCTURAL NAVIGATOR: Setting navigation wraps to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, StructuralNavigationSettings.KEY_WRAPS, value
         )
@@ -284,7 +285,7 @@ class StructuralNavigator(Extension):
         """Sets the minimum number of characters to be considered a 'large object'."""
 
         tokens = ["STRUCTURAL NAVIGATOR: Setting large object text length to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             StructuralNavigationSettings.KEY_LARGE_OBJECT_TEXT_LENGTH,
@@ -309,7 +310,7 @@ class StructuralNavigator(Extension):
     def get_is_enabled(self) -> bool:
         """Returns whether structural navigation is enabled."""
 
-        return self._get_setting(StructuralNavigationSettings.KEY_ENABLED, "b", True)
+        return self._get_setting(StructuralNavigationSettings.KEY_ENABLED, "b", default=True)
 
     @dbus_service.setter
     def set_is_enabled(self, value: bool) -> bool:
@@ -317,15 +318,15 @@ class StructuralNavigator(Extension):
 
         if self.get_is_enabled() == value:
             tokens = ["STRUCTURAL NAVIGATOR: Enabled already", value, ". Refreshing command group."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             command_manager.get_manager().set_group_enabled(
                 guilabels.KB_GROUP_STRUCTURAL_NAVIGATION,
-                value,
+                enabled=value,
             )
             return True
 
         tokens = ["STRUCTURAL NAVIGATOR: Setting enabled to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             StructuralNavigationSettings.KEY_ENABLED,
@@ -344,17 +345,17 @@ class StructuralNavigator(Extension):
         if value:
             if previous_mode := self._previous_mode_for_script.get(script):
                 tokens = ["STRUCTURAL NAVIGATOR: Restoring mode for", script, "to", previous_mode]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 self._mode_for_script[script] = previous_mode
         else:
             self._previous_mode_for_script[script] = current_mode
             tokens = ["STRUCTURAL NAVIGATOR: Saving", current_mode, "as previous mode for", script]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._mode_for_script[script] = StructuralNavigationMode.OFF
 
         command_manager.get_manager().set_group_enabled(
             guilabels.KB_GROUP_STRUCTURAL_NAVIGATION,
-            value,
+            enabled=value,
         )
         return True
 
@@ -370,7 +371,9 @@ class StructuralNavigator(Extension):
     def get_triggers_focus_mode(self) -> bool:
         """Returns whether structural navigation triggers focus mode."""
 
-        return self._get_setting(StructuralNavigationSettings.KEY_TRIGGERS_FOCUS_MODE, "b", False)
+        return self._get_setting(
+            StructuralNavigationSettings.KEY_TRIGGERS_FOCUS_MODE, "b", default=False
+        )
 
     @dbus_service.setter
     def set_triggers_focus_mode(self, value: bool) -> bool:
@@ -380,7 +383,7 @@ class StructuralNavigator(Extension):
             return True
 
         tokens = ["STRUCTURAL NAVIGATOR: Setting triggers focus mode to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             StructuralNavigationSettings.KEY_TRIGGERS_FOCUS_MODE,
@@ -399,14 +402,16 @@ class StructuralNavigator(Extension):
     def get_skip_unlabeled_images(self) -> bool:
         """Returns whether unlabeled images are skipped during navigation."""
 
-        return self._get_setting(StructuralNavigationSettings.KEY_SKIP_UNLABELED_IMAGES, "b", False)
+        return self._get_setting(
+            StructuralNavigationSettings.KEY_SKIP_UNLABELED_IMAGES, "b", default=False
+        )
 
     @dbus_service.setter
     def set_skip_unlabeled_images(self, value: bool) -> bool:
         """Sets whether unlabeled images are skipped during navigation."""
 
         tokens = ["STRUCTURAL NAVIGATOR: Setting skip unlabeled images to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             StructuralNavigationSettings.KEY_SKIP_UNLABELED_IMAGES,
@@ -419,6 +424,7 @@ class StructuralNavigator(Extension):
         self,
         script: default.Script,
         event: InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycles among the structural navigation modes."""
@@ -431,7 +437,7 @@ class StructuralNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not (script and self._is_active_script(script)):
             return False
@@ -462,7 +468,9 @@ class StructuralNavigator(Extension):
                 )
         return True
 
-    def suspend_commands(self, script: default.Script, suspended: bool, reason: str = "") -> None:
+    def suspend_commands(
+        self, script: default.Script, *, suspended: bool, reason: str = ""
+    ) -> None:
         """Suspends structural navigation independent of the enabled setting."""
 
         if not (script and self._is_active_script(script)):
@@ -471,14 +479,14 @@ class StructuralNavigator(Extension):
         tokens = ["STRUCTURAL NAVIGATOR: Suspended:", suspended]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._suspended = suspended
         if suspended and not self.last_input_event_was_navigation_command():
             self._last_input_event = None
         command_manager.get_manager().set_group_suspended(
             guilabels.KB_GROUP_STRUCTURAL_NAVIGATION,
-            suspended,
+            suspended=suspended,
         )
 
     def _get_container_for_nested_item(
@@ -497,7 +505,7 @@ class StructuralNavigator(Extension):
                     ancestor,
                     "Treating the outer heading as current.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return ancestor
             return obj
 
@@ -513,7 +521,7 @@ class StructuralNavigator(Extension):
                     candidate,
                     "Treating the outer region as current.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return candidate
 
         return obj
@@ -522,6 +530,7 @@ class StructuralNavigator(Extension):
     def _get_adjacent_or_wrap(
         objects: list[Atspi.Accessible],
         index: int,
+        *,
         is_next: bool,
         should_wrap: bool,
         notify_user: bool,
@@ -550,6 +559,7 @@ class StructuralNavigator(Extension):
         self,
         script: default.Script,
         objects: list[Atspi.Accessible],
+        *,
         is_next: bool,
         nav_type: NavigationType,
         should_wrap: bool | None = None,
@@ -584,9 +594,9 @@ class StructuralNavigator(Extension):
             return self._get_adjacent_or_wrap(
                 objects,
                 index,
-                is_next,
-                should_wrap,
-                notify_user,
+                is_next=is_next,
+                should_wrap=should_wrap,
+                notify_user=notify_user,
             )
 
         # If we're not in a matching object, find the next/previous one based on the path.
@@ -646,7 +656,7 @@ class StructuralNavigator(Extension):
             "; caret is at",
             caret_offset,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return caret_offset > child_offset
 
     def _get_state_string(self, obj: Atspi.Accessible) -> str:
@@ -750,6 +760,7 @@ class StructuralNavigator(Extension):
         script: default.Script,
         obj: Atspi.Accessible | None = None,
         offset: int | None = None,
+        *,
         notify_user: bool = True,
     ) -> None:
         if obj is None:
@@ -770,8 +781,8 @@ class StructuralNavigator(Extension):
             )
         if not notify_user:
             msg = "STRUCTURAL NAVIGATOR: _present_line called with notify_user=False"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            manager.set_locus_of_focus(None, obj, False)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            manager.set_locus_of_focus(None, obj, notify_script=False)
             return
 
         pres_manager = presentation_manager.get_manager()
@@ -783,6 +794,7 @@ class StructuralNavigator(Extension):
         obj: Atspi.Accessible | None = None,
         not_found_message: str = messages.STRUCTURAL_NAVIGATION_NOT_FOUND,
         offset: int | None = None,
+        *,
         notify_user: bool = True,
     ) -> None:
         if obj is None:
@@ -800,7 +812,7 @@ class StructuralNavigator(Extension):
         if self.get_mode(script) == StructuralNavigationMode.GUI:
             manager.set_locus_of_focus(None, obj)
             AXObject.grab_focus(obj)
-            AXObject.clear_cache(obj, False, "Checking state after focus grab")
+            AXObject.clear_cache(obj, recursive=False, reason="Checking state after focus grab")
             if not AXUtilities.is_focused(obj) and notify_user:
                 presentation_manager.get_manager().present_message(messages.NOT_FOCUSED)
             return
@@ -813,8 +825,8 @@ class StructuralNavigator(Extension):
         manager.emit_region_changed(obj, offset, mode=ActivePresentationMode.STRUCTURAL_NAVIGATOR)
         if not notify_user:
             msg = "STRUCTURAL NAVIGATOR: _present_object called with notify_user=False"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
-            manager.set_locus_of_focus(None, obj, False)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            manager.set_locus_of_focus(None, obj, notify_script=False)
             if AXObject.supports_text(obj):
                 script.utilities.set_caret_position(
                     obj, offset, reason=CaretSetReason.STRUCTURAL_NAVIGATION
@@ -836,6 +848,7 @@ class StructuralNavigator(Extension):
         dialog_title: str,
         column_headers: list[str],
         row_data_func: Callable[[Atspi.Accessible], list[str] | None],
+        *,
         notify_user: bool = True,
     ) -> None:
         if notify_user and len(objects) > 2500:
@@ -875,10 +888,12 @@ class StructuralNavigator(Extension):
                     root = focus_manager.get_manager().get_active_window()
 
         tokens = ["STRUCTURAL NAVIGATOR: Root for", focus, "is", root, "mode:", mode]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return root
 
-    def _is_non_document_object(self, obj: Atspi.Accessible, must_be_showing: bool = True) -> bool:
+    def _is_non_document_object(
+        self, obj: Atspi.Accessible, *, must_be_showing: bool = True
+    ) -> bool:
         if AXUtilities.is_document_descendant(obj, inclusive=True):
             return False
         return not (must_be_showing and not AXUtilities.is_showing(obj))
@@ -899,11 +914,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_annotation(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_annotation(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous annotation."""
 
         matches = self._get_all_annotations(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.ANNOTATION)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.ANNOTATION
+        )
         self._present_object(
             script,
             result,
@@ -913,11 +930,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def next_annotation(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_annotation(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next annotation."""
 
         matches = self._get_all_annotations(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.ANNOTATION)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.ANNOTATION
+        )
         self._present_object(
             script,
             result,
@@ -927,7 +946,7 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def list_annotations(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_annotations(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of annotations."""
 
         self._present_object_list(
@@ -958,25 +977,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_blockquote(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_blockquote(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous blockquote."""
 
         matches = self._get_all_blockquotes(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.BLOCKQUOTE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.BLOCKQUOTE
+        )
         self._present_object(script, result, messages.NO_MORE_BLOCKQUOTES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_blockquote(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_blockquote(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next blockquote."""
 
         matches = self._get_all_blockquotes(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.BLOCKQUOTE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.BLOCKQUOTE
+        )
         self._present_object(script, result, messages.NO_MORE_BLOCKQUOTES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_blockquotes(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_blockquotes(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of blockquotes."""
 
         self._present_object_list(
@@ -1004,25 +1027,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_button(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_button(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous button."""
 
         matches = self._get_all_buttons(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.BUTTON)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.BUTTON
+        )
         self._present_object(script, result, messages.NO_MORE_BUTTONS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_button(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_button(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next button."""
 
         matches = self._get_all_buttons(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.BUTTON)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.BUTTON
+        )
         self._present_object(script, result, messages.NO_MORE_BUTTONS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_buttons(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_buttons(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of buttons."""
 
         self._present_object_list(
@@ -1050,25 +1077,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_checkbox(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_checkbox(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous checkbox."""
 
         matches = self._get_all_checkboxes(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.CHECK_BOX)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.CHECK_BOX
+        )
         self._present_object(script, result, messages.NO_MORE_CHECK_BOXES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_checkbox(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_checkbox(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next checkbox."""
 
         matches = self._get_all_checkboxes(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.CHECK_BOX)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.CHECK_BOX
+        )
         self._present_object(script, result, messages.NO_MORE_CHECK_BOXES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_checkboxes(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_checkboxes(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of checkboxes."""
 
         self._present_object_list(
@@ -1110,11 +1141,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_large_object(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_large_object(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous large object."""
 
         matches = self._get_all_large_objects(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.LARGE_OBJECT)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.LARGE_OBJECT
+        )
         self._present_object(
             script,
             result,
@@ -1124,11 +1157,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def next_large_object(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_large_object(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next large object."""
 
         matches = self._get_all_large_objects(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.LARGE_OBJECT)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.LARGE_OBJECT
+        )
         self._present_object(
             script,
             result,
@@ -1138,7 +1173,7 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def list_large_objects(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_large_objects(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of large objects."""
 
         self._present_object_list(
@@ -1169,25 +1204,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_combobox(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_combobox(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous combo box."""
 
         matches = self._get_all_comboboxes(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.COMBO_BOX)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.COMBO_BOX
+        )
         self._present_object(script, result, messages.NO_MORE_COMBO_BOXES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_combobox(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_combobox(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next combo box."""
 
         matches = self._get_all_comboboxes(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.COMBO_BOX)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.COMBO_BOX
+        )
         self._present_object(script, result, messages.NO_MORE_COMBO_BOXES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_comboboxes(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_comboboxes(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of combo boxes."""
 
         self._present_object_list(
@@ -1222,25 +1261,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_entry(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_entry(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous entry."""
 
         matches = self._get_all_entries(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.ENTRY)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.ENTRY
+        )
         self._present_object(script, result, messages.NO_MORE_ENTRIES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_entry(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_entry(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next entry."""
 
         matches = self._get_all_entries(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.ENTRY)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.ENTRY
+        )
         self._present_object(script, result, messages.NO_MORE_ENTRIES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_entries(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_entries(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of entries."""
 
         self._present_object_list(
@@ -1274,25 +1317,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_form_field(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_form_field(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous form field."""
 
         matches = self._get_all_form_fields(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.FORM_FIELD)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.FORM_FIELD
+        )
         self._present_object(script, result, messages.NO_MORE_FORM_FIELDS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_form_field(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_form_field(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next form field."""
 
         matches = self._get_all_form_fields(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.FORM_FIELD)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.FORM_FIELD
+        )
         self._present_object(script, result, messages.NO_MORE_FORM_FIELDS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_form_fields(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_form_fields(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of form fields."""
 
         self._present_object_list(
@@ -1330,25 +1377,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous heading."""
 
         matches = self._get_all_headings(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(script, result, messages.NO_MORE_HEADINGS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_heading(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next heading."""
 
         matches = self._get_all_headings(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(script, result, messages.NO_MORE_HEADINGS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_headings(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of headings."""
 
         self._present_object_list(
@@ -1365,29 +1416,33 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading_level_1(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading_level_1(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous level 1 heading."""
 
         matches = self._get_all_headings(script, 1)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 1, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def next_heading_level_1(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading_level_1(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next level 1 heading."""
 
         matches = self._get_all_headings(script, 1)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 1, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def list_headings_level_1(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings_level_1(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of level 1 headings."""
 
         self._present_object_list(
@@ -1401,29 +1456,33 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading_level_2(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading_level_2(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous level 2 heading."""
 
         matches = self._get_all_headings(script, 2)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 2, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def next_heading_level_2(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading_level_2(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next level 2 heading."""
 
         matches = self._get_all_headings(script, 2)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 2, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def list_headings_level_2(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings_level_2(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of level 2 headings."""
 
         self._present_object_list(
@@ -1437,29 +1496,33 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading_level_3(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading_level_3(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous level 3 heading."""
 
         matches = self._get_all_headings(script, 3)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 3, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def next_heading_level_3(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading_level_3(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next level 3 heading."""
 
         matches = self._get_all_headings(script, 3)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 3, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def list_headings_level_3(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings_level_3(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of level 3 headings."""
 
         self._present_object_list(
@@ -1473,29 +1536,33 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading_level_4(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading_level_4(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous level 4 heading."""
 
         matches = self._get_all_headings(script, 4)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 4, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def next_heading_level_4(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading_level_4(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next level 4 heading."""
 
         matches = self._get_all_headings(script, 4)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 4, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def list_headings_level_4(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings_level_4(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of level 4 headings."""
 
         self._present_object_list(
@@ -1509,29 +1576,33 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading_level_5(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading_level_5(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous level 5 heading."""
 
         matches = self._get_all_headings(script, 5)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 5, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def next_heading_level_5(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading_level_5(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next level 5 heading."""
 
         matches = self._get_all_headings(script, 5)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 5, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def list_headings_level_5(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings_level_5(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of level 5 headings."""
 
         self._present_object_list(
@@ -1545,29 +1616,33 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_heading_level_6(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_heading_level_6(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous level 6 heading."""
 
         matches = self._get_all_headings(script, 6)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 6, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def next_heading_level_6(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_heading_level_6(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next level 6 heading."""
 
         matches = self._get_all_headings(script, 6)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.HEADING)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.HEADING
+        )
         self._present_object(
             script, result, messages.NO_MORE_HEADINGS_AT_LEVEL % 6, notify_user=notify_user
         )
 
     @dbus_service.command
     @navigation_command
-    def list_headings_level_6(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_headings_level_6(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of level 6 headings."""
 
         self._present_object_list(
@@ -1595,25 +1670,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_iframe(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_iframe(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous iframe."""
 
         matches = self._get_all_iframes(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.IFRAME)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.IFRAME
+        )
         self._present_object(script, result, messages.NO_MORE_IFRAMES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_iframe(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_iframe(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next iframe."""
 
         matches = self._get_all_iframes(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.IFRAME)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.IFRAME
+        )
         self._present_object(script, result, messages.NO_MORE_IFRAMES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_iframes(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_iframes(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of iframes."""
 
         self._present_object_list(
@@ -1655,25 +1734,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_image(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_image(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous image."""
 
         matches = self._get_all_images(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.IMAGE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.IMAGE
+        )
         self._present_object(script, result, messages.NO_MORE_IMAGES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_image(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_image(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next image."""
 
         matches = self._get_all_images(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.IMAGE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.IMAGE
+        )
         self._present_object(script, result, messages.NO_MORE_IMAGES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_images(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_images(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of images."""
 
         self._present_object_list(
@@ -1703,6 +1786,7 @@ class StructuralNavigator(Extension):
         self,
         script: default.Script,
         obj: Atspi.Accessible,
+        *,
         notify_user: bool,
     ) -> None:
         if obj is None:
@@ -1713,25 +1797,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_landmark(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_landmark(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous landmark."""
 
         matches = self._get_all_landmarks(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.LANDMARK)
-        self._present_landmark(script, result, notify_user)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.LANDMARK
+        )
+        self._present_landmark(script, result, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_landmark(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_landmark(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next landmark."""
 
         matches = self._get_all_landmarks(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.LANDMARK)
-        self._present_landmark(script, result, notify_user)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.LANDMARK
+        )
+        self._present_landmark(script, result, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_landmarks(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_landmarks(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of landmarks."""
 
         self._present_object_list(
@@ -1772,27 +1860,31 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_list(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_list(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous list."""
 
         matches = self._get_all_lists(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.LIST)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.LIST
+        )
         result = self._get_first_item(result) or result
         self._present_object(script, result, messages.NO_MORE_LISTS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_list(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_list(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next list."""
 
         matches = self._get_all_lists(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.LIST)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.LIST
+        )
         result = self._get_first_item(result) or result
         self._present_object(script, result, messages.NO_MORE_LISTS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_lists(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_lists(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of lists."""
 
         self._present_object_list(
@@ -1825,25 +1917,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_list_item(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_list_item(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous list item."""
 
         matches = self._get_all_list_items(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.LIST_ITEM)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.LIST_ITEM
+        )
         self._present_object(script, result, messages.NO_MORE_LIST_ITEMS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_list_item(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_list_item(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next list item."""
 
         matches = self._get_all_list_items(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.LIST_ITEM)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.LIST_ITEM
+        )
         self._present_object(script, result, messages.NO_MORE_LIST_ITEMS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_list_items(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_list_items(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of list items."""
 
         self._present_object_list(
@@ -1871,26 +1967,31 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_live_region(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_live_region(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous live region."""
 
         matches = self._get_all_live_regions(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.LIVE_REGION)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.LIVE_REGION
+        )
         self._present_object(script, result, messages.NO_MORE_LIVE_REGIONS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_live_region(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_live_region(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next live region."""
 
         matches = self._get_all_live_regions(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.LIVE_REGION)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.LIVE_REGION
+        )
         self._present_object(script, result, messages.NO_MORE_LIVE_REGIONS, notify_user=notify_user)
 
     def _last_live_region(
         self,
         script: default.Script,
         event: InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Goes to the last live region."""
@@ -1903,7 +2004,7 @@ class StructuralNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._last_input_event = event
         live_region_presenter.get_presenter().go_last_live_region(script, event)
@@ -1925,25 +2026,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_math(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_math(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous math expression."""
 
         matches = self._get_all_math(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.MATH)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.MATH
+        )
         self._present_object(script, result, messages.NO_MORE_MATH, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_math(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_math(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next math expression."""
 
         matches = self._get_all_math(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.MATH)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.MATH
+        )
         self._present_object(script, result, messages.NO_MORE_MATH, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_math(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_math(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of math expressions."""
 
         self._present_object_list(
@@ -1967,29 +2072,33 @@ class StructuralNavigator(Extension):
             pred = self._is_non_document_object
 
         root = self._determine_root_container(script)
-        return AXUtilities.find_all_paragraphs(root, True, pred=pred)
+        return AXUtilities.find_all_paragraphs(root, treat_headings_as_paragraphs=True, pred=pred)
 
     @dbus_service.command
     @navigation_command
-    def previous_paragraph(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_paragraph(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous paragraph."""
 
         matches = self._get_all_paragraphs(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.PARAGRAPH)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.PARAGRAPH
+        )
         self._present_object(script, result, messages.NO_MORE_PARAGRAPHS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_paragraph(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_paragraph(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next paragraph."""
 
         matches = self._get_all_paragraphs(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.PARAGRAPH)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.PARAGRAPH
+        )
         self._present_object(script, result, messages.NO_MORE_PARAGRAPHS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_paragraphs(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_paragraphs(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of paragraphs."""
 
         def get_row_data(obj: Atspi.Accessible) -> list[str] | None:
@@ -2026,11 +2135,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_radio_button(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_radio_button(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous radio button."""
 
         matches = self._get_all_radio_buttons(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.RADIO_BUTTON)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.RADIO_BUTTON
+        )
         self._present_object(
             script,
             result,
@@ -2040,11 +2151,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def next_radio_button(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_radio_button(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next radio button."""
 
         matches = self._get_all_radio_buttons(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.RADIO_BUTTON)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.RADIO_BUTTON
+        )
         self._present_object(
             script,
             result,
@@ -2054,7 +2167,7 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def list_radio_buttons(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_radio_buttons(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of radio buttons."""
 
         self._present_object_list(
@@ -2082,20 +2195,24 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_separator(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_separator(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous separator."""
 
         matches = self._get_all_separators(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.SEPARATOR)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.SEPARATOR
+        )
         self._present_object(script, result, messages.NO_MORE_SEPARATORS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_separator(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_separator(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next separator."""
 
         matches = self._get_all_separators(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.SEPARATOR)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.SEPARATOR
+        )
         self._present_object(script, result, messages.NO_MORE_SEPARATORS, notify_user=notify_user)
 
     ########################
@@ -2122,37 +2239,41 @@ class StructuralNavigator(Extension):
             return cell
 
         tokens = ["STRUCTURAL NAVIGATOR: Broken table interface for", table]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         cell = AXUtilities.get_table_cell(table)
         if cell:
             tokens = ["STRUCTURAL NAVIGATOR: Located", cell, "for first cell"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return None
 
     @dbus_service.command
     @navigation_command
-    def previous_table(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_table(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous table."""
 
         matches = self._get_all_tables(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.TABLE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.TABLE
+        )
         obj = self._get_first_table_cell(result) or result
         self._present_object(script, obj, messages.NO_MORE_TABLES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_table(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_table(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next table."""
 
         matches = self._get_all_tables(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.TABLE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.TABLE
+        )
         obj = self._get_first_table_cell(result) or result
         self._present_object(script, obj, messages.NO_MORE_TABLES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_tables(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_tables(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of tables."""
 
         self._present_object_list(
@@ -2183,12 +2304,12 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_unvisited_link(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_unvisited_link(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous unvisited link."""
 
         matches = self._get_all_unvisited_links(script)
         result = self._get_object_in_direction(
-            script, matches, False, NavigationType.UNVISITED_LINK
+            script, matches, is_next=False, nav_type=NavigationType.UNVISITED_LINK
         )
         self._present_object(
             script,
@@ -2199,11 +2320,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def next_unvisited_link(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_unvisited_link(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next unvisited link."""
 
         matches = self._get_all_unvisited_links(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.UNVISITED_LINK)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.UNVISITED_LINK
+        )
         self._present_object(
             script,
             result,
@@ -2213,7 +2336,7 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def list_unvisited_links(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_unvisited_links(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of unvisited links."""
 
         self._present_object_list(
@@ -2241,11 +2364,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_visited_link(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_visited_link(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous visited link."""
 
         matches = self._get_all_visited_links(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.VISITED_LINK)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.VISITED_LINK
+        )
         self._present_object(
             script,
             result,
@@ -2255,11 +2380,13 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def next_visited_link(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_visited_link(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next visited link."""
 
         matches = self._get_all_visited_links(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.VISITED_LINK)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.VISITED_LINK
+        )
         self._present_object(
             script,
             result,
@@ -2269,7 +2396,7 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def list_visited_links(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_visited_links(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of visited links."""
 
         self._present_object_list(
@@ -2297,25 +2424,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_link(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_link(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous link."""
 
         matches = self._get_all_links(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.LINK)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.LINK
+        )
         self._present_object(script, result, messages.NO_MORE_LINKS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_link(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_link(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next link."""
 
         matches = self._get_all_links(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.LINK)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.LINK
+        )
         self._present_object(script, result, messages.NO_MORE_LINKS, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_links(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_links(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of links."""
 
         self._present_object_list(
@@ -2349,25 +2480,29 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def previous_clickable(self, script: default.Script, notify_user: bool = True) -> None:
+    def previous_clickable(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the previous clickable."""
 
         matches = self._get_all_clickables(script)
-        result = self._get_object_in_direction(script, matches, False, NavigationType.CLICKABLE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=False, nav_type=NavigationType.CLICKABLE
+        )
         self._present_object(script, result, messages.NO_MORE_CLICKABLES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def next_clickable(self, script: default.Script, notify_user: bool = True) -> None:
+    def next_clickable(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Goes to the next clickable."""
 
         matches = self._get_all_clickables(script)
-        result = self._get_object_in_direction(script, matches, True, NavigationType.CLICKABLE)
+        result = self._get_object_in_direction(
+            script, matches, is_next=True, nav_type=NavigationType.CLICKABLE
+        )
         self._present_object(script, result, messages.NO_MORE_CLICKABLES, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def list_clickables(self, script: default.Script, notify_user: bool = True) -> None:
+    def list_clickables(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of clickables."""
 
         self._present_object_list(
@@ -2398,7 +2533,7 @@ class StructuralNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def container_start(self, script: default.Script, notify_user: bool = True) -> None:
+    def container_start(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the start of the current container."""
 
         container = self._get_current_container(script)
@@ -2408,11 +2543,11 @@ class StructuralNavigator(Extension):
             return
 
         obj, offset = script.utilities.next_context(container, -1)
-        self._present_line(script, obj, offset, notify_user)
+        self._present_line(script, obj, offset, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def container_end(self, script: default.Script, notify_user: bool = True) -> None:
+    def container_end(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the end of the current container."""
 
         container = self._get_current_container(script)
@@ -2428,7 +2563,7 @@ class StructuralNavigator(Extension):
         if next_object is None:
             next_object, next_offset = obj, offset
 
-        self._present_line(script, next_object, next_offset, notify_user)
+        self._present_line(script, next_object, next_offset, notify_user=notify_user)
 
 
 _navigator = StructuralNavigator()

@@ -143,7 +143,7 @@ class _LabelInferenceCache:
 
         return self._is_widget_cache.get(ax_cache_manager.get_object_key(obj), None)
 
-    def set_is_widget(self, obj: Atspi.Accessible, is_widget: bool) -> None:
+    def set_is_widget(self, obj: Atspi.Accessible, *, is_widget: bool) -> None:
         """Stores the widget decision for obj."""
 
         if self._is_widget_cache is not None:
@@ -160,18 +160,19 @@ class LabelInference:
     def infer(
         self,
         obj: Atspi.Accessible,
+        *,
         focused_only: bool = True,
     ) -> tuple[str | None, list[Atspi.Accessible]]:
         """Attempt to infer the functional/displayed label of obj."""
 
         tokens = ["LABEL INFERENCE: Infer label for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not obj:
             return None, []
 
         if focused_only and not AXUtilities.is_focused(obj):
             tokens = ["LABEL INFERENCE:", obj, "is not focused"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None, []
 
         result: str | None = None
@@ -179,27 +180,29 @@ class LabelInference:
         if not result:
             result, objects = self._infer_from_text_left(obj)
             debug.print_tokens(
-                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Left: '", result, "'"], True
+                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Left: '", result, "'"], timestamp=True
             )
         if not result or self._prefer_right(obj):
             temp_result = self._infer_from_text_right(obj)
             if temp_result[0] is not None:
                 result, objects = temp_result
             debug.print_tokens(
-                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Right: '", result, "'"], True
+                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Right: '", result, "'"], timestamp=True
             )
         if not result:
             result, objects = self._infer_from_table(obj)
-            debug.print_tokens(debug.LEVEL_INFO, ["LABEL INFERENCE: Table: '", result, "'"], True)
+            debug.print_tokens(
+                debug.LEVEL_INFO, ["LABEL INFERENCE: Table: '", result, "'"], timestamp=True
+            )
         if not result:
             result, objects = self._infer_from_text_above(obj)
             debug.print_tokens(
-                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Above: '", result, "'"], True
+                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Above: '", result, "'"], timestamp=True
             )
         if not result:
             result, objects = self._infer_from_text_below(obj)
             debug.print_tokens(
-                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Below: '", result, "'"], True
+                debug.LEVEL_INFO, ["LABEL INFERENCE: Text Below: '", result, "'"], timestamp=True
             )
 
         # TODO - We probably do not wish to "infer" from these. Instead, we
@@ -208,7 +211,9 @@ class LabelInference:
         # are each something other than a label.)
         if not result:
             result, objects = AXObject.get_name(obj), []
-            debug.print_tokens(debug.LEVEL_INFO, ["LABEL INFERENCE: Name: '", result, "'"], True)
+            debug.print_tokens(
+                debug.LEVEL_INFO, ["LABEL INFERENCE: Name: '", result, "'"], timestamp=True
+            )
 
         if result:
             result = result.strip()
@@ -220,7 +225,7 @@ class LabelInference:
             debug.print_tokens(
                 debug.LEVEL_INFO,
                 ["LABEL INFERENCE: Text Left with proximity of 200: '", result, "'"],
-                True,
+                timestamp=True,
             )
 
         self._clear_cache()
@@ -292,7 +297,7 @@ class LabelInference:
         if not is_widget and AXUtilities.is_editable(obj):
             is_widget = True
 
-        self._cache.set_is_widget(obj, is_widget)
+        self._cache.set_is_widget(obj, is_widget=is_widget)
         return is_widget
 
     def _get_extents(
@@ -361,7 +366,9 @@ class LabelInference:
             start = AXHypertext.get_link_start_offset(obj)
             obj = AXObject.get_parent(obj)
 
-        rv = self._script.utilities.get_line_contents_at_offset(obj, start, True, False)
+        rv = self._script.utilities.get_line_contents_at_offset(
+            obj, start, layout_mode=True, use_cache=False
+        )
         if rv is None:
             rv = []
         self._cache.set_line_contents(key, rv)
@@ -468,7 +475,7 @@ class LabelInference:
         prev_obj, prev_offset = self._script.utilities.previous_context(
             this_line[0][0],
             this_line[0][1],
-            True,
+            skip_space=True,
         )
         prev_line = self._get_line_contents(prev_obj, prev_offset)
         if len(prev_line) != 1:
@@ -513,7 +520,7 @@ class LabelInference:
         next_obj, next_offset = self._script.utilities.next_context(
             this_line[-1][0],
             this_line[-1][2] - 1,
-            True,
+            skip_space=True,
         )
         next_line = self._get_line_contents(next_obj, next_offset)
         if len(next_line) != 1 or self._cannot_label(next_line[0][0]):

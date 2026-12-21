@@ -350,12 +350,12 @@ class Zone:
         """Returns the Word at the specified offset with respect to the accessible object."""
 
         tokens = ["FLAT REVIEW: Searching for word at offset", char_offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         words = self.get_words()
         for word in words:
             tokens = ["FLAT REVIEW: Checking", word]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             offset = word.get_relative_offset(char_offset)
             if offset >= 0:
@@ -479,7 +479,7 @@ class TextZone(Zone):
             char, start, end = AXText.get_character_at_offset(self._obj, caret_offset)
             if not char and start == end == caret_offset:
                 msg = "FLAT REVIEW: Caret believed to be at end of wrapped line in this zone."
-                debug.print_message(debug.LEVEL_INFO, msg, True, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True, stack=True)
                 return True
 
         if character_count is None:
@@ -689,11 +689,11 @@ class Context:
         if root is not None:
             self._top_level = root
             tokens = ["FLAT REVIEW: Restricting flat review to", root]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             self._top_level = dialog or frame
         tokens = ["FLAT REVIEW: Frame:", frame, "Dialog:", dialog, ". Top level:", self._top_level]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._rect = AXComponent.get_rect(self._top_level)
 
         container = AXUtilities.find_ancestor(self._focus_obj, AXUtilities.is_menu)
@@ -745,7 +745,7 @@ class Context:
             ", char",
             self._char_index,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _split_text_into_zones(
         self,
@@ -825,7 +825,7 @@ class Context:
             intersection = AXUtilities.get_rect_intersection(rect, cliprect)
             if AXUtilities.is_same_rect(rect, intersection):
                 tokens = ["FLAT REVIEW: Cliprect", cliprect, "->", rect, "from", container]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 cliprect = rect
 
         if AXObject.supports_editable_text(obj) and AXUtilities.is_single_line(obj):
@@ -833,7 +833,7 @@ class Context:
             return [TextZone(obj, 0, AXText.get_all_text(obj), rect)]
 
         tokens = ["FLAT REVIEW: Getting lines for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         lines = AXUtilities.get_visible_lines(obj, cliprect)
         # Optionally skip whitespace-only lines based on user preference.
@@ -841,7 +841,7 @@ class Context:
         if not speak_blank_lines:
             lines = [t for t in lines if t[0] and t[0].strip()]
         tokens = ["FLAT REVIEW:", len(lines), "lines found for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for line in lines:
             zones.extend(self._split_text_into_zones(obj, line, cliprect))
@@ -898,11 +898,11 @@ class Context:
             self._char_index,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         zone = self._find_zone_with_object(obj)
         tokens = ["FLAT REVIEW: Zone with", obj, "is", zone]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if zone is None:
             return False
 
@@ -918,11 +918,11 @@ class Context:
                 self._word_index = zone.get_index_of_word(word)
                 self._char_index = offset
             msg = "FLAT REVIEW: Updated current zone."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             break
         else:
             msg = "FLAT REVIEW: Failed to update current zone."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         tokens = [
@@ -939,7 +939,7 @@ class Context:
             self._char_index,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def _find_zone_with_object(
@@ -992,7 +992,7 @@ class Context:
         else:
             objs = AXUtilities.get_on_screen_objects(root, boundingbox)
         tokens = ["FLAT REVIEW:", len(objs), "on-screen objects found for", root]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         all_zones: list[Zone] = []
         obj_set = set(objs)
@@ -1008,7 +1008,7 @@ class Context:
             all_zones.extend(zones)
 
         tokens = ["FLAT REVIEW:", len(all_zones), "zones found for", root]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return all_zones
 
     def _cluster_zones_by_line(self, zones: list[Zone]) -> list[Line]:
@@ -1039,10 +1039,10 @@ class Context:
             for zone in zones_in_line:
                 zone.line = line
                 tokens = ["FLAT REVIEW: Line", line_index, "has", zone, "at", zone.get_rect()]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["FLAT REVIEW: Zones clustered into", len(lines), "lines"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return lines
 
     def get_current_line_string(self) -> str:
@@ -1090,7 +1090,7 @@ class Context:
                 len(words),
                 "words",
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
     def get_current_word_start_offset(self) -> int | None:
@@ -1148,7 +1148,7 @@ class Context:
                 "to",
                 current,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -1262,7 +1262,7 @@ class Context:
                     len(words),
                     "words",
                 ]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         if word := self._get_current_word():
             focused_region.cursor_offset += word.get_visible_offset(self._char_index)
         # This is related to contracted braille.
@@ -1309,7 +1309,7 @@ class Context:
 
         return before != [self._line_index, self._zone_index, self._word_index, self._char_index]
 
-    def go_previous_line(self, wrap: bool = False) -> bool:
+    def go_previous_line(self, *, wrap: bool = False) -> bool:
         """Returns True if moving to the previous line succeeded."""
 
         if self._line_index > 0:
@@ -1328,7 +1328,7 @@ class Context:
         self._char_index = 0
         return True
 
-    def go_next_line(self, wrap: bool = False) -> bool:
+    def go_next_line(self, *, wrap: bool = False) -> bool:
         """Returns True if moving to the next line succeeded."""
 
         if self._line_index < (len(self._lines) - 1):

@@ -78,7 +78,7 @@ class SayAllPresenter(Extension):
 
     _SCHEMA = "say-all"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -117,7 +117,7 @@ class SayAllPresenter(Extension):
         """Sets the Say All style from an integer value."""
 
         tokens = ["SAY ALL PRESENTER: Setting style to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         style_name = SayAllStyle(value).string_name
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SayAllSettings.KEY_STYLE, style_name
@@ -129,6 +129,7 @@ class SayAllPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
         obj: Atspi.Accessible | None = None,
         offset: int | None = None,
@@ -152,7 +153,7 @@ class SayAllPresenter(Extension):
             "interrupt:",
             interrupt,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._script = script
         if interrupt:
@@ -174,6 +175,7 @@ class SayAllPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Jumps back in the current Say All."""
@@ -186,14 +188,15 @@ class SayAllPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        return self._rewind(None, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        return self._rewind(None, override_setting=True)
 
     @dbus_service.command
     def fast_forward(
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Jumps forward in the current Say All."""
@@ -206,8 +209,8 @@ class SayAllPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        return self._fast_forward(None, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        return self._fast_forward(None, override_setting=True)
 
     def stop(self) -> None:
         """Stops the current Say All."""
@@ -301,13 +304,13 @@ class SayAllPresenter(Extension):
         if (
             next_obj is not None
             and AXUtilities.is_embedded_document_frame(restrict_to)
-            and not AXUtilities.is_ancestor(next_obj, restrict_to, True)
+            and not AXUtilities.is_ancestor(next_obj, restrict_to, inclusive=True)
         ):
             return None, 0
 
         if next_obj is not None:
             tokens = ["SAY ALL PRESENTER: Updating focus to", next_obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().set_locus_of_focus(None, next_obj, notify_script=False)
 
         return next_obj, next_offset
@@ -352,7 +355,7 @@ class SayAllPresenter(Extension):
             last_end,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._script.utilities.set_caret_offset(
             first_obj, first_start, reason=CaretSetReason.SAY_ALL_COMMAND
         )
@@ -387,12 +390,12 @@ class SayAllPresenter(Extension):
                 end,
                 ")",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             skip, reason = self._get_content_skip_decision(content, contents)
             if skip:
                 tokens = ["SAY ALL PRESENTER: Skipping content -", reason, "."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
 
             utterances = speech_presenter.get_presenter().generate_speech_contents(
@@ -416,7 +419,7 @@ class SayAllPresenter(Extension):
                     ", voices:",
                     len(voices),
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
 
             presentations = [
@@ -448,7 +451,7 @@ class SayAllPresenter(Extension):
                     end,
                     ")",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 yield context, voice
 
     def _iter_say_all_contexts(
@@ -486,7 +489,7 @@ class SayAllPresenter(Extension):
                     offset,
                     ".",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
             prev_obj, prev_offset = obj, offset
 
@@ -502,7 +505,11 @@ class SayAllPresenter(Extension):
 
             # A layout line at the edge of an embedded document can spill into the page below it.
             if AXUtilities.is_embedded_document_frame(restrict_to):
-                contents = [c for c in contents if AXUtilities.is_ancestor(c[0], restrict_to, True)]
+                contents = [
+                    c
+                    for c in contents
+                    if AXUtilities.is_ancestor(c[0], restrict_to, inclusive=True)
+                ]
 
             filtered = self._script.utilities.filter_contents_for_presentation(contents)
             self._contents = filtered
@@ -522,6 +529,7 @@ class SayAllPresenter(Extension):
     def _rewind(
         self,
         context: speechserver.SayAllContext | None,
+        *,
         override_setting: bool = False,
     ) -> bool:
         if not (override_setting or self.get_rewind_and_fast_forward_enabled()):
@@ -543,13 +551,14 @@ class SayAllPresenter(Extension):
         focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
         assert self._script is not None, "Script must be set before calling _rewind."
 
-        prev_obj, prev_offset = self._script.utilities.previous_context(obj, start, True)
+        prev_obj, prev_offset = self._script.utilities.previous_context(obj, start, skip_space=True)
         self.say_all(self._script, obj=prev_obj, offset=prev_offset)
         return True
 
     def _fast_forward(
         self,
         context: speechserver.SayAllContext | None,
+        *,
         override_setting: bool = False,
     ) -> bool:
         if not (override_setting or self.get_rewind_and_fast_forward_enabled()):
@@ -571,7 +580,7 @@ class SayAllPresenter(Extension):
         focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
         assert self._script is not None, "Script must be set before calling _fast_forward."
 
-        next_obj, next_offset = self._script.utilities.next_context(obj, end, True)
+        next_obj, next_offset = self._script.utilities.next_context(obj, end, skip_space=True)
         self.say_all(self._script, obj=next_obj, offset=next_offset)
         return True
 
@@ -596,7 +605,7 @@ class SayAllPresenter(Extension):
 
         if progress_type == speechserver.SayAllContext.INTERRUPTED:
             tokens = ["SAY ALL PROGRESS CALLBACK: Interrupted", context]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             manager = input_event_manager.get_manager()
             if manager.last_event_was_keyboard():
                 if manager.last_event_was_down() and self._fast_forward(context):
@@ -623,7 +632,7 @@ class SayAllPresenter(Extension):
                 return
         else:
             tokens = ["SAY ALL PROGRESS CALLBACK: Completed", context]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         focus_mgr = focus_manager.get_manager()
         focus_mgr.set_locus_of_focus(None, context.obj, notify_script=False)
@@ -651,14 +660,14 @@ class SayAllPresenter(Extension):
     def get_announce_article(self) -> bool:
         """Returns whether articles are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_ARTICLE, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_ARTICLE, default=True)
 
     @dbus_service.setter
     def set_announce_article(self, value: bool) -> bool:
         """Sets whether articles are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce articles to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_ARTICLE,
@@ -678,14 +687,14 @@ class SayAllPresenter(Extension):
     def get_announce_blockquote(self) -> bool:
         """Returns whether blockquotes are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_BLOCKQUOTE, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_BLOCKQUOTE, default=True)
 
     @dbus_service.setter
     def set_announce_blockquote(self, value: bool) -> bool:
         """Sets whether blockquotes are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce blockquotes to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_BLOCKQUOTE,
@@ -704,14 +713,14 @@ class SayAllPresenter(Extension):
     def get_announce_code_block(self) -> bool:
         """Returns whether code blocks are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_CODE_BLOCK, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_CODE_BLOCK, default=True)
 
     @dbus_service.setter
     def set_announce_code_block(self, value: bool) -> bool:
         """Sets whether code blocks are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce code blocks to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_CODE_BLOCK,
@@ -730,14 +739,14 @@ class SayAllPresenter(Extension):
     def get_announce_document(self) -> bool:
         """Returns whether embedded documents are announced when entered and left."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_DOCUMENT, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_DOCUMENT, default=True)
 
     @dbus_service.setter
     def set_announce_document(self, value: bool) -> bool:
         """Sets whether embedded documents are announced when entered and left."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce documents to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_DOCUMENT,
@@ -757,14 +766,14 @@ class SayAllPresenter(Extension):
     def get_announce_form(self) -> bool:
         """Returns whether non-landmark forms are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_FORM, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_FORM, default=True)
 
     @dbus_service.setter
     def set_announce_form(self, value: bool) -> bool:
         """Sets whether non-landmark forms are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce forms to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SayAllSettings.KEY_ANNOUNCE_FORM, value
         )
@@ -782,14 +791,14 @@ class SayAllPresenter(Extension):
     def get_announce_grouping(self) -> bool:
         """Returns whether groupings are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_GROUPING, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_GROUPING, default=True)
 
     @dbus_service.setter
     def set_announce_grouping(self, value: bool) -> bool:
         """Sets whether groupings are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce groupings to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_GROUPING,
@@ -808,14 +817,14 @@ class SayAllPresenter(Extension):
     def get_announce_header_and_footer(self) -> bool:
         """Returns whether headers and footers are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_HEADER_AND_FOOTER, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_HEADER_AND_FOOTER, default=True)
 
     @dbus_service.setter
     def set_announce_header_and_footer(self, value: bool) -> bool:
         """Sets whether headers and footers are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce headers and footers to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SayAllSettings.KEY_ANNOUNCE_HEADER_AND_FOOTER, value
         )
@@ -832,14 +841,14 @@ class SayAllPresenter(Extension):
     def get_announce_inline_code(self) -> bool:
         """Returns whether inline code boundaries are announced."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_INLINE_CODE, False)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_INLINE_CODE, default=False)
 
     @dbus_service.setter
     def set_announce_inline_code(self, value: bool) -> bool:
         """Sets whether inline code boundaries are announced."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce inline code to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SayAllSettings.KEY_ANNOUNCE_INLINE_CODE, value
         )
@@ -857,14 +866,14 @@ class SayAllPresenter(Extension):
     def get_announce_landmark(self) -> bool:
         """Returns whether landmarks are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_LANDMARK, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_LANDMARK, default=True)
 
     @dbus_service.setter
     def set_announce_landmark(self, value: bool) -> bool:
         """Sets whether landmarks are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce landmarks to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_LANDMARK,
@@ -884,14 +893,14 @@ class SayAllPresenter(Extension):
     def get_announce_list(self) -> bool:
         """Returns whether lists are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_LIST, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_LIST, default=True)
 
     @dbus_service.setter
     def set_announce_list(self, value: bool) -> bool:
         """Sets whether lists are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce lists to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SayAllSettings.KEY_ANNOUNCE_LIST, value
         )
@@ -909,14 +918,14 @@ class SayAllPresenter(Extension):
     def get_announce_table(self) -> bool:
         """Returns whether tables are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_TABLE, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_TABLE, default=True)
 
     @dbus_service.setter
     def set_announce_table(self, value: bool) -> bool:
         """Sets whether tables are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce tables to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SayAllSettings.KEY_ANNOUNCE_TABLE, value
         )
@@ -933,14 +942,14 @@ class SayAllPresenter(Extension):
     def get_announce_tracked_changes(self) -> bool:
         """Returns whether tracked changes are announced when entered."""
 
-        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_TRACKED_CHANGES, True)
+        return self._get_setting(SayAllSettings.KEY_ANNOUNCE_TRACKED_CHANGES, default=True)
 
     @dbus_service.setter
     def set_announce_tracked_changes(self, value: bool) -> bool:
         """Sets whether tracked changes are announced when entered."""
 
         tokens = ["SAY ALL PRESENTER: Setting announce tracked changes to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ANNOUNCE_TRACKED_CHANGES,
@@ -959,14 +968,14 @@ class SayAllPresenter(Extension):
     def get_only_speak_displayed_text(self) -> bool:
         """Returns whether Say All only speaks displayed text."""
 
-        return self._get_setting(SayAllSettings.KEY_ONLY_SPEAK_DISPLAYED_TEXT, False)
+        return self._get_setting(SayAllSettings.KEY_ONLY_SPEAK_DISPLAYED_TEXT, default=False)
 
     @dbus_service.setter
     def set_only_speak_displayed_text(self, value: bool) -> bool:
         """Sets whether Say All only speaks displayed text."""
 
         tokens = ["SAY ALL PRESENTER: Setting only speak displayed text to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_ONLY_SPEAK_DISPLAYED_TEXT,
@@ -1002,11 +1011,11 @@ class SayAllPresenter(Extension):
             style = SayAllStyle[value.upper()]
         except KeyError:
             tokens: list[str | int] = ["SAY ALL PRESENTER: Invalid style:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["SAY ALL PRESENTER: Setting style to", value, "(", style.value, ")."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_STYLE,
@@ -1026,14 +1035,14 @@ class SayAllPresenter(Extension):
     def get_structural_navigation_enabled(self) -> bool:
         """Returns whether structural navigation keys can be used in Say All."""
 
-        return self._get_setting(SayAllSettings.KEY_STRUCTURAL_NAVIGATION, False)
+        return self._get_setting(SayAllSettings.KEY_STRUCTURAL_NAVIGATION, default=False)
 
     @dbus_service.setter
     def set_structural_navigation_enabled(self, value: bool) -> bool:
         """Sets whether structural navigation keys can be used in Say All."""
 
         tokens = ["SAY ALL PRESENTER: Setting enable structural navigation to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_STRUCTURAL_NAVIGATION,
@@ -1053,14 +1062,14 @@ class SayAllPresenter(Extension):
     def get_rewind_and_fast_forward_enabled(self) -> bool:
         """Returns whether Up and Down can be used in Say All."""
 
-        return self._get_setting(SayAllSettings.KEY_REWIND_AND_FAST_FORWARD, False)
+        return self._get_setting(SayAllSettings.KEY_REWIND_AND_FAST_FORWARD, default=False)
 
     @dbus_service.setter
     def set_rewind_and_fast_forward_enabled(self, value: bool) -> bool:
         """Returns whether Up and Down can be used in Say All."""
 
         tokens = ["SAY ALL PRESENTER: Setting enable rewind and fast forward to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_REWIND_AND_FAST_FORWARD,
@@ -1092,7 +1101,7 @@ class SayAllPresenter(Extension):
         """Sets when text attribute changes are spoken during Say All."""
 
         tokens = ["SAY ALL PRESENTER: Setting text attribute change mode to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SayAllSettings.KEY_TEXT_ATTRIBUTE_CHANGE_MODE,

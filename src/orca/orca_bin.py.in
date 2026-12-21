@@ -284,7 +284,7 @@ def _load_customizations(prefs_dir: str) -> None:
     except Exception as error:  # pylint: disable=broad-exception-caught
         tokens.extend(["failed due to:", str(error), ". Not loading customizations."])
 
-    debug.print_tokens(debug.LEVEL_ALL, tokens, True)
+    debug.print_tokens(debug.LEVEL_ALL, tokens, timestamp=True)
 
 def _approve_extension(extensions_dir: str, filename: str) -> int:
     """Approves a user extension for loading."""
@@ -328,10 +328,10 @@ def _get_speech_server_factory_names() -> list[str]:
             importlib.import_module(f"orca.{module_name}")
             names.append(module_name)
             tokens = ["ORCA: Valid speech server factory:", module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         except ImportError:
             tokens = ["ORCA: Invalid speech server factory:", module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     return names
 
@@ -389,7 +389,7 @@ def main() -> int:
         print(messages.CLI_NO_DESKTOP_ERROR)
         return 1
 
-    debug.print_message(debug.LEVEL_INFO, "INFO: Preparing to launch.", True)
+    debug.print_message(debug.LEVEL_INFO, "INFO: Preparing to launch.", timestamp=True)
     prefs_dir = os.path.join(GLib.get_user_data_dir(), "orca")  # pylint: disable=no-value-for-parameter
     _create_prefs_dirs(prefs_dir)
 
@@ -437,7 +437,7 @@ def main() -> int:
         print(messages.CLI_OTHER_ORCAS_ERROR)
         return 1
 
-    debug.print_message(debug.LEVEL_INFO, "INFO: About to launch Orca.", True)
+    debug.print_message(debug.LEVEL_INFO, "INFO: About to launch Orca.", timestamp=True)
     return orca.main()
 
 if __name__ == "__main__":

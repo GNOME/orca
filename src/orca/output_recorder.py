@@ -56,7 +56,7 @@ class OutputRecorder:
                 "':",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
         return True
 
@@ -70,7 +70,7 @@ class OutputRecorder:
             self._file.write("\n")
         except (OSError, TypeError, ValueError) as error:
             tokens = ["OUTPUT RECORDER (", self._label, "): Failed to write record:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
     def close(self) -> None:
         """Closes the underlying file, if any."""

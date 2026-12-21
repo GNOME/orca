@@ -63,6 +63,7 @@ class ClipboardPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the clipboard contents."""
@@ -75,12 +76,12 @@ class ClipboardPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         manager = clipboard_manager.get_manager()
         if not manager.is_ready():
             msg = "CLIPBOARD PRESENTER: Cannot present contents, no active manager."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         contents = manager.get_text()
@@ -95,20 +96,20 @@ class ClipboardPresenter(Extension):
     def on_ready(self) -> None:
         """Activates the presenter."""
 
-        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activating", True)
+        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activating", timestamp=True)
         manager = event_manager.get_manager()
         for event_type in self._EVENT_TYPES:
             manager.register_event_observer(event_type, self._on_text_changed)
         clipboard_manager.get_manager().connect(self._present_clipboard_contents_change)
-        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activated", True)
+        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Activated", timestamp=True)
 
     def on_shutdown(self) -> None:
         """Deactivates the presenter."""
 
-        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivating", True)
+        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivating", timestamp=True)
         event_manager.get_manager().deregister_event_observer(self._on_text_changed)
         clipboard_manager.get_manager().disconnect()
-        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivated", True)
+        debug.print_message(debug.LEVEL_INFO, "CLIPBOARD PRESENTER: Deactivated", timestamp=True)
 
     def is_clipboard_text_changed_event(self, event: Atspi.Event) -> bool:
         """Returns True if event is a text changed event associated with the clipboard."""
@@ -148,7 +149,7 @@ class ClipboardPresenter(Extension):
         """Presents a text change associated with the clipboard."""
 
         tokens = ["CLIPBOARD PRESENTER: Possible change event", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if self.is_clipboard_text_changed_event(event):
             self._present_clipboard_contents_change(event.any_data)
 

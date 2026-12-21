@@ -65,10 +65,10 @@ class Script(default.Script):
             and new_focus is not None
             and not AXObject.get_name(new_focus)
         ):
-            queued_event = self._get_queued_event("object:state-changed:focused", True)
+            queued_event = self._get_queued_event("object:state-changed:focused", detail1=True)
             if queued_event and queued_event.source != event.source:
                 msg = "GNOME SHELL: Have matching focused event. Not announcing nameless window."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
         return super().locus_of_focus_changed(
@@ -89,7 +89,7 @@ class Script(default.Script):
         focus = focus_manager.get_manager().get_locus_of_focus()
         if AXUtilities.is_panel(event.source) and AXUtilities.is_ancestor(focus, event.source):
             msg = "GNOME SHELL: Event ignored: Source is panel ancestor of current focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if (
@@ -117,10 +117,10 @@ class Script(default.Script):
             AXUtilities.is_dialog,
         )
         tokens = ["GNOME SHELL: focus is in dialog:", dialog]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if dialog and AXUtilities.is_ancestor(event.source, dialog):
             msg = "GNOME SHELL: Label changed name in current dialog. Presenting."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             presentation_manager.get_manager().present_message(AXObject.get_name(event.source))
 
         return True

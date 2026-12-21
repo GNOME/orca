@@ -259,8 +259,8 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         switch = orca_gui_helpers.create_switch_control(
             self._on_switch_toggled,
-            info.status is extension_loader.UserExtensionStatus.APPROVED,
-            "",
+            state=info.status is extension_loader.UserExtensionStatus.APPROVED,
+            accessible_name="",
             handler_args=(info.filename,),
         )
 
@@ -611,7 +611,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 "EXTENSION LOADER PREFERENCES: Refusing to delete unexpected path",
                 info.filepath,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             self._present_delete_error(info)
             return
 
@@ -627,7 +627,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 ":",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             self._present_delete_error(info)
             self._loader.reload_user_extension(self._extensions_dir, filename)
             self.refresh()

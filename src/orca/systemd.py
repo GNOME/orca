@@ -64,7 +64,7 @@ class Systemd:
             debug.print_tokens(
                 debug.LEVEL_INFO,
                 ["SYSTEMD: Sending:", message.decode("utf-8")],
-                True,
+                timestamp=True,
             )
             self._notify_socket.sendall(message)
 
@@ -107,7 +107,7 @@ class Systemd:
             return
 
         tokens = ["SYSTEMD: notify_alive called.", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         elapsed_ms = (time.time() - self._last_ping) * 1000
         if elapsed_ms >= self._watchdog_interval // 2:
             self._ping_watchdog()

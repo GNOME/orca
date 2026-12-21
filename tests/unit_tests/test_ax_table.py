@@ -529,7 +529,7 @@ class TestAXTable:
             and not case["raises_error"]
             and case["prefer_attribute"] is not None
         ):
-            result = count_method(mock_table, case["prefer_attribute"])
+            result = count_method(mock_table, prefer_attribute=case["prefer_attribute"])
         else:
             result = count_method(mock_table)
         assert result == case["expected_result"]
@@ -585,11 +585,13 @@ class TestAXTable:
             call_count += 1
             return result
 
-        test_context.patch_object(AXTable, "get_row_count", side_effect=lambda obj, prefer_attr: 2)
+        test_context.patch_object(
+            AXTable, "get_row_count", side_effect=lambda obj, prefer_attribute: 2
+        )
         test_context.patch_object(
             AXTable,
             "get_column_count",
-            side_effect=lambda obj, prefer_attr: 2,
+            side_effect=lambda obj, prefer_attribute: 2,
         )
         test_context.patch_object(
             Atspi.Table,
@@ -614,11 +616,13 @@ class TestAXTable:
         def raise_glib_error(obj: MagicMock, row: int, col: int) -> NoReturn:
             raise GLib.GError("Test error")
 
-        test_context.patch_object(AXTable, "get_row_count", side_effect=lambda obj, prefer_attr: 1)
+        test_context.patch_object(
+            AXTable, "get_row_count", side_effect=lambda obj, prefer_attribute: 1
+        )
         test_context.patch_object(
             AXTable,
             "get_column_count",
-            side_effect=lambda obj, prefer_attr: 1,
+            side_effect=lambda obj, prefer_attribute: 1,
         )
         test_context.patch_object(Atspi.Table, "get_row_extent_at", side_effect=raise_glib_error)
         result = AXTable.is_non_uniform_table(mock_table)
@@ -1067,7 +1071,7 @@ class TestAXTable:
             "_get_cell_spans_from_attribute",
             side_effect=lambda obj: (case["rowspan_attr"], case["colspan_attr"]),
         )
-        result = AXTable.get_cell_spans(mock_cell, case["prefer_attribute"])
+        result = AXTable.get_cell_spans(mock_cell, prefer_attribute=case["prefer_attribute"])
         assert result == case["expected_spans"]
 
     @pytest.mark.parametrize(
@@ -1646,12 +1650,12 @@ class TestAXTable:
         test_context.patch_object(
             AXTable,
             "get_row_count",
-            side_effect=lambda table, prefer_attr: 3,
+            side_effect=lambda table, prefer_attribute: 3,
         )
         test_context.patch_object(
             AXTable,
             "get_column_count",
-            side_effect=lambda table, prefer_attr: 2,
+            side_effect=lambda table, prefer_attribute: 2,
         )
         result = AXTable.get_cell_spans_from_table(mock_cell)
         assert result == (1, 1)

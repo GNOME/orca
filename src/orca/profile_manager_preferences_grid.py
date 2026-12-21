@@ -143,6 +143,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
         self,
         manager: ProfileManager,
         profile_loaded_callback: Callable[[list[str]], None],
+        *,
         is_app_specific: bool = False,
         labels_update_callback: Callable[[], None] | None = None,
         unsaved_changes_checker: Callable[[], bool] | None = None,
@@ -310,7 +311,7 @@ class ProfilePreferencesGrid(  # pylint: disable=too-many-instance-attributes
                 self._profile_loaded_callback(profile)
             except (KeyError, FileNotFoundError) as error:
                 tokens = ["PROFILE MANAGER: Failed to load profile", internal_name, error]
-                debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+                debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
                 self.reload()
             return False
 

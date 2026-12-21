@@ -271,7 +271,9 @@ class TestEventManager:
 
         manager = EventManager()
         original_queue = manager._event_queue
-        manager.pause_queuing(case["pause"], case["clear_queue"], case["reason"])
+        manager.pause_queuing(
+            pause=case["pause"], clear_queue=case["clear_queue"], reason=case["reason"]
+        )
         assert manager._paused == case["pause"]
         if case["clear_queue"]:
             assert manager._event_queue is not original_queue

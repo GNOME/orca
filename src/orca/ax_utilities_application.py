@@ -88,6 +88,7 @@ class AXUtilitiesApplication:
 
     @staticmethod
     def get_all_applications(
+        *,
         must_have_window: bool = False,
         exclude_unresponsive: bool = False,
         is_debug: bool = False,
@@ -112,7 +113,7 @@ class AXUtilitiesApplication:
             AXUtilitiesApplication._mutter_x11_frames_checked = True
             if AXUtilitiesApplication._mutter_x11_frames is None:
                 msg = "AXUtilitiesApplication: mutter-x11-frames not found on this desktop"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return result
 
     @staticmethod
@@ -194,7 +195,7 @@ class AXUtilitiesApplication:
                 return child
 
         tokens = ["WARNING: app with pid", pid, "is not in the accessible desktop"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return None
 
     @staticmethod
@@ -205,7 +206,7 @@ class AXUtilitiesApplication:
             desktop = Atspi.get_desktop(0)
         except GLib.GError as error:
             tokens = ["ERROR: Exception getting desktop from Atspi:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return desktop
@@ -235,7 +236,7 @@ class AXUtilitiesApplication:
             return False
         if AXObject.get_name(app) == "mutter-x11-frames":
             tokens = ["AXUtilitiesApplication: Caching mutter-x11-frames app:", app]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             AXUtilitiesApplication._mutter_x11_frames = app
             return True
         return False
@@ -252,7 +253,7 @@ class AXUtilitiesApplication:
         tokens = ["WARNING:", app, "with parent", parent, "is not in the accessible desktop."]
         if debug.debugLevel <= debug.LEVEL_INFO:
             tokens.append(AXUtilitiesApplication.application_as_string(app))
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # Qt 5/6 and GTK 4 apps can fail to report their parent even though the desktop lists them
         # among its children, so for them fall back to the slower scan of the desktop's children.
@@ -282,17 +283,17 @@ class AXUtilitiesApplication:
                         break
         except (OSError, IndexError) as error:
             tokens = ["AXUtilitiesApplication: Exception checking state of pid", pid, ":", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if state == "Z":
             tokens = ["AXUtilitiesApplication: pid", pid, "is zombie process"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if state == "T":
             tokens = ["AXUtilitiesApplication: pid", pid, "is suspended/stopped process"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False

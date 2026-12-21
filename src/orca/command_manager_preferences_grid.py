@@ -288,7 +288,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         current_is_desktop = self._manager.get_keyboard_layout_is_desktop()
         if current_is_desktop != self._original_keyboard_layout_is_desktop:
-            self._manager.load_keyboard_layout(self._original_keyboard_layout_is_desktop)
+            self._manager.load_keyboard_layout(is_desktop=self._original_keyboard_layout_is_desktop)
 
         orca_modifier_manager.get_manager().set_modifier_keys_override(None)
 
@@ -599,6 +599,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         command: KeyboardCommand,
         vbox: Gtk.Box,
         capture_entry: Gtk.Entry,
+        *,
         canceled: bool,
     ) -> None:
         """Finish inline editing of a keybinding."""
@@ -810,7 +811,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                         parent_text,
                         "')",
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     if current_kb and current_kb.keysymstring:
                         binding_data = [
                             current_kb.keysymstring,
@@ -828,7 +829,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         if profile:
             registry = gsettings_registry.get_registry()
             skip = not app_name and profile == "default"
-            registry.save_schema("keybindings", general, profile, app_name, skip)
+            registry.save_schema("keybindings", general, profile, app_name, skip_defaults=skip)
             kb_gs = registry.get_settings("keybindings", profile, "keybindings", app_name)
             if kb_gs is not None:
                 if bindings:
@@ -862,8 +863,8 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             is_desktop = layout_value == KeyboardLayout.DESKTOP.value
             app_name = AXObject.get_name(self._script.app) if self._script.app else ""
             modifier_keys = self._manager.get_modifier_keys_for_layout(
-                is_desktop,
-                app_name,
+                is_desktop=is_desktop,
+                app_name=app_name,
             )
             for primary_key, switch in self._modifier_switches.items():
                 switch.set_active(primary_key in modifier_keys)
@@ -882,14 +883,14 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             layout_value = model.get_value(tree_iter, 1)
 
             is_desktop = layout_value == KeyboardLayout.DESKTOP.value
-            self._manager.load_keyboard_layout(is_desktop)
+            self._manager.load_keyboard_layout(is_desktop=is_desktop)
 
             if self._modifier_switches:
                 self._initializing = True
                 app_name = AXObject.get_name(self._script.app) if self._script.app else ""
                 saved_keys = self._manager.get_modifier_keys_for_layout(
-                    is_desktop,
-                    app_name,
+                    is_desktop=is_desktop,
+                    app_name=app_name,
                 )
                 for primary_key, switch in self._modifier_switches.items():
                     switch.set_active(primary_key in saved_keys)

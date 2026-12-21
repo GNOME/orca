@@ -29,13 +29,8 @@ from .command import BrailleCommand, Command, KeyboardCommand
 from .help_metadata import CommandDoc, CommandGroupDoc, CommandSectionDoc
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
+    from .command import CommandCallback
     from .flat_review_presenter import FlatReviewPresenter
-    from .input_event import InputEvent
-    from .scripts import default
-
-    CommandCallback = Callable[[default.Script, InputEvent | None, bool], bool]
 
 
 def get_documentation() -> CommandGroupDoc:

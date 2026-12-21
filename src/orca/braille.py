@@ -467,7 +467,7 @@ def _log_brlapi_unavailable(resource: str, error: BaseException | None = None) -
         tokens += ["."]
     else:
         tokens += ["(", type(error).__name__, "):", error]
-    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
 
 def _create_brlapi_write_struct() -> BRLAPI.WriteStruct | None:
@@ -553,7 +553,7 @@ def _handle_brlapi_failure(token: int, action: str, error: BaseException) -> boo
     if token != _STATE.brlapi_token:
         return False
     tokens = ["BRAILLE:", action, "failed (", type(error).__name__, "):", error]
-    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
     _mark_brlapi_dead(f"{action} failed: {error}")
     return False
 
@@ -583,6 +583,7 @@ def _note_brlapi_task_started(token: int, action: str) -> bool:
     return False
 
 
+# orca-rules: boolean-parameters - GLib passes idle callback arguments positionally.
 def _note_brlapi_task_finished(token: int, waits_for_reply: bool) -> bool:
     """Clear inflight task tracking and cancel the timeout."""
 
@@ -609,7 +610,7 @@ def _brlapi_task_timeout() -> bool:
         return False
     elapsed = time.monotonic() - _STATE.brlapi_inflight_since
     tokens = ["BRAILLE: BrlAPI action timed out after", round(elapsed, 1), "s:", action]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     _mark_brlapi_dead(f"{action} timed out")
     return False
 
@@ -649,20 +650,20 @@ def _enqueue_brlapi_task(
 
     if not _STATE.brlapi_running:
         tokens = ["BRAILLE: Cannot", action, ": BrlAPI not running."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
     brlapi = _STATE.brlapi
     if brlapi is None:
         tokens = ["BRAILLE: Cannot", action, ": BrlAPI connection unavailable."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
     if _STATE.brlapi_queue is None:
         tokens = ["BRAILLE: Cannot", action, ": BrlAPI worker unavailable."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
     if _STATE.brlapi_worker is None or not _STATE.brlapi_worker.is_alive():
         tokens = ["BRAILLE: Cannot", action, ": BrlAPI worker not running."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         _mark_brlapi_dead("worker not running")
         return False
     _STATE.brlapi_queue.put(
@@ -737,7 +738,7 @@ def _update_brlapi_display_size(size: tuple[int, int]) -> bool:
     if _STATE.display_ready_callback is not None:
         _STATE.display_ready_callback()
     else:
-        refresh(True)
+        refresh(pan_to_cursor=True)
     return False
 
 
@@ -751,7 +752,7 @@ def set_monitor_cell_count(count: int) -> None:
     width = _STATE.monitor_cell_count or DEFAULT_DISPLAY_SIZE
     _STATE.display_size = [width, 1]
     tokens = ["BRAILLE: Display size now", width, "from on-screen monitor."]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
 
 def has_braille_device() -> bool:
@@ -777,7 +778,7 @@ def _brlapi_connect_timeout() -> bool:
     if not _STATE.brlapi_connecting:
         return False
     tokens = ["BRAILLE: BrlAPI connection timed out after", _BRLAPI_CONNECT_TIMEOUT_MS, "ms."]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     _STATE.brlapi_connecting = False
     _STATE.brlapi_token += 1
     _schedule_brlapi_retry()
@@ -791,7 +792,7 @@ def _schedule_brlapi_retry() -> None:
         return
     delay_ms = _STATE.brlapi_retry_delay_ms
     tokens = ["BRAILLE: Scheduling BrlAPI retry in", delay_ms, "ms."]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     _STATE.brlapi_retry_source_id = GLib.timeout_add(delay_ms, _retry_brlapi_connection)
 
 
@@ -817,7 +818,7 @@ def _start_brlapi_connection() -> None:
     _STATE.brlapi_token += 1
     token = _STATE.brlapi_token
     msg = "BRAILLE: Attempting connection with BrlAPI."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     _STATE.brlapi_queue = queue.Queue()
     thread = threading.Thread(
         target=_brlapi_connect_worker,
@@ -841,14 +842,14 @@ def _brlapi_connect_worker(token: int, task_queue: queue.Queue[_BrlapiTask | Non
             error = RuntimeError("BrlAPI connection unavailable.")
         else:
             msg = "BRAILLE: Attempting to enter TTY mode."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             connection.enterTtyModeWithPath()
             msg = "BRAILLE: TTY mode entered."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             display_size = connection.displaySize
             if display_size[0] == 0:
                 msg = "BRAILLE: Display size reported 0 cells; device not ready."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     except (GLib.GError, OSError, RuntimeError, AttributeError, ValueError, TypeError) as err:
         error = err
     except BRLAPI_ERRORS as err:
@@ -881,7 +882,7 @@ def _finish_brlapi_connection(
                 _STATE.brlapi_token,
                 ").",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             task_queue.put(
                 _BrlapiTask("leave TTY mode", lambda api: api.leaveTtyMode(), connection)
             )
@@ -897,7 +898,7 @@ def _finish_brlapi_connection(
     if error is not None or connection is None or display_size is None:
         tokens = ["WARNING: Braille initialization failed"]
         tokens += [":", error] if error else ["."]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         status = f"not connected ({error})" if error else "not connected"
         systemd.get_manager().set_status("Braille", status)
 
@@ -915,11 +916,11 @@ def _finish_brlapi_connection(
     _STATE.brlapi_retry_delay_ms = _BRLAPI_RETRY_DELAY_MS
 
     tokens = ["BRAILLE: Connection established with BrlAPI:", _STATE.brlapi]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     (x, y) = display_size
     tokens = ["BRAILLE: Display size: (", x, ",", y, ")"]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if x > 0:
         _STATE.display_size = [x, 1]
@@ -945,10 +946,10 @@ def _finish_brlapi_connection(
     if _STATE.brlapi_ready and _STATE.display_ready_callback is not None:
         _STATE.display_ready_callback()
     else:
-        refresh(True)
+        refresh(pan_to_cursor=True)
 
     msg = "BRAILLE: Initialized"
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     systemd.get_manager().set_status("Braille", "connected")
     _brlapi_key_reader()
     return False
@@ -960,18 +961,18 @@ def _get_default_table() -> str:
     lang, dialect = language_utilities.get_current_language_and_dialect()
     if not lang:
         msg = "BRAILLE: Locale cannot be determined. Falling back on 'en-us'"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         language = "en-us"
     else:
         language = f"{lang}-{dialect}".lower() if dialect else lang.lower()
         tokens: list[str] = ["BRAILLE: Default braille language is", language]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     try:
         tables = [x for x in os.listdir(tablesdir) if x[-4:] in (".utb", ".ctb")]
     except OSError:
         tokens = ["BRAILLE: Exception calling os.listdir for", tablesdir]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return ""
 
     # Some of the tables are probably not a good choice for default table....
@@ -993,7 +994,7 @@ def _get_default_table() -> str:
         short = language.split("-", maxsplit=1)[0]
         if short != language:
             tokens = ["BRAILLE: No tables for '", language, "', trying '", short, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             candidates = [t for t in tables if is_candidate(t, short)]
 
     candidate_tokens = [
@@ -1002,7 +1003,7 @@ def _get_default_table() -> str:
         "candidate tables for locale found:",
         ", ".join(candidates),
     ]
-    debug.print_tokens(debug.LEVEL_INFO, candidate_tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, candidate_tokens, timestamp=True)
 
     if not candidates:
         return ""
@@ -1027,7 +1028,7 @@ if LOUIS:
         "BRAILLE: Default contraction table is:",
         _STATE.default_contraction_table,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, default_table_tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, default_table_tokens, timestamp=True)
 
 
 class Region:
@@ -1037,6 +1038,7 @@ class Region:
         self,
         string: str,
         cursor_offset: int = 0,
+        *,
         expand_on_cursor: bool = False,
         contracted: bool | None = None,
     ) -> None:
@@ -1057,30 +1059,32 @@ class Region:
             self._contraction_table = _STATE.contraction_table or _STATE.default_contraction_table
             if string.strip():
                 tokens = ["BRAILLE: Contracting '", string, "' with table", self._contraction_table]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             self.string, self._in_position, self._out_position, self.cursor_offset = (
-                self._contract_line(self._raw_line, cursor_offset, self._expand_on_cursor)
+                self._contract_line(
+                    self._raw_line, cursor_offset, expand_on_cursor=self._expand_on_cursor
+                )
             )
         else:
             if string.strip():
                 if contracted is False:
                     tokens = ["BRAILLE: Not contracting '", string, "' because caller opted out."]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 elif not _STATE.enable_contracted_braille:
                     tokens = [
                         "BRAILLE: Not contracting '",
                         string,
                         "' because contracted braille is not enabled.",
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 else:
                     tokens = [
                         "BRAILLE: Not contracting '",
                         string,
                         "' due to problem with liblouis.",
                     ]
-                    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
             self.string = self._raw_line
             self.cursor_offset = cursor_offset
@@ -1092,7 +1096,7 @@ class Region:
         """Handle a routing key press relative to this region."""
 
         tokens = ["BRAILLE REGION: Process routing key. Offset:", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def get_attribute_mask(self) -> str:
         """Return the attrOr mask for this region."""
@@ -1106,7 +1110,9 @@ class Region:
             return False
 
         self.string, self._in_position, self._out_position, self.cursor_offset = (
-            self._contract_line(self._raw_line, self.cursor_offset, self._expand_on_cursor)
+            self._contract_line(
+                self._raw_line, self.cursor_offset, expand_on_cursor=self._expand_on_cursor
+            )
         )
         return True
 
@@ -1114,6 +1120,7 @@ class Region:
         self,
         line: str,
         cursor_offset: int = 0,
+        *,
         expand_on_cursor: bool = False,
     ) -> tuple[str, list[int], list[int], int]:
         """Contracts and returns the given line."""
@@ -1144,7 +1151,7 @@ class Region:
                 "':",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             self._contracted = False
             return line, [], [], cursor_offset
 
@@ -1186,7 +1193,9 @@ class Region:
         if self._contracted:
             return
         self.string, self._in_position, self._out_position, self.cursor_offset = (
-            self._contract_line(self._raw_line, self.cursor_offset, self._expand_on_cursor)
+            self._contract_line(
+                self._raw_line, self.cursor_offset, expand_on_cursor=self._expand_on_cursor
+            )
         )
         self._contracted = True
 
@@ -1211,10 +1220,13 @@ class Component(Region):
         string: str,
         cursor_offset: int = 0,
         indicator: str = "",
+        *,
         expand_on_cursor: bool = False,
         contracted: bool | None = None,
     ) -> None:
-        Region.__init__(self, string, cursor_offset, expand_on_cursor, contracted)
+        Region.__init__(
+            self, string, cursor_offset, expand_on_cursor=expand_on_cursor, contracted=contracted
+        )
         if indicator:
             if self.string:
                 self.string = indicator + " " + self.string
@@ -1235,7 +1247,7 @@ class Component(Region):
         """Activate or focus this accessible for a routing key press."""
 
         tokens = ["BRAILLE COMPONENT: Process routing key. Offset:", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         script = script_manager.get_manager().get_active_script()
         if script and script.utilities.grab_focus_before_routing(self.accessible):
@@ -1250,11 +1262,11 @@ class Component(Region):
             result = AXEventSynthesizer.click_object(self.accessible, 1)
         except (GLib.GError, AttributeError, RuntimeError, TypeError) as error:
             tokens = ["ERROR: Could not process routing key:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             if not result:
                 msg = "INFO: Processing routing key failed"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def get_attribute_mask(self) -> str:
         """Return an attrOr mask that marks cells which are inside a link."""
@@ -1271,7 +1283,7 @@ class Link(Component):
     """Component representing a hyperlink."""
 
     def __init__(self, accessible: Atspi.Accessible, string: str, cursor_offset: int = 0) -> None:
-        super().__init__(accessible, string, cursor_offset, "", True)
+        super().__init__(accessible, string, cursor_offset, "", expand_on_cursor=True)
 
     def __str__(self) -> str:
         return f"LINK: '{self.string}', cursor offset:{self.cursor_offset}"
@@ -1287,7 +1299,7 @@ class Link(Component):
                 len(self.string),
                 "cells)",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return chr(_STATE.link_indicator) * len(self.string)
 
 
@@ -1367,7 +1379,7 @@ class _AccessibleTextRegion(Region):
                     link_text,
                     "'",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             for i in range(mask_start, mask_end):
                 region_mask[i] |= link_indicator
 
@@ -1384,7 +1396,7 @@ class _AccessibleTextRegion(Region):
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot get attribute mask without active script."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return ""
 
         string_length = len(self._raw_line) - len(self._label) + len(self._zero_width_offsets)
@@ -1511,6 +1523,7 @@ class Text(_AccessibleTextRegion):
         start_offset: int | None = None,
         end_offset: int | None = None,
         caret_offset: int | None = None,
+        *,
         indicate_links: bool = True,
     ) -> None:
         tokens = [
@@ -1525,7 +1538,7 @@ class Text(_AccessibleTextRegion):
             ", caret:",
             caret_offset,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._indicate_links = indicate_links
         self.accessible = accessible
@@ -1581,7 +1594,7 @@ class Text(_AccessibleTextRegion):
 
         string = self._label + string
         cursor_offset += len(self._label)
-        super().__init__(string, cursor_offset, True)
+        super().__init__(string, cursor_offset, expand_on_cursor=True)
 
         if not self._contracted:
             self.string = self._raw_line + self._eol
@@ -1614,7 +1627,7 @@ class Text(_AccessibleTextRegion):
             self.string, self._in_position, self._out_position, cursor_offset = self._contract_line(
                 self._raw_line,
                 cursor_offset,
-                True,
+                expand_on_cursor=True,
             )
 
         self.cursor_offset = cursor_offset
@@ -1634,7 +1647,7 @@ class Text(_AccessibleTextRegion):
         """Route the caret in accessible text for the given display offset."""
 
         tokens = ["BRAILLE TEXT: Process routing key. Offset:", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         caret_offset = self.get_caret_offset(offset)
         if caret_offset < 0:
@@ -1643,7 +1656,7 @@ class Text(_AccessibleTextRegion):
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot set caret offset without active script."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
         caret_offset = self._get_start_of_whole_character(caret_offset)
         script.utilities.set_caret_offset(
@@ -1662,6 +1675,7 @@ class Text(_AccessibleTextRegion):
         self,
         line: str,
         cursor_offset: int = 0,
+        *,
         expand_on_cursor: bool = True,
     ) -> tuple[str, list[int], list[int], int]:
         """Contracts and returns the given line."""
@@ -1669,7 +1683,7 @@ class Text(_AccessibleTextRegion):
         contracted, in_position, out_position, cursor_position = super()._contract_line(
             line,
             cursor_offset,
-            expand_on_cursor,
+            expand_on_cursor=expand_on_cursor,
         )
         return contracted + self._eol, in_position, out_position, cursor_position
 
@@ -1757,12 +1771,12 @@ class ReviewText(_AccessibleTextRegion):
         """Route caret for flat review based on the display offset."""
 
         tokens = ["BRAILLE REVIEW TEXT: Process routing key. Offset:", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "BRAILLE: Cannot set caret offset without active script."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
         caret_offset = self._get_start_of_whole_character(self.get_caret_offset(offset))
         script.utilities.set_caret_offset(
@@ -1843,7 +1857,7 @@ class Line:
         """Dispatch a routing key press to the region at the given offset."""
 
         tokens = ["BRAILLE LINE: Process routing key. Offset:", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         region_info = self.get_region_at_offset(offset)
         if region_info.region:
@@ -1947,7 +1961,7 @@ def clear_display() -> None:
 
     _CACHE.clear_cache()
     _clear()
-    refresh(True)
+    refresh(pan_to_cursor=True)
 
 
 def _set_lines(lines: Sequence[Line]) -> None:
@@ -1959,6 +1973,7 @@ def _set_lines(lines: Sequence[Line]) -> None:
 def display_line(
     line: Line,
     focused_region: Region | None,
+    *,
     pan_to_cursor: bool = True,
     stop_flash: bool = True,
 ) -> None:
@@ -1987,7 +2002,7 @@ def try_reposition_cursor(accessible: Atspi.Accessible, *, selection_changed: bo
                     or region.has_selection_indicator()
                 ):
                     line.invalidate_cache_internal()
-                refresh(True)
+                refresh(pan_to_cursor=True)
                 return True
             break
 
@@ -2006,6 +2021,7 @@ def is_end_showing() -> bool:
 
 def _set_focus(
     region: Region | None,
+    *,
     pan_to_focus: bool = True,
 ) -> None:
     """Specifies the region with focus.  This region will be positioned
@@ -2060,23 +2076,23 @@ def _idle_braille() -> bool:
     if not _STATE.idle:
         if BRLAPI_PARAM_CLIENT_PRIORITY is None:
             msg = "BRAILLE: Cannot idle braille: BrlAPI priority parameter unavailable."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return _STATE.idle
         msg = "BRAILLE: Attempting to idle braille."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         def _on_success() -> None:
             """Mark braille as idle after a successful request."""
 
             _STATE.idle = True
             msg = "BRAILLE: Idling braille succeeded."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         def _on_failure(error: BaseException) -> None:
             """Log a failure to idle braille."""
 
             tokens = ["BRAILLE: Idling braille failed:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         queued = _enqueue_brlapi_task(
             "idle braille",
@@ -2107,7 +2123,7 @@ def _clear_braille() -> None:
             "clear braille", lambda brlapi: brlapi.writeText("", 0), waits_for_reply=False
         ):
             msg = "BRAILLE: Cannot clear braille: BrlAPI connection unavailable."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             _mark_brlapi_dead("connection unavailable")
             return
         _idle_braille()
@@ -2117,36 +2133,36 @@ def _enable_braille() -> None:
     """Re-enable Braille output after making it idle or clearing it"""
 
     tokens = ["BRAILLE: Enabling braille. BrlAPI running:", _STATE.brlapi_running]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if not _STATE.brlapi_running:
         msg = "BRAILLE: Need to initialize first."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         init(_STATE.callback)
 
     if _STATE.brlapi_running:
         if _STATE.idle:
             msg = "BRAILLE: Is running, but idling."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             if BRLAPI_PARAM_CLIENT_PRIORITY is None:
                 msg = "BRAILLE: could not restore priority: BrlAPI parameter unavailable."
-                debug.print_message(debug.LEVEL_WARNING, msg, True)
+                debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
                 return
             msg = "BRAILLE: Attempting to de-idle braille."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
             def _on_success() -> None:
                 """Mark braille as active after restoring priority."""
 
                 _STATE.idle = False
                 msg = "BRAILLE: De-idle succeeded."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
             def _on_failure(error: BaseException) -> None:
                 """Log a failure to restore braille priority."""
 
                 tokens = ["BRAILLE: could not restore priority:", error]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
             queued = _enqueue_brlapi_task(
                 "restore braille priority",
@@ -2167,7 +2183,7 @@ def disable_braille(*, clear_content: bool = False) -> None:
     """Idle or shut down braille output, optionally discarding the previous window's content."""
 
     tokens = ["BRAILLE: Disabling braille. BrlAPI running:", _STATE.brlapi_running]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if clear_content and _STATE.lines:
         kill_flash(restore_saved=False)
@@ -2185,12 +2201,12 @@ def disable_braille(*, clear_content: bool = False) -> None:
 
     if _STATE.brlapi_running and not _STATE.idle:
         msg = "BRAILLE: BrlApi running and not idle."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if not _idle_braille() and not _STATE.enable_braille:
             # BrlAPI before 0.8 and we really want to shut down
             msg = "BRAILLE: could not go idle, completely shut down"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             shutdown()
 
 
@@ -2198,7 +2214,7 @@ def check_braille_setting() -> None:
     """Disable braille if settings turn it off."""
 
     msg = "BRAILLE: Checking braille setting."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     if not _STATE.enable_braille:
         disable_braille()
@@ -2225,7 +2241,7 @@ def _prepare_refresh(stop_flash: bool) -> bool:
     if not braille_enabled:
         if _STATE.brlapi_running and not _STATE.enable_braille:
             msg = "BRAILLE: FIXME - Braille disabled, but not properly shut down."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             shutdown()
         _reset_last_text_info()
         return False
@@ -2296,6 +2312,7 @@ def _update_last_text_info_from_focus() -> None:
 
 
 def _compute_target_cursor_cell(
+    *,
     pan_to_cursor: bool,
     target_cursor_cell: int,
     last_text_info: _TextInfo,
@@ -2307,27 +2324,27 @@ def _compute_target_cursor_cell(
     if target_cursor_cell < 0:
         target_cursor_cell = _STATE.display_size[0] + target_cursor_cell + 1
         tokens = ["BRAILLE: Adjusted target_cursor_cell to:", target_cursor_cell]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if pan_to_cursor and target_cursor_cell == 0 and on_same_line:
         if last_text_info.cursor_cell == 0:
             msg = "BRAILLE: Not adjusting target_cursor_cell. User panned caret out of view."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif last_text_info.caret_offset == current_text_info.caret_offset:
             target_cursor_cell = last_text_info.cursor_cell
             msg = "BRAILLE: Setting target_cursor_cell to previous value. Caret hasn't moved."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif last_text_info.caret_offset < current_text_info.caret_offset:
             new_location = last_text_info.cursor_cell + (
                 current_text_info.caret_offset - last_text_info.caret_offset
             )
             if new_location <= _STATE.display_size[0]:
                 tokens = ["BRAILLE: Setting target_cursor_cell based on offset:", new_location]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 target_cursor_cell = new_location
             else:
                 msg = "BRAILLE: Setting target_cursor_cell to end of display."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 target_cursor_cell = _STATE.display_size[0]
         elif last_text_info.caret_offset > current_text_info.caret_offset:
             new_location = last_text_info.cursor_cell - (
@@ -2335,17 +2352,18 @@ def _compute_target_cursor_cell(
             )
             if new_location >= 1:
                 tokens = ["BRAILLE: Setting target_cursor_cell based on offset:", new_location]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 target_cursor_cell = new_location
             else:
                 msg = "BRAILLE: Setting target_cursor_cell to start of display."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 target_cursor_cell = 1
 
     return target_cursor_cell
 
 
 def _update_viewport_for_cursor(
+    *,
     pan_to_cursor: bool,
     target_cursor_cell: int,
     cursor_offset: int,
@@ -2362,7 +2380,7 @@ def _update_viewport_for_cursor(
         "monitor=",
         _STATE.monitor_cell_count,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if len(line_string) <= _STATE.display_size[0] and cursor_offset < _STATE.display_size[0]:
         tokens = [
@@ -2370,7 +2388,7 @@ def _update_viewport_for_cursor(
             _STATE.viewport[0],
             ". Cursor offset fits on display.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     elif target_cursor_cell:
         _STATE.viewport[0] = max(0, cursor_offset - target_cursor_cell + 1)
         tokens = [
@@ -2378,20 +2396,20 @@ def _update_viewport_for_cursor(
             _STATE.viewport[0],
             "based on target_cursor_cell.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     elif cursor_offset < _STATE.viewport[0]:
         _STATE.viewport[0] = max(0, cursor_offset)
         tokens = ["BRAILLE: Adjusting offset to", _STATE.viewport[0], "(cursor on left)"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     elif cursor_offset >= (_STATE.viewport[0] + _STATE.display_size[0]):
         _STATE.viewport[0] = max(0, cursor_offset - _STATE.display_size[0] + 1)
         tokens = ["BRAILLE: Adjusting offset to", _STATE.viewport[0], "(cursor beyond display end)"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     else:
         range_for_offset = _get_range_for_offset(cursor_offset)
         _STATE.viewport[0] = max(0, range_for_offset[0])
         tokens = ["BRAILLE: Adjusting offset to", _STATE.viewport[0], "(unhandled condition)"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if cursor_offset >= (_STATE.viewport[0] + _STATE.display_size[0]):
             _STATE.viewport[0] = max(0, cursor_offset - _STATE.display_size[0] + 1)
             tokens = [
@@ -2399,21 +2417,21 @@ def _update_viewport_for_cursor(
                 _STATE.viewport[0],
                 "(cursor beyond display end)",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
 
 def _paint_display(line_info: _LineInfo, start_position: int, end_position: int) -> bool:
     """Render the current viewport segment to device and monitor."""
 
     tokens: list[str | int] = ["BRAILLE LINE:  '", line_info.string, "'"]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     tokens = [
         "     VISIBLE:  '",
         line_info.string[start_position:end_position],
         "', cursor=",
         _STATE.cursor_cell,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     substring = line_info.string[start_position:end_position]
     if line_info.attribute_mask:
@@ -2435,7 +2453,7 @@ def _paint_display(line_info: _LineInfo, start_position: int, end_position: int)
             "'\n         MASK:  ",
             indicator_map,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if _STATE.enable_braille:
         _enable_braille()
@@ -2466,7 +2484,7 @@ def _paint_display(line_info: _LineInfo, start_position: int, end_position: int)
 
         if not _enqueue_brlapi_task("write braille", _write_braille, waits_for_reply=False):
             msg = "BRAILLE: Cannot write: BrlAPI connection unavailable."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
     if _STATE.monitor_callback is not None:
@@ -2490,6 +2508,7 @@ def _paint_display(line_info: _LineInfo, start_position: int, end_position: int)
 
 
 def refresh(
+    *,
     pan_to_cursor: bool = True,
     target_cursor_cell: int = 0,
     stop_flash: bool = True,
@@ -2497,7 +2516,7 @@ def refresh(
     """Render current lines to braille with panning and link indicators."""
 
     tokens = ["BRAILLE: Refresh. Pan:", pan_to_cursor, "target:", target_cursor_cell]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if not _prepare_refresh(stop_flash):
         return
@@ -2516,7 +2535,7 @@ def refresh(
             ")",
         ),
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     current_text_info = _get_current_text_info()
     on_same_line = _is_same_line(last_text_info, current_text_info)
@@ -2533,14 +2552,14 @@ def refresh(
         ),
         on_same_line,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     target_cursor_cell = _compute_target_cursor_cell(
-        pan_to_cursor,
-        target_cursor_cell,
-        last_text_info,
-        current_text_info,
-        bool(on_same_line),
+        pan_to_cursor=pan_to_cursor,
+        target_cursor_cell=target_cursor_cell,
+        last_text_info=last_text_info,
+        current_text_info=current_text_info,
+        on_same_line=bool(on_same_line),
     )
 
     line = _STATE.lines[_STATE.viewport[1]]
@@ -2554,14 +2573,19 @@ def refresh(
         line_info.focus_offset,
         line_info.ranges,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     cursor_offset = _compute_cursor_offset(line_info, _STATE.region_with_focus)
     if cursor_offset >= 0:
         tokens = ["BRAILLE: Cursor offset in line string is:", cursor_offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-    _update_viewport_for_cursor(pan_to_cursor, target_cursor_cell, cursor_offset, line_info.string)
+    _update_viewport_for_cursor(
+        pan_to_cursor=pan_to_cursor,
+        target_cursor_cell=target_cursor_cell,
+        cursor_offset=cursor_offset,
+        line_string=line_info.string,
+    )
 
     start_position, end_position = _adjust_for_word_wrap(target_cursor_cell, line_info.ranges)
     _STATE.viewport[0] = start_position
@@ -2586,18 +2610,18 @@ def _flash_callback() -> bool:
         _STATE.viewport = _STATE.saved.viewport
         _invalidate_line_caches()
         msg = "BRAILLE: Flash message callback"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         refresh(pan_to_cursor=False, stop_flash=False)
         _STATE.flash_event_source_id = 0
 
     return False
 
 
-def kill_flash(restore_saved: bool = True) -> None:
+def kill_flash(*, restore_saved: bool = True) -> None:
     """Stop any active flash and optionally restore previous content."""
 
     msg = "BRAILLE: Kill flash message"
-    debug.print_message(debug.LEVEL_INFO, msg, True, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True, stack=True)
     if _STATE.flash_event_source_id:
         if _STATE.flash_event_source_id > 0:
             GLib.source_remove(_STATE.flash_event_source_id)
@@ -2628,7 +2652,7 @@ def _init_flash(flash_time: int) -> None:
     """Sets up / clears the state needed to flash a message."""
 
     tokens = ["BRAILLE: Initializing flash: Source ID:", _STATE.flash_event_source_id]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if _STATE.flash_event_source_id:
         if _STATE.flash_event_source_id > 0:
@@ -2652,7 +2676,7 @@ def display_message(message: str, flash_time: int = 0) -> None:
     """Display a message for the specified amount of time."""
 
     tokens = ["BRAILLE: Display message: '", message, "' (flash_time:", flash_time, ")"]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     _init_flash(flash_time)
     region = Region(" ".join(message.splitlines()), -1)
@@ -2673,7 +2697,7 @@ def _adjust_for_word_wrap(target_cursor_cell: int, ranges: Sequence[list[int]]) 
         "). Target cell:",
         target_cursor_cell,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if not _STATE.lines or not _STATE.enable_word_wrap:
         return start_position, end_position
@@ -2682,10 +2706,10 @@ def _adjust_for_word_wrap(target_cursor_cell: int, ranges: Sequence[list[int]]) 
     ranges = list(filter(lambda x: x[0] <= offset < x[1], ranges))
     if ranges:
         tokens = ["BRAILLE: Adjusted range: (", ranges[0][0], ",", ranges[-1][1], ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if ranges[-1][1] - ranges[0][0] > _STATE.display_size[0]:
             msg = "BRAILLE: Not adjusting range which is greater than display size"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         else:
             start_position, end_position = ranges[0][0], ranges[-1][1]
 
@@ -2732,7 +2756,7 @@ def pan_left(pan_amount: int = 0) -> bool:
         _STATE.viewport[0],
         ")",
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     _reset_flash_timer()
     return old_x != _STATE.viewport[0]
 
@@ -2762,7 +2786,7 @@ def pan_right(pan_amount: int = 0) -> bool:
         _STATE.viewport[0],
         ")",
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     _reset_flash_timer()
     return old_x != _STATE.viewport[0]
 
@@ -2771,7 +2795,7 @@ def return_to_region_with_focus(_input_event: InputEvent | None = None) -> bool:
     """Pan so the region with focus is visible."""
 
     _set_focus(_STATE.region_with_focus)
-    refresh(True)
+    refresh(pan_to_cursor=True)
 
     return True
 
@@ -2787,19 +2811,19 @@ def _next_contracted_braille_setting(event: InputEvent | None) -> bool:
             "New:",
             not current,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return not current
 
     if BRLAPI_KEY_FLG_TOGGLE_ON is None:
         msg = "BRAILLE: Cannot toggle contracted braille: BrlAPI flag unavailable."
-        debug.print_message(debug.LEVEL_WARNING, msg, True)
+        debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
         tokens = [
             "BRAILLE: Toggling contracted braille without BrlAPI flag. Current:",
             current,
             "New:",
             not current,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return not current
 
     braille_event = cast("BrailleEvent", event)
@@ -2810,7 +2834,7 @@ def _next_contracted_braille_setting(event: InputEvent | None) -> bool:
         "Enabled:",
         enabled,
     ]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     return enabled
 
 
@@ -2827,7 +2851,7 @@ def process_routing_key(event: BrailleEvent) -> bool:
     """Handle a routing key BrailleEvent and dispatch to the line."""
 
     tokens = ["BRAILLE: Process routing key. Source ID:", _STATE.flash_event_source_id]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if _STATE.flash_event_source_id:
         kill_flash()
@@ -2847,13 +2871,13 @@ def _process_braille_event(event: dict[str, int]) -> None:
     """Processes a BrailleEvent, calling the callback if it exists."""
 
     tokens: list[str | dict[str, int] | Exception] = ["BRAILLE: Processing event", event]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
     if _STATE.callback:
         try:
             _STATE.callback(event)
         except CALLBACK_ERRORS as error:
             tokens = ["WARNING: Could not process braille event:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
 
 def press_braille_key_for_testing(key: str, cell: int) -> bool:
@@ -2883,14 +2907,14 @@ def _brlapi_key_reader(
     while _STATE.brlapi is brlapi:
         if brlapi is None:
             msg = "WARNING: BrlAPI connection unavailable; cannot read key."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             _mark_brlapi_dead("connection unavailable")
             return False
         try:
             key = brlapi.readKey(False)
         except BRLAPI_ERRORS as error:
             tokens = ["WARNING: Could not read BrlApi key:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             _mark_brlapi_dead(f"key read failed: {error}")
             return False
         if not key:
@@ -2909,42 +2933,42 @@ def _apply_key_ranges(keys: Sequence[int]) -> None:
         or BRLAPI_KEY_CMD_ROUTE is None
     ):
         msg = "BRAILLE: Not setting up key ranges: BrlAPI constants unavailable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return
 
     msg = "BRAILLE: Ignoring all key ranges."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     if not _enqueue_brlapi_task(
         "ignore key ranges",
         lambda brlapi: brlapi.ignoreKeys(BRLAPI_RANGE_TYPE_ALL, [0]),
     ):
         msg = "BRAILLE: Not setting up key ranges: BrlAPI connection unavailable."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return
 
     key_set = [BRLAPI_KEY_TYPE_CMD | BRLAPI_KEY_CMD_ROUTE]
 
     msg = "BRAILLE: Enabling commands:"
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     key_set.extend(BRLAPI_KEY_TYPE_CMD | key for key in keys)
 
     msg = "BRAILLE: Sending keys to BrlAPI."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     _enqueue_brlapi_task(
         "accept key ranges",
         lambda brlapi: brlapi.acceptKeys(BRLAPI_RANGE_TYPE_COMMAND, key_set),
     )
 
     msg = "BRAILLE: Key ranges set up."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
 
 def setup_key_ranges(keys: Iterable[int]) -> None:
     """Configure BrlTTY key ranges for readKey filtering."""
 
     msg = "BRAILLE: Setting up key ranges."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     _STATE.pending_key_ranges = list(keys)
 
@@ -2953,7 +2977,7 @@ def setup_key_ranges(keys: Iterable[int]) -> None:
 
     if not _STATE.brlapi_running:
         msg = "BRAILLE: Not setting up key ranges: BrlAPI not running."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return
 
     _apply_key_ranges(_STATE.pending_key_ranges)
@@ -2967,30 +2991,30 @@ def set_brlapi_priority(level: int = BRLAPI_PRIORITY_DEFAULT) -> None:
 
     if _STATE.idle:
         msg = "BRAILLE: Braille is idle, don't change _STATE.brlapi priority."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         _STATE.brlapi_current_priority = level
         return
 
     if BRLAPI_PARAM_CLIENT_PRIORITY is None:
         msg = "BRAILLE: Cannot set priority: BrlAPI parameter unavailable."
-        debug.print_message(debug.LEVEL_WARNING, msg, True)
+        debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
         return
 
     tokens = ["BRAILLE: Setting priority to:", level]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _on_success() -> None:
         """Update cached priority after a successful set."""
 
         msg = "BRAILLE: Priority set."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         _STATE.brlapi_current_priority = level
 
     def _on_failure(error: BaseException) -> None:
         """Log a failure to set the BrlAPI priority."""
 
         tokens = ["BRAILLE: Cannot set priority:", error]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
     _enqueue_brlapi_task(
         "set priority",
@@ -3008,30 +3032,30 @@ def init(callback: Callable[[dict[str, int]], None] | None = None) -> bool:
         return False
 
     tokens = ["BRAILLE: Initializing. Callback:", callback]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     if BRLAPI is None:
         msg = "BRAILLE: Initialization failed: BrlApi is not defined."
-        debug.print_message(debug.LEVEL_WARNING, msg, True)
+        debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
         systemd.get_manager().set_status("Braille", "unavailable (no BrlAPI)")
         return False
 
     if _STATE.brlapi_running:
         msg = "BRAILLE: BrlAPI is already running."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     _STATE.callback = callback
     if _STATE.brlapi_connecting:
         msg = "BRAILLE: BrlAPI connection already in progress."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     tokens = ["BRAILLE: WINDOWPATH=", os.environ.get("WINDOWPATH")]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     tokens = ["BRAILLE: XDG_VTNR=", os.environ.get("XDG_VTNR")]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     _start_brlapi_connection()
     return True
@@ -3041,7 +3065,7 @@ def shutdown() -> bool:
     """Shut down braille and return True if it ran."""
 
     msg = "BRAILLE: Attempting braille shutdown."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     _CACHE.clear_cache()
     _cancel_brlapi_retry()
@@ -3058,7 +3082,7 @@ def shutdown() -> bool:
 
     if _STATE.brlapi_running:
         msg = "BRAILLE: Removing BrlAPI Source ID."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         GLib.source_remove(_STATE.brlapi_source_id)
         _STATE.brlapi_source_id = 0
@@ -3083,10 +3107,10 @@ def shutdown() -> bool:
         _STATE.display_size = [DEFAULT_DISPLAY_SIZE, 1]
     else:
         msg = "BRAILLE: Braille was not running."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return False
 
     msg = "BRAILLE: Braille shutdown complete."
-    debug.print_message(debug.LEVEL_INFO, msg, True)
+    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     systemd.get_manager().set_status("Braille", "disabled")
     return True

@@ -88,6 +88,7 @@ def print_exception(level: int) -> None:
 def print_tokens(
     level: int,
     tokens: Sequence[object],
+    *,
     timestamp: bool = False,
     stack: bool = False,
 ) -> None:
@@ -97,7 +98,7 @@ def print_tokens(
         return
 
     text = _join_tokens([token_as_string(token) for token in tokens])
-    _print_text(level, text, timestamp, stack)
+    _print_text(level, text, timestamp=timestamp, stack=stack)
 
 
 def _join_tokens(strings: list[str]) -> str:
@@ -117,13 +118,13 @@ def _join_tokens(strings: list[str]) -> str:
     return re.sub(r" (?=[,.:)\]])(?![\n])", "", text)
 
 
-def print_message(level: int, text: str, timestamp: bool = False, stack: bool = False) -> None:
+def print_message(level: int, text: str, *, timestamp: bool = False, stack: bool = False) -> None:
     """Prints out text."""
 
     if level < debugLevel:
         return
 
-    _print_text(level, text, timestamp, stack)
+    _print_text(level, text, timestamp=timestamp, stack=stack)
 
 
 def shutdown() -> None:
@@ -157,7 +158,9 @@ def _stack_as_string(max_frames: int = 4) -> str:
     return " > ".join(map(token_as_string, callers))
 
 
-def _print_text(level: int, text: str = "", timestamp: bool = False, stack: bool = False) -> None:
+def _print_text(
+    level: int, text: str = "", *, timestamp: bool = False, stack: bool = False
+) -> None:
     if level < debugLevel:
         return
 

@@ -134,7 +134,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
             return
 
         msg = "PREFERENCES: Initializing UI"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         appearance_refs = orca_gui_helpers.get_appearance().sync()
         super().__init__(title=guilabels.DIALOG_SCREEN_READER_PREFERENCES)
@@ -401,7 +401,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
             self.listbox.select_row(first_row)
 
         msg = "PREFERENCES: Initializing UI complete"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
     def _apply_decoration_layout(self) -> None:
         """Syncs headerbar button placement and app icon with the system layout."""
@@ -512,7 +512,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         self._current_panel_id = panel_id
 
-    def _init_gui_state(self, include_profiles: bool = False) -> None:
+    def _init_gui_state(self, *, include_profiles: bool = False) -> None:
         """Adjust the settings of the various widgets based on user settings."""
 
         self._reload_all_grids(include_profiles=include_profiles)
@@ -572,7 +572,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Close preferences UI without prompting during Orca shutdown."""
 
         msg = "PREFERENCES: Closing preferences UI for shutdown"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         for window in Gtk.Window.list_toplevels():
             parent = window.get_transient_for()
@@ -590,7 +590,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
 
         learn_mode_presenter.get_presenter().show_help(page="preferences")
 
-    def _reload_all_grids(self, include_profiles: bool = False) -> None:
+    def _reload_all_grids(self, *, include_profiles: bool = False) -> None:
         """Reload all preference grids from settings."""
 
         registry = gsettings_registry.get_registry()
@@ -607,7 +607,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Saves and applies preferences."""
 
         msg = "PREFERENCES: Apply button clicked"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         save_app = self._app_name or ""
 
@@ -639,7 +639,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         command_manager.get_manager().activate_commands("Applied preferences")
 
         msg = "PREFERENCES: Handling Apply button click complete"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
         return True
 
     def _revert_unsaved_changes(self) -> None:
@@ -682,32 +682,32 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Handle Cancel button click to close window without saving."""
 
         msg = "PREFERENCES: Cancel button clicked"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         if not self._confirm_profile_on_close(discard_changes=True):
             return
         self.destroy()
 
         msg = "PREFERENCES: Handling Cancel button click complete"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
     def ok_button_clicked(self, _widget: Gtk.Button | None = None) -> None:
         """Handle OK button click to save preferences and close window."""
 
         msg = "PREFERENCES: OK button clicked"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         if self._apply_settings():
             self.destroy()
 
         msg = "PREFERENCES: Handling OK button click complete"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
     def window_closed(self, _widget: Gtk.Widget, _event: Gdk.Event) -> bool:
         """Handle window close signal by suspending events temporarily."""
 
         msg = "PREFERENCES: Window is being closed"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         has_unsaved_changes = self._has_unsaved_changes(
             include_profiles=not self._app_name,
@@ -754,7 +754,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         GObject.timeout_add(1000, self.resume_events)
 
         msg = "PREFERENCES: Window closure complete"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         return False
 
@@ -762,7 +762,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Handle window destroyed signal by clearing window reference."""
 
         msg = "PREFERENCES WINDOW: Window is being destroyed"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         OrcaSetupGUI.WINDOW = None
         gsettings_registry.get_registry().set_configured_app(None)
@@ -770,11 +770,11 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
             grid.on_window_closed()
 
         msg = "PREFERENCES WINDOW: Window destruction complete"
-        debug.print_message(debug.LEVEL_ALL, msg, True)
+        debug.print_message(debug.LEVEL_ALL, msg, timestamp=True)
 
         focus_manager.get_manager().set_in_preferences_window(False)
 
-    def _has_unsaved_changes(self, include_profiles: bool = False) -> bool:
+    def _has_unsaved_changes(self, *, include_profiles: bool = False) -> bool:
         """Returns True if any preference grid has unsaved changes."""
 
         for name, grid in self._page_to_grid.items():
@@ -782,7 +782,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
                 continue
             if grid.has_changes():
                 tokens = ["PREFERENCES: Grid '", name, "' has unsaved changes"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
         return False
 
@@ -790,7 +790,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Resumes delivery of script events suspended while showing or closing Preferences."""
 
         tokens = ["PREFERENCES: Re-registering events.", reason]
-        debug.print_tokens(debug.LEVEL_ALL, tokens, True)
+        debug.print_tokens(debug.LEVEL_ALL, tokens, timestamp=True)
 
         manager = event_manager.get_manager()
         for event in self._EVENTS_TO_SUSPEND:
@@ -801,7 +801,7 @@ class OrcaSetupGUI(Gtk.ApplicationWindow):  # pylint: disable=too-many-instance-
         """Suspends script events that flood Orca while showing or closing Preferences."""
 
         tokens = ["PREFERENCES: Suspending events.", reason]
-        debug.print_tokens(debug.LEVEL_ALL, tokens, True)
+        debug.print_tokens(debug.LEVEL_ALL, tokens, timestamp=True)
 
         manager = event_manager.get_manager()
         for event in self._EVENTS_TO_SUSPEND:

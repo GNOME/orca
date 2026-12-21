@@ -87,7 +87,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["WEB BRAILLE GENERATOR:", func.__name__, ":", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         return wrapper
@@ -98,7 +98,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if not self._script.utilities.in_document_content(obj):
             return super().get_localized_role_name(obj, role=role)
 
-        role_description = AXObject.get_role_description(obj, True)
+        role_description = AXObject.get_role_description(obj, is_braille=True)
         if role_description:
             return role_description
 
@@ -111,7 +111,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_accessible_role(obj)
 
-        role_description = AXObject.get_role_description(obj, True)
+        role_description = AXObject.get_role_description(obj, is_braille=True)
         if role_description:
             return [role_description]
 
@@ -285,13 +285,13 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
     ) -> tuple[list[braille.Region], braille.Region | None]:
         if not self._script.utilities.in_document_content(obj):
             tokens = ["WEB:", obj, "is not in document content. Calling default braille generator."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return super().generate_braille(
                 obj, context, role=role, include_context=include_context
             )
 
         tokens = ["WEB: Generating braille for document object", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         # Links in document content are presented as their own braille regions, which carry
         # their underline. Don't have the text regions scan all the document's links inline.
@@ -334,7 +334,9 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             return [], None
 
         result: list[list[braille.Region]] = []
-        contents = self._script.utilities.filter_contents_for_presentation(contents, True)
+        contents = self._script.utilities.filter_contents_for_presentation(
+            contents, infer_labels=True
+        )
 
         _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
         index = self._script.utilities.find_object_in_contents(obj, offset, contents)

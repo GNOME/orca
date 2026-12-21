@@ -72,7 +72,9 @@ class SoundGenerator(_Base):
 
         self._context = context
         if not sound_presenter.get_presenter().get_sound_is_enabled():
-            debug.print_message(debug.LEVEL_INFO, "SOUND GENERATOR: Generation disabled", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "SOUND GENERATOR: Generation disabled", timestamp=True
+            )
             return []
 
         return self.generate(obj)

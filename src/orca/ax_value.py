@@ -47,11 +47,11 @@ class AXValue:
             value = Atspi.Value.get_current_value(obj)
         except GLib.GError as error:
             tokens = ["AXValue: Exception in get_current_value:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0.0
 
         tokens = ["AXValue: Current value of", obj, "is", value]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return value
 
     @staticmethod
@@ -61,7 +61,7 @@ class AXValue:
         text = AXObject.get_dynamic_attribute(obj, "valuetext") or ""
         if text:
             tokens = ["AXValue: valuetext attribute for", obj, "is '", text, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return text
 
         if not AXObject.supports_value(obj):
@@ -71,11 +71,11 @@ class AXValue:
             value = Atspi.Value.get_text(obj)
         except GLib.GError as error:
             tokens = ["AXValue: Exception in get_current_value_text:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             value = ""
 
         tokens = ["AXValue: Value text of", obj, "is '", value, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if value:
             return value
 
@@ -97,7 +97,7 @@ class AXValue:
 
         if AXUtilitiesState.is_indeterminate(obj):
             tokens = ["AXValue:", obj, "has state indeterminate"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         minimum = AXValue.get_minimum_value(obj)
@@ -108,7 +108,7 @@ class AXValue:
         value = AXValue.get_current_value(obj)
         result = int(((value - minimum) / (maximum - minimum)) * 100)
         tokens = ["AXValue: Current value of", obj, "as percent is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -122,11 +122,11 @@ class AXValue:
             value = Atspi.Value.get_minimum_value(obj)
         except GLib.GError as error:
             tokens = ["AXValue: Exception in get_minimum_value:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0.0
 
         tokens = ["AXValue: Minimum value of", obj, "is", value]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return value
 
     @staticmethod
@@ -140,9 +140,9 @@ class AXValue:
             value = Atspi.Value.get_maximum_value(obj)
         except GLib.GError as error:
             tokens = ["AXValue: Exception in get_maximum_value:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0.0
 
         tokens = ["AXValue: Maximum value of", obj, "is", value]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return value

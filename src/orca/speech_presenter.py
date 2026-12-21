@@ -159,14 +159,14 @@ class SpeechPresenter(Extension):
     def get_speak_misspelled_indicator(self) -> bool:
         """Returns whether the misspelled indicator is spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_MISSPELLED_INDICATOR, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_MISSPELLED_INDICATOR, "b", default=True)
 
     @dbus_service.setter
     def set_speak_misspelled_indicator(self, value: bool) -> bool:
         """Sets whether the misspelled indicator is spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting speak misspelled indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_MISSPELLED_INDICATOR,
@@ -186,14 +186,14 @@ class SpeechPresenter(Extension):
     def get_speak_description(self) -> bool:
         """Returns whether object descriptions are spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_DESCRIPTION, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_DESCRIPTION, "b", default=True)
 
     @dbus_service.setter
     def set_speak_description(self, value: bool) -> bool:
         """Sets whether object descriptions are spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting speak description to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_DESCRIPTION,
@@ -213,14 +213,14 @@ class SpeechPresenter(Extension):
     def get_speak_position_in_set(self) -> bool:
         """Returns whether the position and set size of objects are spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_POSITION_IN_SET, "b", False)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_POSITION_IN_SET, "b", default=False)
 
     @dbus_service.setter
     def set_speak_position_in_set(self, value: bool) -> bool:
         """Sets whether the position and set size of objects are spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting speak position in set to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_POSITION_IN_SET,
@@ -240,14 +240,14 @@ class SpeechPresenter(Extension):
     def get_speak_widget_mnemonic(self) -> bool:
         """Returns whether widget mnemonics are spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_WIDGET_MNEMONIC, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_WIDGET_MNEMONIC, "b", default=True)
 
     @dbus_service.setter
     def set_speak_widget_mnemonic(self, value: bool) -> bool:
         """Sets whether widget mnemonics are spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting speak widget mnemonics to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_WIDGET_MNEMONIC,
@@ -267,14 +267,14 @@ class SpeechPresenter(Extension):
     def get_speak_tutorial_messages(self) -> bool:
         """Returns whether tutorial messages are spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_TUTORIAL_MESSAGES, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_TUTORIAL_MESSAGES, "b", default=True)
 
     @dbus_service.setter
     def set_speak_tutorial_messages(self, value: bool) -> bool:
         """Sets whether tutorial messages are spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting speak tutorial messages to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_TUTORIAL_MESSAGES,
@@ -301,7 +301,7 @@ class SpeechPresenter(Extension):
         """Sets the count at which repeated, non-alphanumeric symbols will be described."""
 
         tokens = ["SPEECH PRESENTER: Setting repeated character limit to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_REPEATED_CHARACTER_LIMIT,
@@ -321,14 +321,14 @@ class SpeechPresenter(Extension):
     def get_speak_blank_lines(self) -> bool:
         """Returns whether blank lines will be spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_BLANK_LINES, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_BLANK_LINES, "b", default=True)
 
     @dbus_service.setter
     def set_speak_blank_lines(self, value: bool) -> bool:
         """Sets whether blank lines will be spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting speak blank lines to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_BLANK_LINES,
@@ -348,14 +348,14 @@ class SpeechPresenter(Extension):
     def get_speak_row_in_gui_table(self) -> bool:
         """Returns whether Up/Down in GUI tables speaks the row or just the cell."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_ROW_IN_GUI_TABLE, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_ROW_IN_GUI_TABLE, "b", default=True)
 
     @dbus_service.setter
     def set_speak_row_in_gui_table(self, value: bool) -> bool:
         """Sets whether Up/Down in GUI tables speaks the row or just the cell."""
 
         tokens = ["SPEECH PRESENTER: Setting speak row in GUI table to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_ROW_IN_GUI_TABLE,
@@ -375,14 +375,14 @@ class SpeechPresenter(Extension):
     def get_speak_row_in_document_table(self) -> bool:
         """Returns whether Up/Down in text-document tables speaks the row or just the cell."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_ROW_IN_DOCUMENT_TABLE, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_ROW_IN_DOCUMENT_TABLE, "b", default=True)
 
     @dbus_service.setter
     def set_speak_row_in_document_table(self, value: bool) -> bool:
         """Sets whether Up/Down in text-document tables speaks the row or just the cell."""
 
         tokens = ["SPEECH PRESENTER: Setting speak row in document table to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_ROW_IN_DOCUMENT_TABLE,
@@ -402,14 +402,14 @@ class SpeechPresenter(Extension):
     def get_speak_row_in_spreadsheet(self) -> bool:
         """Returns whether Up/Down in spreadsheets speaks the row or just the cell."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_ROW_IN_SPREADSHEET, "b", False)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_ROW_IN_SPREADSHEET, "b", default=False)
 
     @dbus_service.setter
     def set_speak_row_in_spreadsheet(self, value: bool) -> bool:
         """Sets whether Up/Down in spreadsheets speaks the row or just the cell."""
 
         tokens = ["SPEECH PRESENTER: Setting speak row in spreadsheet to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_ROW_IN_SPREADSHEET,
@@ -429,14 +429,14 @@ class SpeechPresenter(Extension):
     def get_announce_cell_span(self) -> bool:
         """Returns whether cell spans are announced when greater than 1."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CELL_SPAN, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CELL_SPAN, "b", default=True)
 
     @dbus_service.setter
     def set_announce_cell_span(self, value: bool) -> bool:
         """Sets whether cell spans are announced when greater than 1."""
 
         tokens = ["SPEECH PRESENTER: Setting announce cell spans to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_CELL_SPAN,
@@ -456,14 +456,14 @@ class SpeechPresenter(Extension):
     def get_announce_cell_coordinates(self) -> bool:
         """Returns whether (non-spreadsheet) cell coordinates are announced."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CELL_COORDINATES, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CELL_COORDINATES, "b", default=True)
 
     @dbus_service.setter
     def set_announce_cell_coordinates(self, value: bool) -> bool:
         """Sets whether (non-spreadsheet) cell coordinates are announced."""
 
         tokens = ["SPEECH PRESENTER: Setting announce cell coordinates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_CELL_COORDINATES,
@@ -484,7 +484,7 @@ class SpeechPresenter(Extension):
         """Returns whether spreadsheet cell coordinates are announced."""
 
         return self._get_setting(
-            SpeechSettings.KEY_ANNOUNCE_SPREADSHEET_CELL_COORDINATES, "b", True
+            SpeechSettings.KEY_ANNOUNCE_SPREADSHEET_CELL_COORDINATES, "b", default=True
         )
 
     @dbus_service.setter
@@ -492,7 +492,7 @@ class SpeechPresenter(Extension):
         """Sets whether spreadsheet cell coordinates are announced."""
 
         tokens = ["SPEECH PRESENTER: Setting announce spreadsheet cell coordinates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_SPREADSHEET_CELL_COORDINATES,
@@ -515,7 +515,7 @@ class SpeechPresenter(Extension):
         return self._get_setting(
             SpeechSettings.KEY_ALWAYS_ANNOUNCE_SELECTED_RANGE_IN_SPREADSHEET,
             "b",
-            False,
+            default=False,
         )
 
     @dbus_service.setter
@@ -527,7 +527,7 @@ class SpeechPresenter(Extension):
             value,
             ".",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ALWAYS_ANNOUNCE_SELECTED_RANGE_IN_SPREADSHEET,
@@ -547,14 +547,14 @@ class SpeechPresenter(Extension):
     def get_announce_cell_headers(self) -> bool:
         """Returns whether cell headers are announced."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CELL_HEADERS, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CELL_HEADERS, "b", default=True)
 
     @dbus_service.setter
     def set_announce_cell_headers(self, value: bool) -> bool:
         """Sets whether cell headers are announced."""
 
         tokens = ["SPEECH PRESENTER: Setting announce cell headers to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_CELL_HEADERS,
@@ -573,14 +573,14 @@ class SpeechPresenter(Extension):
     def get_announce_article(self) -> bool:
         """Returns whether articles are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_ARTICLE, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_ARTICLE, "b", default=True)
 
     @dbus_service.setter
     def set_announce_article(self, value: bool) -> bool:
         """Sets whether articles are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce articles to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_ARTICLE,
@@ -600,14 +600,14 @@ class SpeechPresenter(Extension):
     def get_announce_blockquote(self) -> bool:
         """Returns whether blockquotes are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_BLOCKQUOTE, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_BLOCKQUOTE, "b", default=True)
 
     @dbus_service.setter
     def set_announce_blockquote(self, value: bool) -> bool:
         """Sets whether blockquotes are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce blockquotes to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_BLOCKQUOTE,
@@ -626,14 +626,14 @@ class SpeechPresenter(Extension):
     def get_announce_code_block(self) -> bool:
         """Returns whether code blocks are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CODE_BLOCK, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_CODE_BLOCK, "b", default=True)
 
     @dbus_service.setter
     def set_announce_code_block(self, value: bool) -> bool:
         """Sets whether code blocks are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce code blocks to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_CODE_BLOCK,
@@ -653,14 +653,14 @@ class SpeechPresenter(Extension):
     def get_announce_form(self) -> bool:
         """Returns whether non-landmark forms are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_FORM, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_FORM, "b", default=True)
 
     @dbus_service.setter
     def set_announce_form(self, value: bool) -> bool:
         """Sets whether non-landmark forms are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce forms to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpeechSettings.KEY_ANNOUNCE_FORM, value
         )
@@ -678,14 +678,14 @@ class SpeechPresenter(Extension):
     def get_announce_grouping(self) -> bool:
         """Returns whether groupings are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_GROUPING, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_GROUPING, "b", default=True)
 
     @dbus_service.setter
     def set_announce_grouping(self, value: bool) -> bool:
         """Sets whether groupings are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce groupings to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_GROUPING,
@@ -704,14 +704,14 @@ class SpeechPresenter(Extension):
     def get_announce_header_and_footer(self) -> bool:
         """Returns whether headers and footers are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_HEADER_AND_FOOTER, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_HEADER_AND_FOOTER, "b", default=True)
 
     @dbus_service.setter
     def set_announce_header_and_footer(self, value: bool) -> bool:
         """Sets whether headers and footers are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce headers and footers to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpeechSettings.KEY_ANNOUNCE_HEADER_AND_FOOTER, value
         )
@@ -728,14 +728,14 @@ class SpeechPresenter(Extension):
     def get_announce_inline_code(self) -> bool:
         """Returns whether inline code boundaries are announced."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_INLINE_CODE, "b", False)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_INLINE_CODE, "b", default=False)
 
     @dbus_service.setter
     def set_announce_inline_code(self, value: bool) -> bool:
         """Sets whether inline code boundaries are announced."""
 
         tokens = ["SPEECH PRESENTER: Setting announce inline code to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpeechSettings.KEY_ANNOUNCE_INLINE_CODE, value
         )
@@ -753,14 +753,14 @@ class SpeechPresenter(Extension):
     def get_announce_landmark(self) -> bool:
         """Returns whether landmarks are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_LANDMARK, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_LANDMARK, "b", default=True)
 
     @dbus_service.setter
     def set_announce_landmark(self, value: bool) -> bool:
         """Sets whether landmarks are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce landmarks to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_LANDMARK,
@@ -780,14 +780,14 @@ class SpeechPresenter(Extension):
     def get_announce_list(self) -> bool:
         """Returns whether lists are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_LIST, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_LIST, "b", default=True)
 
     @dbus_service.setter
     def set_announce_list(self, value: bool) -> bool:
         """Sets whether lists are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce lists to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpeechSettings.KEY_ANNOUNCE_LIST, value
         )
@@ -804,14 +804,14 @@ class SpeechPresenter(Extension):
     def get_announce_document(self) -> bool:
         """Returns whether embedded documents are announced when entered and left."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_DOCUMENT, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_DOCUMENT, "b", default=True)
 
     @dbus_service.setter
     def set_announce_document(self, value: bool) -> bool:
         """Sets whether embedded documents are announced when entered and left."""
 
         tokens = ["SPEECH PRESENTER: Setting announce documents to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpeechSettings.KEY_ANNOUNCE_DOCUMENT, value
         )
@@ -829,14 +829,14 @@ class SpeechPresenter(Extension):
     def get_announce_table(self) -> bool:
         """Returns whether tables are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_TABLE, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_TABLE, "b", default=True)
 
     @dbus_service.setter
     def set_announce_table(self, value: bool) -> bool:
         """Sets whether tables are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce tables to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpeechSettings.KEY_ANNOUNCE_TABLE, value
         )
@@ -853,14 +853,14 @@ class SpeechPresenter(Extension):
     def get_announce_tracked_changes(self) -> bool:
         """Returns whether tracked changes are announced when entered."""
 
-        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_TRACKED_CHANGES, "b", True)
+        return self._get_setting(SpeechSettings.KEY_ANNOUNCE_TRACKED_CHANGES, "b", default=True)
 
     @dbus_service.setter
     def set_announce_tracked_changes(self, value: bool) -> bool:
         """Sets whether tracked changes are announced when entered."""
 
         tokens = ["SPEECH PRESENTER: Setting announce tracked changes to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ANNOUNCE_TRACKED_CHANGES,
@@ -873,6 +873,7 @@ class SpeechPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Changes spoken number style between digits and words."""
@@ -885,7 +886,7 @@ class SpeechPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         mgr = speech_manager.get_manager()
         speak_digits = mgr.get_speak_numbers_as_digits()
@@ -913,14 +914,14 @@ class SpeechPresenter(Extension):
     def get_only_speak_displayed_text(self) -> bool:
         """Returns whether only displayed text should be spoken."""
 
-        return self._get_setting(SpeechSettings.KEY_ONLY_SPEAK_DISPLAYED_TEXT, "b", False)
+        return self._get_setting(SpeechSettings.KEY_ONLY_SPEAK_DISPLAYED_TEXT, "b", default=False)
 
     @dbus_service.setter
     def set_only_speak_displayed_text(self, value: bool) -> bool:
         """Sets whether only displayed text should be spoken."""
 
         tokens = ["SPEECH PRESENTER: Setting only speak displayed text to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_ONLY_SPEAK_DISPLAYED_TEXT,
@@ -940,14 +941,14 @@ class SpeechPresenter(Extension):
     def get_speak_progress_bar_updates(self) -> bool:
         """Returns whether speech progress bar updates are enabled."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_PROGRESS_BAR_UPDATES, "b", True)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_PROGRESS_BAR_UPDATES, "b", default=True)
 
     @dbus_service.setter
     def set_speak_progress_bar_updates(self, value: bool) -> bool:
         """Sets whether speech progress bar updates are enabled."""
 
         tokens = ["SPEECH PRESENTER: Setting speak progress bar updates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_PROGRESS_BAR_UPDATES,
@@ -974,7 +975,7 @@ class SpeechPresenter(Extension):
         """Sets the speech progress bar update interval in seconds."""
 
         tokens = ["SPEECH PRESENTER: Setting progress bar speech interval to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_PROGRESS_BAR_SPEECH_INTERVAL,
@@ -1008,7 +1009,7 @@ class SpeechPresenter(Extension):
         """Sets the speech progress bar verbosity level."""
 
         tokens = ["SPEECH PRESENTER: Setting progress bar speech verbosity to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         level = ProgressBarVerbosity(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -1021,6 +1022,7 @@ class SpeechPresenter(Extension):
         self,
         obj: Atspi.Accessible,
         percent: int | None,
+        *,
         is_same_app: bool,
         is_same_window: bool,
     ) -> bool:
@@ -1065,14 +1067,14 @@ class SpeechPresenter(Extension):
     def get_messages_are_detailed(self) -> bool:
         """Returns whether informative messages will be detailed or brief."""
 
-        return self._get_setting(SpeechSettings.KEY_MESSAGES_ARE_DETAILED, "b", True)
+        return self._get_setting(SpeechSettings.KEY_MESSAGES_ARE_DETAILED, "b", default=True)
 
     @dbus_service.setter
     def set_messages_are_detailed(self, value: bool) -> bool:
         """Sets whether informative messages will be detailed or brief."""
 
         tokens = ["SPEECH PRESENTER: Setting messages are detailed to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_MESSAGES_ARE_DETAILED,
@@ -1113,11 +1115,11 @@ class SpeechPresenter(Extension):
             level = VerbosityLevel[value.upper()]
         except KeyError:
             tokens = ["SPEECH PRESENTER: Invalid verbosity level:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["SPEECH PRESENTER: Setting verbosity level to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_VERBOSITY_LEVEL,
@@ -1152,6 +1154,7 @@ class SpeechPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles speech verbosity level between verbose and brief."""
@@ -1164,7 +1167,7 @@ class SpeechPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self.get_verbosity_level() == VerbosityLevel.BRIEF.string_name:
             if script is not None and notify_user:
@@ -1190,14 +1193,14 @@ class SpeechPresenter(Extension):
     def get_speak_indentation(self) -> bool:
         """Returns whether speaking of indentation is enabled."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_INDENTATION, "b", False)
+        return self._get_setting(SpeechSettings.KEY_SPEAK_INDENTATION, "b", default=False)
 
     @dbus_service.setter
     def set_speak_indentation(self, value: bool) -> bool:
         """Sets whether spoken indentation is enabled."""
 
         tokens = ["SPEECH PRESENTER: Setting spoken indentation to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_INDENTATION,
@@ -1217,14 +1220,16 @@ class SpeechPresenter(Extension):
     def get_speak_indentation_only_if_changed(self) -> bool:
         """Returns whether indentation will be announced only if it has changed."""
 
-        return self._get_setting(SpeechSettings.KEY_SPEAK_INDENTATION_ONLY_IF_CHANGED, "b", False)
+        return self._get_setting(
+            SpeechSettings.KEY_SPEAK_INDENTATION_ONLY_IF_CHANGED, "b", default=False
+        )
 
     @dbus_service.setter
     def set_speak_indentation_only_if_changed(self, value: bool) -> bool:
         """Sets whether indentation will be announced only if it has changed."""
 
         tokens = ["SPEECH PRESENTER: Setting speak indentation only if changed to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_INDENTATION_ONLY_IF_CHANGED,
@@ -1256,7 +1261,7 @@ class SpeechPresenter(Extension):
         """Sets when text attribute changes are spoken during navigation."""
 
         tokens = ["SPEECH PRESENTER: Setting speak text attribute changes to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_SPEAK_TEXT_ATTRIBUTE_CHANGES,
@@ -1305,6 +1310,7 @@ class SpeechPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycles through text attribute change announcement modes."""
@@ -1318,7 +1324,7 @@ class SpeechPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._text_attribute_change_mode_override is not None:
             mode = self._text_attribute_change_mode_override
@@ -1349,6 +1355,7 @@ class SpeechPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles spoken indentation."""
@@ -1362,7 +1369,7 @@ class SpeechPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         value = self.get_speak_indentation()
         self.set_speak_indentation(not value)
@@ -1381,6 +1388,7 @@ class SpeechPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles between speak cell and speak row."""
@@ -1393,12 +1401,12 @@ class SpeechPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # TODO - JD: This is due to the requirement on script utilities.
         if script is None:
             msg = "SPEECH PRESENTER: Toggling table cell reading mode requires script."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         table = AXUtilities.get_table(focus_manager.get_manager().get_locus_of_focus())
@@ -1433,6 +1441,7 @@ class SpeechPresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles the speech monitor on and off."""
@@ -1445,7 +1454,7 @@ class SpeechPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self.get_monitor_is_enabled():
             self.set_monitor_is_enabled(False)
@@ -1525,7 +1534,7 @@ class SpeechPresenter(Extension):
         words = re.split(r"(\W+)", text)
         return manager.apply_to_words(words)
 
-    def get_indentation_description(self, line: str, only_if_changed: bool | None = None) -> str:
+    def get_indentation_description(self, line: str, *, only_if_changed: bool | None = None) -> str:
         """Returns a description of the indentation in the given line."""
 
         if self.get_only_speak_displayed_text() or not self.get_speak_indentation():
@@ -1580,7 +1589,7 @@ class SpeechPresenter(Extension):
         return True
 
     def _get_error_description_for_attributes(
-        self, attributes: dict[str, str], only_if_changed: bool | None = True
+        self, attributes: dict[str, str], *, only_if_changed: bool | None = True
     ) -> str:
         """Returns a description of the spelling or grammar error in attributes."""
 
@@ -1601,6 +1610,7 @@ class SpeechPresenter(Extension):
         self,
         obj: Atspi.Accessible,
         offset: int | None = None,
+        *,
         only_if_changed: bool | None = True,
     ) -> str:
         """Returns a description of the error at the current offset."""
@@ -1609,7 +1619,9 @@ class SpeechPresenter(Extension):
             return ""
 
         attributes = AXText.get_text_attributes_at_offset(obj, offset)[0]
-        return self._get_error_description_for_attributes(attributes, only_if_changed)
+        return self._get_error_description_for_attributes(
+            attributes, only_if_changed=only_if_changed
+        )
 
     def present_text_attribute_state(
         self,
@@ -1635,7 +1647,7 @@ class SpeechPresenter(Extension):
                     continue
                 if attr == AXTextAttribute.LANGUAGE and self._language_switch_is_active(new):
                     continue
-                if desc := attr.get_change_description(new, use_color_names):
+                if desc := attr.get_change_description(new, use_color_names=use_color_names):
                     self.speak_message(desc)
 
         return run
@@ -1677,7 +1689,7 @@ class SpeechPresenter(Extension):
             "start_offset:",
             start_offset,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if start_offset is not None and obj is not None:
             text = self._adjust_for_links(obj, text, start_offset)
@@ -1688,7 +1700,7 @@ class SpeechPresenter(Extension):
         text = self._apply_pronunciation_dictionary(text)
 
         tokens = ["SPEECH PRESENTER: Adjusted text: '", text, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return text
 
     def _get_active_script(self) -> default.Script | None:
@@ -1724,7 +1736,7 @@ class SpeechPresenter(Extension):
         """Sets whether the speech monitor is enabled."""
 
         tokens = ["SPEECH PRESENTER: Setting enable speech monitor to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._monitor_enabled_override = value
         if not value:
             self.destroy_monitor()
@@ -1741,7 +1753,7 @@ class SpeechPresenter(Extension):
         """Opens value for JSONL recording; an empty string closes any open file (test-only)."""
 
         tokens = ["SPEECH PRESENTER: Setting log file to '", value, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._output_recorder.set_path(value)
 
     def record_interrupt(self) -> None:
@@ -1768,7 +1780,7 @@ class SpeechPresenter(Extension):
         """Sets the speech monitor font size."""
 
         tokens = ["SPEECH PRESENTER: Setting speech monitor font size to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_MONITOR_FONT_SIZE,
@@ -1797,7 +1809,7 @@ class SpeechPresenter(Extension):
         """Sets the speech monitor foreground color."""
 
         tokens = ["SPEECH PRESENTER: Setting speech monitor foreground to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_MONITOR_FOREGROUND,
@@ -1826,7 +1838,7 @@ class SpeechPresenter(Extension):
         """Sets the speech monitor background color."""
 
         tokens = ["SPEECH PRESENTER: Setting speech monitor background to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SpeechSettings.KEY_MONITOR_BACKGROUND,
@@ -1990,7 +2002,7 @@ class SpeechPresenter(Extension):
             "text:",
             text,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for handler in handlers:
             result = self._call_speech_output_handler(handler, SpeechOutput(text, obj))
@@ -2000,7 +2012,7 @@ class SpeechPresenter(Extension):
                     handler.module_name,
                     "returned without consuming output.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
             if result.text is not None:
                 tokens = [
@@ -2009,7 +2021,7 @@ class SpeechPresenter(Extension):
                     "replaced text:",
                     result.text,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 text = result.text
             if result.consume:
                 tokens = [
@@ -2017,14 +2029,14 @@ class SpeechPresenter(Extension):
                     handler.module_name,
                     "consumed output.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return text, True
             tokens = [
                 "SPEECH OUTPUT HOOK: Extension",
                 handler.module_name,
                 "returned without consuming output.",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return text, False
 
@@ -2039,7 +2051,7 @@ class SpeechPresenter(Extension):
             "SPEECH OUTPUT HOOK: Calling extension:",
             handler.module_name,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         try:
             result = handler.on_speech_output(output)
@@ -2050,7 +2062,7 @@ class SpeechPresenter(Extension):
                 "failed while handling speech output:",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         if result is None:
@@ -2062,7 +2074,7 @@ class SpeechPresenter(Extension):
                 "returned unexpected speech output result:",
                 result,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
         if result.text is not None and not isinstance(result.text, str):
             tokens = [
@@ -2071,7 +2083,7 @@ class SpeechPresenter(Extension):
                 "returned non-string speech text:",
                 result.text,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
         return result
 
@@ -2089,14 +2101,14 @@ class SpeechPresenter(Extension):
         server = speech_manager.get_manager().get_server()
         if not server:
             tokens = ["SPEECH OUTPUT: '", text, "'", resolved_voice]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if consumed:
                 self._record_speech(text, resolved_voice)
                 self.write_to_monitor(text)
             return
 
         tokens = ["SPEECH OUTPUT: '", text, "'", resolved_voice]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not consumed:
             server.speak(text, resolved_voice)
         self._record_speech(text, resolved_voice)
@@ -2132,7 +2144,7 @@ class SpeechPresenter(Extension):
         for element in content:
             if not isinstance(element, valid_types):
                 tokens = ["SPEECH: Bad content sent to speak():", element]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
             elif isinstance(element, list):
                 self._speak_list(element, acss, obj)
             elif isinstance(element, str):
@@ -2169,7 +2181,7 @@ class SpeechPresenter(Extension):
                         " != active voice",
                         active_voice,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     self._speak_single(
                         " ".join(pending_text),
                         active_voice,
@@ -2202,13 +2214,13 @@ class SpeechPresenter(Extension):
                 "' acss:",
                 acss,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._speak_single(content, acss, obj)
             return
 
         if isinstance(content, list):
             tokens = ["SPEECH: Speak", content, ", acss:", acss]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._begin_monitor_group()
             try:
                 self._speak_list(content, acss, obj)
@@ -2218,7 +2230,7 @@ class SpeechPresenter(Extension):
 
         if not isinstance(content, (speech_generator.Pause, ACSS)):
             tokens = ["SPEECH: Bad content sent to speak():", content]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
     def present_key_event(self, event: KeyboardEvent) -> None:
         """Presents a key event via speech."""
@@ -2234,7 +2246,7 @@ class SpeechPresenter(Extension):
         locking_state_string = event.get_locking_state_string()
         event_string = f"{event_string} {locking_state_string}".strip()
         tokens = ["SPEECH OUTPUT: '", event_string, "'", acss]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         text, consumed = self._process_speech_output(event_string)
 
         server = speech_manager.get_manager().get_server()
@@ -2284,7 +2296,7 @@ class SpeechPresenter(Extension):
             assert isinstance(text, str)
         except AssertionError:
             tokens = ["SPEECH PRESENTER: speak_message called with non-string:", text]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
             debug.print_exception(debug.LEVEL_WARNING)
             return
 
@@ -2452,7 +2464,7 @@ class SpeechPresenter(Extension):
         """Speaks the specified contents."""
 
         tokens = ["SPEECH PRESENTER: Speaking", contents]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         if not (active_script := self._get_active_script()):
             return
@@ -2609,7 +2621,7 @@ class SpeechPresenter(Extension):
         else:
             for context, _acss in utterance_iterator:
                 tokens = ["SPEECH OUTPUT: '", context.utterance, "'"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def speak_character(
         self,
@@ -2632,7 +2644,7 @@ class SpeechPresenter(Extension):
             self._resolve_acss(voice[0] if voice else None)
         )
         tokens = ["SPEECH OUTPUT: '", character, "'", acss]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         text, consumed = self._process_speech_output(character, obj)
 
         server = speech_manager.get_manager().get_server()

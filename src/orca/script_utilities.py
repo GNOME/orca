@@ -138,7 +138,7 @@ class Utilities:
         # A newly expanded node may have only a loading placeholder.
         nodes = AXUtilities.get_is_node_parent_of(obj, min_cached_targets=2)
         tokens = ["SCRIPT UTILITIES:", len(nodes), "child nodes for", obj, "via node-parent-of"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if nodes:
             return nodes
 
@@ -161,7 +161,7 @@ class Utilities:
                 break
 
         tokens = ["SCRIPT UTILITIES:", len(nodes), "child nodes for", obj, "via node-child-of"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return nodes
 
     def frame_and_dialog(
@@ -175,13 +175,13 @@ class Utilities:
         obj = obj or focus_manager.get_manager().get_locus_of_focus()
         if not obj:
             msg = "SCRIPT UTILITIES: frame_and_dialog() called without valid object"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return results
 
         top_level = self.top_level_object(obj)
         if top_level is None:
             tokens = ["SCRIPT UTILITIES: could not find top-level object for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return results
 
         role = AXObject.get_role(top_level)
@@ -198,7 +198,7 @@ class Utilities:
                 results[0] = top_level
 
         tokens = ["SCRIPT UTILITIES:", obj, "is in frame", results[0], "and dialog", results[1]]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return results
 
     def grab_focus_when_setting_caret(
@@ -256,7 +256,7 @@ class Utilities:
         ]
         if len(documents) == 1:
             tokens = ["SCRIPT UTILITIES: Active document (via embeds):", documents[0]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return documents[0]
 
         document = self.get_top_level_document_for_object(
@@ -338,7 +338,7 @@ class Utilities:
         else:
             labels = " ".join(
                 AXText.get_all_text(x) or AXObject.get_name(x)
-                for x in self.unrelated_labels(obj, False, 1)
+                for x in self.unrelated_labels(obj, only_showing=False, minimum_words=1)
             )
             if labels and labels not in tokens:
                 tokens.append(labels)
@@ -363,17 +363,18 @@ class Utilities:
     def top_level_object(
         self,
         obj: Atspi.Accessible,
+        *,
         use_fallback_search: bool = False,
     ) -> Atspi.Accessible | None:
         """Returns the top-level object (frame, dialog ...) containing obj."""
 
         rv = AXUtilities.find_ancestor_inclusive(obj, self._is_top_level_object)
         tokens = ["SCRIPT UTILITIES:", rv, "is top-level object for:", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if rv is None and use_fallback_search:
             msg = "SCRIPT UTILITIES: Attempting to find top-level object via fallback search"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             rv = AXUtilities.find_window_with_descendant(obj)
 
         return rv
@@ -387,7 +388,9 @@ class Utilities:
         if not top_level:
             return False
 
-        AXObject.clear_cache(top_level, False, "Ensuring we have the correct state.")
+        AXObject.clear_cache(
+            top_level, recursive=False, reason="Ensuring we have the correct state."
+        )
         if not AXUtilities.is_active(top_level) or AXUtilities.is_defunct(top_level):
             return False
 
@@ -396,6 +399,7 @@ class Utilities:
     def unrelated_labels(
         self,
         root: Atspi.Accessible | None = None,
+        *,
         only_showing: bool = True,
         minimum_words: int = 3,
     ) -> list[Atspi.Accessible]:
@@ -473,17 +477,17 @@ class Utilities:
             return event.any_data
 
         msg = "SCRIPT UTILITIES: Broken text insertion event"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if AXUtilities.is_password_text(event.source):
             string = AXText.get_all_text(event.source)
             if string:
                 tokens = ["HACK: Returning last char in '", string, "'"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return string[-1]
 
         msg = "FAIL: Unable to correct broken text insertion event"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return ""
 
     def get_caret_root_key(self, root: Atspi.Accessible) -> int:
@@ -515,7 +519,7 @@ class Utilities:
         """Sets the locus of focus to obj and sets the caret position to offset."""
 
         manager = focus_manager.get_manager()
-        manager.set_locus_of_focus(None, obj, False)
+        manager.set_locus_of_focus(None, obj, notify_script=False)
         if self.grab_focus_when_setting_caret(obj):
             AXObject.grab_focus(obj)
 
@@ -617,6 +621,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible,
         offset: int = 0,
+        *,
         use_cache: bool = True,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the word at offset."""
@@ -628,6 +633,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
         offset: int = -1,  # pylint: disable=unused-argument
+        *,
         layout_mode: bool | None = None,  # pylint: disable=unused-argument
         use_cache: bool = True,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
@@ -658,6 +664,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         layout_mode: bool | None = None,  # pylint: disable=unused-argument
         use_cache: bool = True,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
@@ -670,6 +677,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         layout_mode: bool | None = None,  # pylint: disable=unused-argument
         use_cache: bool = True,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
@@ -705,6 +713,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible,
         offset: int = 0,  # pylint: disable=unused-argument
+        *,
         use_cache: bool = True,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the object at offset."""
@@ -716,6 +725,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         use_cache: bool = True,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns the sentence contents for the specified offset."""
@@ -727,6 +737,7 @@ class Utilities:
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,
     ) -> tuple[Atspi.Accessible | None, int]:
@@ -750,7 +761,9 @@ class Utilities:
             length = AXText.get_character_count(prev_obj)
             if prev_obj != obj and not length and not skip_space:
                 return prev_obj, 0
-            return self.previous_context(prev_obj, length, skip_space, restrict_to)
+            return self.previous_context(
+                prev_obj, length, skip_space=skip_space, restrict_to=restrict_to
+            )
 
         return None, -1
 
@@ -758,9 +771,9 @@ class Utilities:
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,
-        *,
         include_current: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the next reading position given obj and offset."""
@@ -783,7 +796,7 @@ class Utilities:
         if next_obj := self.find_next_object(obj, restrict_to):
             if next_obj != obj and not skip_space and not AXText.get_character_count(next_obj):
                 return next_obj, 0
-            return self.next_context(next_obj, -1, skip_space, restrict_to)
+            return self.next_context(next_obj, -1, skip_space=skip_space, restrict_to=restrict_to)
 
         return None, -1
 
@@ -802,6 +815,7 @@ class Utilities:
     def filter_contents_for_presentation(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
+        *,
         infer_labels: bool = False,  # pylint: disable=unused-argument
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Filters contents for presentation, removing objects that should not be included."""
@@ -893,7 +907,7 @@ class Utilities:
                 end,
                 ")",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return word, start, end
 
         # Otherwise, attempt some smarts so that the user winds up with the same presentation
@@ -945,7 +959,7 @@ class Utilities:
             end,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return word, start, end
 
     def handle_container_selection_change(self, obj: Atspi.Accessible) -> bool:
@@ -953,12 +967,12 @@ class Utilities:
 
         all_already_selected = AXUtilities.get_all_items_selected_state(obj)
         all_currently_selected = AXUtilities.all_items_selected(obj)
-        AXUtilities.set_all_items_selected_state(obj, all_currently_selected)
+        AXUtilities.set_all_items_selected_state(obj, selected=all_currently_selected)
         if all_already_selected and all_currently_selected:
             return True
         if input_event_manager.get_manager().last_event_was_select_all() and all_currently_selected:
             presentation_manager.get_manager().present_message(messages.CONTAINER_SELECTED_ALL)
-            focus_manager.get_manager().set_locus_of_focus(None, obj, False)
+            focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
             return True
 
         return False

@@ -150,7 +150,7 @@ class AXTextAttribute(enum.Enum):
         name = self.value[0]
         return text_attribute_names.attribute_names.get(name, name)
 
-    def get_localized_value(self, value: str | None, use_color_names: bool) -> str:
+    def get_localized_value(self, value: str | None, *, use_color_names: bool) -> str:
         """Returns the localized value of the attribute."""
 
         if value is None:
@@ -160,7 +160,7 @@ class AXTextAttribute(enum.Enum):
             return messages.pixel_count(int(float(value[:-2])))
 
         if self in [AXTextAttribute.BG_COLOR, AXTextAttribute.FG_COLOR]:
-            return colornames.get_presentable_color_name(value, use_color_names)
+            return colornames.get_presentable_color_name(value, use_color_names=use_color_names)
 
         # TODO - JD: Is this still needed?
         value = value.replace("-moz", "")
@@ -196,7 +196,7 @@ class AXTextAttribute(enum.Enum):
 
         return False
 
-    def get_change_description(self, new_value: str | None, use_color_names: bool) -> str:
+    def get_change_description(self, new_value: str | None, *, use_color_names: bool) -> str:
         """Returns a localized description for announcing a change."""
 
         if self == AXTextAttribute.WEIGHT:
@@ -208,15 +208,17 @@ class AXTextAttribute(enum.Enum):
 
         if self == AXTextAttribute.STYLE:
             if new_value in ("italic", "oblique"):
-                return self.get_localized_value(new_value, use_color_names)
-            return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_value("italic", use_color_names)
+                return self.get_localized_value(new_value, use_color_names=use_color_names)
+            return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_value(
+                "italic", use_color_names=use_color_names
+            )
 
         if self in (AXTextAttribute.UNDERLINE, AXTextAttribute.STRIKETHROUGH):
             if self.value_is_default(new_value):
                 return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_name()
             if new_value in ("single", "solid", "true"):
                 return self.get_localized_name()
-            localized = self.get_localized_value(new_value, use_color_names)
+            localized = self.get_localized_value(new_value, use_color_names=use_color_names)
             return f"{self.get_localized_name()}: {localized}"
 
         if self == AXTextAttribute.MARK:
@@ -234,17 +236,17 @@ class AXTextAttribute(enum.Enum):
         if self in (AXTextAttribute.TEXT_POSITION, AXTextAttribute.VERTICAL_ALIGN):
             if self.value_is_default(new_value):
                 return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_name()
-            localized = self.get_localized_value(new_value, use_color_names)
+            localized = self.get_localized_value(new_value, use_color_names=use_color_names)
             # TODO - JD: LO reports percentages instead of "super"/"sub".
             if localized == new_value and new_value and new_value.endswith("%"):
                 value = new_value.removesuffix("%")
                 with contextlib.suppress(ValueError):
                     localized = self.get_localized_value(
-                        "super" if float(value) > 0 else "sub", use_color_names
+                        "super" if float(value) > 0 else "sub", use_color_names=use_color_names
                     )
             return localized
 
-        localized = self.get_localized_value(new_value, use_color_names)
+        localized = self.get_localized_value(new_value, use_color_names=use_color_names)
         return f"{self.get_localized_name()}: {localized}"
 
 
@@ -351,6 +353,7 @@ class AXText:
     def get_character_at_offset(
         obj: Atspi.Accessible,
         offset: int | None = None,
+        *,
         ensure_whole_characters: bool = False,
     ) -> tuple[str, int, int]:
         """Returns the (character, start, end) for the current or specified offset."""
@@ -364,7 +367,7 @@ class AXText:
 
         if not 0 <= offset <= length:
             tokens = ["WARNING: Offset", offset, "is not valid. No character can be provided."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if offset == length:
@@ -374,12 +377,12 @@ class AXText:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.CHAR)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_character_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if result is None:
             tokens = ["AXText: get_string_at_offset (char) failed for", obj, "at", offset, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         debug_string = result.content.replace("\n", "\\n")
@@ -396,7 +399,7 @@ class AXText:
             result.end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         content, start, end = result.content, result.start_offset, result.end_offset
         if ensure_whole_characters and start >= 0:
             if end < start:
@@ -410,6 +413,7 @@ class AXText:
     def get_word_at_offset(
         obj: Atspi.Accessible,
         offset: int | None = None,
+        *,
         ensure_whole_characters: bool = False,
     ) -> tuple[str, int, int]:
         """Returns the (word, start, end) for the current or specified offset."""
@@ -426,12 +430,12 @@ class AXText:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.WORD)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_word_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if result is None:
             tokens = ["AXText: get_string_at_offset (word) failed for", obj, "at", offset, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         tokens = [
@@ -447,7 +451,7 @@ class AXText:
             result.end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         content, start, end = result.content, result.start_offset, result.end_offset
         if ensure_whole_characters and start >= 0:
             if end < start:
@@ -499,12 +503,12 @@ class AXText:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_line_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if result is None:
             tokens = ["AXText: get_string_at_offset (line) failed for", obj, "at", offset, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if (
@@ -518,7 +522,7 @@ class AXText:
                 offset,
                 ". See https://crbug.com/536662914",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         debug_string = result.content.replace("\n", "\\n")
         tokens = [
@@ -534,12 +538,12 @@ class AXText:
             result.end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if 0 <= offset < result.start_offset:
             offset -= 1
             tokens = ["ERROR: Start offset is greater than offset. Trying with offset", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
 
             debug_string = result.content.replace("\n", "\\n")
@@ -556,7 +560,7 @@ class AXText:
                 result.end_offset,
                 ")",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result.content, result.start_offset, result.end_offset
 
@@ -619,7 +623,7 @@ class AXText:
             fallback_end,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return fallback_text, fallback_start, fallback_end
 
     @staticmethod
@@ -641,12 +645,12 @@ class AXText:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.SENTENCE)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_sentence_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return AXText._get_sentence_at_offset_fallback(obj, offset)
 
         if result is None:
             tokens = ["AXText: get_string_at_offset (sentence) failed for", obj, "at", offset, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if result.start_offset == result.end_offset == -1 or not result.content:
@@ -679,7 +683,7 @@ class AXText:
             result.end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result.content, result.start_offset, result.end_offset
 
     @staticmethod
@@ -701,12 +705,12 @@ class AXText:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.PARAGRAPH)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_paragraph_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if result is None:
             tokens = ["AXText: get_string_at_offset (paragraph) failed for", obj, "at", offset, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         tokens = [
@@ -722,7 +726,7 @@ class AXText:
             result.end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result.content, result.start_offset, result.end_offset
 
     @staticmethod
@@ -741,11 +745,11 @@ class AXText:
             count = Atspi.Text.get_character_count(obj)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_character_count:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXText:", obj, "reports", count, "characters."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXText._CACHE.set(AXText._CHARACTER_COUNT, key, count)
         return count
 
@@ -760,11 +764,11 @@ class AXText:
             offset = Atspi.Text.get_caret_offset(obj)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_caret_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         tokens = ["AXText:", obj, "reports caret offset of", offset, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return offset
 
     @staticmethod
@@ -778,11 +782,11 @@ class AXText:
             result = Atspi.Text.set_caret_offset(obj, offset)
         except GLib.GError as error:
             tokens = ["AXText: Exception in set_caret_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXText: Reported result of setting offset to", offset, "in", obj, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -799,7 +803,7 @@ class AXText:
             result = Atspi.Text.get_text(obj, start_offset, end_offset)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_substring:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         debug_string = result.replace("\n", "\\n")
@@ -814,7 +818,7 @@ class AXText:
             debug_string,
             "'",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -835,7 +839,7 @@ class AXText:
             result = Atspi.Text.get_text(obj, 0, length)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_all_text:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         if debug.debugLevel <= debug.LEVEL_INFO:
@@ -847,7 +851,7 @@ class AXText:
 
             debug_string = debug_string.replace("\n", "\\n")
             tokens = ["AXText: Text of", obj, "'", debug_string, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXText._CACHE.set(AXText._ALL_TEXT, key, result)
         return result
 
@@ -862,11 +866,11 @@ class AXText:
             result = Atspi.Text.get_n_selections(obj)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_n_selections:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXText:", obj, "reports", result, "selection(s)."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -880,7 +884,7 @@ class AXText:
             Atspi.Text.remove_selection(obj, selection_number)
         except GLib.GError as error:
             tokens = ["AXText: Exception in remove_selection:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
     @staticmethod
@@ -897,13 +901,13 @@ class AXText:
                 result = Atspi.Text.get_selection(obj, i)
             except GLib.GError as error:
                 tokens = ["AXText: Exception in get_selected_ranges:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 break
             if 0 <= result.start_offset < result.end_offset:
                 selections.append((result.start_offset, result.end_offset))
 
         tokens = ["AXText:", obj, "reports selected ranges:", selections]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return selections
 
     @staticmethod
@@ -917,7 +921,7 @@ class AXText:
             result = Atspi.Text.add_selection(obj, start_offset, end_offset)
         except GLib.GError as error:
             tokens = ["AXText: Exception in add_new_selection:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return result
@@ -938,7 +942,7 @@ class AXText:
             result = Atspi.Text.set_selection(obj, selection_number, start_offset, end_offset)
         except GLib.GError as error:
             tokens = ["AXText: Exception in update_existing_selection:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return result
@@ -971,16 +975,16 @@ class AXText:
             result = Atspi.Text.get_attribute_run(obj, offset, include_defaults=True)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_text_attributes_at_offset:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return {}, 0, AXText.get_character_count(obj)
 
         if result is None or result[0] is None:
             tokens = ["AXText: get_attribute_run failed for", obj, "at offset", offset, "."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return {}, 0, AXText.get_character_count(obj)
 
         tokens = ["AXText: Attributes for", obj, "at offset", offset, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         attributes = result[0]
         start = result[1] or 0
@@ -1015,11 +1019,11 @@ class AXText:
             offset = Atspi.Text.get_offset_at_point(obj, x, y, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_offset_at_point:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1
 
         tokens = ["AXText: Offset in", obj, "at", x, ",", y, "is", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return offset
 
     @staticmethod
@@ -1036,11 +1040,11 @@ class AXText:
             rect = Atspi.Text.get_character_extents(obj, offset, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_character_rect:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return Atspi.Rect()
 
         tokens = ["AXText: Offset", offset, "in", obj, "has rect", rect]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rect
 
     @staticmethod
@@ -1057,11 +1061,11 @@ class AXText:
             rect = Atspi.Text.get_range_extents(obj, start, end, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_range_rect:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return Atspi.Rect()
 
         tokens = ["AXText: Range", start, "-", end, "in", obj, "has rect", rect]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rect
 
     @staticmethod
@@ -1094,7 +1098,7 @@ class AXText:
             )
         except GLib.GError as error:
             tokens = ["AXText: Exception in scroll_substring_to_point:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = [
@@ -1111,7 +1115,7 @@ class AXText:
             ":",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -1136,7 +1140,7 @@ class AXText:
             result = Atspi.Text.scroll_substring_to(obj, start_offset, end_offset, location)
         except GLib.GError as error:
             tokens = ["AXText: Exception in scroll_substring_to_location:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = [
@@ -1151,5 +1155,5 @@ class AXText:
             ":",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result

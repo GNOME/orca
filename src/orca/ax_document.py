@@ -55,12 +55,12 @@ class AXDocument:
                 result = Atspi.Document.get_text_selections(document)
             except GLib.GError as error:
                 tokens = ["AXDocument: Exception in get_text_selections:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False, []
 
             selections = list(result or [])
             tokens = ["AXDocument:", document, "reports", len(selections), "text selection(s)."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True, selections
 
         # Older versions can return dangling accessible pointers:
@@ -70,7 +70,7 @@ class AXDocument:
             "AXDocument: Not getting text selections due to at-spi2-core issue 243. Version:",
             version_string,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False, []
 
     @staticmethod
@@ -80,6 +80,7 @@ class AXDocument:
         start_offset: int,
         end_object: Atspi.Accessible,
         end_offset: int,
+        *,
         start_is_active: bool,
     ) -> bool:
         """Sets a single document text selection."""
@@ -98,7 +99,7 @@ class AXDocument:
             result = Atspi.Document.set_text_selections(document, [selection])
         except GLib.GError as error:
             tokens = ["AXDocument: Exception in set_text_selection:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = [
@@ -115,7 +116,7 @@ class AXDocument:
             ". Result:",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -129,11 +130,11 @@ class AXDocument:
             count = Atspi.Document.get_page_count(document)
         except GLib.GError as error:
             tokens = ["AXDocument: Exception in get_page_count:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXDocument: Page count of", document, "is", count]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return count
 
     @staticmethod
@@ -147,16 +148,16 @@ class AXDocument:
             result = Atspi.Document.get_locale(document)
         except GLib.GError as error:
             tokens = ["AXDocument: Exception in get_locale:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         if result is None:
             tokens = ["AXDocument: get_locale failed for", document]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         tokens = ["AXDocument: Locale of", document, "is '", result, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -170,9 +171,9 @@ class AXDocument:
             result = Atspi.Document.get_document_attributes(document)
         except GLib.GError as error:
             tokens = ["AXDocument: Exception in get_attributes_dict:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return {}
 
         tokens = ["AXDocument: Attributes of", document, "are:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result or {}

@@ -222,7 +222,7 @@ class _AXUtilitiesCache:
 
         return cache.get(ax_cache_manager.get_object_key(obj), None)
 
-    def set_classification(self, namespace: str, obj: Atspi.Accessible, result: bool) -> None:
+    def set_classification(self, namespace: str, obj: Atspi.Accessible, *, result: bool) -> None:
         """Stores an object classification."""
 
         cache = self._classification_caches.get(namespace)
@@ -266,14 +266,16 @@ class AXUtilities:
             )
 
     @staticmethod
-    def can_be_active_window(window: Atspi.Accessible, clear_cache: bool = True) -> bool:
+    def can_be_active_window(window: Atspi.Accessible, *, clear_cache: bool = True) -> bool:
         """Returns True if window can be the active window based on its state."""
 
         if window is None:
             return False
 
         if clear_cache:
-            AXObject.clear_cache(window, False, "Checking if window can be the active window")
+            AXObject.clear_cache(
+                window, recursive=False, reason="Checking if window can be the active window"
+            )
         app = AXUtilitiesApplication.get_application(window)
         tokens = ["AXUtilities:", window, "from", app]
 
@@ -301,7 +303,7 @@ class AXUtilities:
 
         if can_be_active:
             tokens.append("can be active window")
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return can_be_active
 
     @staticmethod
@@ -315,16 +317,16 @@ class AXUtilities:
 
         if not candidates:
             tokens = ["AXUtilities: Unable to find active window from", apps]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if len(candidates) == 1:
             tokens = ["AXUtilities: Active window is", candidates[0]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return candidates[0]
 
         tokens = ["AXUtilities: These windows all claim to be active:", candidates]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # Some electron apps running in the background claim to be active even when they
         # are not. These are the ones we know about. We can add others as we go.
@@ -333,26 +335,26 @@ class AXUtilities:
         for frame in candidates:
             if AXObject.get_name(AXUtilitiesApplication.get_application(frame)) in suspect_apps:
                 tokens = ["AXUtilities: Suspecting", frame, "is a non-active Electron app"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             else:
                 filtered.append(frame)
 
         if len(filtered) == 1:
             tokens = ["AXUtilities: Active window is believed to be", filtered[0]]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return filtered[0]
 
         guess: Atspi.Accessible | None = None
         if filtered:
             tokens = ["AXUtilities: Still have multiple active windows:", filtered]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             guess = filtered[0]
 
         if guess is not None:
             tokens = ["AXUtilities: Returning", guess, "as active window"]
         else:
             tokens = ["AXUtilities: No active window found"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return guess
 
     @staticmethod
@@ -381,7 +383,7 @@ class AXUtilities:
         result.extend(list(AXObject.iter_children(frame, AXUtilities.is_unfocused_alert_or_dialog)))
 
         tokens = ["AXUtilities: Unfocused alerts and dialogs for", obj, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -410,17 +412,18 @@ class AXUtilities:
         for window in AXObject.iter_children(app):
             if AXUtilities.contains_child(window, child):
                 tokens = ["AXUtilities:", window, "contains", child]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return window
 
             tokens = ["AXUtilities:", window, "does not contain", child]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return None
 
     @staticmethod
     def get_all_widgets(
         obj: Atspi.Accessible,
+        *,
         must_be_showing_and_visible: bool = True,
         exclude_push_button: bool = False,
     ) -> list[Atspi.Accessible]:
@@ -903,7 +906,7 @@ class AXUtilities:
 
         if reason:
             tokens = ["AXUtilities:", obj, "believed to be layout only:", result, ",", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result
 
@@ -912,6 +915,7 @@ class AXUtilities:
         namespace: str,
         obj: Atspi.Accessible,
         pred: Callable[[Atspi.Accessible], bool],
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj (or an ancestor) matches pred."""
@@ -925,24 +929,25 @@ class AXUtilities:
 
         parent = AXObject.get_parent(obj)
         if parent is None:
-            AXUtilities._CACHE.set_classification(namespace, obj, False)
+            AXUtilities._CACHE.set_classification(namespace, obj, result=False)
             return False
 
         if pred(parent):
-            AXUtilities._CACHE.set_classification(namespace, obj, True)
+            AXUtilities._CACHE.set_classification(namespace, obj, result=True)
             return True
 
         parent_rv = AXUtilities._CACHE.get_classification(namespace, parent)
         if parent_rv is None:
             parent_rv = AXUtilitiesObject.find_ancestor(parent, pred) is not None
-            AXUtilities._CACHE.set_classification(namespace, parent, parent_rv)
+            AXUtilities._CACHE.set_classification(namespace, parent, result=parent_rv)
 
-        AXUtilities._CACHE.set_classification(namespace, obj, parent_rv)
+        AXUtilities._CACHE.set_classification(namespace, obj, result=parent_rv)
         return parent_rv
 
     @staticmethod
     def is_code_block_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a code block ancestor."""
@@ -951,7 +956,7 @@ class AXUtilities:
             AXUtilities._CACHE.IS_CODE_BLOCK_DESCENDANT,
             obj,
             AXUtilitiesRole.is_code_block,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
@@ -978,6 +983,7 @@ class AXUtilities:
     def is_text_block(
         obj: Atspi.Accessible,
         role: Atspi.Role | None = None,
+        *,
         exclude_editable: bool = False,
         exclude_focusable: bool = False,
     ) -> bool:
@@ -1000,6 +1006,7 @@ class AXUtilities:
     @staticmethod
     def is_combo_box_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a combo box ancestor."""
@@ -1008,12 +1015,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_COMBO_BOX_DESCENDANT,
             obj,
             AXUtilitiesRole.is_combo_box,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_document_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a document ancestor."""
@@ -1022,12 +1030,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_DOCUMENT_DESCENDANT,
             obj,
             AXUtilitiesRole.is_document,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_editable_combo_box_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has an editable combo box ancestor."""
@@ -1036,7 +1045,7 @@ class AXUtilities:
             AXUtilities._CACHE.IS_EDITABLE_COMBO_BOX_DESCENDANT,
             obj,
             AXUtilitiesRole.is_editable_combo_box,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
@@ -1060,6 +1069,7 @@ class AXUtilities:
     @staticmethod
     def is_embedded_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has an embedded ancestor."""
@@ -1068,7 +1078,7 @@ class AXUtilities:
             AXUtilities._CACHE.IS_EMBEDDED_DESCENDANT,
             obj,
             AXUtilitiesRole.is_embedded,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
@@ -1080,6 +1090,7 @@ class AXUtilities:
     @staticmethod
     def is_entry_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has an entry ancestor."""
@@ -1088,7 +1099,7 @@ class AXUtilities:
             AXUtilities._CACHE.IS_ENTRY_DESCENDANT,
             obj,
             AXUtilitiesRole.is_entry,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
@@ -1159,6 +1170,7 @@ class AXUtilities:
     @staticmethod
     def is_grid_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a grid ancestor."""
@@ -1167,12 +1179,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_GRID_DESCENDANT,
             obj,
             AXUtilitiesRole.is_grid,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_label_or_caption_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a label or caption ancestor."""
@@ -1181,12 +1194,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_LABEL_OR_CAPTION_DESCENDANT,
             obj,
             AXUtilitiesRole.is_label_or_caption,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_link_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a link ancestor."""
@@ -1195,12 +1209,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_LINK_DESCENDANT,
             obj,
             AXUtilitiesRole.is_link,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_menu_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a menu or popup menu ancestor."""
@@ -1209,7 +1224,7 @@ class AXUtilities:
             AXUtilities._CACHE.IS_MENU_DESCENDANT,
             obj,
             lambda x: AXObject.get_role(x) in (Atspi.Role.MENU, Atspi.Role.POPUP_MENU),
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
@@ -1225,6 +1240,7 @@ class AXUtilities:
     @staticmethod
     def is_tool_bar_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a toolbar ancestor."""
@@ -1233,12 +1249,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_TOOL_BAR_DESCENDANT,
             obj,
             AXUtilitiesRole.is_tool_bar,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_tool_tip_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a tooltip ancestor."""
@@ -1247,12 +1264,13 @@ class AXUtilities:
             AXUtilities._CACHE.IS_TOOL_TIP_DESCENDANT,
             obj,
             AXUtilitiesRole.is_tool_tip,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
     def is_tree_or_tree_table_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns True if obj has a tree or tree table ancestor."""
@@ -1261,7 +1279,7 @@ class AXUtilities:
             AXUtilities._CACHE.IS_TREE_OR_TREE_TABLE_DESCENDANT,
             obj,
             AXUtilitiesRole.is_tree_or_tree_table,
-            inclusive,
+            inclusive=inclusive,
         )
 
     @staticmethod
@@ -1295,7 +1313,7 @@ class AXUtilities:
         else:
             tokens.append("is believed to be a message dialog")
 
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -1311,7 +1329,7 @@ class AXUtilities:
             return False
 
         tokens = ["AXUtilities:", obj2, "is redundant to", obj1]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @staticmethod
@@ -1338,9 +1356,9 @@ class AXUtilities:
 
         if object_list != result:
             tokens = ["AXUtilities: Original list", object_list]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             tokens = ["AXUtilities: Sorted list", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result
 
@@ -1353,19 +1371,19 @@ class AXUtilities:
 
         if container is None:
             tokens = ["AXUtilities: Members of", obj, "not obtainable: container is None"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         result = AXUtilitiesRelation.get_is_member_of(obj)
         if result:
             tokens = ["AXUtilities: Members of", obj, "in", container, "via member-of", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return AXUtilities._sort_by_child_index(result)
 
         result = AXUtilitiesRelation.get_is_node_parent_of(obj)
         if result:
             tokens = ["AXUtilities: Members of", obj, "in", container, "via node-parent-of", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return AXUtilities._sort_by_child_index(result)
 
         if AXUtilitiesRole.is_description_value(obj):
@@ -1379,19 +1397,19 @@ class AXUtilities:
                 result.append(next_sibling)
                 next_sibling = AXObject.get_next_sibling(next_sibling)
             tokens = ["AXUtilities: Members of", obj, "in", container, "based on siblings", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         if AXUtilitiesRole.is_menu_related(obj):
             result = list(AXObject.iter_children(container, AXUtilitiesRole.is_menu_related))
             tokens = ["AXUtilities: Members of", obj, "in", container, "based on menu role", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         role = AXObject.get_role(obj)
         result = list(AXObject.iter_children(container, lambda x: AXObject.get_role(x) == role))
         tokens = ["AXUtilities: Members of", obj, "in", container, "based on role", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -1411,7 +1429,7 @@ class AXUtilities:
         if obj not in result:
             if result:
                 tokens = ["AXUtilities:", obj, "not in cached members of", container, ":", result]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             result = AXUtilities._get_set_members(obj, container)
             AXUtilities._CACHE.set_members(container, child_count, result)
@@ -1429,7 +1447,7 @@ class AXUtilities:
         filtered = list(filter(AXUtilitiesState.is_showing, result))
         if result != filtered and debug.debugLevel <= debug.LEVEL_INFO:
             tokens = ["AXUtilities: Filtered non-showing:", set(result).difference(set(filtered))]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return filtered
 
@@ -1568,12 +1586,12 @@ class AXUtilities:
         parsed = urllib.parse.parse_qs(name)
         if len(parsed) > 2:
             tokens = ["AXUtilities: name of", obj, "is suspected query string"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if len(name) == 1 and ord(name) in range(0xE000, 0xF8FF):
             tokens = ["AXUtilities: name of", obj, "is in unicode private use area"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return True
@@ -1626,11 +1644,11 @@ class AXUtilities:
                 text_rect,
                 "to determine clipping.",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXUtilities: Rect of", obj, rect, "clips its text", text_rect]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @staticmethod
@@ -1709,13 +1727,13 @@ class AXUtilities:
             return 0
 
         use_cache = not AXUtilitiesState.is_editable(obj)
-        attrs = AXObject.get_attributes_dict(obj, use_cache)
+        attrs = AXObject.get_attributes_dict(obj, use_cache=use_cache)
 
         try:
             value = int(attrs.get("level", "0"))
         except ValueError:
             tokens = ["AXUtilities: Exception getting value for", obj, "(", attrs, ")"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         return value
@@ -1762,7 +1780,7 @@ class AXUtilities:
         next_object = AXObject.get_child(parent, index)
         if next_object == obj:
             tokens = ["AXUtilities:", obj, "claims to be its own next object"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return next_object
@@ -1792,7 +1810,7 @@ class AXUtilities:
         previous_object = AXObject.get_child(parent, index)
         if previous_object == obj:
             tokens = ["AXUtilities:", obj, "claims to be its own previous object"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return previous_object
@@ -1801,31 +1819,33 @@ class AXUtilities:
     def is_on_screen(obj: Atspi.Accessible, bounding_box: Atspi.Rect | None = None) -> bool:
         """Returns true if obj should be treated as being on screen."""
 
-        AXObject.clear_cache(obj, False, "Updating to check if object is on screen.")
+        AXObject.clear_cache(
+            obj, recursive=False, reason="Updating to check if object is on screen."
+        )
 
         tokens = ["AXUtilities: Checking if", obj, "is showing and visible...."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXUtilitiesState.is_showing_and_visible(obj):
             tokens = ["AXUtilities:", obj, "is not showing and visible. Treating as off screen."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXUtilities:", obj, "is showing and visible. Checking size and rect..."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         rect = AXUtilitiesComponent.get_valid_rect(obj)
         if rect is None:
             tokens = ["AXUtilities: Rect of", obj, "is unhelpful. Treating as on screen."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         tokens = ["AXUtilities:", obj, "has size and a valid rect. Checking if off screen..."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if AXUtilitiesComponent.object_is_off_screen(obj, rect):
             tokens = ["AXUtilities:", obj, "is believed to be off screen."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = [
@@ -1835,17 +1855,17 @@ class AXUtilities:
             bounding_box,
             "intersection...",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if bounding_box is not None and not AXUtilitiesComponent.object_intersects_rect(
             obj, bounding_box, rect
         ):
             tokens = ["AXUtilities", obj, "not in", bounding_box, ". Treating as off screen."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXUtilities:", obj, "is believed to be on screen."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @staticmethod
@@ -1885,7 +1905,7 @@ class AXUtilities:
         bounding_box: Atspi.Rect | None = None,
     ) -> list[Atspi.Accessible]:
         tokens = ["AXUtilities: Getting on-screen objects in", root, "(", hex(id(root)), ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXUtilities.is_on_screen(root, bounding_box):
             return []
@@ -1907,7 +1927,7 @@ class AXUtilities:
 
         for i, child in enumerate(AXObject.iter_children(root)):
             tokens = ["AXUtilities: Child", i, "is", child, "(", hex(id(child)), ")"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             if (
                 root_has_text
@@ -1915,7 +1935,7 @@ class AXUtilities:
                 and AXHypertext.get_character_offset_in_parent(child) == -1
             ):
                 tokens = ["AXUtilities:", child, "text is inline in parent. Skipping as duplicate."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
 
             children = AXUtilities._get_on_screen_objects(child, bounding_box)
@@ -1946,7 +1966,7 @@ class AXUtilities:
 
         result = AXUtilities._get_on_screen_objects(root, bounding_box)
         tokens = ["AXUtilities:", len(result), "onscreen objects found in", root]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -1983,10 +2003,12 @@ class AXUtilities:
 
         result = AXUtilities._get_previous_object(obj)
         tokens = ["AXUtilities: Previous object for", obj, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        if restrict_to is not None and not AXUtilitiesObject.is_ancestor(result, restrict_to, True):
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        if restrict_to is not None and not AXUtilitiesObject.is_ancestor(
+            result, restrict_to, inclusive=True
+        ):
             tokens = ["AXUtilities:", result, "is not a descendant of", restrict_to]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return result
@@ -2000,10 +2022,12 @@ class AXUtilities:
 
         result = AXUtilities._get_next_object(obj)
         tokens = ["AXUtilities: Next object for", obj, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-        if restrict_to is not None and not AXUtilitiesObject.is_ancestor(result, restrict_to, True):
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        if restrict_to is not None and not AXUtilitiesObject.is_ancestor(
+            result, restrict_to, inclusive=True
+        ):
             tokens = ["AXUtilities:", result, "is not a descendant of", restrict_to]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return result

@@ -63,11 +63,11 @@ class Script(default.Script):
         if not AXUtilities.is_page_tab_list(event.source):
             return True
 
-        AXObject.clear_cache(event.source, True, "to ensure tab info is current.")
+        AXObject.clear_cache(event.source, recursive=True, reason="to ensure tab info is current.")
 
         if AXUtilities.is_selected(event.any_data):
             msg = "PIDGIN: Not presenting addition of already-selected tab"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         # In the chat window, the frame name changes to reflect the active chat.
@@ -79,7 +79,7 @@ class Script(default.Script):
                 break
         else:
             tokens = ["PIDGIN:", frame, "does not seem to be a chat window"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         line = messages.CHAT_NEW_TAB % AXObject.get_name(event.any_data)

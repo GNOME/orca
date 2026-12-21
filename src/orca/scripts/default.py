@@ -182,11 +182,11 @@ class Script(script.Script):
         """Sets up commands with CommandManager."""
 
         tokens = ["DEFAULT: Setting up commands for", self.app]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if Script._commands_initialized:
             msg = "DEFAULT: Commands already initialized."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         Script._commands_initialized = True
@@ -201,7 +201,7 @@ class Script(script.Script):
 
         cmd_count = len(command_manager.get_manager().get_all_keyboard_commands())
         tokens = ["DEFAULT: Commands set up:", cmd_count, "keyboard commands"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def register_event_types(self) -> None:
         """Registers the AT-SPI event types handled by this script."""
@@ -228,7 +228,7 @@ class Script(script.Script):
         cached_event = self.get_queued_event(event_type)
         if not cached_event:
             tokens: list[object] = ["SCRIPT: No queued event of type", event_type]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if detail1 is not None and detail1 != cached_event.detail1:
@@ -238,7 +238,7 @@ class Script(script.Script):
                 ") doesn't match",
                 detail1,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if detail2 is not None and detail2 != cached_event.detail2:
@@ -248,7 +248,7 @@ class Script(script.Script):
                 ") doesn't match",
                 detail2,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if any_data is not None and any_data != cached_event.any_data:
@@ -258,11 +258,11 @@ class Script(script.Script):
                 ") doesn't match",
                 any_data,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["SCRIPT: Found matching queued event:", cached_event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return cached_event
 
     def locus_of_focus_changed(
@@ -287,12 +287,14 @@ class Script(script.Script):
             combo_box = AXUtilities.find_ancestor(new_focus, AXUtilities.is_combo_box)
             if combo_box is not None:
                 new_focus, caret_offset = combo_box, None
-                focus_manager.get_manager().set_locus_of_focus(event, new_focus, False)
+                focus_manager.get_manager().set_locus_of_focus(
+                    event, new_focus, notify_script=False
+                )
 
         is_name_change = event and event.type.endswith("accessible-name")
         if old_focus == new_focus and not is_name_change:
             msg = "DEFAULT: old focus == new focus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self.run_find_command_on:
@@ -362,7 +364,7 @@ class Script(script.Script):
         """Called when this script is activated."""
 
         tokens = ["DEFAULT: Activating script for", self.app]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         speech_manager.get_manager().update_server_settings()
 
@@ -371,11 +373,11 @@ class Script(script.Script):
             presenter.restore_mode_for_script(self)
         else:
             reason = "script activation, no prior state"
-            presenter.suspend_navigators(self, False, reason)
+            presenter.suspend_navigators(self, suspended=False, reason=reason)
             structural_navigator.get_navigator().set_mode(self, self._default_sn_mode)
             caret_navigator.get_navigator().set_enabled_for_script(
                 self,
-                self._default_caret_navigation_enabled,
+                enabled=self._default_caret_navigation_enabled,
             )
 
         table_navigator.get_navigator().refresh_enabled_state()
@@ -433,17 +435,17 @@ class Script(script.Script):
                 focus = focus_manager.get_manager().get_locus_of_focus()
                 if AXUtilities.is_menu_descendant(focus, inclusive=True):
                     msg = "DEFAULT: Ignoring event. In menu."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     return True
 
                 msg = "DEFAULT: Event is for active window. Clearing state."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 focus_manager.get_manager().set_active_window(None)
                 return True
 
             if not source_is_active_window and event.detail1:
                 msg = "DEFAULT: Updating active window."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 focus_manager.get_manager().set_active_window(
                     window,
                     set_window_as_focus=True,
@@ -500,24 +502,24 @@ class Script(script.Script):
             is not None
         ):
             msg = "DEFAULT: Ignoring caret-moved event caused by Orca's text selection"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.SEARCH_PRESENTABLE:
             contents = self.utilities.get_line_contents_at_offset(event.source, event.detail1)
             presentation_manager.get_manager().speak_contents(contents)
             msg = "DEFAULT: Presenting line for search result change"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.AUTO_INSERTION_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring caret-moved event believed to be irrelevant auto insertion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE:
             msg = "DEFAULT: Ignoring caret-moved event; the suggestion is the locus of focus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         manager = focus_manager.get_manager()
@@ -525,7 +527,7 @@ class Script(script.Script):
         if focus != event.source:
             if reason == TextEventReason.FOCUS_CHANGE:
                 msg = "DEFAULT: Caret moved due to focus change (focus event missing)"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 manager.set_locus_of_focus(event, event.source)
                 return True
 
@@ -541,28 +543,28 @@ class Script(script.Script):
 
             if not focused:
                 msg = "DEFAULT: Change is from unfocused source that is not the locus of focus"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
             # TODO - JD: See if this can be removed. If it's still needed document why.
-            manager.set_locus_of_focus(event, event.source, False)
+            manager.set_locus_of_focus(event, event.source, notify_script=False)
 
         if text_selection_manager.get_manager().get_current_selection_command(event.source):
             msg = "DEFAULT: Ignoring caret-moved event caused by Orca's text selection"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         obj, previous_offset = manager.get_last_cursor_position()
         if previous_offset == event.detail1 and obj == event.source:
             if reason not in self._NAVIGATION_REASONS:
                 msg = "DEFAULT: Event is for last saved cursor position"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
             if caret_navigator.get_navigator().last_input_event_was_navigation_command():
                 msg = "DEFAULT: Event is for position set by Orca's caret navigation"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
             msg = "DEFAULT: Position matches but proceeding due to navigation reason"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             # Don't interrupt selection speech when handling the accompanying caret event.
             if not text_selection_presenter.get_presenter().selection_removal_was_presented(
                 event.source
@@ -584,13 +586,13 @@ class Script(script.Script):
         # re-emit the same braille line a second time for the same logical operation.
         if reason in self._CARET_REASONS_ALREADY_PRESENTED:
             tokens = ["DEFAULT: Ignoring event due to reason (", reason, ")"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
 
         if AXUtilities.has_selected_text(event.source):
             msg = "DEFAULT: Event source has text selections"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             text_selection_presenter.get_presenter().present_text_selection_change(
                 self,
                 event.source,
@@ -604,11 +606,11 @@ class Script(script.Script):
             obj,
         ):
             msg = "DEFAULT: Event handled as text selection change"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         msg = "DEFAULT: Presenting text at new caret position"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._present_caret_moved_event(event, reason=reason)
         return True
 
@@ -629,7 +631,7 @@ class Script(script.Script):
             event.detail1
         ):
             msg = "DEFAULT: Deferring page change caused by Orca's text selection"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         presentation_manager.get_manager().present_message(messages.PAGE_NUMBER % event.detail1)
@@ -700,7 +702,7 @@ class Script(script.Script):
                 return True
 
             # Force the update so that braille is refreshed.
-            manager.set_locus_of_focus(event, event.source, True, True)
+            manager.set_locus_of_focus(event, event.source, notify_script=True, force=True)
             return True
 
         presentation_manager.get_manager().present_message(event.any_data)
@@ -801,12 +803,12 @@ class Script(script.Script):
         states = AXObject.get_state_set(event.source)
         if not AXUtilities.is_focused(event.source, states):
             tokens = ["DEFAULT:", event.source, "lacks focused state. Clearing cache."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             AXObject.clear_cache(event.source, reason="Event detail1 does not match state.")
             states = AXObject.get_state_set(event.source)
             if not AXUtilities.is_focused(event.source, states):
                 msg = "DEFAULT: Clearing cache did not update state."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
         obj = event.source
@@ -827,7 +829,7 @@ class Script(script.Script):
                 and AXUtilities.is_ancestor(focus, obj)
             ):
                 msg = "DEFAULT: Ignoring focus on a container whose descendant still has focus."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
         if AXObject.get_child_count(obj) and not AXUtilities.is_combo_box(obj, role):
@@ -890,7 +892,7 @@ class Script(script.Script):
             AXObject.get_parent(obj),
         ):
             msg = "DEFAULT: Setting locus of focus to newly-shown popup menu."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             focus_manager.get_manager().set_focus_on_menu(event, self)
             return True
 
@@ -914,7 +916,7 @@ class Script(script.Script):
 
         use_color_names = speech_manager.get_manager().get_use_color_names()
         for attr, _old_value, new_value in changes:
-            description = attr.get_change_description(new_value, use_color_names)
+            description = attr.get_change_description(new_value, use_color_names=use_color_names)
             presentation_manager.get_manager().speak_message(description)
 
         return True
@@ -928,17 +930,17 @@ class Script(script.Script):
         reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.AUTO_DELETION_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be irrelevant auto deletion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE:
             msg = "DEFAULT: Ignoring deletion; the suggestion is the locus of focus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.SPIN_BUTTON_VALUE_CHANGE:
             msg = "DEFAULT: Ignoring deletion; spin button value is presented via value-changed"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         presentation_manager.get_manager().present_command_announcement()
@@ -946,7 +948,7 @@ class Script(script.Script):
 
         if reason == TextEventReason.SELECTED_TEXT_DELETION:
             msg = "DEFAULT: Deletion is believed to be due to deleting selected text"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             presentation_manager.get_manager().present_message(messages.SELECTION_DELETED)
             AXUtilities.update_cached_selected_text(event.source)
             return True
@@ -958,14 +960,14 @@ class Script(script.Script):
         selected_text, _start, _end = AXUtilities.get_cached_selected_text(event.source)
         if reason == TextEventReason.DELETE:
             msg = "DEFAULT: Deletion is believed to be due to Delete command"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             text = AXText.get_character_at_offset(event.source)[0]
         elif reason == TextEventReason.BACKSPACE and text != selected_text:
             msg = "DEFAULT: Deletion is believed to be due to BackSpace command"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         else:
             msg = "DEFAULT: Event is not being presented due to lack of cause"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if len(text) == 1:
@@ -984,12 +986,12 @@ class Script(script.Script):
         reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.AUTO_INSERTION_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be irrelevant auto insertion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.AUTOCOMPLETE_SUGGESTION_CHANGE:
             msg = "DEFAULT: Ignoring insertion; the suggestion is the locus of focus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason in (
@@ -997,7 +999,7 @@ class Script(script.Script):
             TextEventReason.TERMINAL_SCROLLING_REPAINT,
         ):
             msg = "DEFAULT: Presenting line due to terminal line-navigation repaint"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             offset = AXText.get_caret_offset(event.source)
             presentation_offset = offset
             if (
@@ -1018,7 +1020,7 @@ class Script(script.Script):
 
         if reason == TextEventReason.SPIN_BUTTON_VALUE_CHANGE:
             msg = "DEFAULT: Ignoring insertion; spin button value is presented via value-changed"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         presentation_manager.get_manager().present_command_announcement()
@@ -1026,25 +1028,25 @@ class Script(script.Script):
 
         if reason == TextEventReason.SELECTED_TEXT_RESTORATION:
             msg = "DEFAULT: Insertion is believed to be due to restoring selected text"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             presentation_manager.get_manager().present_message(messages.SELECTION_RESTORED)
             AXUtilities.update_cached_selected_text(event.source)
             return True
 
         if reason == TextEventReason.LIVE_REGION_UPDATE:
             msg = "DEFAULT: Event is from live region"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             live_region_presenter.get_presenter().handle_event(self, event)
             return True
 
         description = self._INSERTION_DESCRIPTIONS.get(reason)
         if description is not None:
             tokens = ["DEFAULT: Insertion is believed to be", description]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             speak_string = reason not in self._SILENT_INSERTION_REASONS
         else:
             msg = "DEFAULT: Not speaking inserted string due to lack of cause"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             speak_string = False
 
         # Because some implementations are broken.
@@ -1083,7 +1085,7 @@ class Script(script.Script):
             and not event_is_from_orca_selection
         ):
             msg = "DEFAULT: Ignoring event from focusable but unfocused source"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         # We won't handle undo here as it can lead to double-presentation.
@@ -1093,38 +1095,38 @@ class Script(script.Script):
         reason = EventUtilities.get_text_event_reason(event)
         if reason == TextEventReason.UNKNOWN and not event_is_from_orca_selection:
             msg = "DEFAULT: Ignoring event because reason for change is unknown"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
         if reason == TextEventReason.SPIN_BUTTON_VALUE_CHANGE:
             msg = "DEFAULT: Ignoring selection; spin button value is presented via value-changed"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
         if reason == TextEventReason.SEARCH_PRESENTABLE:
             msg = "DEFAULT: Presenting line believed to be search match"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.say_line(event.source, AXText.get_caret_offset(event.source))
             AXUtilities.update_cached_selected_text(event.source)
             return True
         if reason == TextEventReason.SEARCH_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be unpresentable search results change"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
         if reason in self._TEXT_REMOVAL_REASONS:
             msg = "DEFAULT: Ignoring event believed to be text removal"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
         if reason == TextEventReason.AUTO_SELECTION:
             msg = "DEFAULT: Ignoring auto-selection believed to be side effect of typing"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
         if reason == TextEventReason.AUTO_UNSELECTION:
             msg = "DEFAULT: Ignoring auto-unselection believed to be side effect of typing"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             AXUtilities.update_cached_selected_text(event.source)
             return True
 
@@ -1135,7 +1137,7 @@ class Script(script.Script):
             if container is not None and AXUtilities.is_document(container):
                 selection_objs = (event.source,)
         tokens = ["DEFAULT: Reconciling text selection changes in", selection_objs]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         for selection_obj in selection_objs:
             if reason == TextEventReason.SELECTION_UNPRESENTABLE:
                 selection_manager.update_state_for_unpresentable_selection_change(selection_obj)
@@ -1189,7 +1191,7 @@ class Script(script.Script):
             and event.source != manager.get_locus_of_focus()
         ):
             msg = "DEFAULT: Source != locusOfFocus"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if AXUtilities.is_spin_button(event.source):
@@ -1222,7 +1224,7 @@ class Script(script.Script):
         active_window = manager.get_active_window()
         if event.source == active_window:
             msg = "DEFAULT: Event is for active window."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             spellcheck_presenter.get_presenter().handle_window_event(event, self)
             return True
 
@@ -1253,24 +1255,24 @@ class Script(script.Script):
         focus = manager.get_locus_of_focus()
         if AXUtilities.is_menu_descendant(focus, inclusive=True):
             msg = "DEFAULT: Ignoring event. In menu."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if event.source != manager.get_active_window():
             msg = "DEFAULT: Ignoring event. Not for active window"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if AXUtilities.is_combo_box(focus) and AXUtilities.is_combo_box_popup(
             AXUtilities.find_active_window()
         ):
             msg = "DEFAULT: Ignoring event. Combo box popup is the new active window."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if AXUtilities.is_combo_box_popup(event.source):
             msg = "DEFAULT: Ignoring event. Combo box popup."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if learn_mode_presenter.get_presenter().is_active():
@@ -1315,12 +1317,12 @@ class Script(script.Script):
         # explicitly.
         if caret_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "DEFAULT: Event ignored: Last command was caret nav"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason == TextEventReason.SAY_ALL:
             msg = "DEFAULT: Not presenting text because SayAll is active"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if reason in self._LINE_PRESENTATION_REASONS:
@@ -1481,7 +1483,7 @@ class Script(script.Script):
             end_offset,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         speech_presenter.get_presenter().present_text_attribute_state(obj, start_offset)
         self.say_phrase(obj, start_offset, end_offset, emit_region_changed=emit_region_changed)
@@ -1492,6 +1494,7 @@ class Script(script.Script):
         obj: Atspi.Accessible,
         offset: int | None = None,
         prior_obj: Atspi.Accessible | None = None,
+        *,
         generate_speech: bool = True,
         generate_braille: bool = True,
         reason: PresentationReason | None = None,
@@ -1499,7 +1502,7 @@ class Script(script.Script):
         """Presents the current object."""
 
         tokens = ["DEFAULT: Presenting object", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         presentation_manager.get_manager().present_object(
             self,
@@ -1518,7 +1521,7 @@ class Script(script.Script):
         if text_obj is not None and not AXObject.supports_text(text_obj):
             text_obj = AXUtilities.get_descendant_supporting_text(text_obj)
 
-        focus_manager.get_manager().set_locus_of_focus(None, text_obj or obj, False)
+        focus_manager.get_manager().set_locus_of_focus(None, text_obj or obj, notify_script=False)
         if text_obj:
             assert offset is not None
             AXUtilities.set_caret_offset_with_reason(

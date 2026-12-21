@@ -64,7 +64,7 @@ class AXUtilitiesObject:
                     "already seen in:",
                     list(seen),
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return
 
             yield parent
@@ -104,7 +104,7 @@ class AXUtilitiesObject:
         """Returns the common ancestor of obj1 and obj2."""
 
         tokens = ["AXUtilitiesObject: Looking for common ancestor of", obj1, "and", obj2]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not (obj1 and obj2):
             return None
 
@@ -121,7 +121,7 @@ class AXUtilitiesObject:
                 break
 
         tokens = ["AXUtilitiesObject: Common ancestor of", obj1, "and", obj2, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -171,6 +171,7 @@ class AXUtilitiesObject:
     def is_ancestor(
         obj: Atspi.Accessible,
         ancestor: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool:
         """Returns true if ancestor is an ancestor of obj or, if inclusive, obj is ancestor."""
@@ -233,7 +234,7 @@ class AXUtilitiesObject:
             round(time.time() - start, 4),
             "s",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -289,7 +290,7 @@ class AXUtilitiesObject:
             round(time.time() - start, 4),
             "s",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return matches
 
     @staticmethod

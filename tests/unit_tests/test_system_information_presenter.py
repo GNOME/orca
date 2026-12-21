@@ -160,10 +160,10 @@ class TestSystemInformationPresenter:
         ],
     )
     @pytest.mark.parametrize(
-        "has_event,debugging_enabled",
+        "has_event,notify_user",
         [
-            pytest.param(True, True, id="with_event_debug"),
-            pytest.param(False, False, id="no_event_no_debug"),
+            pytest.param(True, True, id="with_event_and_notification"),
+            pytest.param(False, False, id="no_event_or_notification"),
         ],
     )
     def test_present_time_and_date(
@@ -174,7 +174,7 @@ class TestSystemInformationPresenter:
         format_string: str,
         expected_output: str,
         has_event: bool,
-        debugging_enabled: bool,
+        notify_user: bool,
     ) -> None:
         """Test SystemInformationPresenter time and date presentation methods."""
         essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
@@ -198,7 +198,7 @@ class TestSystemInformationPresenter:
 
         mock_event = test_context.Mock() if has_event else None
         method = getattr(presenter, method_name)
-        result = method(mock_script, mock_event, debugging_enabled)
+        result = method(mock_script, mock_event, notify_user=notify_user)
 
         mock_strftime.assert_called_once_with(format_string, mock_time_tuple)
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
@@ -250,7 +250,7 @@ class TestSystemInformationPresenter:
         mock_event = test_context.Mock()
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
         pres_manager.present_message.reset_mock()
-        result = presenter.present_battery_status(mock_script, mock_event, True)
+        result = presenter.present_battery_status(mock_script, mock_event, notify_user=True)
 
         pres_manager.present_message.assert_called_once_with(expected_message)
         assert result
@@ -307,7 +307,7 @@ class TestSystemInformationPresenter:
 
         presenter = SystemInformationPresenter()
         mock_event = test_context.Mock()
-        result = presenter.present_cpu_and_memory_usage(mock_script, mock_event, True)
+        result = presenter.present_cpu_and_memory_usage(mock_script, mock_event, notify_user=True)
 
         if psutil_available:
             essential_modules["psutil"].cpu_percent.assert_called_once()

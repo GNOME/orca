@@ -109,7 +109,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["WEB SPEECH GENERATOR:", func.__name__, ":", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         return wrapper
@@ -783,11 +783,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     ) -> list[SpeechItem]:
         if not self._script.utilities.in_document_content(obj):
             tokens = ["WEB:", obj, "is not in document content. Calling default speech generator."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return super().generate_speech(obj, context, role=role, include_context=include_context)
 
         tokens = ["WEB: Generating speech for document object", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         result: list[SpeechItem] = []
         if self._script.utilities.is_link(obj):
@@ -828,7 +828,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             result.extend(self._generate_containing_list_item_position(obj))
 
         tokens = ["WEB: Speech generation for document object", obj, "complete."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def generate_contents(
@@ -871,12 +871,14 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return []
 
         result: list[SpeechItem] = []
-        contents = self._script.utilities.filter_contents_for_presentation(contents, True)
+        contents = self._script.utilities.filter_contents_for_presentation(
+            contents, infer_labels=True
+        )
         # Preserve blank lines in content.
         non_blank = [content for content in contents if not content[3] or content[3].strip()]
         contents = non_blank or contents
         tokens = ["WEB: Generating speech contents (length:", len(contents), ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         announce_attrs = len(contents) > 1 and self._should_announce_attribute_changes(
             contents[0][0],
@@ -889,7 +891,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         for i, content in enumerate(contents):
             obj, start, end, string = content
             tokens = ["ITEM", i, ":", obj, "start:", start, ", end:", end, "'", string, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             if announce_attrs and i > 0:
                 curr_attrs, run_start, run_end = AXText.get_text_attributes_at_offset(obj, start)

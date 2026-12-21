@@ -169,7 +169,7 @@ class SpeechGenerator(_Base):
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["SPEECH GENERATOR:", func.__name__, ":", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         return wrapper
@@ -188,7 +188,7 @@ class SpeechGenerator(_Base):
         rv = self.generate(obj, role=role, include_context=include_context)
         if rv and not list(filter(lambda x: not isinstance(x, Pause), rv)):
             tokens = ["SPEECH GENERATOR: Results for", obj, "are pauses only"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = []
         return rv
 
@@ -319,7 +319,7 @@ class SpeechGenerator(_Base):
                 if len(parts) > 1:
                     dialect = parts[1]
             tokens = ["SPEECH GENERATOR: Reported locale of", obj, "is", obj_locale]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if len(language) <= 1 or not language.isalpha():
             language = ""
@@ -330,7 +330,7 @@ class SpeechGenerator(_Base):
         if not language:
             language, dialect = server.get_language_and_dialect(family)
             tokens = ["SPEECH GENERATOR: Updated to: '", language, "', '", dialect, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return language, dialect
 
@@ -400,7 +400,7 @@ class SpeechGenerator(_Base):
         else:
             family[VoiceFamily.NAME] = ""
         tokens = ["SPEECH GENERATOR: Family updated to", family]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return family
 
@@ -421,7 +421,7 @@ class SpeechGenerator(_Base):
             assert effective_context is not None
         except AssertionError:
             tokens = ["SPEECH GENERATOR: voice called without context for", obj]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True, stack=True)
             return []
 
         voice = ACSS(dict(effective_context.voices[VoiceType.DEFAULT]))
@@ -442,12 +442,12 @@ class SpeechGenerator(_Base):
             "Unmodified voice=",
             voice,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         server = effective_context.speech_server
         if server is None:
             msg = "SPEECH GENERATOR: No speech server available"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return [voice]
 
         if key in [None, DEFAULT]:
@@ -472,7 +472,7 @@ class SpeechGenerator(_Base):
 
         voice[ACSS.FAMILY] = family
         tokens = ["SPEECH GENERATOR: Final voice is", voice]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return [voice]
 
     def should_verbalize_punctuation(
@@ -1002,7 +1002,7 @@ class SpeechGenerator(_Base):
         if not (is_details or self._get_context_role_setting(role)):
             return []
 
-        result = self._get_leaving_message(obj, role, self._leaving_count, is_details)
+        result = self._get_leaving_message(obj, role, self._leaving_count, is_details=is_details)
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
 
@@ -1013,6 +1013,7 @@ class SpeechGenerator(_Base):
         obj: Atspi.Accessible,
         role: Atspi.Role | str,
         count: int,
+        *,
         is_details: bool,
     ) -> list[SpeechItem]:
         """Returns the leaving message for the given object and role."""
@@ -1087,6 +1088,7 @@ class SpeechGenerator(_Base):
         ancestor_roles: list[Atspi.Role],
         obj: Atspi.Accessible,
         prior_obj: Atspi.Accessible | None,
+        *,
         leaving: bool,
     ) -> list[SpeechItem]:
         """Generates presentations for the collected ancestor chain."""
@@ -1249,7 +1251,9 @@ class SpeechGenerator(_Base):
             ancestors.insert(0, obj)
             ancestor_roles.insert(0, "ROLE_CODE_BLOCK")
 
-        return self._present_ancestor_results(ancestors, ancestor_roles, obj, prior_obj, leaving)
+        return self._present_ancestor_results(
+            ancestors, ancestor_roles, obj, prior_obj, leaving=leaving
+        )
 
     @log_generator_output
     def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
@@ -2191,11 +2195,11 @@ class SpeechGenerator(_Base):
             start_offset,
             end_offset,
             text,
-            announce_formatting,
+            announce_formatting=announce_formatting,
         )
 
     def _should_split_text_by_attributes(
-        self, obj: Atspi.Accessible, announce_formatting: bool
+        self, obj: Atspi.Accessible, *, announce_formatting: bool
     ) -> bool:
         """Returns True if text must be walked by attribute run rather than spoken as a whole."""
 
@@ -2215,6 +2219,7 @@ class SpeechGenerator(_Base):
         self,
         obj: Atspi.Accessible,
         attr_runs: list[tuple[int, int, dict[str, str]]],
+        *,
         announce_formatting: bool,
     ) -> list[list[SpeechItem]]:
         """Returns the leading annotations to speak before each run's text."""
@@ -2253,13 +2258,14 @@ class SpeechGenerator(_Base):
         start_offset: int,
         end_offset: int,
         text: str,
+        *,
         announce_formatting: bool = True,
     ) -> list[SpeechItem]:
         """Generates speech for a text range with inline attribute change annotations."""
 
         presenter = speech_presenter.get_presenter()
         can_reuse_text = start_offset >= 0 and len(text) == end_offset - start_offset
-        if not self._should_split_text_by_attributes(obj, announce_formatting):
+        if not self._should_split_text_by_attributes(obj, announce_formatting=announce_formatting):
             if not can_reuse_text:
                 text = AXText.get_substring(obj, start_offset, end_offset)
             string = text.replace("\ufffc", "")
@@ -2273,7 +2279,9 @@ class SpeechGenerator(_Base):
         attr_runs = AXUtilities.get_all_text_attributes(
             obj, start_offset, end_offset, need_paragraph_attributes=announce_formatting
         )
-        annotations_by_run = self._get_run_annotations(obj, attr_runs, announce_formatting)
+        annotations_by_run = self._get_run_annotations(
+            obj, attr_runs, announce_formatting=announce_formatting
+        )
 
         result: list[SpeechItem] = []
         # Language/dialect of the utterance still being built, or None to start a new one.
@@ -2365,7 +2373,7 @@ class SpeechGenerator(_Base):
         line = AXText.get_line_at_offset(obj, self._get_start_offset(obj))[0]
         description = speech_presenter.get_presenter().get_indentation_description(
             line,
-            only_if_changed,
+            only_if_changed=only_if_changed,
         )
         if not description:
             return []
@@ -4361,7 +4369,7 @@ class SpeechGenerator(_Base):
                     start,
                     end,
                     text,
-                    announce_formatting,
+                    announce_formatting=announce_formatting,
                 )
                 if utterances:
                     result.append(utterances)
@@ -4422,7 +4430,9 @@ class SpeechGenerator(_Base):
         for attr in allowed:
             if attr not in changes or attr in redundant:
                 continue
-            if desc := attr.get_change_description(changes[attr], self._context.use_color_names):
+            if desc := attr.get_change_description(
+                changes[attr], use_color_names=self._context.use_color_names
+            ):
                 descriptions.append(desc)
         return descriptions
 
@@ -4452,7 +4462,7 @@ class SpeechGenerator(_Base):
             start_offset,
             end_offset,
             line,
-            self._should_announce_attribute_changes(obj),
+            announce_formatting=self._should_announce_attribute_changes(obj),
         )
 
     def generate_phrase(

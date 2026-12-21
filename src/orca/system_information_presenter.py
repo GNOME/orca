@@ -146,11 +146,11 @@ class SystemInformationPresenter(Extension):
             fmt = DateFormat[value.upper()]
         except KeyError:
             tokens = ["SYSTEM INFORMATION PRESENTER: Invalid date format:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["SYSTEM INFORMATION PRESENTER: Setting date format to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SystemInformationSettings.KEY_DATE_FORMAT, fmt.value
         )
@@ -188,11 +188,11 @@ class SystemInformationPresenter(Extension):
             fmt = TimeFormat[value.upper()]
         except KeyError:
             tokens = ["SYSTEM INFORMATION PRESENTER: Invalid time format:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["SYSTEM INFORMATION PRESENTER: Setting time format to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SystemInformationSettings.KEY_TIME_FORMAT, fmt.value
         )
@@ -209,6 +209,7 @@ class SystemInformationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current time."""
@@ -221,7 +222,7 @@ class SystemInformationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         time_format = self._get_time_format_string()
         presentation_manager.get_manager().present_message(
@@ -234,6 +235,7 @@ class SystemInformationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the current date."""
@@ -246,7 +248,7 @@ class SystemInformationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         date_format = self._get_date_format_string()
         presentation_manager.get_manager().present_message(
@@ -259,6 +261,7 @@ class SystemInformationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the battery status."""
@@ -271,7 +274,7 @@ class SystemInformationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         battery = psutil.sensors_battery() if _PSUTIL_AVAILABLE else None
         if battery is None:
@@ -290,6 +293,7 @@ class SystemInformationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the cpu and memory usage."""
@@ -302,7 +306,7 @@ class SystemInformationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not _PSUTIL_AVAILABLE:
             presentation_manager.get_manager().present_message(
@@ -328,6 +332,7 @@ class SystemInformationPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Presents the state of locked modifier keys. Requires AT-SPI 2.59.0 or later."""
@@ -340,7 +345,7 @@ class SystemInformationPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         manager = ax_device_manager.get_manager()
         if not manager.is_active():
@@ -371,7 +376,7 @@ class SystemInformationPresenter(Extension):
                 ", is_locked=",
                 is_locked,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             localized_name = keynames.get_key_name(key_name) or key_name
             if is_locked:

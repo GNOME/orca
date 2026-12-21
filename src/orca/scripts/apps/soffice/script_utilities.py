@@ -96,7 +96,7 @@ class Utilities(script_utilities.Utilities):
         parent = AXObject.get_parent(obj)
         if parent is None:
             tokens = ["SOFFICE:", obj, "has no parent. Treating as top-level."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
             return True
 
         return AXUtilities.is_application(parent)
@@ -111,12 +111,14 @@ class Utilities(script_utilities.Utilities):
         presentation_manager.get_manager().interrupt_presentation()
 
         if first_coords == last_coords:
-            cell = AXUtilities.get_cell_name_for_coordinates(obj, *first_coords, True)
+            cell = AXUtilities.get_cell_name_for_coordinates(
+                obj, *first_coords, include_contents=True
+            )
             presentation_manager.get_manager().speak_message(messages.CELL_SELECTED % cell)
             return True
 
-        cell1 = AXUtilities.get_cell_name_for_coordinates(obj, *first_coords, True)
-        cell2 = AXUtilities.get_cell_name_for_coordinates(obj, *last_coords, True)
+        cell1 = AXUtilities.get_cell_name_for_coordinates(obj, *first_coords, include_contents=True)
+        cell2 = AXUtilities.get_cell_name_for_coordinates(obj, *last_coords, include_contents=True)
         presentation_manager.get_manager().speak_message(
             messages.CELL_RANGE_SELECTED % (cell1, cell2),
         )

@@ -395,7 +395,7 @@ class TestPresentationManager:
         args = essential_modules["orca.sound"].Icon.call_args.args
         assert args[:2] == (str(tmp_path), "ding.ogg")
         assert args[2] == pytest.approx(expected_volume)
-        sound_presenter.play.assert_called_once_with(icon, False)
+        sound_presenter.play.assert_called_once_with(icon, interrupt=False)
 
     def test_play_sound_file_missing(self, test_context: OrcaTestContext, tmp_path: Path) -> None:
         """Test play_sound_file rejects a missing file."""
@@ -432,7 +432,7 @@ class TestPresentationManager:
         assert result is True
         sound_mod.Tone.assert_called_once_with(0.25, 440, 1.0, 0)
         sound_presenter = essential_modules["orca.sound_presenter"].get_presenter()
-        sound_presenter.play.assert_called_once_with(tone, False)
+        sound_presenter.play.assert_called_once_with(tone, interrupt=False)
 
     @pytest.mark.parametrize("duration,wave", [(0.0, "sine"), (0.25, "bogus")])
     def test_play_tone_invalid(

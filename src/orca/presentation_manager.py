@@ -85,11 +85,11 @@ class PresentationManager:
 
         return braille_presenter.get_presenter().is_flash_active()
 
-    def interrupt_presentation(self, kill_flash: bool = True) -> None:
+    def interrupt_presentation(self, *, kill_flash: bool = True) -> None:
         """Convenience method to interrupt whatever is being presented at the moment."""
 
         msg = "PRESENTATION MANAGER: Interrupting presentation"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         speech_manager.get_manager().interrupt_speech()
         speech_presenter.get_presenter().record_interrupt()
         if kill_flash:
@@ -124,15 +124,17 @@ class PresentationManager:
 
         msg = "PRESENTATION MANAGER: Not interrupting for locusOfFocus change: "
         if time.monotonic() - self._last_announcement_time <= 1.0:
-            debug.print_message(debug.LEVEL_INFO, msg + "recent announcement", True)
+            debug.print_message(debug.LEVEL_INFO, msg + "recent announcement", timestamp=True)
             return False
 
         if event is None:
-            debug.print_message(debug.LEVEL_INFO, msg + "event is None", True)
+            debug.print_message(debug.LEVEL_INFO, msg + "event is None", timestamp=True)
             return False
 
         if old_focus == new_focus:
-            debug.print_message(debug.LEVEL_INFO, msg + "old locusOfFocus is same as new", True)
+            debug.print_message(
+                debug.LEVEL_INFO, msg + "old locusOfFocus is same as new", timestamp=True
+            )
             return False
 
         if event.type.startswith(
@@ -141,7 +143,7 @@ class PresentationManager:
             debug.print_message(
                 debug.LEVEL_INFO,
                 msg + "event is active-descendant-changed during keyboard use",
-                True,
+                timestamp=True,
             )
             return False
 
@@ -151,7 +153,7 @@ class PresentationManager:
             and AXUtilities.is_editable(new_focus)
         ):
             msg += "suspected editable cell"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilities.is_menu_related(new_focus):
@@ -161,11 +163,11 @@ class PresentationManager:
                 and AXObject.get_parent(old_focus) != AXObject.get_parent(new_focus)
             ):
                 msg += "suspected newly-expanded menu"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
         elif AXUtilities.is_check_menu_item(old_focus) or AXUtilities.is_radio_menu_item(old_focus):
             msg += "suspected menuitem state change"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilities.is_ancestor(new_focus, old_focus):
@@ -173,13 +175,13 @@ class PresentationManager:
                 if old_name == AXObject.get_name(new_focus):
                     return True
                 msg += "old locusOfFocus is ancestor of new locusOfFocus, and has a name"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             if AXUtilities.is_dialog_or_window(old_focus):
                 if AXUtilities.is_menu(new_focus):
                     return True
                 msg += "old locusOfFocus is ancestor dialog or window of the new locusOfFocus"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             return True
 
@@ -188,7 +190,7 @@ class PresentationManager:
             new_focus,
         ) or AXUtilities.object_is_controlled_by(new_focus, old_focus):
             msg += "new locusOfFocus and old locusOfFocus have controls relation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         return True
@@ -248,7 +250,7 @@ class PresentationManager:
         """Shuts down braille, speech, and sound."""
 
         msg = "PRESENTATION MANAGER: Shutting down presenters"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         sound_presenter.get_presenter().shutdown_sound()
         speech_presenter.get_presenter().destroy_monitor()
         speech_manager.get_manager().shutdown_speech()
@@ -258,7 +260,7 @@ class PresentationManager:
         """Starts braille, speech, and sound if each is enabled."""
 
         msg = "PRESENTATION MANAGER: Starting presenters"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         speech_manager.get_manager().start_speech()
         braille_presenter.get_presenter().init_braille()
         sound_presenter.get_presenter().init_sound()
@@ -321,7 +323,7 @@ class PresentationManager:
         braille_pres.present_message(message)
 
     @staticmethod
-    def display_message(message: str, persistent: bool = False) -> None:
+    def display_message(message: str, *, persistent: bool = False) -> None:
         """Displays a plain message in braille, or clears it if message is empty."""
 
         presenter = braille_presenter.get_presenter()
@@ -344,13 +346,13 @@ class PresentationManager:
             presenter.present_pretranslated_braille(cells)
 
     @staticmethod
-    def play_sound_file(path: str, interrupt: bool = True, volume: float = 1.0) -> bool:
+    def play_sound_file(path: str, *, interrupt: bool = True, volume: float = 1.0) -> bool:
         """Plays the sound file at path, with volume relative to the sound volume."""
 
         sound_path = os.path.abspath(os.path.expanduser(path))
         if not os.path.isfile(sound_path):
             tokens = ["PRESENTATION MANAGER: Sound file not found:", path]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         presenter = sound_presenter.get_presenter()
@@ -359,7 +361,7 @@ class PresentationManager:
             os.path.basename(sound_path),
             presenter.get_sound_volume() * min(max(0.0, volume), 1.0),
         )
-        presenter.play(icon, interrupt)
+        presenter.play(icon, interrupt=interrupt)
         return True
 
     @staticmethod
@@ -368,13 +370,14 @@ class PresentationManager:
         frequency: int,
         volume: float = 1.0,
         wave: str = "sine",
+        *,
         interrupt: bool = True,
     ) -> bool:
         """Plays a tone."""
 
         if duration <= 0:
             tokens = ["PRESENTATION MANAGER: Invalid tone duration:", duration]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         wave_values = {
@@ -389,15 +392,15 @@ class PresentationManager:
         wave_value = wave_values.get(wave)
         if wave_value is None:
             tokens = ["PRESENTATION MANAGER: Unknown tone wave:", wave]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tone = sound.Tone(duration, frequency, min(max(0.0, volume), 1.0), wave_value)
-        sound_presenter.get_presenter().play(tone, interrupt)
+        sound_presenter.get_presenter().play(tone, interrupt=interrupt)
         return True
 
     @staticmethod
-    def present_braille_message(message: str, restore_previous: bool = True) -> None:
+    def present_braille_message(message: str, *, restore_previous: bool = True) -> None:
         """Displays a single line in braille."""
 
         braille_presenter.get_presenter().present_message(
@@ -524,8 +527,8 @@ class PresentationManager:
                     speech_presenter.get_presenter().should_present_progress_bar_update(
                         obj,
                         percent,
-                        is_same_app,
-                        is_same_window,
+                        is_same_app=is_same_app,
+                        is_same_window=is_same_window,
                     )
                 )
             if generate_braille:
@@ -533,16 +536,16 @@ class PresentationManager:
                     braille_presenter.get_presenter().should_present_progress_bar_update(
                         obj,
                         percent,
-                        is_same_app,
-                        is_same_window,
+                        is_same_app=is_same_app,
+                        is_same_window=is_same_window,
                     )
                 )
             if generate_sound:
                 generate_sound = sound_presenter.get_presenter().should_present_progress_bar_update(
                     obj,
                     percent,
-                    is_same_app,
-                    is_same_window,
+                    is_same_app=is_same_app,
+                    is_same_window=is_same_window,
                 )
 
         if not (generate_speech or generate_braille or generate_sound):
@@ -621,7 +624,7 @@ class PresentationManager:
         """Displays contents in braille."""
 
         tokens = ["PRESENTATION MANAGER: Displaying", contents]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         if not (active_script := self._get_active_script()):
             return

@@ -61,7 +61,7 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
-    from .command import Command
+    from .command import Command, NavigationCommand
     from .input_event import InputEvent
     from .scripts import default
 
@@ -75,7 +75,7 @@ class TableNavigator(Extension):
 
     _SCHEMA = "table-navigation"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -95,7 +95,7 @@ class TableNavigator(Extension):
 
     @staticmethod
     def navigation_command(
-        func: Callable[[TableNavigator, default.Script, bool], None],
+        func: NavigationCommand[TableNavigator, None],
     ) -> Callable[..., bool]:
         """Decorator that logs the command, records the input event, and returns True."""
 
@@ -104,6 +104,7 @@ class TableNavigator(Extension):
             self: TableNavigator,
             script: default.Script,
             event: InputEvent | None = None,
+            *,
             notify_user: bool = True,
         ) -> bool:
             tokens = [
@@ -116,9 +117,9 @@ class TableNavigator(Extension):
                 "\nnotify_user:",
                 notify_user,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.set_last_input_event(event)
-            func(self, script, notify_user)
+            func(self, script, notify_user=notify_user)
             return True
 
         return wrapper
@@ -147,7 +148,7 @@ class TableNavigator(Extension):
             ") is last input event:",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def _get_commands(self) -> list[Command]:
@@ -158,6 +159,7 @@ class TableNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles table navigation."""
@@ -170,7 +172,7 @@ class TableNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         enabled = not command_manager.get_manager().is_group_enabled(
             guilabels.KB_GROUP_TABLE_NAVIGATION,
@@ -194,29 +196,29 @@ class TableNavigator(Extension):
 
         if AXUtilities.is_focusable(obj):
             tokens = ["TABLE NAVIGATOR:", obj, "is not blank: it is focusable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if AXObject.get_name(obj):
             tokens = ["TABLE NAVIGATOR:", obj, "is not blank: it has a name"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if AXObject.get_child_count(obj):
             for child in AXObject.iter_children(obj):
                 if not self._is_blank(child):
                     tokens = ["TABLE NAVIGATOR:", obj, "is not blank:", child, "is not blank"]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return False
             return True
 
         if not AXUtilities.is_whitespace_or_empty(obj):
             tokens = ["TABLE NAVIGATOR:", obj, "is not blank: it has text"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["TABLE NAVIGATOR: Treating", obj, "as blank"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def _get_current_cell(self) -> Atspi.Accessible:
@@ -238,7 +240,7 @@ class TableNavigator(Extension):
             cell = AXUtilities.find_ancestor(cell, AXUtilities.is_table_cell_or_header)
 
         tokens = ["TABLE NAVIGATOR: Current cell is", cell]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return cell
 
     def _get_cell_coordinates(self, cell: Atspi.Accessible) -> tuple[int, int]:
@@ -263,7 +265,7 @@ class TableNavigator(Extension):
         return row, col
 
     def _vertical_cell_skipping_holes(
-        self, current: Atspi.Accessible, descending: bool
+        self, current: Atspi.Accessible, *, descending: bool
     ) -> Atspi.Accessible | None:
         """Returns the nearest real cell above or below current, skipping holes in the column."""
 
@@ -287,7 +289,7 @@ class TableNavigator(Extension):
         return None
 
     def _horizontal_cell_skipping_holes(
-        self, current: Atspi.Accessible, rightward: bool
+        self, current: Atspi.Accessible, *, rightward: bool
     ) -> Atspi.Accessible | None:
         """Returns the nearest real cell beside current, skipping holes in its own row."""
 
@@ -311,7 +313,7 @@ class TableNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def move_left(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_left(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the cell on the left."""
 
         current = self._get_current_cell()
@@ -337,11 +339,11 @@ class TableNavigator(Extension):
 
         if cell is not None:
             row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_right(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_right(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the cell on the right."""
 
         current = self._get_current_cell()
@@ -367,11 +369,11 @@ class TableNavigator(Extension):
 
         if cell is not None:
             row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_up(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_up(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the cell above."""
 
         current = self._get_current_cell()
@@ -397,11 +399,11 @@ class TableNavigator(Extension):
 
         if cell is not None:
             row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_down(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_down(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the cell below."""
 
         current = self._get_current_cell()
@@ -427,11 +429,11 @@ class TableNavigator(Extension):
 
         if cell is not None:
             row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_first_cell(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_first_cell(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the first cell."""
 
         current = self._get_current_cell()
@@ -442,11 +444,11 @@ class TableNavigator(Extension):
 
         table = AXUtilities.get_table(current)
         cell = AXTable.get_first_cell(table)
-        self._present_cell(script, cell, 0, 0, current, notify_user)
+        self._present_cell(script, cell, 0, 0, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_last_cell(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_last_cell(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the last cell."""
 
         current = self._get_current_cell()
@@ -458,11 +460,11 @@ class TableNavigator(Extension):
         table = AXUtilities.get_table(current)
         cell = AXTable.get_last_cell(table)
         row, col = self._get_cell_coordinates(cell)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_beginning_of_row(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_beginning_of_row(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the beginning of the row."""
 
         current = self._get_current_cell()
@@ -478,11 +480,11 @@ class TableNavigator(Extension):
 
         cell = AXTable.get_start_of_row(current)
         row, col = self._get_cell_coordinates(cell)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_end_of_row(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_end_of_row(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the end of the row."""
 
         current = self._get_current_cell()
@@ -498,11 +500,11 @@ class TableNavigator(Extension):
 
         cell = AXTable.get_end_of_row(current)
         row, col = self._get_cell_coordinates(cell)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_top_of_column(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_top_of_column(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the top of the column."""
 
         current = self._get_current_cell()
@@ -518,11 +520,11 @@ class TableNavigator(Extension):
 
         cell = AXTable.get_top_of_column(current)
         row, col = self._get_cell_coordinates(cell)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
-    def move_to_bottom_of_column(self, script: default.Script, notify_user: bool = True) -> None:
+    def move_to_bottom_of_column(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Moves to the bottom of the column."""
 
         current = self._get_current_cell()
@@ -538,12 +540,12 @@ class TableNavigator(Extension):
 
         cell = AXTable.get_bottom_of_column(current)
         row, col = self._get_cell_coordinates(cell)
-        self._present_cell(script, cell, row, col, current, notify_user)
+        self._present_cell(script, cell, row, col, current, notify_user=notify_user)
 
     @dbus_service.command
     @navigation_command
     def set_dynamic_column_headers_row(
-        self, _script: default.Script, notify_user: bool = True
+        self, _script: default.Script, *, notify_user: bool = True
     ) -> None:
         """Sets the row for the dynamic header columns to the current row."""
 
@@ -565,7 +567,7 @@ class TableNavigator(Extension):
     @dbus_service.command
     @navigation_command
     def clear_dynamic_column_headers_row(
-        self, _script: default.Script, notify_user: bool = True
+        self, _script: default.Script, *, notify_user: bool = True
     ) -> None:
         """Clears the row for the dynamic column headers."""
 
@@ -587,7 +589,7 @@ class TableNavigator(Extension):
     @dbus_service.command
     @navigation_command
     def set_dynamic_row_headers_column(
-        self, _script: default.Script, notify_user: bool = True
+        self, _script: default.Script, *, notify_user: bool = True
     ) -> None:
         """Sets the column for the dynamic row headers to the current column."""
 
@@ -609,7 +611,7 @@ class TableNavigator(Extension):
     @dbus_service.command
     @navigation_command
     def clear_dynamic_row_headers_column(
-        self, _script: default.Script, notify_user: bool = True
+        self, _script: default.Script, *, notify_user: bool = True
     ) -> None:
         """Clears the column for the dynamic row headers."""
 
@@ -635,6 +637,7 @@ class TableNavigator(Extension):
         row: int,
         col: int,
         previous_cell: Atspi.Accessible,
+        *,
         notify_user: bool = True,
     ) -> None:
         """Presents cell to the user."""
@@ -649,7 +652,7 @@ class TableNavigator(Extension):
                 col,
                 ") is not cell or header",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         self._previous_reported_row = row
@@ -662,7 +665,7 @@ class TableNavigator(Extension):
         if not (AXUtilities.is_web_element(cell) and AXObject.supports_text(cell)):
             obj = AXUtilities.get_descendant_supporting_text(cell) or cell
         focus_mgr = focus_manager.get_manager()
-        focus_mgr.set_locus_of_focus(None, obj, False)
+        focus_mgr.set_locus_of_focus(None, obj, notify_script=False)
         focus_mgr.emit_region_changed(obj, mode=ActivePresentationMode.TABLE_NAVIGATOR)
 
         if AXObject.supports_text(obj) and not AXUtilities.is_gui_cell(cell):
@@ -670,7 +673,7 @@ class TableNavigator(Extension):
 
         if not notify_user:
             msg = "TABLE NAVIGATOR: _present_cell called with notify_user=False"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         presentation_manager.get_manager().interrupt_if_needed_for_object_presentation()
@@ -693,7 +696,7 @@ class TableNavigator(Extension):
     def get_is_enabled(self) -> bool:
         """Returns whether table navigation is enabled."""
 
-        return self._get_setting(TableNavigationSettings.KEY_ENABLED, True)
+        return self._get_setting(TableNavigationSettings.KEY_ENABLED, default=True)
 
     @dbus_service.setter
     def set_is_enabled(self, value: bool) -> bool:
@@ -701,21 +704,23 @@ class TableNavigator(Extension):
 
         if self.get_is_enabled() == value:
             tokens = ["TABLE NAVIGATOR: Enabled already", value, ". Refreshing command group."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             command_manager.get_manager().set_group_enabled(
                 guilabels.KB_GROUP_TABLE_NAVIGATION,
-                value,
+                enabled=value,
             )
             return True
 
         tokens = ["TABLE NAVIGATOR: Setting enabled to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TableNavigationSettings.KEY_ENABLED, value
         )
 
         self._last_input_event = None
-        command_manager.get_manager().set_group_enabled(guilabels.KB_GROUP_TABLE_NAVIGATION, value)
+        command_manager.get_manager().set_group_enabled(
+            guilabels.KB_GROUP_TABLE_NAVIGATION, enabled=value
+        )
 
         return True
 
@@ -724,10 +729,10 @@ class TableNavigator(Extension):
 
         enabled = self.get_is_enabled()
         tokens = ["TABLE NAVIGATOR: Refreshing enabled state for active app:", enabled, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         command_manager.get_manager().set_group_enabled(
             guilabels.KB_GROUP_TABLE_NAVIGATION,
-            enabled,
+            enabled=enabled,
         )
 
     @gsettings_registry.get_registry().gsetting(
@@ -742,7 +747,7 @@ class TableNavigator(Extension):
     def get_skip_blank_cells(self) -> bool:
         """Returns whether blank cells should be skipped during navigation."""
 
-        return self._get_setting(TableNavigationSettings.KEY_SKIP_BLANK_CELLS, False)
+        return self._get_setting(TableNavigationSettings.KEY_SKIP_BLANK_CELLS, default=False)
 
     @dbus_service.setter
     def set_skip_blank_cells(self, value: bool) -> bool:
@@ -752,7 +757,7 @@ class TableNavigator(Extension):
             return True
 
         tokens = ["TABLE NAVIGATOR: Setting skip blank cells to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, TableNavigationSettings.KEY_SKIP_BLANK_CELLS, value
         )

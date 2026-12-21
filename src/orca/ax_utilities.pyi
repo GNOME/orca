@@ -47,7 +47,7 @@ class AXUtilities:
     @staticmethod
     def clear_cached_table_info_if_needed(app: Atspi.Accessible, reason: str) -> None: ...
     @staticmethod
-    def can_be_active_window(window: Atspi.Accessible, clear_cache: bool = True) -> bool: ...
+    def can_be_active_window(window: Atspi.Accessible, *, clear_cache: bool = True) -> bool: ...
     @staticmethod
     def find_active_window() -> Atspi.Accessible | None: ...
     @staticmethod
@@ -61,6 +61,7 @@ class AXUtilities:
     @staticmethod
     def get_all_widgets(
         obj: Atspi.Accessible,
+        *,
         must_be_showing_and_visible: bool = True,
         exclude_push_button: bool = False,
     ) -> list[Atspi.Accessible]: ...
@@ -113,16 +114,17 @@ class AXUtilities:
     @staticmethod
     def is_layout_only(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
-    def is_code_block_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_code_block_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
     def is_custom_image(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
-    def is_combo_box_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_combo_box_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
-    def is_document_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_document_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
     def is_editable_combo_box_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool: ...
     @staticmethod
@@ -130,11 +132,11 @@ class AXUtilities:
         item: Atspi.Accessible, combobox: Atspi.Accessible
     ) -> bool: ...
     @staticmethod
-    def is_embedded_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_embedded_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
     def is_embedded_document_frame(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
-    def is_entry_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_entry_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
     def get_nearest_block_ancestor(
         obj: Atspi.Accessible, original: Atspi.Accessible | None = None
@@ -146,28 +148,33 @@ class AXUtilities:
         obj: Atspi.Accessible,
     ) -> Atspi.Accessible | None: ...
     @staticmethod
-    def is_grid_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_grid_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
-    def is_label_or_caption_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_label_or_caption_descendant(
+        obj: Atspi.Accessible, *, inclusive: bool = False
+    ) -> bool: ...
     @staticmethod
-    def is_link_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_link_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
-    def is_menu_descendant(obj: Atspi.Accessible, inclusive: bool = False) -> bool: ...
+    def is_menu_descendant(obj: Atspi.Accessible, *, inclusive: bool = False) -> bool: ...
     @staticmethod
     def is_presentational_child(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
     def is_tool_bar_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool: ...
     @staticmethod
     def is_tool_tip_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool: ...
     @staticmethod
     def is_tree_or_tree_table_descendant(
         obj: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool: ...
     @staticmethod
@@ -257,6 +264,7 @@ class AXUtilities:
     def application_as_string(obj: Atspi.Accessible) -> str: ...
     @staticmethod
     def get_all_applications(
+        *,
         must_have_window: bool = False,
         exclude_unresponsive: bool = False,
         is_debug: bool = False,
@@ -344,7 +352,7 @@ class AXUtilities:
     def get_all_links(obj: Atspi.Accessible) -> list[Atspi.Hyperlink]: ...
     @staticmethod
     def get_link_basename(
-        obj: Atspi.Accessible, index: int = 0, remove_extension: bool = False
+        obj: Atspi.Accessible, index: int = 0, *, remove_extension: bool = False
     ) -> str: ...
 
     # From ax_utilities_role.py
@@ -362,7 +370,7 @@ class AXUtilities:
     @staticmethod
     def get_annotation_roles() -> list[Atspi.Role]: ...
     @staticmethod
-    def get_dialog_roles(include_alert_as_dialog: bool = True) -> list[Atspi.Role]: ...
+    def get_dialog_roles(*, include_alert_as_dialog: bool = True) -> list[Atspi.Role]: ...
     @staticmethod
     def get_document_roles() -> list[Atspi.Role]: ...
     @staticmethod
@@ -380,11 +388,11 @@ class AXUtilities:
     @staticmethod
     def get_set_container_roles() -> list[Atspi.Role]: ...
     @staticmethod
-    def get_table_cell_roles(include_headers: bool = True) -> list[Atspi.Role]: ...
+    def get_table_cell_roles(*, include_headers: bool = True) -> list[Atspi.Role]: ...
     @staticmethod
     def get_table_header_roles() -> list[Atspi.Role]: ...
     @staticmethod
-    def get_table_related_roles(include_caption: bool = False) -> list[Atspi.Role]: ...
+    def get_table_related_roles(*, include_caption: bool = False) -> list[Atspi.Role]: ...
     @staticmethod
     def get_text_ui_roles() -> list[Atspi.Role]: ...
     @staticmethod
@@ -517,6 +525,7 @@ class AXUtilities:
     def get_document_text_selection_endpoints(
         document: Atspi.Accessible | None,
         root: Atspi.Accessible,
+        *,
         search_text_objects: bool = True,
         ranges: list[tuple[int, int]] | None = None,
     ) -> tuple[
@@ -552,7 +561,7 @@ class AXUtilities:
     @staticmethod
     def get_document_uri_fragment(document: Atspi.Accessible) -> str: ...
     @staticmethod
-    def get_document_summary(document: Atspi.Accessible, only_if_found: bool = True) -> str: ...
+    def get_document_summary(document: Atspi.Accessible, *, only_if_found: bool = True) -> str: ...
     @staticmethod
     def is_document_frame(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool: ...
     @staticmethod
@@ -926,11 +935,12 @@ class AXUtilities:
     def is_table_related(
         obj: Atspi.Accessible,
         role: Atspi.Role | None = None,
+        *,
         include_caption: bool = False,
     ) -> bool: ...
     @staticmethod
     def is_table_row(
-        obj: Atspi.Accessible, role: Atspi.Role | None = None, include_display: bool = False
+        obj: Atspi.Accessible, role: Atspi.Role | None = None, *, include_display: bool = False
     ) -> bool: ...
     @staticmethod
     def is_table_row_header(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool: ...
@@ -946,6 +956,7 @@ class AXUtilities:
     def is_text_block(
         obj: Atspi.Accessible,
         role: Atspi.Role | None = None,
+        *,
         exclude_editable: bool = False,
         exclude_focusable: bool = False,
     ) -> bool: ...
@@ -1011,7 +1022,7 @@ class AXUtilities:
         role: Atspi.Role | None = None,
     ) -> bool: ...
     @staticmethod
-    def is_web_element(obj: Atspi.Accessible, exclude_pseudo_elements: bool = True) -> bool: ...
+    def is_web_element(obj: Atspi.Accessible, *, exclude_pseudo_elements: bool = True) -> bool: ...
     @staticmethod
     def is_web_element_custom(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
@@ -1205,6 +1216,7 @@ class AXUtilities:
     @staticmethod
     def find_all_editable_objects(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
@@ -1221,6 +1233,7 @@ class AXUtilities:
     @staticmethod
     def find_all_form_fields(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
@@ -1263,6 +1276,7 @@ class AXUtilities:
     @staticmethod
     def find_all_links(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
@@ -1270,6 +1284,7 @@ class AXUtilities:
     def find_all_lists(
         root: Atspi.Accessible,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
+        *,
         include_description_lists: bool = False,
         include_tab_lists: bool = False,
     ) -> list[Atspi.Accessible]: ...
@@ -1277,6 +1292,7 @@ class AXUtilities:
     def find_all_list_items(
         root: Atspi.Accessible,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
+        *,
         include_description_terms: bool = False,
         include_tabs: bool = False,
     ) -> list[Atspi.Accessible]: ...
@@ -1298,6 +1314,7 @@ class AXUtilities:
     @staticmethod
     def find_all_paragraphs(
         root: Atspi.Accessible,
+        *,
         treat_headings_as_paragraphs: bool = False,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
@@ -1329,12 +1346,14 @@ class AXUtilities:
     @staticmethod
     def find_all_unvisited_links(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
     def find_all_visited_links(
         root: Atspi.Accessible,
+        *,
         must_be_focusable: bool = True,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
@@ -1402,6 +1421,7 @@ class AXUtilities:
     @staticmethod
     def get_is_labelled_by(
         obj: Atspi.Accessible,
+        *,
         exclude_ancestors: bool = True,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
@@ -1458,6 +1478,7 @@ class AXUtilities:
     def is_ancestor(
         obj: Atspi.Accessible,
         ancestor: Atspi.Accessible,
+        *,
         inclusive: bool = False,
     ) -> bool: ...
     @staticmethod
@@ -1498,6 +1519,7 @@ class AXUtilities:
         rect1: Atspi.Rect,
         rect2: Atspi.Rect,
         pixel_delta: int = 5,
+        *,
         inline_flow: bool = False,
     ) -> bool: ...
     @staticmethod
@@ -1562,6 +1584,7 @@ class AXUtilities:
     @staticmethod
     def get_presentable_sort_order_from_header(
         obj: Atspi.Accessible,
+        *,
         include_name: bool = False,
     ) -> str: ...
     @staticmethod
@@ -1633,11 +1656,13 @@ class AXUtilities:
         obj: Atspi.Accessible,
         row: int,
         col: int,
+        *,
         include_contents: bool = False,
     ) -> str: ...
     @staticmethod
     def get_showing_cells_in_same_row(
         cell: Atspi.Accessible,
+        *,
         clip_to_window: bool = False,
     ) -> list[Atspi.Accessible]: ...
 
@@ -1645,7 +1670,7 @@ class AXUtilities:
     @staticmethod
     def get_all_items_selected_state(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
-    def set_all_items_selected_state(obj: Atspi.Accessible, selected: bool) -> None: ...
+    def set_all_items_selected_state(obj: Atspi.Accessible, *, selected: bool) -> None: ...
     @staticmethod
     def get_selected_children(obj: Atspi.Accessible) -> list[Atspi.Accessible]: ...
     @staticmethod

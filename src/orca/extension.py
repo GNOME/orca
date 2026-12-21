@@ -84,7 +84,7 @@ def get_translation(source_file: str) -> gettext.NullTranslations:
         return translation or gettext.NullTranslations()
     except Exception as error:  # pylint: disable=broad-exception-caught
         tokens = ["EXTENSION: Failed to load translations for", source_file, ":", error]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         return gettext.NullTranslations()
 
 
@@ -292,7 +292,7 @@ class Extension:
         self.settings = ExtensionSettings(self.module_name)
         self.controller = dbus_service.get_remote_controller()
         tokens = ["EXTENSION:", self.module_name, "Registering D-Bus commands."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self.controller.register_decorated_module(self.module_name, self)
 
     def disable(self) -> None:
@@ -300,7 +300,7 @@ class Extension:
 
         self._disabled = True
         tokens = ["EXTENSION:", self.module_name, "has been disabled."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self.reset_commands(f"disabled extension {self.module_name}")
         self.controller.deregister_module_commands(self.module_name)
 
@@ -329,7 +329,7 @@ class Extension:
         commands = self._get_commands()
         if not commands:
             tokens: list[str | int] = ["EXTENSION:", self.module_name, "No commands to register."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         manager = command_manager.get_manager()
@@ -347,7 +347,7 @@ class Extension:
             len(commands),
             "command(s) registered.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def mark_as_user_extension(self, settings_namespace: str | None = None) -> None:
         """Marks this extension as user-provided so commands get wrapped."""

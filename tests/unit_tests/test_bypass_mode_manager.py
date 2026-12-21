@@ -51,10 +51,12 @@ class TestBypassModeManager:
         modifiers = modules["orca.orca_modifier_manager"].get_manager()
 
         manager.toggle_enabled(script)
-        commands.set_all_suspended.assert_called_once_with(True, frozenset({"bypass_mode_toggle"}))
+        commands.set_all_suspended.assert_called_once_with(
+            suspended=True, exceptions=frozenset({"bypass_mode_toggle"})
+        )
         modifiers.unset_orca_modifiers.assert_called_once()
 
         manager.toggle_enabled(script)
-        commands.set_all_suspended.assert_called_with(False)
+        commands.set_all_suspended.assert_called_with(suspended=False)
         modifiers.refresh_orca_modifiers.assert_called_once()
         modules["orca.presentation_manager"].get_manager().present_message.assert_not_called()

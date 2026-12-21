@@ -45,11 +45,11 @@ class AXSelection:
             result = Atspi.Selection.is_child_selected(obj, index)
         except GLib.GError as error:
             tokens = ["AXSelection: Exception in is_child_selected:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXSelection: Child #", index, "of", obj, "is selected:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -63,11 +63,11 @@ class AXSelection:
             count = Atspi.Selection.get_n_selected_children(obj)
         except GLib.GError as error:
             tokens = ["AXSelection: Exception in get_selected_child_count:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return 0
 
         tokens = ["AXSelection:", obj, "reports", count, "selected children"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return count
 
     @staticmethod
@@ -91,14 +91,14 @@ class AXSelection:
             child = Atspi.Selection.get_selected_child(obj, index)
         except GLib.GError as error:
             tokens = ["AXSelection: Exception in get_selected_child:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if child == obj:
             tokens = ["AXSelection:", obj, "claims to be its own selected child"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["AXSelection:", child, "is selected child #", index, "of", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return child

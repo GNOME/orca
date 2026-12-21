@@ -1486,11 +1486,11 @@ class TestInputEventManager:
 
         input_event_manager, _essential_modules = self._setup_input_event_manager(test_context)
 
-        input_event_manager.pause_key_watcher(True, "Testing pause functionality")
+        input_event_manager.pause_key_watcher(pause=True, reason="Testing pause functionality")
 
         assert input_event_manager._paused is True
 
-        input_event_manager.pause_key_watcher(False, "Testing unpause functionality")
+        input_event_manager.pause_key_watcher(pause=False, reason="Testing unpause functionality")
 
         assert input_event_manager._paused is False
 

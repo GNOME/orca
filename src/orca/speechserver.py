@@ -323,41 +323,41 @@ class SpeechServer:
         for acss_property, default in self._ACSS_DEFAULTS:
             self._current_voice_properties[acss_property] = merged.get(acss_property, default)
 
-    def _change_default_speech_rate(self, step: int, decrease: bool = False) -> None:
+    def _change_default_speech_rate(self, step: int, *, decrease: bool = False) -> None:
         delta = step * (-1 if decrease else 1)
         rate = self._default_voice.get(ACSS.RATE, 50)
         new_rate = max(0, min(100, rate + delta))
         self._default_voice[ACSS.RATE] = new_rate
         self._current_voice_properties[ACSS.RATE] = new_rate
         tokens = [self._LOG_PREFIX, ": Rate set to", new_rate]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-    def _change_default_speech_pitch(self, step: float, decrease: bool = False) -> None:
+    def _change_default_speech_pitch(self, step: float, *, decrease: bool = False) -> None:
         delta = step * (-1 if decrease else 1)
         pitch = self._default_voice.get(ACSS.AVERAGE_PITCH, 5)
         new_pitch = max(0, min(10, pitch + delta))
         self._default_voice[ACSS.AVERAGE_PITCH] = new_pitch
         self._current_voice_properties[ACSS.AVERAGE_PITCH] = new_pitch
         tokens = [self._LOG_PREFIX, ": Pitch set to", new_pitch]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-    def _change_default_speech_volume(self, step: float, decrease: bool = False) -> None:
+    def _change_default_speech_volume(self, step: float, *, decrease: bool = False) -> None:
         delta = step * (-1 if decrease else 1)
         volume = self._default_voice.get(ACSS.GAIN, 10)
         new_volume = max(0, min(10, volume + delta))
         self._default_voice[ACSS.GAIN] = new_volume
         self._current_voice_properties[ACSS.GAIN] = new_volume
         tokens = [self._LOG_PREFIX, ": Volume set to", new_volume]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-    def _change_default_speech_pitch_range(self, step: float, decrease: bool = False) -> None:
+    def _change_default_speech_pitch_range(self, step: float, *, decrease: bool = False) -> None:
         delta = step * (-1 if decrease else 1)
         pitch_range = self._default_voice.get(ACSS.PITCH_RANGE, 5)
         new_pitch_range = max(0, min(10, pitch_range + delta))
         self._default_voice[ACSS.PITCH_RANGE] = new_pitch_range
         self._current_voice_properties[ACSS.PITCH_RANGE] = new_pitch_range
         tokens = [self._LOG_PREFIX, ": Pitch range set to", new_pitch_range]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def increase_speech_rate(self, step: int = 5) -> None:
         """Increases the speech rate."""
@@ -425,7 +425,7 @@ class SpeechServer:
         """Clear cached voice properties to force reapplication on next speech."""
 
         tokens = [self._LOG_PREFIX, ": Clearing cached voice properties"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._current_voice_properties.clear()
 
     def get_output_module(self) -> str:

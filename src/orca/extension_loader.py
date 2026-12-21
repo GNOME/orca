@@ -291,7 +291,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
         if not os.path.isdir(extensions_dir):
             tokens = ["EXTENSION LOADER: Extensions directory not found:", extensions_dir]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         approved = self.get_approved_extensions()
@@ -350,7 +350,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 ". Not approved. Hash:",
                 file_hash,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             profile = gsettings_registry.get_registry().get_active_profile()
             tokens = [
                 "EXTENSION LOADER: To approve, run: dconf write",
@@ -363,7 +363,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 file_hash,
                 "'}\"",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if approved_hash != file_hash:
@@ -376,7 +376,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 file_hash,
                 ". Not loading until re-approved.",
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             profile = gsettings_registry.get_registry().get_active_profile()
             tokens = [
                 "EXTENSION LOADER: To re-approve, run: dconf write",
@@ -389,14 +389,14 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 file_hash,
                 "'}\"",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if disabled:
             class_name = self.get_class_name(filepath)
             if class_name in disabled:
                 tokens = ["EXTENSION LOADER: Extension", class_name, "is disabled. Skipping."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return None
 
         extension = self._load_from_file(filepath, filename)
@@ -410,13 +410,13 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 extension.module_name,
                 "is disabled. Skipping.",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             extension.disable()
             self._remove_user_extension_modules(filename)
             return None
 
         tokens = ["EXTENSION LOADER: Loaded extension", extension.module_name, "from", filename]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return extension
 
     def _sync_user_extension_lists(self) -> None:
@@ -454,7 +454,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 ext.disable()
                 continue
             tokens = ["EXTENSION LOADER: Loading built-in extension", ext.module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._enabled_builtins.append(ext)
             ext.set_up_commands()
 
@@ -470,7 +470,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 ext.disable()
                 continue
             tokens = ["EXTENSION LOADER: Loading user extension", ext.module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             ext.set_up_commands()
 
     def notify_extensions_ready(self) -> None:
@@ -500,7 +500,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         """Runs a lifecycle hook for one extension, logging exceptions."""
 
         tokens = ["EXTENSION LOADER: Calling", extension.module_name, ".", hook.__name__, "()"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         try:
             hook()
         except Exception:  # pylint: disable=broad-exception-caught
@@ -515,7 +515,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         threads: list[tuple[Extension, threading.Thread]] = []
         for ext in self._user_extensions:
             tokens = ["EXTENSION LOADER: Shutting down user extension", ext.module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             thread = threading.Thread(target=self._run_shutdown_hook, args=(ext,), daemon=True)
             thread.start()
             threads.append((ext, thread))
@@ -531,7 +531,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         if timed_out:
             names = ", ".join(timed_out)
             tokens = ["EXTENSION LOADER: Shutdown hook timed out for:", names]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
     @staticmethod
     def _run_shutdown_hook(extension: Extension) -> None:
@@ -580,7 +580,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             if extension.module_name in disabled:
                 continue
             tokens = ["EXTENSION LOADER: Calling on_region_changed() for", extension.module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             try:
                 extension.on_region_changed(change)
             except Exception:  # pylint: disable=broad-exception-caught
@@ -867,7 +867,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 "EXTENSION LOADER: No loadable source found for",
                 filepath,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         namespace = ExtensionLoader._get_user_extension_namespace(filename)
@@ -884,7 +884,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 spec = importlib.util.spec_from_file_location(module_name, source_file)
             if spec is None or spec.loader is None:
                 tokens = ["EXTENSION LOADER: Could not create spec for", filepath]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 return None
 
             module = importlib.util.module_from_spec(spec)
@@ -895,7 +895,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         except Exception as error:  # pylint: disable=broad-exception-caught
             ExtensionLoader._remove_user_extension_modules(filename)
             tokens = ["EXTENSION LOADER: Failed to load", filepath, ":", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         for attr_name in dir(module):
@@ -914,11 +914,11 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                         ":",
                         error,
                     ]
-                    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                     return None
 
         tokens = ["EXTENSION LOADER: No Extension subclass found in", filepath]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         return None
 
 

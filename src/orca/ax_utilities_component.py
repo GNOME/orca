@@ -66,7 +66,7 @@ class AXUtilitiesComponent:
             result.height = dest_y2 - dest_y
 
         tokens = ["AXComponent: The intersection of", rect1, "and", rect2, "is:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -89,12 +89,12 @@ class AXUtilitiesComponent:
 
         if rect.width < -1 or rect.height < -1:
             tokens = ["WARNING: ", obj, "has a broken rect:", rect]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             AXObject.clear_cache(obj)
             rect = AXComponent.get_rect(obj)
             if rect.width < -1 or rect.height < -1:
                 msg = "AXComponent: Clearing cache did not fix the rect"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return None
 
         return rect
@@ -121,6 +121,7 @@ class AXUtilitiesComponent:
         rect1: Atspi.Rect,
         rect2: Atspi.Rect,
         pixel_delta: int = 5,
+        *,
         inline_flow: bool = False,
     ) -> bool:
         """Returns True if rect1 and rect2 are on the same horizontal line."""
@@ -176,25 +177,25 @@ class AXUtilitiesComponent:
             rect = AXComponent.get_rect(obj)
         if abs(rect.x) > 10000 or abs(rect.y) > 10000:
             tokens = ["AXComponent: Treating", obj, "as offscreen due to position"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if rect.width == 0 or rect.height == 0:
             if not AXObject.get_child_count(obj):
                 tokens = ["AXComponent: Treating", obj, "as offscreen due to size and no children"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             if AXUtilitiesRole.is_menu(obj):
                 tokens = ["AXComponent: Treating", obj, "as offscreen due to size and role"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             tokens = ["AXComponent: Treating sizeless", obj, "as onscreen"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         result = rect.x + rect.width < 0 and rect.y + rect.height < 0
         tokens = ["AXComponent:", obj, "is off-screen:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -280,7 +281,7 @@ class AXUtilitiesComponent:
 
         result = AXUtilitiesComponent._get_descendant_at_point(obj, x, y)
         tokens = ["AXComponent: Descendant of", obj, "at", x, ",", y, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod

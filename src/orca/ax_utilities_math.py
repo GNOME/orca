@@ -69,7 +69,7 @@ class AXUtilitiesMath:
         AXUtilitiesMath._serialize(math_root, parts)
         result = "".join(parts)
         tokens = ["AXUtilitiesMath: Reconstructed MathML:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -90,7 +90,7 @@ class AXUtilitiesMath:
 
         if AXUtilitiesRole.is_math_related(obj):
             tokens = ["AXUtilitiesMath: Could not find math root from", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return None
 
@@ -123,7 +123,7 @@ class AXUtilitiesMath:
         tag = AXUtilitiesMath._get_tag(obj)
         if not tag:
             tokens = ["AXUtilitiesMath: No tag found for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             text = AXObject.get_name(obj)
             if text:
                 parts.append(escape(text))

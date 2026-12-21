@@ -137,24 +137,24 @@ class MathPresenter(Extension):
 
         if not _LIB_AVAILABLE:
             msg = "MATH PRESENTER: libmathcat_py module not found"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         if not (rules_dir := self._find_rules_dir()):
             msg = "MATH PRESENTER: No Rules directory found"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         try:
             libmathcat_py.SetRulesDir(rules_dir)
         except OSError as err:
             tokens = ["MATH PRESENTER: SetRulesDir failed for", rules_dir, ":", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         version = libmathcat_py.GetVersion()
         tokens = ["MATH PRESENTER: Initialized version", version, "with rules from", rules_dir]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         libmathcat_py.SetPreference("TTS", "none")
         self._available = True
@@ -186,7 +186,7 @@ class MathPresenter(Extension):
                 supported = libmathcat_py.GetSupportedLanguages()
             except OSError as err:
                 tokens = ["MATH PRESENTER: GetSupportedLanguages failed:", err]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 supported = []
 
             if lang_code not in supported:
@@ -202,12 +202,12 @@ class MathPresenter(Extension):
                 else:
                     lang_code = ""
                 tokens += [lang_code, "'"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             if lang_code:
                 libmathcat_py.SetPreference("Language", lang_code)
                 tokens = ["MATH PRESENTER: Language set to", lang_code]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if speech_style := self.get_speech_style():
             libmathcat_py.SetPreference("SpeechStyle", speech_style)
@@ -254,7 +254,7 @@ class MathPresenter(Extension):
         """Sets the math language."""
 
         tokens = ["MATH PRESENTER: Setting language to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, MathSettings.KEY_LANGUAGE, value, "s"
         )
@@ -293,7 +293,7 @@ class MathPresenter(Extension):
         """Sets the math speech style."""
 
         tokens = ["MATH PRESENTER: Setting speech style to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, MathSettings.KEY_SPEECH_STYLE, value, "s"
         )
@@ -332,7 +332,7 @@ class MathPresenter(Extension):
         """Sets the math speech verbosity."""
 
         tokens = ["MATH PRESENTER: Setting verbosity to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, MathSettings.KEY_VERBOSITY, value, "s"
         )
@@ -359,7 +359,7 @@ class MathPresenter(Extension):
         """Sets the math braille code."""
 
         tokens = ["MATH PRESENTER: Setting braille code to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, MathSettings.KEY_BRAILLE_CODE, value, "s"
         )
@@ -403,7 +403,7 @@ class MathPresenter(Extension):
         """Sets the format used when copying math content."""
 
         tokens = ["MATH PRESENTER: Setting copy format to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             MathSettings.KEY_COPY_FORMAT,
@@ -436,7 +436,7 @@ class MathPresenter(Extension):
         """Sets the math navigation mode."""
 
         tokens = ["MATH PRESENTER: Setting nav mode to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             MathSettings.KEY_NAV_MODE,
@@ -472,7 +472,7 @@ class MathPresenter(Extension):
         """Sets the braille navigation highlight style."""
 
         tokens = ["MATH PRESENTER: Setting braille nav highlight to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             MathSettings.KEY_BRAILLE_NAV_HIGHLIGHT,
@@ -512,7 +512,7 @@ class MathPresenter(Extension):
         """Sets whether auto zoom out is enabled."""
 
         tokens = ["MATH PRESENTER: Setting auto zoom out to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             MathSettings.KEY_AUTO_ZOOM_OUT,
@@ -534,7 +534,7 @@ class MathPresenter(Extension):
                 return mathml.strip()
             except OSError as err:
                 tokens = ["MATH PRESENTER: GetNavigationMathML failed:", err]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return ""
 
         if copy_format == "speech":
@@ -542,7 +542,7 @@ class MathPresenter(Extension):
                 return libmathcat_py.DoNavigateCommand("ReadCurrent")
             except OSError as err:
                 tokens = ["MATH PRESENTER: ReadCurrent failed:", err]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return ""
 
         if copy_format in ("latex", "asciimath"):
@@ -553,7 +553,7 @@ class MathPresenter(Extension):
                 return libmathcat_py.GetNavigationBraille()
             except OSError as err:
                 tokens = ["MATH PRESENTER: GetNavigationBraille(", braille_code, ") failed:", err]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return ""
             finally:
                 libmathcat_py.SetPreference("BrailleCode", original_code)
@@ -582,7 +582,7 @@ class MathPresenter(Extension):
             speech = libmathcat_py.GetSpokenText()
         except OSError as err:
             tokens = ["MATH PRESENTER: GetSpokenText failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         if debug.debugLevel <= debug.LEVEL_INFO:
@@ -602,7 +602,7 @@ class MathPresenter(Extension):
                 "):",
                 speech,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return speech
 
     def get_braille_for_math(self, obj: Atspi.Accessible) -> str:
@@ -619,14 +619,14 @@ class MathPresenter(Extension):
             braille = libmathcat_py.GetBraille("")
         except OSError as err:
             tokens = ["MATH PRESENTER: GetBraille failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         if debug.debugLevel <= debug.LEVEL_INFO:
             code = libmathcat_py.GetPreference("BrailleCode")
             highlight = libmathcat_py.GetPreference("BrailleNavHighlight")
             tokens = ["MATH PRESENTER: Braille (", code, ", highlight=", highlight, "):", braille]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return braille
 
     def get_where_am_i(self) -> str:
@@ -636,7 +636,7 @@ class MathPresenter(Extension):
             return libmathcat_py.DoNavigateCommand("WhereAmI")
         except OSError as err:
             tokens = ["MATH PRESENTER: WhereAmI failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
     def get_where_am_i_all(self) -> str:
@@ -646,7 +646,7 @@ class MathPresenter(Extension):
             return libmathcat_py.DoNavigateCommand("WhereAmIAll")
         except OSError as err:
             tokens = ["MATH PRESENTER: WhereAmIAll failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
 

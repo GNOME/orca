@@ -247,7 +247,7 @@ class _WebUtilitiesCache:
 
         return cache.get(ax_cache_manager.get_object_key(obj), None)
 
-    def set_reading_position_eligibility(self, obj: Atspi.Accessible, eligible: bool) -> None:
+    def set_reading_position_eligibility(self, obj: Atspi.Accessible, *, eligible: bool) -> None:
         """Caches whether obj can contain a reading position."""
 
         cache = self._caches.get(self.CAN_CONTAIN_READING_POSITION)
@@ -382,6 +382,7 @@ class Utilities(script_utilities.Utilities):
     def dump_cache(
         self,
         document: Atspi.Accessible | None = None,
+        *,
         preserve_position: bool = False,
     ) -> None:
         """Clears cached object data and, by default, the document's reading position."""
@@ -395,7 +396,7 @@ class Utilities(script_utilities.Utilities):
             "Preserving reading position:",
             preserve_position,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self.clear_content_cache()
         preserve_key = None
         if preserve_position:
@@ -409,7 +410,7 @@ class Utilities(script_utilities.Utilities):
 
         # TODO - JD: Should callers instead call dump_cache with preserve_position=True?
 
-        debug.print_message(debug.LEVEL_INFO, "WEB: cleaning up cached objects", True)
+        debug.print_message(debug.LEVEL_INFO, "WEB: cleaning up cached objects", timestamp=True)
         self._cache.clear_object_decisions("web clear cached objects")
         self._cache.clear_reading_position_eligibility("web clear cached objects")
         focus_manager.get_manager().prune_caret_positions(
@@ -575,7 +576,7 @@ class Utilities(script_utilities.Utilities):
 
         if container:
             tokens = ["WEB:", obj, "believed to be find-in-page widget"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._cache.set_find_container(container)
             return True
 
@@ -599,7 +600,9 @@ class Utilities(script_utilities.Utilities):
             return ""
 
         match = matches[0]
-        AXObject.clear_cache(match, False, "Ensuring we have correct name for find results.")
+        AXObject.clear_cache(
+            match, recursive=False, reason="Ensuring we have correct name for find results."
+        )
         return AXObject.get_name(match)
 
     def set_caret_offset(
@@ -616,9 +619,9 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
-        *,
         include_current: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the next reading position given obj and offset."""
@@ -643,7 +646,7 @@ class Utilities(script_utilities.Utilities):
                 )
                 if (next_obj, next_offset) in seen:
                     msg = "WEB: Cycle detected in next_context skip_space. Breaking."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     break
                 seen.add((next_obj, next_offset))
 
@@ -653,6 +656,7 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
     ) -> tuple[Atspi.Accessible | None, int]:
@@ -673,7 +677,7 @@ class Utilities(script_utilities.Utilities):
                 )
                 if (prev_obj, prev_offset) in seen:
                     msg = "WEB: Cycle detected in previous_context skip_space. Breaking."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     break
                 seen.add((prev_obj, prev_offset))
 
@@ -730,7 +734,7 @@ class Utilities(script_utilities.Utilities):
                 "):",
                 rect,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         parent = AXObject.get_parent(obj)
         if (AXUtilities.is_menu(obj) or AXUtilities.is_list_item(obj)) and (
@@ -794,6 +798,7 @@ class Utilities(script_utilities.Utilities):
         obj: Atspi.Accessible | None,
         offset: int,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
+        *,
         use_cache: bool = False,
     ) -> int:
         """Returns the index of obj + offset in contents."""
@@ -862,26 +867,26 @@ class Utilities(script_utilities.Utilities):
             and not AXUtilities.is_cell_with_name_from_header(obj)
         ):
             tokens = ["WEB: Treating", obj, "as non-text: named object treated as whole."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
 
         elif rv:
             role = AXObject.get_role(obj)
             if role in self._NON_TEXT_ROLES:
                 tokens = ["WEB: Treating", obj, "as non-text due to role."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 rv = False
             if rv and self._is_off_screen_label(obj):
                 tokens = ["WEB: Treating", obj, "as non-text: is off-screen label."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 rv = False
             if rv and self._is_non_navigable_embedded_document(obj):
                 tokens = ["WEB: Treating", obj, "as non-text: is non-navigable embedded document."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 rv = False
             if rv and self._is_fake_placeholder_for_entry(obj):
                 tokens = ["WEB: Treating", obj, "as non-text: is fake placeholder for entry."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 rv = False
 
         self._cache.set_for_object(namespace, obj, rv)
@@ -906,7 +911,7 @@ class Utilities(script_utilities.Utilities):
 
         if rv:
             tokens = ["WEB:", obj, "has name and action and no useful children"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._cache.set_for_object(namespace, obj, rv)
         return rv
@@ -1027,7 +1032,7 @@ class Utilities(script_utilities.Utilities):
                 ":",
                 "'', Start: 0, End: 0. (obj is None)",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 0
 
         if not self.treat_as_text_object(obj):
@@ -1041,7 +1046,7 @@ class Utilities(script_utilities.Utilities):
                 ":",
                 "'', Start: 0, End: 1. (treat_as_text_object() returned False)",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return "", 0, 1
 
         if granularity is None:
@@ -1064,7 +1069,7 @@ class Utilities(script_utilities.Utilities):
                 end,
                 ".",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return string, start, end
 
         if granularity == Atspi.TextGranularity.SENTENCE and not AXUtilities.is_editable(obj):
@@ -1090,7 +1095,7 @@ class Utilities(script_utilities.Utilities):
                     end,
                     ".",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return string, start, end
 
         if granularity == Atspi.TextGranularity.LINE and self.treat_as_end_of_line(obj, offset):
@@ -1102,7 +1107,7 @@ class Utilities(script_utilities.Utilities):
                 offset,
                 ".",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         offset = max(0, offset)
         if granularity == Atspi.TextGranularity.LINE:
@@ -1137,7 +1142,7 @@ class Utilities(script_utilities.Utilities):
             end,
             ".",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return string, start, end
 
     def _get_contents_for_obj(
@@ -1147,7 +1152,7 @@ class Utilities(script_utilities.Utilities):
         granularity: Atspi.TextGranularity,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         tokens = ["WEB: Attempting to get contents for", obj, granularity]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not obj:
             return []
 
@@ -1161,21 +1166,21 @@ class Utilities(script_utilities.Utilities):
             if self._element_lines_are_single_chars(obj):
                 if treat_as_text and (name := AXObject.get_name(obj)):
                     tokens = ["WEB: Returning name as contents for", obj, "(single-char lines)"]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return [(obj, 0, AXText.get_character_count(obj), name)]
 
                 tokens = ["WEB: Returning all text as contents for", obj, "(single-char lines)"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 granularity = None
 
             if self._element_lines_are_single_words(obj):
                 if treat_as_text and (name := AXObject.get_name(obj)):
                     tokens = ["WEB: Returning name as contents for", obj, "(single-word lines)"]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return [(obj, 0, AXText.get_character_count(obj), name)]
 
                 tokens = ["WEB: Returning all text as contents for", obj, "(single-word lines)"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 granularity = None
 
         if AXUtilities.is_internal_frame(obj) and AXObject.get_child_count(obj) == 1:
@@ -1190,7 +1195,7 @@ class Utilities(script_utilities.Utilities):
             char = string[string_offset]
         except IndexError:
             tokens = ["WEB: Could not get char", string_offset, "for '", string, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             if char == "\ufffc":
                 if child := AXUtilities.find_child_at_offset(obj, offset):
@@ -1213,12 +1218,13 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns the sentence contents for the specified offset."""
 
         self._cache.clear_reading_position_eligibility("web sentence contents")
-        rv = self._get_sentence_contents_at_offset_internal(obj, offset, use_cache)
+        rv = self._get_sentence_contents_at_offset_internal(obj, offset, use_cache=use_cache)
         self._cache.clear_reading_position_eligibility("web sentence contents")
         return rv
 
@@ -1226,6 +1232,7 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         if not obj:
@@ -1307,12 +1314,13 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns the character contents for obj at the specified offset."""
 
         self._cache.clear_reading_position_eligibility("web character contents")
-        rv = self._get_character_contents_at_offset_internal(obj, offset, use_cache)
+        rv = self._get_character_contents_at_offset_internal(obj, offset, use_cache=use_cache)
         self._cache.clear_reading_position_eligibility("web character contents")
         return rv
 
@@ -1320,6 +1328,7 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         if not obj:
@@ -1343,12 +1352,13 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int = 0,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the word at offset."""
 
         self._cache.clear_reading_position_eligibility("web word contents")
-        rv = self._get_word_contents_at_offset(obj, offset, use_cache)
+        rv = self._get_word_contents_at_offset(obj, offset, use_cache=use_cache)
         self._cache.clear_reading_position_eligibility("web word contents")
         return rv
 
@@ -1356,6 +1366,7 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         if not obj:
@@ -1391,7 +1402,9 @@ class Utilities(script_utilities.Utilities):
             if obj != x_obj:
                 if AXUtilities.is_list_item(obj) and AXUtilities.is_list_item(x_obj):
                     return False
-                if obj_cell is not None and not AXUtilities.is_ancestor(x_obj, obj_cell, True):
+                if obj_cell is not None and not AXUtilities.is_ancestor(
+                    x_obj, obj_cell, inclusive=True
+                ):
                     return False
 
             # CSS padding can leave a gap between characters without adding a space.
@@ -1456,12 +1469,13 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int = 0,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the object at offset."""
 
         self._cache.clear_reading_position_eligibility("web object contents")
-        rv = self._get_object_contents_at_offset(obj, offset, use_cache)
+        rv = self._get_object_contents_at_offset(obj, offset, use_cache=use_cache)
         self._cache.clear_reading_position_eligibility("web object contents")
         return rv
 
@@ -1469,6 +1483,7 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int = 0,
+        *,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         if obj is None:
@@ -1476,7 +1491,7 @@ class Utilities(script_utilities.Utilities):
 
         if AXObject.is_dead(obj):
             msg = "ERROR: Cannot get object contents at offset for dead object."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return []
 
         offset = max(0, offset)
@@ -1524,7 +1539,7 @@ class Utilities(script_utilities.Utilities):
         objects = self._get_contents_for_obj(obj, offset, None)
         if not objects:
             tokens = ["ERROR: Cannot get object contents for", obj, "at offset", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         last_obj, _last_start, last_end, _last_string = objects[-1]
@@ -1560,7 +1575,7 @@ class Utilities(script_utilities.Utilities):
             return
 
         tokens = ["WEB: ", contents_msg, "for", obj, "at offset", offset, ":"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         indent = " " * 8
         for i, (acc, start, end, string) in enumerate(contents):
@@ -1586,9 +1601,9 @@ class Utilities(script_utilities.Utilities):
                 # The details are still one string. They become tokens when the debug value
                 # tree can carry them.
                 "\n",
-                AXUtilitiesDebugging.object_details_as_string(acc, indent, False),
+                AXUtilitiesDebugging.object_details_as_string(acc, indent, include_app=False),
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def treat_as_end_of_line(self, obj: Atspi.Accessible, offset: int) -> bool:
         """Returns true if the offset in obj should be treated as the end of the line."""
@@ -1604,7 +1619,7 @@ class Utilities(script_utilities.Utilities):
 
         if offset == AXText.get_character_count(obj):
             tokens = ["WEB: ", obj, "offset", offset, "is end of line: offset is characterCount"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         # Do not treat a literal newline char as the end of line. When there is an
@@ -1627,7 +1642,7 @@ class Utilities(script_utilities.Utilities):
                 "Is end of line: ",
                 not same_line,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return not same_line
 
         return False
@@ -1644,12 +1659,15 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         self._cache.clear_reading_position_eligibility("web line contents")
         with self._hypertext_content_building_scope():
-            rv = self._get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+            rv = self._get_line_contents_at_offset(
+                obj, offset, layout_mode=layout_mode, use_cache=use_cache
+            )
         self._cache.clear_reading_position_eligibility("web line contents")
         return rv
 
@@ -1657,18 +1675,19 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible,
         offset: int,
+        *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         tokens = ["WEB: _get_line_contents_at_offset for", obj, "at offset", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not obj:
             return []
 
         if AXObject.is_dead(obj):
             msg = "ERROR: Cannot get line contents at offset for dead object."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return []
 
         offset = max(0, offset)
@@ -1707,7 +1726,7 @@ class Utilities(script_utilities.Utilities):
 
         if not (objects and objects[0]):
             tokens = ["WEB: Error. No objects found for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         if offset > 0 and (
@@ -1724,7 +1743,9 @@ class Utilities(script_utilities.Utilities):
             rect = self._get_extents(obj, offset, offset + 1)
 
         @cache
-        def _edge_rect(item: tuple[Atspi.Accessible, int, int, str], at_start: bool) -> Atspi.Rect:
+        def _edge_rect(
+            item: tuple[Atspi.Accessible, int, int, str], *, at_start: bool
+        ) -> Atspi.Rect:
             # A range can span several lines. To check whether two text runs share a line,
             # compare the last non-whitespace character of the earlier run with the first
             # character of the later run.
@@ -1735,7 +1756,7 @@ class Utilities(script_utilities.Utilities):
                 return AXText.get_character_rect(acc, offset)
             return get_extents(acc, start, end)
 
-        def _include(x: tuple[Atspi.Accessible, int, int, str], on_left: bool) -> bool:
+        def _include(x: tuple[Atspi.Accessible, int, int, str], *, on_left: bool) -> bool:
             if x in seen:
                 return False
 
@@ -1743,7 +1764,7 @@ class Utilities(script_utilities.Utilities):
 
             if (label := AXUtilities.get_label_covering_object(x_obj)) is not None:
                 return any(
-                    item in seen or _include(item, on_left)
+                    item in seen or _include(item, on_left=on_left)
                     for item in self._get_contents_for_obj(label, 0, Atspi.TextGranularity.LINE)
                 )
 
@@ -1814,7 +1835,7 @@ class Utilities(script_utilities.Utilities):
 
             if reason:
                 tokens = ["WEB: Excluding", x_obj, "from line contents:", reason]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
             # A clipped element is not laid out where its text appears, so its position cannot
@@ -1888,18 +1909,22 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the previous line."""
 
         with self._hypertext_content_building_scope():
-            return self._get_previous_line_contents(obj, offset, layout_mode, use_cache)
+            return self._get_previous_line_contents(
+                obj, offset, layout_mode=layout_mode, use_cache=use_cache
+            )
 
     def _get_previous_line_contents(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
@@ -1909,55 +1934,63 @@ class Utilities(script_utilities.Utilities):
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         tokens = ["WEB: Current context is: ", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXObject.is_valid(obj):
             tokens = ["WEB: Current context obj", obj, "is not valid. Clearing cache."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.clear_cached_objects()
 
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
             tokens = ["WEB: Now Current context is: ", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        line = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+        line = self.get_line_contents_at_offset(
+            obj, offset, layout_mode=layout_mode, use_cache=use_cache
+        )
         if not (line and line[0]):
             return []
 
         first_obj, first_offset = line[0][0], line[0][1]
         tokens = ["WEB: First context on line is: ", first_obj, ", ", first_offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         skip_space = not speech_presenter.get_presenter().get_speak_blank_lines()
-        obj, offset = self.previous_context(first_obj, first_offset, skip_space)
+        obj, offset = self.previous_context(first_obj, first_offset, skip_space=skip_space)
         if not obj and first_obj:
             self.clear_cached_objects()
-            obj, offset = self.previous_context(first_obj, first_offset, skip_space)
+            obj, offset = self.previous_context(first_obj, first_offset, skip_space=skip_space)
 
         tokens = ["WEB: Previous context is: ", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        contents = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+        contents = self.get_line_contents_at_offset(
+            obj, offset, layout_mode=layout_mode, use_cache=use_cache
+        )
         if not contents:
             tokens = ["WEB: Could not get line contents for ", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         if line == contents:
-            obj, offset = self.previous_context(obj, offset, True)
+            obj, offset = self.previous_context(obj, offset, skip_space=True)
             tokens = ["WEB: Got same line. Trying again with ", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            contents = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            contents = self.get_line_contents_at_offset(
+                obj, offset, layout_mode=layout_mode, use_cache=use_cache
+            )
 
         if line == contents:
             start = AXHypertext.get_link_start_offset(obj)
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if start >= 0:
                 parent = AXObject.get_parent(obj)
-                obj, offset = self.previous_context(parent, start, True)
+                obj, offset = self.previous_context(parent, start, skip_space=True)
                 tokens = ["WEB: Trying again with", obj, ", ", offset]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                contents = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+                contents = self.get_line_contents_at_offset(
+                    obj, offset, layout_mode=layout_mode, use_cache=use_cache
+                )
 
         return contents
 
@@ -1965,18 +1998,22 @@ class Utilities(script_utilities.Utilities):
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the next line."""
 
         with self._hypertext_content_building_scope():
-            return self._get_next_line_contents(obj, offset, layout_mode, use_cache)
+            return self._get_next_line_contents(
+                obj, offset, layout_mode=layout_mode, use_cache=use_cache
+            )
 
     def _get_next_line_contents(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
+        *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
@@ -1986,18 +2023,20 @@ class Utilities(script_utilities.Utilities):
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
 
         tokens = ["WEB: Current context is: ", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXObject.is_valid(obj):
             tokens = ["WEB: Current context obj", obj, "is not valid. Clearing cache."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.clear_cached_objects()
 
             _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
             tokens = ["WEB: Now Current context is: ", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        line = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+        line = self.get_line_contents_at_offset(
+            obj, offset, layout_mode=layout_mode, use_cache=use_cache
+        )
         if not (line and line[0]):
             return []
 
@@ -2007,36 +2046,42 @@ class Utilities(script_utilities.Utilities):
             last_obj, last_offset = self.last_context(math)
 
         tokens = ["WEB: Last context on line is: ", last_obj, ", ", last_offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         skip_space = not speech_presenter.get_presenter().get_speak_blank_lines()
-        obj, offset = self.next_context(last_obj, last_offset, skip_space)
+        obj, offset = self.next_context(last_obj, last_offset, skip_space=skip_space)
         if not obj and last_obj:
             self.clear_cached_objects()
-            obj, offset = self.next_context(last_obj, last_offset, skip_space)
+            obj, offset = self.next_context(last_obj, last_offset, skip_space=skip_space)
 
         tokens = ["WEB: Next context is: ", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        contents = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+        contents = self.get_line_contents_at_offset(
+            obj, offset, layout_mode=layout_mode, use_cache=use_cache
+        )
         if line == contents:
-            obj, offset = self.next_context(obj, offset, True)
+            obj, offset = self.next_context(obj, offset, skip_space=True)
             tokens = ["WEB: Got same line. Trying again with ", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            contents = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            contents = self.get_line_contents_at_offset(
+                obj, offset, layout_mode=layout_mode, use_cache=use_cache
+            )
 
         if line == contents:
             end = AXHypertext.get_link_end_offset(obj)
             if end >= 0:
                 parent = AXObject.get_parent(obj)
-                obj, offset = self.next_context(parent, end, True)
+                obj, offset = self.next_context(parent, end, skip_space=True)
                 tokens = ["WEB: Trying again with", obj, ", ", offset]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-                contents = self.get_line_contents_at_offset(obj, offset, layout_mode, use_cache)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+                contents = self.get_line_contents_at_offset(
+                    obj, offset, layout_mode=layout_mode, use_cache=use_cache
+                )
 
         if not contents:
             tokens = ["WEB: Could not get line contents for ", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         return contents
@@ -2044,13 +2089,16 @@ class Utilities(script_utilities.Utilities):
     def unrelated_labels(
         self,
         root: Atspi.Accessible | None = None,
+        *,
         only_showing: bool = True,
         minimum_words: int = 3,
     ) -> list[Atspi.Accessible]:
         """Returns a list of labels in root that lack a relationship."""
 
         if not (root and self.in_document_content(root)):
-            return super().unrelated_labels(root, only_showing, minimum_words)
+            return super().unrelated_labels(
+                root, only_showing=only_showing, minimum_words=minimum_words
+            )
         return []
 
     def _advance_caret_in_empty_object(self, obj: Atspi.Accessible) -> bool:
@@ -2090,6 +2138,7 @@ class Utilities(script_utilities.Utilities):
     def filter_contents_for_presentation(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
+        *,
         infer_labels: bool = False,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Filters contents for presentation, removing objects that should not be included."""
@@ -2136,7 +2185,7 @@ class Utilities(script_utilities.Utilities):
 
             if reason:
                 tokens = ["WEB: Excluding", obj, "from presentation:", reason]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 rv = False
 
             self._cache.set_for_object(namespace, obj, rv)
@@ -2400,7 +2449,7 @@ class Utilities(script_utilities.Utilities):
 
         if self._has_grid_descendant(obj):
             tokens = ["WEB:", obj, "is not clickable: has grid descendant"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         rv = False
@@ -2414,7 +2463,7 @@ class Utilities(script_utilities.Utilities):
             text = AXText.get_all_text(obj)
             if not text.replace("\ufffc", ""):
                 tokens = ["WEB:", obj, "is not clickable: its text is just EOCs"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 rv = False
             elif not text.strip():
                 rv = not (AXUtilities.is_static(obj) or AXUtilities.is_link(obj))
@@ -2572,7 +2621,7 @@ class Utilities(script_utilities.Utilities):
 
         if reason:
             tokens = ["WEB:", obj, "is not a useless empty element:", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif AXObject.supports_action(obj):
             names = AXUtilities.get_action_names(obj)
@@ -2597,7 +2646,7 @@ class Utilities(script_utilities.Utilities):
             label, sources = cached
             return label, list(sources)
 
-        label, sources = self._script.label_inference.infer(obj, False)
+        label, sources = self._script.label_inference.infer(obj, focused_only=False)
         self._cache.set_for_object(namespace, obj, (label, list(sources)))
         return label, sources
 
@@ -2660,7 +2709,7 @@ class Utilities(script_utilities.Utilities):
             source = self.get_document_for_object(event.source)
 
         tokens = ["WEB: Event doc:", source, ". Focus doc:", focus, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not (source and focus):
             return False
@@ -2671,7 +2720,7 @@ class Utilities(script_utilities.Utilities):
         if not AXObject.is_valid(focus) and AXObject.is_valid(source):
             if self.active_document() == source:
                 msg = "WEB: Treating active doc as locusOfFocus doc"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
         return False
@@ -2686,15 +2735,15 @@ class Utilities(script_utilities.Utilities):
         focus = focus_manager.get_manager().get_locus_of_focus()
         if not focus:
             msg = "WEB: Selection changed event is relevant (no locusOfFocus)"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
         if event.source == focus:
             msg = "WEB: Selection changed event is relevant (is locusOfFocus)"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
         if AXUtilities.find_ancestor(focus, lambda x: x == event.source):
             msg = "WEB: Selection changed event is relevant (ancestor of locusOfFocus)"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         # There may be other roles where we need to do this. For now, solve the known one.
@@ -2705,11 +2754,11 @@ class Utilities(script_utilities.Utilities):
                     AXObject.get_role_name(event.source),
                     ")",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         msg = "WEB: Selection changed event is relevant (no reason found to ignore it)"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return False
 
     def caret_moved_to_same_page_fragment(
@@ -2815,75 +2864,75 @@ class Utilities(script_utilities.Utilities):
             return False
         if AXObject.is_dead(obj):
             msg = "WEB: Dead object cannot contain a reading position"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
         if not AXObject.is_valid(obj):
             tokens = ["WEB: Invalid object cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
         if not AXUtilities.is_web_element(obj):
             tokens = ["WEB: Non-element cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         start_time = time.time()
         rv = None
         if AXUtilities.is_focusable(obj):
             tokens = ["WEB: Focusable object can contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = True
         elif AXUtilities.is_editable(obj):
             tokens = ["WEB: Editable object can contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = True
         elif AXUtilities.is_landmark(obj, role := AXObject.get_role(obj)):
             tokens = ["WEB: Landmark can contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = True
         elif AXUtilities.is_table_related(obj, role, include_caption=True):
             tokens = ["WEB: Table-related object can contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = True
         elif AXUtilities.is_tool_tip(obj, role):
             tokens = ["WEB: Non-focusable tooltip cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif self._is_useless_empty_element(obj):
             tokens = ["WEB: Useless empty element cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif self._is_off_screen_label(obj):
             tokens = ["WEB: Off-screen label cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif self._is_useless_image(obj):
             tokens = ["WEB: Useless image cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif self._is_empty_anchor(obj):
             tokens = ["WEB: Empty anchor cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif self._is_fake_placeholder_for_entry(obj):
             tokens = ["WEB: Fake placeholder for entry cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         elif AXUtilities.is_presentational_child(obj):
             tokens = ["WEB: Presentational child cannot contain a reading position", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = False
         else:
             tokens = ["WEB: ", obj, "can contain a reading position."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             rv = True
 
-        self._cache.set_reading_position_eligibility(obj, rv)
+        self._cache.set_reading_position_eligibility(obj, eligible=rv)
         tokens = [
             "INFO: _can_contain_reading_position took",
             round(time.time() - start_time, 4),
             "s",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     def handle_event_for_removed_child(self, event: Atspi.Event) -> bool:
@@ -2893,13 +2942,13 @@ class Utilities(script_utilities.Utilities):
         focus = manager.get_locus_of_focus()
         if event.any_data == focus:
             msg = "WEB: Removed child is locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif AXUtilities.find_ancestor(focus, lambda x: x == event.any_data):
             msg = "WEB: Removed child is ancestor of locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         else:
             msg = "WEB: Removed child is not locus of focus nor ancestor of locus of focus."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         obj = None
@@ -2928,13 +2977,13 @@ class Utilities(script_utilities.Utilities):
 
         if obj is not None:
             tokens = ["WEB: Recovering removed focus using focused object", obj, "notify:", notify]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            manager.set_locus_of_focus(event, obj, notify)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            manager.set_locus_of_focus(event, obj, notify_script=notify)
             return True
 
         if event.detail1 == -1:
             msg = "WEB: Event detail1 is useless."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         offset = -1
@@ -2949,12 +2998,12 @@ class Utilities(script_utilities.Utilities):
         if input_event_manager.get_manager().last_event_was_up():
             if event.detail1 >= child_count:
                 msg = "WEB: Last child removed. Getting new location from end of parent."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 obj, offset = self.previous_context(event.source, -1)
             elif 0 <= event.detail1 - 1 < child_count:
                 child = AXObject.get_child(event.source, event.detail1 - 1, child_count)
                 tokens = ["WEB: Getting new location from end of previous child", child, "."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 obj, offset = self.previous_context(child, -1)
             else:
                 prev_obj = self.find_previous_object(event.source)
@@ -2963,13 +3012,13 @@ class Utilities(script_utilities.Utilities):
                     prev_obj,
                     ".",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 obj, offset = self.previous_context(prev_obj, -1)
 
         elif input_event_manager.get_manager().last_event_was_down():
             if event.detail1 == 0:
                 msg = "WEB: First child removed. Getting new location from start of parent."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 obj, offset = self.next_context(event.source, -1)
             elif 0 < event.detail1 < child_count:
                 child = AXObject.get_child(event.source, event.detail1, child_count)
@@ -2979,7 +3028,7 @@ class Utilities(script_utilities.Utilities):
                     child,
                     ".",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 obj, offset = self.next_context(child, -1)
             else:
                 next_obj = self.find_next_object(event.source)
@@ -2988,7 +3037,7 @@ class Utilities(script_utilities.Utilities):
                     next_obj,
                     ".",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 obj, offset = self.next_context(next_obj, -1)
 
         else:
@@ -2996,7 +3045,9 @@ class Utilities(script_utilities.Utilities):
             # TODO - JD: Can we remove this? Even if it is needed, we now also clear the
             # cache in _handleEventForRemovedSelectableChild. Also, if it is needed, should
             # it be recursive?
-            AXObject.clear_cache(event.source, False, "Handling event for removed child.")
+            AXObject.clear_cache(
+                event.source, recursive=False, reason="Handling event for removed child."
+            )
             obj, offset = AXUtilities.find_reading_position(
                 event.source, self.caret_policy, self.is_document
             )
@@ -3010,15 +3061,17 @@ class Utilities(script_utilities.Utilities):
         if obj:
             root = self.get_top_level_document_for_object(event.source)
             if root is not None and offset >= 0:
-                manager.set_locus_of_focus(event, obj, notify, caret_offset=offset, root=root)
+                manager.set_locus_of_focus(
+                    event, obj, notify_script=notify, caret_offset=offset, root=root
+                )
             else:
-                manager.set_locus_of_focus(event, obj, notify)
+                manager.set_locus_of_focus(event, obj, notify_script=notify)
                 if root is not None:
                     manager.set_caret_position(self._script, obj, offset, root=root)
             return True
 
         tokens = ["WEB: Unable to find context for child removed from", event.source]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
@@ -3033,7 +3086,7 @@ class Utilities(script_utilities.Utilities):
         """Returns the first reading position at or after obj, offset."""
 
         tokens = ["WEB: Looking for first reading position for", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         role = AXObject.get_role(obj)
         if (
@@ -3043,7 +3096,7 @@ class Utilities(script_utilities.Utilities):
         ):
             first_child = AXObject.get_child(obj, 0, child_count)
             tokens = ["WEB: Will look in child", first_child, "for first reading position"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return self._first_context(first_child, 0)
 
         treat_as_text = self.treat_as_text_object(obj)
@@ -3061,12 +3114,12 @@ class Utilities(script_utilities.Utilities):
             if not treat_as_text:
                 offset = 0
             tokens = ["WEB: First reading position is", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return obj, offset
 
         if treat_as_text and self._element_lines_are_single_chars(obj):
             msg = "WEB: EOC in single-char-lines element. Returning context unchanged."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return obj, offset
 
         return self._first_context_in_child(obj, offset)
@@ -3083,7 +3136,7 @@ class Utilities(script_utilities.Utilities):
             next_obj, next_offset = self.next_context(obj, length)
             if not next_obj:
                 tokens = ["WEB: No next object found at end of contenteditable", obj]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             elif not self.is_content_editable_with_embedded_objects(next_obj):
                 tokens = [
                     "WEB: Next object",
@@ -3092,7 +3145,7 @@ class Utilities(script_utilities.Utilities):
                     obj,
                     "is not editable",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             else:
                 tokens = [
                     "WEB: First reading position at end of contenteditable",
@@ -3102,7 +3155,7 @@ class Utilities(script_utilities.Utilities):
                     ", ",
                     next_offset,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return next_obj, next_offset
 
         tokens = [
@@ -3115,7 +3168,7 @@ class Utilities(script_utilities.Utilities):
             ", ",
             length,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return obj, length
 
     def _first_context_in_child(
@@ -3126,13 +3179,13 @@ class Utilities(script_utilities.Utilities):
         child = AXUtilities.find_child_at_offset(obj, offset)
         if not child:
             msg = "WEB: Child at offset is null. Returning context unchanged."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return obj, offset
 
         if self.is_document(obj):
             while self._is_useless_empty_element(child):
                 tokens = ["WEB: Child", child, "of", obj, "at offset", offset, "cannot be context."]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 offset += 1
                 child = AXUtilities.find_child_at_offset(obj, offset)
 
@@ -3147,7 +3200,7 @@ class Utilities(script_utilities.Utilities):
                     ", ",
                     next_offset,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return next_obj, next_offset
 
         if not self._can_contain_reading_position(child):
@@ -3159,7 +3212,7 @@ class Utilities(script_utilities.Utilities):
                 ", ",
                 offset,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return obj, offset
 
         tokens = [
@@ -3170,5 +3223,5 @@ class Utilities(script_utilities.Utilities):
             ", ",
             offset,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._first_context(child, 0)

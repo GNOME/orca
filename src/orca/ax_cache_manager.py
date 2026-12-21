@@ -211,7 +211,7 @@ class CacheAccessor:
                 ":",
                 expires_at,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         self._backend.put_value(self._cache, key, value, expires_at)
@@ -277,12 +277,14 @@ class AXCacheManager:
         """Registers cache ownership and clearing policy, returning False on failure."""
 
         if not cache_name:
-            debug.print_message(debug.LEVEL_INFO, "AXCacheManager: Empty cache name.", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "AXCacheManager: Empty cache name.", timestamp=True
+            )
             return False
 
         if not isinstance(lifetime, Lifetime):
             tokens = ["AXCacheManager: Invalid cache lifetime for", cache_name, ":", lifetime]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if not isinstance(clear_on_demand, ClearPolicy):
@@ -292,7 +294,7 @@ class AXCacheManager:
                 ":",
                 clear_on_demand,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if clear_interval_seconds is not None and (
@@ -306,7 +308,7 @@ class AXCacheManager:
                 ":",
                 clear_interval_seconds,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         start_thread = False
@@ -350,17 +352,17 @@ class AXCacheManager:
                 "AXCacheManager: Owner-lifetime cache owner cannot be referenced:",
                 cache_name,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if conflicting_lifetime:
             tokens = ["AXCacheManager: Owner has conflicting lifetime policy:", cache_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if collision:
             tokens = ["AXCacheManager: Cache already registered:", cache_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if start_thread:
@@ -385,7 +387,7 @@ class AXCacheManager:
             else:
                 self._scoped_values.pop(scope, None)
         if failure:
-            debug.print_tokens(debug.LEVEL_INFO, failure, True)
+            debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
 
     def get_cache(self, owner: object, cache_name: str) -> CacheAccessor | None:
         """Returns a direct accessor for an owned cache."""
@@ -397,7 +399,7 @@ class AXCacheManager:
             else:
                 accessor = CacheAccessor(self._accessor_backend, id(owner), cache_name, cache)
         if failure:
-            debug.print_tokens(debug.LEVEL_INFO, failure, True)
+            debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
         return accessor
 
     def invalidate_cache(
@@ -410,7 +412,7 @@ class AXCacheManager:
             if cache is not None:
                 self._clear_cache_values_locked(id(owner), cache_name, cache)
         if failure:
-            debug.print_tokens(debug.LEVEL_INFO, failure, True)
+            debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
         elif cache is not None and log:
             self._log_invalidation([cache_name], reason)
 
@@ -520,7 +522,7 @@ class AXCacheManager:
                 except KeyError:
                     value = default
         if failure:
-            debug.print_tokens(debug.LEVEL_INFO, failure, True)
+            debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
         return value
 
     def _put_accessor_value(
@@ -575,7 +577,7 @@ class AXCacheManager:
                 values = scoped_values.setdefault((owner_id, cache_name), {})
                 values[key] = value
         if failure:
-            debug.print_tokens(debug.LEVEL_INFO, failure, True)
+            debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
 
     def _discard_accessor_value(self, cache: _Cache, key: Hashable) -> None:
         """Discards a value for a cache accessor."""
@@ -601,8 +603,9 @@ class AXCacheManager:
                 values = scoped_values.get((owner_id, cache_name), {})
                 values.pop(key, None)
         if failure:
-            debug.print_tokens(debug.LEVEL_INFO, failure, True)
+            debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
 
+    # orca-rules: boolean-parameters - Matches the cache backend callback.
     def _invalidate_accessor_cache(
         self, owner_id: int, cache_name: str, cache: _Cache, reason: str, log: bool
     ) -> None:
@@ -674,7 +677,7 @@ class AXCacheManager:
         tokens = ["AXCacheManager: Invalidating ", label, ", ".join(cache_names)]
         if reason:
             tokens.extend([" Reason:", reason])
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _start_cache_cleanup_thread(self) -> None:
         """Starts the single thread used for timed cache cleanup."""
@@ -696,7 +699,7 @@ class AXCacheManager:
             self._run_cache_cleanup_iteration()
         except Exception as error:  # pylint: disable=broad-exception-caught
             tokens = ["AXCacheManager: Exception in cache cleanup thread:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             debug.print_exception(debug.LEVEL_WARNING)
             with self._condition:
                 self._condition.wait(DEFAULT_CLEAR_INTERVAL_SECONDS)

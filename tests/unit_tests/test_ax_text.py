@@ -78,7 +78,7 @@ class TestAXTextAttribute:
         )
         colornames_mock.normalize_rgb_string = test_context.Mock(side_effect=lambda color: color)
         colornames_mock.get_presentable_color_name = test_context.Mock(
-            side_effect=lambda color, _use_color_names: colornames_mock.COLOR_NAMES.get(
+            side_effect=lambda color, use_color_names: colornames_mock.COLOR_NAMES.get(
                 color, color
             ),
         )
@@ -285,7 +285,7 @@ class TestAXTextAttribute:
         from orca.ax_text import AXTextAttribute
 
         attribute = getattr(AXTextAttribute, case["attribute_name"])
-        result = attribute.get_localized_value(case["input_value"], True)
+        result = attribute.get_localized_value(case["input_value"], use_color_names=True)
         assert result == case["expected_result"]
 
     @pytest.mark.parametrize(
@@ -522,7 +522,7 @@ class TestAXText:
         test_context.patch_object(AXUtilitiesRole, "is_image_or_canvas", return_value=True)
         test_context.patch_object(AXObject, "get_child_count", return_value=0)
 
-        result = AXUtilitiesText._find_text_selection_endpoint(parent, False)
+        result = AXUtilitiesText._find_text_selection_endpoint(parent, find_start=False)
 
         assert result == (image, 0)
         AXHypertext.get_child_at_offset.assert_called_once_with(parent, 4)
@@ -554,7 +554,7 @@ class TestAXText:
         test_context.patch_object(AXUtilitiesRole, "is_image_or_canvas", return_value=False)
         test_context.patch_object(AXObject, "get_child_count", return_value=0)
 
-        result = AXUtilitiesText._find_text_selection_endpoint(parent, False)
+        result = AXUtilitiesText._find_text_selection_endpoint(parent, find_start=False)
 
         assert result is None
 
@@ -580,7 +580,7 @@ class TestAXText:
         test_context.patch_object(AXText, "get_selected_ranges", return_value=[(12, 75)])
         test_context.patch_object(AXText, "get_substring", return_value="selected text")
 
-        result = AXUtilitiesText._find_text_selection_endpoint(paragraph, find_start)
+        result = AXUtilitiesText._find_text_selection_endpoint(paragraph, find_start=find_start)
 
         assert result == (paragraph, expected_offset)
 

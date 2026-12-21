@@ -185,7 +185,7 @@ class TestWhereAmIPresenter:
             attr = test_context.Mock()
             attr.get_attribute_name.return_value = name
             attr.get_localized_name.return_value = localized_name
-            attr.get_localized_value.side_effect = lambda value, _use_color_names: value
+            attr.get_localized_value.side_effect = lambda value, use_color_names: value
             return attr
 
         attr_map = {
@@ -323,42 +323,6 @@ class TestWhereAmIPresenter:
             infobar,
         ]
 
-    def test_present_link_valid_link(self, test_context: OrcaTestContext) -> None:
-        """Test WhereAmIPresenter.present_link with valid link."""
-
-        deps = self._setup_dependencies(test_context)
-        from orca.where_am_i_presenter import WhereAmIPresenter
-
-        link_obj = test_context.Mock()
-        deps["focus_manager_instance"].get_locus_of_focus.return_value = link_obj
-        mock_script = test_context.Mock()
-        mock_script.utilities.is_link.return_value = True
-        presenter = WhereAmIPresenter()
-        mock_do_where_am_i = test_context.patch_object(
-            presenter,
-            "_do_where_am_i",
-            return_value=True,
-        )
-        result = presenter.present_link(mock_script)
-        assert result is True
-        mock_do_where_am_i.assert_called_with(mock_script, True, link_obj)
-
-    def test_present_link_not_link(self, test_context: OrcaTestContext) -> None:
-        """Test WhereAmIPresenter.present_link with non-link object."""
-
-        deps = self._setup_dependencies(test_context)
-        from orca.where_am_i_presenter import WhereAmIPresenter
-
-        non_link_obj = test_context.Mock()
-        deps["focus_manager_instance"].get_locus_of_focus.return_value = non_link_obj
-        mock_script = test_context.Mock()
-        mock_script.utilities.is_link.return_value = False
-        pres_manager = deps["orca.presentation_manager"].get_manager()
-        presenter = WhereAmIPresenter()
-        result = presenter.present_link(mock_script)
-        assert result is True
-        pres_manager.present_message.assert_called_with("Not on a link")
-
     def test_present_selection_spreadsheet_handling(self, test_context: OrcaTestContext) -> None:
         """Test WhereAmIPresenter.present_selection with spreadsheet cell range."""
 
@@ -400,4 +364,4 @@ class TestWhereAmIPresenter:
         presenter = WhereAmIPresenter()
         result = presenter._do_where_am_i(mock_script, basic_only=False)
         assert result is True
-        spellcheck_mock.present_error_details.assert_called_with(True, mock_script)
+        spellcheck_mock.present_error_details.assert_called_with(detailed=True, script=mock_script)

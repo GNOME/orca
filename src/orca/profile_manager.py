@@ -159,7 +159,7 @@ class ProfileManager(Extension):
 
         if internal_name not in [profile[1] for profile in self.get_available_profiles()]:
             tokens = ["PROFILE MANAGER: Cannot set unknown profile '", internal_name, "'."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         self.activate_profile(internal_name)
@@ -184,7 +184,7 @@ class ProfileManager(Extension):
         """Loads a profile by setting it active and reloading user settings."""
 
         tokens = ["PROFILE MANAGER: Loading profile '", internal_name, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self.activate_profile(internal_name)
         orca.load_user_settings(skip_reload_message=True)
@@ -200,7 +200,7 @@ class ProfileManager(Extension):
             current_profile,
             "'.",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return gsettings_registry.get_registry().copy_profile_settings(
             current_profile, new_profile[0], new_profile[1], copy_apps=copy_apps
@@ -235,7 +235,7 @@ class ProfileManager(Extension):
                 "PROFILE MANAGER: Cleared GSettings for profile:",
                 internal_name,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         except (OSError, subprocess.SubprocessError) as e:
             tokens = [
                 "PROFILE MANAGER: Failed to clear GSettings for profile:",
@@ -243,7 +243,7 @@ class ProfileManager(Extension):
                 ":",
                 e,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
         registry.clear_value_cache()
         return True
@@ -262,6 +262,7 @@ class ProfileManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Cycle through the user's existing settings profiles."""
@@ -274,7 +275,7 @@ class ProfileManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         profile_names = self.get_available_profiles()
         if not profile_names:
@@ -313,6 +314,7 @@ class ProfileManager(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Present the name of the currently active profile."""
@@ -325,7 +327,7 @@ class ProfileManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         profile_names = self.get_available_profiles()
         current_profile_id = self.get_active_profile()
@@ -347,6 +349,7 @@ class ProfileManager(Extension):
     def create_preferences_grid(
         self,
         profile_loaded_callback: Callable[[list[str]], None],
+        *,
         is_app_specific: bool = False,
         labels_update_callback: Callable[[], None] | None = None,
         unsaved_changes_checker: Callable[[], bool] | None = None,
@@ -356,9 +359,9 @@ class ProfileManager(Extension):
         grid = ProfilePreferencesGrid(
             self,
             profile_loaded_callback,
-            is_app_specific,
-            labels_update_callback,
-            unsaved_changes_checker,
+            is_app_specific=is_app_specific,
+            labels_update_callback=labels_update_callback,
+            unsaved_changes_checker=unsaved_changes_checker,
         )
         grid.connect("destroy", self._on_preferences_grid_destroyed)
         self._preferences_grid = grid

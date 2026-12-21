@@ -309,7 +309,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             result = func(*args, **kwargs)
             tokens = ["GENERATOR:", func.__name__, ":", result]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         return wrapper
@@ -320,7 +320,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if (str1 in str2 and len(str1.split()) > 3) or (str2 in str1 and len(str2.split()) > 3):
             tokens: list[object] = ["GENERATOR: Treating '", str2, "' as redundant to '", str1, "'"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         similarity = round(SequenceMatcher(None, str1.lower(), str2.lower()).ratio(), 2)
@@ -335,7 +335,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             threshold,
             ")",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return similarity >= threshold
 
     def generate_contents(
@@ -509,11 +509,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         )
         if _generator is None:
             tokens = [self._mode.name, "GENERATOR:", obj, "lacks dedicated generator"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             _generator = self._generate_default_presentation
 
         tokens = [self._mode.name, "GENERATOR:", _generator, "for", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         original_context = self._context
         self._context = replace(
@@ -526,7 +526,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         self._context = original_context
 
         tokens = [self._mode.name, "GENERATOR: Results:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._is_progress_bar_update() and result and result[0]:
             self._set_progress_bar_update_time_and_value(obj)
@@ -592,11 +592,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
                     obj,
                     "is in unicode private use area.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             if AXUtilities.is_push_button(obj):
                 tokens = ["GENERATOR: Preferring description over name of", obj]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
         return False
@@ -995,7 +995,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         radio_group_label = None
-        labels = AXUtilities.get_is_labelled_by(obj, False)
+        labels = AXUtilities.get_is_labelled_by(obj, exclude_ancestors=False)
         if labels:
             radio_group_label = labels[0]
         if radio_group_label:

@@ -111,7 +111,7 @@ class SpeechServer(speechserver.SpeechServer):
         the default family.
         """
         tokens = ["SPIEL: Updating voices for provider", self._id, ", got", len(voices), "voices"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         voice_profiles: tuple[tuple[str, str, None], ...] = ()
         for voice in voices:
@@ -120,7 +120,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         self._current_voice_profiles = voice_profiles
         tokens = ["SPIEL: Updated voice profiles:", len(voice_profiles), "profiles"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     # *** Instance methods ***
 
@@ -142,7 +142,7 @@ class SpeechServer(speechserver.SpeechServer):
         self._current_voice: Spiel.Voice | None = None
         if not _SPIEL_AVAILABLE:
             msg = "ERROR: Spiel is not available"
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return
 
         try:
@@ -150,7 +150,7 @@ class SpeechServer(speechserver.SpeechServer):
         except Exception as error:
             debug.print_exception(debug.LEVEL_WARNING)
             tokens = ["ERROR: Spiel service failed to connect", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         else:
             SpeechServer._active_servers[server_id] = self
 
@@ -187,7 +187,7 @@ class SpeechServer(speechserver.SpeechServer):
         # Use voices from the current provider, not all voices from the speaker
         if self._provider is None or len(self._provider.props.voices) == 0:
             tokens = ["SPIEL: No voices available for provider", self._id]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         if acss_family is None:
@@ -272,7 +272,7 @@ class SpeechServer(speechserver.SpeechServer):
             ", language",
             language,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _init(self) -> None:
         # Maintain a speaker singleton for all providers
@@ -293,7 +293,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         if not SpeechServer._active_providers:
             msg = "ERROR: No Spiel providers available."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             systemd.get_manager().set_status("Speech", "not connected")
             return
 
@@ -313,11 +313,11 @@ class SpeechServer(speechserver.SpeechServer):
                 "for provider",
                 self._id,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.update_voices(self._provider.props.voices)
         else:
             msg = "SPIEL: No voices signal connection for default server"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             if len(self._speaker.props.providers) > 0:
                 provider = self._speaker.props.providers[0]
                 self.update_voices(provider.props.voices)
@@ -333,7 +333,7 @@ class SpeechServer(speechserver.SpeechServer):
         voice = self._get_voice(acss.get(ACSS.FAMILY, default.get(ACSS.FAMILY, VoiceFamily(None))))
 
         if voice is None:
-            debug.print_message(debug.LEVEL_WARNING, "No available voices", True)
+            debug.print_message(debug.LEVEL_WARNING, "No available voices", timestamp=True)
             return None
 
         # If the text is not pre-formatted SSML, and the voice supports it,
@@ -377,7 +377,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         voice = self._get_voice(acss.get(ACSS.FAMILY, VoiceFamily(None)))
         if voice is None:
-            debug.print_message(debug.LEVEL_WARNING, "No available voices", True)
+            debug.print_message(debug.LEVEL_WARNING, "No available voices", timestamp=True)
             return
 
         features = voice.props.features
@@ -403,12 +403,12 @@ class SpeechServer(speechserver.SpeechServer):
         event_string = f"{event_string} {locking_state_string}".strip()
         if len(event_string) == 1:
             tokens = ["SPIEL: Speaking '", event_string, "' as key"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._apply_acss(acss)
             self.speak_character(event_string, acss)
         else:
             tokens = ["SPIEL: Speaking '", event_string, "' as string"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.speak(event_string, acss=acss)
 
     def speak(self, text: str | None = None, acss: ACSS | None = None) -> None:
@@ -420,12 +420,12 @@ class SpeechServer(speechserver.SpeechServer):
 
         if len(text) == 1:
             tokens = ["SPIEL: Speaking '", text, "' as char"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._apply_acss(acss)
             self.speak_character(text, acss)
         else:
             tokens = ["SPIEL: Speaking '", text, "' as string"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             utterance = self._create_utterance(text, acss)
             self._speak_utterance(utterance, acss)
 
@@ -615,7 +615,7 @@ class SpeechServer(speechserver.SpeechServer):
             ", voices_id:",
             self._voices_id,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if (
             self._id != SpeechServer.DEFAULT_SERVER_ID
             and self._voices_id is not None
@@ -624,7 +624,7 @@ class SpeechServer(speechserver.SpeechServer):
             try:
                 self._provider.props.voices.disconnect(self._voices_id)
                 tokens = ["SPIEL: Successfully disconnected voices signal", self._voices_id]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 self._voices_id = None
             except Exception as error:
                 tokens = [
@@ -633,7 +633,7 @@ class SpeechServer(speechserver.SpeechServer):
                     ":",
                     error,
                 ]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 self._voices_id = None
         self._maybe_shutdown()
         if self._id in SpeechServer._active_servers:
@@ -652,7 +652,7 @@ class SpeechServer(speechserver.SpeechServer):
                 self._voices_id = None
             except Exception as error:
                 tokens = ["SPIEL: Error disconnecting voices signal in reset:", error]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 self._voices_id = None
         self._init()
         if self._provider is not None:
@@ -702,12 +702,12 @@ class SpeechServer(speechserver.SpeechServer):
                 "is not in",
                 SpeechServer._active_providers,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         if self._id == module_id:
             tokens = ["SPIEL: Already using provider", module_id]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         if (
@@ -720,10 +720,10 @@ class SpeechServer(speechserver.SpeechServer):
                 self._provider.props.voices.disconnect(self._voices_id)
                 self._voices_id = None
                 tokens = ["SPIEL: Disconnected voices signal for old provider", self._id]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             except Exception as error:
                 tokens = ["SPIEL: Error disconnecting voices signal:", error]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
         old_id = self._id
         self._id = module_id
@@ -746,7 +746,7 @@ class SpeechServer(speechserver.SpeechServer):
                 "for new provider",
                 self._id,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self.update_voices(self._provider.props.voices)
         self._default_voice_name = guilabels.SPEECH_DEFAULT_VOICE % SpeechServer._SERVER_NAMES.get(
@@ -755,7 +755,7 @@ class SpeechServer(speechserver.SpeechServer):
         )
 
         tokens = ["SPIEL: Switched from", old_id, "to", self._id]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def get_voice_family(self) -> VoiceFamily:
         """Returns the current voice family as a VoiceFamily dictionary."""
@@ -795,7 +795,7 @@ class SpeechServer(speechserver.SpeechServer):
             return "partial"
         except AttributeError as error:
             tokens = ["SPIEL: Error accessing voice properties:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
     def set_voice_family(self, family: VoiceFamily) -> None:
@@ -817,7 +817,7 @@ class SpeechServer(speechserver.SpeechServer):
             voices = self._provider.props.voices
         except AttributeError as error:
             tokens = ["SPIEL: Error getting voices from provider:", error]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return
 
         partial_matches = []
@@ -839,5 +839,5 @@ class SpeechServer(speechserver.SpeechServer):
                 partial_matches[0],
                 ")",
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             self._current_voice = partial_matches[0]

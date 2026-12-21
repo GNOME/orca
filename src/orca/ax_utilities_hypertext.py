@@ -74,12 +74,12 @@ class AXUtilitiesHypertext:
 
         if AXUtilitiesHypertext._math_text_provider not in (None, provider):
             msg = "AXUtilitiesHypertext: Refusing to replace active math text provider."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         AXUtilitiesHypertext._math_text_provider = provider
         msg = "AXUtilitiesHypertext: Math text provider is now set."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -88,12 +88,12 @@ class AXUtilitiesHypertext:
 
         if AXUtilitiesHypertext._math_text_provider is not provider:
             msg = "AXUtilitiesHypertext: Refusing to clear math text provider owned by another."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         AXUtilitiesHypertext._math_text_provider = None
         msg = "AXUtilitiesHypertext: Math text provider is now cleared."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     @staticmethod
@@ -147,6 +147,7 @@ class AXUtilitiesHypertext:
         root: Atspi.Accessible,
         start: tuple[Atspi.Accessible, int] | None,
         end: tuple[Atspi.Accessible, int] | None,
+        *,
         include_start: bool,
         include_end: bool,
         unexpanded_objects: list[Atspi.Accessible] | None = None,
@@ -189,9 +190,9 @@ class AXUtilitiesHypertext:
                             child,
                             start if child == start_child else None,
                             end if child == end_child else None,
-                            include_start if child == start_child else True,
-                            include_end if child == end_child else True,
-                            unexpanded_objects,
+                            include_start=include_start if child == start_child else True,
+                            include_end=include_end if child == end_child else True,
+                            unexpanded_objects=unexpanded_objects,
                         ),
                         True,
                     )
@@ -244,9 +245,9 @@ class AXUtilitiesHypertext:
                         child,
                         start if child == start_child else None,
                         end if child == end_child else None,
-                        include_start if child == start_child else True,
-                        include_end if child == end_child else True,
-                        unexpanded_objects,
+                        include_start=include_start if child == start_child else True,
+                        include_end=include_end if child == end_child else True,
+                        unexpanded_objects=unexpanded_objects,
                     ),
                     AXUtilitiesHypertext._is_separate_text_element(child),
                 )
@@ -306,16 +307,16 @@ class AXUtilitiesHypertext:
                 end_obj,
                 end_offset,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         result = AXUtilitiesHypertext._expand_eocs_in_subtree(
             root,
             (start_obj, start_offset),
             (end_obj, end_offset),
-            include_start,
-            include_end,
-            unexpanded_objects,
+            include_start=include_start,
+            include_end=include_end,
+            unexpanded_objects=unexpanded_objects,
         )
         tokens = [
             "AXUtilitiesHypertext: Expanded EOCs between",
@@ -332,7 +333,7 @@ class AXUtilitiesHypertext:
             result,
             "'",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -357,7 +358,7 @@ class AXUtilitiesHypertext:
             if unexpanded_objects is not None:
                 unexpanded_objects.append(obj)
             tokens = ["AXUtilitiesHypertext: Not expanding EOCs in grid", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         if not AXUtilitiesHypertext.can_expand_embedded_object_as_text(
@@ -402,10 +403,10 @@ class AXUtilitiesHypertext:
             result,
             "'",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if OBJECT_REPLACEMENT_CHARACTER in result:
             msg = "AXUtilitiesHypertext: Unable to expand EOCs"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return ""
         return result
 
@@ -503,7 +504,7 @@ class AXUtilitiesHypertext:
             "; got",
             child,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return None
 
     @staticmethod
@@ -545,7 +546,7 @@ class AXUtilitiesHypertext:
             "and end:",
             end_offset,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return links
 
     @staticmethod
@@ -559,13 +560,14 @@ class AXUtilitiesHypertext:
                 links.append(link)
 
         tokens = ["AXUtilitiesHypertext:", len(links), "hyperlinks found in", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return links
 
     @staticmethod
     def get_link_basename(
         obj: Atspi.Accessible,
         index: int = 0,
+        *,
         remove_extension: bool = False,
     ) -> str:
         """Strip directory and suffix off of the URL associated with obj."""
@@ -581,7 +583,7 @@ class AXUtilitiesHypertext:
             basename = re.sub(r"[-_]", " ", basename)
 
         tokens = ["AXUtilitiesHypertext: Basename for link", obj, "is '", basename, "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return basename
 
     @staticmethod
@@ -592,7 +594,7 @@ class AXUtilitiesHypertext:
 
         rv = AXUtilitiesHypertext._find_context(obj, offset, policy, previous=False)
         tokens = ["AXUtilitiesHypertext: Next context for", obj, offset, ":", rv[0], rv[1]]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     @staticmethod
@@ -610,7 +612,7 @@ class AXUtilitiesHypertext:
             rv[0],
             rv[1],
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     @staticmethod
@@ -622,7 +624,7 @@ class AXUtilitiesHypertext:
         """Returns the reading position found by following the caret through embedded objects."""
 
         tokens = ["AXUtilitiesHypertext: Searching for reading position in", obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         container = obj
         context_obj, context_offset = None, -1
@@ -650,25 +652,25 @@ class AXUtilitiesHypertext:
 
     @staticmethod
     def _find_context(
-        obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy, previous: bool
+        obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the next or previous caret position in document order from obj at offset."""
 
         if not obj or not policy.in_document_content(obj):
             return None, -1
 
-        within = AXUtilitiesHypertext._context_within_object(obj, offset, policy, previous)
+        within = AXUtilitiesHypertext._context_within_object(obj, offset, policy, previous=previous)
         if within is not None:
             return within
 
         if policy.is_boundary(obj):
             return None, -1
 
-        return AXUtilitiesHypertext._context_in_ancestors(obj, policy, previous)
+        return AXUtilitiesHypertext._context_in_ancestors(obj, policy, previous=previous)
 
     @staticmethod
     def _context_within_object(
-        obj: Atspi.Accessible, offset: int, policy: CaretPolicy, previous: bool
+        obj: Atspi.Accessible, offset: int, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int] | None:
         """Returns a caret position contained in obj, or None to walk up the tree instead."""
 
@@ -677,22 +679,27 @@ class AXUtilitiesHypertext:
 
         all_text = AXText.get_all_text(obj) if policy.treat_as_text_object(obj) else ""
         if all_text:
-            for i in AXUtilitiesHypertext._scan_indices(offset, len(all_text), previous):
-                stop = AXUtilitiesHypertext._context_at_offset(obj, i, all_text, policy, previous)
+            for i in AXUtilitiesHypertext._scan_indices(offset, len(all_text), previous=previous):
+                stop = AXUtilitiesHypertext._context_at_offset(
+                    obj, i, all_text, policy, previous=previous
+                )
                 if stop is not None:
                     return stop
             return None
 
         if (count := AXObject.get_child_count(obj)) and not policy.treat_as_whole(obj, offset):
             return AXUtilitiesHypertext._find_context(
-                AXObject.get_child(obj, count - 1 if previous else 0, count), -1, policy, previous
+                AXObject.get_child(obj, count - 1 if previous else 0, count),
+                -1,
+                policy,
+                previous=previous,
             )
         if offset < 0 and not policy.is_text_block_element(obj):
             return obj, 0
         return None
 
     @staticmethod
-    def _scan_indices(offset: int, length: int, previous: bool) -> range:
+    def _scan_indices(offset: int, length: int, *, previous: bool) -> range:
         """Returns the offsets to scan within a text object of the given length."""
 
         if previous:
@@ -703,7 +710,7 @@ class AXUtilitiesHypertext:
 
     @staticmethod
     def _context_at_offset(
-        obj: Atspi.Accessible, offset: int, text: str, policy: CaretPolicy, previous: bool
+        obj: Atspi.Accessible, offset: int, text: str, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int] | None:
         """Returns the caret stop at the given offset within obj, or None to keep scanning."""
 
@@ -718,18 +725,18 @@ class AXUtilitiesHypertext:
             return None
         if policy.treat_as_whole(child, -1):
             return child, 0
-        return AXUtilitiesHypertext._find_context(child, -1, policy, previous)
+        return AXUtilitiesHypertext._find_context(child, -1, policy, previous=previous)
 
     @staticmethod
     def _context_in_ancestors(
-        obj: Atspi.Accessible, policy: CaretPolicy, previous: bool
+        obj: Atspi.Accessible, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the next/previous caret position found by walking up from obj."""
 
         while obj and (parent := AXObject.get_parent(obj)):
             if not AXObject.is_valid(parent):
                 debug.print_message(
-                    debug.LEVEL_INFO, "AXUtilitiesHypertext: Parent is not valid.", True
+                    debug.LEVEL_INFO, "AXUtilitiesHypertext: Parent is not valid.", timestamp=True
                 )
                 break
 
@@ -737,13 +744,15 @@ class AXUtilitiesHypertext:
                 start = AXHypertext.get_link_start_offset(obj)
                 end = AXHypertext.get_link_end_offset(obj)
                 if start + 1 == end and 0 <= start < end <= AXText.get_character_count(parent):
-                    return AXUtilitiesHypertext._find_context(parent, start, policy, previous)
+                    return AXUtilitiesHypertext._find_context(
+                        parent, start, policy, previous=previous
+                    )
 
             sibling = (
                 AXObject.get_previous_sibling(obj) if previous else AXObject.get_next_sibling(obj)
             )
             if sibling:
-                return AXUtilitiesHypertext._find_context(sibling, -1, policy, previous)
+                return AXUtilitiesHypertext._find_context(sibling, -1, policy, previous=previous)
             obj = parent
 
         return None, -1

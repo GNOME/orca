@@ -205,7 +205,7 @@ class DocumentPresenter(Extension):
         known_browsers = ("brave", "chromium", "edge", "chrome", "opera", "vivaldi")
         result = not any(browser in app_name for browser in known_browsers)
         tokens = ["DOCUMENT PRESENTER:", app, "is likely Electron app:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def _is_top_level_web_app(self, script: default.Script, obj: Atspi.Accessible | None) -> bool:
@@ -224,7 +224,7 @@ class DocumentPresenter(Extension):
         uri = AXUtilities.get_uri(document)
         result = bool(uri and uri.startswith("http"))
         tokens = ["DOCUMENT PRESENTER:", document, "is top-level web app:", result, ". URI:", uri]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def in_focus_mode(self, app: Atspi.Accessible | None = None) -> bool:
@@ -254,7 +254,7 @@ class DocumentPresenter(Extension):
         return self._app_states[app_hash].user_has_overridden_auto_sticky_focus_mode
 
     def set_user_has_overridden_auto_sticky_focus_mode(
-        self, app: Atspi.Accessible | None, overridden: bool
+        self, app: Atspi.Accessible | None, *, overridden: bool
     ) -> None:
         """Sets whether the user has changed the mode Orca automatically made sticky."""
 
@@ -315,6 +315,7 @@ class DocumentPresenter(Extension):
     def _set_presentation_mode(
         self,
         script: default.Script,
+        *,
         use_focus_mode: bool,
         obj: Atspi.Accessible | None = None,
         document: Atspi.Accessible | None = None,
@@ -332,7 +333,7 @@ class DocumentPresenter(Extension):
             "notify user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if obj is not None and AXObject.is_dead(obj):
             obj = None
@@ -346,7 +347,7 @@ class DocumentPresenter(Extension):
         in_focus_mode = self.in_focus_mode(script.app)
         if has_state and in_focus_mode == use_focus_mode:
             msg = "DOCUMENT PRESENTER: Presentation mode already set."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         obj = focus_manager.get_manager().resolve_caret_position(script, document).obj
@@ -384,19 +385,21 @@ class DocumentPresenter(Extension):
         if not use_focus_mode:
             self._enable_document_navigators(script, reason)
 
-        self.suspend_navigators(script, use_focus_mode, reason)
+        self.suspend_navigators(script, suspended=use_focus_mode, reason=reason)
         return True
 
-    def suspend_navigators(self, script: default.Script, suspended: bool, reason: str) -> bool:
+    def suspend_navigators(self, script: default.Script, *, suspended: bool, reason: str) -> bool:
         """Suspends or unsuspends navigation commands. Returns True if state changed."""
 
         if not suspended and math_navigator.get_navigator().is_active():
             msg = "DOCUMENT PRESENTER: Not unsuspending navigators: math navigation is active."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        caret_navigator.get_navigator().suspend_commands(script, suspended, reason)
-        structural_navigator.get_navigator().suspend_commands(script, suspended, reason)
+        caret_navigator.get_navigator().suspend_commands(script, suspended=suspended, reason=reason)
+        structural_navigator.get_navigator().suspend_commands(
+            script, suspended=suspended, reason=reason
+        )
         return True
 
     def enter_math_navigation(self, script: default.Script, obj: Atspi.Accessible) -> bool:
@@ -405,8 +408,10 @@ class DocumentPresenter(Extension):
         if not math_navigator.get_navigator().enter_math_mode(obj):
             return False
 
-        self.suspend_navigators(script, True, "math navigation")
-        math_navigator.get_navigator().suspend_commands(script, False, "math navigation")
+        self.suspend_navigators(script, suspended=True, reason="math navigation")
+        math_navigator.get_navigator().suspend_commands(
+            script, suspended=False, reason="math navigation"
+        )
         return True
 
     def exit_math_navigation(self, script: default.Script) -> None:
@@ -415,20 +420,20 @@ class DocumentPresenter(Extension):
         nav = math_navigator.get_navigator()
         if nav.is_active():
             nav.reset(script)
-        nav.suspend_commands(script, True, "leaving math navigation")
-        self.suspend_navigators(script, False, "leaving math navigation")
+        nav.suspend_commands(script, suspended=True, reason="leaving math navigation")
+        self.suspend_navigators(script, suspended=False, reason="leaving math navigation")
 
     def _enable_document_navigators(self, script: default.Script, reason: str) -> None:
         """Enables document navigators for the given script."""
 
         tokens = ["DOCUMENT PRESENTER: _enable_document_navigators. Reason:", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         structural_navigator.get_navigator().set_mode(
             script,
             StructuralNavigationMode.DOCUMENT,
         )
-        caret_navigator.get_navigator().set_enabled_for_script(script, True)
+        caret_navigator.get_navigator().set_enabled_for_script(script, enabled=True)
 
     def _get_focus_mode_decision_by_state(self, obj: Atspi.Accessible) -> tuple[bool, str]:
         """Returns (True, reason) if obj's state makes it a focus mode widget."""
@@ -516,7 +521,7 @@ class DocumentPresenter(Extension):
         prefix = "is" if result else "is not"
         if reason:
             tokens = ["DOCUMENT PRESENTER:", obj, prefix, "focus mode widget:", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result
 
@@ -525,12 +530,13 @@ class DocumentPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Enables sticky browse mode."""
 
         tokens = ["DOCUMENT PRESENTER: enable_sticky_browse_mode(", event, ",", notify_user, ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not script.utilities.in_document_content():
             if notify_user:
@@ -549,7 +555,7 @@ class DocumentPresenter(Extension):
             state.user_has_overridden_auto_sticky_focus_mode = True
 
         reason = "enable sticky browse mode"
-        self.suspend_navigators(script, state.in_focus_mode, reason)
+        self.suspend_navigators(script, suspended=state.in_focus_mode, reason=reason)
         return True
 
     @dbus_service.command
@@ -557,12 +563,13 @@ class DocumentPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Enables sticky focus mode."""
 
         tokens = ["DOCUMENT PRESENTER: enable_sticky_focus_mode(", event, ",", notify_user, ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not script.utilities.in_document_content():
             if notify_user:
@@ -581,7 +588,7 @@ class DocumentPresenter(Extension):
             state.user_has_overridden_auto_sticky_focus_mode = True
 
         reason = "enable sticky focus mode"
-        self.suspend_navigators(script, state.in_focus_mode, reason)
+        self.suspend_navigators(script, suspended=state.in_focus_mode, reason=reason)
         return True
 
     @dbus_service.command
@@ -590,6 +597,7 @@ class DocumentPresenter(Extension):
         script: default.Script,
         event: input_event.InputEvent | None = None,
         document: Atspi.Accessible | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Switches between browse mode and focus mode (user-initiated)."""
@@ -606,13 +614,13 @@ class DocumentPresenter(Extension):
 
         self._set_presentation_mode(
             script,
-            use_focus,
+            use_focus_mode=use_focus,
             obj=obj,
             document=document,
             notify_user=notify_user,
         )
         if event is not None:
-            self.set_user_has_overridden_auto_sticky_focus_mode(script.app, True)
+            self.set_user_has_overridden_auto_sticky_focus_mode(script.app, overridden=True)
             self.set_document_with_last_manual_mode_change(script, obj)
         return True
 
@@ -659,7 +667,7 @@ class DocumentPresenter(Extension):
         if not state.in_focus_mode:
             self._enable_document_navigators(script, reason)
 
-        self.suspend_navigators(script, state.in_focus_mode, reason)
+        self.suspend_navigators(script, suspended=state.in_focus_mode, reason=reason)
 
         tokens = [
             "DOCUMENT PRESENTER: Restored mode for",
@@ -673,7 +681,7 @@ class DocumentPresenter(Extension):
             "User overrode auto sticky focus mode:",
             state.user_has_overridden_auto_sticky_focus_mode,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def has_state_for_app(self, app: Atspi.Accessible | None) -> bool:
         """Returns True if mode state exists for the given app."""
@@ -691,7 +699,7 @@ class DocumentPresenter(Extension):
         if app_hash in self._app_states:
             del self._app_states[app_hash]
             tokens = ["DOCUMENT PRESENTER: Cleared state for", app]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _handle_entering_document(
         self,
@@ -704,14 +712,14 @@ class DocumentPresenter(Extension):
         if self.focus_mode_is_sticky(script.app):
             presentation_manager.get_manager().present_message(messages.MODE_FOCUS_IS_STICKY)
             reason = "locus of focus now in document, focus mode is sticky"
-            self.suspend_navigators(script, True, reason)
+            self.suspend_navigators(script, suspended=True, reason=reason)
             return True
 
         if self.browse_mode_is_sticky(script.app):
             presentation_manager.get_manager().present_message(messages.MODE_BROWSE_IS_STICKY)
             reason = "locus of focus now in document, browse mode is sticky"
             self._enable_document_navigators(script, reason)
-            self.suspend_navigators(script, False, reason)
+            self.suspend_navigators(script, suspended=False, reason=reason)
             return True
 
         # Only do app-type detection if setting is enabled and user hasn't explicitly
@@ -722,13 +730,13 @@ class DocumentPresenter(Extension):
         ):
             if self._is_likely_electron_app(script.app):
                 msg = "DOCUMENT PRESENTER: Electron app detected, enabling sticky focus mode"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 self.enable_sticky_focus_mode(script, notify_user=True)
                 return True
 
             if self._is_top_level_web_app(script, new_focus):
                 msg = "DOCUMENT PRESENTER: Top-level web app detected, enabling sticky focus mode"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 self.enable_sticky_focus_mode(script, notify_user=True)
                 return True
 
@@ -739,7 +747,7 @@ class DocumentPresenter(Extension):
 
         state = self._get_state_for_app(script.app)
         state.in_focus_mode = use_focus
-        self.suspend_navigators(script, use_focus, reason)
+        self.suspend_navigators(script, suspended=use_focus, reason=reason)
 
         if use_focus:
             presentation_manager.get_manager().present_message(messages.MODE_FOCUS)
@@ -784,19 +792,19 @@ class DocumentPresenter(Extension):
             "new doc:",
             new_doc,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if new_doc is None:
             self.reset_find_announcement_state()
             if math_navigator.get_navigator().is_active():
                 self.exit_math_navigation(script)
             reason = "locus of focus no longer in document"
-            self.suspend_navigators(script, False, reason)
+            self.suspend_navigators(script, suspended=False, reason=reason)
             structural_navigator.get_navigator().set_mode(
                 script,
                 StructuralNavigationMode.OFF,
             )
-            caret_navigator.get_navigator().set_enabled_for_script(script, False)
+            caret_navigator.get_navigator().set_enabled_for_script(script, enabled=False)
             return True
 
         if math_navigator.get_navigator().is_active() and AXUtilitiesMath.find_math_root(new_focus):
@@ -812,9 +820,11 @@ class DocumentPresenter(Extension):
         use_focus = self.use_focus_mode(new_focus, old_focus)
         if use_focus != self.in_focus_mode(script.app):
             msg = "DOCUMENT PRESENTER: Mode changed automatically. Clearing the manual change."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.clear_document_with_last_manual_mode_change(script.app)
-        self._set_presentation_mode(script, use_focus, obj=new_focus, document=new_doc)
+        self._set_presentation_mode(
+            script, use_focus_mode=use_focus, obj=new_focus, document=new_doc
+        )
         return True
 
     def reset_find_announcement_state(self) -> None:
@@ -834,7 +844,9 @@ class DocumentPresenter(Extension):
     def get_native_nav_triggers_focus_mode(self) -> bool:
         """Returns whether native navigation triggers focus mode."""
 
-        return self._get_setting(DocumentSettings.KEY_NATIVE_NAV_TRIGGERS_FOCUS_MODE, "b", True)
+        return self._get_setting(
+            DocumentSettings.KEY_NATIVE_NAV_TRIGGERS_FOCUS_MODE, "b", default=True
+        )
 
     @dbus_service.setter
     def set_native_nav_triggers_focus_mode(self, value: bool) -> bool:
@@ -844,7 +856,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting native nav triggers focus mode to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             DocumentSettings.KEY_NATIVE_NAV_TRIGGERS_FOCUS_MODE,
@@ -864,7 +876,7 @@ class DocumentPresenter(Extension):
     def get_auto_sticky_focus_mode_for_web_apps(self) -> bool:
         """Returns whether to auto-detect web apps and enable sticky focus mode."""
 
-        return self._get_setting(DocumentSettings.KEY_AUTO_STICKY_FOCUS_MODE, "b", True)
+        return self._get_setting(DocumentSettings.KEY_AUTO_STICKY_FOCUS_MODE, "b", default=True)
 
     @dbus_service.setter
     def set_auto_sticky_focus_mode_for_web_apps(self, value: bool) -> bool:
@@ -874,7 +886,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting auto sticky focus mode for web apps to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             DocumentSettings.KEY_AUTO_STICKY_FOCUS_MODE,
@@ -894,7 +906,7 @@ class DocumentPresenter(Extension):
     def get_say_all_on_load(self) -> bool:
         """Returns whether to perform say all when a document loads."""
 
-        return self._get_setting(DocumentSettings.KEY_SAY_ALL_ON_LOAD, "b", True)
+        return self._get_setting(DocumentSettings.KEY_SAY_ALL_ON_LOAD, "b", default=True)
 
     @dbus_service.setter
     def set_say_all_on_load(self, value: bool) -> bool:
@@ -904,7 +916,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting say all on load to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, DocumentSettings.KEY_SAY_ALL_ON_LOAD, value
         )
@@ -922,7 +934,7 @@ class DocumentPresenter(Extension):
     def get_page_summary_on_load(self) -> bool:
         """Returns whether to present a page summary when a document loads."""
 
-        return self._get_setting(DocumentSettings.KEY_PAGE_SUMMARY_ON_LOAD, "b", True)
+        return self._get_setting(DocumentSettings.KEY_PAGE_SUMMARY_ON_LOAD, "b", default=True)
 
     @dbus_service.setter
     def set_page_summary_on_load(self, value: bool) -> bool:
@@ -932,7 +944,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting page summary on load to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             DocumentSettings.KEY_PAGE_SUMMARY_ON_LOAD,
@@ -973,7 +985,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting speak find results to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         name = "all" if value else "none"
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -996,7 +1008,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting only speak changed lines to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         name = "if-line-changed" if value else "all"
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -1027,7 +1039,7 @@ class DocumentPresenter(Extension):
             return True
 
         tokens = ["DOCUMENT PRESENTER: Setting find results minimum length to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             DocumentSettings.KEY_FIND_RESULTS_MINIMUM_LENGTH,
@@ -1058,25 +1070,25 @@ class DocumentPresenter(Extension):
 
         if not self.get_speak_find_results():
             msg = "DOCUMENT PRESENTER: Speaking find results is disabled."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "DOCUMENT PRESENTER: No active script for find results presentation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         document = script.utilities.get_document_for_object(obj)
         if document is None:
             msg = "DOCUMENT PRESENTER: No document for find results presentation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         start = AXUtilities.get_selection_start_offset(obj)
         if start < 0:
             msg = "DOCUMENT PRESENTER: Invalid selection start for find results presentation."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         tokens = [
@@ -1087,7 +1099,7 @@ class DocumentPresenter(Extension):
             ", selection start offset:",
             start,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         offset = max(offset, start)
         prior_position = focus_manager.get_manager().resolve_caret_position(script, document)
@@ -1102,13 +1114,13 @@ class DocumentPresenter(Extension):
                 or manager.last_event_was_delete()
             ) and AXUtilities.is_editable(focus_manager.get_manager().get_locus_of_focus()):
                 msg = "DOCUMENT PRESENTER: Search term is shorter than the minimum length."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
         if self._made_find_announcement:
             if prior_position.obj == obj and prior_position.offset == offset:
                 msg = "DOCUMENT PRESENTER: Find result location is unchanged. Not presenting."
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
 
             if self.get_only_speak_changed_lines():
@@ -1118,7 +1130,7 @@ class DocumentPresenter(Extension):
                 current_rect = AXText.get_range_rect(obj, offset, offset + 1)
                 if AXUtilities.rects_are_on_same_line(context_rect, current_rect):
                     msg = "DOCUMENT PRESENTER: Find result is on the same line as the last one."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     return False
 
         contents = script.utilities.get_line_contents_at_offset(obj, offset)
@@ -1204,7 +1216,7 @@ class DocumentPresenter(Extension):
         script = script_manager.get_manager().get_active_script()
         if script is None:
             msg = "DOCUMENT PRESENTER: No active script for focus mode decision."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if prev_obj and AXObject.is_dead(prev_obj):
@@ -1214,7 +1226,7 @@ class DocumentPresenter(Extension):
         if nav_result is not None:
             prefix = "Using" if nav_result else "Not using"
             tokens = ["DOCUMENT PRESENTER:", prefix, "focus mode:", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return nav_result
 
         stay_in_focus = (
@@ -1225,32 +1237,32 @@ class DocumentPresenter(Extension):
         if self.is_focus_mode_widget(script, obj) or stay_in_focus:
             reason = "is a focus mode widget" if not stay_in_focus else "arrowing in link/radio"
             tokens = ["DOCUMENT PRESENTER: Using focus mode:", obj, reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if AXUtilities.is_embedded_descendant(obj):
             if self._force_browse_mode_for_web_app_descendant(script, obj):
                 tokens = ["DOCUMENT PRESENTER: Forcing browse mode for web app descendant", obj]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
             if not AXUtilities.is_embedded_descendant(prev_obj):
                 msg = "DOCUMENT PRESENTER: Using focus mode: just entered a web application"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
             if self.in_focus_mode(script.app):
                 msg = "DOCUMENT PRESENTER: Staying in focus mode: inside a web application"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
             if self.user_last_changed_mode_in_document(script, obj):
                 msg = "DOCUMENT PRESENTER: Not using focus mode: user changed the mode here"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
             msg = "DOCUMENT PRESENTER: Using focus mode: focus moved inside a web application"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         tokens = ["DOCUMENT PRESENTER: Not using focus mode for", obj, "due to lack of cause"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def create_preferences_grid(

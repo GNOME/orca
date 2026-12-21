@@ -72,11 +72,11 @@ class InputEventManager:
 
         ax_device_manager.get_manager().stop_key_watcher()
 
-    def pause_key_watcher(self, pause: bool = True, reason: str = "") -> None:
+    def pause_key_watcher(self, *, pause: bool = True, reason: str = "") -> None:
         """Pauses processing of keyboard input events."""
 
         tokens = ["INPUT EVENT MANAGER: Pause queueing:", pause, ".", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._paused = pause
 
     def process_braille_event(self, event: dict[str, int]) -> None:
@@ -118,7 +118,9 @@ class InputEventManager:
         modifiers: int,
         text: str,
     ) -> None:
-        self.process_keyboard_event(_device, True, keycode, keysym, modifiers, text)
+        self.process_keyboard_event(
+            _device, pressed=True, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
+        )
 
     def _on_key_released(
         self,
@@ -128,8 +130,11 @@ class InputEventManager:
         modifiers: int,
         text: str,
     ) -> None:
-        self.process_keyboard_event(_device, False, keycode, keysym, modifiers, text)
+        self.process_keyboard_event(
+            _device, pressed=False, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
+        )
 
+    # orca-rules: boolean-parameters - AT-SPI calls this method positionally.
     def process_keyboard_event(
         self,
         _device: Atspi.Device,
@@ -143,13 +148,15 @@ class InputEventManager:
 
         if self._paused:
             msg = "INPUT EVENT MANAGER: Keyboard event processing is paused."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        event = input_event.KeyboardEvent(pressed, keycode, keysym, modifiers, text)
+        event = input_event.KeyboardEvent(
+            pressed=pressed, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
+        )
         if event in [self._last_input_event, self._last_non_modifier_key_event]:
             msg = "INPUT EVENT MANAGER: Received duplicate event."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         manager = focus_manager.get_manager()
@@ -162,12 +169,12 @@ class InputEventManager:
                 if new_window is not None:
                     window = new_window
                     tokens = ["INPUT EVENT MANAGER: Updating window and active window to", window]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     manager.set_active_window(window)
                 else:
                     # One example: Brave's popup menus live in frames which lack the active state.
                     tokens = ["WARNING:", window, "cannot be active window. No alternative found."]
-                    debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                    debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             event.set_window(window)
             event.set_object(manager.get_locus_of_focus())
             event.set_script(script_manager.get_manager().get_active_script())
@@ -187,7 +194,7 @@ class InputEventManager:
         if event.is_modifier_key():
             if self.is_release_for(event, self._last_input_event, ignore_modifiers=True):
                 msg = "INPUT EVENT MANAGER: Clearing last non modifier key event"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 self._last_non_modifier_key_event = None
         elif pressed or self.is_release_for(
             event, self._last_non_modifier_key_event, ignore_modifiers=True
@@ -290,6 +297,7 @@ class InputEventManager:
         self,
         event1: input_event.InputEvent | None,
         event2: input_event.InputEvent | None,
+        *,
         ignore_modifiers: bool = False,
     ) -> bool:
         """Returns True if event1 is a release for event2."""
@@ -330,7 +338,7 @@ class InputEventManager:
             ":",
             result,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     def last_event_equals_or_is_release_for_event(
@@ -402,7 +410,7 @@ class InputEventManager:
             return
 
         tokens = ["INPUT EVENT MANAGER: Refusing", method_name, "call from outside Orca:", filename]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         raise PermissionError(f"INPUT EVENT MANAGER: Refusing {method_name} call from outside Orca")
 
     def _last_non_modifier_key_press(self) -> input_event.KeyboardEvent | None:
@@ -430,7 +438,7 @@ class InputEventManager:
 
         if bool(self._last_key_and_modifiers()[1] & 1 << Atspi.ModifierType.CONTROL):
             msg = "INPUT EVENT MANAGER: Last event was command."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return False
@@ -445,10 +453,10 @@ class InputEventManager:
         rv = AXUtilities.has_matching_shortcut(obj, string)
         if rv:
             tokens = ["INPUT EVENT MANAGER: Last event was shortcut for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
-    def last_event_was_printable_key(self, unmodified: bool = False) -> bool:
+    def last_event_was_printable_key(self, *, unmodified: bool = False) -> bool:
         """Returns True if the last event is believed to be a printable key."""
 
         event = self._last_non_modifier_key_press()
@@ -459,7 +467,7 @@ class InputEventManager:
             return False
 
         msg = "INPUT EVENT MANAGER: Last event was printable key"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def last_event_was_caret_navigation(self) -> bool:
@@ -485,7 +493,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was caret selection"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_backward_caret_navigation(self) -> bool:
@@ -499,7 +507,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was backward caret navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_forward_caret_navigation(self) -> bool:
@@ -513,7 +521,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was forward caret navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_forward_caret_selection(self) -> bool:
@@ -527,7 +535,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was forward caret selection"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_character_navigation(self) -> bool:
@@ -545,7 +553,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was character navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_word_navigation(self) -> bool:
@@ -559,7 +567,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was word navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_previous_word_navigation(self) -> bool:
@@ -573,7 +581,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was previous-word navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_next_word_navigation(self) -> bool:
@@ -587,7 +595,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was next-word navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_line_navigation(self) -> bool:
@@ -605,7 +613,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was line navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_paragraph_navigation(self) -> bool:
@@ -619,7 +627,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was paragraph navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_line_boundary_navigation(self) -> bool:
@@ -633,7 +641,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was line boundary navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_file_boundary_navigation(self) -> bool:
@@ -647,7 +655,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was file boundary navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_page_navigation(self) -> bool:
@@ -665,7 +673,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was page navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_page_switch(self) -> bool:
@@ -681,7 +689,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was page switch"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_not_in_current_object(self, within: float | None = None) -> bool:
@@ -698,7 +706,7 @@ class InputEventManager:
         rv = obj != focus_manager.get_manager().get_locus_of_focus()
         if rv:
             tokens = ["INPUT EVENT MANAGER: Last event was in", obj, "which does not have focus"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     def last_event_was_ctrl_tab(self) -> bool:
@@ -708,7 +716,7 @@ class InputEventManager:
         rv = string == "Tab" and bool(mods & 1 << Atspi.ModifierType.CONTROL)
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was Ctrl+Tab"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_tab_navigation(self) -> bool:
@@ -726,7 +734,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was Tab navigation"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_table_sort(self) -> bool:
@@ -744,7 +752,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was table sort"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_unmodified_arrow(self) -> bool:
@@ -859,7 +867,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was delete"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return rv
 
     def last_event_was_cut(self) -> bool:
@@ -871,7 +879,7 @@ class InputEventManager:
 
         if mods & 1 << Atspi.ModifierType.CONTROL and not mods & 1 << Atspi.ModifierType.SHIFT:
             msg = "INPUT EVENT MANAGER: Last event was cut"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -892,7 +900,7 @@ class InputEventManager:
 
         if self._last_event_was_clipboard_shortcut("c"):
             msg = "INPUT EVENT MANAGER: Last event was copy"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -901,7 +909,7 @@ class InputEventManager:
 
         if self._last_event_was_clipboard_shortcut("v"):
             msg = "INPUT EVENT MANAGER: Last event was paste"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -913,7 +921,7 @@ class InputEventManager:
             return False
         if mods & 1 << Atspi.ModifierType.CONTROL and not mods & 1 << Atspi.ModifierType.SHIFT:
             msg = "INPUT EVENT MANAGER: Last event was undo"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -931,7 +939,7 @@ class InputEventManager:
 
         if rv:
             msg = "INPUT EVENT MANAGER: Last event was redo"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -944,7 +952,7 @@ class InputEventManager:
 
         if mods & 1 << Atspi.ModifierType.CONTROL and not mods & 1 << Atspi.ModifierType.SHIFT:
             msg = "INPUT EVENT MANAGER: Last event was select all"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -953,7 +961,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("1", pressed=True):
             msg = "INPUT EVENT MANAGER: Last event was primary click"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -962,7 +970,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("1", pressed=False):
             msg = "INPUT EVENT MANAGER: Last event was primary release"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -971,7 +979,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("1"):
             msg = "INPUT EVENT MANAGER: Last event was primary click or release"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -980,7 +988,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("2", pressed=True):
             msg = "INPUT EVENT MANAGER: Last event was middle click"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -989,7 +997,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("2", pressed=False):
             msg = "INPUT EVENT MANAGER: Last event was middle release"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -998,7 +1006,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("3", pressed=True):
             msg = "INPUT EVENT MANAGER: Last event was secondary click"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 
@@ -1007,7 +1015,7 @@ class InputEventManager:
 
         if self.last_event_was_mouse_button("3", pressed=False):
             msg = "INPUT EVENT MANAGER: Last event was secondary release"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
         return False
 

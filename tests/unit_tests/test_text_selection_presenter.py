@@ -28,11 +28,11 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import call
 
 import pytest
 
 if TYPE_CHECKING:
-    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -167,11 +167,11 @@ class TestTextSelectionPresenter:
             script,
             obj,
             [(0, 1, messages.TEXT_SELECTED)],
-            True,
-            True,
+            speak_message=True,
+            preceding_child_change_presented=True,
         )
 
-        handle_child.assert_called_once_with(script, child, True)
+        handle_child.assert_called_once_with(script, child, speak_message=True)
         manager = presentation_manager.get_manager.return_value
         if destination_handles_change:
             manager.speak_message.assert_not_called()
@@ -213,7 +213,7 @@ class TestTextSelectionPresenter:
         selection_manager = dependencies["orca.text_selection_manager"].get_manager.return_value
         selection_manager.is_selection_change_from_selection_command.return_value = False
 
-        assert not presenter.present_text_selection_change(script, obj, speak_message)
+        assert not presenter.present_text_selection_change(script, obj, speak_message=speak_message)
         update_cache.assert_called_once_with(obj)
         speak = presentation_manager.get_manager.return_value.speak_message
         if speak_message:
@@ -221,79 +221,6 @@ class TestTextSelectionPresenter:
         else:
             speak.assert_not_called()
         script.say_phrase.assert_not_called()
-
-    def test_document_text_change_is_presented_as_single_phrase(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test a multi-object document change has one selection-state announcement."""
-
-        dependencies = self._setup_dependencies(test_context)
-        from orca.text_selection_presenter import (
-            AXUtilities,
-            TextSelectionPresenter,
-            messages,
-            presentation_manager,
-            speech_presenter,
-        )
-
-        presenter = TextSelectionPresenter()
-        script = test_context.Mock()
-        start_obj = test_context.Mock()
-        end_obj = test_context.Mock()
-        old_start = (start_obj, 10)
-        old_end = (start_obj, 10)
-        start = old_start
-        end = (end_obj, 1)
-        selection_manager = dependencies["orca.text_selection_manager"].get_manager.return_value
-        selection_manager.is_selection_change_from_selection_command.return_value = True
-        speech_presenter.get_presenter.return_value.get_only_speak_displayed_text.return_value = (
-            False
-        )
-        test_context.patch_object(
-            presenter,
-            "_get_document_text_change",
-            return_value=(old_end, end, True, False, messages.TEXT_SELECTED),
-        )
-        expand = test_context.patch_object(
-            AXUtilities,
-            "expand_eocs_in_range",
-            return_value=" next item,",
-        )
-        present_page_change = test_context.patch_object(
-            presenter,
-            "_present_pending_page_change",
-        )
-
-        assert presenter._present_document_text_change(
-            script,
-            old_start,
-            old_end,
-            start,
-            end,
-            True,
-        )
-
-        present_page_change.assert_called_once_with(start_obj)
-        expand.assert_called_once_with(
-            start_obj,
-            10,
-            end_obj,
-            1,
-            include_start=True,
-            include_end=False,
-            unexpanded_objects=[],
-        )
-        speech_presenter.get_presenter.return_value.speak_phrase.assert_called_once_with(
-            script,
-            start_obj,
-            10,
-            11,
-            "next item,",
-        )
-        presentation_manager.get_manager.return_value.speak_message.assert_called_once_with(
-            messages.TEXT_SELECTED
-        )
 
     def test_document_text_change_identifies_changed_endpoint_range(
         self,
@@ -396,7 +323,7 @@ class TestTextSelectionPresenter:
             return_value=True,
         )
 
-        assert presenter._handle_document_change(script, event_source, True)
+        assert presenter._handle_document_change(script, event_source, speak_message=True)
         selection_manager.update_selection_state.assert_called_once_with(event_source)
         present_change.assert_called_once_with(
             script,
@@ -404,7 +331,7 @@ class TestTextSelectionPresenter:
             (None, -1),
             start,
             end,
-            True,
+            speak_message=True,
             change=(start, end, True, False, dependencies["orca.messages"].TEXT_SELECTED),
         )
         assert [call.args for call in update_cache.call_args_list] == [
@@ -451,10 +378,10 @@ class TestTextSelectionPresenter:
         update_cache = test_context.patch_object(AXUtilities, "update_cached_selected_text")
         handle_basic = test_context.patch_object(presenter, "_handle_basic_change")
 
-        assert presenter._handle_document_change(script, event_source, True)
-        assert [call.args for call in handle_basic.call_args_list] == [
-            (script, start_obj, True),
-            (script, end_obj, True),
+        assert presenter._handle_document_change(script, event_source, speak_message=True)
+        assert handle_basic.call_args_list == [
+            call(script, start_obj, speak_message=True),
+            call(script, end_obj, speak_message=True),
         ]
         update_cache.assert_called_once_with(nested_obj)
 
@@ -494,42 +421,9 @@ class TestTextSelectionPresenter:
             "_present_document_text_change",
         )
 
-        assert presenter._handle_document_change(script, event_source, True)
-        handle_basic.assert_called_once_with(script, event_source, True)
+        assert presenter._handle_document_change(script, event_source, speak_message=True)
+        handle_basic.assert_called_once_with(script, event_source, speak_message=True)
         present_document.assert_not_called()
-
-    def test_empty_document_selection_result_does_not_duplicate_caret_navigation(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test caret navigation does not repeat a selection removal."""
-
-        dependencies = self._setup_dependencies(test_context)
-        from orca.text_selection_manager import SelectionChangeState
-        from orca.text_selection_presenter import AXUtilities, TextSelectionPresenter
-
-        presenter = TextSelectionPresenter()
-        script = test_context.Mock()
-        event_source = test_context.Mock()
-        no_selection = ((None, -1), (None, -1))
-        selection_manager = dependencies["orca.text_selection_manager"].get_manager.return_value
-        selection_manager.update_selection_state.return_value = (
-            SelectionChangeState.NOT_ORCA,
-            no_selection,
-            no_selection,
-        )
-        dependencies[
-            "orca.input_event_manager"
-        ].get_manager.return_value.last_event_was_caret_selection.return_value = False
-        test_context.patch_object(
-            AXUtilities,
-            "get_text_selection_elements",
-            side_effect=[[], []],
-        )
-        handle_basic = test_context.patch_object(presenter, "_handle_basic_change")
-
-        assert not presenter._handle_document_change(script, event_source, True)
-        handle_basic.assert_not_called()
 
     def test_unpresentable_document_selection_change_is_ignored(
         self,
@@ -557,7 +451,7 @@ class TestTextSelectionPresenter:
             "_present_document_text_change",
         )
 
-        assert not presenter._handle_document_change(script, event_source, True)
+        assert not presenter._handle_document_change(script, event_source, speak_message=True)
         present_change.assert_not_called()
 
     def test_managed_non_web_selection_uses_document_presentation(
@@ -592,73 +486,7 @@ class TestTextSelectionPresenter:
 
         assert presenter.present_text_selection_change(script, obj)
         selection_manager.get_current_selection_command.assert_any_call(document)
-        handle_document_change.assert_called_once_with(script, obj, True)
-
-    def test_document_image_selection_change_presents_image(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test an image endpoint is presented when its changed text range is empty."""
-
-        dependencies = self._setup_dependencies(test_context)
-        from orca.text_selection_presenter import (
-            AXText,
-            AXUtilities,
-            TextSelectionPresenter,
-            messages,
-            presentation_manager,
-            speech_presenter,
-        )
-
-        presenter = TextSelectionPresenter()
-        script = test_context.Mock()
-        text_obj = test_context.Mock()
-        image = test_context.Mock()
-        old_start = (text_obj, 0)
-        old_end = (text_obj, 10)
-        start = old_start
-        end = (image, 1)
-        manager = dependencies["orca.text_selection_manager"].get_manager.return_value
-        manager.is_selection_change_from_selection_command.return_value = True
-        speech_presenter.get_presenter.return_value.get_only_speak_displayed_text.return_value = (
-            False
-        )
-        test_context.patch_object(
-            presenter,
-            "_get_document_text_change",
-            return_value=(old_end, end, True, False, messages.TEXT_SELECTED),
-        )
-
-        def expand_image(*_args: Any, unexpanded_objects: Any, **_kwargs: Any) -> str:
-            unexpanded_objects.append(image)
-            return ""
-
-        test_context.patch_object(AXUtilities, "expand_eocs_in_range", side_effect=expand_image)
-        test_context.patch_object(AXText, "get_character_count", return_value=0)
-        test_context.patch_object(
-            AXUtilities,
-            "is_image_or_canvas",
-            side_effect=lambda obj: obj == image,
-        )
-
-        assert presenter._present_document_text_change(
-            script,
-            old_start,
-            old_end,
-            start,
-            end,
-            True,
-        )
-        presentation_manager.get_manager.return_value.present_object.assert_called_once_with(
-            script,
-            image,
-            generate_braille=False,
-            prior_obj=None,
-        )
-        script.present_object.assert_not_called()
-        presentation_manager.get_manager.return_value.speak_message.assert_called_once_with(
-            messages.TEXT_SELECTED
-        )
+        handle_document_change.assert_called_once_with(script, obj, speak_message=True)
 
     def test_embedded_text_change_uses_basic_presentation(
         self,
@@ -692,100 +520,11 @@ class TestTextSelectionPresenter:
             script,
             parent,
             [(11, 12, messages.TEXT_UNSELECTED)],
-            True,
-            False,
+            speak_message=True,
+            preceding_child_change_presented=False,
         )
 
-        handle_basic_change.assert_called_once_with(script, child, True)
-
-    def test_embedded_non_text_change_uses_presentation_manager(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test a selected non-text child is presented without invoking navigation."""
-
-        self._setup_dependencies(test_context)
-        from orca.text_selection_presenter import (
-            AXObject,
-            AXText,
-            AXUtilities,
-            TextSelectionPresenter,
-            messages,
-            presentation_manager,
-            speech_presenter,
-        )
-
-        presenter = TextSelectionPresenter()
-        script = test_context.Mock()
-        parent = test_context.Mock()
-        child = test_context.Mock()
-        test_context.patch_object(AXText, "get_substring", return_value="\ufffc")
-        test_context.patch_object(AXUtilities, "find_child_at_offset", return_value=child)
-        test_context.patch_object(AXObject, "supports_text", return_value=False)
-        speech_presenter.get_presenter.return_value.get_only_speak_displayed_text.return_value = (
-            False
-        )
-
-        presenter._present_changes(
-            script,
-            parent,
-            [(11, 12, messages.TEXT_SELECTED)],
-            True,
-            False,
-        )
-
-        presentation_manager.get_manager.return_value.present_object.assert_called_once_with(
-            script,
-            child,
-            generate_braille=False,
-        )
-        script.present_object.assert_not_called()
-        presentation_manager.get_manager.return_value.speak_message.assert_called_once_with(
-            messages.TEXT_SELECTED
-        )
-
-    def test_whitespace_before_changed_child_is_not_presented_separately(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test a changed child absorbs an adjacent whitespace-only announcement."""
-
-        self._setup_dependencies(test_context)
-        from orca.text_selection_presenter import (
-            AXObject,
-            AXText,
-            AXUtilities,
-            TextSelectionPresenter,
-            messages,
-            speech_presenter,
-        )
-
-        presenter = TextSelectionPresenter()
-        script = test_context.Mock()
-        parent = test_context.Mock()
-        child = test_context.Mock()
-        test_context.patch_object(AXText, "get_substring", return_value=" \ufffc")
-        test_context.patch_object(AXUtilities, "find_child_at_offset", return_value=child)
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        speech_presenter.get_presenter.return_value.get_only_speak_displayed_text.return_value = (
-            False
-        )
-        handle_basic_change = test_context.patch_object(
-            presenter,
-            "_handle_basic_change",
-            return_value=True,
-        )
-
-        presenter._present_changes(
-            script,
-            parent,
-            [(10, 12, messages.TEXT_SELECTED)],
-            True,
-            False,
-        )
-
-        handle_basic_change.assert_called_once_with(script, child, True)
-        script.say_phrase.assert_not_called()
+        handle_basic_change.assert_called_once_with(script, child, speak_message=True)
 
     def test_document_text_change_accepts_equivalent_anchor_position(
         self,
@@ -815,42 +554,3 @@ class TestTextSelectionPresenter:
         )
 
         assert result == (old_end, new_end, True, False, messages.TEXT_SELECTED)
-
-    def test_document_selection_removed_outside_selection_command_is_concise(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test removing a document selection does not repeat its former text."""
-
-        self._setup_dependencies(test_context)
-        from orca.text_selection_presenter import (
-            AXUtilities,
-            TextSelectionPresenter,
-            messages,
-            presentation_manager,
-        )
-
-        presenter = TextSelectionPresenter()
-        script = test_context.Mock()
-        start_obj = test_context.Mock()
-        end_obj = test_context.Mock()
-        old_start = (start_obj, 0)
-        old_end = (end_obj, 10)
-        no_selection = (None, -1)
-        expand = test_context.patch_object(
-            AXUtilities,
-            "expand_eocs_in_range",
-        )
-
-        assert presenter._present_document_text_change(
-            script,
-            old_start,
-            old_end,
-            no_selection,
-            no_selection,
-            True,
-        )
-        expand.assert_not_called()
-        presentation_manager.get_manager.return_value.speak_message.assert_called_once_with(
-            messages.SELECTION_REMOVED,
-        )

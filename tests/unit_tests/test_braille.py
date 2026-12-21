@@ -146,24 +146,6 @@ class TestBrailleLineRanges:
         ranges = braille.Line._compute_ranges("    hello", -1, 40)
         assert ranges == [[0, 9]]
 
-    def test_update_viewport_keeps_indentation_on_display(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Keep the viewport at the line start when indentation precedes a long word."""
-
-        self._setup_dependencies(test_context)
-        from orca import braille
-
-        # Flat review reports the offset of the first word, so the cursor offset for an
-        # indented line is non-zero and the viewport is moved to that cursor's range.
-        line_string = "    -b2sums=('" + "8c4fb59e" * 16 + "'"
-        braille._clear()
-        braille._set_lines([braille.Line(braille.Region(line_string, 0))])
-
-        braille._update_viewport_for_cursor(True, 0, 4, line_string)
-        assert braille._STATE.viewport[0] == 0
-
     def test_get_region_at_cell_returns_region(self, test_context: OrcaTestContext) -> None:
         """Return the region and offset for a given cell."""
 

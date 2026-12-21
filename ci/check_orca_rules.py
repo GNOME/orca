@@ -429,6 +429,62 @@ class ImportsOutsideTopLevel(Rule):
         return []
 
 
+class BooleanParameters(Rule):
+    """Requires keyword-only boolean options. A single required value can be positional."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports the first boolean parameter that should follow a star."""
+
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            args = node.args
+            positional = [*args.posonlyargs, *args.args]
+            if positional and positional[0].arg in ("self", "cls"):
+                positional.pop(0)
+            if len(positional) == 1 and not args.defaults:
+                continue
+
+            first_default = len(positional) - len(args.defaults)
+            for i, arg in enumerate(positional):
+                default = args.defaults[i - first_default] if i >= first_default else None
+                if BooleanParameters._is_boolean(arg.annotation) or (
+                    isinstance(default, ast.Constant) and isinstance(default.value, bool)
+                ):
+                    yield node.lineno, f"make {arg.arg} keyword-only in {node.name}()"
+                    break
+
+    @staticmethod
+    def _is_boolean(annotation: ast.expr | None) -> bool:
+        """Checks for bool and bool | None."""
+
+        if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+            if isinstance(annotation.right, ast.Constant) and annotation.right.value is None:
+                annotation = annotation.left
+            elif isinstance(annotation.left, ast.Constant) and annotation.left.value is None:
+                annotation = annotation.right
+        return isinstance(annotation, ast.Name) and annotation.id == "bool"
+
+
+class AXBooleanArguments(Rule):
+    """Prevents a boolean flag from being passed as a role or offset."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports positional boolean literals in AX calls."""
+
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                continue
+            owner = node.func.value
+            if not isinstance(owner, ast.Name) or not owner.id.startswith("AX"):
+                continue
+            for arg in node.args:
+                if isinstance(arg, ast.Constant) and isinstance(arg.value, bool):
+                    yield arg.lineno, f"name the argument for {arg.value} in {node.func.attr}()"
+
+
 class TypeAnnotations(Rule):
     """Requires annotated functions and a specific type in place of Any."""
 
@@ -649,6 +705,8 @@ class Checker:
         """Returns all the rules to be checked."""
 
         return {
+            "ax-boolean-arguments": AXBooleanArguments,
+            "boolean-parameters": BooleanParameters,
             "function-names": FunctionNames,
             "imports-outside-top-level": ImportsOutsideTopLevel,
             "lookup-before-return": LookupBeforeReturn,
@@ -667,7 +725,12 @@ class Checker:
         tree = ast.parse(source)
         found = set()
         for name, rule in Checker.rules().items():
-            if path.endswith((".py.in", ".pyi")) and rule not in (TypeAnnotations, FunctionNames):
+            if path.endswith((".py.in", ".pyi")) and rule not in (
+                TypeAnnotations,
+                FunctionNames,
+                BooleanParameters,
+                AXBooleanArguments,
+            ):
                 continue
             breaks = [
                 (line, description)

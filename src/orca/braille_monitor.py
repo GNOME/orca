@@ -50,7 +50,7 @@ class BrailleDot(Gtk.Alignment):
     SYMBOL_LOWERED = "\u25cb"  # "○"
     SYMBOL_RAISED = "\u25cf"  # "●"
 
-    def __init__(self, dot_number: int, is_raised: bool = False) -> None:
+    def __init__(self, dot_number: int, *, is_raised: bool = False) -> None:
         """Create a new BrailleDot.
 
         Arguments:
@@ -123,7 +123,7 @@ class BrailleCell(Gtk.Button):
         self._dot7.lower_dot()
         self._dot8.lower_dot()
 
-    def display(self, char: str, mask: str | None = None, is_cursor_cell: bool = False) -> None:
+    def display(self, char: str, mask: str | None = None, *, is_cursor_cell: bool = False) -> None:
         """Displays the specified character in the cell.
 
         Arguments:
@@ -291,4 +291,4 @@ class BrailleMonitor(Gtk.Window):
                 cell_mask = mask[i] if mask else None
             except (IndexError, TypeError):
                 cell_mask = None
-            self.cells[i].display(string[i], cell_mask, is_cursor_cell)
+            self.cells[i].display(string[i], cell_mask, is_cursor_cell=is_cursor_cell)

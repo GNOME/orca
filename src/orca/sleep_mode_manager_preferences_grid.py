@@ -109,14 +109,14 @@ class SleepModePreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self.attach(section_box, 0, row, 1, 1)
         self._scrolled_row = row
 
-    def _create_app_row(self, app_name: str, is_enabled: bool) -> None:
+    def _create_app_row(self, app_name: str, *, is_enabled: bool) -> None:
         """Create a switch row for an app and add it to the listbox."""
 
         assert self._listbox is not None
         row, switch, _label = orca_gui_helpers.create_switch_row(
             app_name,
             self._on_switch_toggled,
-            is_enabled,
+            state=is_enabled,
             include_top_separator=False,
         )
         self._listbox.add_row_with_widget(row, switch)

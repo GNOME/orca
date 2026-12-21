@@ -138,7 +138,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         self._prior_suspended: set[str] = set()
 
         msg = "COMMAND MANAGER: Registering D-Bus commands."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         controller = dbus_service.get_remote_controller()
         controller.register_decorated_module("CommandManager", self)
 
@@ -173,7 +173,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         """Sets whether the keyboard layout is desktop (True) or laptop (False)."""
 
         tokens = ["COMMAND MANAGER: Setting keyboard layout is_desktop to", is_desktop, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         layout_changed = self._is_desktop != is_desktop
         if layout_changed:
@@ -192,14 +192,14 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             self._diff_and_update_grabs(self._keyboard_commands, "keyboard layout change", old_maps)
         else:
             msg = "COMMAND MANAGER: Device not ready, skipping grab updates."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         layout = "desktop" if is_desktop else "laptop"
         tokens = ["COMMAND MANAGER: Keyboard layout set to", layout, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
-    def load_keyboard_layout(self, is_desktop: bool | None = None) -> None:
+    def load_keyboard_layout(self, *, is_desktop: bool | None = None) -> None:
         """Loads the keyboard layout from dconf or sets it explicitly."""
 
         if is_desktop is None:
@@ -271,7 +271,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         )
         return True
 
-    def get_modifier_keys_for_layout(self, is_desktop: bool, app_name: str = "") -> list[str]:
+    def get_modifier_keys_for_layout(self, *, is_desktop: bool, app_name: str = "") -> list[str]:
         """Returns the per-layout modifier keys for the given layout."""
 
         if app_name:
@@ -304,7 +304,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             return
 
         tokens = ["COMMAND MANAGER: Modifier keys changing to", mod_mgr.get_orca_modifier_keys()]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         mod_mgr.refresh_orca_modifiers("Keyboard settings changed.")
 
     @dbus_service.command
@@ -312,6 +312,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles between desktop and laptop keyboard layout."""
@@ -324,7 +325,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         new_is_desktop = not self._is_desktop
         gsettings_registry.get_registry().set_runtime_value(
@@ -350,12 +351,12 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         if not self._can_replace_modal_handler(handler):
             msg = "COMMAND MANAGER: Refusing to replace active modal handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._modal_handler = handler
         msg = "COMMAND MANAGER: Modal handler is now set."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def clear_modal_handler(self, handler: ModalInputHandler) -> bool:
@@ -363,12 +364,12 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         if self._modal_handler is not handler:
             msg = "COMMAND MANAGER: Refusing to clear modal handler owned by another handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._modal_handler = None
         msg = "COMMAND MANAGER: Modal handler is now cleared."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         if self._is_desktop:
             self._update_numlock_grabs()
         return True
@@ -378,12 +379,12 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         if self._modal_braille_handler not in (None, handler):
             msg = "COMMAND MANAGER: Refusing to replace active modal braille handler."
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._modal_braille_handler = handler
         msg = "COMMAND MANAGER: Modal braille handler is now set."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def clear_modal_braille_handler(self, handler: ModalBrailleHandler) -> bool:
@@ -393,12 +394,12 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             msg = (
                 "COMMAND MANAGER: Refusing to clear modal braille handler owned by another handler."
             )
-            debug.print_message(debug.LEVEL_WARNING, msg, True)
+            debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
             return False
 
         self._modal_braille_handler = None
         msg = "COMMAND MANAGER: Modal braille handler is now cleared."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def _can_replace_modal_handler(self, handler: ModalInputHandler) -> bool:
@@ -452,11 +453,11 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             return
 
         tokens = ["COMMAND MANAGER: NumLock toggled to", "on" if numlock_on else "off", "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._modal_handler is not None:
             msg = "COMMAND MANAGER: Skipping grab updates while a modal handler is active."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         self._update_numlock_grabs()
@@ -465,7 +466,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         """Updates KP_* grabs based on current NumLock state."""
 
         tokens = ["COMMAND MANAGER: Updating NumLock grabs. NumLock is on:", self._numlock_on, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         orca_modifiers = orca_modifier_manager.get_manager().get_orca_modifier_keys()
 
@@ -496,7 +497,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             self.add_command(command)
 
         msg = "COMMAND MANAGER: Commands set up."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def _apply_layout_to_commands(self) -> None:
         """Updates all keyboard commands' active keybindings based on current layout."""
@@ -519,10 +520,10 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 len(restored_names),
                 "commands to default bindings:",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             for name in restored_names:
                 tokens = ["    ", name]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _add_to_key_index(self, cmd: KeyboardCommand) -> None:
         """Adds a command to the key indexes for fast lookup."""
@@ -600,7 +601,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             conflicting_command_name,
             ".",
         ]
-        debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+        debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         self._remove_from_key_index(cmd)
         cmd.set_keybinding(None)
         self._user_extension_binding_conflicts.setdefault(extension_name, set()).add(command_name)
@@ -661,7 +662,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             old_cmd = self._keyboard_commands.get(name)
             if old_cmd is not None:
                 tokens = ["COMMAND MANAGER: Unexpected re-registration of", command]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 self._remove_from_key_index(old_cmd)
                 self._commands_by_activation_group.pop(old_cmd.get_activation_group(), None)
 
@@ -772,16 +773,16 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         keybindings_dict = self.get_keybinding_overrides()
         if keybindings_dict:
             tokens = ["COMMAND MANAGER: Applying", len(keybindings_dict), "user overrides"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
             msg = "COMMAND MANAGER: No user overrides to apply"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         for command_name, binding_tuples in keybindings_dict.items():
             cmd = self.get_keyboard_command(command_name)
             if cmd is None:
                 tokens = ["COMMAND MANAGER: Override for unknown command '", command_name, "'"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
 
             if not cmd.is_user_visible():
@@ -793,7 +794,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             if binding_tuples == []:
                 if old_kb is not None:
                     tokens = ["COMMAND MANAGER: Unbinding", command_name, "(user override)"]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     self._remove_from_key_index(cmd)
                     cmd.set_keybinding(None)
                 continue
@@ -804,7 +805,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 if not keysym:
                     if old_kb is not None:
                         tokens = ["COMMAND MANAGER: Unbinding", command_name, "(empty keysym)"]
-                        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                         self._remove_from_key_index(cmd)
                         cmd.set_keybinding(None)
                 else:
@@ -823,7 +824,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                         "->",
                         new_key,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
                     self._remove_from_key_index(cmd)
                     kb = keybindings.KeyBinding(keysym, int(mods), click_count=int(clicks))
@@ -835,6 +836,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
     def get_command_for_event(
         self,
         event: input_event.KeyboardEvent,
+        *,
         active_only: bool = True,
     ) -> KeyboardCommand | None:
         """Returns the keyboard command matching the keyboard event, or None."""
@@ -908,7 +910,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 return cmd.is_enabled()
         return False
 
-    def set_group_enabled(self, activation_group: str, enabled: bool) -> None:
+    def set_group_enabled(self, activation_group: str, *, enabled: bool) -> None:
         """Sets the enabled state for all commands in an activation group."""
 
         self._group_enabled[activation_group] = enabled
@@ -951,9 +953,9 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 ", added",
                 added_count,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-    def set_group_suspended(self, activation_group: str, suspended: bool) -> None:
+    def set_group_suspended(self, activation_group: str, *, suspended: bool) -> None:
         """Sets the suspended state for all commands in an activation group."""
 
         orca_modifiers = None
@@ -992,9 +994,11 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 ", added",
                 added_count,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-    def set_all_suspended(self, suspended: bool, exceptions: frozenset[str] | None = None) -> None:
+    def set_all_suspended(
+        self, *, suspended: bool, exceptions: frozenset[str] | None = None
+    ) -> None:
         """Sets the suspended state for all commands, optionally excluding exceptions."""
 
         if suspended:
@@ -1040,7 +1044,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                 ", added",
                 added_count,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     @staticmethod
     def _binding_key(kb: keybindings.KeyBinding | None) -> tuple[str, int, int] | None:
@@ -1112,13 +1116,15 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             ")",
             "vvvvv",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         if not removed and not added and not transferred:
-            debug.print_message(debug.LEVEL_INFO, "  No grab changes", True)
+            debug.print_message(debug.LEVEL_INFO, "  No grab changes", timestamp=True)
         else:
             if removed:
-                debug.print_tokens(debug.LEVEL_INFO, ["  Removed (", len(removed), "):"], True)
+                debug.print_tokens(
+                    debug.LEVEL_INFO, ["  Removed (", len(removed), "):"], timestamp=True
+                )
                 for key in removed:
                     binding_str = self._format_binding_key(key)
                     cmd_name = old_key_to_cmd.get(key, "unknown")
@@ -1128,23 +1134,25 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                         ":",
                         cmd_name,
                     ]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if added:
-                debug.print_tokens(debug.LEVEL_INFO, ["  Added (", len(added), "):"], True)
+                debug.print_tokens(
+                    debug.LEVEL_INFO, ["  Added (", len(added), "):"], timestamp=True
+                )
                 for key in added:
                     binding_str = self._format_binding_key(key)
                     cmd_name = new_key_to_cmd.get(key, "unknown")
                     tokens = ["    ", binding_str, ":", cmd_name]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if transferred:
                 debug.print_tokens(
-                    debug.LEVEL_INFO, ["  Transferred (", len(transferred), "):"], True
+                    debug.LEVEL_INFO, ["  Transferred (", len(transferred), "):"], timestamp=True
                 )
                 for key in transferred:
                     binding_str = self._format_binding_key(key)
                     cmd_name = new_key_to_cmd.get(key, "unknown")
                     tokens = ["    ", binding_str, ":", cmd_name]
-                    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = [
             "^^^^^ COMMAND MANAGER: Diff completed in",
@@ -1157,7 +1165,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             len(transferred),
             "^^^^^\n",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
     def _get_binding_maps(self, commands: dict[str, KeyboardCommand]) -> _BindingMaps:
         """Returns active bindings and all command names by binding key."""
@@ -1194,7 +1202,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         tokens = ["COMMAND MANAGER: Setting active commands"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         old_maps = self._get_binding_maps(self._keyboard_commands)
 
@@ -1213,7 +1221,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         tokens = ["COMMAND MANAGER: Activating commands"]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         old_maps = self._get_binding_maps(self._keyboard_commands)
         self.apply_user_overrides()

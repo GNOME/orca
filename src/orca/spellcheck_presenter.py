@@ -93,7 +93,7 @@ class SpellCheckPresenter:
         "object:active-descendant-changed",
     )
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -109,7 +109,7 @@ class SpellCheckPresenter:
         self._state: _PresentationState = _PresentationState()
 
         msg = "SPELLCHECK PRESENTER: Registering D-Bus commands."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         controller = dbus_service.get_remote_controller()
         controller.register_decorated_module("SpellCheckPresenter", self)
 
@@ -125,7 +125,7 @@ class SpellCheckPresenter:
     def get_spell_error(self) -> bool:
         """Returns whether misspelled word should be spelled."""
 
-        return self._get_setting(SpellCheckSettings.KEY_SPELL_ERROR, True)
+        return self._get_setting(SpellCheckSettings.KEY_SPELL_ERROR, default=True)
 
     @dbus_service.setter
     def set_spell_error(self, value: bool) -> bool:
@@ -135,7 +135,7 @@ class SpellCheckPresenter:
             return True
 
         tokens = ["SPELLCHECK PRESENTER: Setting spell error to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpellCheckSettings.KEY_SPELL_ERROR, value
         )
@@ -153,7 +153,7 @@ class SpellCheckPresenter:
     def get_spell_suggestion(self) -> bool:
         """Returns whether the suggested correction should be spelled."""
 
-        return self._get_setting(SpellCheckSettings.KEY_SPELL_SUGGESTION, True)
+        return self._get_setting(SpellCheckSettings.KEY_SPELL_SUGGESTION, default=True)
 
     @dbus_service.setter
     def set_spell_suggestion(self, value: bool) -> bool:
@@ -163,7 +163,7 @@ class SpellCheckPresenter:
             return True
 
         tokens = ["SPELLCHECK PRESENTER: Setting spell suggestion to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpellCheckSettings.KEY_SPELL_SUGGESTION, value
         )
@@ -181,7 +181,7 @@ class SpellCheckPresenter:
     def get_present_context(self) -> bool:
         """Returns whether to present the context/surrounding sentence."""
 
-        return self._get_setting(SpellCheckSettings.KEY_PRESENT_CONTEXT, True)
+        return self._get_setting(SpellCheckSettings.KEY_PRESENT_CONTEXT, default=True)
 
     @dbus_service.setter
     def set_present_context(self, value: bool) -> bool:
@@ -191,7 +191,7 @@ class SpellCheckPresenter:
             return True
 
         tokens = ["SPELLCHECK PRESENTER: Setting present context to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, SpellCheckSettings.KEY_PRESENT_CONTEXT, value
         )
@@ -219,7 +219,7 @@ class SpellCheckPresenter:
 
         debug.print_message(debug.LEVEL_INFO, "\nvvvvv PROCESS SPELL CHECK EVENT vvvvv")
         tokens = ["SPELL CHECK PRESENTER: Event:", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXUtilities.is_ancestor(event.source, self._widgets.window, inclusive=True):
             debug.print_message(debug.LEVEL_INFO, "^^^^^ PROCESS SPELL CHECK EVENT ^^^^^\n")
@@ -242,17 +242,17 @@ class SpellCheckPresenter:
         """Activates spellcheck support."""
 
         tokens = ["SPELL CHECK PRESENTER: Attempting activation for", window]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         error_widget, suggestions_list, change_to_entry = self._find_spellcheck_widgets(window)
         if error_widget is None or suggestions_list is None:
             tokens = ["SPELL CHECK PRESENTER:", window, "is not spellcheck window"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         document = self._get_document_from_cursor_history(window)
         tokens = ["SPELL CHECK PRESENTER: Document:", document]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._widgets = _SpellCheckWidgets(
             window=window,
@@ -264,7 +264,7 @@ class SpellCheckPresenter:
         self._state.reset()
 
         msg = "SPELL CHECK PRESENTER: Registering event listeners"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         manager = event_manager.get_manager()
         for event_type in self._EVENT_TYPES:
             manager.register_event_observer(event_type, self._on_event)
@@ -279,11 +279,11 @@ class SpellCheckPresenter:
             focused = child
         if focused is not None:
             tokens = ["SPELL CHECK PRESENTER: Setting locus of focus to", focused]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().set_locus_of_focus(None, focused, notify_script=False)
 
         msg = "SPELL CHECK PRESENTER: Activation complete"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def deactivate(self) -> None:
@@ -293,7 +293,7 @@ class SpellCheckPresenter:
             return
 
         msg = "SPELL CHECK PRESENTER: Deregistering event listeners"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         event_manager.get_manager().deregister_event_observer(self._on_event)
 
         self._clear_state()
@@ -361,7 +361,7 @@ class SpellCheckPresenter:
             if attrs.get("fg-color") == "255,0,0":
                 word = AXText.get_substring(obj, start, end)
                 tokens = ["SPELL CHECK PRESENTER: Found red text:", word]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return word
             offset = max(end, offset + 1)
 
@@ -382,13 +382,13 @@ class SpellCheckPresenter:
 
         if self._widgets is None or AXObject.is_dead(self._widgets.window):
             msg = "SPELL CHECK PRESENTER: Window is gone; spellcheck complete"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         AXObject.clear_cache(self._widgets.suggestions_list)
         if not AXUtilities.is_sensitive(self._widgets.suggestions_list):
             msg = "SPELL CHECK PRESENTER: Suggestions list is insensitive; spellcheck complete"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         return False
@@ -409,35 +409,35 @@ class SpellCheckPresenter:
             "SPELL CHECK PRESENTER: Handling change-to entry sensitive change for",
             event.source,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._widgets is None or event.source != self._widgets.change_to_entry:
             tokens = ["SPELL CHECK PRESENTER:", event.source, "is not the change-to entry"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         msg = "SPELL CHECK PRESENTER: Change-to entry sensitivity changed. Checking for completion."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return self._present_completion_message()
 
     def _handle_name_changed(self, event: Atspi.Event) -> bool:
         """Handles name-changed events that might indicate a new misspelled word."""
 
         tokens = ["SPELL CHECK PRESENTER: Handling name change for", event.source]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._widgets is None:
             msg = "SPELL CHECK PRESENTER: Spellcheck is not active."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not AXUtilities.is_ancestor(event.source, self._widgets.window, inclusive=True):
             tokens = ["SPELL CHECK PRESENTER:", event.source, "is not in the spellcheck window"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         msg = "SPELL CHECK PRESENTER: Name changed in spellcheck window; checking for error change"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return self._check_and_present_if_error_changed()
 
     def _handle_suggestions_list_change(self, event: Atspi.Event) -> bool:
@@ -449,11 +449,11 @@ class SpellCheckPresenter:
             "Event type:",
             event.type,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self._widgets is None or event.source != self._widgets.suggestions_list:
             tokens = ["SPELL CHECK PRESENTER:", event.source, "is not the suggestions list"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         items = AXUtilities.get_selected_children(event.source)
@@ -463,7 +463,7 @@ class SpellCheckPresenter:
             if selected_item is not None:
                 assert self._script is not None
                 msg = "SPELL CHECK PRESENTER: List is focused; presenting selected suggestion"
-                debug.print_message(debug.LEVEL_INFO, msg, True)
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 # If focus is newly entering the list, clear last_presented_suggestion
                 # so we announce the item even if it was presented during error details.
                 current_focus = focus_manager.get_manager().get_locus_of_focus()
@@ -483,11 +483,11 @@ class SpellCheckPresenter:
                 "SPELL CHECK PRESENTER: Selection unchanged since last presentation:",
                 selected_item,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         msg = "SPELL CHECK PRESENTER: List is not focused; checking for error change"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         # If we have no document, reset last error text to force presentation.
         if self._widgets.document is None:
@@ -506,12 +506,12 @@ class SpellCheckPresenter:
                 reason,
                 "; not checking for error change",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if self._is_complete():
             msg = "SPELL CHECK PRESENTER: Spellcheck is complete; presenting completion"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return self._present_completion_message()
 
         # Check full error widget text first - if it changed, we have a new error
@@ -522,7 +522,7 @@ class SpellCheckPresenter:
         current_word = self._get_misspelled_word(error_widget_text)
         if not current_word:
             msg = "SPELL CHECK PRESENTER: No current error word"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         # Multi-word content in non-editable widget is not a misspelled word (may be completion msg)
@@ -543,15 +543,15 @@ class SpellCheckPresenter:
             "context_changed=",
             context_changed,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not error_text_changed and not context_changed:
             msg = "SPELL CHECK PRESENTER: Error text and context unchanged; not presenting"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = "SPELL CHECK PRESENTER: Error changed; presenting"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._state.last_presented_suggestion = None
         self._present_error_details(current_word, error_text)
         self._state.error_widget_text = error_widget_text
@@ -562,16 +562,16 @@ class SpellCheckPresenter:
         """Handles window activation."""
 
         tokens = ["SPELL CHECK PRESENTER: Handling window:activate for", event.source]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not (self.is_spell_check_window(event.source) or self.activate(event.source)):
             msg = "SPELL CHECK PRESENTER: Not a spellcheck window. Deactivating."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.deactivate()
             return False
 
         msg = "SPELL CHECK PRESENTER: Window activated; checking for error to present"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._state.error_widget_text = ""  # Reset to force presentation
         self._state.context_line = ("", -1, -1)
         self._check_and_present_if_error_changed()
@@ -580,7 +580,7 @@ class SpellCheckPresenter:
             focus_manager.get_manager().set_locus_of_focus(
                 None,
                 self._widgets.change_to_entry,
-                False,
+                notify_script=False,
             )
             self._script.update_braille(self._widgets.change_to_entry)
         return True
@@ -604,7 +604,7 @@ class SpellCheckPresenter:
 
         if error_text and word in error_text and len(error_text.split()) > 1:
             tokens: list[str | int] = ["SPELL CHECK PRESENTER: Using error widget text as context"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return error_text
 
         if self._widgets.document is None:
@@ -612,7 +612,7 @@ class SpellCheckPresenter:
 
         string, start, end = AXText.get_line_at_offset(self._widgets.document)
         tokens = ["SPELL CHECK PRESENTER: Line at offset", start, "-", end, ":", string]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not string or word not in string:
             return ""
@@ -634,7 +634,7 @@ class SpellCheckPresenter:
 
         if self._state.completion_announced:
             msg = "SPELL CHECK PRESENTER: Completion already announced"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         if self._script is None:
@@ -653,6 +653,7 @@ class SpellCheckPresenter:
 
     def present_error_details(
         self,
+        *,
         detailed: bool = False,
         script: default.Script | None = None,
     ) -> bool:
@@ -664,13 +665,13 @@ class SpellCheckPresenter:
         return self._present_error_details(detailed=detailed)
 
     def _present_error_details(
-        self, word: str = "", error_text: str = "", detailed: bool = False
+        self, word: str = "", error_text: str = "", *, detailed: bool = False
     ) -> bool:
         """Presents the error, reusing the text and word if we just checked for a change."""
 
         if self._is_complete():
             msg = "SPELL CHECK PRESENTER: Not presenting error details: spellcheck is complete"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if self._widgets is None or self._script is None:
@@ -683,7 +684,7 @@ class SpellCheckPresenter:
             )
         if not word:
             msg = "SPELL CHECK PRESENTER: Not presenting mistake: misspelled word not found"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         msg = messages.MISSPELLED_WORD % word
@@ -691,21 +692,21 @@ class SpellCheckPresenter:
         if detailed or self.get_spell_error():
             presentation_manager.get_manager().spell_item(word)
 
-        self._present_suggestion(detailed)
+        self._present_suggestion(detailed=detailed)
         if detailed or self.get_present_context():
             self._present_context(word, error_text)
         return True
 
-    def _present_suggestion(self, detailed: bool = False) -> bool:
+    def _present_suggestion(self, *, detailed: bool = False) -> bool:
         """Presents the suggested correction."""
 
         if self._widgets is None:
             msg = "SPELL CHECK PRESENTER: Not presenting suggestion: spellcheck is not active"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not self._widgets.change_to_entry:
-            return self._present_suggestion_list_item(detailed, include_label=True)
+            return self._present_suggestion_list_item(detailed=detailed, include_label=True)
 
         if self._script is None:
             return False
@@ -727,6 +728,7 @@ class SpellCheckPresenter:
 
     def _present_suggestion_list_item(
         self,
+        *,
         detailed: bool = False,
         include_label: bool = False,
     ) -> bool:
@@ -734,7 +736,7 @@ class SpellCheckPresenter:
 
         if self._widgets is None:
             msg = "SPELL CHECK PRESENTER: Not presenting suggested item: spellcheck is not active"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if self._script is None:
@@ -898,7 +900,7 @@ class SpellCheckPresenter:
             "Change-to entry:",
             change_to_entry,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return error_widget, suggestions_list, change_to_entry
 
 

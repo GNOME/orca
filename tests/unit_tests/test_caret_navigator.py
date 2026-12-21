@@ -425,11 +425,11 @@ class TestCaretNavigator:
             essential_modules["orca.command_manager"].get_manager.return_value = mock_cmd_mgr
             test_context.patch_object(navigator, "_is_active_script", return_value=True)
             navigator._suspended = False
-            navigator.suspend_commands(mock_script, True, "test reason")
+            navigator.suspend_commands(mock_script, suspended=True, reason="test reason")
             assert navigator._suspended == expected_result
             assert mock_cmd_mgr.set_group_suspended.call_args_list == [
-                call("Caret navigation", True),
-                call("caret-selection", True),
+                call("Caret navigation", suspended=True),
+                call("caret-selection", suspended=True),
             ]
 
         elif test_method == "toggle_enabled":
@@ -443,8 +443,8 @@ class TestCaretNavigator:
             result = navigator.toggle_enabled(mock_script, mock_event)
             assert result == expected_result
             assert mock_cmd_mgr.set_group_enabled.call_args_list == [
-                call("Caret navigation", False),
-                call("caret-selection", False),
+                call("Caret navigation", enabled=False),
+                call("caret-selection", enabled=False),
             ]
 
     @pytest.mark.parametrize("selection_enabled", [False, True])
@@ -853,7 +853,7 @@ class TestCaretNavigator:
         assert navigator._move_to_next_line(
             mock_script,
             mock_event,
-            False,
+            notify_user=False,
             caret_set_reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
         mock_script.utilities.set_caret_position.assert_called_once_with(
@@ -1014,8 +1014,8 @@ class TestCaretNavigator:
         result = navigator.set_is_enabled(True)
         assert result is True
         assert mock_cmd_mgr.set_group_enabled.call_args_list == [
-            call("Caret navigation", True),
-            call("caret-selection", False),
+            call("Caret navigation", enabled=True),
+            call("caret-selection", enabled=False),
         ]
 
     def test_set_is_enabled_no_active_script(self, test_context: OrcaTestContext) -> None:
@@ -1037,8 +1037,8 @@ class TestCaretNavigator:
         result = navigator.set_is_enabled(True)
         assert result is True
         assert mock_cmd_mgr.set_group_enabled.call_args_list == [
-            call("Caret navigation", True),
-            call("caret-selection", False),
+            call("Caret navigation", enabled=True),
+            call("caret-selection", enabled=False),
         ]
 
     def test_set_selection_enabled_updates_setting_and_command_group(
@@ -1056,10 +1056,10 @@ class TestCaretNavigator:
         navigator = CaretNavigator()
         assert navigator.set_selection_enabled(True) is True
         assert navigator.get_selection_enabled() is True
-        mock_cmd_mgr.set_group_enabled.assert_called_once_with("caret-selection", True)
+        mock_cmd_mgr.set_group_enabled.assert_called_once_with("caret-selection", enabled=True)
         assert navigator.set_selection_enabled(False) is True
         assert navigator.get_selection_enabled() is False
-        mock_cmd_mgr.set_group_enabled.assert_called_with("caret-selection", False)
+        mock_cmd_mgr.set_group_enabled.assert_called_with("caret-selection", enabled=False)
 
     def test_set_enabled_for_script(self, test_context: OrcaTestContext) -> None:
         """Test set_enabled_for_script updates script-specific state and calls set_is_enabled."""
@@ -1079,11 +1079,11 @@ class TestCaretNavigator:
         navigator = CaretNavigator()
         test_context.patch_object(navigator, "_is_active_script", return_value=True)
 
-        navigator.set_enabled_for_script(mock_script, True)
+        navigator.set_enabled_for_script(mock_script, enabled=True)
         assert navigator._enabled_for_script[mock_script] is True
         assert mock_cmd_mgr.set_group_enabled.call_args_list == [
-            call("Caret navigation", False),
-            call("caret-selection", False),
+            call("Caret navigation", enabled=False),
+            call("caret-selection", enabled=False),
         ]
 
     def test_set_enabled_for_script_inactive_script(self, test_context: OrcaTestContext) -> None:
@@ -1098,7 +1098,7 @@ class TestCaretNavigator:
         navigator = CaretNavigator()
         test_context.patch_object(navigator, "_is_active_script", return_value=False)
 
-        navigator.set_enabled_for_script(mock_script, True)
+        navigator.set_enabled_for_script(mock_script, enabled=True)
         assert navigator._enabled_for_script[mock_script] is True
         mock_cmd_mgr.set_group_enabled.assert_not_called()
 
@@ -1125,11 +1125,11 @@ class TestCaretNavigator:
         navigator = CaretNavigator()
         test_context.patch_object(navigator, "_is_active_script", return_value=True)
 
-        navigator.set_enabled_for_script(mock_script, True)
+        navigator.set_enabled_for_script(mock_script, enabled=True)
         assert navigator._enabled_for_script[mock_script] is True
         assert mock_cmd_mgr.set_group_enabled.call_args_list == [
-            call("Caret navigation", True),
-            call("caret-selection", False),
+            call("Caret navigation", enabled=True),
+            call("caret-selection", enabled=False),
         ]
 
     def test_select_next_line_selects_unterminated_final_line(
@@ -1178,7 +1178,7 @@ class TestCaretNavigator:
         next_line.assert_called_once_with(
             mock_script,
             mock_event,
-            False,
+            notify_user=False,
             caret_set_reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
         end_of_line.assert_not_called()
@@ -1237,7 +1237,7 @@ class TestCaretNavigator:
         next_line.assert_called_once_with(
             mock_script,
             mock_event,
-            False,
+            notify_user=False,
             caret_set_reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
         end_of_line.assert_not_called()
@@ -1307,78 +1307,10 @@ class TestCaretNavigator:
         next_line.assert_called_once_with(
             mock_script,
             mock_event,
-            False,
+            notify_user=False,
             caret_set_reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
         end_of_line.assert_not_called()
-
-    def test_selection_across_objects_uses_document_interface(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test selection across objects uses the document interface."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXUtilities, CaretNavigator, text_selection_manager
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock()
-        old_obj = test_context.Mock()
-        new_obj = test_context.Mock()
-        document = test_context.Mock()
-        selection_manager = text_selection_manager.get_manager()
-        manager.resolve_caret_position.side_effect = [
-            (None, old_obj, 10),
-            (None, new_obj, 5),
-        ]
-        mock_script.utilities.active_document.return_value = document
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            return_value=("selection", 0, 10),
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "get_document_text_selection_endpoints",
-            return_value=((old_obj, 2), (old_obj, 10)),
-        )
-        set_selected_text = test_context.patch_object(AXUtilities, "set_selected_text")
-        test_context.patch_object(
-            AXUtilities,
-            "get_text_selection_endpoint_for_reading_position",
-            side_effect=lambda obj, offset, *, after_embedded_object: (obj, offset),
-        )
-        set_document_selection = test_context.patch_object(
-            AXUtilities,
-            "set_document_text_selection_endpoints",
-            return_value=True,
-        )
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                mock_event,
-                False,
-                move,
-                selection_forward=True,
-            )
-            is True
-        )
-
-        set_document_selection.assert_called_once_with(
-            document,
-            old_obj,
-            2,
-            new_obj,
-            5,
-        )
-        set_selected_text.assert_not_called()
-        command = selection_manager.get_current_selection_command()
-        assert command is not None
-        assert command.get_objects() == (new_obj,)
-        assert not command.should_notify_user()
 
     def test_selection_through_embedded_object_ends_after_its_character(
         self,
@@ -1428,8 +1360,8 @@ class TestCaretNavigator:
             navigator._select_with_command(
                 mock_script,
                 mock_event,
-                False,
-                move,
+                notify_user=False,
+                command=move,
                 selection_forward=True,
             )
             is True
@@ -1510,14 +1442,14 @@ class TestCaretNavigator:
             navigator._select_with_command(
                 mock_script,
                 mock_event,
-                False,
-                move,
+                notify_user=False,
+                command=move,
                 selection_forward=True,
             )
             is True
         )
 
-        move.assert_called_once_with(mock_script, mock_event, False)
+        move.assert_called_once_with(mock_script, mock_event, notify_user=False)
         set_document_selection.assert_called_once_with(
             document,
             heading,
@@ -1533,295 +1465,6 @@ class TestCaretNavigator:
         assert command is not None
         assert command.get_objects() == (paragraph,)
         assert not command.should_notify_user()
-
-    def test_select_next_character_keeps_end_as_anchor_for_backward_selection(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test selecting right in a backward selection keeps its end as the anchor."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXUtilities, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock()
-        obj = test_context.Mock()
-        document = test_context.Mock()
-        manager.resolve_caret_position.side_effect = [
-            (None, obj, 3),
-            (None, obj, 4),
-        ]
-        mock_script.utilities.active_document.return_value = document
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            return_value=("selected", 3, 10),
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "get_document_text_selection_endpoints",
-            return_value=((obj, 3), (obj, 10)),
-        )
-        set_selected_text = test_context.patch_object(AXUtilities, "set_selected_text")
-        test_context.patch_object(
-            AXUtilities,
-            "get_text_selection_endpoint_for_reading_position",
-            side_effect=lambda obj, offset, *, after_embedded_object: (obj, offset),
-        )
-        set_document_selection = test_context.patch_object(
-            AXUtilities,
-            "set_document_text_selection_endpoints",
-            return_value=True,
-        )
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                mock_event,
-                False,
-                move,
-                selection_forward=True,
-            )
-            is True
-        )
-
-        set_document_selection.assert_called_once_with(
-            document,
-            obj,
-            10,
-            obj,
-            4,
-        )
-        set_selected_text.assert_not_called()
-
-    def test_selecting_backward_unselects_text_after_new_position(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test selecting backward keeps text before the new position selected."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import (
-            AXText,
-            AXUtilities,
-            CaretNavigator,
-        )
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        page1 = test_context.Mock()
-        page2 = test_context.Mock()
-        document = test_context.Mock()
-        manager.resolve_caret_position.side_effect = [
-            (None, page2, 51),
-            (None, page2, 31),
-        ]
-        mock_script.utilities.active_document.return_value = document
-        test_context.patch_object(
-            AXUtilities,
-            "get_text_selection_endpoint_for_reading_position",
-            side_effect=lambda obj, offset, *, after_embedded_object: (obj, offset),
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            return_value=("More pages!\nHere's a new page.\nI really like pages.", 0, 52),
-        )
-        set_document_selection = test_context.patch_object(
-            AXUtilities,
-            "set_document_text_selection_endpoints",
-            return_value=False,
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "get_document_text_selection_endpoints",
-            return_value=((page1, 0), (page2, 50)),
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "get_selection_anchor_offset",
-            return_value=51,
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "text_selection_positions_are_equivalent",
-            side_effect=[False, True],
-        )
-        test_context.patch_object(AXText, "get_character_count", return_value=51)
-        set_selected_text = test_context.patch_object(
-            AXUtilities,
-            "set_selected_text",
-            return_value=True,
-        )
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                None,
-                False,
-                move,
-                selection_forward=False,
-            )
-            is True
-        )
-
-        set_document_selection.assert_called_once_with(document, page1, 0, page2, 31)
-        set_selected_text.assert_called_once_with(page2, 0, 31)
-
-    def test_selecting_backward_into_object_selects_through_its_end(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test selecting backward into an object selects through its end."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXText, AXUtilities, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        old_obj = test_context.Mock()
-        new_obj = test_context.Mock()
-        manager.resolve_caret_position.side_effect = [
-            (None, old_obj, 0),
-            (None, new_obj, 12),
-        ]
-        mock_script.utilities.active_document.return_value = test_context.Mock()
-        old_selection = ("Old", 0, 3)
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            side_effect=[
-                old_selection,
-                ("", 0, 0),
-                old_selection,
-                old_selection,
-                ("trailing", 12, 20),
-            ],
-        )
-        set_selected_text = test_context.patch_object(
-            AXUtilities,
-            "set_selected_text",
-            return_value=True,
-        )
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                None,
-                False,
-                move,
-                selection_forward=False,
-            )
-            is True
-        )
-
-        set_selected_text.assert_called_once_with(new_obj, 12, 20)
-
-    def test_selecting_backward_into_selected_object_ends_at_new_position(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test backward selection in the destination ends at the new position."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXUtilities, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        old_obj = test_context.Mock()
-        new_obj = test_context.Mock()
-        manager.resolve_caret_position.side_effect = [
-            (None, old_obj, 0),
-            (None, new_obj, 81),
-        ]
-        mock_script.utilities.active_document.return_value = test_context.Mock()
-        empty_selection = ("", 0, 0)
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            side_effect=[
-                empty_selection,
-                ("whole first page", 0, 89),
-                empty_selection,
-                empty_selection,
-                ("remaining", 0, 81),
-            ],
-        )
-        set_selected_text = test_context.patch_object(
-            AXUtilities,
-            "set_selected_text",
-            return_value=True,
-        )
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                None,
-                False,
-                move,
-                selection_forward=False,
-            )
-            is True
-        )
-
-        set_selected_text.assert_called_once_with(new_obj, 0, 81)
-
-    def test_selecting_forward_into_selected_object_starts_at_new_position(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test forward selection in the destination starts at the new position."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXText, AXUtilities, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        old_obj = test_context.Mock()
-        new_obj = test_context.Mock()
-        manager.resolve_caret_position.side_effect = [
-            (None, old_obj, 20),
-            (None, new_obj, 8),
-        ]
-        mock_script.utilities.active_document.return_value = test_context.Mock()
-        empty_selection = ("", 0, 0)
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            side_effect=[
-                empty_selection,
-                ("whole second page", 0, 20),
-                empty_selection,
-                empty_selection,
-                ("remaining", 8, 20),
-            ],
-        )
-        set_selected_text = test_context.patch_object(
-            AXUtilities,
-            "set_selected_text",
-            return_value=True,
-        )
-        test_context.patch_object(AXText, "get_character_count", return_value=20)
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                None,
-                False,
-                move,
-                selection_forward=True,
-            )
-            is True
-        )
-
-        set_selected_text.assert_called_once_with(new_obj, 8, 20)
 
     def test_selection_preserves_anchor_when_reported_range_omits_newline(
         self,
@@ -1859,13 +1502,13 @@ class TestCaretNavigator:
             navigator._select_with_command(
                 mock_script,
                 mock_event,
-                False,
-                move,
+                notify_user=False,
+                command=move,
                 selection_forward=True,
             )
             is True
         )
-        move.assert_called_once_with(mock_script, mock_event, False)
+        move.assert_called_once_with(mock_script, mock_event, notify_user=False)
         set_selected_text.assert_called_once_with(mock_obj, 0, 26)
 
     def test_select_previous_line_unselects_only_final_line(
@@ -1912,7 +1555,7 @@ class TestCaretNavigator:
         previous_line.assert_called_once_with(
             mock_script,
             mock_event,
-            False,
+            notify_user=False,
             caret_set_reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
         start_of_line.assert_not_called()

@@ -218,7 +218,7 @@ class KeyBinding:
 
         if self._grab_ids:
             tokens = ["KEYBINDINGS:", self, "already has grabs."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         manager = ax_device_manager.get_manager()
@@ -239,7 +239,7 @@ class KeyBinding:
                     "modifiers=",
                     kd.modifiers,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
             self._grab_ids.append(grab_id)
 

@@ -59,6 +59,7 @@ if TYPE_CHECKING:
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
+    from .command import NavigationCommand
     from .scripts import default
 
 
@@ -77,7 +78,7 @@ class MathNavigator(Extension):
 
     @staticmethod
     def navigation_command(
-        func: Callable[[MathNavigator, default.Script, bool], bool],
+        func: NavigationCommand[MathNavigator, bool],
     ) -> Callable[..., bool]:
         """Decorator that logs the command, then dispatches to it."""
 
@@ -86,6 +87,7 @@ class MathNavigator(Extension):
             self: MathNavigator,
             script: default.Script,
             event: input_event.InputEvent | None = None,
+            *,
             notify_user: bool = True,
         ) -> bool:
             tokens = [
@@ -98,8 +100,8 @@ class MathNavigator(Extension):
                 "\nnotify_user:",
                 notify_user,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
-            return func(self, script, notify_user)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            return func(self, script, notify_user=notify_user)
 
         return wrapper
 
@@ -122,16 +124,16 @@ class MathNavigator(Extension):
                 self.module_name,
                 "MathCAT not available. Skipping command setup.",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         manager = command_manager.get_manager()
         for command in math_navigator_command_definitions.get_commands(self):
             manager.add_command(command)
-        manager.set_group_suspended(self.GROUP_LABEL, True)
+        manager.set_group_suspended(self.GROUP_LABEL, suspended=True)
 
         tokens = ["EXTENSION:", self.module_name, "Commands set up."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _is_active_script(self, script: default.Script) -> bool:
         active_script = script_manager.get_manager().get_active_script()
@@ -139,12 +141,13 @@ class MathNavigator(Extension):
             return True
 
         tokens = ["MATH NAVIGATOR:", script, "is not the active script", active_script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def suspend_commands(
         self,
         script: default.Script,
+        *,
         suspended: bool,
         reason: str = "",
     ) -> None:
@@ -156,12 +159,12 @@ class MathNavigator(Extension):
         tokens = ["MATH NAVIGATOR: Commands suspended:", suspended]
         if reason:
             tokens += [":", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         self._suspended = suspended
         command_manager.get_manager().set_group_suspended(
             guilabels.KB_GROUP_MATH_NAVIGATION,
-            suspended,
+            suspended=suspended,
         )
 
     def enter_math_mode(self, obj: Atspi.Accessible) -> bool:
@@ -183,7 +186,7 @@ class MathNavigator(Extension):
             speech = libmathcat_py.GetSpokenText()
         except OSError as err:
             tokens = ["MATH NAVIGATOR: GetSpokenText failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             speech = ""
 
         self._present(speech)
@@ -191,7 +194,7 @@ class MathNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def enter_math_mode_command(self, script: default.Script, notify_user: bool = True) -> bool:
+    def enter_math_mode_command(self, script: default.Script, *, notify_user: bool = True) -> bool:
         """Enters math navigation mode if the current focus is on math."""
 
         obj = focus_manager.get_manager().get_locus_of_focus()
@@ -207,7 +210,7 @@ class MathNavigator(Extension):
 
     @dbus_service.command
     @navigation_command
-    def exit_math_mode(self, script: default.Script, notify_user: bool = True) -> bool:
+    def exit_math_mode(self, script: default.Script, *, notify_user: bool = True) -> bool:
         """Exits math navigation mode."""
 
         if not self._active:
@@ -228,6 +231,7 @@ class MathNavigator(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Copies the current math navigation node to the clipboard."""
@@ -240,7 +244,7 @@ class MathNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self._active:
             return False
@@ -258,19 +262,21 @@ class MathNavigator(Extension):
         mathcat_command: str,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Executes a MathCAT navigation command. Use get_supported_commands for valid values."""
 
         if script is None:
             return False
-        return self._execute_command(mathcat_command, script, event, notify_user)
+        return self._execute_command(mathcat_command, script, event, notify_user=notify_user)
 
     def _execute_command(
         self,
         mathcat_command: str,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Executes a MathCAT navigation command and presents the result."""
@@ -285,7 +291,7 @@ class MathNavigator(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not self._active:
             return False
@@ -322,7 +328,7 @@ class MathNavigator(Extension):
             libmathcat_py.SetMathML(mathml)
         except OSError as err:
             tokens = ["MATH NAVIGATOR: SetMathML failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         self._math_object = math_root
@@ -336,7 +342,7 @@ class MathNavigator(Extension):
         )
 
         msg = "MATH NAVIGATOR: Entered math navigation."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def reset(self, script: default.Script) -> None:
@@ -352,7 +358,7 @@ class MathNavigator(Extension):
             script.utilities.set_caret_position(math_obj, 0, reason=CaretSetReason.MATH_NAVIGATION)
 
         msg = "MATH NAVIGATOR: Exited math navigation."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def _get_nav_location(self) -> tuple[str, int]:
         """Returns the current navigation location as (id, offset)."""
@@ -369,11 +375,11 @@ class MathNavigator(Extension):
             speech = libmathcat_py.DoNavigateCommand(command)
         except OSError as err:
             tokens = ["MATH NAVIGATOR: DoNavigateCommand(", command, ") failed:", err]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 
         tokens = ["MATH NAVIGATOR:", command, "->", speech]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return speech
 
     _MOVEMENT_COMMANDS = frozenset(

@@ -140,7 +140,7 @@ class EventManager:
     )
 
     def __init__(self) -> None:
-        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Initializing", True)
+        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Initializing", timestamp=True)
         self._script_event_type_counts: dict[str, int] = {}
         # (callback, app) -> (AT-SPI listener, registered event types). None means all apps.
         # AT-SPI deregisters by listener and event type, so each scope needs its own listener.
@@ -163,7 +163,7 @@ class EventManager:
         self._latest_event: dict[tuple[str, int], int] = {}
         self._deactivated_windows: set[Atspi.Accessible] = set()
         dbus_service.get_remote_controller().register_decorated_module("EventManager", self)
-        debug.print_message(debug.LEVEL_INFO, "Event manager initialized", True)
+        debug.print_message(debug.LEVEL_INFO, "Event manager initialized", timestamp=True)
 
     def is_idle(self) -> bool:
         """Returns True if the object-event queue is empty and nothing is queued to process."""
@@ -185,22 +185,30 @@ class EventManager:
     def activate(self) -> None:
         """Called when this event manager is activated."""
 
-        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Activating", True, True)
+        debug.print_message(
+            debug.LEVEL_INFO, "EVENT MANAGER: Activating", timestamp=True, stack=True
+        )
         if self._active:
-            debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Already activated", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "EVENT MANAGER: Already activated", timestamp=True
+            )
             return
 
         input_event_manager.get_manager().start_key_watcher()
         orca_modifier_manager.get_manager().add_grabs_for_orca_modifiers()
         self._active = True
-        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Activated", True)
+        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Activated", timestamp=True)
 
     def deactivate(self) -> None:
         """Called when this event manager is deactivated."""
 
-        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Deactivating", True, True)
+        debug.print_message(
+            debug.LEVEL_INFO, "EVENT MANAGER: Deactivating", timestamp=True, stack=True
+        )
         if not self._active:
-            debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Already deactivated", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "EVENT MANAGER: Already deactivated", timestamp=True
+            )
             return
 
         input_event_manager.get_manager().stop_key_watcher()
@@ -213,10 +221,11 @@ class EventManager:
         self._script_event_type_counts = {}
         for callback, app in tuple(self._event_observers):
             self.deregister_event_observer(callback, app=app)
-        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Deactivated", True)
+        debug.print_message(debug.LEVEL_INFO, "EVENT MANAGER: Deactivated", timestamp=True)
 
     def pause_queuing(
         self,
+        *,
         pause: bool = True,
         clear_queue: bool = False,
         reason: str = "",
@@ -231,7 +240,7 @@ class EventManager:
             ".",
             reason,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._paused = pause
         if clear_queue:
             with self._gidle_lock:
@@ -239,7 +248,7 @@ class EventManager:
                 self._pending_events.clear()
                 self._latest_event = {}
                 self._deactivated_windows.clear()
-        input_event_manager.get_manager().pause_key_watcher(pause, reason)
+        input_event_manager.get_manager().pause_key_watcher(pause=pause, reason=reason)
 
     def _get_text_changed_priority(self, event: Atspi.Event) -> EventPriority:
         """Returns the priority of a text-changed event, which is higher for live regions."""
@@ -301,7 +310,7 @@ class EventManager:
             priority = EventPriority.NORMAL
 
         tokens = ["EVENT MANAGER:", event, "has priority level:", priority.name]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return priority
 
     # pylint: disable-next=too-many-return-statements
@@ -324,7 +333,7 @@ class EventManager:
                     latest,
                     ")",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
             # Let the window event handle deactivation. Reactivation can render it obsolete.
@@ -354,7 +363,7 @@ class EventManager:
                 event.source, lambda obj: obj in self._deactivated_windows
             ):
                 tokens = ["EVENT MANAGER: Ignoring", event, "because its window lost activation"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
         def is_same(x: Atspi.Event) -> bool:
@@ -390,7 +399,7 @@ class EventManager:
                 events = list(reversed(self._event_queue.queue))
             except queue.Empty as error:
                 tokens = ["EVENT MANAGER: Exception in _is_obsolete:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 events = []
 
         for _priority, _counter, e, _script in events:
@@ -398,7 +407,7 @@ class EventManager:
                 return False
             if is_same(e):
                 tokens = ["EVENT MANAGER:", event, "obsoleted by", e, "more recent duplicate"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             if obsoletes_if_same_type_in_sibling(e):
                 tokens = [
@@ -408,7 +417,7 @@ class EventManager:
                     e,
                     "more recent event of same type from sibling",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             if obsoletes_window_event(e):
                 tokens = [
@@ -418,7 +427,7 @@ class EventManager:
                     e,
                     "more recent window (de)activation event",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
         return False
@@ -432,7 +441,7 @@ class EventManager:
         # is used and something else has claimed focus.
         if AXUtilities.is_window(event.source, role) and "focused" in event_type:
             tokens = ["EVENT MANAGER: Ignoring", event_type, "based on type and role"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if AXUtilities.is_frame(event.source, role):
@@ -441,7 +450,7 @@ class EventManager:
             prefix = "Ignoring" if ignore else "Not ignoring"
             reason = "application" if ignore else "role"
             tokens = ["EVENT MANAGER:", prefix, event_type, "based on", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ignore
 
         # Events from the text role are typically something we want to handle.
@@ -449,18 +458,18 @@ class EventManager:
         if AXUtilities.is_text(event.source, role):
             if event_type.startswith("object:text-changed:insert") and event.detail2 > 5000:
                 tokens = ["EVENT_MANAGER: Ignoring", event_type, "due to size of inserted text"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             if not event_type.startswith("object:text-caret-moved"):
                 tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to role"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
         if AXUtilities.is_notification(event.source, role) or AXUtilities.is_alert(
             event.source, role
         ):
             tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to role"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         return None
@@ -483,13 +492,13 @@ class EventManager:
                 reason,
                 "being locus of focus",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         source_states = AXObject.get_state_set(event.source)
         if AXUtilities.is_selected(event.source, source_states):
             tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to source being selected"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         # We see an unbelievable number of active-descendant-changed and selection changed
@@ -502,7 +511,7 @@ class EventManager:
                 event_type.startswith("object:state-changed:focused") and event.detail1
             ):
                 tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to source being focused"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
         if event_type.startswith("object:text-changed:insert") and AXUtilities.has_live_region_role(
@@ -515,7 +524,7 @@ class EventManager:
                     event_type,
                     "due to source being live region",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
         return None
@@ -544,12 +553,12 @@ class EventManager:
                 event_type,
                 "due to multiple instances in short time",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if AXUtilities.is_mutter_x11_frames(app):
             tokens = ["EVENT MANAGER: Ignoring", event_type, "based on application"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return None
@@ -572,11 +581,11 @@ class EventManager:
         child = event.any_data
         if child is None or AXObject.is_dead(child):
             tokens = ["EVENT_MANAGER: Ignoring", event_type, "due to null/dead event.any_data"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
         if AXUtilities.is_menu_related(child) or AXUtilities.is_image(child):
             tokens = ["EVENT_MANAGER: Ignoring", event_type, "due to role of event.any_data"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         script = script_manager.get_manager().get_active_script()
@@ -585,7 +594,7 @@ class EventManager:
                 "there is no active script" if script is None else "event is not from active app"
             )
             tokens = ["EVENT MANAGER: Ignoring", event_type, "because", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return None
@@ -601,13 +610,13 @@ class EventManager:
         if "name" in event_type:
             if role in EventManager._IGNORE_NAME_CHANGE_ROLES:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "due to role of unfocused source"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             return False
         if "value" in event_type:
             if role in [Atspi.Role.SPLIT_PANE, Atspi.Role.SCROLL_BAR]:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "due to role of unfocused source"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             return False
 
@@ -624,7 +633,7 @@ class EventManager:
         if event_type.endswith("system"):
             if role in EventManager._IGNORE_SYSTEM_CHANGE_ROLES:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "based on role"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
         return EventManager._ignore_state_changed_subtype(event, event_type, role)
@@ -656,7 +665,7 @@ class EventManager:
             return None
 
         tokens = ["EVENT MANAGER: Ignoring", event_type, "due to", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     @staticmethod
@@ -672,14 +681,14 @@ class EventManager:
                     event_type,
                     "due to null/invalid event.any_data",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             return False
 
         if event_type.startswith("object:selection-changed"):
             if AXObject.is_dead(event.source, AXUtilities.get_application(event.source)):
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "from dead source"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             return False
 
@@ -697,18 +706,18 @@ class EventManager:
         if event_type.startswith("object:text-caret-moved"):
             if role == Atspi.Role.LABEL:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "due to role of unfocused source"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             return False
 
         if event_type.startswith("object:text-changed"):
             if "insert" in event_type and event.detail2 > 1000:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "due to inserted text size"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             if event_type.endswith("system") and AXUtilities.is_selectable(focus):
                 tokens = ["EVENT MANAGER: Ignoring because", event_type, "is suspected spam"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
             return False
 
@@ -719,7 +728,7 @@ class EventManager:
 
         debug.print_message(debug.LEVEL_INFO, "")
         tokens = ["EVENT MANAGER:", event]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         event_type = event.type
         if event_type.startswith("window"):
@@ -730,7 +739,7 @@ class EventManager:
 
         if not self._active or self._paused:
             msg = "EVENT MANAGER: Ignoring because manager is not active or queueing is paused"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         role = AXObject.get_role(event.source)
@@ -758,6 +767,7 @@ class EventManager:
     def _queue_println(
         self,
         event: input_event.InputEvent | Atspi.Event,
+        *,
         is_enqueue: bool = True,
     ) -> None:
         """Convenience method to output queue-related debugging info."""
@@ -777,7 +787,7 @@ class EventManager:
             tokens[0:0] = ["EVENT MANAGER: Queueing"]
         else:
             tokens[0:0] = ["EVENT MANAGER: Dequeueing"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def _enqueue_object_event(self, e: Atspi.Event) -> None:
         """Callback for Atspi object events."""
@@ -807,11 +817,11 @@ class EventManager:
         self._queue_println(e)
         app = AXUtilities.get_application(e.source)
         tokens = ["EVENT MANAGER: App for event source is", app]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if AXObject.check_hung(e.source, app):
             tokens = ["EVENT MANAGER: Dropping", e, "from hung source or app"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         script = script_manager.get_manager().get_script(app, e.source)
@@ -837,7 +847,7 @@ class EventManager:
             if not self._gidle_id:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
         tokens = ["EVENT MANAGER: Queued", e, "priority:", priority.name, ", counter:", counter]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def get_queued_event(self, script: default.Script, event_type: str) -> Atspi.Event | None:
         """Returns the most recently queued event of this type still pending for script."""
@@ -879,7 +889,7 @@ class EventManager:
                 ", counter:",
                 counter,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             start_time = time.time()
             tokens = [
                 "\nvvvvv START ",
@@ -890,7 +900,7 @@ class EventManager:
                 self._event_queue.qsize(),
                 ") vvvvv",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
             self._process_object_event(event, counter)
             tokens = [
                 "TOTAL PROCESSING TIME:",
@@ -901,10 +911,10 @@ class EventManager:
                 event.type.upper(),
                 "^^^^^\n",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
         except queue.Empty:
             msg = "EVENT MANAGER: Attempted dequeue, but the event queue is empty"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         except Exception:  # pylint: disable=broad-except
             with self._gidle_lock:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
@@ -969,13 +979,13 @@ class EventManager:
             listener.deregister(event_type)
         except GLib.GError as error:
             tokens = ["EVENT MANAGER: Exception deregistering event type", event_type, error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     def register_script_event_type(self, event_type: str) -> None:
         """Registers an AT-SPI event type for scripts on the first request."""
 
         tokens = ["EVENT MANAGER: registering script event type:", event_type]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if event_type in self._script_event_type_counts:
             self._script_event_type_counts[event_type] += 1
@@ -987,7 +997,7 @@ class EventManager:
         """Deregisters an AT-SPI event type for scripts when the last request is released."""
 
         tokens = ["EVENT MANAGER: deregistering script event type:", event_type]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if event_type not in self._script_event_type_counts:
             return
@@ -1001,7 +1011,7 @@ class EventManager:
         """Registers the AT-SPI event types handled by the script."""
 
         tokens = ["EVENT MANAGER: Registering event types for:", script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for event_type in script.get_event_callbacks():
             self.register_script_event_type(event_type)
@@ -1010,7 +1020,7 @@ class EventManager:
         """Deregisters the AT-SPI event types handled by the script."""
 
         tokens = ["EVENT MANAGER: Deregistering event types for:", script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for event_type in script.get_event_callbacks():
             self.deregister_script_event_type(event_type)
@@ -1025,36 +1035,36 @@ class EventManager:
         source = event.source
         if not AXObject.is_valid(source):
             msg = "EVENT MANAGER: Cannot get script for event with invalid source."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return None
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         if AXObject.is_valid(focus) and source == focus:
             script = active_script or script_manager.get_manager().get_active_script()
             tokens = ["EVENT MANAGER: Script for event from locus of focus is", script]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return script
 
         if event.type.startswith("mouse:"):
             mouse_event = input_event.MouseButtonEvent(event)
             script = script_manager.get_manager().get_script(mouse_event.app, mouse_event.window)
             tokens = ["EVENT MANAGER: Script for event is", script]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return script
 
         script = None
         app = AXUtilities.get_application(source)
         if AXUtilities.is_defunct(app):
             tokens = ["EVENT MANAGER:", app, "is defunct. Cannot get script for event."]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         tokens = ["EVENT MANAGER: Getting script for event for", app, source]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         script = script_manager.get_manager().get_script(app, source)
         tokens = ["EVENT MANAGER: Script for event is", script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return script
 
     def _get_script_activation_decision(
@@ -1127,7 +1137,7 @@ class EventManager:
     def _event_source_is_dead(self, event: Atspi.Event) -> bool:
         if AXObject.is_dead(event.source, AXUtilities.get_application(event.source)):
             tokens = ["EVENT MANAGER: source of", event.type, "is dead"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -1142,7 +1152,7 @@ class EventManager:
 
         if event_script == active_script:
             tokens = ["EVENT MANAGER: Processing", event.type, ": script for event is active"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if event_script.present_if_inactive:
@@ -1151,16 +1161,16 @@ class EventManager:
                 event.type,
                 ": script handles events when inactive",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if "accessible-value" in event.type and AXUtilities.is_progress_bar(event.source):
             tokens = ["EVENT MANAGER: Processing", event.type, ": source is progress bar"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         tokens = ["EVENT MANAGER: Not processing", event.type, "due to lack of reason"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     @staticmethod
@@ -1192,7 +1202,7 @@ class EventManager:
                     return False
 
             tokens = ["EVENT MANAGER: Ignoring defunct object:", event.source]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             if event_type.startswith("window:de") and focus_mgr.get_active_window() == event.source:
                 focus_mgr.clear_state("Active window is dead or defunct")
@@ -1204,7 +1214,7 @@ class EventManager:
 
         if AXUtilities.is_iconified(event.source):
             tokens = ["EVENT MANAGER: Ignoring iconified object:", event.source]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -1237,14 +1247,14 @@ class EventManager:
             # The details are still one string. They become tokens when the debug value tree
             # can carry them.
             tokens: list[str | bool] = [AXUtilitiesDebugging.object_event_details_as_string(event)]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         script_mgr = script_manager.get_manager()
         active_script = script_mgr.get_active_script()
         script = self._get_script_for_event(event, active_script)
         if not script:
             msg = "ERROR: Could not get script for event"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         if script != active_script:
@@ -1256,7 +1266,7 @@ class EventManager:
                 reason,
                 ")",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
             if set_new_active_script:
                 script_mgr.set_active_script(script, reason)
@@ -1269,7 +1279,7 @@ class EventManager:
         callback = self._find_event_callback(script, event_type)
         if callback is None:
             tokens = ["EVENT MANAGER: No script callback for event type", event_type]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
         focus_gain = event_type == "object:state-changed:focused" and event.detail1

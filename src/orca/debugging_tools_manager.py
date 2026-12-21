@@ -105,14 +105,14 @@ class DebuggingToolsManager(Extension):
         _mode, obj = focus_manager.get_manager().get_active_mode_and_object_of_interest()
         if obj is None:
             msg = "DEBUGGING TOOLS MANAGER: Cannot clear cache on null object of interest."
-            debug.print_message(debug.debugLevel, msg, True)
+            debug.print_message(debug.debugLevel, msg, timestamp=True)
             presentation_manager.get_manager().present_message(messages.DEBUG_CLEAR_CACHE_FAILED)
             return True
 
         app = AXUtilities.get_application(obj)
         if app is None:
             msg = "DEBUGGING TOOLS MANAGER: Cannot clear cache on null application."
-            debug.print_message(debug.debugLevel, msg, True)
+            debug.print_message(debug.debugLevel, msg, timestamp=True)
             presentation_manager.get_manager().present_message(messages.DEBUG_CLEAR_CACHE_FAILED)
             return True
 
@@ -150,6 +150,7 @@ class DebuggingToolsManager(Extension):
 
     def print_running_applications(
         self,
+        *,
         force: bool = False,
         is_command_line: bool = False,
     ) -> None:
@@ -167,9 +168,9 @@ class DebuggingToolsManager(Extension):
             if is_command_line:
                 print(" ".join(str(token) for token in tokens))  # noqa: T201
             else:
-                debug.print_tokens(level, tokens, True)
+                debug.print_tokens(level, tokens, timestamp=True)
 
-    def print_session_details(self, is_command_line: bool = False) -> None:
+    def print_session_details(self, *, is_command_line: bool = False) -> None:
         """Prints basic details about the current session."""
 
         msg = f"Orca version {orca_platform.version}"
@@ -188,7 +189,7 @@ class DebuggingToolsManager(Extension):
             print(msg)  # noqa: T201
         else:
             tokens = ["DEBUGGING TOOLS MANAGER:", msg]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
 
 _manager: DebuggingToolsManager = DebuggingToolsManager()

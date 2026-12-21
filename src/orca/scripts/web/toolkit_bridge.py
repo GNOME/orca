@@ -52,19 +52,19 @@ class ToolkitBridge(web.Script):
             result = func(self, *args, **kwargs)
             if result is not None:
                 tokens = ["TOOLKIT BRIDGE:", name, "handled by bridge:", result]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return result
 
             web_method = getattr(web.Script, name)
             if web_method(self, *args, **kwargs):
                 tokens = ["TOOLKIT BRIDGE:", name, "handled by web script"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
 
             base_super = super(web.Script, self)
             base_method = getattr(base_super, name)
             tokens = ["TOOLKIT BRIDGE:", name, "passing to", base_method]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return base_method(*args, **kwargs)
 
         return wrapper

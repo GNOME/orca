@@ -72,7 +72,7 @@ class SoundPresenter:
 
     def __init__(self) -> None:
         msg = "SOUND PRESENTER: Registering D-Bus commands."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         controller = dbus_service.get_remote_controller()
         controller.register_decorated_module("SoundPresenter", self)
         self._progress_bar_cache: dict[int, tuple[float, int | None]] = {}
@@ -97,14 +97,14 @@ class SoundPresenter:
     def get_sound_is_enabled(self) -> bool:
         """Returns whether sound is enabled."""
 
-        return self._get_setting(SoundSettings.KEY_ENABLED, "b", True)
+        return self._get_setting(SoundSettings.KEY_ENABLED, "b", default=True)
 
     @dbus_service.setter
     def set_sound_is_enabled(self, value: bool) -> bool:
         """Sets whether sound is enabled."""
 
         tokens = ["SOUND PRESENTER: Setting enable sound to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SoundSettings.KEY_ENABLED,
@@ -131,7 +131,7 @@ class SoundPresenter:
         """Sets the sound volume (0.0 to 1.0)."""
 
         tokens = ["SOUND PRESENTER: Setting sound volume to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SoundSettings.KEY_VOLUME,
@@ -151,14 +151,14 @@ class SoundPresenter:
     def get_beep_progress_bar_updates(self) -> bool:
         """Returns whether beep progress bar updates are enabled."""
 
-        return self._get_setting(SoundSettings.KEY_BEEP_PROGRESS_BAR_UPDATES, "b", False)
+        return self._get_setting(SoundSettings.KEY_BEEP_PROGRESS_BAR_UPDATES, "b", default=False)
 
     @dbus_service.setter
     def set_beep_progress_bar_updates(self, value: bool) -> bool:
         """Sets whether beep progress bar updates are enabled."""
 
         tokens = ["SOUND PRESENTER: Setting beep progress bar updates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SoundSettings.KEY_BEEP_PROGRESS_BAR_UPDATES,
@@ -185,7 +185,7 @@ class SoundPresenter:
         """Sets the beep progress bar update interval in seconds."""
 
         tokens = ["SOUND PRESENTER: Setting progress bar beep interval to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             SoundSettings.KEY_PROGRESS_BAR_BEEP_INTERVAL,
@@ -219,7 +219,7 @@ class SoundPresenter:
         """Sets the beep progress bar verbosity level."""
 
         tokens = ["SOUND PRESENTER: Setting progress bar beep verbosity to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         level = ProgressBarVerbosity(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -232,6 +232,7 @@ class SoundPresenter:
         self,
         obj: Atspi.Accessible,
         percent: int | None,
+        *,
         is_same_app: bool,
         is_same_window: bool,
     ) -> bool:
@@ -310,7 +311,7 @@ class SoundPresenter:
         sounds = script.get_sound_generator().generate_sound(obj, context)
         self.play(sounds)
 
-    def play(self, sounds: list[Icon | Tone] | Icon | Tone, interrupt: bool = True) -> None:
+    def play(self, sounds: list[Icon | Tone] | Icon | Tone, *, interrupt: bool = True) -> None:
         """Plays the specified sound(s)."""
 
         if not sounds:
@@ -320,7 +321,7 @@ class SoundPresenter:
             sounds = [sounds]
 
         player = sound.get_player()
-        player.play(sounds[0], interrupt)
+        player.play(sounds[0], interrupt=interrupt)
         for i in range(1, len(sounds)):
             player.play(sounds[i], interrupt=False)
 

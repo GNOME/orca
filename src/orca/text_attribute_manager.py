@@ -63,7 +63,7 @@ class TextAttributeManager:
 
     def __init__(self) -> None:
         msg = "TEXT ATTRIBUTE MANAGER: Registering D-Bus commands."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         controller = dbus_service.get_remote_controller()
         controller.register_decorated_module("TextAttributeManager", self)
 
@@ -104,7 +104,7 @@ class TextAttributeManager:
             return True
 
         tokens = ["TEXT ATTRIBUTE MANAGER: Setting attributes to speak to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             TextAttributeSettings.KEY_ATTRIBUTES_TO_SPEAK,
@@ -134,7 +134,7 @@ class TextAttributeManager:
             return True
 
         tokens = ["TEXT ATTRIBUTE MANAGER: Setting attributes to braille to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             TextAttributeSettings.KEY_ATTRIBUTES_TO_BRAILLE,

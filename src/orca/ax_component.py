@@ -46,12 +46,12 @@ class AXComponent:
             point = Atspi.Component.get_position(obj, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in get_position:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         if point is None:
             tokens = ["AXComponent: get_position failed for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         return point.x, point.y
@@ -67,11 +67,11 @@ class AXComponent:
             rect = Atspi.Component.get_extents(obj, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in get_rect:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return Atspi.Rect()
 
         tokens = ["AXComponent: Rect of", obj, "is", rect]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rect
 
     @staticmethod
@@ -85,12 +85,12 @@ class AXComponent:
             point = Atspi.Component.get_size(obj, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in get_position:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         if point is None:
             tokens = ["AXComponent: get_size failed for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return -1, -1
 
         # An Atspi.Point object stores width in x and height in y.
@@ -110,11 +110,11 @@ class AXComponent:
             result = Atspi.Component.contains(obj, x, y, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in object_contains_point:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXComponent: ", obj, "contains point", x, ",", y, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -128,11 +128,11 @@ class AXComponent:
             result = Atspi.Component.get_accessible_at_point(obj, x, y, Atspi.CoordType.WINDOW)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in get_child_at_point:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         tokens = ["AXComponent: Child of", obj, "at", x, ",", y, "is", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -146,11 +146,11 @@ class AXComponent:
             result = Atspi.Component.scroll_to_point(obj, Atspi.CoordType.WINDOW, x, y)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in scroll_object_to_point:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXComponent: Scrolled", obj, "to", x, ",", y, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -164,9 +164,9 @@ class AXComponent:
             result = Atspi.Component.scroll_to(obj, location)
         except GLib.GError as error:
             tokens = ["AXComponent: Exception in scroll_object_to_location:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         tokens = ["AXComponent: Scrolled", obj, "to", location, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result

@@ -79,17 +79,17 @@ class SleepModeManager(Extension):
         app_name = AXObject.get_name(app)
         if app_name in self._runtime_exceptions:
             tokens = ["SLEEP MODE MANAGER: Skipping (runtime exception for", app, ")"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         if hash(app) in self._apps:
             tokens = ["SLEEP MODE MANAGER: Is active for", app, "(runtime toggle)"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         if app_name and app_name in self.get_sleep_mode_apps():
             tokens = ["SLEEP MODE MANAGER: Is active for", app, "(persistent setting)"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -101,7 +101,7 @@ class SleepModeManager(Extension):
         if app_name and app_name in self._runtime_exceptions:
             self._runtime_exceptions.discard(app_name)
             tokens = ["SLEEP MODE MANAGER: Cleared runtime exception for", app]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     @gsettings_registry.get_registry().gsetting(
         key=SleepModeSettings.KEY_APPS,
@@ -155,6 +155,7 @@ class SleepModeManager(Extension):
         self,
         script: default.Script | None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles sleep mode for the active application."""
@@ -167,7 +168,7 @@ class SleepModeManager(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if script is None:
             return True

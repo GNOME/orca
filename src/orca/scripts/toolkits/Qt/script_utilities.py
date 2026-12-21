@@ -41,6 +41,7 @@ class Utilities(script_utilities.Utilities):
     def top_level_object(
         self,
         obj: Atspi.Accessible,
+        *,
         use_fallback_search: bool = False,
     ) -> Atspi.Accessible | None:
         """Returns the top level object for obj."""
@@ -54,6 +55,6 @@ class Utilities(script_utilities.Utilities):
 
         if result is not None and not AXUtilities.has_top_level_role(result):
             tokens = ["QT: Top level object", result, "lacks expected role."]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return result

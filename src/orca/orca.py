@@ -58,15 +58,17 @@ from . import (
 from .ax_utilities import AXUtilities
 
 
-def load_user_settings(skip_reload_message: bool = False, is_reload: bool = True) -> None:
+def load_user_settings(*, skip_reload_message: bool = False, is_reload: bool = True) -> None:
     """(Re)Loads the user settings module, re-initializing things such as speech if necessary."""
 
-    debug.print_message(debug.LEVEL_INFO, "ORCA: Loading User Settings", True)
+    debug.print_message(debug.LEVEL_INFO, "ORCA: Loading User Settings", timestamp=True)
 
     if is_reload:
         presentation_manager.get_manager().shutdown_presenters()
 
-    event_manager.get_manager().pause_queuing(True, True, "Loading user settings.")
+    event_manager.get_manager().pause_queuing(
+        pause=True, clear_queue=True, reason="Loading user settings."
+    )
     command_manager.get_manager().load_keyboard_layout()
     presentation_manager.get_manager().start_presenters()
 
@@ -76,8 +78,10 @@ def load_user_settings(skip_reload_message: bool = False, is_reload: bool = True
         extension_loader.get_loader().notify_settings_reloaded()
 
     orca_modifier_manager.get_manager().refresh_orca_modifiers("Loading user settings.")
-    event_manager.get_manager().pause_queuing(False, False, "User settings loaded.")
-    debug.print_message(debug.LEVEL_INFO, "ORCA: User Settings Loaded", True)
+    event_manager.get_manager().pause_queuing(
+        pause=False, clear_queue=False, reason="User settings loaded."
+    )
+    debug.print_message(debug.LEVEL_INFO, "ORCA: User Settings Loaded", timestamp=True)
 
     manager = debugging_tools_manager.get_manager()
     manager.print_session_details()
@@ -89,13 +93,13 @@ def _setup_signal_handlers() -> None:
 
     def _glib_shutdown_handler() -> bool:
         msg = "ORCA: GLib handler received shutdown signal"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         screen_reader_manager.get_manager().shutdown()
         return GLib.SOURCE_REMOVE
 
     def _glib_reload_handler() -> bool:
         msg = "ORCA: GLib handler received reload signal"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         systemd.get_manager().notify_reloading()
         load_user_settings()
         systemd.get_manager().notify_ready()
@@ -103,7 +107,7 @@ def _setup_signal_handlers() -> None:
 
     def _glib_show_preferences_handler() -> bool:
         msg = "ORCA: GLib handler received show-preferences signal"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         # Showing a window on Wayland must wait until GDK has handled its pending events.
         def show_preferences() -> bool:
@@ -138,14 +142,14 @@ def _ensure_accessibility_enabled() -> int | None:
         proxy = bus.get_proxy("org.a11y.Bus", "/org/a11y/bus", "org.freedesktop.DBus.Properties")
         enabled = proxy.Get("org.a11y.Status", "IsEnabled")
         tokens = ["ORCA: Accessibility enabled:", enabled]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not enabled:
             msg = "ORCA: Enabling accessibility."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             proxy.Set("org.a11y.Status", "IsEnabled", GLib.Variant("b", True))
     except GLib.GError as error:
         tokens = ["ORCA: Could not connect to D-Bus session bus:", error]
-        debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+        debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
         print(msg, file=sys.stderr)  # noqa: T201
         return 1
     return None
@@ -195,18 +199,20 @@ def main() -> int:
 
     is_systemd_managed = systemd.get_manager().is_systemd_managed()
     tokens = ["ORCA: Running under systemd:", is_systemd_managed]
-    debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+    debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     dbus_service.get_remote_controller().start()
     presentation_manager.get_manager().present_message(messages.START_ORCA)
     _activate_services()
 
     try:
-        debug.print_message(debug.LEVEL_INFO, "ORCA: Starting Atspi main event loop", True)
+        debug.print_message(
+            debug.LEVEL_INFO, "ORCA: Starting Atspi main event loop", timestamp=True
+        )
         Atspi.event_main()  # pylint: disable=no-value-for-parameter
     except GLib.Error as error:
         tokens = ["ORCA: Exception starting ATSPI registry:", error]
-        debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
+        debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
         os.kill(os.getpid(), signal.SIGKILL)
     return 0
 

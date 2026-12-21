@@ -223,7 +223,7 @@ class TestActionPresenter:
                 return_value=mock_action_list,
             )
 
-        result = presenter.show_actions_list(mock_script, mock_event, True)
+        result = presenter.show_actions_list(mock_script, mock_event, notify_user=True)
         assert result is True
 
         if expected_message:

@@ -253,9 +253,9 @@ class TestOrcaModifierManager:
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifier_keys_override = ["KP_Insert"]
         manager._grabbed_modifiers = {"KP_Insert": 1}
-        assert manager.update_pressed_state(90, "KP_Insert", True)
+        assert manager.update_pressed_state(90, "KP_Insert", pressed=True)
         assert manager.get_pressed_state()
-        assert not manager.update_pressed_state(90, "KP_0", True)
+        assert not manager.update_pressed_state(90, "KP_0", pressed=True)
         assert not manager.get_pressed_state()
 
     def test_modifier_release_without_keycodes(self, test_context: OrcaTestContext) -> None:
@@ -267,11 +267,11 @@ class TestOrcaModifierManager:
         manager = orca_modifier_manager.OrcaModifierManager()
         manager._modifier_keys_override = ["Insert", "KP_Insert"]
         manager._grabbed_modifiers = {"Insert": 1, "KP_Insert": 2}
-        assert manager.update_pressed_state(0, "Insert", True)
-        assert manager.update_pressed_state(0, "KP_Insert", True)
-        assert manager.update_pressed_state(0, "Insert", False)
+        assert manager.update_pressed_state(0, "Insert", pressed=True)
+        assert manager.update_pressed_state(0, "KP_Insert", pressed=True)
+        assert manager.update_pressed_state(0, "Insert", pressed=False)
         assert manager.get_pressed_state()
-        assert manager.update_pressed_state(0, "KP_0", False)
+        assert manager.update_pressed_state(0, "KP_0", pressed=False)
         assert not manager.get_pressed_state()
 
     @pytest.mark.parametrize(

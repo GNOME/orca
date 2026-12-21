@@ -79,7 +79,7 @@ class LearnModePresenter(Extension):
 
         if self._is_active:
             msg = "LEARN MODE PRESENTER: Start called when already active"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         presenter = presentation_manager.get_manager()
@@ -89,9 +89,11 @@ class LearnModePresenter(Extension):
 
         ax_device_manager.get_manager().grab_keyboard("Entering learn mode")
         msg = "LEARN MODE PRESENTER: Is now active"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._is_active = True
-        typing_echo_presenter.get_presenter().suspend_key_echo(True, "Entering learn mode")
+        typing_echo_presenter.get_presenter().suspend_key_echo(
+            suspended=True, reason="Entering learn mode"
+        )
         command_manager.get_manager().set_modal_handler(self)
         command_manager.get_manager().set_modal_braille_handler(self)
         return True
@@ -105,7 +107,7 @@ class LearnModePresenter(Extension):
 
         if not self._is_active:
             msg = "LEARN MODE PRESENTER: Quit called when already inactive"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         presenter = presentation_manager.get_manager()
@@ -113,9 +115,11 @@ class LearnModePresenter(Extension):
 
         ax_device_manager.get_manager().ungrab_keyboard("Exiting learn mode")
         msg = "LEARN MODE PRESENTER: Is now inactive"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         self._is_active = False
-        typing_echo_presenter.get_presenter().suspend_key_echo(False, "Exiting learn mode")
+        typing_echo_presenter.get_presenter().suspend_key_echo(
+            suspended=False, reason="Exiting learn mode"
+        )
         command_manager.get_manager().clear_modal_handler(self)
         command_manager.get_manager().clear_modal_braille_handler(self)
         return True

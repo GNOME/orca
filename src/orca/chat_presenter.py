@@ -227,7 +227,7 @@ class Chat:
             return False
 
         tokens = ["CHAT:", obj, "believed to be buddy list."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def is_in_buddy_list(self, obj: Atspi.Accessible) -> bool:
@@ -289,16 +289,16 @@ class Chat:
                 "is active channel:",
                 result,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return result
 
         if AXUtilities.is_showing(obj):
             tokens = ["CHAT:", obj, "is in active channel (showing)"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         tokens = ["CHAT:", obj, "is not in active channel (not showing, no tab)"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
     def get_chat_room_name(self, obj: Atspi.Accessible) -> str:
@@ -347,7 +347,7 @@ class ChatPresenter(Extension):
 
     _SCHEMA = "chat"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -373,6 +373,7 @@ class ChatPresenter(Extension):
         obj: Atspi.Accessible,
         room_name: str,
         message: str,
+        *,
         focused: bool = True,
         active_channel: bool = True,
     ) -> None:
@@ -421,7 +422,7 @@ class ChatPresenter(Extension):
             message, chat_room_name, log = chat.get_message_and_name(index)
 
         if message and chat_room_name and log:
-            self.utter_message(script, log, chat_room_name, message, True)
+            self.utter_message(script, log, chat_room_name, message, focused=True)
 
     def present_inserted_text(self, script: default.Script, event: Atspi.Event) -> bool:
         """Presents text inserted into a chat application."""
@@ -453,7 +454,14 @@ class ChatPresenter(Extension):
             if focused:
                 name = ""
             if message:
-                self.utter_message(script, event.source, name, message, focused, active_channel)
+                self.utter_message(
+                    script,
+                    event.source,
+                    name,
+                    message,
+                    focused=focused,
+                    active_channel=active_channel,
+                )
             return True
 
         if chat.is_auto_completed_text_event(event):
@@ -488,6 +496,7 @@ class ChatPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Navigate to and present the previous chat message in the history."""
@@ -500,7 +509,7 @@ class ChatPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         chat = script.chat
         message_count = chat.get_message_count()
@@ -535,6 +544,7 @@ class ChatPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Navigate to and present the next chat message in the history."""
@@ -547,7 +557,7 @@ class ChatPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         chat = script.chat
         message_count = chat.get_message_count()
@@ -619,7 +629,7 @@ class ChatPresenter(Extension):
     def get_announce_buddy_typing(self) -> bool:
         """Returns whether to announce when buddies are typing."""
 
-        return self._get_setting(ChatSettings.KEY_ANNOUNCE_BUDDY_TYPING, False)
+        return self._get_setting(ChatSettings.KEY_ANNOUNCE_BUDDY_TYPING, default=False)
 
     @dbus_service.setter
     def set_announce_buddy_typing(self, value: bool) -> bool:
@@ -644,7 +654,7 @@ class ChatPresenter(Extension):
     def get_room_histories(self) -> bool:
         """Returns whether to provide chat room specific message histories."""
 
-        return self._get_setting(ChatSettings.KEY_ROOM_HISTORIES, False)
+        return self._get_setting(ChatSettings.KEY_ROOM_HISTORIES, default=False)
 
     @dbus_service.setter
     def set_room_histories(self, value: bool) -> bool:
@@ -706,7 +716,7 @@ class ChatPresenter(Extension):
     def get_speak_room_name_last(self) -> bool:
         """Returns whether to speak the chat room name after the message."""
 
-        return self._get_setting(ChatSettings.KEY_SPEAK_ROOM_NAME_LAST, False)
+        return self._get_setting(ChatSettings.KEY_SPEAK_ROOM_NAME_LAST, default=False)
 
     @dbus_service.setter
     def set_speak_room_name_last(self, value: bool) -> bool:
@@ -724,6 +734,7 @@ class ChatPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles whether we prefix chat room messages with the name of the chat room."""
@@ -736,7 +747,7 @@ class ChatPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line = messages.CHAT_ROOM_NAME_PREFIX_ON
         speak_room_name = self.get_speak_room_name()
@@ -752,6 +763,7 @@ class ChatPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles whether we announce when our buddies are typing a message."""
@@ -764,7 +776,7 @@ class ChatPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line = messages.CHAT_BUDDY_TYPING_ON
         announce_typing = self.get_announce_buddy_typing()
@@ -780,6 +792,7 @@ class ChatPresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles whether we provide chat room specific message histories."""
@@ -792,7 +805,7 @@ class ChatPresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line = messages.CHAT_SEPARATE_HISTORIES_ON
         room_histories = self.get_room_histories()

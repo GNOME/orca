@@ -221,50 +221,6 @@ class TestStructuralNavigator:
         essential_modules["orca.cmdnames"].CLICKABLE_LIST = "list_clickables"
 
     @pytest.mark.parametrize(
-        "current_mode, expected_next_mode, supports_collection",
-        [
-            pytest.param("OFF", "DOCUMENT", True, id="off_to_document"),
-            pytest.param("DOCUMENT", "GUI", True, id="document_to_gui"),
-            pytest.param("GUI", "OFF", False, id="gui_to_off"),
-        ],
-    )
-    def test_cycle_mode_transitions(
-        self,
-        test_context: OrcaTestContext,
-        current_mode: str,
-        expected_next_mode: str,
-        supports_collection: bool,
-    ) -> None:
-        """Test StructuralNavigator.cycle_mode transitions."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_script = test_context.Mock()
-        from orca.enums import StructuralNavigationMode
-        from orca.structural_navigator import get_navigator
-
-        nav = get_navigator()
-        current_nav_mode = getattr(StructuralNavigationMode, current_mode)
-        expected_nav_mode = getattr(StructuralNavigationMode, expected_next_mode)
-
-        mock_get_mode, mock_set_mode = self._setup_cycle_navigation_mode_mocks(
-            test_context,
-            nav,
-            current_nav_mode,
-            supports_collection=supports_collection,
-        )[:2]
-
-        if supports_collection:
-            essential_modules["orca.AXObject"].supports_collection.return_value = True
-
-        pres_manager = essential_modules["orca.presentation_manager"].get_manager()
-        pres_manager.present_message.reset_mock()
-        result = nav.cycle_mode(mock_script, None, True)
-        assert result is True
-        mock_get_mode.assert_called_once_with(mock_script)
-        mock_set_mode.assert_called_once_with(mock_script, expected_nav_mode)
-        pres_manager.present_message.assert_called()
-
-    @pytest.mark.parametrize(
         "scenario, notify_user, is_active_script, expected_result, expects_message_call",
         [
             pytest.param("no_notify", False, True, True, False, id="no_notify_no_message"),
@@ -303,7 +259,7 @@ class TestStructuralNavigator:
             mock_is_active_script = test_context.Mock(return_value=is_active_script)
             test_context.patch_object(nav, "_is_active_script", new=mock_is_active_script)
 
-        result = nav.cycle_mode(mock_script, None, notify_user)
+        result = nav.cycle_mode(mock_script, None, notify_user=notify_user)
         assert result is expected_result
 
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
@@ -353,7 +309,7 @@ class TestStructuralNavigator:
         mock_cmd_mgr = test_context.Mock()
         essential_modules["orca.command_manager"].get_manager.return_value = mock_cmd_mgr
 
-        nav.suspend_commands(mock_script, suspend_value, "test reason")
+        nav.suspend_commands(mock_script, suspended=suspend_value, reason="test reason")
 
         assert nav._suspended == expected_suspended
 
@@ -361,17 +317,6 @@ class TestStructuralNavigator:
             mock_cmd_mgr.set_group_suspended.assert_called_once()
         else:
             mock_cmd_mgr.set_group_suspended.assert_not_called()
-
-    def test_get_object_in_direction_empty_objects(self, test_context: OrcaTestContext) -> None:
-        """Test StructuralNavigator._get_object_in_direction with empty objects list."""
-
-        self._setup_dependencies(test_context)
-        mock_script = test_context.Mock()
-        from orca.structural_navigator import NavigationType, get_navigator
-
-        nav = get_navigator()
-        result = nav._get_object_in_direction(mock_script, [], True, NavigationType.LINK)
-        assert result is None
 
     @pytest.mark.parametrize(
         "is_same_script,expected",

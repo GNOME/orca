@@ -156,7 +156,7 @@ class BraillePresenter(Extension):
                 direction.name.title(),
                 "command requires braille",
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         flat_review_result = self._pan_flat_review_braille(direction, script, event)
@@ -332,6 +332,7 @@ class BraillePresenter(Extension):
         self,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggles the braille monitor on and off."""
@@ -344,7 +345,7 @@ class BraillePresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if self.get_monitor_is_enabled():
             self.set_monitor_is_enabled(False)
@@ -437,7 +438,7 @@ class BraillePresenter(Extension):
         )
         if not result:
             msg = "BRAILLE PRESENTER: Braille presentation is not needed."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return result
 
     @dbus_service.getter
@@ -451,7 +452,7 @@ class BraillePresenter(Extension):
         """Sets whether the braille monitor is enabled."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable braille monitor to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._monitor_enabled_override = value
         if value:
             braille.set_monitor_cell_count(self.get_monitor_cell_count())
@@ -484,7 +485,7 @@ class BraillePresenter(Extension):
         """Opens value for JSONL recording; an empty string closes any open file (test-only)."""
 
         tokens = ["BRAILLE PRESENTER: Setting log file to '", value, "'."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._output_recorder.set_path(value)
 
     @gsettings_registry.get_registry().gsetting(
@@ -506,7 +507,7 @@ class BraillePresenter(Extension):
         """Sets the braille monitor cell count."""
 
         tokens = ["BRAILLE PRESENTER: Setting braille monitor cell count to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_MONITOR_CELL_COUNT,
@@ -529,14 +530,14 @@ class BraillePresenter(Extension):
     def get_monitor_show_dots(self) -> bool:
         """Returns whether the braille monitor shows Unicode braille dots."""
 
-        return self._get_setting(BrailleSettings.KEY_MONITOR_SHOW_DOTS, "b", False)
+        return self._get_setting(BrailleSettings.KEY_MONITOR_SHOW_DOTS, "b", default=False)
 
     @dbus_service.setter
     def set_monitor_show_dots(self, value: bool) -> bool:
         """Sets whether the braille monitor shows Unicode braille dots."""
 
         tokens = ["BRAILLE PRESENTER: Setting braille monitor show dots to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_MONITOR_SHOW_DOTS,
@@ -563,7 +564,7 @@ class BraillePresenter(Extension):
         """Sets the braille monitor foreground color."""
 
         tokens = ["BRAILLE PRESENTER: Setting braille monitor foreground to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_MONITOR_FOREGROUND,
@@ -592,7 +593,7 @@ class BraillePresenter(Extension):
         """Sets the braille monitor background color."""
 
         tokens = ["BRAILLE PRESENTER: Setting braille monitor background to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_MONITOR_BACKGROUND,
@@ -746,7 +747,7 @@ class BraillePresenter(Extension):
             "focused region:",
             focused_region,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         output = BrailleOutput(tuple(regions), focused_region)
         for handler in handlers:
@@ -760,7 +761,7 @@ class BraillePresenter(Extension):
                     "replaced text:",
                     result.text,
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 regions = [braille.Region(result.text)]
                 focused_region = regions[0] if result.text else None
                 output = BrailleOutput(tuple(regions), focused_region)
@@ -770,7 +771,7 @@ class BraillePresenter(Extension):
                     handler.module_name,
                     "consumed output.",
                 ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return regions, focused_region, True
 
         return regions, focused_region, False
@@ -786,7 +787,7 @@ class BraillePresenter(Extension):
             "BRAILLE OUTPUT HOOK: Calling extension:",
             handler.module_name,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         try:
             result = handler.on_braille_output(output)
@@ -797,7 +798,7 @@ class BraillePresenter(Extension):
                 "failed while handling braille output:",
                 error,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
 
         if result is None:
@@ -809,7 +810,7 @@ class BraillePresenter(Extension):
                 "returned unexpected braille output result:",
                 result,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
         if result.text is not None and not isinstance(result.text, str):
             tokens = [
@@ -818,7 +819,7 @@ class BraillePresenter(Extension):
                 "returned non-string braille text:",
                 result.text,
             ]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return None
         return result
 
@@ -834,7 +835,7 @@ class BraillePresenter(Extension):
     def get_braille_is_enabled(self) -> bool:
         """Returns whether braille is enabled."""
 
-        return self._get_setting(BrailleSettings.KEY_ENABLED, "b", True)
+        return self._get_setting(BrailleSettings.KEY_ENABLED, "b", default=True)
 
     @dbus_service.setter
     def set_braille_is_enabled(self, value: bool) -> bool:
@@ -844,7 +845,7 @@ class BraillePresenter(Extension):
             return True
 
         tokens = ["BRAILLE PRESENTER: Setting enable braille to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_ENABLED,
@@ -892,11 +893,11 @@ class BraillePresenter(Extension):
             level = VerbosityLevel[value.upper()]
         except KeyError:
             tokens = ["BRAILLE PRESENTER: Invalid verbosity level:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["BRAILLE PRESENTER: Setting verbosity level to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_VERBOSITY_LEVEL,
@@ -937,11 +938,11 @@ class BraillePresenter(Extension):
             level = VerbosityLevel[value.upper()]
         except KeyError:
             tokens = ["BRAILLE PRESENTER: Invalid rolename style:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["BRAILLE PRESENTER: Setting rolename style to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_ROLENAME_STYLE,
@@ -961,14 +962,14 @@ class BraillePresenter(Extension):
     def get_present_mnemonics(self) -> bool:
         """Returns whether mnemonics are presented on the braille display."""
 
-        return self._get_setting(BrailleSettings.KEY_PRESENT_MNEMONICS, "b", True)
+        return self._get_setting(BrailleSettings.KEY_PRESENT_MNEMONICS, "b", default=True)
 
     @dbus_service.setter
     def set_present_mnemonics(self, value: bool) -> bool:
         """Sets whether mnemonics are presented on the braille display."""
 
         tokens = ["BRAILLE PRESENTER: Setting present mnemonics to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_PRESENT_MNEMONICS,
@@ -988,14 +989,14 @@ class BraillePresenter(Extension):
     def get_display_ancestors(self) -> bool:
         """Returns whether ancestors of the current object will be displayed."""
 
-        return self._get_setting(BrailleSettings.KEY_DISPLAY_ANCESTORS, "b", True)
+        return self._get_setting(BrailleSettings.KEY_DISPLAY_ANCESTORS, "b", default=True)
 
     @dbus_service.setter
     def set_display_ancestors(self, value: bool) -> bool:
         """Sets whether ancestors of the current object will be displayed."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable braille context to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_DISPLAY_ANCESTORS,
@@ -1015,14 +1016,16 @@ class BraillePresenter(Extension):
     def get_braille_progress_bar_updates(self) -> bool:
         """Returns whether braille progress bar updates are enabled."""
 
-        return self._get_setting(BrailleSettings.KEY_BRAILLE_PROGRESS_BAR_UPDATES, "b", False)
+        return self._get_setting(
+            BrailleSettings.KEY_BRAILLE_PROGRESS_BAR_UPDATES, "b", default=False
+        )
 
     @dbus_service.setter
     def set_braille_progress_bar_updates(self, value: bool) -> bool:
         """Sets whether braille progress bar updates are enabled."""
 
         tokens = ["BRAILLE PRESENTER: Setting braille progress bar updates to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_BRAILLE_PROGRESS_BAR_UPDATES,
@@ -1049,7 +1052,7 @@ class BraillePresenter(Extension):
         """Sets the braille progress bar update interval in seconds."""
 
         tokens = ["BRAILLE PRESENTER: Setting progress bar braille interval to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_PROGRESS_BAR_BRAILLE_INTERVAL,
@@ -1083,7 +1086,7 @@ class BraillePresenter(Extension):
         """Sets the braille progress bar verbosity level."""
 
         tokens = ["BRAILLE PRESENTER: Setting progress bar braille verbosity to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         level = ProgressBarVerbosity(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -1096,6 +1099,7 @@ class BraillePresenter(Extension):
         self,
         obj: Atspi.Accessible,
         percent: int | None,
+        *,
         is_same_app: bool,
         is_same_window: bool,
     ) -> bool:
@@ -1140,14 +1144,14 @@ class BraillePresenter(Extension):
     def get_contracted_braille_is_enabled(self) -> bool:
         """Returns whether contracted braille is enabled."""
 
-        return self._get_setting(BrailleSettings.KEY_CONTRACTED_BRAILLE, "b", False)
+        return self._get_setting(BrailleSettings.KEY_CONTRACTED_BRAILLE, "b", default=False)
 
     @dbus_service.setter
     def set_contracted_braille_is_enabled(self, value: bool) -> bool:
         """Sets whether contracted braille is enabled."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable contracted braille to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_CONTRACTED_BRAILLE,
@@ -1168,14 +1172,14 @@ class BraillePresenter(Extension):
     def get_computer_braille_at_cursor_is_enabled(self) -> bool:
         """Returns whether computer braille is used at the cursor position."""
 
-        return self._get_setting(BrailleSettings.KEY_COMPUTER_BRAILLE_AT_CURSOR, "b", True)
+        return self._get_setting(BrailleSettings.KEY_COMPUTER_BRAILLE_AT_CURSOR, "b", default=True)
 
     @dbus_service.setter
     def set_computer_braille_at_cursor_is_enabled(self, value: bool) -> bool:
         """Sets whether computer braille is used at the cursor position."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable computer braille at cursor to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_COMPUTER_BRAILLE_AT_CURSOR,
@@ -1248,7 +1252,7 @@ class BraillePresenter(Extension):
 
         if not filename:
             tokens = ["BRAILLE PRESENTER: Invalid contraction table:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         full_path = os.path.join(tablesdir, filename)
@@ -1267,7 +1271,7 @@ class BraillePresenter(Extension):
         """Sets the current braille contraction table from a file path."""
 
         tokens = ["BRAILLE PRESENTER: Setting contraction table to", file_path, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_CONTRACTION_TABLE,
@@ -1288,14 +1292,14 @@ class BraillePresenter(Extension):
     def get_end_of_line_indicator_is_enabled(self) -> bool:
         """Returns whether the end-of-line indicator is enabled."""
 
-        return self._get_setting(BrailleSettings.KEY_END_OF_LINE_INDICATOR, "b", True)
+        return self._get_setting(BrailleSettings.KEY_END_OF_LINE_INDICATOR, "b", default=True)
 
     @dbus_service.setter
     def set_end_of_line_indicator_is_enabled(self, value: bool) -> bool:
         """Sets whether the end-of-line indicator is enabled."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable-eol to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_END_OF_LINE_INDICATOR,
@@ -1316,14 +1320,14 @@ class BraillePresenter(Extension):
     def get_word_wrap_is_enabled(self) -> bool:
         """Returns whether braille word wrap is enabled."""
 
-        return self._get_setting(BrailleSettings.KEY_WORD_WRAP, "b", False)
+        return self._get_setting(BrailleSettings.KEY_WORD_WRAP, "b", default=False)
 
     @dbus_service.setter
     def set_word_wrap_is_enabled(self, value: bool) -> bool:
         """Sets whether braille word wrap is enabled."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable word wrap to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_WORD_WRAP,
@@ -1344,14 +1348,14 @@ class BraillePresenter(Extension):
     def get_flash_messages_are_enabled(self) -> bool:
         """Returns whether 'flash' messages (i.e. announcements) are enabled."""
 
-        return self._get_setting(BrailleSettings.KEY_FLASH_MESSAGES, "b", True)
+        return self._get_setting(BrailleSettings.KEY_FLASH_MESSAGES, "b", default=True)
 
     @dbus_service.setter
     def set_flash_messages_are_enabled(self, value: bool) -> bool:
         """Sets whether 'flash' messages (i.e. announcements) are enabled."""
 
         tokens = ["BRAILLE PRESENTER: Setting enable flash messages to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, BrailleSettings.KEY_FLASH_MESSAGES, value
         )
@@ -1383,7 +1387,7 @@ class BraillePresenter(Extension):
         """Sets flash message duration in milliseconds."""
 
         tokens = ["BRAILLE PRESENTER: Setting braille flash time to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_FLASH_MESSAGE_DURATION,
@@ -1395,7 +1399,7 @@ class BraillePresenter(Extension):
         """Sets the braille selector indicator from an int value."""
 
         tokens = ["BRAILLE PRESENTER: Setting selector indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         indicator = BrailleIndicator(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -1409,7 +1413,7 @@ class BraillePresenter(Extension):
         """Sets the braille link indicator from an int value."""
 
         tokens = ["BRAILLE PRESENTER: Setting link indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         indicator = BrailleIndicator(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -1423,7 +1427,7 @@ class BraillePresenter(Extension):
         """Sets the braille text attributes indicator from an int value."""
 
         tokens = ["BRAILLE PRESENTER: Setting text attributes indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         indicator = BrailleIndicator(value)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
@@ -1445,14 +1449,14 @@ class BraillePresenter(Extension):
     def get_flash_messages_are_persistent(self) -> bool:
         """Returns whether 'flash' messages are persistent (as opposed to temporary)."""
 
-        return self._get_setting(BrailleSettings.KEY_FLASH_MESSAGES_PERSISTENT, "b", False)
+        return self._get_setting(BrailleSettings.KEY_FLASH_MESSAGES_PERSISTENT, "b", default=False)
 
     @dbus_service.setter
     def set_flash_messages_are_persistent(self, value: bool) -> bool:
         """Sets whether 'flash' messages are persistent (as opposed to temporary)."""
 
         tokens = ["BRAILLE PRESENTER: Setting flash messages are persistent to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_FLASH_MESSAGES_PERSISTENT,
@@ -1472,14 +1476,14 @@ class BraillePresenter(Extension):
     def get_flash_messages_are_detailed(self) -> bool:
         """Returns whether 'flash' messages are detailed (as opposed to brief)."""
 
-        return self._get_setting(BrailleSettings.KEY_FLASH_MESSAGES_DETAILED, "b", True)
+        return self._get_setting(BrailleSettings.KEY_FLASH_MESSAGES_DETAILED, "b", default=True)
 
     @dbus_service.setter
     def set_flash_messages_are_detailed(self, value: bool) -> bool:
         """Sets whether 'flash' messages are detailed (as opposed to brief)."""
 
         tokens = ["BRAILLE PRESENTER: Setting flash messages are detailed to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_FLASH_MESSAGES_DETAILED,
@@ -1499,7 +1503,7 @@ class BraillePresenter(Extension):
         )
         value = BrailleIndicator[nick.upper()].value
         tokens = ["BRAILLE PRESENTER: Getting selector indicator:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return value
 
     @gsettings_registry.get_registry().gsetting(
@@ -1530,11 +1534,11 @@ class BraillePresenter(Extension):
             indicator = BrailleIndicator[value.upper()]
         except KeyError:
             tokens = ["BRAILLE PRESENTER: Invalid selector indicator:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["BRAILLE PRESENTER: Setting selector indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_SELECTOR_INDICATOR,
@@ -1555,7 +1559,7 @@ class BraillePresenter(Extension):
         )
         value = BrailleIndicator[nick.upper()].value
         tokens = ["BRAILLE PRESENTER: Getting link indicator:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return value
 
     @gsettings_registry.get_registry().gsetting(
@@ -1586,11 +1590,11 @@ class BraillePresenter(Extension):
             indicator = BrailleIndicator[value.upper()]
         except KeyError:
             tokens = ["BRAILLE PRESENTER: Invalid link indicator:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["BRAILLE PRESENTER: Setting link indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_LINK_INDICATOR,
@@ -1611,7 +1615,7 @@ class BraillePresenter(Extension):
         )
         value = BrailleIndicator[nick.upper()].value
         tokens = ["BRAILLE PRESENTER: Getting text attributes indicator:", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return value
 
     @gsettings_registry.get_registry().gsetting(
@@ -1642,11 +1646,11 @@ class BraillePresenter(Extension):
             indicator = BrailleIndicator[value.upper()]
         except KeyError:
             tokens = ["BRAILLE PRESENTER: Invalid text attributes indicator:", value]
-            debug.print_tokens(debug.LEVEL_WARNING, tokens, True)
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
             return False
 
         tokens = ["BRAILLE PRESENTER: Setting text attributes indicator to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA,
             BrailleSettings.KEY_TEXT_ATTRIBUTES_INDICATOR,
@@ -1660,14 +1664,15 @@ class BraillePresenter(Extension):
 
         return braille.is_flash_active()
 
-    def kill_flash(self, restore_saved: bool = True) -> None:
+    def kill_flash(self, *, restore_saved: bool = True) -> None:
         """Kills any flashed message currently being displayed."""
 
-        braille.kill_flash(restore_saved)
+        braille.kill_flash(restore_saved=restore_saved)
 
     def present_message(
         self,
         message: str,
+        *,
         restore_previous: bool = True,
         flash_time: int | None = None,
     ) -> None:
@@ -1711,7 +1716,7 @@ class BraillePresenter(Extension):
             braille.refresh(pan_to_cursor=False, stop_flash=False)
         return moved
 
-    def refresh_braille(self, pan_to_cursor: bool = True) -> None:
+    def refresh_braille(self, *, pan_to_cursor: bool = True) -> None:
         """Refreshes the braille display without rebuilding the line."""
 
         if not self.use_braille():
@@ -1782,7 +1787,7 @@ class BraillePresenter(Extension):
 
         braille.disable_braille(clear_content=True)
 
-    def set_brlapi_priority(self, high: bool = False) -> None:
+    def set_brlapi_priority(self, *, high: bool = False) -> None:
         """Sets the BrlAPI priority level.
 
         Args:

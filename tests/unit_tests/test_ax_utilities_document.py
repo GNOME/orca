@@ -296,59 +296,12 @@ class TestAXUtilitiesDocument:
             "orca.ax_utilities_text"
         ].AXUtilitiesText.get_text_selection_endpoints
 
-        result = AXUtilitiesDocument.get_document_text_selection_endpoints(document, root, False)
+        result = AXUtilitiesDocument.get_document_text_selection_endpoints(
+            document, root, search_text_objects=False
+        )
 
         assert result == ((None, -1), (None, -1))
         get_endpoints.assert_not_called()
-
-    @pytest.mark.parametrize(
-        "comparison,expected_args",
-        [
-            pytest.param(-1, ("anchor", 3, "active", 8, False), id="active_at_end"),
-            pytest.param(1, ("active", 8, "anchor", 3, True), id="active_at_start"),
-        ],
-    )
-    def test_set_document_text_selection_endpoints(
-        self,
-        test_context: OrcaTestContext,
-        comparison: int,
-        expected_args: tuple[str, int, str, int, bool],
-    ) -> None:
-        """Test document selection converts anchor and active points to an ordered range."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.ax_utilities_document import AXUtilitiesDocument
-
-        document = test_context.Mock(spec=Atspi.Accessible)
-        anchor = test_context.Mock(spec=Atspi.Accessible)
-        active = test_context.Mock(spec=Atspi.Accessible)
-        ax_document = essential_modules["orca.ax_document"].AXDocument
-        ax_document.set_text_selection.return_value = True
-        compare = essential_modules[
-            "orca.ax_utilities_hypertext"
-        ].AXUtilitiesHypertext.compare_text_positions
-        compare.return_value = comparison
-
-        result = AXUtilitiesDocument.set_document_text_selection_endpoints(
-            document,
-            anchor,
-            3,
-            active,
-            8,
-        )
-
-        assert result is True
-        compare.assert_called_once_with(anchor, 3, active, 8)
-        expected_start, start_offset, expected_end, end_offset, start_is_active = expected_args
-        expected_objects = {"anchor": anchor, "active": active}
-        ax_document.set_text_selection.assert_called_once_with(
-            document,
-            expected_objects[expected_start],
-            start_offset,
-            expected_objects[expected_end],
-            end_offset,
-            start_is_active,
-        )
 
     @pytest.mark.parametrize(
         "mime_type,uri,expected",

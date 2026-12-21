@@ -142,7 +142,7 @@ class _StringContext:
             return False
 
         tokens = ["MOUSE REVIEW: '", self._string, "' is substring of '", other.get_string(), "'"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return True
 
     def get_bounding_box(self) -> tuple[int, int, int, int]:
@@ -165,12 +165,12 @@ class _StringContext:
 
         if not self._script:
             msg = "MOUSE REVIEW: Not presenting due to lack of script"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if not self._string:
             msg = "MOUSE REVIEW: Not presenting due to lack of string"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         focus_manager.get_manager().emit_region_changed(
@@ -221,28 +221,28 @@ class _ItemContext:
     def _treat_as_duplicate(self, prior: _ItemContext) -> bool:
         if self._obj != prior.get_object() or self._frame != prior.get_frame():
             msg = "MOUSE REVIEW: Not a duplicate: different objects"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if self.get_string() and prior.get_string() and not self._is_substring_of(prior):
             msg = "MOUSE REVIEW: Not a duplicate: not a substring of"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         prior_x, prior_y = prior.get_bounding_box()[0:2]
         if self._x == prior_x and self._y == prior_y:
             msg = "MOUSE REVIEW: Treating as duplicate: mouse didn't move"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         interval = self._time - prior.get_time()
         if interval > 0.5:
             tokens = ["MOUSE REVIEW: Not a duplicate: was", round(interval, 2), "s ago"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
         msg = "MOUSE REVIEW: Treating as duplicate"
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True
 
     def _treat_as_single_object(self) -> bool:
@@ -336,7 +336,7 @@ class _ItemContext:
 
         if self == prior or self._treat_as_duplicate(prior):
             msg = "MOUSE REVIEW: Not presenting due to no change"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         prior_obj = prior.get_object()
@@ -390,7 +390,7 @@ class MousePresenter(Extension):
 
     _SCHEMA = "mouse-review"
 
-    def _get_setting(self, key: str, default: bool) -> bool:
+    def _get_setting(self, key: str, *, default: bool) -> bool:
         """Returns the dconf value for key, or default if not in dconf."""
 
         return gsettings_registry.get_registry().layered_lookup(
@@ -429,10 +429,10 @@ class MousePresenter(Extension):
 
         if self._use_atspi:
             msg = "MOUSE REVIEW ERROR: Not supported by AT-SPI device"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         else:
             msg = "MOUSE REVIEW ERROR: Wnck or at-spi2-core >= 2.60 required"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def _ensure_mouse_review_capable(self) -> bool:
         """Returns True if mouse review support is available, enabling it lazily."""
@@ -555,7 +555,7 @@ class MousePresenter(Extension):
 
         if time.time() - self._current_mouse_over.get_time() > 0.1:
             tokens = ["MOUSE REVIEW: Treating", obj, "as stale"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         return obj
@@ -572,14 +572,14 @@ class MousePresenter(Extension):
     def get_present_tooltips(self) -> bool:
         """Returns whether tooltips displayed due to mouse hover are spoken (requires X11)."""
 
-        return self._get_setting(MouseSettings.KEY_PRESENT_TOOLTIPS, False)
+        return self._get_setting(MouseSettings.KEY_PRESENT_TOOLTIPS, default=False)
 
     @dbus_service.setter
     def set_present_tooltips(self, value: bool) -> bool:
         """Sets whether tooltips displayed due to mouse hover are spoken (requires X11)."""
 
         tokens = ["MOUSE REVIEW: Setting present tooltips to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, MouseSettings.KEY_PRESENT_TOOLTIPS, value
         )
@@ -597,7 +597,7 @@ class MousePresenter(Extension):
     def get_is_enabled(self) -> bool:
         """Returns whether mouse review is enabled (requires Wnck)."""
 
-        return self._get_setting(MouseSettings.KEY_ENABLED, False)
+        return self._get_setting(MouseSettings.KEY_ENABLED, default=False)
 
     @dbus_service.setter
     def set_is_enabled(self, value: bool) -> bool:
@@ -607,7 +607,7 @@ class MousePresenter(Extension):
             return False
 
         tokens = ["MOUSE REVIEW: Setting enable mouse review to", value, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if value == self._active:
             return True
 
@@ -626,6 +626,7 @@ class MousePresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Moves the mouse pointer to the current item."""
@@ -660,6 +661,7 @@ class MousePresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Performs a left mouse button click on the current item."""
@@ -699,6 +701,7 @@ class MousePresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Performs a right mouse button click on the current item."""
@@ -738,6 +741,7 @@ class MousePresenter(Extension):
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
+        *,
         notify_user: bool = True,
     ) -> bool:
         """Toggle mouse reviewing on or off (requires Wnck)."""
@@ -750,7 +754,7 @@ class MousePresenter(Extension):
             "notify_user:",
             notify_user,
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         new_state = not self._active
         if not self.set_is_enabled(new_state):
@@ -883,7 +887,7 @@ class MousePresenter(Extension):
         self, window: Atspi.Accessible | None, window_x: int, window_y: int
     ) -> None:
         tokens = ["MOUSE REVIEW: Window at (", window_x, ",", window_y, ") is", window]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not window:
             return
 
@@ -903,7 +907,7 @@ class MousePresenter(Extension):
         if menu:
             obj = AXUtilities.get_descendant_at_point(menu, window_x, window_y)
             tokens = ["MOUSE REVIEW: Object in", menu, "at (", window_x, ",", window_y, ") is", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if obj is None:
             obj = AXUtilities.get_descendant_at_point(window, window_x, window_y)
@@ -917,13 +921,13 @@ class MousePresenter(Extension):
                 ") is",
                 obj,
             ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         script = script_manager.get_manager().get_script(AXUtilities.get_application(window), obj)
         if menu and obj and not AXUtilities.is_menu_descendant(obj):
             if AXUtilities.objects_overlap(obj, menu):
                 tokens = ["MOUSE REVIEW:", obj, "believed to be under", menu]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return
 
         granularity = Atspi.TextGranularity.LINE
@@ -933,7 +937,7 @@ class MousePresenter(Extension):
 
         if len(self._event_queue):
             msg = "MOUSE REVIEW: Mouse moved again."
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
         new = _ItemContext(window_x, window_y, obj, granularity, window, script)
@@ -950,7 +954,7 @@ class MousePresenter(Extension):
 
         start_time = time.time()
         tokens = ["\nvvvvv PROCESS OBJECT EVENT", event.type, "vvvvv"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         self.in_mouse_event = True
         self._on_mouse_moved_deprecated(event)
@@ -963,7 +967,7 @@ class MousePresenter(Extension):
             event.type,
             "^^^^^\n",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
     def _listener(self, event: Atspi.Event) -> None:
         """Generic listener for events of interest."""
@@ -984,7 +988,7 @@ class MousePresenter(Extension):
 
         start_time = time.time()
         tokens: list[str | float] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         self.in_mouse_event = True
         self._on_mouse_moved(obj, x, y)
@@ -995,7 +999,7 @@ class MousePresenter(Extension):
             round(time.time() - start_time, 4),
             "\n^^^^^ PROCESS POINTER-MOVED EVENT ^^^^^\n",
         ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, False)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
     def _on_pointer_moved(
         self, _device: Atspi.Device, obj: Atspi.Accessible, x: int, y: int

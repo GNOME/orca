@@ -54,7 +54,7 @@ class ScriptManager:
     """Manages Orca's scripts."""
 
     def __init__(self) -> None:
-        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Initializing", True)
+        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Initializing", timestamp=True)
         self.app_scripts: dict[Atspi.Accessible, default.Script] = {}
         self.toolkit_scripts: dict[Atspi.Accessible | None, dict[str, default.Script]] = {}
         self.custom_scripts: dict[Atspi.Accessible | None, dict[str, default.Script | None]] = {}
@@ -62,28 +62,36 @@ class ScriptManager:
         self._default_script: default.Script | None = None
         self._active_script: default.Script | None = None
         self._active: bool = False
-        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Initialized", True)
+        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Initialized", timestamp=True)
 
     def activate(self) -> None:
         """Called when this script manager is activated."""
 
-        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Activating", True, True)
+        debug.print_message(
+            debug.LEVEL_INFO, "SCRIPT MANAGER: Activating", timestamp=True, stack=True
+        )
         if self._active:
-            debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Already activated", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "SCRIPT MANAGER: Already activated", timestamp=True
+            )
             return
 
         self._default_script = self.get_default_script(None)
         self._default_script.register_event_types()
         self.set_active_script(self._default_script, "activate")
         self._active = True
-        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Activated", True)
+        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Activated", timestamp=True)
 
     def deactivate(self) -> None:
         """Called when this script manager is deactivated."""
 
-        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Deactivating", True, True)
+        debug.print_message(
+            debug.LEVEL_INFO, "SCRIPT MANAGER: Deactivating", timestamp=True, stack=True
+        )
         if not self._active:
-            debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Already deactivated", True)
+            debug.print_message(
+                debug.LEVEL_INFO, "SCRIPT MANAGER: Already deactivated", timestamp=True
+            )
             return
 
         if self._default_script is not None:
@@ -95,20 +103,20 @@ class ScriptManager:
         self.toolkit_scripts = {}
         self.custom_scripts = {}
         self._active = False
-        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Deactivated", True)
+        debug.print_message(debug.LEVEL_INFO, "SCRIPT MANAGER: Deactivated", timestamp=True)
 
     def get_module_name(self, app: Atspi.Accessible | None) -> str | None:
         """Returns the module name of the script to use for application app."""
 
         if app is None:
             msg = "SCRIPT MANAGER: Cannot get module name for null app"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return None
 
         name = AXObject.get_name(app)
         if not name:
             msg = "SCRIPT MANAGER: Cannot get module name for nameless app"
-            debug.print_message(debug.LEVEL_INFO, msg, True)
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return None
 
         app_names = {
@@ -137,7 +145,7 @@ class ScriptManager:
                     break
 
         tokens = ["SCRIPT MANAGER: Mapped", app, "to", name]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return name
 
     def _toolkit_for_object(self, obj: Atspi.Accessible) -> str | None:
@@ -174,11 +182,11 @@ class ScriptManager:
                 continue
             except OSError as error:
                 tokens = ["EXCEPTION: Could not import", module_name, ":", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
                 continue
 
             tokens = ["SCRIPT MANAGER: Found", module_name]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             with contextlib.suppress(ImportError):
                 module = importlib.import_module(f"{module_name}.script")
             try:
@@ -189,7 +197,7 @@ class ScriptManager:
                 break
             except (AttributeError, TypeError, ImportError) as error:
                 tokens = ["EXCEPTION: Could not load", module_name, ":", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         return script
 
@@ -217,7 +225,7 @@ class ScriptManager:
         if not script:
             script = self.get_default_script(app)
             tokens = ["SCRIPT MANAGER: Default script created for", app, "(obj: ", obj, ")"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return script
 
@@ -252,7 +260,7 @@ class ScriptManager:
         """Get a script for an app (and make it if necessary)."""
 
         tokens = ["SCRIPT MANAGER: Getting script for", app, obj]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         custom_script: default.Script | None = None
         app_script: default.Script | None = None
@@ -273,7 +281,7 @@ class ScriptManager:
             toolkit_script = toolkit_scripts.get(obj_toolkit)
             if not toolkit_script:
                 tokens = ["SCRIPT MANAGER: Creating toolkit script for", app, obj, obj_toolkit]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 toolkit_script = self._create_script(app, obj)
                 toolkit_scripts[obj_toolkit] = toolkit_script
             self.toolkit_scripts[app] = toolkit_scripts
@@ -285,23 +293,23 @@ class ScriptManager:
                 app_script = self.app_scripts[app]
             else:
                 tokens = ["SCRIPT MANAGER: Creating app script for", app]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 app_script = self._create_script(app, None)
                 self.app_scripts[app] = app_script
         except (KeyError, AttributeError, ImportError) as error:
             tokens = ["EXCEPTION: Exception getting app script for", app, ":", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             app_script = self.get_default_script()
 
         assert app_script is not None
         if sleep_mode_manager.get_manager().is_active_for_app(app):
             tokens = ["SCRIPT MANAGER: Sleep-mode toggled on for", app_script, app]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return self.get_or_create_sleep_mode_script(app)  # type: ignore[return-value]
 
         if custom_script:
             tokens = ["SCRIPT MANAGER: Script is custom script", custom_script]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return custom_script
 
         # Only defer to the toolkit script for this object if the app script
@@ -312,18 +320,18 @@ class ScriptManager:
             and not (AXUtilities.is_frame(obj) or AXUtilities.is_status_bar(obj))
         ):
             tokens = ["SCRIPT MANAGER: Script is toolkit script", toolkit_script]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return toolkit_script
 
         tokens = ["SCRIPT MANAGER: Script is app script", app_script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return app_script
 
     def get_active_script(self) -> default.Script | None:
         """Returns the active script."""
 
         tokens = ["SCRIPT MANAGER: Active script is:", self._active_script]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._active_script
 
     def is_sleep_mode_active(self) -> bool:
@@ -338,7 +346,7 @@ class ScriptManager:
             return None
 
         tokens = ["SCRIPT MANAGER: Active script app is:", self._active_script.app]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._active_script.app
 
     def set_active_script(self, new_script: default.Script | None, reason: str = "") -> None:
@@ -349,7 +357,7 @@ class ScriptManager:
 
         if self._active_script is not None:
             tokens = ["SCRIPT MANAGER: Deactivating", self._active_script, "reason:", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             old_app = self._active_script.app
             self._active_script.deactivate()
             if old_app is not None and (new_script is None or new_script.app != old_app):
@@ -367,10 +375,10 @@ class ScriptManager:
             and new_script.app is not None
             and AXUtilities.get_process_id(new_script.app) == os.getpid()
         )
-        registry.set_active_app(new_script.app_name, is_orca)
+        registry.set_active_app(new_script.app_name, is_orca=is_orca)
 
         tokens = ["SCRIPT MANAGER: Setting active script to", new_script, "reason:", reason]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         new_script.activate()
 
         command_manager.get_manager().check_keyboard_settings()
@@ -382,7 +390,7 @@ class ScriptManager:
         """
 
         msg = "SCRIPT MANAGER: Checking and cleaning up scripts."
-        debug.print_message(debug.LEVEL_INFO, msg, True)
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         app_list = list(self.app_scripts.keys())
         for app in app_list:
@@ -393,11 +401,11 @@ class ScriptManager:
                 app_script = self.app_scripts.pop(app)
             except KeyError:
                 tokens = ["SCRIPT MANAGER:", app, "not found in app_scripts"]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 continue
 
             tokens = ["SCRIPT MANAGER: Old script for app found:", app_script, app_script.app]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().clear_caret_positions(app)
 
             with contextlib.suppress(KeyError):

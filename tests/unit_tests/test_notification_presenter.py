@@ -124,7 +124,7 @@ class TestNotificationPresenter:
         presenter = NotificationPresenter()
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
         pres_manager.present_message.reset_mock()
-        result = presenter.present_last_notification(mock_script, None, False)
+        result = presenter.present_last_notification(mock_script, None, notify_user=False)
 
         assert result is True
         pres_manager.present_message.assert_not_called()
@@ -147,7 +147,7 @@ class TestNotificationPresenter:
         mock_gui.show_gui = test_context.Mock()
         presenter._gui = mock_gui
         test_context.patch("time.time", return_value=current_time)
-        result = presenter.show_notification_list(mock_script, None, True)
+        result = presenter.show_notification_list(mock_script, None, notify_user=True)
 
         assert result is True
         assert presenter._gui is mock_gui

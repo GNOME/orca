@@ -115,7 +115,7 @@ class AXUtilitiesState:
 
         if AXObject.has_state(obj, Atspi.StateType.CHECKED, state_set):
             tokens = ["AXUtilitiesState:", obj, "is checked but lacks state checkable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -131,7 +131,7 @@ class AXUtilitiesState:
 
         if not AXObject.has_state(obj, Atspi.StateType.CHECKABLE, state_set):
             tokens = ["AXUtilitiesState:", obj, "is checked but lacks state checkable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return True
 
@@ -176,7 +176,7 @@ class AXUtilitiesState:
 
         if AXObject.has_state(obj, Atspi.StateType.EXPANDED, state_set):
             tokens = ["AXUtilitiesState:", obj, "is expanded but lacks state expandable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -192,7 +192,7 @@ class AXUtilitiesState:
 
         if not AXObject.has_state(obj, Atspi.StateType.EXPANDABLE, state_set):
             tokens = ["AXUtilitiesState:", obj, "is expanded but lacks state expandable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return True
 
@@ -207,7 +207,7 @@ class AXUtilitiesState:
 
         if AXObject.has_state(obj, Atspi.StateType.FOCUSED, state_set):
             tokens = ["AXUtilitiesState:", obj, "is focused but lacks state focusable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
         return False
@@ -223,7 +223,7 @@ class AXUtilitiesState:
 
         if not AXObject.has_state(obj, Atspi.StateType.FOCUSABLE, state_set):
             tokens = ["AXUtilitiesState:", obj, "is focused but lacks state focusable"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         return True
 

@@ -257,14 +257,16 @@ class TestGsettingDecorator:
             ),
         )
 
-        registry.save_schema("test", {"enabled": False}, profile, app_name, profile == "default")
+        registry.save_schema(
+            "test", {"enabled": False}, profile, app_name, skip_defaults=profile == "default"
+        )
 
         if preserve_default:
             assert state["value"] is False
             gs.reset.assert_not_called()
             assert gs.set_boolean.call_count == int(stored_value is not False)
             registry.save_schema(
-                "test", {"enabled": False}, profile, app_name, profile == "default"
+                "test", {"enabled": False}, profile, app_name, skip_defaults=profile == "default"
             )
             assert gs.set_boolean.call_count == int(stored_value is not False)
         elif profile == "default" or app_name or stored_value is None:
@@ -550,7 +552,7 @@ class TestGSettingsSchemaHandle:
 
         handle = GSettingsSchemaHandle("org.gnome.Orca.Test", "test")
         test_context.patch_object(handle, "get_schema", return_value=None)
-        assert handle.set_boolean("some-key", True) is False
+        assert handle.set_boolean("some-key", value=True) is False
 
     def test_layered_get_app_override_wins(self, test_context: OrcaTestContext) -> None:
         """Test layered getter returns app-specific value when set."""

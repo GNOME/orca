@@ -113,7 +113,7 @@ class AXUtilitiesRelation:
     )
 
     @staticmethod
-    def get_relations(obj: Atspi.Accessible, use_cache: bool = True) -> list[Atspi.Relation]:
+    def get_relations(obj: Atspi.Accessible, *, use_cache: bool = True) -> list[Atspi.Relation]:
         """Returns the list of Atspi.Relation objects associated with obj"""
 
         if not AXObject.is_valid(obj):
@@ -128,12 +128,12 @@ class AXUtilitiesRelation:
             relations = Atspi.Accessible.get_relation_set(obj)
         except GLib.GError as error:
             tokens = ["AXUtilitiesRelation: Exception in get_relations:", error]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         if relations is None:
             tokens = ["AXUtilitiesRelation: get_relation_set failed for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return []
 
         if use_cache:
@@ -144,11 +144,12 @@ class AXUtilitiesRelation:
     def _get_relation(
         obj: Atspi.Accessible,
         relation_type: Atspi.RelationType,
+        *,
         use_cache: bool = True,
     ) -> Atspi.Relation | None:
         """Returns the specified Atspi.Relation for obj"""
 
-        for relation in AXUtilitiesRelation.get_relations(obj, use_cache):
+        for relation in AXUtilitiesRelation.get_relations(obj, use_cache=use_cache):
             if relation and relation.get_relation_type() == relation_type:
                 return relation
 
@@ -180,7 +181,9 @@ class AXUtilitiesRelation:
                     return cached_targets
                 use_cached_relations = False
 
-        relation = AXUtilitiesRelation._get_relation(obj, relation_type, use_cached_relations)
+        relation = AXUtilitiesRelation._get_relation(
+            obj, relation_type, use_cache=use_cached_relations
+        )
         if relation is None:
             if use_cache:
                 AXUtilitiesRelation._CACHE.set_targets(obj, relation_type, [])
@@ -195,7 +198,7 @@ class AXUtilitiesRelation:
         type_includes_object = [Atspi.RelationType.MEMBER_OF]
         if relation_type not in type_includes_object and obj in targets:
             tokens = ["AXUtilitiesRelation: ", obj, "is in its own", relation_type, "target list"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             del targets[obj]
 
         result = list(targets)
@@ -209,7 +212,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.CONTROLLED_BY)
         tokens = ["AXUtilitiesRelation:", obj, "is controlled by:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -218,7 +221,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.CONTROLLER_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "is controller for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -227,7 +230,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.DESCRIBED_BY)
         tokens = ["AXUtilitiesRelation:", obj, "is described by:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -236,7 +239,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.DESCRIPTION_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "is description for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -245,7 +248,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.DETAILS)
         tokens = ["AXUtilitiesRelation:", obj, "has details in:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -254,7 +257,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.DETAILS_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "contains details for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -263,7 +266,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.EMBEDDED_BY)
         tokens = ["AXUtilitiesRelation:", obj, "is embedded by:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -272,7 +275,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.EMBEDS)
         tokens = ["AXUtilitiesRelation:", obj, "embeds:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -281,7 +284,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.ERROR_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "is error for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -290,7 +293,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.ERROR_MESSAGE)
         tokens = ["AXUtilitiesRelation:", obj, "has error messages in:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -319,7 +322,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.FLOWS_FROM)
         tokens = ["AXUtilitiesRelation:", obj, "flows from:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -328,7 +331,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.FLOWS_TO)
         tokens = ["AXUtilitiesRelation:", obj, "flows to:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -337,12 +340,13 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.LABEL_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "is label for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
     def get_is_labelled_by(
         obj: Atspi.Accessible,
+        *,
         exclude_ancestors: bool = True,
     ) -> list[Atspi.Accessible]:
         """Returns a list of accessible objects that obj is labelled by."""
@@ -355,7 +359,7 @@ class AXUtilitiesRelation:
             result = list(filter(is_not_ancestor, result))
 
         tokens = ["AXUtilitiesRelation:", obj, "is labelled by:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -364,7 +368,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.MEMBER_OF)
         tokens = ["AXUtilitiesRelation:", obj, "is member of:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -373,7 +377,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.NODE_CHILD_OF)
         tokens = ["AXUtilitiesRelation:", obj, "is node child of:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -386,7 +390,7 @@ class AXUtilitiesRelation:
             obj, Atspi.RelationType.NODE_PARENT_OF, min_cached_targets
         )
         tokens = ["AXUtilitiesRelation:", obj, "is node parent of:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -395,7 +399,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.PARENT_WINDOW_OF)
         tokens = ["AXUtilitiesRelation:", obj, "is parent window of:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -404,7 +408,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.POPUP_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "is popup for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -413,7 +417,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.SUBWINDOW_OF)
         tokens = ["AXUtilitiesRelation:", obj, "is subwindow of:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -422,7 +426,7 @@ class AXUtilitiesRelation:
 
         result = AXUtilitiesRelation._get_relation_targets(obj, Atspi.RelationType.TOOLTIP_FOR)
         tokens = ["AXUtilitiesRelation:", obj, "is tooltip for:", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
@@ -432,7 +436,7 @@ class AXUtilitiesRelation:
         targets = AXUtilitiesRelation._get_relation_targets(obj1, Atspi.RelationType.CONTROLLED_BY)
         result = obj2 in targets
         tokens = ["AXUtilitiesRelation:", obj1, "is controlled by", obj2, ":", result]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, True)
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
     @staticmethod
