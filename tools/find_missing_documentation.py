@@ -94,6 +94,7 @@ class MissingDocumentation:
         },
         "KeybindingsPreferencesGrid": {
             "Command group": ("KB_GROUP_SCREEN_READER_MANAGEMENT",),
+            "Saved shortcut which Orca ignores": ("KB_NOT_VALID",),
         },
         "MousePreferencesGrid": {"Information": ("MOUSE_WAYLAND_WARNING",)},
         "NativeNavigationPreferencesGrid": {

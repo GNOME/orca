@@ -505,6 +505,13 @@ KB_HEADER_FUNCTION = _("Command")
 # commands.
 KB_HEADER_KEY_BINDING = _("Key Binding")
 
+# Translators: This text is shown in place of a command's key binding in the list
+# of commands when the key binding saved for the command includes the Orca modifier.
+# Some commands, such as the one which leaves sleep mode, must work while the Orca
+# modifier is not available, so Orca ignores that key binding and leaves the command
+# unbound. The string substituted in is the ignored key binding (e.g. Orca+q).
+KB_NOT_VALID = _("%s (not valid)")
+
 # Translators: This string is a label for the group of Orca commands which
 # are related to managing the screen reader, such as opening preferences or
 # quitting Orca.

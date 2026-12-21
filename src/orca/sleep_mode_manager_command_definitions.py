@@ -62,5 +62,6 @@ def get_commands(owner: SleepModeManager) -> list[Command]:
             cmdnames.TOGGLE_SLEEP_MODE,
             desktop_keybinding=kb_shift_alt_ctrl_q,
             laptop_keybinding=kb_shift_alt_ctrl_q,
+            allows_orca_modifier=False,
         ),
     ]

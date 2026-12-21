@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers, preferences_helpers
+from tests.integration_tests.apps import gtk3_text_view
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -276,3 +277,160 @@ def test_unsaved_binding_after_layout_change(
     conflict = "The key entered is already bound to Quit the screen reader application"
     assert spoken == [conflict]
     assert [line.full for line in brailled] == [conflict, " $l"]
+
+
+_SLEEP = "Toggle sleep mode for the current application"
+_BYPASS = "Toggle all Orca command keys"
+# Down presses from Screen Reader Management to the group in the list of command groups.
+_GROUP_POSITIONS = {"Bypass mode": 3, "Sleep mode": 21}
+_SLEEP_ORCA_Q = "entries={'toggle_sleep_mode': [['q', '255', '256', '1']]}\n"
+_BYPASS_ORCA_F8 = "entries={'bypass_mode_toggle': [['F8', '255', '256', '1']]}\n"
+_SLEEP_CHORD = [keyboard.KEYSYM_SHIFT_L, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_CONTROL_L]
+
+
+def _command_line(group: str, presentation: list[str]) -> str:
+    """Returns the braille line of the only command in a group."""
+
+    frame = f"orca application Screen Reader Preferences, {group}, Default frame"
+    return f"{frame} viewport viewport {group} list box {' '.join(presentation)}"
+
+
+def _check_command(session: NativeAppSession, group: str, presentation: list[str]) -> None:
+    """Moves from a preferences control into the group and checks its only command."""
+
+    preferences_helpers.go_to_commands(session)
+    for _ in range(_GROUP_POSITIONS[group]):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN, quick=True)
+    session.reader.wait_for_speech(group)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    assert helpers.capture(session)[0] == [f"{group} List with 1 item", *presentation]
+    # The braille of a new row can show its label wrapped to a smaller width than the final one.
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["list item", *presentation]
+    assert [line.full for line in brailled] == [_command_line(group, presentation)]
+
+
+@pytest.mark.native_app
+def test_orca_modifier_binding_refused(preferences: NativeAppSession) -> None:
+    """Orca refuses Orca+F8 for sleep mode, which keeps its binding."""
+
+    session = preferences
+    presentation = [_SLEEP, "Alt+Control+Shift+q"]
+    _check_command(session, "Sleep mode", presentation)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("enter new key")
+    session.orca.press_orca_key(keyboard.KEYSYM_F8)
+    session.reader.wait_for_speech("Key captured: Orca+F8")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session)
+    message = "This command cannot be bound to a key using the Orca modifier"
+    assert spoken == [message]
+    assert [line.full for line in brailled] == [message, " $l"]
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == presentation
+    assert [line.full for line in brailled] == [_command_line("Sleep mode", presentation)]
+
+
+def _go_to_text_view(session: NativeAppSession) -> None:
+    """Closes preferences and moves to the text view."""
+
+    preferences_helpers.close_preferences()
+    helpers.focus_window(gtk3_text_view.APP_TITLE)
+    session.reader.wait_for_speech("Line one.")
+    session.reader.drain()
+
+
+def _check_sleep_mode_unbound(session: NativeAppSession) -> None:
+    """Checks in the text view that neither Orca+q nor the default toggles sleep mode."""
+
+    _go_to_text_view(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_Q)
+    assert helpers.capture(session) == ([], [])
+    keyboard.press_chord(_SLEEP_CHORD, keyboard.KEYSYM_Q)
+    assert helpers.capture(session) == ([], [])
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences", [f"[default/keybindings]\n{_SLEEP_ORCA_Q}"], indirect=True, ids=["orca-q"]
+)
+def test_saved_orca_modifier_binding_ignored(preferences: NativeAppSession) -> None:
+    """A saved Orca+q leaves sleep mode unbound, is shown as not valid and is kept on save."""
+
+    session = preferences
+    _check_command(session, "Sleep mode", [_SLEEP, "Orca+q (not valid)"])
+    preferences_helpers.save_and_reopen(session)
+    _check_command(session, "Sleep mode", [_SLEEP, "Orca+q (not valid)"])
+    _check_sleep_mode_unbound(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences", [f"[default/keybindings]\n{_SLEEP_ORCA_Q}"], indirect=True, ids=["orca-q"]
+)
+@pytest.mark.parametrize(
+    ("key", "message", "feedback", "presentation"),
+    [
+        (
+            keyboard.KEYSYM_F8,
+            "Key captured: F8. Press enter to confirm.",
+            ["The new key is: F8", _command_line("Sleep mode", [" F8 $l"])],
+            [_SLEEP, "F8"],
+        ),
+        (
+            keyboard.KEYSYM_DELETE,
+            "Key binding deleted. Press enter to confirm.",
+            ["The keybinding has been removed.", " $l"],
+            [_SLEEP],
+        ),
+    ],
+    ids=["replace", "remove"],
+)
+def test_change_saved_orca_modifier_binding(
+    preferences: NativeAppSession,
+    key: int,
+    message: str,
+    feedback: list[str],
+    presentation: list[str],
+) -> None:
+    """F8 replaces and Delete removes a saved Orca+q for sleep mode, also after saving."""
+
+    session = preferences
+    _check_command(session, "Sleep mode", [_SLEEP, "Orca+q (not valid)"])
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("enter new key")
+    keyboard.tap_key(key)
+    session.reader.wait_for_speech(message)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == presentation
+    assert [line.full for line in brailled] == [
+        *feedback,
+        _command_line("Sleep mode", presentation),
+    ]
+    preferences_helpers.save_and_reopen(session)
+    _check_command(session, "Sleep mode", presentation)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences",
+    [f"[default/apps/orcatextview/keybindings]\n{_BYPASS_ORCA_F8}"],
+    indirect=True,
+    ids=["app-orca-f8"],
+)
+def test_app_orca_modifier_binding_ignored(preferences: NativeAppSession) -> None:
+    """An app-specific Orca+F8 leaves bypass mode unbound in that app only."""
+
+    session = preferences
+    _check_command(session, "Bypass mode", [_BYPASS, "Alt+BackSpace"])
+    _go_to_text_view(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_F8)
+    assert helpers.capture(session) == ([], [])
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_BACKSPACE)
+    assert helpers.capture(session) == ([], [])

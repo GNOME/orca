@@ -194,6 +194,7 @@ class KeyboardCommand(Command):  # pylint: disable=too-many-instance-attributes
         transient: bool = False,
         activation_group: str | None = None,
         user_visible: bool = True,
+        allows_orca_modifier: bool = True,
     ) -> None:
         """Initializes a keyboard command."""
 
@@ -216,6 +217,9 @@ class KeyboardCommand(Command):  # pylint: disable=too-many-instance-attributes
         # The actual binding, taking into account user overrides.
         self._keybinding: keybindings.KeyBinding | None = None
         self._is_group_toggle = is_group_toggle
+
+        # False for commands which must remain usable when the Orca modifier is not.
+        self._allows_orca_modifier = allows_orca_modifier
 
     def __str__(self) -> str:
         """Returns a string representation of the command."""
@@ -248,6 +252,11 @@ class KeyboardCommand(Command):  # pylint: disable=too-many-instance-attributes
         """Sets the current key binding."""
 
         self._keybinding = keybinding
+
+    def allows_orca_modifier(self) -> bool:
+        """Returns True if this command can be bound to a key using the Orca modifier."""
+
+        return self._allows_orca_modifier
 
     def is_group_toggle(self) -> bool:
         """Returns True if this command toggles its group's enabled state."""

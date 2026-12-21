@@ -63,5 +63,6 @@ def get_commands(owner: BypassModeManager) -> list[Command]:
             cmdnames.BYPASS_MODE_TOGGLE,
             desktop_keybinding=kb_alt_backspace,
             laptop_keybinding=kb_alt_backspace,
+            allows_orca_modifier=False,
         ),
     ]

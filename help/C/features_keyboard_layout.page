@@ -55,6 +55,12 @@
       first if you want to reuse its shortcut.
     </p>
     <p>
+      The commands which toggle sleep mode and bypass mode cannot use the
+      <key>Orca Modifier</key>, because it is not available in those modes. Orca refuses such a
+      shortcut for them. If one is already saved, Orca ignores it, leaves the command unbound,
+      and shows the saved shortcut as not valid.
+    </p>
+    <p>
       <em style="strong">Available settings:</em>
     </p>
     <list>

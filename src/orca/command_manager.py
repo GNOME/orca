@@ -135,6 +135,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         self._user_extension_command_names: dict[str, str] = {}
         self._user_extension_binding_conflicts: dict[str, set[str]] = {}
         self._prior_suspended: set[str] = set()
+        self._ignored_overrides: dict[str, keybindings.KeyBinding] = {}
 
         msg = "COMMAND MANAGER: Registering D-Bus commands."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -771,6 +772,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         # This ensures that app-specific unbindings from a previous app
         # don't persist when switching to a different app.
         self._apply_layout_to_commands()
+        self._ignored_overrides.clear()
 
         keybindings_dict = self.get_keybinding_overrides()
         if keybindings_dict:
@@ -811,6 +813,23 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                         self._remove_from_key_index(cmd)
                         cmd.set_keybinding(None)
                 else:
+                    kb = keybindings.KeyBinding(keysym, int(mods), click_count=int(clicks))
+                    if not self.is_binding_allowed(cmd, int(mods)):
+                        tokens = [
+                            "COMMAND MANAGER: Ignoring override for '",
+                            command_name,
+                            "':",
+                            kb,
+                            "is not allowed for this command. Unbinding.",
+                        ]
+                        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+                        self._ignored_overrides[command_name] = kb
+                        # The default binding may have been given to another command.
+                        if old_kb is not None:
+                            self._remove_from_key_index(cmd)
+                            cmd.set_keybinding(None)
+                        continue
+
                     # Check if the binding actually changed
                     old_key = self._binding_key(old_kb) if old_kb else None
                     new_key = (keysym, int(mods), int(clicks))
@@ -829,11 +848,21 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
                     debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
                     self._remove_from_key_index(cmd)
-                    kb = keybindings.KeyBinding(keysym, int(mods), click_count=int(clicks))
                     cmd.set_keybinding(kb)
                     self._resolve_user_extension_keybinding(cmd)
                     if cmd.get_keybinding() is not None:
                         self._add_to_key_index(cmd)
+
+    @staticmethod
+    def is_binding_allowed(command: KeyboardCommand, modifiers: int) -> bool:
+        """Returns True if command can be bound to a key with these modifiers."""
+
+        return command.allows_orca_modifier() or not modifiers & keybindings.ORCA_MODIFIER_MASK
+
+    def get_ignored_override(self, command_name: str) -> keybindings.KeyBinding | None:
+        """Returns the user's binding for command_name if it was not allowed, or None."""
+
+        return self._ignored_overrides.get(command_name)
 
     def get_command_for_event(
         self,

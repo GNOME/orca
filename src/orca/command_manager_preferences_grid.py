@@ -127,7 +127,11 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 "it. Press Delete or Backspace without modifiers to unbind the command. "
                 "Press Escape to cancel editing that command.\n\n"
                 "Orca refuses a shortcut already used by another active command. Unbind "
-                "that other command first if you want to reuse its shortcut."
+                "that other command first if you want to reuse its shortcut.\n\n"
+                "The commands which toggle sleep mode and bypass mode cannot use the Orca "
+                "Modifier, because it is not available in those modes. Orca refuses such a "
+                "shortcut for them. If one is already saved, Orca ignores it, leaves the "
+                "command unbound, and shows the saved shortcut as not valid."
             ),
             schema="keybindings",
             controls=(
@@ -463,7 +467,13 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
     def _binding_label(self, command: KeyboardCommand) -> str:
         """Returns the shortcut shown in the editor, including unsaved edits."""
 
-        binding = self._modified_keybindings.get(command.get_name(), command.get_keybinding())
+        name = command.get_name()
+        if name not in self._modified_keybindings:
+            ignored = self._manager.get_ignored_override(name)
+            if ignored is not None:
+                return guilabels.KB_NOT_VALID % self._format_keybinding_text(ignored)
+
+        binding = self._modified_keybindings.get(name, command.get_keybinding())
         return self._format_keybinding_text(binding) or ""
 
     def _start_inline_editing(self, row: CommandListBoxRow) -> None:
@@ -513,22 +523,24 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 if self._captured_key[0] and not self._is_removal_request():
                     key_name, modifiers, click_count = self._captured_key
                     handler_name = command.get_name()
-                    description_dup = self._find_duplicate_binding(
+                    error = ""
+                    if not self._manager.is_binding_allowed(command, modifiers):
+                        error = messages.KB_ORCA_MODIFIER_NOT_ALLOWED
+                    elif description_dup := self._find_duplicate_binding(
                         key_name,
                         modifiers,
                         click_count,
                         handler_name,
                         command.get_group_label(),
-                    )
-                    if description_dup:
+                    ):
+                        error = messages.KB_ALREADY_BOUND % description_dup
+                    if error:
 
-                        def present_duplicate_error() -> bool:
-                            self._present_message(
-                                messages.KB_ALREADY_BOUND % description_dup,
-                            )
+                        def present_binding_error() -> bool:
+                            self._present_message(error)
                             return False
 
-                        GLib.idle_add(present_duplicate_error)
+                        GLib.idle_add(present_binding_error)
                         capture_entry.set_text("")
                         self._captured_key = ("", 0, 0)
                         return True
@@ -792,7 +804,9 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 if handler_name in self._modified_keybindings:
                     current_kb = self._modified_keybindings[handler_name]
                 else:
-                    current_kb = cmd.get_keybinding()
+                    # Keep an ignored binding so the user still sees it as not valid.
+                    ignored_kb = self._manager.get_ignored_override(handler_name)
+                    current_kb = ignored_kb or cmd.get_keybinding()
 
                 current_text = self._format_keybinding_text(current_kb)
 

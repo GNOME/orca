@@ -728,6 +728,12 @@ IMAGE_MAP_LINK = _("image map link")
 KB_ALREADY_BOUND = _("The key entered is already bound to %s")
 
 # Translators: This is a spoken and/or brailled message letting the user know
+# that the key combination they just entered cannot be used for the command
+# being edited because it includes the Orca modifier. Some commands, such as the
+# one which leaves sleep mode, must work while the Orca modifier is not available.
+KB_ORCA_MODIFIER_NOT_ALLOWED = _("This command cannot be bound to a key using the Orca modifier")
+
+# Translators: This is a spoken and/or brailled message letting the user know
 # that Orca has recorded a new key combination (e.g. Alt+Ctrl+g) as a result of
 # their input. The string substituted in is the new key combination.
 KB_CAPTURED = _("Key captured: %s. Press enter to confirm.")
