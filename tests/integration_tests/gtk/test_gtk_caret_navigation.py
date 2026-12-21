@@ -292,16 +292,6 @@ def _move_to_line_three(session: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    gtk.is_gtk4()
-    and not version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 25),
-    reason=(
-        "Braille does not update when Shift+Up clears the selection in GTK4 TextView: "
-        "https://gitlab.gnome.org/GNOME/gtk/-/work_items/8506"
-    ),
-    strict=True,
-    raises=AssertionError,
-)
 def test_selection_by_line_down_then_up(gtk_text_view: NativeAppSession) -> None:
     """Tests selection by line down and then up."""
 

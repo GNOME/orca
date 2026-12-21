@@ -240,6 +240,7 @@ def _setup(children: list[subprocess.Popen]) -> dict[str, str] | None:
     stack_env.pop("DISPLAY", None)
     stack_env.pop("WAYLAND_DISPLAY", None)
     stack_env["GDK_BACKEND"] = "x11"
+    stack_env["XDG_SESSION_TYPE"] = "x11"
     # Pin scaling so wrap points in the test app are deterministic.
     stack_env["GDK_SCALE"] = "1"
     stack_env["GDK_DPI_SCALE"] = "1.0"

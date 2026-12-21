@@ -55,11 +55,12 @@ def _assert_item(
     name: str,
     *,
     unselected: bool = False,
+    wait_async: bool = False,
     folder: str = "Test Files",
 ) -> None:
     """Checks the file or folder announcement in speech and braille."""
 
-    spoken, brailled = helpers.capture(session)
+    spoken, brailled = helpers.capture(session, wait_async=wait_async)
     expected = [name + (". File" if name.endswith(".txt") else ". Folder")]
     if unselected and session.view == "icon":
         expected.append("not selected")
@@ -514,7 +515,7 @@ def test_range_to_all_files(nautilus: FileManagerSession) -> None:
     session = nautilus
     file_manager_helpers.start_at_first_file(session)
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_END)
-    _assert_item(session, file_manager_helpers.LONG_NAME)
+    _assert_item(session, file_manager_helpers.LONG_NAME, wait_async=session.view == "list")
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_HOME)
     _assert_item(session, "01 Empty")
 

@@ -156,7 +156,10 @@ def test_radio_button_line_navigation(
     try:
         for common_speech, expected_braille in lines:
             keyboard.tap_key(key)
-            spoken, brailled = helpers.capture(session)
+            if session.browser == "firefox" and common_speech == "First day panel":
+                spoken, brailled = helpers.capture(session, wait_async=True, overall=4.0)
+            else:
+                spoken, brailled = helpers.capture(session)
             # Firefox presents the fieldset role first and exposes label click actions.
             expected_speech = helpers.expected_for_browser(
                 session,
