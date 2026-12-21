@@ -222,6 +222,11 @@ class BrailleMonitor(Gtk.Window):
 
         self.connect("delete-event", self._on_delete_event)
 
+    def get_cell_count(self) -> int:
+        """Returns the number of cells in the braille monitor."""
+
+        return len(self._cells)
+
     def reapply_css(
         self,
         foreground: str | None = None,

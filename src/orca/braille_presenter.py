@@ -1824,7 +1824,7 @@ class BraillePresenter(Extension):
             cell_count = display_size
         else:
             cell_count = self.get_monitor_cell_count() or display_size
-        if self._monitor is not None and len(self._monitor.cells) != cell_count:
+        if self._monitor is not None and self._monitor.get_cell_count() != cell_count:
             self.destroy_monitor()
         if self._monitor is None:
             self._monitor = braille_monitor.BrailleMonitor(
