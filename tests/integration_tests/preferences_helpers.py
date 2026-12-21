@@ -132,7 +132,7 @@ def save_and_reopen(session: NativeAppSession) -> None:
     """Saves the current settings and reopens preferences from the text view."""
 
     choose_option(session, "Save")
-    session.reader.wait_for_speech("Screen reader settings reloaded.")
+    session.reader.wait_for_speech("Screen reader settings reloaded.", timeout=3.0)
     reopen_preferences(session)
 
 

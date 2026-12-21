@@ -45,6 +45,7 @@ def _check_row(
     speech = [f"{name} list item" if where else name, f"{mode} combo box", _REORDER]
     if entering:
         speech.insert(0, "Text Attributes List with 38 items")
+    session.reader.wait_for_speech(name, consume=False)
     spoken, brailled = helpers.capture(session)
     assert spoken == speech
     row = f"{name} {mode} combo box & y Reorder toggle button"
