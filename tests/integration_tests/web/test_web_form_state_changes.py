@@ -110,16 +110,18 @@ def test_tab_navigation_and_state_changes(web_form_fields: BrowserSession) -> No
         [helpers.BrailleLine(7, "Fruit Apple combo box", "Fruit Apple combo box", "\x00" * 21)],
     )
 
-    keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.capture(session) == (
-        ["Banana"],
-        [helpers.BrailleLine(7, "Fruit Banana combo box", "Fruit Banana combo box", "\x00" * 22)],
-    )
-    keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    assert helpers.capture(session) == (
-        ["Cherry"],
-        [helpers.BrailleLine(7, "Fruit Cherry combo box", "Fruit Cherry combo box", "\x00" * 22)],
-    )
+    for key, value in (
+        (keyboard.KEYSYM_DOWN, "Banana"),
+        (keyboard.KEYSYM_DOWN, "Cherry"),
+        (keyboard.KEYSYM_UP, "Banana"),
+        (keyboard.KEYSYM_UP, "Apple"),
+    ):
+        keyboard.tap_key(key)
+        text = f"Fruit {value} combo box"
+        assert helpers.capture(session) == (
+            [value],
+            [helpers.BrailleLine(7, text, text, "\x00" * len(text))],
+        )
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     assert helpers.capture(session) == (

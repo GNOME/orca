@@ -1640,6 +1640,17 @@ class EventUtilities:
     def is_presentable_value_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as a value change."""
 
+        role = AXObject.get_role(event.source)
+        if (
+            AXUtilitiesRole.is_combo_box(event.source, role)
+            and AXObject.get_attribute(event.source, "tag") == "select"
+            and not AXUtilitiesState.is_expanded(event.source)
+            and AXUtilitiesRole.is_menu(AXObject.get_child(event.source, 0))
+        ):
+            msg = "EVENT UTILITIES: The menu's selection change presents the combo box value."
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            return False
+
         old_value = EventUtilities._CACHE.get_value(event.source)
         new_value = AXValue.get_current_value(event.source)
         EventUtilities._CACHE.set_value(event.source, new_value)
@@ -1653,7 +1664,7 @@ class EventUtilities:
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        if AXUtilitiesRole.is_progress_bar(event.source):
+        if AXUtilitiesRole.is_progress_bar(event.source, role):
             if (
                 not AXUtilitiesState.is_showing_or_visible(event.source)
                 and event.source != focus_manager.get_manager().get_locus_of_focus()
