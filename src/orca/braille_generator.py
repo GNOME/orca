@@ -450,7 +450,9 @@ class BrailleGenerator(_Base):
             result += [braille.Region(" ")]
         return result
 
-    def _generate_default_presentation(self, obj: Atspi.Accessible) -> list[braille.Region]:
+    def _generate_default_presentation(
+        self, obj: Atspi.Accessible, *, include_sort_order: bool = False
+    ) -> list[braille.Region]:
         """Provides a default/role-agnostic presentation of obj."""
 
         if self._is_ancestor():
@@ -466,20 +468,18 @@ class BrailleGenerator(_Base):
             return result
 
         result = self._generate_default_prefix(obj)
-        result += [
-            braille.Component(
-                obj,
-                self._as_string(
-                    self._generate_accessible_label_and_name(obj)
-                    + self._generate_text_content(obj)
-                    + self._generate_value(obj)
-                    + self._generate_accessible_role(obj)
-                    + self._generate_state_required(obj)
-                    + self._generate_state_invalid(obj)
-                    + self._generate_keyboard_mnemonic(obj),
-                ),
-            ),
-        ]
+        content = (
+            self._generate_accessible_label_and_name(obj)
+            + self._generate_text_content(obj)
+            + self._generate_value(obj)
+            + self._generate_accessible_role(obj)
+        )
+        if include_sort_order:
+            content += self._generate_table_sort_order(obj)
+        content += self._generate_state_required(obj)
+        content += self._generate_state_invalid(obj)
+        content += self._generate_keyboard_mnemonic(obj)
+        result += [braille.Component(obj, self._as_string(content))]
         result += self._generate_default_suffix(obj)
         return result
 
@@ -1742,7 +1742,7 @@ class BrailleGenerator(_Base):
     def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[braille.Region]:
         """Generates braille for the table-column-header role."""
 
-        return self._generate_default_presentation(obj)
+        return self._generate_default_presentation(obj, include_sort_order=True)
 
     def _generate_table_row(self, obj: Atspi.Accessible) -> list[braille.Region]:
         """Generates braille for the table-row role."""
@@ -1768,7 +1768,7 @@ class BrailleGenerator(_Base):
     def _generate_table_row_header(self, obj: Atspi.Accessible) -> list[braille.Region]:
         """Generates braille for the table-row-header role."""
 
-        return self._generate_default_presentation(obj)
+        return self._generate_default_presentation(obj, include_sort_order=True)
 
     def _generate_tearoff_menu_item(self, obj: Atspi.Accessible) -> list[braille.Region]:
         """Generates braille for the tearoff-menu-item role."""

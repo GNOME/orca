@@ -2426,7 +2426,9 @@ class SpeechGenerator(_Base):
             )
         return []
 
-    def _generate_default_presentation(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+    def _generate_default_presentation(
+        self, obj: Atspi.Accessible, *, include_sort_order: bool = False
+    ) -> list[SpeechItem]:
         """Provides a default/role-agnostic presentation of obj."""
 
         result = self._generate_default_prefix(obj)
@@ -2435,6 +2437,8 @@ class SpeechGenerator(_Base):
 
         result += self._generate_accessible_label_and_name(obj)
         result += self._generate_accessible_role(obj)
+        if include_sort_order:
+            result += self._generate_table_sort_order(obj)
         result += self._generate_state_sensitive(obj)
         result += self._generate_pause(obj)
         result += self._generate_keyboard_mnemonic(obj)
@@ -4119,33 +4123,7 @@ class SpeechGenerator(_Base):
     def _generate_table_column_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-column-header role."""
 
-        result = self._generate_default_prefix(obj)
-        if (
-            self._get_prior_obj() != obj
-            or self._is_where_am_i()
-            or self._content_slice_is_partial(obj)
-        ) and (text := self._generate_text_line(obj) or self._generate_text_substring(obj)):
-            result += text
-        if not result:
-            result += self._generate_accessible_label_and_name(obj)
-        result += self._generate_accessible_role(obj)
-        result += self._generate_table_sort_order(obj)
-        if result and not isinstance(result[-1], Pause):
-            result += self._generate_pause(obj)
-        result += self._generate_table_cell_row_index(obj)
-        if result and not isinstance(result[-1], Pause):
-            result += self._generate_pause(obj)
-        result += self._generate_table_cell_column_index(obj)
-        if coordinates := self._generate_table_cell_coordinates(obj):
-            if result and not isinstance(result[-1], Pause):
-                result += self._generate_pause(obj)
-            result += coordinates
-        if span := self._generate_table_cell_span(obj):
-            if result and not isinstance(result[-1], Pause):
-                result += self._generate_pause(obj)
-            result += span
-        result += self._generate_default_suffix(obj)
-        return result
+        return self._generate_default_presentation(obj, include_sort_order=True)
 
     def _generate_table_row(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-row role."""
@@ -4167,33 +4145,7 @@ class SpeechGenerator(_Base):
     def _generate_table_row_header(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the table-row-header role."""
 
-        result = self._generate_default_prefix(obj)
-        if (
-            self._get_prior_obj() != obj
-            or self._is_where_am_i()
-            or self._content_slice_is_partial(obj)
-        ) and (text := self._generate_text_line(obj) or self._generate_text_substring(obj)):
-            result += text
-        if not result:
-            result += self._generate_accessible_label_and_name(obj)
-        result += self._generate_accessible_role(obj)
-        result += self._generate_table_sort_order(obj)
-        if result and not isinstance(result[-1], Pause):
-            result += self._generate_pause(obj)
-        result += self._generate_table_cell_row_index(obj)
-        if result and not isinstance(result[-1], Pause):
-            result += self._generate_pause(obj)
-        result += self._generate_table_cell_column_index(obj)
-        if coordinates := self._generate_table_cell_coordinates(obj):
-            if result and not isinstance(result[-1], Pause):
-                result += self._generate_pause(obj)
-            result += coordinates
-        if span := self._generate_table_cell_span(obj):
-            if result and not isinstance(result[-1], Pause):
-                result += self._generate_pause(obj)
-            result += span
-        result += self._generate_default_suffix(obj)
-        return result
+        return self._generate_default_presentation(obj, include_sort_order=True)
 
     def _generate_tearoff_menu_item(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the tearoff-menu-item role."""
