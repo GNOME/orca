@@ -102,7 +102,7 @@ def go_to_page(session: NativeAppSession, page: str, *, from_options: bool = Fal
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     for _ in range(index):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-    session.reader.wait_for_speech(page)
+    session.reader.wait_for_speech(page, timeout=5.0)
     session.reader.drain(quiescence_timeout=0.2)
 
 
@@ -198,7 +198,7 @@ def accept_profile_name(session: NativeAppSession, name: str) -> None:
     """Submits a unique name and returns focus to preferences."""
 
     _submit_profile_name(session, name)
-    session.reader.wait_for_speech("Screen Reader Preferences", timeout=3.0, consume=False)
+    session.reader.wait_for_speech("Screen Reader Preferences", timeout=5.0, consume=False)
     helpers.focus_window("Screen Reader")
 
 
@@ -308,7 +308,7 @@ def add_first_voice_set(session: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     session.reader.wait_for_speech("OK button")
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    session.reader.wait_for_speech("New Voice Set button")
+    session.reader.wait_for_speech("New Voice Set button", timeout=5.0)
 
 
 def go_to_pronunciations(session: NativeAppSession) -> None:

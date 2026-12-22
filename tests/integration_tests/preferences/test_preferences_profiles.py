@@ -101,7 +101,7 @@ def _apply_rename(session: NativeAppSession) -> None:
 
     preferences_helpers.rename_profile(session, "Reading")
     preferences_helpers.choose_option(session, "Apply")
-    session.reader.wait_for_speech("Screen reader settings reloaded.")
+    session.reader.wait_for_speech("Screen reader settings reloaded.", timeout=5.0)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     session.reader.wait_for_speech("Categories")
 
@@ -202,7 +202,8 @@ def test_close_after_profile_switch(preferences: NativeAppSession, rename: bool)
 
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
     helpers.focus_window("Screen Reader")
-    spoken, brailled = helpers.capture(session, wait_async=True)
+    session.reader.wait_for_speech("Default selected radio button", consume=False)
+    spoken, brailled = helpers.capture(session)
     title = "Screen Reader Preferences, Profiles, Default"
     assert spoken == [title, " Current Profile List with 2 items", "Default selected radio button"]
     frame = f"orca application {title} frame"

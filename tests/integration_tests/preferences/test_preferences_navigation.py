@@ -53,11 +53,12 @@ def _check_move(
     braille: str,
     *,
     shift: bool = False,
+    wait_async: bool = False,
 ) -> None:
     """Checks the speech and final braille for one keypress."""
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L] if shift else [], key)
-    spoken, brailled = helpers.capture(session, quiescence=0.2)
+    spoken, brailled = helpers.capture(session, quiescence=0.2, wait_async=wait_async)
     assert spoken == speech
     assert brailled[-1].full == braille
 
@@ -386,6 +387,7 @@ def test_profile_actions(preferences: NativeAppSession) -> None:
                 key,
                 [f"{profile} selected radio button"],
                 f"{profiles(profile)}  &=y {profile} radio button",
+                wait_async=True,
             )
     _check_move(
         session,

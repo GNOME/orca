@@ -282,6 +282,12 @@ class EventManager:
             and (AXUtilities.is_menu_item(event.source) or AXUtilities.is_menu(event.source))
         ):
             priority = EventPriority.HIGHER
+        elif (
+            event_type == "object:property-change:accessible-name"
+            and event.source == focus_manager.get_manager().get_active_window()
+        ):
+            # Handle the name change before a later focus event caches the new name.
+            priority = EventPriority.HIGH
         elif event_type.startswith(
             ("object:state-changed:focused", "object:active-descendant-changed"),
         ):
