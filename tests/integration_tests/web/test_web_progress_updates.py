@@ -56,7 +56,7 @@ def test_download_details(web_progress_updates: BrowserSession) -> None:
 
 @pytest.mark.native_app
 def test_progress_updates(web_progress_updates: BrowserSession) -> None:
-    """Progress updates follow the speech and braille settings independently."""
+    """Announces the progress bar number when switching downloads in speech and braille."""
 
     session = web_progress_updates
     helpers.reset_web_state(session)
@@ -74,3 +74,15 @@ def test_progress_updates(web_progress_updates: BrowserSession) -> None:
         session.orca.set("BraillePresenter", "BrailleProgressBarUpdates", braille)
         keyboard.tap_key(keyboard.KEYSYM_SPACE)
         assert helpers.capture(session, wait_async=True) == (speech, lines)
+
+    for modifiers, speech, text in (
+        ([], ["Progress bar 2. 25 percent."], "25% progress bar 2"),
+        ([keyboard.KEYSYM_SHIFT_L], ["Progress bar 1. 25 percent."], "25% progress bar 1"),
+        (None, ["50 percent."], "50% progress bar"),
+        ([], ["Progress bar 2. 50 percent."], "50% progress bar 2"),
+    ):
+        if modifiers is not None:
+            keyboard.press_chord(modifiers, keyboard.KEYSYM_TAB)
+            helpers.capture(session)
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        assert helpers.capture(session, wait_async=True) == (speech, [_line(text)])

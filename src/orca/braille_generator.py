@@ -386,12 +386,8 @@ class BrailleGenerator(_Base):
 
     @log_generator_output
     def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[str]:
-        acc = self._get_most_recent_progress_bar_update()[0]
-        if acc != obj:
-            number = self._get_progress_bar_number_and_count(obj)[0]
-            return [f"{number}"]
-
-        return []
+        number = self._get_progress_bar_number(obj)
+        return [str(number)] if number is not None else []
 
     @log_generator_output
     def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[str]:

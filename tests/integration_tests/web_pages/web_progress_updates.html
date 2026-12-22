@@ -6,12 +6,14 @@
 </head>
 <body>
 <h1>Downloads</h1>
-<button aria-details="info" onclick="advance()">Download</button>
+<button aria-details="info" onclick="advance('download')">Download</button>
 <p id="info">Download the report in four parts.</p>
 <progress id="download" max="100" value="0"></progress>
+<button onclick="advance('second')">Download another report</button>
+<progress id="second" max="100" value="0"></progress>
 <script>
-function advance() {
-  const bar = document.getElementById("download");
+function advance(id) {
+  const bar = document.getElementById(id);
   bar.value = bar.value === 100 ? 25 : bar.value + 25;
 }
 </script>

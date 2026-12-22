@@ -26,7 +26,6 @@
 from __future__ import annotations
 
 import re
-import time
 from dataclasses import replace
 from difflib import SequenceMatcher
 from enum import Enum
@@ -204,7 +203,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         self._context: _Context = None  # type: ignore[assignment]
         self._reading_row: bool = False
         self._is_generating_descendants: bool = False
-        self._active_progress_bars: dict[Atspi.Accessible, tuple[float, int | None]] = {}
+        self._active_progress_bars: list[Atspi.Accessible] = []
+        self._last_progress_bar: Atspi.Accessible | None = None
         self._generators: dict[Atspi.Role | str, Callable[[Atspi.Accessible], list[_Item]]] = {
             Atspi.Role.ALERT: self._generate_alert,
             Atspi.Role.ANIMATION: self._generate_animation,
@@ -527,9 +527,6 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         tokens = [self._mode.name, "GENERATOR: Results:", result]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-
-        if self._is_progress_bar_update() and result and result[0]:
-            self._set_progress_bar_update_time_and_value(obj)
 
         return result
 
@@ -1480,47 +1477,21 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         return []
 
-    def _clean_up_cached_progress_bars(self) -> None:
-        self._active_progress_bars = {
-            obj: value
-            for obj, value in self._active_progress_bars.items()
-            if AXObject.is_valid(obj)
-        }
+    def _get_progress_bar_number(self, obj: Atspi.Accessible) -> int | None:
+        """Returns the bar number for the first update or a change of progress bar."""
 
-    def _get_most_recent_progress_bar_update(
-        self,
-    ) -> tuple[Atspi.Accessible | None, float, int | None]:
-        self._clean_up_cached_progress_bars()
-        if not self._active_progress_bars.values():
-            return None, 0.0, None
+        if not self._is_progress_bar_update() or obj == self._last_progress_bar:
+            return None
 
-        sorted_values = sorted(self._active_progress_bars.values(), key=lambda x: x[0])
-        prev_time, prev_value = sorted_values[-1]
-        return list(self._active_progress_bars.keys())[-1], prev_time, prev_value
-
-    def _get_progress_bar_number_and_count(self, obj: Atspi.Accessible) -> tuple[int, int]:
-        self._clean_up_cached_progress_bars()
-        if obj not in self._active_progress_bars:
-            self._active_progress_bars[obj] = 0.0, None
-
-        this_value = self._get_progress_bar_update_time_and_value(obj)
-        index = list(self._active_progress_bars.values()).index(this_value)
-        return index + 1, len(self._active_progress_bars)
-
-    def _get_progress_bar_update_time_and_value(
-        self, obj: Atspi.Accessible
-    ) -> tuple[float, int | None]:
-        if obj not in self._active_progress_bars:
-            self._active_progress_bars[obj] = 0.0, None
-
-        return self._active_progress_bars[obj]
-
-    def _set_progress_bar_update_time_and_value(
-        self, obj: Atspi.Accessible, last_time: float | None = None, last_value: int | None = None
-    ) -> None:
-        last_time = last_time or time.time()
-        last_value = last_value or AXValue.get_value_as_percent(obj)
-        self._active_progress_bars[obj] = last_time, last_value
+        self._last_progress_bar = obj
+        self._active_progress_bars = [
+            bar for bar in self._active_progress_bars if AXObject.is_valid(bar)
+        ]
+        try:
+            return self._active_progress_bars.index(obj) + 1
+        except ValueError:
+            self._active_progress_bars.append(obj)
+            return len(self._active_progress_bars)
 
     ##################################### TABLE #####################################
 

@@ -1913,16 +1913,12 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if not self._is_progress_bar_update():
+        number = self._get_progress_bar_number(obj)
+        if number is None:
             return []
 
-        result: list[SpeechItem] = []
-        acc = self._get_most_recent_progress_bar_update()[0]
-        if acc != obj:
-            number = self._get_progress_bar_number_and_count(obj)[0]
-            result = [messages.PROGRESS_BAR_NUMBER % (number)]
-            result.extend(self.voice(SYSTEM, obj=obj))
-
+        result: list[SpeechItem] = [messages.PROGRESS_BAR_NUMBER % number]
+        result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
     @log_generator_output
