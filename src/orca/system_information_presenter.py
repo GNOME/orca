@@ -33,13 +33,12 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-_PSUTIL_AVAILABLE = False  # pylint: disable=invalid-name
 try:
     import psutil  # type: ignore
 
     _PSUTIL_AVAILABLE = True  # pylint: disable=invalid-name
 except ModuleNotFoundError:
-    pass
+    _PSUTIL_AVAILABLE = False  # pylint: disable=invalid-name
 
 from . import (
     ax_device_manager,

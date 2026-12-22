@@ -46,11 +46,11 @@ from gi.repository import (
 from . import ax_device_manager, debug, gsettings_registry, keymap
 from .command_manager_settings import KeybindingsSettings
 
-DESKTOP_MODIFIER_KEYS: list[str] = ["Insert", "KP_Insert"]
-LAPTOP_MODIFIER_KEYS: list[str] = ["Caps_Lock", "Shift_Lock"]
-
 if TYPE_CHECKING:
     from .input_event import KeyboardEvent
+
+DESKTOP_MODIFIER_KEYS: list[str] = ["Insert", "KP_Insert"]
+LAPTOP_MODIFIER_KEYS: list[str] = ["Caps_Lock", "Shift_Lock"]
 
 
 class OrcaModifierManager:

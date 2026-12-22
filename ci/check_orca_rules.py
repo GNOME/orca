@@ -409,6 +409,27 @@ class ImportsOutsideTopLevel(Rule):
                     yield node.lineno, "import inside a function or class; move it to the top"
 
 
+class TypeCheckingImports(Rule):
+    """Keeps type-only imports with the other imports."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports type-only imports after module assignments or definitions."""
+
+        seen_definition = False
+        for node in tree.body:
+            if isinstance(node, (ast.Assign, ast.AnnAssign)) or Rule.starts_a_scope(node):
+                seen_definition = True
+            elif seen_definition and isinstance(node, ast.If):
+                if Rule.type_name(node.test) != "TYPE_CHECKING":
+                    continue
+                if any(isinstance(item, (ast.Import, ast.ImportFrom)) for item in node.body):
+                    yield (
+                        node.lineno,
+                        "move TYPE_CHECKING imports above constants, functions and classes",
+                    )
+
+
 class GSettingsKeys(Rule):
     """Requires settings key constants in registry calls."""
 
@@ -813,6 +834,7 @@ class Checker:
             "print-message-arguments": PrintMessageArguments,
             "print-tokens-items": PrintTokensItems,
             "type-annotations": TypeAnnotations,
+            "type-checking-imports": TypeCheckingImports,
         }
 
     @staticmethod
@@ -827,6 +849,7 @@ class Checker:
         for name, rule in Checker.rules().items():
             if path.endswith((".py.in", ".pyi")) and rule not in (
                 ImportsOutsideTopLevel,
+                TypeCheckingImports,
                 TypeAnnotations,
                 FunctionNames,
                 KeywordOnlyParameters,

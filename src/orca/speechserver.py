@@ -34,6 +34,18 @@ from typing import TYPE_CHECKING
 from . import debug, gsettings_registry, guilabels, language_utilities
 from .acss import ACSS
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Mapping
+    from typing import ClassVar
+
+    import gi
+
+    gi.require_version("Atspi", "2.0")
+    from gi.repository import Atspi
+
+    from . import input_event
+    from .acss import VoiceProperties
+
 
 @gsettings_registry.get_registry().gsettings_enum(
     "org.gnome.Orca.PunctuationStyle",
@@ -70,19 +82,6 @@ class CapitalizationStyle(Enum):
         """Returns the lowercase string name for this enum value."""
 
         return self.name.lower()
-
-
-if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
-    from typing import ClassVar
-
-    import gi
-
-    gi.require_version("Atspi", "2.0")
-    from gi.repository import Atspi
-
-    from . import input_event
-    from .acss import VoiceProperties
 
 
 class VoiceFamily(dict[str, str | None]):

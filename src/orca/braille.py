@@ -69,14 +69,10 @@ try:
 except (ImportError, OSError):
     BrlapiOperationError = None
 
-_BRLAPI_OPERATION_ERROR: type[BaseException] | None = BrlapiOperationError
-
 try:
     from brlapi import ConnectionError as BrlapiConnectionError
 except (ImportError, OSError):
     BrlapiConnectionError = None
-
-_BRLAPI_CONNECTION_ERROR: type[BaseException] | None = BrlapiConnectionError
 
 try:
     import louis as LOUIS
@@ -101,6 +97,8 @@ if TYPE_CHECKING:
     from .flat_review import TextZone, Zone
     from .input_event import BrailleEvent, InputEvent
 
+_BRLAPI_OPERATION_ERROR: type[BaseException] | None = BrlapiOperationError
+_BRLAPI_CONNECTION_ERROR: type[BaseException] | None = BrlapiConnectionError
 
 _BRLAPI_ERRORS_LIST: list[type[BaseException]] = [
     OSError,
