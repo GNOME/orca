@@ -548,6 +548,12 @@ class EventManager:
             ignore = not AXUtilities.is_focused(event.source)
         self._event_history[event_type] = app_hash, source_hash, time.time()
         if ignore:
+            # A focus loss still renders a queued focus gain for the same object obsolete.
+            if event_type == "object:state-changed:focused" and not event.detail1:
+                key = (event_type, source_hash)
+                with self._gidle_lock:
+                    if key in self._latest_event:
+                        self._latest_event[key] = next(self._counter)
             tokens = [
                 "EVENT_MANAGER: Ignoring",
                 event_type,

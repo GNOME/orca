@@ -18,18 +18,25 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Tests switching between a browser and an inaccessible application."""
+"""Tests switching between a browser and other applications."""
 
 from __future__ import annotations
 
+import contextlib
+import signal
+import subprocess
+import sys
+import time
 from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
-from tests.integration_tests.harness import keyboard
+from tests.integration_tests import helpers, terminal_helpers, version_helpers
+from tests.integration_tests.apps import gtk3_terminal
+from tests.integration_tests.harness import keyboard, sandbox
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
     from tests.integration_tests.orca_fixtures import BrowserSession
@@ -95,3 +102,51 @@ def test_return_after_heading_navigation(web_basic: BrowserSession, tmp_path: Pa
 
         keyboard.tap_key(keyboard.KEYSYM_UP)
         assert helpers.capture(session) == (["leaving list.", "Steps", "heading 2"], heading)
+
+
+@contextlib.contextmanager
+def _paused(process: subprocess.Popen[bytes]) -> Iterator[None]:
+    """Delays event processing until the other application has caught up."""
+
+    process.send_signal(signal.SIGSTOP)
+    try:
+        yield
+    finally:
+        process.send_signal(signal.SIGCONT)
+
+
+@pytest.mark.native_app
+def test_return_to_terminal(web_basic: BrowserSession, tmp_path: Path) -> None:
+    """Orca echoes p in the terminal after a brief switch to the browser and back."""
+
+    if not version_helpers.has_typelib("Vte", "2.91"):
+        pytest.skip("VTE 2.91 is not installed")
+
+    session = web_basic
+    helpers.move_to_top(session)
+    argv = [sys.executable, "-m", gtk3_terminal.__name__, str(tmp_path), "/usr/bin/cat"]
+    with subprocess.Popen(argv, env=sandbox.build_sandbox_env(tmp_path)) as terminal:
+        try:
+            helpers.focus_window(gtk3_terminal.APP_TITLE)
+            terminal_helpers.settle(session)
+
+            # Queue the terminal's focus events before the browser reports gaining and losing focus.
+            orca = session.orca._process  # pylint: disable=protected-access
+            assert orca is not None
+            with _paused(orca):
+                with _paused(session.process):
+                    helpers.focus_window("Orca Web Basic ready")
+                    helpers.focus_window(gtk3_terminal.APP_TITLE)
+                    time.sleep(0.15)
+                time.sleep(0.15)
+            terminal_helpers.settle(session)
+
+            keyboard.tap_key(keyboard.KEYSYM_P)
+            assert helpers.capture(session, wait_async=True) == (
+                ["p"],
+                [helpers.BrailleLine(2, "p", "p", "\x00")] * 2,
+            )
+        finally:
+            terminal.terminate()
+            helpers.focus_window("Orca Web Basic ready")
+            session.reader.drain()

@@ -102,10 +102,11 @@ _TIMEOUT_SCALE = float(os.environ.get("ORCA_TEST_TIMEOUT_SCALE") or 1.0)
 
 @dataclass
 class NativeAppSession:
-    """Handle yielded by a native-app fixture: the Orca session and its output reader."""
+    """The Orca session, output reader, and application process."""
 
     orca: OrcaSession
     reader: OutputReader
+    process: subprocess.Popen[bytes]
 
 
 @dataclass
@@ -225,7 +226,7 @@ def _run_file_manager(
         ready_predicate=ready,
         prepare_window=file_manager.prepare_window,
     ):
-        yield FileManagerSession(session.orca, session.reader, view, folder)
+        yield FileManagerSession(session.orca, session.reader, session.process, view, folder)
 
 
 @pytest.fixture(name="caja")
@@ -998,7 +999,7 @@ def _run_app_with_orca(
             reader.set_idle_check(orca.is_idle)
             reader.start()
             try:
-                yield NativeAppSession(orca=orca, reader=reader)
+                yield NativeAppSession(orca=orca, reader=reader, process=_process)
             finally:
                 reader.stop()
         finally:
@@ -1199,7 +1200,9 @@ def _run_browser_session(
         ready_predicate=ready_predicate or _name_matches(app.is_ready_title),
         prepare_window=getattr(app, "prepare_window", None),
     ):
-        yield BrowserSession(orca=session.orca, reader=session.reader, browser=browser_name)
+        yield BrowserSession(
+            orca=session.orca, reader=session.reader, process=session.process, browser=browser_name
+        )
 
 
 def _make_web_fixture(

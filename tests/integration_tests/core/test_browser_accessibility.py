@@ -107,7 +107,7 @@ def _browser_session(
             # Let Orca discover the document; querying its tree here could activate accessibility.
             process = subprocess.Popen(argv, env=env)
             try:
-                yield BrowserSession(orca=orca, reader=reader, browser=name)
+                yield BrowserSession(orca=orca, reader=reader, process=process, browser=name)
             finally:
                 if process.poll() is None:
                     process.terminate()
