@@ -33,6 +33,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from gi.repository import GLib
+
 from orca import (
     ax_cache_manager,
     braille_presenter,
@@ -97,6 +99,7 @@ class Script(default.Script):
     caret_navigator: caret_navigator.CaretNavigator
 
     def __init__(self, app: Atspi.Accessible) -> None:
+        self._selection_braille_id = 0
         self._label_inference = LabelInference(self)
         super().__init__(app)
 
@@ -110,6 +113,7 @@ class Script(default.Script):
     def deactivate(self) -> None:
         """Called when this script is deactivated."""
 
+        self._cancel_selection_braille_update()
         self._loading_content = False
         document_presenter.get_presenter().reset_find_announcement_state()
         self._last_mouse_button_context = None, -1
@@ -383,6 +387,23 @@ class Script(default.Script):
                 reason=reason,
             )
 
+    def _cancel_selection_braille_update(self) -> None:
+        """Cancels a pending braille update for a selection."""
+
+        if self._selection_braille_id:
+            GLib.source_remove(self._selection_braille_id)
+            self._selection_braille_id = 0
+
+    def _flush_selection_braille(
+        self, obj: Atspi.Accessible, focus: Atspi.Accessible | None
+    ) -> bool:
+        """Refreshes braille if the queued caret event was ignored."""
+
+        self._selection_braille_id = 0
+        if focus == focus_manager.get_manager().get_locus_of_focus():
+            self.update_braille(obj)
+        return GLib.SOURCE_REMOVE
+
     def _update_braille_caret_position(self, obj: Atspi.Accessible) -> None:
         """Try to reposition the cursor without having to do a full update."""
 
@@ -405,6 +426,11 @@ class Script(default.Script):
         presenter = braille_presenter.get_presenter()
         if not presenter.use_braille():
             return
+
+        if self._selection_braille_id:
+            self._cancel_selection_braille_update()
+            # Refresh the selection indicators along with the cursor.
+            reposition_cursor = False
 
         tokens = ["WEB: updating braille for", obj, "offset:", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
@@ -441,6 +467,21 @@ class Script(default.Script):
             handled_reason = "plain text document"
         elif input_event_manager.get_manager().last_event_was_caret_selection():
             handled_reason = "caret selection"
+            if (
+                offset is None
+                and not reposition_cursor
+                and not focus_mode
+                and (caret := self.get_queued_event("object:text-caret-moved"))
+                and (
+                    caret.source == obj
+                    or self.utilities.get_top_level_document_for_object(caret.source) == document
+                )
+            ):
+                focus = focus_manager.get_manager().get_locus_of_focus()
+                self._selection_braille_id = GLib.idle_add(
+                    self._flush_selection_braille, obj, focus, priority=GLib.PRIORITY_LOW
+                )
+                return
         elif (
             last_caret_set := AXUtilities.get_last_caret_set()
         ) is not None and last_caret_set.reason == CaretSetReason.BRAILLE_PANNING:

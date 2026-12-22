@@ -53,11 +53,10 @@ class TestEventManager:
     """Test EventManager class methods."""
 
     def _setup_ignore_event_ax_utilities_mocks(
-        self, test_context: OrcaTestContext, mock_time: float = 5000.0, is_text: bool = True
+        self, test_context: OrcaTestContext, is_text: bool = True
     ) -> None:
         """Set up common AXUtilities mocks for event ignore testing scenarios."""
 
-        test_context.patch("time.time", return_value=mock_time)
         test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=is_text)
         test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
@@ -398,7 +397,6 @@ class TestEventManager:
 
         focus_mgr.get_locus_of_focus.return_value = None
         ax_utilities.is_window.return_value = False
-        test_context.patch("time.time", return_value=1000.0)
         manager._event_history = {}
 
         mock_app = test_context.Mock()
@@ -446,7 +444,7 @@ class TestEventManager:
         ax_utilities.is_focused.return_value = False
         ax_utilities.is_section.return_value = False
 
-        self._setup_ignore_event_ax_utilities_mocks(test_context, mock_time=5000.0, is_text=True)
+        self._setup_ignore_event_ax_utilities_mocks(test_context, is_text=True)
         manager._event_history = {}
 
         mock_event.type = "object:text-changed:insert"
@@ -550,7 +548,6 @@ class TestEventManager:
         focus_mgr = essential_modules["focus_manager_instance"]
 
         focus_mgr.get_locus_of_focus.return_value = None
-        test_context.patch("time.time", return_value=3000.0)
         manager._event_history = {}
 
         mock_event.type = "object:test-event"
@@ -612,86 +609,27 @@ class TestEventManager:
         assert manager._ignore(mock_event) is False
 
     def test_ignore_spam_filtering(self, test_context: OrcaTestContext) -> None:
-        """Test EventManager._ignore spam filtering mechanism."""
+        """Filters a burst until 100 ms have passed since its last event."""
 
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
+        self._setup_dependencies(test_context)
         from orca.event_manager import EventManager
 
         manager = EventManager()
-        manager._active = True
-        manager._paused = False
-        mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_event.type = "object:test-event"
-        mock_event.source = test_context.Mock()
-        mock_event.detail1 = 0
-        mock_event.detail2 = 0
-        mock_event.any_data = test_context.Mock()
-        mock_app = test_context.Mock()
-        original_hash = hash
-
-        def mock_hash(obj: MagicMock) -> int:
-            if obj is mock_app:
-                return 12345
-            return original_hash(obj)
-
-        test_context.patch("builtins.hash", new=mock_hash)
-        focus_mgr = essential_modules["focus_manager_instance"]
-        focus_mgr.get_locus_of_focus.return_value = None
-
-        manager._event_history = {}
-        test_context.patch("time.time", return_value=100.0)
-        test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_notification", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_alert", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_selected", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_focused", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_section", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.manages_descendants", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.get_application", return_value=mock_app)
+        event = test_context.Mock(spec=Atspi.Event)
+        event.type = "object:test-event"
+        event.source = test_context.Mock()
         test_context.patch(
-            "orca.event_manager.AXUtilities.is_mutter_x11_frames", return_value=False
+            "orca.event_manager.AXUtilities.get_application", return_value=test_context.Mock()
         )
-        test_context.patch("orca.event_manager.AXObject.get_attribute", return_value=None)
-        test_context.patch("orca.event_manager.focus_manager.get_manager", return_value=focus_mgr)
-        assert manager._ignore(mock_event) is False
-
-        test_context.patch("time.time", return_value=100.05)
-        test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_notification", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_alert", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_selected", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_focused", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_section", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.manages_descendants", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.get_application", return_value=mock_app)
-        test_context.patch(
-            "orca.event_manager.AXUtilities.is_mutter_x11_frames", return_value=False
-        )
-        test_context.patch("orca.event_manager.AXObject.get_attribute", return_value=None)
-        test_context.patch("orca.event_manager.focus_manager.get_manager", return_value=focus_mgr)
-        assert manager._ignore(mock_event) is True
-
-        test_context.patch("time.time", return_value=100.2)
-        test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_notification", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_alert", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_selected", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_focused", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_section", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.manages_descendants", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.get_application", return_value=mock_app)
-        test_context.patch(
-            "orca.event_manager.AXUtilities.is_mutter_x11_frames", return_value=False
-        )
-        test_context.patch("orca.event_manager.AXObject.get_attribute", return_value=None)
-        test_context.patch("orca.event_manager.focus_manager.get_manager", return_value=focus_mgr)
-        assert manager._ignore(mock_event) is False
+        clock = test_context.patch("orca.event_manager.time")
+        clock.monotonic.return_value = 100.0
+        assert manager._ignore_by_spam_filter(event) is None
+        clock.monotonic.return_value = 100.05
+        assert manager._ignore_by_spam_filter(event) is True
+        clock.monotonic.return_value = 100.12
+        assert manager._ignore_by_spam_filter(event) is True
+        clock.monotonic.return_value = 100.23
+        assert manager._ignore_by_spam_filter(event) is None
 
     def test_ignore_mutter_events(self, test_context: OrcaTestContext) -> None:
         """Test EventManager._ignore for mutter-x11-frames events."""
@@ -720,7 +658,6 @@ class TestEventManager:
         focus_mgr = essential_modules["focus_manager_instance"]
         focus_mgr.get_locus_of_focus.return_value = None
 
-        test_context.patch("time.time", return_value=100.0)
         test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
@@ -960,7 +897,6 @@ class TestEventManager:
         focus_mgr = essential_modules["focus_manager_instance"]
         focus_mgr.get_locus_of_focus.return_value = None
 
-        test_context.patch("time.time", return_value=100.0)
         test_context.patch(
             "orca.event_manager.AXUtilities.is_window",
             side_effect=lambda obj, *args: (
@@ -1030,7 +966,6 @@ class TestEventManager:
         focus_mgr = essential_modules["focus_manager_instance"]
         focus_mgr.get_locus_of_focus.return_value = None
 
-        test_context.patch("time.time", return_value=100.0)
         test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
@@ -1051,66 +986,6 @@ class TestEventManager:
 
         result = manager._ignore(mock_event)
         assert result is False
-
-    def test_ignore_event_history_filtering(self, test_context: OrcaTestContext) -> None:
-        """Test EventManager._ignore with event history spam filtering."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.event_manager import EventManager
-
-        manager = EventManager()
-        manager._active = True
-        manager._paused = False
-        manager._event_history = {}
-
-        mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_event.type = "object:test-event"
-        mock_event.detail1 = 0
-        mock_event.detail2 = 0
-        mock_event.source = test_context.Mock()
-        mock_event.any_data = test_context.Mock()
-
-        mock_app = test_context.Mock()
-        focus_mgr = essential_modules["focus_manager_instance"]
-        focus_mgr.get_locus_of_focus.return_value = None
-
-        original_hash = hash
-
-        def mock_hash(obj: MagicMock) -> int:
-            if obj is mock_app:
-                return 12345
-            return original_hash(obj)
-
-        test_context.patch("builtins.hash", new=mock_hash)
-        test_context.patch("time.time", return_value=100.0)
-        test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_notification", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_alert", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_selected", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_focused", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.is_section", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.manages_descendants", return_value=False)
-        test_context.patch("orca.event_manager.AXUtilities.get_application", return_value=mock_app)
-        test_context.patch(
-            "orca.event_manager.AXUtilities.is_mutter_x11_frames", return_value=False
-        )
-        test_context.patch("orca.event_manager.AXObject.get_attribute", return_value=None)
-
-        # First call should not be ignored
-        result1 = manager._ignore(mock_event)
-        assert result1 is False
-        assert manager._event_history["object:test-event"] == (
-            12345,
-            hash(mock_event.source),
-            100.0,
-        )
-
-        # Second call within 0.1s should be ignored
-        test_context.patch("time.time", return_value=100.05)
-        result2 = manager._ignore(mock_event)
-        assert result2 is True
 
     def test_is_obsolete_index_check(self, test_context: OrcaTestContext) -> None:
         """Checks whether a newer event was queued for the same object."""
@@ -1295,7 +1170,6 @@ class TestEventManager:
         focus_mgr = essential_modules["focus_manager_instance"]
         focus_mgr.get_locus_of_focus.return_value = None
 
-        test_context.patch("time.time", return_value=100.0)
         test_context.patch("orca.event_manager.AXUtilities.is_window", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_frame", return_value=False)
         test_context.patch("orca.event_manager.AXUtilities.is_text", return_value=False)
@@ -1881,7 +1755,6 @@ class TestEventManager:
         test_context.patch("orca.event_manager.script_manager.get_manager", new=mock_get_script_mgr)
         mock_idle_add = test_context.Mock(return_value=456)
         test_context.patch("orca.event_manager.GLib.idle_add", new=mock_idle_add)
-        test_context.patch("time.time", return_value=200.0)
         mock_script_mgr = test_context.Mock()
         mock_get_script_mgr.return_value = mock_script_mgr
         mock_script_mgr.get_script.return_value = mock_script
@@ -1894,7 +1767,6 @@ class TestEventManager:
 
         mock_idle_add.reset_mock()
         manager._gidle_id = 456
-        test_context.patch("time.time", return_value=200.1)
         manager._enqueue_object_event(mock_event)
 
         mock_idle_add.assert_not_called()

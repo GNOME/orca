@@ -77,12 +77,12 @@ class InputEvent:
         """Creates a new KEYBOARD_EVENT, BRAILLE_EVENT, or MOUSE_BUTTON_EVENT."""
 
         self._type: str = event_type
-        self._time: float = time.time()
+        self._time: float = time.monotonic()
         self._click_count: int = 0
 
     @property
     def time(self) -> float:
-        """Returns the time this event was created."""
+        """Returns the monotonic time this event was created."""
 
         return self._time
 
@@ -402,7 +402,6 @@ class KeyboardEvent(InputEvent):
         if modifiers & (1 << Atspi.ModifierType.NUMLOCK):
             self._modifiers |= 1 << Atspi.ModifierType.NUMLOCK
         self._keyval_name: str = Gdk.keyval_name(keysym) or ""
-        self._timestamp: float = time.time()
         self._script: default.Script | None = None
         self._window: Atspi.Accessible | None = None
         self._obj: Atspi.Accessible | None = None
@@ -463,12 +462,12 @@ class KeyboardEvent(InputEvent):
             return False
 
         if self._type == other._type and self._hw_code == other._hw_code:
-            return self._timestamp == other._timestamp
+            return self.time == other.time
 
         return False
 
     def __hash__(self) -> int:
-        return hash((self._type, self._hw_code, self._timestamp))
+        return hash((self._type, self._hw_code, self.time))
 
     def __str__(self) -> str:
         if self.should_obscure():
@@ -487,7 +486,7 @@ class KeyboardEvent(InputEvent):
             f"                 modifiers={modifiers}\n"
             f"                 text='{text}'\n"
             f"                 keyval_name='{keyval_name}'\n"
-            f"                 timestamp={self._timestamp}\n"
+            f"                 timestamp={self.time}\n"
             f"                 clickCount={self._click_count}"
         )
 
@@ -729,7 +728,7 @@ class KeyboardEvent(InputEvent):
     def process(self) -> None:
         """Processes this input event."""
 
-        start_time = time.time()
+        start_time = time.monotonic()
         should_obscure = self.should_obscure()
         if not should_obscure:
             data = f"'{self._keyval_name}' ({self._hw_code})"
@@ -793,7 +792,7 @@ class KeyboardEvent(InputEvent):
             # Execute commands before processing queued accessibility events.
             GLib.idle_add(self._handle, priority=GLib.PRIORITY_DEFAULT)
 
-        tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
+        tokens = ["TOTAL PROCESSING TIME:", round(time.monotonic() - start_time, 4)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["^^^^^ PROCESS", self._type.value_name.upper(), ":", data, "^^^^^\n"]
@@ -802,7 +801,7 @@ class KeyboardEvent(InputEvent):
     def _handle(self) -> bool:
         """Handles this event after the keyboard callback returns. Runs only once."""
 
-        start_time = time.time()
+        start_time = time.monotonic()
         data = f"'{self._keyval_name}' ({self._hw_code})"
         tokens = ["\nvvvvv HANDLE", self._type.value_name.upper(), ":", data, "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
@@ -814,7 +813,7 @@ class KeyboardEvent(InputEvent):
                 tokens = ["KEYBOARD EVENT: Exception calling handler:", error]
                 debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
-        tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
+        tokens = ["TOTAL PROCESSING TIME:", round(time.monotonic() - start_time, 4)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         tokens = ["^^^^^ HANDLE", self._type.value_name.upper(), ":", data, "^^^^^\n"]
@@ -855,9 +854,9 @@ class BrailleEvent(InputEvent):
         tokens = ["\nvvvvv PROCESS", self, "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
-        start_time = time.time()
+        start_time = time.monotonic()
         self._process()
-        tokens = ["TOTAL PROCESSING TIME:", round(time.time() - start_time, 4)]
+        tokens = ["TOTAL PROCESSING TIME:", round(time.monotonic() - start_time, 4)]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
         tokens = ["^^^^^ PROCESS", self, "^^^^^"]

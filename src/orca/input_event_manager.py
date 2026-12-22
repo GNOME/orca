@@ -283,7 +283,7 @@ class InputEventManager:
             return False
         if within is None:
             return True
-        return time.time() - self._last_input_event.time <= within
+        return time.monotonic() - self._last_input_event.time <= within
 
     def last_event_was_mouse_button(
         self, button: str | None = None, *, pressed: bool | None = None
@@ -486,19 +486,22 @@ class InputEventManager:
             or self.last_event_was_page_navigation()
         )
 
-    def last_event_was_caret_selection(self) -> bool:
-        """Returns True if the last event is believed to be caret selection."""
+    def last_event_was_caret_selection(self, *, since: float | None = None) -> bool:
+        """Returns True if the last key press selected text since the given time."""
 
-        string, mods = self._last_key_and_modifiers()
-        if string not in ["Home", "End", "Up", "Down", "Left", "Right"]:
-            rv = False
-        else:
-            rv = bool(mods & 1 << Atspi.ModifierType.SHIFT)
+        event = self._last_non_modifier_key_press()
+        if event is None:
+            return False
+        if since is not None and event.time <= since:
+            return False
+        if event.keyval_name not in ("Home", "End", "Up", "Down", "Left", "Right"):
+            return False
+        if not event.modifiers & 1 << Atspi.ModifierType.SHIFT:
+            return False
 
-        if rv:
-            msg = "INPUT EVENT MANAGER: Last event was caret selection"
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        return rv
+        msg = "INPUT EVENT MANAGER: Last event was caret selection"
+        debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+        return True
 
     def last_event_was_backward_caret_navigation(self) -> bool:
         """Returns True if the last event is believed to be backward caret navigation."""

@@ -805,6 +805,7 @@ class Utilities(script_utilities.Utilities):
         contents: list[tuple[Atspi.Accessible, int, int, str]],
         *,
         use_cache: bool = False,
+        is_line: bool = False,
     ) -> int:
         """Returns the index of obj + offset in contents."""
 
@@ -813,13 +814,24 @@ class Utilities(script_utilities.Utilities):
 
         offset = max(0, offset)
         at_end = -1
-        for i, (candidate, start, end, _string) in enumerate(contents):
+        for i, (candidate, start, end, string) in enumerate(contents):
             if candidate != obj:
                 continue
             if start <= offset < end:
                 return i
-            if not use_cache and at_end == -1 and offset == end:
+            if offset != end:
+                continue
+            if not use_cache and at_end == -1:
                 at_end = i
+            # At the end of the text, the caret is still on the last line.
+            if (
+                is_line
+                and start < end
+                and string
+                and not string.endswith(("\n", "\r", "\ufffc"))
+                and offset == AXText.get_character_count(obj)
+            ):
+                return i
         if at_end != -1:
             return at_end
 
@@ -1709,7 +1721,11 @@ class Utilities(script_utilities.Utilities):
 
         if use_cache:
             cached = self._cache.get_content(self._cache.LINE_CONTENTS)
-            if cached and self.find_object_in_contents(obj, offset, cached, use_cache=True) != -1:
+            if (
+                cached
+                and self.find_object_in_contents(obj, offset, cached, use_cache=True, is_line=True)
+                != -1
+            ):
                 self._debug_contents_info(obj, offset, cached, contents_msg="Line (cached)")
                 return cached
 

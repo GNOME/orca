@@ -77,7 +77,7 @@ class Script(default.Script):
         """Allows immediate updates for a short period after any input event."""
 
         event = input_event_manager.get_manager().get_last_input_event()
-        if event is not None and time.time() - event.time <= self._BRAILLE_UPDATE_INTERVAL:
+        if event is not None and time.monotonic() - event.time <= self._BRAILLE_UPDATE_INTERVAL:
             return 0.0
         return self._BRAILLE_UPDATE_INTERVAL
 

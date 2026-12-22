@@ -549,10 +549,16 @@ class EventManager:
         app = AXUtilities.get_application(event.source)
         app_hash = hash(app)
         source_hash = hash(event.source)
-        ignore = last_app_hash == app_hash and time.time() - last_time < 0.1
+        now = time.monotonic()
+        ignore = last_app_hash == app_hash and now - last_time < 0.1
+        if ignore and event_type in ("object:text-selection-changed", "object:text-caret-moved"):
+            # Another selection keystroke can move the caret into a different object.
+            ignore = not input_event_manager.get_manager().last_event_was_caret_selection(
+                since=last_time
+            )
         if ignore and event_type == "object:selection-changed" and last_source_hash != source_hash:
             ignore = not AXUtilities.is_focused(event.source)
-        self._event_history[event_type] = app_hash, source_hash, time.time()
+        self._event_history[event_type] = app_hash, source_hash, now
         if ignore:
             # A focus loss still renders a queued focus gain for the same object obsolete.
             if event_type == "object:state-changed:focused" and not event.detail1:
@@ -904,7 +910,7 @@ class EventManager:
                 counter,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            start_time = time.time()
+            start_time = time.monotonic()
             tokens = [
                 "\nvvvvv START ",
                 priority.name,
@@ -918,7 +924,7 @@ class EventManager:
             self._process_object_event(event, counter)
             tokens = [
                 "TOTAL PROCESSING TIME:",
-                round(time.time() - start_time, 4),
+                round(time.monotonic() - start_time, 4),
                 "\n^^^^^ FINISHED ",
                 priority.name,
                 "-PRIORITY OBJECT EVENT",

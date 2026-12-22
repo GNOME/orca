@@ -114,6 +114,47 @@ def test_select_and_unselect_links(web_attribute_mask: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_select_words_across_links(web_attribute_mask: BrowserSession) -> None:
+    """Announces words selected and unselected across links and updates the braille cursor."""
+
+    session = web_attribute_mask
+    _setup(session, table=None)
+    _down(session, 1)
+    helpers.capture(session)
+
+    link_cursor = helpers.expected_for_browser(session, 1, firefox=10)
+    visible_at_people = helpers.expected_for_browser(
+        session, "people for character", firefox="nd people for character"
+    )
+    through_and = _LINK * 9 + "\xc0" * 4 + _LINKS_MASK[13:]
+    through_space = _LINK * 9 + "\xc0" * 5 + _LINKS_MASK[14:]
+    before_and = _LINK * 9 + "\xc0" + _LINKS_MASK[10:]
+    for word, cursor, visible, mask in (
+        ("knowledge", link_cursor, _LINKS_VISIBLE, _LINKS_MASK),
+        ("and", 14, _LINKS_VISIBLE, through_and),
+        ("people", link_cursor, visible_at_people, through_space),
+    ):
+        keyboard.press_chord(
+            [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT
+        )
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [word, "selected"]
+        assert brailled[-1] == helpers.BrailleLine(cursor, _LINKS, visible, mask)
+
+    for word, cursor, visible, mask in (
+        ("people", 1, "people for character", through_space),
+        ("and", 11, _LINKS_VISIBLE, before_and),
+        ("knowledge", 1, _LINKS_VISIBLE, _LINKS_MASK),
+    ):
+        keyboard.press_chord(
+            [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_LEFT
+        )
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [word, "unselected"]
+        assert brailled[-1] == helpers.BrailleLine(cursor, _LINKS, visible, mask)
+
+
+@pytest.mark.native_app
 def test_multiple_links_contracted(web_attribute_mask: BrowserSession) -> None:
     """Tests that the per-link underlines collapse onto each link's contracted cells."""
 
