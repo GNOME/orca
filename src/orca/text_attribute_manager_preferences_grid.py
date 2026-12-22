@@ -160,7 +160,6 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         self._initializing: bool = True
         self._listbox: Gtk.ListBox | None = None
         self._attributes: list[tuple[AXTextAttribute, PresentationMode]] = []
-        self._drag_source_index: int | None = None
         self._focus_target_index: int | None = None
 
         self._build()
@@ -280,9 +279,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
             [target_entry],
             Gdk.DragAction.MOVE,
         )
-        drag_area.connect("drag-begin", self._on_drag_begin, row)
         drag_area.connect("drag-data-get", self._on_drag_data_get, row)
-        drag_area.connect("drag-end", self._on_drag_end, row)
 
         row.drag_dest_set(Gtk.DestDefaults.ALL, [target_entry], Gdk.DragAction.MOVE)
         row.connect("drag-data-received", self._on_drag_data_received)
@@ -338,16 +335,6 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         self._has_unsaved_changes = True
         self.refresh()
 
-    def _on_drag_begin(
-        self,
-        _widget: Gtk.EventBox,
-        _drag_context: Gdk.DragContext,
-        row: Gtk.ListBoxRow,
-    ) -> None:
-        """Handle drag begin - store source index."""
-
-        self._drag_source_index = row.attribute_index
-
     def _on_drag_data_get(
         self,
         _widget: Gtk.EventBox,
@@ -391,16 +378,6 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         self._attributes.insert(target_index, attribute)
         self._has_unsaved_changes = True
         self.refresh()
-
-    def _on_drag_end(
-        self,
-        _widget: Gtk.EventBox,
-        _drag_context: Gdk.DragContext,
-        _row: Gtk.ListBoxRow,
-    ) -> None:
-        """Handle drag end - clean up."""
-
-        self._drag_source_index = None
 
     def reload(self) -> None:
         """Reload settings from the settings manager and update UI."""

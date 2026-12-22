@@ -1158,14 +1158,6 @@ class EventManager:
 
         return False, "No reason found to activate a different script."
 
-    def _event_source_is_dead(self, event: Atspi.Event) -> bool:
-        if AXObject.is_dead(event.source, AXUtilities.get_application(event.source)):
-            tokens = ["EVENT MANAGER: source of", event.type, "is dead"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return True
-
-        return False
-
     def _should_process_event(
         self,
         event: Atspi.Event,

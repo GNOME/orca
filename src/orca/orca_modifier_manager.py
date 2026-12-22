@@ -68,7 +68,6 @@ class OrcaModifierManager:
         # Related to hacks which will soon die.
         self._original_xmodmap: bytes = b""
         self._caps_lock_cleared: bool = False
-        self._need_to_restore_orca_modifier: bool = False
         self._keymap_check_id: int = 0
 
         # Event handlers for input devices being plugged in/unplugged.

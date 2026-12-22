@@ -290,9 +290,6 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._punctuation_combo: Gtk.ComboBox
         self._capitalization_combo: Gtk.ComboBox
         self._global_section: Gtk.Box | None = None
-        self._voice_types_section: Gtk.Box | None = None
-
-        self._families_sorted: bool = False
 
         self._build()
         self._populate_speech_systems()
@@ -473,7 +470,6 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._changed_voice_types.clear()
 
         self._voice_families = self._manager.get_voice_families()
-        self._families_sorted = False
 
         self._has_unsaved_changes = False
         self.refresh()
@@ -806,7 +802,6 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._manager.set_current_synthesizer(synth_name)
 
         self._voice_families = self._manager.get_voice_families()
-        self._families_sorted = False
 
         # When synthesizer changes, replace the old family with a default
         # from the new synthesizer. Without this, import_voice only writes

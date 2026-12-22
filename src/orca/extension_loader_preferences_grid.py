@@ -151,7 +151,6 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._extensions_dir = os.path.join(user_data_dir, "orca", "extensions")
         self._listbox: Gtk.ListBox | None = None
         self._scrolled: Gtk.ScrolledWindow | None = None
-        self._rows_by_filename: dict[str, Gtk.ListBoxRow] = {}
         self._switches_by_filename: dict[str, Gtk.Switch] = {}
         self._info_buttons_by_filename: dict[str, Gtk.Button] = {}
         self._settings_buttons_by_filename: dict[str, Gtk.Button] = {}
@@ -223,7 +222,6 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             selection_mode=Gtk.SelectionMode.SINGLE,
             accessible_name=guilabels.USER_EXTENSIONS,
         )
-        self._rows_by_filename = {}
         self._switches_by_filename = {}
         self._info_buttons_by_filename = {}
         self._settings_buttons_by_filename = {}
@@ -268,7 +266,6 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         hbox.pack_start(switch, False, False, 0)
 
         self._listbox.add(row)
-        self._rows_by_filename[info.filename] = row
         self._switches_by_filename[info.filename] = switch
         self._summary_labels_by_filename[info.filename] = summary_label
         self._info_buttons_by_filename[info.filename] = action_buttons["info"]

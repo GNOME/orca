@@ -443,7 +443,6 @@ class SpeechManager(Extension):
         return [e for e in entries if e != gsettings_registry.PRIMARY_VOICE_SET]
 
     def __init__(self) -> None:
-        self._families_sorted: bool = False
         self._mute_speech: bool = False
         self._server: SpeechServer | None = None
         self._active_voice_set: str = gsettings_registry.PRIMARY_VOICE_SET
