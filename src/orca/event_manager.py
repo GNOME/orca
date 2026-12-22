@@ -1127,7 +1127,11 @@ class EventManager:
                 event.source, role
             ) or AXUtilities.is_dialog_or_alert(event.source, role)
         if window_activation:
-            is_new = event.source != focus_manager.get_manager().get_active_window()
+            window = focus_manager.get_manager().get_active_window()
+            is_new = event.source != window
+            # Don't activate a script for a window activation it will ignore.
+            if is_new and window is not None and not AXUtilities.can_be_active_window(event.source):
+                return False, "Window cannot be active"
             reason = (
                 "Window activation" if is_new else "Window activation for already-active window"
             )

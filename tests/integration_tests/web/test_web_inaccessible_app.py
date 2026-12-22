@@ -116,7 +116,8 @@ def _paused(process: subprocess.Popen[bytes]) -> Iterator[None]:
 
 
 @pytest.mark.native_app
-def test_return_to_terminal(web_basic: BrowserSession, tmp_path: Path) -> None:
+@pytest.mark.parametrize("pause_orca", [True, False], ids=["queued", "late"])
+def test_return_to_terminal(web_basic: BrowserSession, tmp_path: Path, pause_orca: bool) -> None:
     """Orca echoes p in the terminal after a brief switch to the browser and back."""
 
     if not version_helpers.has_typelib("Vte", "2.91"):
@@ -130,10 +131,10 @@ def test_return_to_terminal(web_basic: BrowserSession, tmp_path: Path) -> None:
             helpers.focus_window(gtk3_terminal.APP_TITLE)
             terminal_helpers.settle(session)
 
-            # Queue the terminal's focus events before the browser reports gaining and losing focus.
+            # Let the terminal report focus before the browser reports its brief activation.
             orca = session.orca._process  # pylint: disable=protected-access
             assert orca is not None
-            with _paused(orca):
+            with _paused(orca) if pause_orca else contextlib.nullcontext():
                 with _paused(session.process):
                     helpers.focus_window("Orca Web Basic ready")
                     helpers.focus_window(gtk3_terminal.APP_TITLE)
