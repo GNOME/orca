@@ -130,6 +130,10 @@ and maintenance requirements, along with resource management and validation for
 parallel runs. CI already provides container-based testing, so dedicated support
 for local containers is not currently planned.
 
+The integration test harness looks for `bin/orca` under the configured
+installation prefix, falling back to `PATH`. To specify a different
+executable, set `ORCA_TEST_BINARY` to its absolute path.
+
 `ORCA_TEST_USER_AGENT_PATH` overrides the browser executable. It must match the
 selected suite; this is not checked by the harness. For example:
 
