@@ -62,7 +62,7 @@ class AXUtilitiesCollection:
         if not matches:
             return []
 
-        start = time.time()
+        start = time.monotonic()
         tokens = ["AXUtilitiesCollection: Applying predicate ", pred]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
@@ -71,7 +71,7 @@ class AXUtilitiesCollection:
             "AXUtilitiesCollection:",
             len(matches),
             "matches found in",
-            round(time.time() - start, 4),
+            round(time.monotonic() - start, 4),
             "s",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)

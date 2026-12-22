@@ -36,7 +36,7 @@ class Systemd:
     def __init__(self) -> None:
         self._notify_socket: socket.socket | None = None
         self._watchdog_interval: int | None = None
-        self._last_ping: float = 0.0
+        self._last_ping: float | None = None
         self._component_statuses: dict[str, str] = {}
 
         socket_path = os.environ.get("NOTIFY_SOCKET")
@@ -98,7 +98,7 @@ class Systemd:
     def _ping_watchdog(self) -> None:
         """Send a watchdog ping and update last-ping timestamp"""
         self._notify(b"WATCHDOG=1")
-        self._last_ping = time.time()
+        self._last_ping = time.monotonic()
 
     def notify_alive(self, reason: str = "") -> None:
         """Tell systemd that Orca is still alive"""
@@ -108,8 +108,9 @@ class Systemd:
 
         tokens = ["SYSTEMD: notify_alive called.", reason]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        elapsed_ms = (time.time() - self._last_ping) * 1000
-        if elapsed_ms >= self._watchdog_interval // 2:
+        if self._last_ping is None or (
+            (time.monotonic() - self._last_ping) * 1000 >= self._watchdog_interval // 2
+        ):
             self._ping_watchdog()
 
     def start_watchdog(self) -> None:

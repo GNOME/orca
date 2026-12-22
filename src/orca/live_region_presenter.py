@@ -102,7 +102,7 @@ class LiveRegionMessage:
         self._text = text
         self._politeness = politeness
         self._obj = obj
-        self._timestamp = timestamp if timestamp is not None else time.time()
+        self._timestamp = timestamp if timestamp is not None else time.monotonic()
 
     @property
     def text(self) -> str:
@@ -112,7 +112,7 @@ class LiveRegionMessage:
 
     @property
     def timestamp(self) -> float:
-        """Returns the time the message was created."""
+        """Returns the monotonic time the message was created."""
 
         return self._timestamp
 
@@ -183,7 +183,7 @@ class LiveRegionMessageQueue:
     def purge_by_keep_alive(self) -> None:
         """Purge items from the queue that are older than the keepalive time."""
 
-        current_time = time.time()
+        current_time = time.monotonic()
 
         self._heap = [
             msg for msg in self._heap if msg.timestamp + self.MSG_KEEPALIVE_TIME > current_time

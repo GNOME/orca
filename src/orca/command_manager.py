@@ -1115,7 +1115,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         removed: list[tuple[str, int, int]] = []
         added: list[tuple[str, int, int]] = []
         transferred: list[tuple[str, int, int]] = []
-        start_time = time.time()
+        start_time = time.monotonic()
 
         for key, old_kb in old_bindings.items():
             if key in new_bindings:
@@ -1188,7 +1188,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
 
         tokens = [
             "^^^^^ COMMAND MANAGER: Diff completed in",
-            round(time.time() - start_time, 4),
+            round(time.monotonic() - start_time, 4),
             "s. Removed",
             len(removed),
             ", added",

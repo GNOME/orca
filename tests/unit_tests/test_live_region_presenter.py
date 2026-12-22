@@ -70,22 +70,6 @@ class TestLivePoliteness:
 class TestLiveRegionMessage:
     """Test LiveRegionMessage class methods."""
 
-    def test_message_creation(self, test_context: OrcaTestContext) -> None:
-        """Test LiveRegionMessage creation."""
-
-        from orca.live_region_presenter import LivePoliteness, LiveRegionMessage
-
-        mock_obj = test_context.Mock()
-        test_context.patch("time.time", return_value=1234567890.0)
-
-        message = LiveRegionMessage(
-            text="Test message",
-            politeness=LivePoliteness.POLITE,
-            obj=mock_obj,
-        )
-
-        assert message.timestamp == 1234567890.0
-
     @pytest.mark.parametrize(
         "text1,text2,time_diff,expected_duplicate",
         [
@@ -189,27 +173,13 @@ class TestLiveRegionMessageQueue:
         queue = LiveRegionMessageQueue(max_size=10)
         mock_obj = test_context.Mock()
 
-        current_time = 1000.0
-        test_context.patch("time.time", return_value=current_time)
+        clock = test_context.patch("orca.live_region_presenter.time")
+        clock.monotonic.return_value = 100.0
+        queue.enqueue(LiveRegionMessage("Old", LivePoliteness.POLITE, mock_obj))
+        clock.monotonic.return_value = 140.0
+        queue.enqueue(LiveRegionMessage("New", LivePoliteness.POLITE, mock_obj))
 
-        # Add old message (older than MSG_KEEPALIVE_TIME)
-        old_msg = LiveRegionMessage(
-            "Old",
-            LivePoliteness.POLITE,
-            mock_obj,
-            timestamp=current_time - 50,
-        )
-        queue.enqueue(old_msg)
-
-        # Add recent message
-        new_msg = LiveRegionMessage(
-            "New",
-            LivePoliteness.POLITE,
-            mock_obj,
-            timestamp=current_time - 10,
-        )
-        queue.enqueue(new_msg)
-
+        clock.monotonic.return_value = 150.0
         assert len(queue) == 2
         queue.purge_by_keep_alive()
         assert len(queue) == 1

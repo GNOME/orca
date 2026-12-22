@@ -111,7 +111,7 @@ class AXCollection:
         if rule is None:
             return []
 
-        start = time.time()
+        start = time.monotonic()
         try:
             # 0 means no limit on the number of results
             # The final argument, traverse, is not supported but is expected.
@@ -125,7 +125,7 @@ class AXCollection:
             "AXCollection:",
             len(matches),
             "match(es) found in",
-            round(time.time() - start, 4),
+            round(time.monotonic() - start, 4),
             "s",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -142,7 +142,7 @@ class AXCollection:
         if rule is None:
             return None
 
-        start = time.time()
+        start = time.monotonic()
         try:
             # 1 means limit the number of results to 1
             # The final argument, traverse, is not supported but is expected.
@@ -156,6 +156,6 @@ class AXCollection:
         if matches:
             match = matches[0]
 
-        tokens = ["AXCollection: found", match, "in", round(time.time() - start, 4), "s"]
+        tokens = ["AXCollection: found", match, "in", round(time.monotonic() - start, 4), "s"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return match

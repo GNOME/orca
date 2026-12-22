@@ -2910,7 +2910,7 @@ class Utilities(script_utilities.Utilities):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
-        start_time = time.time()
+        start_time = time.monotonic()
         rv = None
         if AXUtilities.is_focusable(obj):
             tokens = ["WEB: Focusable object can contain a reading position", obj]
@@ -2964,7 +2964,7 @@ class Utilities(script_utilities.Utilities):
         self._cache.set_reading_position_eligibility(obj, eligible=rv)
         tokens = [
             "INFO: _can_contain_reading_position took",
-            round(time.time() - start_time, 4),
+            round(time.monotonic() - start_time, 4),
             "s",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)

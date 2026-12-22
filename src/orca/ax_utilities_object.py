@@ -225,13 +225,13 @@ class AXUtilitiesObject:
     ) -> Atspi.Accessible | None:
         """Returns the descendant of obj if the function pred is true"""
 
-        start = time.time()
+        start = time.monotonic()
         result = AXUtilitiesObject._find_descendant(obj, pred)
         tokens = [
             "AXUtilitiesObject: find_descendant: found",
             result,
             "in",
-            round(time.time() - start, 4),
+            round(time.monotonic() - start, 4),
             "s",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -280,14 +280,14 @@ class AXUtilitiesObject:
     ) -> list[Atspi.Accessible]:
         """Returns all descendants which match the specified inclusion and exclusion"""
 
-        start = time.time()
+        start = time.monotonic()
         matches: list[Atspi.Accessible] = []
         AXUtilitiesObject._find_all_descendants(root, include_if, exclude_if, matches)
         tokens = [
             "AXUtilitiesObject: find_all_descendants:",
             len(matches),
             "matches found in",
-            round(time.time() - start, 4),
+            round(time.monotonic() - start, 4),
             "s",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)

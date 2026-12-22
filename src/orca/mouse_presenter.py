@@ -206,7 +206,7 @@ class _ItemContext:
         self._frame = frame
         self._script = script
         self._string = self._get_string_context()
-        self._time = time.time()
+        self._time = time.monotonic()
         self._rect = AXComponent.get_rect(obj)
 
     def __eq__(self, other: object) -> bool:
@@ -316,7 +316,7 @@ class _ItemContext:
         return self._string
 
     def get_time(self) -> float:
-        """Returns the time associated with this context."""
+        """Returns the monotonic time this context was created."""
 
         return self._time
 
@@ -554,7 +554,7 @@ class MousePresenter(Extension):
 
         obj = self._current_mouse_over.get_object()
 
-        if time.time() - self._current_mouse_over.get_time() > 0.1:
+        if time.monotonic() - self._current_mouse_over.get_time() > 0.1:
             tokens = ["MOUSE REVIEW: Treating", obj, "as stale"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
@@ -955,7 +955,7 @@ class MousePresenter(Extension):
         if self._event_queue or isinstance(event, tuple):
             return
 
-        start_time = time.time()
+        start_time = time.monotonic()
         tokens = ["\nvvvvv PROCESS OBJECT EVENT", event.type, "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
@@ -963,7 +963,7 @@ class MousePresenter(Extension):
 
         tokens = [
             "TOTAL PROCESSING TIME:",
-            round(time.time() - start_time, 4),
+            round(time.monotonic() - start_time, 4),
             "\n^^^^^ PROCESS OBJECT EVENT",
             event.type,
             "^^^^^\n",
@@ -987,7 +987,7 @@ class MousePresenter(Extension):
 
         obj, x, y = event
 
-        start_time = time.time()
+        start_time = time.monotonic()
         tokens: list[str | float] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
 
@@ -995,7 +995,7 @@ class MousePresenter(Extension):
 
         tokens = [
             "TOTAL PROCESSING TIME:",
-            round(time.time() - start_time, 4),
+            round(time.monotonic() - start_time, 4),
             "\n^^^^^ PROCESS POINTER-MOVED EVENT ^^^^^\n",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)

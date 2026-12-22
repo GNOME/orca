@@ -556,7 +556,7 @@ class SpeechServer(speechserver.SpeechServer):
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return self._voice_families_cache[cache_key]
-        start = time.time()
+        start = time.monotonic()
         target_language, target_dialect = self._normalized_language_and_dialect(language, dialect)
 
         result = []
@@ -625,7 +625,7 @@ class SpeechServer(speechserver.SpeechServer):
             "' variant='",
             variant,
             "' in",
-            round(time.time() - start, 4),
+            round(time.monotonic() - start, 4),
             "s.",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
