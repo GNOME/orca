@@ -144,7 +144,9 @@ class AXUtilitiesSelection:
         if not obj:
             return None
 
-        if AXUtilitiesRole.is_paragraph(obj) or AXUtilitiesState.is_editable(obj):
+        if AXUtilitiesRole.is_paragraph(obj):
+            return None
+        if AXUtilitiesState.is_editable(obj):
             return None
 
         if AXObject.supports_selection(obj):

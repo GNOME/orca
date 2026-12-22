@@ -17,7 +17,7 @@
 # Free Software Foundation, Inc., Franklin Street, Fifth Floor,
 # Boston MA  02110-1301 USA.
 
-"""Checks integration test registration and looks for new features needing tests."""
+"""Checks integration test registration and suggests ways to improve test coverage."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -35,7 +36,7 @@ def _git(*args: str) -> str:
 
     git = shutil.which("git")
     if not git:
-        sys.exit("Git is required to check integration tests")
+        sys.exit("Git is required to check tests")
     return subprocess.check_output([git, *args], text=True)  # noqa: S603
 
 
@@ -88,16 +89,35 @@ def _feature_name(call: ast.Call) -> str:
     return ""
 
 
-def _features(source: str) -> dict[str, int]:
-    """Returns the commands and settings declared in a source file."""
+@dataclass
+class _Candidates:
+    """Collects feature declarations and early returns for comparison across revisions."""
 
-    if "Command(" not in source and "gsetting(" not in source:
-        return {}
-    return {
-        name: node.lineno
-        for node in ast.walk(ast.parse(source))
-        if isinstance(node, ast.Call) and (name := _feature_name(node))
-    }
+    features: dict[str, str] = field(default_factory=dict)
+    returns: dict[str, list[str]] = field(default_factory=dict)
+
+    def add(self, path: str, source: str) -> None:
+        """Finds features and early returns with calls in multiple alternatives."""
+
+        chained = set()
+        for node in ast.walk(ast.parse(source)):
+            match node:
+                case ast.Call():
+                    if name := _feature_name(node):
+                        self.features[name] = f"{path}:{node.lineno}"
+                case ast.If(orelse=[ast.If() as branch]):
+                    chained.add(branch)
+                case ast.If(
+                    test=ast.BoolOp(op=ast.Or(), values=conditions),
+                    body=[ast.Return(value=None | ast.Constant() | ast.Name() | ast.List(elts=[]))],
+                    orelse=[],
+                ) if node not in chained:
+                    calls = sum(
+                        any(isinstance(child, ast.Call) for child in ast.walk(condition))
+                        for condition in conditions
+                    )
+                    if calls >= 2:
+                        self.returns.setdefault(ast.dump(node), []).append(f"{path}:{node.lineno}")
 
 
 def _tests(source: str) -> set[str]:
@@ -114,8 +134,8 @@ def _tests(source: str) -> set[str]:
     return tests
 
 
-def _suggest_tests(base: str) -> None:
-    """Looks for new features without a new or changed integration test."""
+def _suggest_tests(base: str) -> bool:
+    """Prints coverage advice and returns True if CI should show a warning."""
 
     changes = _git(
         "diff",
@@ -129,8 +149,8 @@ def _suggest_tests(base: str) -> None:
         "tests/integration_tests/*/test_*.py",
     ).split("\0")[:-1]
     tests_changed = False
-    previous: set[str] = set()
-    features = {}
+    previous = _Candidates()
+    current = _Candidates()
     for status, path in zip(changes[::2], changes[1::2], strict=True):
         before = "" if status == "A" else _git("show", f"{base}:{path}")
         after = "" if status == "D" else _git("show", f":{path}")
@@ -138,15 +158,24 @@ def _suggest_tests(base: str) -> None:
             if not tests_changed and _tests(after) - _tests(before):
                 tests_changed = True
             continue
-        previous.update(_features(before))
-        for name, line in _features(after).items():
-            features[name] = f"{path}:{line}"
+        previous.add(path, before)
+        current.add(path, after)
 
-    added = features.keys() - previous
+    suggest_split = False
+    for key, locations in current.returns.items():
+        for location in locations[len(previous.returns.get(key, [])) :]:
+            suggest_split = True
+            print(
+                f"{location}: Consider splitting this 'or' into separate early returns "
+                "so test coverage can show which conditions caused a return.",
+                file=sys.stderr,
+            )
+
+    added = current.features.keys() - previous.features.keys()
     if not added:
-        return
+        return suggest_split
     for name in sorted(added):
-        print(f"{features[name]}: new {name}", file=sys.stderr)
+        print(f"{current.features[name]}: new {name}", file=sys.stderr)
     if not tests_changed:
         print("No new or modified integration test case found.", file=sys.stderr)
     print(
@@ -155,6 +184,7 @@ def _suggest_tests(base: str) -> None:
         "See tests/README.md. If existing tests cover it, identify them in the merge request.",
         file=sys.stderr,
     )
+    return suggest_split or not tests_changed
 
 
 def main() -> int:
@@ -162,14 +192,16 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="Suggest tests for changes since this revision")
+    parser.add_argument("--ci", action="store_true", help="Exit with status 3 for warnings")
     args = parser.parse_args()
     if not args.base:
         return _check_registration()
     try:
-        _suggest_tests(args.base)
+        warn = _suggest_tests(args.base)
     except (subprocess.CalledProcessError, SyntaxError) as error:
-        print(f"Could not check for new features: {error}", file=sys.stderr)
-    return 0
+        print(f"Could not generate test suggestions: {error}", file=sys.stderr)
+        warn = True
+    return 3 if args.ci and warn else 0
 
 
 if __name__ == "__main__":

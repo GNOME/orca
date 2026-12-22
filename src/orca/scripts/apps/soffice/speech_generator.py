@@ -76,7 +76,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     @log_generator_output
     def _generate_text_content(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         result = super()._generate_text_content(obj)
-        if result or not AXUtilities.is_table_cell_or_header(obj) or AXUtilities.is_editable(obj):
+        if result:
+            return result
+        if not AXUtilities.is_table_cell_or_header(obj):
+            return result
+        if AXUtilities.is_editable(obj):
             return result
 
         document = self._script.utilities.get_document_for_object(obj)

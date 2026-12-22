@@ -525,7 +525,9 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_accessible_description(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if not self._context.speak_description or self._only_speak_displayed_text():
+        if not self._context.speak_description:
+            return []
+        if self._only_speak_displayed_text():
             return []
 
         prior_obj = self._get_prior_obj()
@@ -711,7 +713,9 @@ class SpeechGenerator(_Base):
             return input_event_manager.get_manager().last_event_was_line_navigation()
 
         next_obj = self._context.next_content_subject if self._context is not None else None
-        if next_obj is None or self._is_ancestor():
+        if next_obj is None:
+            return True
+        if self._is_ancestor():
             return True
 
         return not AXUtilities.is_ancestor(next_obj, obj)
@@ -1257,13 +1261,17 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_old_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if self._only_speak_displayed_text() or self._script.utilities.in_find_container(
-            self._context.focus,
-        ):
+        if self._only_speak_displayed_text():
+            return []
+        if self._script.utilities.in_find_container(self._context.focus):
             return []
 
         prior_obj = self._get_prior_obj()
-        if not prior_obj or obj == prior_obj or not AXObject.is_valid(prior_obj):
+        if not prior_obj:
+            return []
+        if obj == prior_obj:
+            return []
+        if not AXObject.is_valid(prior_obj):
             return []
 
         table = AXUtilities.get_table(obj)
@@ -1273,9 +1281,9 @@ class SpeechGenerator(_Base):
         if AXUtilities.is_page_tab(obj):
             return []
 
-        if AXUtilities.get_application(obj) != AXUtilities.get_application(
-            prior_obj,
-        ) or AXUtilities.find_ancestor(obj, lambda x: x == prior_obj):
+        if AXUtilities.get_application(obj) != AXUtilities.get_application(prior_obj):
+            return []
+        if AXUtilities.find_ancestor(obj, lambda x: x == prior_obj):
             return []
 
         _frame, dialog = self._script.utilities.frame_and_dialog(obj)
@@ -1326,9 +1334,9 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_new_ancestors(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if self._only_speak_displayed_text() or self._script.utilities.in_find_container(
-            self._context.focus,
-        ):
+        if self._only_speak_displayed_text():
+            return []
+        if self._script.utilities.in_find_container(self._context.focus):
             return []
 
         prior_obj = self._get_prior_obj()
@@ -1376,11 +1384,11 @@ class SpeechGenerator(_Base):
     @log_generator_output
     def _generate_position_in_list(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         detailed = self._get_reason() == PresentationReason.WHERE_AM_I_DETAILED
-        if (
-            self._only_speak_displayed_text()
-            or not (self._context.speak_position_in_set or detailed)
-            or self._is_ancestor()
-        ):
+        if self._only_speak_displayed_text():
+            return []
+        if not (self._context.speak_position_in_set or detailed):
+            return []
+        if self._is_ancestor():
             return []
 
         if obj != self._context.focus:
@@ -1782,10 +1790,14 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_state_has_popup(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if self._only_speak_displayed_text() or not self._context.verbose:
+        if self._only_speak_displayed_text():
+            return []
+        if not self._context.verbose:
             return []
 
-        if AXUtilities.is_menu(obj) or not AXUtilities.has_popup(obj):
+        if AXUtilities.is_menu(obj):
+            return []
+        if not AXUtilities.has_popup(obj):
             return []
 
         return [messages.HAS_POPUP, *self.voice(SYSTEM, obj=obj)]
@@ -1844,12 +1856,13 @@ class SpeechGenerator(_Base):
     @log_generator_output
     def _generate_state_unselected(self, obj: Atspi.Accessible) -> list[str | ACSS]:
         role = self._get_resolved_role()
-        if (
-            self._only_speak_displayed_text()
-            or self._context.active_mode == ActivePresentationMode.MOUSE_REVIEW
-            or not obj
-            or AXUtilities.is_text(obj, role)
-        ):
+        if self._only_speak_displayed_text():
+            return []
+        if self._context.active_mode == ActivePresentationMode.MOUSE_REVIEW:
+            return []
+        if not obj:
+            return []
+        if AXUtilities.is_text(obj, role):
             return []
 
         state_set = AXObject.get_state_set(obj)
@@ -1862,7 +1875,9 @@ class SpeechGenerator(_Base):
             return result
 
         if AXUtilities.is_table_cell_or_header(obj, role):
-            if not AXUtilities.is_focused(obj, state_set) or AXUtilities.is_spreadsheet_cell(obj):
+            if not AXUtilities.is_focused(obj, state_set):
+                return []
+            if AXUtilities.is_spreadsheet_cell(obj):
                 return []
         elif AXUtilities.is_layered_pane(parent := AXObject.get_parent(obj)):
             if obj in AXUtilities.selected_children(parent):
@@ -2078,7 +2093,9 @@ class SpeechGenerator(_Base):
         if self._context.active_mode != ActivePresentationMode.TABLE_NAVIGATOR:
             return False
 
-        if self._is_ancestor() or self._is_where_am_i():
+        if self._is_ancestor():
+            return False
+        if self._is_where_am_i():
             return False
 
         return self._context.content_item is None

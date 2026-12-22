@@ -841,7 +841,9 @@ class Utilities(script_utilities.Utilities):
     def treat_as_text_object(self, obj: Atspi.Accessible | None) -> bool:
         """Returns True if obj should be treated as a text object."""
 
-        if not obj or AXObject.is_dead(obj):
+        if not obj:
+            return False
+        if AXObject.is_dead(obj):
             return False
 
         namespace = self._cache.TREAT_AS_TEXT_OBJECT
@@ -852,9 +854,9 @@ class Utilities(script_utilities.Utilities):
         if not AXObject.supports_text(obj):
             return False
 
-        if not self.in_document_content(
-            obj,
-        ) or document_presenter.get_presenter().browse_mode_is_sticky(self._script.app):
+        if not self.in_document_content(obj):
+            return True
+        if document_presenter.get_presenter().browse_mode_is_sticky(self._script.app):
             return True
 
         if AXUtilities.is_math(obj):
@@ -2157,7 +2159,9 @@ class Utilities(script_utilities.Utilities):
             nonlocal inferred_labels
 
             obj, _start, _end, string = x
-            if not obj or AXObject.is_dead(obj):
+            if not obj:
+                return False
+            if AXObject.is_dead(obj):
                 return False
 
             namespace = self._cache.SHOULD_FILTER
@@ -2821,7 +2825,9 @@ class Utilities(script_utilities.Utilities):
     ) -> bool:
         """Returns True if focus entered content editable."""
 
-        if old_focus == new_focus or not AXUtilities.is_editable(new_focus):
+        if old_focus == new_focus:
+            return False
+        if not AXUtilities.is_editable(new_focus):
             return False
 
         container = AXUtilities.find_outermost_ancestor_inclusive(

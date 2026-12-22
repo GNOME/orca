@@ -334,7 +334,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not self._script.utilities.in_document_content(obj):
             return super()._generate_details_for(obj)
 
-        if self._is_leaving() or self._is_say_all():
+        if self._is_leaving():
+            return []
+        if self._is_say_all():
             return []
 
         objs = AXUtilities.get_is_details_for(obj)
@@ -506,7 +508,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
     @log_generator_output
     def _generate_number_of_children(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if self._only_speak_displayed_text() or not self._context.verbose:
+        if self._only_speak_displayed_text():
+            return []
+        if not self._context.verbose:
             return []
 
         # We handle things even for non-document content due to issues in
@@ -604,7 +608,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return result
 
         if not self._should_speak_role(obj) and not speak_whole_object_role:
-            if self._is_ancestor() or navigating_by_character_or_word:
+            if self._is_ancestor():
+                return []
+            if navigating_by_character_or_word:
                 return []
             ancestor = self._get_ancestor_with_usable_role(obj)
             if ancestor in (None, next_obj):
@@ -679,13 +685,15 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         """Presents the list item's position after the last part of its contents."""
 
         focus = self._context.focus
-        if (
-            focus is None
-            or self._get_reason() != PresentationReason.FOCUS_CHANGE
-            or self._only_speak_displayed_text()
-            or self._is_ancestor()
-            or obj == self._get_prior_obj()
-        ):
+        if focus is None:
+            return []
+        if self._get_reason() != PresentationReason.FOCUS_CHANGE:
+            return []
+        if self._only_speak_displayed_text():
+            return []
+        if self._is_ancestor():
+            return []
+        if obj == self._get_prior_obj():
             return []
 
         position = self._get_content_position(obj)
@@ -709,7 +717,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return []
 
         mgr = input_event_manager.get_manager()
-        if mgr.last_event_was_character_navigation() or mgr.last_event_was_word_navigation():
+        if mgr.last_event_was_character_navigation():
+            return []
+        if mgr.last_event_was_word_navigation():
             return []
 
         speech = self._generate_position_in_set(item)

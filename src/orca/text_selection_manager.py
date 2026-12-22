@@ -196,7 +196,9 @@ class TextSelectionManager:
         """Returns the Orca command associated with a reported selection change."""
 
         command = self._last_selection_command
-        if command is None or not self._command_applies_to_object(command, obj):
+        if command is None:
+            return None
+        if not self._command_applies_to_object(command, obj):
             return None
         if self._get_current_selection_command() is command:
             return command
@@ -348,12 +350,12 @@ class TextSelectionManager:
         """Returns the selection anchor saved by the previous Orca command."""
 
         command = self._last_selection_command
-        anchor = command.get_selection_anchor() if command is not None else None
-        if (
-            command is None
-            or command.get_selection_container() != selection_container
-            or anchor is None
-        ):
+        if command is None:
+            return None
+        anchor = command.get_selection_anchor()
+        if command.get_selection_container() != selection_container:
+            return None
+        if anchor is None:
             return None
         if not AXObject.is_valid(anchor.accessible_object):
             msg = "TEXT SELECTION MANAGER: Discarding invalid retained selection anchor."

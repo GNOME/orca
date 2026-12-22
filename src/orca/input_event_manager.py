@@ -217,17 +217,21 @@ class InputEventManager:
             last_event = self._last_non_modifier_key_event or self._last_input_event
 
         assert isinstance(last_event, input_event.KeyboardEvent)
-        if (
-            not event.is_within_double_click_time_of(last_event)
-            or (event.keyval_name != last_event.keyval_name)
-            or (event.get_object() != last_event.get_object())
-        ):
+        if not event.is_within_double_click_time_of(last_event):
+            return 1
+        if event.keyval_name != last_event.keyval_name:
+            return 1
+        if event.get_object() != last_event.get_object():
             return 1
 
         last_count = last_event.get_click_count()
-        if not event.is_pressed_key() or last_event.is_pressed_key():
+        if not event.is_pressed_key():
             return last_count
-        if (event.is_modifier_key() and last_count == 2) or last_count == 3:
+        if last_event.is_pressed_key():
+            return last_count
+        if event.is_modifier_key() and last_count == 2:
+            return 1
+        if last_count == 3:
             return 1
 
         # Only increment click count if there are multi-click bindings for this key,

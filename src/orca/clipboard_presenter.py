@@ -121,11 +121,11 @@ class ClipboardPresenter(Extension):
             return False
 
         manager = input_event_manager.get_manager()
-        if (
-            not manager.last_event_was_command()
-            or manager.last_event_was_undo()
-            or manager.last_event_was_backspace()
-        ):
+        if not manager.last_event_was_command():
+            return False
+        if manager.last_event_was_undo():
+            return False
+        if manager.last_event_was_backspace():
             return False
 
         if "delete" in event.type and manager.last_event_was_paste():

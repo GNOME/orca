@@ -1538,7 +1538,9 @@ class SpeechPresenter(Extension):
     def get_indentation_description(self, line: str, *, only_if_changed: bool | None = None) -> str:
         """Returns a description of the indentation in the given line."""
 
-        if self.get_only_speak_displayed_text() or not self.get_speak_indentation():
+        if self.get_only_speak_displayed_text():
+            return ""
+        if not self.get_speak_indentation():
             return ""
 
         line = line.replace("\u00a0", " ")
@@ -1656,7 +1658,9 @@ class SpeechPresenter(Extension):
     def _language_switch_is_active(self, language_value: str | None) -> bool:
         """Returns True if auto language switching is enabled and supported for the language."""
 
-        if not language_value or not speech_manager.get_manager().get_auto_language_switching():
+        if not language_value:
+            return False
+        if not speech_manager.get_manager().get_auto_language_switching():
             return False
 
         parts = language_value.lower().split("-", 1)

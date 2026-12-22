@@ -587,7 +587,9 @@ class EventManager:
             return None
 
         if "remove" in event_type:
-            if (focus and AXObject.is_dead(focus)) or event.source == AXUtilities.get_desktop():
+            if focus and AXObject.is_dead(focus):
+                return False
+            if event.source == AXUtilities.get_desktop():
                 return False
 
         child = event.any_data
@@ -1252,7 +1254,9 @@ class EventManager:
     def _process_object_event(self, event: Atspi.Event, counter: int = -1) -> None:
         """Handles all object events destined for scripts."""
 
-        if self._is_obsolete(event, counter) or self._handle_early_event_processing(event):
+        if self._is_obsolete(event, counter):
+            return
+        if self._handle_early_event_processing(event):
             return
 
         if debug.debugLevel <= debug.LEVEL_INFO:

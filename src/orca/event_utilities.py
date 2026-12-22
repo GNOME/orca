@@ -787,11 +787,11 @@ class EventUtilities:
         # Neither caret navigation nor Ctrl+Tab deletes lines. An editor which exposes only
         # part of its document is replacing what it exposes.
         if not AXUtilitiesRole.is_terminal(obj) and "\n" in event.any_data:
-            if (
-                mgr.last_event_was_caret_navigation()
-                or mgr.last_event_was_ctrl_tab()
-                or mgr.last_event_was_not_in_current_object(within=1.0)
-            ):
+            if mgr.last_event_was_caret_navigation():
+                return TextEventReason.AUTO_DELETION_UNPRESENTABLE
+            if mgr.last_event_was_ctrl_tab():
+                return TextEventReason.AUTO_DELETION_UNPRESENTABLE
+            if mgr.last_event_was_not_in_current_object(within=1.0):
                 return TextEventReason.AUTO_DELETION_UNPRESENTABLE
         if mgr.last_event_was_command():
             return TextEventReason.UNSPECIFIED_COMMAND

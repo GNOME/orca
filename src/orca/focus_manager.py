@@ -511,10 +511,9 @@ class FocusManager:
     def handle_menu_dismissal(self, event: Atspi.Event) -> None:
         """Restores the reading position or clears focus left on a dismissed menu."""
 
-        if (
-            self._focus != event.source
-            or not input_event_manager.get_manager().last_event_was_escape()
-        ):
+        if self._focus != event.source:
+            return
+        if not input_event_manager.get_manager().last_event_was_escape():
             return
 
         # A menu bar can lose selection after we ignored its window's deactivation.

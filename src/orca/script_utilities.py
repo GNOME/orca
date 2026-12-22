@@ -288,10 +288,9 @@ class Utilities:
     ) -> bool:
         """Returns True if we should present the full row in speech."""
 
-        if (
-            focus_manager.get_manager().in_say_all()
-            or table_navigator.get_navigator().last_input_event_was_navigation_command()
-        ):
+        if focus_manager.get_manager().in_say_all():
+            return False
+        if table_navigator.get_navigator().last_input_event_was_navigation_command():
             return False
 
         table = None
@@ -299,9 +298,9 @@ class Utilities:
             if previous_object is None or obj == previous_object:
                 return False
             table = AXUtilities.get_table(obj)
-            if not AXObject.supports_selection(table) or AXUtilities.is_ancestor(
-                previous_object, table, inclusive=True
-            ):
+            if not AXObject.supports_selection(table):
+                return False
+            if AXUtilities.is_ancestor(previous_object, table, inclusive=True):
                 return False
             row = AXObject.get_parent(obj)
             if not (AXUtilities.is_table_row(row) and AXUtilities.is_selected(row)):
@@ -391,7 +390,9 @@ class Utilities:
         AXObject.clear_cache(
             top_level, recursive=False, reason="Ensuring we have the correct state."
         )
-        if not AXUtilities.is_active(top_level) or AXUtilities.is_defunct(top_level):
+        if not AXUtilities.is_active(top_level):
+            return False
+        if AXUtilities.is_defunct(top_level):
             return False
 
         return top_level == focus_manager.get_manager().get_active_window()

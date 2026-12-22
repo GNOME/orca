@@ -38,13 +38,13 @@ repos:
         files: '^(src/orca/.*\.py|docs/gsettings-schemas\.md|tools/generate_gsettings_(documentation|schemas)\.py)$'
       - id: integration-test-registration
         name: integration test registration
-        entry: python tools/check_integration_tests.py
+        entry: python tools/check_tests.py
         language: python
         pass_filenames: false
-        files: '^(tests/(meson\.build|integration_tests/(.*/)?test_.*\.py)|tools/check_integration_tests\.py)$'
-      - id: integration-test-suggestions
-        name: integration test suggestions
-        entry: python tools/check_integration_tests.py --base HEAD
+        files: '^(tests/(meson\.build|integration_tests/(.*/)?test_.*\.py)|tools/check_tests\.py)$'
+      - id: test-suggestions
+        name: test suggestions
+        entry: python tools/check_tests.py --base HEAD
         language: python
         pass_filenames: false
         verbose: true

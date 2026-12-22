@@ -814,7 +814,9 @@ class DocumentPresenter(Extension):
             return self._handle_entering_document(script, new_focus, old_focus)
 
         # Focus change within document
-        if self.focus_mode_is_sticky(script.app) or self.browse_mode_is_sticky(script.app):
+        if self.focus_mode_is_sticky(script.app):
+            return False
+        if self.browse_mode_is_sticky(script.app):
             return False
 
         use_focus = self.use_focus_mode(new_focus, old_focus)

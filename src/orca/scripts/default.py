@@ -1070,10 +1070,9 @@ class Script(script.Script):
             else:
                 presentation_manager.get_manager().speak_accessible_text(event.source, text)
 
-        if len(text) != 1 or reason not in [
-            TextEventReason.TYPING,
-            TextEventReason.TYPING_ECHOABLE,
-        ]:
+        if len(text) != 1:
+            return True
+        if reason not in [TextEventReason.TYPING, TextEventReason.TYPING_ECHOABLE]:
             return True
 
         if AXText.get_selected_ranges(event.source):

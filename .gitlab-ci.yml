@@ -229,18 +229,19 @@ linters:
   script:
     - source ci/env.sh
     - status=0
+    - |
+      if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]; then
+        python tools/check_tests.py --ci --base "$CI_MERGE_REQUEST_DIFF_BASE_SHA" || status=$?
+      fi
     - codespell src/orca || status=1
     - ruff format --check src/orca || status=1
     - ruff check src/orca || status=1
     - python ci/check_orca_rules.py || status=1
-    - python tools/check_integration_tests.py || status=1
-    - |
-      if [ -n "${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}" ]; then
-        python tools/check_integration_tests.py --base "$CI_MERGE_REQUEST_DIFF_BASE_SHA"
-      fi
+    - python tools/check_tests.py || status=1
     - mypy src/orca || status=1
     - exit $status
-  allow_failure: false
+  allow_failure:
+    exit_codes: 3  # Test coverage suggestions
 
 # Auto-format code with ruff and commit back to the branch.
 # Only runs on merge requests from branches in this project (not forks),
