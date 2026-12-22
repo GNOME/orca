@@ -862,13 +862,6 @@ class MousePresenter(Extension):
 
         return None, -1, -1
 
-    def _is_multi_paragraph_object(self, obj: Atspi.Accessible) -> bool:
-        """Returns True if obj has multiple paragraphs of text."""
-
-        string = AXText.get_all_text(obj)
-        chunks = list(filter(lambda x: x.strip(), string.split("\n\n")))
-        return len(chunks) > 1
-
     def _on_mouse_moved_deprecated(self, event: Atspi.Event) -> None:
         """Callback for mouse:abs events."""
 

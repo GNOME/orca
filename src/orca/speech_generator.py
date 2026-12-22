@@ -776,10 +776,6 @@ class SpeechGenerator(_Base):
         return []
 
     @log_generator_output
-    def _generate_all_details(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        return []
-
-    @log_generator_output
     def _generate_new_radio_button_group(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not AXUtilities.is_radio_button(obj):
             return []
@@ -1363,14 +1359,6 @@ class SpeechGenerator(_Base):
             return self._generate_ancestors(obj)
 
         return []
-
-    def generate_context(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if self._get_prior_obj() == obj:
-            return []
-
-        result = self._generate_old_ancestors(obj)
-        result.append(self._generate_new_ancestors(obj))
-        return result
 
     def _generate_parent_role_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._get_resolved_role(obj) == Atspi.Role.ICON and (self._is_where_am_i()):

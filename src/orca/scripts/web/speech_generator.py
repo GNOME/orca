@@ -295,38 +295,6 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         return result
 
     @log_generator_output
-    def _generate_all_details(self, obj: Atspi.Accessible) -> list[SpeechItem]:
-        if self._only_speak_displayed_text():
-            return []
-
-        objs: list[Atspi.Accessible] = []
-        container = obj
-        while container and not objs:
-            objs = AXUtilities.get_details(container)
-            container = AXObject.get_parent(container)
-
-        if not objs:
-            return []
-
-        result: list[SpeechItem] = [object_properties.RELATION_HAS_DETAILS % ""]
-        result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
-
-        result = []
-        for o in objs:
-            result.append(self.get_localized_role_name(o))
-            result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
-
-            string = AXUtilities.expand_eocs(o)
-            if not string.strip():
-                continue
-
-            result.append(string)
-            result.extend(self.voice(speech_generator.DEFAULT, obj=obj))
-            result.extend(self._generate_pause(o))
-
-        return result
-
-    @log_generator_output
     def _generate_details_for(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._only_speak_displayed_text():
             return []

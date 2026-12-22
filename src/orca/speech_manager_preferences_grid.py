@@ -464,13 +464,6 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self.show_all()  # pylint: disable=no-member
 
-    # TODO - JD: Remove this function if it continues to prove unnecessary
-    # pylint: disable-next=useless-parent-delegation
-    def has_changes(self) -> bool:
-        """Return True if there are unsaved changes."""
-
-        return super().has_changes()
-
     def reload(self) -> None:
         """Reload settings from manager and refresh the UI."""
 

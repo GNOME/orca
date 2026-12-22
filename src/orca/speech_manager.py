@@ -871,21 +871,6 @@ class SpeechManager(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
 
-    def get_current_speech_server_info(self) -> tuple[str, str]:
-        """Returns the name and ID of the current speech server."""
-
-        # TODO - JD: The result is not in sync with the current output module. Should it be?
-        # TODO - JD: The only caller is the preferences dialog. And the useful functionality is in
-        # the methods to get (and set) the output module. So why exactly do we need this?
-        server = self._get_server()
-        if server is None:
-            return ("", "")
-
-        server_name, server_id = server.get_info()
-        tokens = ["SPEECH MANAGER: Speech server info:", server_name, ",", server_id, "."]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return server_name, server_id
-
     def check_speech_setting(self) -> None:
         """Checks the speech setting and initializes speech if necessary."""
 

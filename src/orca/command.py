@@ -160,11 +160,6 @@ class Command:
 
         return self._transient
 
-    def set_transient(self, transient: bool) -> None:
-        """Sets whether this command can come and go, so it sorts last for display."""
-
-        self._transient = transient
-
     def is_user_visible(self) -> bool:
         """Returns True if this command should be exposed to users."""
 
@@ -242,11 +237,6 @@ class KeyboardCommand(Command):  # pylint: disable=too-many-instance-attributes
         """Returns the default key binding for the specified layout."""
 
         return self._desktop_keybinding if is_desktop else self._laptop_keybinding
-
-    def has_default_keybinding(self) -> bool:
-        """Returns True if this command has a default keybinding for either layout."""
-
-        return self._desktop_keybinding is not None or self._laptop_keybinding is not None
 
     def set_keybinding(self, keybinding: keybindings.KeyBinding | None) -> None:
         """Sets the current key binding."""

@@ -283,15 +283,6 @@ class Zone:
 
         return self._words
 
-    def get_word_at_index(self, index: int) -> Word | None:
-        """Returns the Word at the specified index with respect to this Zone."""
-
-        words = self.get_words()
-        if 0 <= index < len(words):
-            return words[index]
-
-        return None
-
     def get_index_of_word(self, word: Word) -> int:
         """Returns the index of the specified Word with respect to this Zone."""
 

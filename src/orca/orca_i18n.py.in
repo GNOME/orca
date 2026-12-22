@@ -24,9 +24,7 @@ string and return a localized string for that string.
 """
 
 import gettext
-import importlib
 import os
-import sys
 
 # Alias gettext.gettext to _ and gettext.ngettext to ngettext
 #
@@ -53,43 +51,3 @@ def C_(ctx: str, s: str) -> str:
         # no translation found, return input string
         return s
     return translated
-
-def setModuleLocale(moduleName: str, newLocale: str | None=None) -> None:
-    global _, ngettext, cgettext
-
-    translation = None
-    if newLocale is not None:
-        try:
-            translation = gettext.translation('orca', localedir, languages=[newLocale])
-        except Exception:
-            pass
-
-    if translation is None:
-        _ = gettext.gettext
-        ngettext = gettext.ngettext
-        cgettext = gettext.gettext
-    else:
-        _ = translation.gettext
-        ngettext = translation.ngettext
-        cgettext = translation.gettext
-    module = sys.modules.get(moduleName)
-    if module:
-        importlib.reload(module)
-
-def setLocaleForMessages(newLocale: str | None=None) -> None:
-    modules = ['orca.messages']
-    for module in modules:
-        setModuleLocale(module, newLocale)
-
-def setLocaleForNames(newLocale: str | None=None) -> None:
-    modules = ['orca.keynames', 'orca.phonnames',
-               'orca.text_attribute_names', 'orca.object_properties',
-               'orca.cmdnames', 'orca.keybindings', 'orca.colornames']
-    for module in modules:
-        setModuleLocale(module, newLocale)
-
-def setLocaleForGUI(newLocale: str | None=None) -> None:
-    modules = ['orca.guilabels',
-               'orca.brltablenames']
-    for module in modules:
-        setModuleLocale(module, newLocale)

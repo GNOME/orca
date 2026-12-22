@@ -107,7 +107,6 @@ class CaretNavigator(Extension):
         # changing the user's preferred setting.
         self._suspended: bool = False
         self._last_input_event: input_event.InputEvent | None = None
-        self._enabled_for_script: dict[default.Script, bool] = {}
         super().__init__()
 
     @staticmethod
@@ -324,26 +323,16 @@ class CaretNavigator(Extension):
         self.set_layout_mode(layout_mode)
         return True
 
-    def get_enabled_for_script(self, script: default.Script) -> bool:
-        """Returns the current caret-navigator enabled state associated with script."""
-
-        enabled = self._enabled_for_script.get(script, False)
-        tokens = ["CARET NAVIGATOR: Enabled state for", script, "is", enabled]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return enabled
-
     def set_enabled_for_script(self, script: default.Script, *, enabled: bool) -> None:
-        """Sets the current caret-navigator enabled state associated with script."""
+        """Updates caret navigation and selection commands for the active script."""
 
         tokens = ["CARET NAVIGATOR: Setting enabled state for", script, "to", enabled]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        self._enabled_for_script[script] = enabled
 
         if not (script and self._is_active_script(script)):
             return
 
-        # Use the per-script state combined with the user's preference to determine
-        # whether commands should be active, without overwriting the preference.
+        # Respect the user's preference without changing it.
         effective = enabled and self.get_is_enabled()
         command_manager.get_manager().set_group_enabled(
             guilabels.KB_GROUP_CARET_NAVIGATION,

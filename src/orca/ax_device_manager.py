@@ -72,13 +72,6 @@ class AXDeviceManager:
 
         return self._device is not None
 
-    def get_device(self) -> Atspi.Device | None:
-        """Returns the AT-SPI device."""
-
-        self._ensure_allowed_call("get_device")
-
-        return self._device
-
     def start_key_watcher(
         self,
         on_pressed: Callable[[Atspi.Device, int, int, int, str], None],

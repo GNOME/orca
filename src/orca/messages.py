@@ -2568,35 +2568,6 @@ def value_count_for_term(count: int) -> str:
     return ngettext("%d value", "%d values", count) % count
 
 
-def math_table_size(n_rows: int, n_columns: int) -> str:
-    """Returns a string description of the size of a mathematical table."""
-
-    # Translators: this represents the number of rows in a mathematical table.
-    # See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-    row_string = ngettext("math table with %d row", "math table with %d rows", n_rows) % n_rows
-    # Translators: this represents the number of columns in a mathematical table.
-    # See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-    col_string = ngettext("%d column", "%d columns", n_columns) % n_columns
-    return row_string + " " + col_string
-
-
-def math_nested_table_size(n_rows: int, n_columns: int) -> str:
-    """Returns a string description of the size of a nested mathematical table."""
-
-    # Translators: this represents the number of rows in a mathematical table
-    # which is nested inside another mathematical table.
-    # See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-    row_string = (
-        ngettext("nested math table with %d row", "nested math table with %d rows", n_rows) % n_rows
-    )
-    # Translators: this represents the number of rows in a mathematic table
-    # which is nested inside another mathematical table.
-    # See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-    col_string = ngettext("%d column", "%d columns", n_columns) % n_columns
-
-    return row_string + " " + col_string
-
-
 def messages_count(count: int) -> str:
     """Returns a string description of the number of messages in a list."""
 

@@ -26,8 +26,6 @@
 from __future__ import annotations
 
 import string
-from dataclasses import dataclass
-from enum import Enum
 from typing import TYPE_CHECKING
 
 from . import (
@@ -49,31 +47,10 @@ from .typing_echo_presenter_preferences_grid import TypingEchoPreferencesGrid
 from .typing_echo_presenter_settings import TypingEchoSettings
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
-
     from gi.repository import Atspi
 
     from .command import Command
     from .scripts import default
-
-
-class PreferenceCategory(Enum):
-    """Categories of typing echo preferences for UI grouping."""
-
-    PRIMARY = "primary"
-    KEY = "key"
-    TEXT = "text"
-
-
-@dataclass(frozen=True)
-class TypingEchoPreference:
-    """Descriptor for a single typing echo preference."""
-
-    prefs_key: str
-    label: str
-    category: PreferenceCategory
-    getter: Callable[[], bool]
-    setter: Callable[[bool], bool]
 
 
 @gsettings_registry.get_registry().gsettings_schema("org.gnome.Orca.TypingEcho", name="typing-echo")
@@ -111,115 +88,6 @@ class TypingEchoPresenter(Extension):
         """Returns the GtkGrid containing the Typing Echo preferences UI."""
 
         return TypingEchoPreferencesGrid(self)
-
-    def get_typing_echo_preferences(self) -> tuple[TypingEchoPreference, ...]:
-        """Return descriptors for all typing echo preferences."""
-
-        return (
-            TypingEchoPreference(
-                "enableKeyEcho",
-                guilabels.ECHO_ENABLE_KEY_ECHO,
-                PreferenceCategory.PRIMARY,
-                self.get_key_echo_enabled,
-                self.set_key_echo_enabled,
-            ),
-            TypingEchoPreference(
-                "enableAlphabeticKeys",
-                guilabels.ECHO_ALPHABETIC_KEYS,
-                PreferenceCategory.KEY,
-                self.get_alphabetic_keys_enabled,
-                self.set_alphabetic_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableNumericKeys",
-                guilabels.ECHO_NUMERIC_KEYS,
-                PreferenceCategory.KEY,
-                self.get_numeric_keys_enabled,
-                self.set_numeric_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enablePunctuationKeys",
-                guilabels.ECHO_PUNCTUATION_KEYS,
-                PreferenceCategory.KEY,
-                self.get_punctuation_keys_enabled,
-                self.set_punctuation_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableSpace",
-                guilabels.ECHO_SPACE,
-                PreferenceCategory.KEY,
-                self.get_space_enabled,
-                self.set_space_enabled,
-            ),
-            TypingEchoPreference(
-                "enableModifierKeys",
-                guilabels.ECHO_MODIFIER_KEYS,
-                PreferenceCategory.KEY,
-                self.get_modifier_keys_enabled,
-                self.set_modifier_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableFunctionKeys",
-                guilabels.ECHO_FUNCTION_KEYS,
-                PreferenceCategory.KEY,
-                self.get_function_keys_enabled,
-                self.set_function_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableActionKeys",
-                guilabels.ECHO_ACTION_KEYS,
-                PreferenceCategory.KEY,
-                self.get_action_keys_enabled,
-                self.set_action_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableNavigationKeys",
-                guilabels.ECHO_NAVIGATION_KEYS,
-                PreferenceCategory.KEY,
-                self.get_navigation_keys_enabled,
-                self.set_navigation_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableDiacriticalKeys",
-                guilabels.ECHO_DIACRITICAL_KEYS,
-                PreferenceCategory.KEY,
-                self.get_diacritical_keys_enabled,
-                self.set_diacritical_keys_enabled,
-            ),
-            TypingEchoPreference(
-                "enableEchoByCharacter",
-                guilabels.ECHO_CHARACTER,
-                PreferenceCategory.TEXT,
-                self.get_character_echo_enabled,
-                self.set_character_echo_enabled,
-            ),
-            TypingEchoPreference(
-                "enableEchoByWord",
-                guilabels.ECHO_WORD,
-                PreferenceCategory.TEXT,
-                self.get_word_echo_enabled,
-                self.set_word_echo_enabled,
-            ),
-            TypingEchoPreference(
-                "enableEchoBySentence",
-                guilabels.ECHO_SENTENCE,
-                PreferenceCategory.TEXT,
-                self.get_sentence_echo_enabled,
-                self.set_sentence_echo_enabled,
-            ),
-        )
-
-    def apply_typing_echo_preferences(
-        self,
-        updates: Iterable[tuple[TypingEchoPreference, bool]],
-    ) -> dict[str, bool]:
-        """Apply the provided preference values and return the saved mapping."""
-
-        result: dict[str, bool] = {}
-        for descriptor, value in updates:
-            descriptor.setter(value)
-            result[descriptor.prefs_key] = value
-        return result
 
     @dbus_service.command
     def cycle_key_echo(

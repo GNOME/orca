@@ -353,8 +353,6 @@ class _BrailleState:
     last_text_info: _TextInfo = field(default_factory=lambda: _TextInfo(None, 0, 0, 0))
     viewport: list[int] = field(default_factory=lambda: [0, 0])
     callback: Callable[[dict[str, int]], None] | None = None
-    end_is_showing: bool = False
-    beginning_is_showing: bool = False
     cursor_cell: int = 0
     flash_event_source_id: int = 0
     saved: _FlashState | None = None
@@ -2065,16 +2063,6 @@ def try_reposition_cursor(accessible: Atspi.Accessible, *, selection_changed: bo
     return False
 
 
-def is_beginning_showing() -> bool:
-    """Return True if the viewport shows the line start."""
-    return _STATE.beginning_is_showing
-
-
-def is_end_showing() -> bool:
-    """Return True if the viewport shows the line end."""
-    return _STATE.end_is_showing
-
-
 def _set_focus(
     region: Region | None,
     *,
@@ -2558,8 +2546,6 @@ def _paint_display(line_info: _LineInfo, start_position: int, end_position: int)
             line_info.attribute_mask or None,
         )
 
-    _STATE.beginning_is_showing = start_position == 0
-    _STATE.end_is_showing = end_position >= len(line_info.string)
     return True
 
 

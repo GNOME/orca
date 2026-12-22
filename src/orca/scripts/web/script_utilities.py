@@ -2125,12 +2125,6 @@ class Utilities(script_utilities.Utilities):
             )
         return []
 
-    def _advance_caret_in_empty_object(self, obj: Atspi.Accessible) -> bool:
-        if AXUtilities.is_table_cell(obj) and not self.treat_as_text_object(obj):
-            return not caret_navigator.get_navigator().last_input_event_was_navigation_command()
-
-        return True
-
     def treat_as_div(self, obj: Atspi.Accessible, offset: int | None = None) -> bool:
         """Returns True if the object should be treated as a div."""
 

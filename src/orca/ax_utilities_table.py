@@ -411,17 +411,6 @@ class AXUtilitiesTable:
         return AXTable.get_row_count(obj) > 65536
 
     @staticmethod
-    def is_text_document_cell(obj: Atspi.Accessible) -> bool:
-        """Returns True if obj is a cell in a text document table."""
-
-        if not AXUtilitiesRole.is_table_cell_or_header(obj):
-            return False
-        return (
-            AXUtilitiesObject.find_ancestor(obj, AXUtilitiesTable.is_text_document_table)
-            is not None
-        )
-
-    @staticmethod
     def is_gui_cell(obj: Atspi.Accessible) -> bool:
         """Returns True if obj is a cell in a GUI table."""
 
@@ -513,13 +502,6 @@ class AXUtilitiesTable:
 
         attrs = AXObject.get_attributes_dict(cell, use_cache=False)
         return attrs.get("formula", attrs.get("Formula"))
-
-    @staticmethod
-    def is_first_cell(cell: Atspi.Accessible) -> bool:
-        """Returns True if this is the first cell in its table."""
-
-        row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
-        return row == 0 and col == 0
 
     @staticmethod
     def is_last_cell(cell: Atspi.Accessible) -> bool:

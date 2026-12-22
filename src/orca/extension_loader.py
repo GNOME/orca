@@ -96,12 +96,6 @@ class UserExtensionInfo:
     approved_hash: str | None
     status: UserExtensionStatus
 
-    @property
-    def is_approved(self) -> bool:
-        """Returns True if the current file hash is approved."""
-
-        return self.approved_hash == self.file_hash
-
 
 @gsettings_registry.get_registry().gsettings_schema("org.gnome.Orca.Extensions", name="extensions")
 class ExtensionLoader:  # pylint: disable=too-many-public-methods

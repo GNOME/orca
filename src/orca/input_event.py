@@ -583,14 +583,6 @@ class KeyboardEvent(InputEvent):
 
         return self._is_orca_modifier
 
-    def is_orca_modified(self) -> bool:
-        """Return True if this key is Orca modified."""
-
-        if self.is_orca_modifier():
-            return False
-
-        return bool(self._modifiers & keybindings.ORCA_MODIFIER_MASK)
-
     def _is_keypad_key(self) -> bool:
         """Return True if this is a keypad key based on keyval name or hardware keycode."""
 

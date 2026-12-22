@@ -603,22 +603,6 @@ class AXUtilities:
         return AXUtilitiesObject.find_descendant(obj, AXUtilitiesRole.is_menu)
 
     @staticmethod
-    def get_menu_or_list_box(obj: Atspi.Accessible) -> Atspi.Accessible | None:
-        """Returns the menu or list box descendant of obj"""
-
-        result = None
-        if AXObject.supports_collection(obj):
-            result = AXUtilitiesCollection.find_first_with_role(
-                obj, [Atspi.Role.MENU, Atspi.Role.LIST_BOX]
-            )
-            if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
-                return result
-
-        return AXUtilitiesObject.find_descendant(
-            obj, lambda x: AXUtilitiesRole.is_menu(x) or AXUtilitiesRole.is_list_box(x)
-        )
-
-    @staticmethod
     def get_progress_bar(obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the progress bar descendant of obj"""
 

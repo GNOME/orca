@@ -811,11 +811,6 @@ class InputEventManager:
 
         return self._last_key_and_modifiers()[0] == "Left"
 
-    def last_event_was_left_or_right(self) -> bool:
-        """Returns True if the last event is Left or Right."""
-
-        return self._last_key_and_modifiers()[0] in ["Left", "Right"]
-
     def last_event_was_page_up_or_page_down(self) -> bool:
         """Returns True if the last event is Page_Up or Page_Down."""
 

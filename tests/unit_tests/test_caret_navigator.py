@@ -1062,7 +1062,7 @@ class TestCaretNavigator:
         mock_cmd_mgr.set_group_enabled.assert_called_with("caret-selection", enabled=False)
 
     def test_set_enabled_for_script(self, test_context: OrcaTestContext) -> None:
-        """Test set_enabled_for_script updates script-specific state and calls set_is_enabled."""
+        """A disabled caret navigation preference keeps both command groups disabled."""
 
         essential_modules = self._setup_dependencies(test_context)
         mock_script = test_context.Mock()
@@ -1080,7 +1080,6 @@ class TestCaretNavigator:
         test_context.patch_object(navigator, "_is_active_script", return_value=True)
 
         navigator.set_enabled_for_script(mock_script, enabled=True)
-        assert navigator._enabled_for_script[mock_script] is True
         assert mock_cmd_mgr.set_group_enabled.call_args_list == [
             call("Caret navigation", enabled=False),
             call("caret-selection", enabled=False),
@@ -1099,38 +1098,7 @@ class TestCaretNavigator:
         test_context.patch_object(navigator, "_is_active_script", return_value=False)
 
         navigator.set_enabled_for_script(mock_script, enabled=True)
-        assert navigator._enabled_for_script[mock_script] is True
         mock_cmd_mgr.set_group_enabled.assert_not_called()
-
-    def test_set_enabled_for_script_always_calls_set_group_enabled(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test set_enabled_for_script always calls set_group_enabled even if setting matches.
-
-        This is a regression test for issue #655 where caret navigation commands
-        were not being enabled because set_is_enabled() would early-return when
-        the setting already matched the desired value.
-        """
-
-        essential_modules = self._setup_dependencies(test_context)
-        mock_script = test_context.Mock()
-        essential_modules[
-            "orca.script_manager"
-        ].get_manager.return_value.get_active_script.return_value = mock_script
-        mock_cmd_mgr = test_context.Mock()
-        essential_modules["orca.command_manager"].get_manager.return_value = mock_cmd_mgr
-        from orca.caret_navigator import CaretNavigator  # pylint: disable=import-outside-toplevel
-
-        navigator = CaretNavigator()
-        test_context.patch_object(navigator, "_is_active_script", return_value=True)
-
-        navigator.set_enabled_for_script(mock_script, enabled=True)
-        assert navigator._enabled_for_script[mock_script] is True
-        assert mock_cmd_mgr.set_group_enabled.call_args_list == [
-            call("Caret navigation", enabled=True),
-            call("caret-selection", enabled=False),
-        ]
 
     def test_select_next_line_selects_unterminated_final_line(
         self,

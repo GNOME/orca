@@ -806,27 +806,6 @@ class AXUtilitiesText:
         return "", 0, 0
 
     @staticmethod
-    def iter_word(
-        obj: Atspi.Accessible,
-        offset: int | None = None,
-    ) -> Generator[tuple[str, int, int], None, None]:
-        """Generator to iterate by word in obj starting with the word at offset."""
-
-        if offset is None:
-            offset = AXText.get_caret_offset(obj)
-
-        last_result = None
-        length = AXText.get_character_count(obj)
-        while offset < length:
-            word, start, end = AXText.get_word_at_offset(obj, offset)
-            if last_result is None and not word:
-                return
-            if word and (word, start, end) != last_result:
-                yield word, start, end
-            offset = max(end, offset + 1)
-            last_result = word, start, end
-
-    @staticmethod
     def get_line_at_point(obj: Atspi.Accessible, x: int, y: int) -> tuple[str, int, int]:
         """Returns the (line, start, end) at the specified point."""
 
@@ -921,27 +900,6 @@ class AXUtilitiesText:
                 break
             yield next_line
             line = next_line
-
-    @staticmethod
-    def offsets_are_on_same_line(
-        obj: Atspi.Accessible,
-        offset1: int,
-        offset2: int,
-    ) -> bool:
-        """Returns True if offset1 and offset2 are on the same line in obj."""
-
-        line1, start1, end1 = AXText.get_line_at_offset(obj, offset1)
-        if not line1:
-            return False
-
-        line2, start2, end2 = AXText.get_line_at_offset(obj, offset2)
-        return (line2, start2, end2) == (line1, start1, end1)
-
-    @staticmethod
-    def offset_is_on_current_line(obj: Atspi.Accessible, offset: int) -> bool:
-        """Returns True if offset is on the same line as the caret in obj."""
-
-        return AXUtilitiesText.offsets_are_on_same_line(obj, AXText.get_caret_offset(obj), offset)
 
     @staticmethod
     def is_whitespace_at_end_of_line(obj: Atspi.Accessible, offset: int) -> bool:
@@ -1110,27 +1068,6 @@ class AXUtilitiesText:
             prev_offset -= 1
 
         return "", 0, 0
-
-    @staticmethod
-    def iter_paragraph(
-        obj: Atspi.Accessible,
-        offset: int | None = None,
-    ) -> Generator[tuple[str, int, int], None, None]:
-        """Generator to iterate by paragraph in obj starting with the paragraph at offset."""
-
-        if offset is None:
-            offset = AXText.get_caret_offset(obj)
-
-        last_result = None
-        length = AXText.get_character_count(obj)
-        while offset < length:
-            paragraph, start, end = AXText.get_paragraph_at_offset(obj, offset)
-            if last_result is None and not paragraph:
-                return
-            if paragraph and (paragraph, start, end) != last_result:
-                yield paragraph, start, end
-            offset = max(end, offset + 1)
-            last_result = paragraph, start, end
 
     @staticmethod
     def supports_paragraph_iteration(obj: Atspi.Accessible) -> bool:

@@ -1143,14 +1143,6 @@ class SpeechPresenter(Extension):
             level_name = VerbosityLevel.BRIEF.string_name
         return self.set_verbosity_level(level_name)
 
-    def _speech_enabled_and_only_speak_displayed_text_is_off(self) -> bool:
-        """Returns True if speech is enabled AND only-speak-displayed-text is off."""
-
-        return (
-            speech_manager.get_manager().get_speech_is_enabled()
-            and not self.get_only_speak_displayed_text()
-        )
-
     @dbus_service.command
     def toggle_verbosity(
         self,

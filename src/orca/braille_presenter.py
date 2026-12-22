@@ -112,7 +112,6 @@ class BraillePresenter(Extension):
         )
 
     def __init__(self) -> None:
-        self._command_names: dict[int, str] | None = None
         self._monitor: braille_monitor.BrailleMonitor | None = None
         self._monitor_enabled_override: bool | None = None
         self._progress_bar_cache: dict[int, tuple[float, int | None]] = {}
@@ -363,19 +362,6 @@ class BraillePresenter(Extension):
         """Returns table filenames mapped to localized display names."""
 
         return dict(brltablenames.TABLE_NAMES)
-
-    @staticmethod
-    def _build_command_names() -> dict[int, str]:
-        """Return BrlTTY command names for presentation in the UI."""
-
-        return braille_presenter_command_definitions.get_brltty_command_names()
-
-    def get_command_names(self) -> dict[int, str]:
-        """Returns a mapping of BrlTTY command IDs to user-visible labels."""
-
-        if self._command_names is None:
-            self._command_names = self._build_command_names()
-        return dict(self._command_names)
 
     def create_preferences_grid(
         self,

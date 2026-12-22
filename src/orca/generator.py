@@ -345,11 +345,6 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         return []
 
-    def generate_context(self, obj: Atspi.Accessible) -> list[_Item]:
-        """Returns the presentation of the context of the object. Subclasses must override this."""
-
-        return []
-
     def _get_prior_obj(self) -> Atspi.Accessible | None:
         """Returns the prior object from the context."""
 
@@ -1254,11 +1249,6 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     @log_generator_output
     def _generate_state_unselected(self, obj: Atspi.Accessible) -> Sequence[_Item]:
-        return []
-
-    @log_generator_output
-    def _generate_state_visited(self, obj: Atspi.Accessible) -> Sequence[_Item]:
-        # Note that in the case of speech, this state is added to the role name.
         return []
 
     ##################################### TEXT ######################################
