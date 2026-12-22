@@ -215,6 +215,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_speech_voice_parameters.py',
     'integration_tests/gtk/test_gtk_voice_sets.py',
     'integration_tests/gtk/test_gtk_braille_presenter_commands.py',
+    'integration_tests/gtk/test_gtk_mouse_presenter_commands.py',
     'integration_tests/gtk/test_gtk_notifications.py',
     'integration_tests/gtk/test_gtk_typing_echo.py',
     'integration_tests/gtk/test_gtk_text_view_emoji.py',

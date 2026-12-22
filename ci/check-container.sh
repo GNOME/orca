@@ -24,6 +24,7 @@ chromium --version
 firefox --version
 python3 --version
 python3 -m pip show pytest pytest-mock python-xlib
+pkg-config --modversion xres
 pkg-config --modversion liblouis
 louis_tables_dir=$(pkg-config --variable=tablesdir liblouis)
 test -n "$louis_tables_dir"

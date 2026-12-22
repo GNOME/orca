@@ -6,7 +6,7 @@ include:
 
 variables:
   # Bump the tag when changing image contents or dependency checks.
-  BASE_TAG: "2026-12-16.1-main"
+  BASE_TAG: "2026-12-22.1-main"
   FDO_UPSTREAM_REPO: "gnome/orca"
 
 .orca_opensuse_tumbleweed_x86_64:
@@ -56,6 +56,7 @@ opensuse-container@x86_64:
       libreoffice-writer
       libtool
       libXi-devel
+      libXres-devel
       libXtst-devel
       libxkbcommon-devel
       libxml2-devel

@@ -524,7 +524,8 @@ class MousePresenter(Extension):
             self._handler_ids[i] = screen
             i = screen.connect("active-workspace-changed", self._on_workspace_changed)
             self._handler_ids[i] = screen
-            self._active = True
+
+        self._active = True
 
     def deactivate(self) -> None:
         """Deactivates mouse review."""
