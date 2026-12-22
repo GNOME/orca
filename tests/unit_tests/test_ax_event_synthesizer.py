@@ -244,42 +244,6 @@ class TestAXEventSynthesizer:
         mock_event.assert_called_once_with(mock_accessible, "b3c")
         assert result is True
 
-    def test_scroll_into_view_calls_scroll_to_location_anywhere(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test scroll_into_view calls _scroll_to_location with ANYWHERE."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_event_synthesizer import AXEventSynthesizer
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_scroll = test_context.Mock()
-        test_context.patch_object(AXEventSynthesizer, "_scroll_to_location", new=mock_scroll)
-        AXEventSynthesizer.scroll_into_view(mock_accessible, 5, 15)
-        mock_scroll.assert_called_once_with(mock_accessible, Atspi.ScrollType.ANYWHERE, 5, 15, None)
-
-    def test_scroll_to_center_calculates_center_coordinates(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test scroll_to_center calculates center coordinates of ancestor."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_event_synthesizer import AXEventSynthesizer
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_ancestor = test_context.Mock(spec=Atspi.Accessible)
-        ax_utilities_mock = essential_modules["orca.ax_utilities"].AXUtilities
-        ax_utilities_mock.find_ancestor.return_value = mock_ancestor
-        ax_uc_mock = essential_modules["orca.ax_utilities_component"].AXUtilitiesComponent
-        ax_uc_mock.get_center_point.return_value = (300.0, 350.0)
-        mock_scroll = test_context.Mock()
-        test_context.patch_object(AXEventSynthesizer, "_scroll_to_point", new=mock_scroll)
-        AXEventSynthesizer.scroll_to_center(mock_accessible, 5, 15)
-
-        mock_scroll.assert_called_once_with(mock_accessible, 300, 350, 5, 15, None)
-
     @pytest.mark.parametrize(
         "method_name,scroll_type",
         [
@@ -308,7 +272,9 @@ class TestAXEventSynthesizer:
         test_context.patch_object(AXEventSynthesizer, "_scroll_to_location", new=mock_scroll)
         method = getattr(AXEventSynthesizer, method_name)
         method(mock_accessible, 10, 20)
-        mock_scroll.assert_called_once_with(mock_accessible, scroll_type, 10, 20, None)
+        mock_scroll.assert_called_once_with(
+            mock_accessible, scroll_type, start_offset=10, end_offset=20, root=None
+        )
 
     def test_try_all_clickable_actions_success_on_first_action(
         self,

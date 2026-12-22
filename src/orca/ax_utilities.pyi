@@ -1160,6 +1160,7 @@ class AXUtilities:
         root: Atspi.Accessible,
         role_list: list[Atspi.Role],
         state_list: list[Atspi.StateType],
+        *,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
@@ -1167,6 +1168,7 @@ class AXUtilities:
         root: Atspi.Accessible,
         role_list: list[Atspi.Role],
         state_list: list[Atspi.StateType],
+        *,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]: ...
     @staticmethod
@@ -1892,6 +1894,7 @@ class AXUtilities:
         obj: Atspi.Accessible,
         run_start: int,
         run_end: int,
+        *,
         changed: Collection[AXTextAttribute] | None = None,
     ) -> frozenset[AXTextAttribute]: ...
     @staticmethod

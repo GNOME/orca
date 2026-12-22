@@ -54,6 +54,7 @@ class ExtensionPreferencesDialog:
         extension: Extension,
         preferences: list[ExtensionPreference],
         initial_values: dict[str, PreferenceValue] | None = None,
+        *,
         transient_for: Gtk.Window | None = None,
     ) -> None:
         self._extension = extension
@@ -569,8 +570,8 @@ class ExtensionPreferencesDialog:
             "",
             values,
             None,
-            pref.item_validator,
-            pref.item_error,
+            validator=pref.item_validator,
+            validation_error=pref.item_error,
         )
         if value is None:
             return
@@ -591,8 +592,8 @@ class ExtensionPreferencesDialog:
             values[index],
             values,
             index,
-            pref.item_validator,
-            pref.item_error,
+            validator=pref.item_validator,
+            validation_error=pref.item_error,
         )
         if value is None:
             return
@@ -757,6 +758,7 @@ class ExtensionPreferencesDialog:
         value: str,
         values: list[str],
         current_index: int | None,
+        *,
         validator: Callable[[str], bool] | None = None,
         validation_error: str = "",
     ) -> str | None:
@@ -777,7 +779,9 @@ class ExtensionPreferencesDialog:
                 return guilabels.EXTENSIONS_SETTINGS_DUPLICATE_ITEM
             return validation_error or guilabels.EXTENSIONS_SETTINGS_INVALID_ITEM
 
-        return self._run_string_editor(title, value, is_valid, error_message)
+        return self._run_string_editor(
+            title, value, validator=is_valid, validation_error=error_message
+        )
 
     def _run_dictionary_item_editor(
         self,
@@ -927,6 +931,7 @@ class ExtensionPreferencesDialog:
         self,
         title: str,
         value: str,
+        *,
         validator: Callable[[str], bool] | None = None,
         validation_error: str | Callable[[str], str] = "",
     ) -> str | None:

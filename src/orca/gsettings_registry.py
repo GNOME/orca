@@ -261,11 +261,11 @@ class GSettingsRegistry:
         schema: str,
         key: str,
         gtype: str,
+        *,
         genum: str | None = None,
         voice_type: str | None = None,
         app_name: str | None = None,
         sub_path: str = "",
-        *,
         default: SettingType,
     ) -> SettingType: ...
 
@@ -275,6 +275,7 @@ class GSettingsRegistry:
         schema: str,
         key: str,
         gtype: str,
+        *,
         genum: str | None = None,
         voice_type: str | None = None,
         app_name: str | None = None,
@@ -286,6 +287,7 @@ class GSettingsRegistry:
         schema: str,
         key: str,
         gtype: str,
+        *,
         genum: str | None = None,
         voice_type: str | None = None,
         app_name: str | None = None,
@@ -399,6 +401,7 @@ class GSettingsRegistry:
         schema_name: str,
         profile: str,
         sub_path: str = "",
+        *,
         app_name: str = "",
     ) -> Gio.Settings | None:
         """Creates Gio.Settings for a sub-schema at the correct dconf path."""
@@ -427,8 +430,8 @@ class GSettingsRegistry:
         schema: str,
         key: str,
         value: _Setting,
-        voice_type: str | None = None,
         *,
+        voice_type: str | None = None,
         voice_set: str = PRIMARY_VOICE_SET,
     ) -> None:
         """Stores a runtime value override."""
@@ -476,6 +479,7 @@ class GSettingsRegistry:
         key: str,
         gtype: str,
         value: Mapping[str, _DictionaryValue],
+        *,
         sub_path: str = "",
     ) -> bool:
         """Sets a dict value in dconf for the current profile."""
@@ -531,7 +535,7 @@ class GSettingsRegistry:
 
         if not profile:
             profile = self._profile
-        gs = self.get_settings("pronunciations", profile, "pronunciations", app_name)
+        gs = self.get_settings("pronunciations", profile, "pronunciations", app_name=app_name)
         if gs is None:
             return {}
         user_value = gs.get_user_value("entries")
@@ -544,7 +548,7 @@ class GSettingsRegistry:
 
         if not profile:
             profile = self._profile
-        gs = self.get_settings("keybindings", profile, "keybindings", app_name)
+        gs = self.get_settings("keybindings", profile, "keybindings", app_name=app_name)
         if gs is None:
             return {}
         user_value = gs.get_user_value("entries")
@@ -601,11 +605,11 @@ class GSettingsRegistry:
         schema: str,
         default: _Setting | None,
         summary: str,  # pylint: disable=unused-argument
+        *,
         gtype: str = "",
         genum: str | None = None,
         voice_type: str | None = None,
         migration_key: str | None = None,
-        *,
         user_visible: bool = True,
         preserve_default: bool = False,
     ) -> Callable[[_F], _F]:
@@ -731,8 +735,8 @@ class GSettingsRegistry:
         schema_name: str,
         settings: Mapping[str, _Setting | Mapping[str, _Setting] | None],
         profile: str,
-        app_name: str = "",
         *,
+        app_name: str = "",
         skip_defaults: bool = False,
     ) -> None:
         """Writes settings keyed by GSettings keys directly to dconf."""
@@ -1101,6 +1105,7 @@ class GSettingsSchemaHandle:
         key: str,
         extractor: Callable[[Gio.Settings, str], _T],
         sub_path: str = "",
+        *,
         app_name: str | None = None,
     ) -> _T | None:
         """Returns the value from layered lookup (app -> profile -> default), or None."""
@@ -1156,19 +1161,19 @@ class GSettingsSchemaHandle:
 
     def get_boolean(self, key: str, sub_path: str = "", app_name: str | None = None) -> bool | None:
         """Returns a boolean via layered lookup, or None."""
-        return self._layered_get(key, lambda gs, k: gs.get_boolean(k), sub_path, app_name)
+        return self._layered_get(key, lambda gs, k: gs.get_boolean(k), sub_path, app_name=app_name)
 
     def get_string(self, key: str, sub_path: str = "", app_name: str | None = None) -> str | None:
         """Returns a string via layered lookup, or None."""
-        return self._layered_get(key, lambda gs, k: gs.get_string(k), sub_path, app_name)
+        return self._layered_get(key, lambda gs, k: gs.get_string(k), sub_path, app_name=app_name)
 
     def get_int(self, key: str, sub_path: str = "", app_name: str | None = None) -> int | None:
         """Returns an int via layered lookup, or None."""
-        return self._layered_get(key, lambda gs, k: gs.get_int(k), sub_path, app_name)
+        return self._layered_get(key, lambda gs, k: gs.get_int(k), sub_path, app_name=app_name)
 
     def get_double(self, key: str, sub_path: str = "", app_name: str | None = None) -> float | None:
         """Returns a double via layered lookup, or None."""
-        return self._layered_get(key, lambda gs, k: gs.get_double(k), sub_path, app_name)
+        return self._layered_get(key, lambda gs, k: gs.get_double(k), sub_path, app_name=app_name)
 
     def get_strv(
         self,
@@ -1177,7 +1182,7 @@ class GSettingsSchemaHandle:
         app_name: str | None = None,
     ) -> list[str] | None:
         """Returns a string array via layered lookup, or None."""
-        return self._layered_get(key, lambda gs, k: gs.get_strv(k), sub_path, app_name)
+        return self._layered_get(key, lambda gs, k: gs.get_strv(k), sub_path, app_name=app_name)
 
     def _layered_get_dict(
         self,

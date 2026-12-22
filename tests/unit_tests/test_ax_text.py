@@ -1643,7 +1643,7 @@ class TestAXText:
             test_context.Mock(spec=Atspi.Accessible),
             5,
             10,
-            0,
+            selection_number=0,
         )
         assert result is False
 
@@ -1756,8 +1756,8 @@ class TestAXText:
             test_context.Mock(spec=Atspi.Accessible),
             100,
             200,
-            5,
-            15,
+            start_offset=5,
+            end_offset=15,
         )
         assert result is False
 
@@ -1781,7 +1781,9 @@ class TestAXText:
         scroll_attr = "gi.repository.Atspi.Text.scroll_substring_to"
         test_context.patch(scroll_attr, new=mock_scroll_substring_to)
         mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        result = AXText.scroll_substring_to_location(mock_accessible, mock_scroll_type, 5, 15)
+        result = AXText.scroll_substring_to_location(
+            mock_accessible, mock_scroll_type, start_offset=5, end_offset=15
+        )
         assert result is False
 
     def test_get_visible_lines(self, test_context: OrcaTestContext) -> None:

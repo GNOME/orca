@@ -942,6 +942,7 @@ class AXText:
         obj: Atspi.Accessible,
         start_offset: int,
         end_offset: int,
+        *,
         selection_number: int = 0,
     ) -> bool:
         """Modifies specified selection in obj to the specified range."""
@@ -1084,6 +1085,7 @@ class AXText:
         obj: Atspi.Accessible,
         x: int,
         y: int,
+        *,
         start_offset: int | None = None,
         end_offset: int | None = None,
     ) -> bool:
@@ -1133,6 +1135,7 @@ class AXText:
     def scroll_substring_to_location(
         obj: Atspi.Accessible,
         location: Atspi.ScrollType,
+        *,
         start_offset: int | None = None,
         end_offset: int | None = None,
     ) -> bool:

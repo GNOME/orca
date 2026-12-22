@@ -384,7 +384,7 @@ class TestFocusManager:
             expected_end = end_offset if end_offset is not None else expected_start
             expected_mode = mode if mode is not None else ActivePresentationMode.FOCUS_TRACKING
 
-            manager.emit_region_changed(mock_obj, start_offset, end_offset, mode)
+            manager.emit_region_changed(mock_obj, start_offset, end_offset, mode=mode)
             mock_obj.emit.assert_any_call("mode-changed::" + expected_mode, 1, "")
             mock_obj.emit.assert_any_call("region-changed", expected_start, expected_end)
             assert manager._active_mode == expected_mode

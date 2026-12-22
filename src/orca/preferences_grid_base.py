@@ -481,6 +481,7 @@ class PreferencesGridBase(Gtk.Grid):
         enable_getter: Callable[[], bool] | None,
         enable_setter: Callable[[bool], bool | None] | None,
         categories: list[tuple[str, str, PreferencesGridBase]],
+        *,
         title_change_callback: Callable[[str], None] | None = None,
         main_title: str | None = None,
     ) -> tuple[PreferencesFocusManagedListBox | None, Gtk.Stack, Gtk.ListBox]:
@@ -1489,6 +1490,6 @@ class AutoPreferencesGrid(PreferencesGridBase):  # pylint: disable=too-many-inst
             self._gsettings_schema,
             result,
             profile,
-            app_name,
+            app_name=app_name,
             skip_defaults=skip_defaults,
         )

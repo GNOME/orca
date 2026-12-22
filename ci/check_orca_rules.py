@@ -91,8 +91,13 @@ class Rule:
         # A name assigned in a way we cannot read, such as a for loop target or unpacking, is
         # recorded with no value, so no rule treats it as known.
         assigned: Assignments = {}
-        for parameter in Rule._parameters_of(scope):
-            Rule._record(assigned, parameter, 0, None)
+        if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            args = scope.args
+            for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs):
+                Rule._record(assigned, arg.arg, 0, arg)
+            for variadic in (args.vararg, args.kwarg):
+                if variadic:
+                    Rule._record(assigned, variadic.arg, 0, None)
         for node in Rule.nodes_in(scope):
             if isinstance(node, ast.Assign):
                 for target in node.targets:
@@ -155,20 +160,6 @@ class Rule:
         if isinstance(node, (ast.MatchAs, ast.MatchStar, ast.ExceptHandler)):
             return [node.name] if node.name else []
         return []
-
-    @staticmethod
-    def _parameters_of(scope: ast.AST) -> list[str]:
-        """Returns the names of this scope's parameters."""
-
-        if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-            return []
-        arguments = scope.args
-        taken = [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs]
-        if arguments.vararg:
-            taken.append(arguments.vararg)
-        if arguments.kwarg:
-            taken.append(arguments.kwarg)
-        return [argument.arg for argument in taken]
 
     @staticmethod
     def values_above(name: ast.Name, assigned: Assignments, line: int) -> list[ast.AST | None]:
@@ -493,12 +484,12 @@ class PrivateFields(Rule):
                             yield node.lineno, name
 
 
-class BooleanParameters(Rule):
-    """Requires keyword-only boolean options. A single required value can be positional."""
+class KeywordOnlyParameters(Rule):
+    """Requires named boolean options and named optional parameters after the third."""
 
     @staticmethod
     def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
-        """Reports the first boolean parameter that should follow a star."""
+        """Reports the first parameter that should follow a star."""
 
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -513,8 +504,10 @@ class BooleanParameters(Rule):
             first_default = len(positional) - len(args.defaults)
             for i, arg in enumerate(positional):
                 default = args.defaults[i - first_default] if i >= first_default else None
-                if BooleanParameters._is_boolean(arg.annotation) or (
-                    isinstance(default, ast.Constant) and isinstance(default.value, bool)
+                if (
+                    (i >= 3 and default is not None)
+                    or KeywordOnlyParameters._is_boolean(arg.annotation)
+                    or (isinstance(default, ast.Constant) and isinstance(default.value, bool))
                 ):
                     yield node.lineno, f"make {arg.arg} keyword-only in {node.name}()"
                     break
@@ -531,39 +524,75 @@ class BooleanParameters(Rule):
         return isinstance(annotation, ast.Name) and annotation.id == "bool"
 
 
-class AXBooleanArguments(Rule):
-    """Prevents a boolean flag from being passed as a role or offset."""
+class BooleanArguments(Rule):
+    """Requires boolean options to be named and rejects positional booleans in AX calls."""
+
+    # One-based positions for stored values and defaults, and for external APIs.
+    _POSITIONS: ClassVar[dict[str, tuple[int, ...]]] = {
+        "get": (2,),
+        "put": (2,),
+        "getattr": (3,),
+        "get_for_object": (3,),
+        "set_for_object": (3,),
+        "get_value": (3,),
+        "set_value": (3,),
+        "set_runtime_value": (3,),
+        "set_boolean": (2,),
+        "set_property": (2,),
+        "Variant": (2,),
+        "create_mark": (3,),
+        "get_matches": (5,),
+        "intern": (2,),
+        "lookup": (2,),
+        "new": (9,),
+        "notify_state_change": (2,),
+        "pack_end": (2, 3),
+        "pack_start": (2, 3),
+        "setParameter": (3,),
+    }
 
     @staticmethod
     def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
-        """Reports positional boolean arguments in AX calls."""
+        """Reports unexpected positional boolean arguments."""
 
         for scope in Rule.scopes(tree):
             assigned = None
             for node in Rule.nodes_in(scope):
-                if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
+                if not isinstance(node, ast.Call) or not node.args:
                     continue
-                owner = node.func.value
-                if not isinstance(owner, ast.Name) or not owner.id.startswith("AX"):
+                is_ax = (
+                    isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id.startswith("AX")
+                )
+                if not is_ax and len(node.args) == 1:
                     continue
-                for arg in node.args:
+                name = Rule.type_name(node.func) or ast.unparse(node.func)
+                allowed = () if is_ax else BooleanArguments._POSITIONS.get(name, ())
+                for position, arg in enumerate(node.args, 1):
+                    if position in allowed:
+                        continue
                     if isinstance(arg, ast.Name):
                         if assigned is None:
                             assigned = Rule.assignments_in(scope)
                         values = Rule.values_above(arg, assigned, node.lineno)
-                        if not values or not all(AXBooleanArguments._is_boolean(v) for v in values):
+                        if not values or not all(BooleanArguments._is_boolean(v) for v in values):
                             continue
-                    elif not AXBooleanArguments._is_boolean(arg):
+                    elif not BooleanArguments._is_boolean(arg):
                         continue
-                    yield (
-                        arg.lineno,
-                        f"unexpected boolean argument {ast.unparse(arg)} in {node.func.attr}()",
-                    )
+                    message = f"unexpected boolean {ast.unparse(arg)} as argument {position}"
+                    yield arg.lineno, f"{message} of {name}(). Check the value or use a keyword"
 
     @staticmethod
     def _is_boolean(value: ast.AST | None) -> bool:
-        """Checks for a boolean literal or a call to a predicate."""
+        """Checks for boolean parameters, expressions and calls to predicates."""
 
+        if isinstance(value, ast.arg):
+            return isinstance(value.annotation, ast.Name) and value.annotation.id == "bool"
+        if isinstance(value, ast.Compare):
+            return True
+        if isinstance(value, ast.UnaryOp):
+            return isinstance(value.op, ast.Not)
         if isinstance(value, ast.Constant):
             return isinstance(value.value, bool)
         if isinstance(value, ast.Call):
@@ -773,8 +802,8 @@ class Checker:
         """Returns all the rules to be checked."""
 
         return {
-            "ax-boolean-arguments": AXBooleanArguments,
-            "boolean-parameters": BooleanParameters,
+            "boolean-arguments": BooleanArguments,
+            "keyword-only-parameters": KeywordOnlyParameters,
             "dynamic-attributes": DynamicAttributes,
             "function-names": FunctionNames,
             "gsettings-keys": GSettingsKeys,
@@ -800,10 +829,10 @@ class Checker:
                 ImportsOutsideTopLevel,
                 TypeAnnotations,
                 FunctionNames,
-                BooleanParameters,
+                KeywordOnlyParameters,
                 DynamicAttributes,
                 PrivateFields,
-                AXBooleanArguments,
+                BooleanArguments,
             ):
                 continue
             for line, description in rule.check(tree):

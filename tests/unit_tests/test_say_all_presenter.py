@@ -458,7 +458,7 @@ class TestSayAllPresenter:
             mock_context.obj,
             mock_context.current_offset,
             mock_context.current_end_offset,
-            ActivePresentationMode.SAY_ALL,
+            mode=ActivePresentationMode.SAY_ALL,
         )
 
     def test_progress_callback_native_navigation_uses_focus_tracking_mode(
@@ -516,7 +516,7 @@ class TestSayAllPresenter:
             mock_context.obj,
             mock_context.current_offset,
             None,
-            ActivePresentationMode.FOCUS_TRACKING,
+            mode=ActivePresentationMode.FOCUS_TRACKING,
         )
 
     def test_progress_callback_non_keyboard_interrupt_stops_say_all(

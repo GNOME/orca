@@ -493,7 +493,7 @@ class _InterfaceBuilder:
     def _make_command_method(method: _Method) -> Callable[..., bool]:
         """Builds a D-Bus method (notify_user) -> bool wrapping an @command method."""
 
-        # orca-rules: boolean-parameters - D-Bus supplies positional arguments.
+        # orca-rules: keyword-only-parameters - D-Bus supplies positional arguments.
         def Method(_self: Publishable, notify_user: bool = True) -> bool:  # pylint: disable=invalid-name
             if (handler := get_remote_controller().get_handler()) is None:
                 msg = "DBUS SERVICE: Cannot run command; no handler."
@@ -700,7 +700,7 @@ class OrcaDBusServiceInterface(Publishable):
         handler.speak_message(message)
         return True
 
-    # orca-rules: boolean-parameters - D-Bus supplies positional arguments.
+    # orca-rules: keyword-only-parameters - D-Bus supplies positional arguments.
     def DisplayMessage(  # pylint: disable=invalid-name
         self,
         message: str,
@@ -1022,7 +1022,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
         self._handler.speak_message(message)
         return True
 
-    # orca-rules: boolean-parameters - Public extension API.
+    # orca-rules: keyword-only-parameters - Public extension API.
     def display_message_internal(self, message: str, persistent: bool = False) -> bool:
         """Displays a message in braille without a D-Bus round-trip."""
 
@@ -1045,7 +1045,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
         self._handler.present_pretranslated_braille(cells)
         return True
 
-    # orca-rules: boolean-parameters - Public extension API.
+    # orca-rules: keyword-only-parameters - Public extension API.
     def play_sound_file_internal(
         self,
         path: str,
@@ -1061,7 +1061,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         return self._handler.play_sound_file(path, interrupt=interrupt, volume=volume)
 
-    # orca-rules: boolean-parameters - Public extension API.
+    # orca-rules: keyword-only-parameters - Public extension API.
     def play_tone_internal(
         self,
         duration: float,
@@ -1117,7 +1117,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         return self._handler.get_current_object()
 
-    # orca-rules: boolean-parameters - Public extension API.
+    # orca-rules: keyword-only-parameters - Public extension API.
     def execute_command_internal(
         self,
         module_name: str,

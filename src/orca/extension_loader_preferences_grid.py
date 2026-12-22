@@ -509,7 +509,7 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             extension,
             preferences,
             self._get_staged_settings(info.class_name),
-            transient_for,
+            transient_for=transient_for,
         )
         values = dialog.run()
         if values is None:

@@ -73,7 +73,7 @@ class Command:
     """
 
     # pylint: disable-next=too-many-arguments, too-many-positional-arguments
-    def __init__(  # orca-rules: boolean-parameters - Public extension API.
+    def __init__(  # orca-rules: keyword-only-parameters - Public extension API.
         self,
         name: str,
         function: Callable[..., bool],
@@ -180,7 +180,7 @@ class KeyboardCommand(Command):  # pylint: disable=too-many-instance-attributes
     """A command that can be bound to keyboard keys."""
 
     # pylint: disable-next=too-many-arguments, too-many-positional-arguments
-    def __init__(  # orca-rules: boolean-parameters - Public extension API.
+    def __init__(  # orca-rules: keyword-only-parameters - Public extension API.
         self,
         name: str,
         function: Callable[..., bool],
@@ -273,7 +273,7 @@ class BrailleCommand(Command):
     """A command that can only be triggered by braille hardware."""
 
     # pylint: disable=too-many-arguments, too-many-positional-arguments
-    def __init__(  # orca-rules: boolean-parameters - Public extension API.
+    def __init__(  # orca-rules: keyword-only-parameters - Public extension API.
         self,
         name: str,
         function: Callable[..., bool],

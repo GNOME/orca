@@ -85,6 +85,7 @@ class _StringContext:
         obj: Atspi.Accessible,
         script: default.Script | None = None,
         string: str = "",
+        *,
         start: int = 0,
         end: int = 0,
     ) -> None:
@@ -177,7 +178,7 @@ class _StringContext:
             self._obj,
             self._start,
             self._end,
-            ActivePresentationMode.MOUSE_REVIEW,
+            mode=ActivePresentationMode.MOUSE_REVIEW,
         )
         presenter = presentation_manager.get_manager()
         presenter.speak_accessible_text(self._obj, self._string)
@@ -193,6 +194,7 @@ class _ItemContext:
         x: int = 0,
         y: int = 0,
         obj: Atspi.Accessible | None = None,
+        *,
         granularity: Atspi.TextGranularity | None = None,
         frame: Atspi.Accessible | None = None,
         script: default.Script | None = None,
@@ -265,7 +267,7 @@ class _ItemContext:
         if string:
             string = AXUtilities.expand_eocs(self._obj, start, end)
 
-        return _StringContext(self._obj, self._script, string, start, end)
+        return _StringContext(self._obj, self._script, string, start=start, end=end)
 
     def _get_container(self) -> Atspi.Accessible | None:
         def is_container(x: Atspi.Accessible) -> bool:
@@ -939,7 +941,9 @@ class MousePresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
-        new = _ItemContext(window_x, window_y, obj, granularity, window, script)
+        new = _ItemContext(
+            window_x, window_y, obj, granularity=granularity, frame=window, script=script
+        )
         if new.present(self._current_mouse_over):
             self._current_mouse_over = new
 

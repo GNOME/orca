@@ -176,7 +176,7 @@ class Script(default.Script):
                 obj,
                 start,
                 end,
-                ActivePresentationMode.CARET_TRACKING,
+                mode=ActivePresentationMode.CARET_TRACKING,
             )
 
         speech_pres = speech_presenter.get_presenter()
@@ -227,7 +227,7 @@ class Script(default.Script):
                 text_obj,
                 start_offset,
                 end_offset,
-                ActivePresentationMode.CARET_TRACKING,
+                mode=ActivePresentationMode.CARET_TRACKING,
             )
 
         speech_pres = speech_presenter.get_presenter()

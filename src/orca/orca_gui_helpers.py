@@ -1085,6 +1085,7 @@ def create_labeled_entry_box(
     label_text: str,
     entry: Gtk.Entry,
     label_size_group: Gtk.SizeGroup | None = None,
+    *,
     margin: int = 0,
 ) -> Gtk.Box:
     """Return a horizontal box with a label and entry field."""
@@ -1246,6 +1247,7 @@ def set_stacked_label_text(
     label: Gtk.Label,
     primary_text: str,
     secondary_text: str = "",
+    *,
     detail_text: str = "",
 ) -> None:
     """Set text for a stacked action-row label."""
@@ -1282,7 +1284,7 @@ def create_action_list_row(  # pylint: disable=too-many-arguments,too-many-posit
         primary_label.set_hexpand(True)
         primary_label.set_line_wrap(True)
         primary_label.set_max_width_chars(60)
-        set_stacked_label_text(primary_label, primary_text, secondary_text, detail_text)
+        set_stacked_label_text(primary_label, primary_text, secondary_text, detail_text=detail_text)
         hbox.pack_start(primary_label, True, True, 0)
     else:
         if primary_label_size_group:

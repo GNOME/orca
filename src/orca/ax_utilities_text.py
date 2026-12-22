@@ -517,6 +517,7 @@ class AXUtilitiesText:
         obj: Atspi.Accessible,
         run_start: int,
         run_end: int,
+        *,
         changed: Collection[AXTextAttribute] | None = None,
     ) -> frozenset[AXTextAttribute]:
         """Returns text attributes that are redundant at this position."""

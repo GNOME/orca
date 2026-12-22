@@ -793,8 +793,8 @@ class StructuralNavigator(Extension):
         script: default.Script,
         obj: Atspi.Accessible | None = None,
         not_found_message: str = messages.STRUCTURAL_NAVIGATION_NOT_FOUND,
-        offset: int | None = None,
         *,
+        offset: int | None = None,
         notify_user: bool = True,
     ) -> None:
         if obj is None:
@@ -871,7 +871,7 @@ class StructuralNavigator(Extension):
             if row[0] == current_object:
                 index = i
                 break
-        orca_gui_navlist.show_ui(dialog_title, column_headers, rows, index)
+        orca_gui_navlist.show_ui(dialog_title, column_headers, rows, selected_row=index)
 
     def _determine_root_container(self, script: default.Script) -> Atspi.Accessible:
         mode = self.get_mode(script)

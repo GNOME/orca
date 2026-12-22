@@ -42,6 +42,7 @@ class AXCollection:
     # pylint: disable=R0913,R0914
     @staticmethod
     def create_match_rule(
+        *,
         states: list[str] | None = None,
         state_match_type: Atspi.CollectionMatchType = Atspi.CollectionMatchType.ALL,
         attributes: list[str] | None = None,
@@ -50,7 +51,6 @@ class AXCollection:
         role_match_type: Atspi.CollectionMatchType = Atspi.CollectionMatchType.ALL,
         interfaces: list[str] | None = None,
         interface_match_type: Atspi.CollectionMatchType = Atspi.CollectionMatchType.ALL,
-        *,
         invert: bool = False,
     ) -> Atspi.MatchRule | None:
         """Creates a match rule based on the supplied criteria."""

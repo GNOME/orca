@@ -505,7 +505,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
                 "text-attributes",
                 result,
                 profile,
-                app_name,
+                app_name=app_name,
                 skip_defaults=skip,
             )
 

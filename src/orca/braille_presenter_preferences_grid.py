@@ -857,7 +857,7 @@ class BraillePreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 "braille",
                 result,
                 profile,
-                app_name,
+                app_name=app_name,
                 skip_defaults=skip,
             )
 

@@ -1277,7 +1277,7 @@ class DocumentPresenter(Extension):
             structural_navigator.get_navigator().create_preferences_grid(),
             table_navigator.get_navigator().create_preferences_grid(),
             math_presenter.get_presenter().create_preferences_grid(),
-            title_change_callback,
+            title_change_callback=title_change_callback,
         )
 
 

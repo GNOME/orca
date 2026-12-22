@@ -1099,6 +1099,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         new_bindings: dict[tuple[str, int, int], keybindings.KeyBinding],
         old_key_to_cmd: dict[tuple[str, int, int], str],
         new_key_to_cmd: dict[tuple[str, int, int], str],
+        *,
         reason: str = "",
     ) -> None:
         """Updates grabs based on diff between old and new binding maps."""
@@ -1225,7 +1226,9 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
             old_maps = self._get_binding_maps(self._keyboard_commands)
         old_bindings, old_key_to_cmd = old_maps
         new_bindings, new_key_to_cmd = self._get_binding_maps(new_commands)
-        self._diff_bindings(old_bindings, new_bindings, old_key_to_cmd, new_key_to_cmd, reason)
+        self._diff_bindings(
+            old_bindings, new_bindings, old_key_to_cmd, new_key_to_cmd, reason=reason
+        )
 
     def set_active_commands(self, commands: dict[str, KeyboardCommand], reason: str = "") -> None:
         """Sets the active commands."""
@@ -1299,6 +1302,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         self,
         token: str = "",  # pylint: disable=unused-argument
         count: int = 1,
+        *,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
     ) -> list[tuple[str, int]]:
@@ -1324,6 +1328,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         token: str = "",  # pylint: disable=unused-argument
         command_name: str = "",
         keysym: str = "",
+        *,
         modifiers: int = 0,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
@@ -1351,6 +1356,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         self,
         token: str = "",  # pylint: disable=unused-argument
         command_name: str = "",
+        *,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
     ) -> bool:
@@ -1379,7 +1385,7 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         return True
 
     # pylint: disable-next=too-many-arguments, too-many-positional-arguments
-    def register_command(
+    def register_command(  # orca-rules: keyword-only-parameters - Used by orca-customizations.py.
         self,
         name: str,
         function: Callable[..., bool],

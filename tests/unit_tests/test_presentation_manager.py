@@ -427,7 +427,7 @@ class TestPresentationManager:
         sound_mod.Tone.PINK_NOISE = 6
         sound_mod.Tone.return_value = tone
 
-        result = PresentationManager.play_tone(0.25, 440, 2.0, "sine", interrupt=False)
+        result = PresentationManager.play_tone(0.25, 440, 2.0, wave="sine", interrupt=False)
 
         assert result is True
         sound_mod.Tone.assert_called_once_with(0.25, 440, 1.0, 0)
@@ -449,7 +449,7 @@ class TestPresentationManager:
         sound_mod = essential_modules["orca.sound"]
         sound_mod.Tone.SINE_WAVE = 0
 
-        result = PresentationManager.play_tone(duration, 440, 1.0, wave)
+        result = PresentationManager.play_tone(duration, 440, 1.0, wave=wave)
 
         assert result is False
         sound_mod.Tone.assert_not_called()

@@ -530,8 +530,8 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                         key_name,
                         modifiers,
                         click_count,
-                        handler_name,
-                        command.get_group_label(),
+                        exclude_handler=handler_name,
+                        group_label=command.get_group_label(),
                     ):
                         error = messages.KB_ALREADY_BOUND % description_dup
                     if error:
@@ -689,6 +689,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         key_name: str,
         modifiers: int,
         click_count: int,
+        *,
         exclude_handler: str | None = None,
         group_label: str = "",
     ) -> str | None:
@@ -847,8 +848,10 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         if profile:
             registry = gsettings_registry.get_registry()
             skip = not app_name and profile == "default"
-            registry.save_schema("keybindings", general, profile, app_name, skip_defaults=skip)
-            kb_gs = registry.get_settings("keybindings", profile, "keybindings", app_name)
+            registry.save_schema(
+                "keybindings", general, profile, app_name=app_name, skip_defaults=skip
+            )
+            kb_gs = registry.get_settings("keybindings", profile, "keybindings", app_name=app_name)
             if kb_gs is not None:
                 if bindings:
                     kb_gs.set_value(

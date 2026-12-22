@@ -369,8 +369,8 @@ class PresentationManager:
         duration: float,
         frequency: int,
         volume: float = 1.0,
-        wave: str = "sine",
         *,
+        wave: str = "sine",
         interrupt: bool = True,
     ) -> bool:
         """Plays a tone."""
@@ -441,6 +441,7 @@ class PresentationManager:
         self,
         character: str,
         obj: Atspi.Accessible | None = None,
+        *,
         language: str = "",
         dialect: str = "",
     ) -> None:

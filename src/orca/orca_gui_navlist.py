@@ -195,6 +195,7 @@ def show_ui(
     title: str = "",
     column_headers: list[str] | None = None,
     rows: list[tuple[Atspi.Accessible | int | str, ...]] | None = None,
+    *,
     selected_row: int = 0,
 ) -> None:
     """Show the navigation list UI."""

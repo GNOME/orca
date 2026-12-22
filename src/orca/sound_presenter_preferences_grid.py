@@ -312,7 +312,7 @@ class SoundPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         if profile:
             skip = not app_name and profile == "default"
             gsettings_registry.get_registry().save_schema(
-                "sound", result, profile, app_name, skip_defaults=skip
+                "sound", result, profile, app_name=app_name, skip_defaults=skip
             )
 
         return result

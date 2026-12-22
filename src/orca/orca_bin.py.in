@@ -89,6 +89,7 @@ DEBUG_FILE_NAME_FORMAT = "debug-%Y-%m-%d-%H:%M:%S.out"
 class ListApps(argparse.Action):
     """Action to list all the running accessible applications."""
 
+    # orca-rules: keyword-only-parameters - Matches the argparse signature.
     def __call__(
         self,
         parser: argparse.ArgumentParser,
@@ -102,6 +103,7 @@ class ListApps(argparse.Action):
 class PrintVersion(argparse.Action):
     """Action to print the version of Orca."""
 
+    # orca-rules: keyword-only-parameters - Matches the argparse signature.
     def __call__(
         self,
         parser: argparse.ArgumentParser,
@@ -115,6 +117,7 @@ class PrintVersion(argparse.Action):
 class HelpFormatter(argparse.RawTextHelpFormatter):
     """Lists the available actions and usage, preserving newlines in help text."""
 
+    # orca-rules: keyword-only-parameters - Matches the argparse signature.
     def __init__(
         self,
         prog: str,
@@ -124,6 +127,7 @@ class HelpFormatter(argparse.RawTextHelpFormatter):
     ) -> None:
         super().__init__(prog, indent_increment, max_help_position, width)
 
+    # orca-rules: keyword-only-parameters - Matches the argparse signature.
     def add_usage(
         self,
         usage: str | None,

@@ -134,7 +134,7 @@ class InputEventManager:
             _device, pressed=False, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
         )
 
-    # orca-rules: boolean-parameters - AT-SPI calls this method positionally.
+    # orca-rules: keyword-only-parameters - AT-SPI calls this method positionally.
     def process_keyboard_event(
         self,
         _device: Atspi.Device,

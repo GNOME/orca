@@ -233,6 +233,7 @@ class Script(script.Script):
         event_type: str,
         detail1: int | None = None,
         detail2: int | None = None,
+        *,
         any_data: object = None,
     ) -> Atspi.Event | None:
         cached_event = self.get_queued_event(event_type)
@@ -1380,7 +1381,7 @@ class Script(script.Script):
                 obj,
                 start_offset,
                 end_offset,
-                ActivePresentationMode.CARET_TRACKING,
+                mode=ActivePresentationMode.CARET_TRACKING,
             )
 
         presentation_manager.get_manager().speak_character_at_offset(obj, offset, character)
@@ -1401,7 +1402,7 @@ class Script(script.Script):
                 obj,
                 start_offset,
                 start_offset + len(line),
-                ActivePresentationMode.CARET_TRACKING,
+                mode=ActivePresentationMode.CARET_TRACKING,
             )
 
         speech_presenter.get_presenter().speak_line(
@@ -1436,7 +1437,7 @@ class Script(script.Script):
                 obj,
                 start_offset,
                 end_offset,
-                ActivePresentationMode.CARET_TRACKING,
+                mode=ActivePresentationMode.CARET_TRACKING,
             )
 
         speech_presenter.get_presenter().speak_phrase(self, obj, start_offset, end_offset, phrase)

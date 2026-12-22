@@ -168,7 +168,7 @@ class SleepModePreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 "sleep-mode",
                 {SleepModeSettings.KEY_APPS: enabled_apps},
                 profile,
-                app_name,
+                app_name=app_name,
             )
 
         return {SleepModeSettings.KEY_APPS: enabled_apps}

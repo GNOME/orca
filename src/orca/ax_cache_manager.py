@@ -44,7 +44,14 @@ from . import debug
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterator
     from types import TracebackType
-    from typing import Self
+    from typing import Protocol, Self
+
+    class _InvalidateCache(Protocol):
+        """Clears a cache and optionally logs the reason."""
+
+        def __call__(
+            self, owner_id: int, cache_name: str, cache: _Cache, reason: str, /, *, log: bool
+        ) -> None: ...
 
 
 class CacheMiss(Enum):
@@ -141,7 +148,7 @@ class _CacheAccessorBackend:
     put_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable, object], None]
     discard_value: Callable[[_Cache, Hashable], None]
     discard_scoped_value: Callable[[int, str, _Cache, CacheScope, Hashable], None]
-    invalidate_cache: Callable[[int, str, _Cache, str, bool], None]
+    invalidate_cache: _InvalidateCache
 
 
 class CacheScope:
@@ -238,7 +245,9 @@ class CacheAccessor:
     def invalidate(self, reason: str = "", *, log: bool = True) -> None:
         """Clears all values in the cache."""
 
-        self._backend.invalidate_cache(self._owner_id, self._cache_name, self._cache, reason, log)
+        self._backend.invalidate_cache(
+            self._owner_id, self._cache_name, self._cache, reason, log=log
+        )
 
 
 class AXCacheManager:
@@ -605,9 +614,8 @@ class AXCacheManager:
         if failure:
             debug.print_tokens(debug.LEVEL_INFO, failure, timestamp=True)
 
-    # orca-rules: boolean-parameters - Matches the cache backend callback.
     def _invalidate_accessor_cache(
-        self, owner_id: int, cache_name: str, cache: _Cache, reason: str, log: bool
+        self, owner_id: int, cache_name: str, cache: _Cache, reason: str, *, log: bool
     ) -> None:
         """Invalidates a cache for a cache accessor."""
 

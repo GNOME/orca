@@ -584,7 +584,7 @@ def _note_brlapi_task_started(token: int, action: str) -> bool:
     return False
 
 
-# orca-rules: boolean-parameters - GLib passes idle callback arguments positionally.
+# orca-rules: keyword-only-parameters - GLib passes idle callback arguments positionally.
 def _note_brlapi_task_finished(token: int, waits_for_reply: bool) -> bool:
     """Clear inflight task tracking and cancel the timeout."""
 
@@ -642,9 +642,9 @@ def _brlapi_worker_loop(token: int, task_queue: queue.Queue[_BrlapiTask | None])
 def _enqueue_brlapi_task(
     action: str,
     func: Callable[[BRLAPI.Connection], None],
+    *,
     on_success: Callable[[], None] | None = None,
     on_failure: Callable[[BaseException], None] | None = None,
-    *,
     waits_for_reply: bool = True,
 ) -> bool:
     """Queue a BrlAPI task if the connection/worker is ready."""
@@ -668,7 +668,7 @@ def _enqueue_brlapi_task(
         _mark_brlapi_dead("worker not running")
         return False
     _STATE.brlapi_queue.put(
-        _BrlapiTask(action, func, brlapi, on_success, on_failure, waits_for_reply)
+        _BrlapiTask(action, func, brlapi, on_success, on_failure, waits_for_reply=waits_for_reply)
     )
     return True
 
@@ -1242,8 +1242,8 @@ class Component(Region):
         accessible: Atspi.Accessible,
         string: str,
         cursor_offset: int = 0,
-        indicator: str = "",
         *,
+        indicator: str = "",
         expand_on_cursor: bool = False,
         contracted: bool | None = None,
     ) -> None:
@@ -1312,7 +1312,7 @@ class Link(Component):
     """Component representing a hyperlink."""
 
     def __init__(self, accessible: Atspi.Accessible, string: str, cursor_offset: int = 0) -> None:
-        super().__init__(accessible, string, cursor_offset, "", expand_on_cursor=True)
+        super().__init__(accessible, string, cursor_offset, expand_on_cursor=True)
 
     def __str__(self) -> str:
         return f"LINK: '{self._string}', cursor offset:{self._cursor_offset}"
@@ -1561,10 +1561,10 @@ class Text(_AccessibleTextRegion):
         accessible: Atspi.Accessible,
         label: str = "",
         eol: str = "",
+        *,
         start_offset: int | None = None,
         end_offset: int | None = None,
         caret_offset: int | None = None,
-        *,
         indicate_links: bool = True,
     ) -> None:
         tokens = [

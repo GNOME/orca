@@ -1713,6 +1713,7 @@ class SpeechPresenter(Extension):
         self,
         text: str = "",
         obj: Atspi.Accessible | None = None,
+        *,
         language: str = "",
         dialect: str = "",
     ) -> list[ACSS]:
@@ -1748,6 +1749,7 @@ class SpeechPresenter(Extension):
         self,
         token: str = "",  # pylint: disable=unused-argument
         value: str = "",
+        *,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
     ) -> bool:
@@ -2557,6 +2559,7 @@ class SpeechPresenter(Extension):
         obj: Atspi.Accessible,
         offset: int,
         character: str,
+        *,
         cap_style: speechserver.CapitalizationStyle | None = None,
     ) -> None:
         """Handles presentation of a character at the given offset."""
@@ -2629,6 +2632,7 @@ class SpeechPresenter(Extension):
         character: str,
         voice_from: str = "",
         cap_style: speechserver.CapitalizationStyle | None = None,
+        *,
         obj: Atspi.Accessible | None = None,
         language: str = "",
         dialect: str = "",

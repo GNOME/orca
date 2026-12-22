@@ -129,6 +129,7 @@ class SpeechServer(speechserver.SpeechServer):
         language: str,
         dialect: str = "",
         variant: str | None = None,
+        *,
         maximum: int | None = None,
     ) -> list[tuple[str, str, str | None]]:
         """Returns the test voices for language."""
@@ -144,7 +145,7 @@ class SpeechServer(speechserver.SpeechServer):
         ]
         target_language, target_dialect = self._normalized_language_and_dialect(language, dialect)
         candidates, fallbacks = self._filter_voices_for_language(
-            voices, target_language, target_dialect, variant, maximum
+            voices, target_language, target_dialect, variant=variant, maximum=maximum
         )
         return candidates or fallbacks
 

@@ -27,7 +27,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.integration_tests import helpers, preferences_helpers
-from tests.integration_tests.apps import gtk3_text_view
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -624,12 +623,7 @@ def test_new_profile_from_custom_profile(preferences: NativeAppSession) -> None:
 def _open_app_spell_check(session: NativeAppSession) -> None:
     """Opens the text editor's preferences and moves to Spell error."""
 
-    helpers.focus_window(gtk3_text_view.APP_TITLE)
-    session.reader.wait_for_speech("Line one.")
-    session.reader.reset()
-    session.orca.press_orca_key(keyboard.KEYSYM_SPACE, [keyboard.KEYSYM_CONTROL_L])
-    helpers.focus_window("Screen Reader")
-    session.reader.wait_for_speech("Screen Reader Preferences for OrcaTextView")
+    preferences_helpers.reopen_app_preferences(session)
     keyboard.tap_key(keyboard.KEYSYM_END)
     for _ in range(3):
         keyboard.tap_key(keyboard.KEYSYM_UP)

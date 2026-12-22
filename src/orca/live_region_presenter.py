@@ -96,6 +96,7 @@ class LiveRegionMessage:
         text: str,
         politeness: LivePoliteness,
         obj: Atspi.Accessible,
+        *,
         timestamp: float | None = None,
     ) -> None:
         self._text = text

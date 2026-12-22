@@ -97,6 +97,7 @@ class SpeechManager(Extension):
         key: str,
         gtype: str,
         default: SettingType,
+        *,
         app_name: str | None = None,
         genum: str | None = None,
     ) -> SettingType:
@@ -711,6 +712,7 @@ class SpeechManager(Extension):
         self,
         language: str,
         variant: str = "",
+        *,
         script: default.Script | None = None,
         event: input_event.InputEvent | None = None,
     ) -> list[tuple[str, str, str]]:

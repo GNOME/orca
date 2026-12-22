@@ -552,6 +552,7 @@ class Utilities:
         obj: Atspi.Accessible,
         start: int,
         end: int,
+        *,
         text: str = "",
     ) -> list[tuple[int, int, str, str, str]]:
         """Returns a list of (start, end, string, language, dialect) tuples."""

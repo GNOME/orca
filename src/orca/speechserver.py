@@ -444,6 +444,7 @@ class SpeechServer:
         language: str,
         dialect: str = "",
         variant: str | None = None,
+        *,
         maximum: int | None = None,
     ) -> list[tuple[str, str, str | None]]:
         """Returns the families for language available in the current synthesizer."""
@@ -455,6 +456,7 @@ class SpeechServer:
         voices: tuple[tuple[str, str, str | None], ...] | list[tuple[str, str, str | None]],
         target_language: str,
         target_dialect: str,
+        *,
         variant: str | None = None,
         maximum: int | None = None,
     ) -> tuple[list[tuple[str, str, str | None]], list[tuple[str, str, str | None]]]:

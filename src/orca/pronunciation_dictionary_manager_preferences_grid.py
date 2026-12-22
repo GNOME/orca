@@ -473,7 +473,9 @@ class PronunciationDictionaryPreferencesGrid(  # pylint: disable=too-many-instan
                 if key not in result and key in parent_pronunciations:
                     diff[key] = ""
 
-            pron_gs = registry.get_settings("pronunciations", profile, "pronunciations", app_name)
+            pron_gs = registry.get_settings(
+                "pronunciations", profile, "pronunciations", app_name=app_name
+            )
             if pron_gs is not None:
                 if diff:
                     pron_gs.set_value(

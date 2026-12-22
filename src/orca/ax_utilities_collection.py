@@ -82,6 +82,7 @@ class AXUtilitiesCollection:
         root: Atspi.Accessible,
         state_list: list[Atspi.StateType],
         state_match_type: Atspi.CollectionMatchType,
+        *,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
         if not (root and state_list):
@@ -111,6 +112,7 @@ class AXUtilitiesCollection:
         root: Atspi.Accessible,
         role_list: list[Atspi.Role],
         role_match_type: Atspi.CollectionMatchType,
+        *,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
         if not (root and role_list):
@@ -147,7 +149,7 @@ class AXUtilitiesCollection:
             root,
             role_list,
             Atspi.CollectionMatchType.ANY,
-            pred,
+            pred=pred,
         )
 
     @staticmethod
@@ -155,6 +157,7 @@ class AXUtilitiesCollection:
         root: Atspi.Accessible,
         role_list: list[Atspi.Role],
         state_list: list[Atspi.StateType],
+        *,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
         """Returns all descendants of root with any of the roles, and all the states"""
@@ -193,6 +196,7 @@ class AXUtilitiesCollection:
         root: Atspi.Accessible,
         role_list: list[Atspi.Role],
         state_list: list[Atspi.StateType],
+        *,
         pred: Callable[[Atspi.Accessible], bool] | None = None,
     ) -> list[Atspi.Accessible]:
         """Returns all descendants of root with any of the roles, and none of the states"""
@@ -238,7 +242,7 @@ class AXUtilitiesCollection:
             root,
             state_list,
             Atspi.CollectionMatchType.ALL,
-            pred,
+            pred=pred,
         )
 
     @staticmethod
@@ -463,7 +467,9 @@ class AXUtilitiesCollection:
             return AXUtilitiesCollection.find_all_with_role(root, roles, pred)
 
         states = [Atspi.StateType.FOCUSABLE]
-        return AXUtilitiesCollection.find_all_with_role_and_all_states(root, roles, states, pred)
+        return AXUtilitiesCollection.find_all_with_role_and_all_states(
+            root, roles, states, pred=pred
+        )
 
     @staticmethod
     def find_all_grids(
@@ -582,7 +588,9 @@ class AXUtilitiesCollection:
             return AXUtilitiesCollection.find_all_with_role(root, roles, pred)
 
         states = [Atspi.StateType.FOCUSABLE]
-        return AXUtilitiesCollection.find_all_with_role_and_all_states(root, roles, states, pred)
+        return AXUtilitiesCollection.find_all_with_role_and_all_states(
+            root, roles, states, pred=pred
+        )
 
     @staticmethod
     def find_all_live_regions(
@@ -757,7 +765,9 @@ class AXUtilitiesCollection:
 
         roles = [Atspi.Role.LINK]
         states = [Atspi.StateType.VISITED]
-        result = AXUtilitiesCollection.find_all_with_role_without_states(root, roles, states, pred)
+        result = AXUtilitiesCollection.find_all_with_role_without_states(
+            root, roles, states, pred=pred
+        )
         if must_be_focusable:
             result = list(filter(AXUtilitiesState.is_focusable, result))
         return result
@@ -775,7 +785,9 @@ class AXUtilitiesCollection:
         states = [Atspi.StateType.VISITED]
         if must_be_focusable:
             states.append(Atspi.StateType.FOCUSABLE)
-        return AXUtilitiesCollection.find_all_with_role_and_all_states(root, roles, states, pred)
+        return AXUtilitiesCollection.find_all_with_role_and_all_states(
+            root, roles, states, pred=pred
+        )
 
     @staticmethod
     def find_first_with_role(

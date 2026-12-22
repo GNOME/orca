@@ -959,7 +959,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
         if not notify_user:
             return True
@@ -1034,7 +1034,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
 
         if not notify_user:
@@ -1154,7 +1154,7 @@ class CaretNavigator(Extension):
             obj,
             offset,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
 
         if notify_user:
@@ -1267,7 +1267,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
 
         if notify_user:
@@ -1323,7 +1323,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
 
         if not notify_user:
@@ -1382,7 +1382,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
 
         if not notify_user:
@@ -1442,7 +1442,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
 
         if not notify_user:
@@ -1517,7 +1517,7 @@ class CaretNavigator(Extension):
             obj,
             start,
             end,
-            ActivePresentationMode.CARET_NAVIGATOR,
+            mode=ActivePresentationMode.CARET_NAVIGATOR,
         )
         if not notify_user:
             return True

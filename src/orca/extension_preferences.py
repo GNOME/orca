@@ -74,11 +74,11 @@ class ExtensionPreference:
         return cls("", message, None, ExtensionPreferenceKind.INFO)
 
     @classmethod
-    # orca-rules: boolean-parameters - Public extension API.
+    # orca-rules: keyword-only-parameters - Public extension API.
     def boolean(cls, key: str, label: str, default: bool = False) -> ExtensionPreference:
         """Return a boolean preference."""
 
-        return cls(key, label, default, ExtensionPreferenceKind.BOOLEAN)
+        return cls(key, label, default=default, kind=ExtensionPreferenceKind.BOOLEAN)
 
     @classmethod
     def string(cls, key: str, label: str, default: str = "") -> ExtensionPreference:
@@ -106,6 +106,7 @@ class ExtensionPreference:
         return cls(key, label, default, ExtensionPreferenceKind.COLOR)
 
     @classmethod
+    # orca-rules: keyword-only-parameters - Public extension API.
     def integer(
         cls,
         key: str,
@@ -119,6 +120,7 @@ class ExtensionPreference:
         return cls(key, label, default, ExtensionPreferenceKind.INTEGER, minimum, maximum)
 
     @classmethod
+    # orca-rules: keyword-only-parameters - Public extension API.
     def floating(
         cls,
         key: str,

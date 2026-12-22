@@ -4424,7 +4424,7 @@ class SpeechGenerator(_Base):
             return []
 
         redundant = AXUtilities.get_redundant_text_attributes(
-            obj, run_start, run_end, changes.keys()
+            obj, run_start, run_end, changed=changes.keys()
         )
         descriptions = []
         for attr in allowed:

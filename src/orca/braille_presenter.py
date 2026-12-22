@@ -467,6 +467,7 @@ class BraillePresenter(Extension):
         token: str = "",  # pylint: disable=unused-argument
         key: str = "",
         cell: int = 0,
+        *,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
     ) -> bool:
@@ -479,6 +480,7 @@ class BraillePresenter(Extension):
         self,
         token: str = "",  # pylint: disable=unused-argument
         value: str = "",
+        *,
         script: default.Script | None = None,  # pylint: disable=unused-argument
         event: input_event.InputEvent | None = None,  # pylint: disable=unused-argument
     ) -> bool:

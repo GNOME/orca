@@ -144,6 +144,17 @@ def reopen_preferences(session: NativeAppSession) -> None:
     open_preferences(session)
 
 
+def reopen_app_preferences(session: NativeAppSession) -> None:
+    """Returns to the text view and opens its application preferences."""
+
+    helpers.focus_window(gtk3_text_view.APP_TITLE)
+    session.reader.wait_for_speech("Line one.")
+    session.reader.reset()
+    session.orca.press_orca_key(keyboard.KEYSYM_SPACE, [keyboard.KEYSYM_CONTROL_L])
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Screen Reader Preferences for OrcaTextView")
+
+
 def go_to_commands(session: NativeAppSession) -> None:
     """Moves to Screen Reader Management in the list of command groups."""
 

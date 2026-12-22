@@ -237,6 +237,7 @@ class AXEventSynthesizer:
     def _scroll_to_location(
         obj: Atspi.Accessible,
         location: Atspi.ScrollType,
+        *,
         start_offset: int | None = None,
         end_offset: int | None = None,
         root: Atspi.Accessible | None = None,
@@ -246,7 +247,9 @@ class AXEventSynthesizer:
         snapshot = _Snapshot.from_object(obj) if root is not None else None
 
         before = AXComponent.get_position(obj)
-        AXText.scroll_substring_to_location(obj, location, start_offset, end_offset)
+        AXText.scroll_substring_to_location(
+            obj, location, start_offset=start_offset, end_offset=end_offset
+        )
         after = AXComponent.get_position(obj)
         tokens = ["AXEventSynthesizer: Text scroll, before:", before, "after:", after]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -266,6 +269,7 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         x_coord: int,
         y_coord: int,
+        *,
         start_offset: int | None = None,
         end_offset: int | None = None,
         root: Atspi.Accessible | None = None,
@@ -275,7 +279,9 @@ class AXEventSynthesizer:
         snapshot = _Snapshot.from_object(obj) if root is not None else None
 
         before = AXComponent.get_position(obj)
-        AXText.scroll_substring_to_point(obj, x_coord, y_coord, start_offset, end_offset)
+        AXText.scroll_substring_to_point(
+            obj, x_coord, y_coord, start_offset=start_offset, end_offset=end_offset
+        )
         after = AXComponent.get_position(obj)
         tokens = ["AXEventSynthesizer: Text scroll, before:", before, "after:", after]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -295,12 +301,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj into view; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.ANYWHERE, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.ANYWHERE,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -308,6 +319,7 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the center of its window; returns the scrolled accessible."""
@@ -320,7 +332,12 @@ class AXEventSynthesizer:
 
         x_coord, y_coord = AXUtilitiesComponent.get_center_point(ancestor)
         return AXEventSynthesizer._scroll_to_point(
-            obj, int(x_coord), int(y_coord), start_offset, end_offset, root
+            obj,
+            int(x_coord),
+            int(y_coord),
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -328,12 +345,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the top edge; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.TOP_EDGE, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.TOP_EDGE,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -341,12 +363,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the top left; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.TOP_LEFT, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.TOP_LEFT,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -354,12 +381,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the left edge; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.LEFT_EDGE, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.LEFT_EDGE,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -367,12 +399,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the bottom edge; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.BOTTOM_EDGE, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.BOTTOM_EDGE,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -380,12 +417,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the bottom right; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.BOTTOM_RIGHT, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.BOTTOM_RIGHT,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod
@@ -393,12 +435,17 @@ class AXEventSynthesizer:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         root: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
         """Attempts to scroll obj to the right edge; returns the scrolled accessible."""
 
         return AXEventSynthesizer._scroll_to_location(
-            obj, Atspi.ScrollType.RIGHT_EDGE, start_offset, end_offset, root
+            obj,
+            Atspi.ScrollType.RIGHT_EDGE,
+            start_offset=start_offset,
+            end_offset=end_offset,
+            root=root,
         )
 
     @staticmethod

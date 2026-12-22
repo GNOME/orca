@@ -1002,6 +1002,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         presenter: SpeechPresenter,
         manager: SpeechManager,
         title_change_callback: Callable[[str], None] | None = None,
+        *,
         app_name: str = "",
     ) -> None:
         super().__init__(guilabels.SPEECH)
@@ -1191,7 +1192,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             app_synth = result.pop("synthesizer", None) if app_name else None
             app_server = result.pop("speech-server", None) if app_name else None
 
-            registry.save_schema("speech", result, p, app_name, skip_defaults=skip)
+            registry.save_schema("speech", result, p, app_name=app_name, skip_defaults=skip)
 
             voices = result.get("voices", {})
             assert isinstance(voices, dict)
@@ -1199,7 +1200,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 if not voice_data:
                     continue
                 sub = gsettings_registry.get_registry().voice_set_sub_path(voice_type)
-                voice_gs = registry.get_settings("voice", p, sub, app_name)
+                voice_gs = registry.get_settings("voice", p, sub, app_name=app_name)
                 if voice_gs is None:
                     continue
                 if app_name:
@@ -1219,7 +1220,7 @@ class SpeechPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                     self._save_voice(voice_gs, voice_data, skip_defaults=skip)
 
             if app_name and app_synth is not None:
-                speech_gs = registry.get_settings("speech", p, "speech", app_name)
+                speech_gs = registry.get_settings("speech", p, "speech", app_name=app_name)
                 profile_speech_gs = registry.get_settings("speech", p, "speech")
                 if speech_gs is not None and profile_speech_gs is not None:
                     default_speech_gs = None

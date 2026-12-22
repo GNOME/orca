@@ -768,10 +768,10 @@ class Utilities(script_utilities.Utilities):
         contents: list[tuple[Atspi.Accessible, int, int, str]],
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         rv = []
-        for content in contents:
-            split = self.split_substring_by_language(*content)
+        for obj, start_offset, end_offset, text in contents:
+            split = self.split_substring_by_language(obj, start_offset, end_offset, text=text)
             for start, end, string, _language, _dialect in split:
-                rv.append((content[0], start, end, string))
+                rv.append((obj, start, end, string))
 
         return rv
 
@@ -1382,7 +1382,7 @@ class Utilities(script_utilities.Utilities):
         if use_cache:
             cached = self._cache.get_content(self._cache.WORD_CONTENTS)
             if cached and self.find_object_in_contents(obj, offset, cached, use_cache=True) != -1:
-                self._debug_contents_info(obj, offset, cached, "Word (cached)")
+                self._debug_contents_info(obj, offset, cached, contents_msg="Word (cached)")
                 return cached
 
         granularity = Atspi.TextGranularity.WORD
@@ -1467,7 +1467,7 @@ class Utilities(script_utilities.Utilities):
         if use_cache:
             self._cache.set_content(self._cache.WORD_CONTENTS, objects)
 
-        self._debug_contents_info(obj, offset, objects, "Word (not cached)")
+        self._debug_contents_info(obj, offset, objects, contents_msg="Word (not cached)")
         return objects
 
     def get_object_contents_at_offset(
@@ -1504,7 +1504,7 @@ class Utilities(script_utilities.Utilities):
         if use_cache:
             cached = self._cache.get_content(self._cache.OBJECT_CONTENTS)
             if cached and self.find_object_in_contents(obj, offset, cached, use_cache=True) != -1:
-                self._debug_contents_info(obj, offset, cached, "Object (cached)")
+                self._debug_contents_info(obj, offset, cached, contents_msg="Object (cached)")
                 return cached
 
         obj_is_landmark = AXUtilities.is_landmark(obj)
@@ -1566,7 +1566,7 @@ class Utilities(script_utilities.Utilities):
         if use_cache:
             self._cache.set_content(self._cache.OBJECT_CONTENTS, objects)
 
-        self._debug_contents_info(obj, offset, objects, "Object (not cached)")
+        self._debug_contents_info(obj, offset, objects, contents_msg="Object (not cached)")
         return objects
 
     def _debug_contents_info(
@@ -1574,6 +1574,7 @@ class Utilities(script_utilities.Utilities):
         obj: Atspi.Accessible,
         offset: int,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
+        *,
         contents_msg: str = "",
     ) -> None:
         if debug.debugLevel > debug.LEVEL_INFO:
@@ -1707,7 +1708,7 @@ class Utilities(script_utilities.Utilities):
         if use_cache:
             cached = self._cache.get_content(self._cache.LINE_CONTENTS)
             if cached and self.find_object_in_contents(obj, offset, cached, use_cache=True) != -1:
-                self._debug_contents_info(obj, offset, cached, "Line (cached)")
+                self._debug_contents_info(obj, offset, cached, contents_msg="Line (cached)")
                 return cached
 
         if layout_mode is None:
@@ -1726,7 +1727,7 @@ class Utilities(script_utilities.Utilities):
             if use_cache:
                 self._cache.set_content(self._cache.LINE_CONTENTS, objects)
 
-            self._debug_contents_info(obj, offset, objects, "Line (not layout mode)")
+            self._debug_contents_info(obj, offset, objects, contents_msg="Line (not layout mode)")
             return objects
 
         if not (objects and objects[0]):
@@ -1907,7 +1908,7 @@ class Utilities(script_utilities.Utilities):
         if use_cache:
             self._cache.set_content(self._cache.LINE_CONTENTS, objects)
 
-        self._debug_contents_info(obj, offset, objects, "Line (layout mode)")
+        self._debug_contents_info(obj, offset, objects, contents_msg="Line (layout mode)")
         return objects
 
     def get_previous_line_contents(

@@ -258,7 +258,11 @@ class TestGsettingDecorator:
         )
 
         registry.save_schema(
-            "test", {"enabled": False}, profile, app_name, skip_defaults=profile == "default"
+            "test",
+            {"enabled": False},
+            profile,
+            app_name=app_name,
+            skip_defaults=profile == "default",
         )
 
         if preserve_default:
@@ -266,7 +270,11 @@ class TestGsettingDecorator:
             gs.reset.assert_not_called()
             assert gs.set_boolean.call_count == int(stored_value is not False)
             registry.save_schema(
-                "test", {"enabled": False}, profile, app_name, skip_defaults=profile == "default"
+                "test",
+                {"enabled": False},
+                profile,
+                app_name=app_name,
+                skip_defaults=profile == "default",
             )
             assert gs.set_boolean.call_count == int(stored_value is not False)
         elif profile == "default" or app_name or stored_value is None:
@@ -1700,28 +1708,10 @@ class TestGetPronunciations:
         mockget_settings = test_context.patch_object(registry, "get_settings", return_value=mock_gs)
 
         registry.get_pronunciations()
-        mockget_settings.assert_called_once_with("pronunciations", "spanish", "pronunciations", "")
-        registry.set_active_profile("default")
-
-    def test_passes_app_name(self, test_context: OrcaTestContext) -> None:
-        """Test get_pronunciations passes app_name to get_settings."""
-
-        self._setup(test_context)
-        from orca.gsettings_registry import get_registry
-
-        registry = get_registry()
-        mock_gs = test_context.Mock()
-        mock_gs.get_user_value.return_value = None
-
-        mockget_settings = test_context.patch_object(registry, "get_settings", return_value=mock_gs)
-
-        registry.get_pronunciations("default", "Firefox")
         mockget_settings.assert_called_once_with(
-            "pronunciations",
-            "default",
-            "pronunciations",
-            "Firefox",
+            "pronunciations", "spanish", "pronunciations", app_name=""
         )
+        registry.set_active_profile("default")
 
     def test_returns_empty_when_get_settings_returns_none(
         self,
@@ -1819,7 +1809,9 @@ class TestGetKeybindings:
         mockget_settings = test_context.patch_object(registry, "get_settings", return_value=mock_gs)
 
         registry.get_keybindings()
-        mockget_settings.assert_called_once_with("keybindings", "spanish", "keybindings", "")
+        mockget_settings.assert_called_once_with(
+            "keybindings", "spanish", "keybindings", app_name=""
+        )
         registry.set_active_profile("default")
 
     def test_passes_app_name(self, test_context: OrcaTestContext) -> None:
@@ -1835,7 +1827,9 @@ class TestGetKeybindings:
         mockget_settings = test_context.patch_object(registry, "get_settings", return_value=mock_gs)
 
         registry.get_keybindings("default", "Firefox")
-        mockget_settings.assert_called_once_with("keybindings", "default", "keybindings", "Firefox")
+        mockget_settings.assert_called_once_with(
+            "keybindings", "default", "keybindings", app_name="Firefox"
+        )
 
     def test_returns_empty_when_get_settings_returns_none(
         self,

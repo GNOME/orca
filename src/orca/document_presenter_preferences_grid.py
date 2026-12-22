@@ -318,6 +318,7 @@ class DocumentPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         structural_grid: StructuralNavigationPreferencesGrid,
         table_grid: TableNavigationPreferencesGrid,
         math_grid: MathPreferencesGrid | None,
+        *,
         title_change_callback: Callable[[str], None] | None = None,
     ) -> None:
         super().__init__(guilabels.DOCUMENTS)

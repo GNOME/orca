@@ -181,6 +181,7 @@ class FocusManager:
         obj: Atspi.Accessible,
         start_offset: int | None = None,
         end_offset: int | None = None,
+        *,
         mode: ActivePresentationMode | None = None,
     ) -> None:
         """Notifies interested clients that the current region of interest has changed."""

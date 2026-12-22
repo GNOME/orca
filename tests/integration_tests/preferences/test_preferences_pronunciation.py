@@ -227,6 +227,51 @@ def test_inherited_pronunciation(preferences: NativeAppSession, replace: bool) -
     "preferences",
     ['[default/pronunciations]\nentries={"read": "reed"}\n'],
     indirect=True,
+)
+def test_delete_app_pronunciation(preferences: NativeAppSession) -> None:
+    """The editor's dictionary stays empty after deleting an inherited pronunciation."""
+
+    session = preferences
+
+    def open_dictionary() -> None:
+        preferences_helpers.reopen_app_preferences(session)
+        keyboard.tap_key(keyboard.KEYSYM_END)
+        for _ in range(4):
+            keyboard.tap_key(keyboard.KEYSYM_UP)
+        session.reader.wait_for_speech("Pronunciation")
+        session.reader.drain(quiescence_timeout=0.2)
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.wait_for_speech("New entry button")
+        session.reader.drain()
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+
+    preferences_helpers.choose_option(session, "Cancel")
+    open_dictionary()
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["List with 1 item", "read", "reed", "Delete button", "Edit button"]
+    frame = (
+        "orca application Screen Reader Preferences for OrcaTextView, Pronunciation, Default frame"
+    )
+    assert [line.full for line in brailled] == [
+        f"{frame} viewport viewport list box read reed Delete button Edit button"
+    ]
+    preferences_helpers.delete_pronunciation(session)
+    session.reader.wait_for_speech("read deleted")
+    preferences_helpers.choose_option(session, "Save")
+    session.reader.wait_for_speech("Screen reader settings reloaded.", timeout=3.0)
+
+    open_dictionary()
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["list box", "No pronunciation entries"]
+    assert [line.full for line in brailled] == ["No pronunciation entries "]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences",
+    ['[default/pronunciations]\nentries={"read": "reed"}\n'],
+    indirect=True,
     ids=["inherited"],
 )
 def test_delete_pronunciation_override(preferences: NativeAppSession) -> None:

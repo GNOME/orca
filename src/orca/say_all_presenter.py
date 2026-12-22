@@ -597,7 +597,7 @@ class SayAllPresenter(Extension):
                 context.obj,
                 context.current_offset,
                 context.current_end_offset,
-                ActivePresentationMode.SAY_ALL,
+                mode=ActivePresentationMode.SAY_ALL,
             )
             return
 
@@ -645,7 +645,7 @@ class SayAllPresenter(Extension):
             context.obj,
             context.current_offset,
             None,
-            mode,
+            mode=mode,
         )
         focus_mgr.set_caret_position(self._script, context.obj, context.current_offset)
 
