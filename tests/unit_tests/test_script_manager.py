@@ -43,6 +43,7 @@ def _manager(test_context: OrcaTestContext) -> ScriptManager:
         "orca.ax_object",
         "orca.ax_utilities",
         "orca.command_manager",
+        "orca.document_presenter",
         "orca.focus_manager",
         "orca.gsettings_registry",
         "orca.scripts.default",
@@ -122,6 +123,7 @@ class TestScriptManager:
     def test_reclaim_scripts(self, manager: ScriptManager, test_context: OrcaTestContext) -> None:
         """Drops all scripts for closed applications and keeps those for running ones."""
 
+        presenter = test_context.patch("orca.script_manager.document_presenter.get_presenter")
         running = test_context.Mock()
         closed = test_context.Mock()
         default_only = test_context.Mock()
@@ -136,6 +138,8 @@ class TestScriptManager:
 
         manager.reclaim_scripts()
 
+        cleared = presenter.return_value.clear_state_for_app.call_args_list
+        assert {call.args[0] for call in cleared} == {closed, default_only}
         assert list(manager._app_scripts) == [running]
         assert closed not in manager._toolkit_scripts
         assert closed not in manager._custom_scripts

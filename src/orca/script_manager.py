@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 from . import (
     command_manager,
     debug,
+    document_presenter,
     focus_manager,
     gsettings_registry,
     sleep_mode_manager,
@@ -404,6 +405,7 @@ class ScriptManager:
             tokens = ["SCRIPT MANAGER: Old script for app found:", app_script, app_script.app]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().clear_caret_positions(app)
+            document_presenter.get_presenter().clear_state_for_app(app)
 
             with contextlib.suppress(KeyError):
                 self._sleep_mode_scripts.pop(app)
