@@ -159,6 +159,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         self._manager: TextAttributeManager = manager
         self._initializing: bool = True
         self._listbox: Gtk.ListBox | None = None
+        self._presentation_mode_model = self._create_presentation_mode_model()
         self._attributes: list[tuple[AXTextAttribute, PresentationMode]] = []
         self._focus_target_index: int | None = None
 
@@ -205,7 +206,8 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
 
         row = Gtk.ListBoxRow()
         row.set_activatable(False)
-        row.get_accessible().set_name(attribute.get_localized_name())
+        name = attribute.get_localized_name()
+        row.get_accessible().set_name(name)
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
@@ -223,7 +225,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         drag_icon.set_margin_end(6)
         drag_area_hbox.pack_start(drag_icon, False, False, 0)
 
-        name_label = Gtk.Label(label=attribute.get_localized_name(), xalign=0)
+        name_label = Gtk.Label(label=name, xalign=0)
         name_label.set_hexpand(True)
         drag_area_hbox.pack_start(name_label, True, True, 0)
 
@@ -231,7 +233,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         hbox.pack_start(drag_area, True, True, 0)
 
         presentation_combo = Gtk.ComboBox()
-        presentation_combo.set_model(self._create_presentation_mode_model())
+        presentation_combo.set_model(self._presentation_mode_model)
         renderer = Gtk.CellRendererText()
         presentation_combo.pack_start(renderer, True)
         presentation_combo.add_attribute(renderer, "text", 0)
@@ -397,6 +399,7 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
         if not brailled_attrs:
             brailled_attrs = []
 
+        previous = self._attributes
         self._attributes = []
         spoken_set = set(spoken_attrs)
         brailled_set = set(brailled_attrs)
@@ -427,7 +430,8 @@ class TextAttributePreferencesGrid(PreferencesGridBase):
                 self._attributes.append((supported_attr, mode))
 
         self._initializing = False
-        self.refresh()
+        if self._attributes != previous:
+            self.refresh()
 
     def refresh(self) -> None:
         """Update UI widgets from current state."""
