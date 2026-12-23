@@ -93,6 +93,7 @@ class SpeechServer(speechserver.SpeechServer):
         self._probe_pending: bool = False
         self._output_module: str | None = None
         self._current_synthesis_voice: str | None = None
+        self._restored_voice_key: tuple[str | None, str, str] | None = None
         self._applied_punctuation_level: PunctuationStyle | None = None
         self._current_capitalization_style: str = CapitalizationStyle.NONE.value
         self._voice_families_cache: dict[
@@ -164,6 +165,8 @@ class SpeechServer(speechserver.SpeechServer):
                     client.set_output_module(module)
             except (AttributeError, speechd.SSIPCommandError):
                 pass
+        self._current_synthesis_voice = None
+        self._restored_voice_key = None
         self._current_voice_properties = {}
         self._set_punctuation(self._current_punctuation_level)
         client.set_data_mode(speechd.DataMode.SSML)
@@ -261,10 +264,36 @@ class SpeechServer(speechserver.SpeechServer):
                 # Try to set precise dialect
                 self._send_command(self._client.set_language, lang + "-" + dialect)
 
-        if acss_family is not None:
-            if name := acss_family.get(speechserver.VoiceFamily.NAME):
-                self._send_command(self._client.set_synthesis_voice, name)
-                self._current_synthesis_voice = name
+        name = acss_family.get(speechserver.VoiceFamily.NAME) if acss_family else None
+        self._set_synthesis_voice(name, lang, dialect)
+
+    def _set_synthesis_voice(self, name: str | None, lang: str, dialect: str) -> None:
+        """Switches to the requested voice or restores a voice for the language."""
+
+        if self._client is None:
+            return
+
+        if name and name != self._default_voice_name:
+            self._send_command(self._client.set_synthesis_voice, name)
+            self._current_synthesis_voice = name
+            self._restored_voice_key = None
+            return
+
+        if self._current_synthesis_voice is None and self._restored_voice_key is None:
+            return
+
+        key = (self._output_module, lang, dialect)
+        if key == self._restored_voice_key:
+            return
+
+        # Setting the language alone can leave the previous synthesis voice in use.
+        try:
+            voices = self.get_voice_families_for_language(lang, dialect, maximum=1)
+        except speechd.SSIPCommunicationError:
+            voices = []
+        self._send_command(self._client.set_synthesis_voice, voices[0][0] if voices else "")
+        self._current_synthesis_voice = None
+        self._restored_voice_key = key if voices else None
 
     def _debug_sd_values(self, prefix: str = "") -> None:
         if debug.debugLevel > debug.LEVEL_INFO:
@@ -801,27 +830,15 @@ class SpeechServer(speechserver.SpeechServer):
         voice_name = family.get(speechserver.VoiceFamily.NAME, "")
         language = family.get(speechserver.VoiceFamily.LANG, "")
         dialect = family.get(speechserver.VoiceFamily.DIALECT, "")
+        try:
+            self._set_synthesis_voice(voice_name, language or "", dialect or "")
+        except AttributeError as error:
+            tokens = ["SPEECH DISPATCHER: Synthesis voice not supported:", error]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            self._current_synthesis_voice = None
+
         if dialect:
             language = f"{language}-{dialect}" if language else dialect
-
-        # Try to set synthesis voice (individual voice like Nathan, Federica)
-        if voice_name:
-            try:
-                self._send_command(self._client.set_synthesis_voice, voice_name)
-                self._current_synthesis_voice = voice_name
-            except AttributeError as error:
-                tokens = ["SPEECH DISPATCHER: Synthesis voice not supported:", error]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                self._current_synthesis_voice = None
-            except speechd.SSIPCommandError as error:
-                tokens = [
-                    "SPEECH DISPATCHER: Error setting synthesis voice",
-                    voice_name,
-                    ":",
-                    error,
-                ]
-                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
-
         if language:
             try:
                 self._send_command(self._client.set_language, language)

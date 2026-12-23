@@ -20,7 +20,7 @@
 
 # pylint: disable=protected-access,import-outside-toplevel
 
-"""Speech Dispatcher punctuation overrides and restoration."""
+"""Speech Dispatcher voice and punctuation overrides."""
 
 from __future__ import annotations
 
@@ -55,6 +55,11 @@ def _dispatcher(test_context: OrcaTestContext, monkeypatch: pytest.MonkeyPatch) 
 
     server = SpeechServer.__new__(SpeechServer)
     speechserver.SpeechServer.__init__(server)
+    server._current_synthesis_voice = None
+    server._restored_voice_key = None
+    server._output_module = None
+    server._voice_families_cache = {}
+    server._default_voice_name = "Test default voice"
     server._applied_punctuation_level = None
     server._punctuation_mode_map = {
         style: getattr(speechd.PunctuationMode, style.name, speechd.PunctuationMode.SOME)
@@ -80,6 +85,63 @@ def _dispatcher(test_context: OrcaTestContext, monkeypatch: pytest.MonkeyPatch) 
     server.update_punctuation_level(PunctuationStyle.MOST)
     requests.clear()
     return server, requests, queued
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["", "Test default voice"])
+def test_restore_default_voice(dispatcher: _Dispatcher, name: str) -> None:
+    """Restores the language's voice after an explicitly named voice."""
+
+    from orca.acss import ACSS
+
+    server, _requests, _queued = dispatcher
+    client = server._client
+    assert client is not None
+    client.list_synthesis_voices.return_value = [("English", "en-US", None)]
+    default = ACSS({ACSS.FAMILY: {"name": name, "lang": "en", "dialect": "US"}})
+    uppercase = ACSS({ACSS.FAMILY: {"name": "Uppercase"}})
+    server.speak("Before", default)
+    server.speak("ARIA", uppercase)
+    server.speak("and", default)
+    server.speak("more", default)
+    server.speak("HTML", uppercase)
+    server.speak("roles", default)
+
+    assert [call.args[0] for call in client.set_synthesis_voice.call_args_list] == [
+        "Uppercase",
+        "English",
+        "Uppercase",
+        "English",
+    ]
+    client.list_synthesis_voices.assert_called_once()
+
+
+@pytest.mark.unit
+def test_language_change_after_restoring_default_voice(dispatcher: _Dispatcher) -> None:
+    """An unnamed voice follows changes in language after a named voice."""
+
+    from orca.acss import ACSS
+    from orca.speechserver import VoiceFamily
+
+    server, _requests, _queued = dispatcher
+    client = server._client
+    assert client is not None
+    client.list_synthesis_voices.return_value = [
+        ("English", "en-US", None),
+        ("French", "fr-FR", None),
+    ]
+    server.set_voice_family(VoiceFamily({"name": "Uppercase"}))
+    server.set_voice_family(
+        VoiceFamily({"name": "Test default voice", "lang": "en", "dialect": "US"})
+    )
+    server.speak("Bonjour", ACSS({ACSS.FAMILY: {"lang": "fr", "dialect": "FR"}}))
+    server.speak("Hallo", ACSS({ACSS.FAMILY: {"lang": "de", "dialect": "DE"}}))
+    assert [call.args[0] for call in client.set_synthesis_voice.call_args_list] == [
+        "Uppercase",
+        "English",
+        "French",
+        "",
+    ]
 
 
 @pytest.mark.unit

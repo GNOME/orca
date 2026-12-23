@@ -35,10 +35,30 @@ if TYPE_CHECKING:
 
 _PLAIN = "\x00"
 _LINK = "\xc0"
+_PARAGRAPH_VOICES = [
+    ("Use ", "default"),
+    ("ARIA", "uppercase"),
+    (" to ", "default"),
+    ("label", "hyperlink"),
+    ("link", "system"),
+    (" an ", "default"),
+    ("HTML", "uppercase"),
+    (" form.", "default"),
+]
 
 
 def _line(full: str, mask: str) -> helpers.BrailleLine:
     return helpers.BrailleLine(1, full, full[:32], mask)
+
+
+def _check_paragraph_voices(session: BrowserSession) -> None:
+    """Checks the voices and braille for the paragraph containing abbreviations."""
+
+    spoken, brailled = helpers.capture_records(session)
+    assert [(record.text, record.voice_type) for record in spoken] == _PARAGRAPH_VOICES
+    assert brailled == [
+        _line("Use ARIA to label an HTML form.", _PLAIN * 12 + _LINK * 5 + _PLAIN * 14)
+    ]
 
 
 @pytest.mark.native_app
@@ -188,6 +208,14 @@ def test_line_navigation_over_nested_link_text(web_nested_link_text: BrowserSess
         [_line("east glossary entry now.", _LINK * 4 + _PLAIN * 20)],
     )
 
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    _check_paragraph_voices(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    _check_paragraph_voices(session)
+
 
 @pytest.mark.native_app
 def test_word_navigation_over_nested_link_text(web_nested_link_text: BrowserSession) -> None:
@@ -257,7 +285,9 @@ def test_say_all_over_nested_link_text(web_nested_link_text: BrowserSession) -> 
     helpers.move_to_top(session)
 
     keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
-    assert helpers.speech(session) == [
+    spoken = helpers.speech_records(session)
+    texts = [record.text for record in spoken]
+    assert texts == [
         "Nested link text",
         "Jump to the ",
         "glossary entry for RLS",
@@ -317,6 +347,7 @@ def test_say_all_over_nested_link_text(web_nested_link_text: BrowserSession) -> 
         "east",
         "link",
         " glossary entry now.",
+        *(text for text, _voice in _PARAGRAPH_VOICES),
         "The quick brown fox",
         "link",
         "heading 2",
@@ -327,6 +358,9 @@ def test_say_all_over_nested_link_text(web_nested_link_text: BrowserSession) -> 
         "heading 3",
         "After.",
     ]
+    start = texts.index("Use ")
+    paragraph = spoken[start : start + len(_PARAGRAPH_VOICES)]
+    assert [(record.text, record.voice_type) for record in paragraph] == _PARAGRAPH_VOICES
 
 
 @pytest.mark.native_app
@@ -372,3 +406,22 @@ def test_say_all_uses_the_hyperlink_voice(web_nested_link_text: BrowserSession) 
         )
 
     assert voices.get("Jump to the ") == "default"
+
+
+@pytest.mark.native_app
+def test_paragraph_voices(web_nested_link_text: BrowserSession) -> None:
+    """P and Shift+P restore the default voice after uppercase text and a link."""
+
+    session = web_nested_link_text
+    helpers.reset_web_state(session)
+    session.orca.set("TypingEchoPresenter", "KeyEchoEnabled", False)
+    keyboard.tap_key(keyboard.KEYSYM_2)
+    helpers.capture(session)
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_P)
+    _check_paragraph_voices(session)
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_P)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_P)
+    _check_paragraph_voices(session)
