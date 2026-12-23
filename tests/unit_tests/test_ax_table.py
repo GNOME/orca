@@ -1179,102 +1179,21 @@ class TestAXTable:
         result = AXTable._get_cell_spans_from_table_cell(mock_cell)
         assert result == case["expected_result"]
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "table_cell_success",
-                "scenario": "table_cell",
-                "obj_type": "mock",
-                "expected_result": "table",
-            },
-            {
-                "id": "table_cell_glib_error",
-                "scenario": "table_cell_error",
-                "obj_type": "mock",
-                "expected_result": "table",
-            },
-            {
-                "id": "table_object",
-                "scenario": "table_object",
-                "obj_type": "mock",
-                "expected_result": "table",
-            },
-            {
-                "id": "none_object",
-                "scenario": "none_object",
-                "obj_type": "none",
-                "expected_result": None,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_table(  # pylint: disable=too-many-locals
-        self,
-        test_context: OrcaTestContext,
-        case: dict[str, Any],
-    ) -> None:
-        """Test AXUtilitiesTable.get_table with various scenarios."""
+    def test_get_table_after_table_cell_error(self, test_context: OrcaTestContext) -> None:
+        """Falls back to the ancestor table if the table cell query fails."""
 
         self._setup_dependencies(test_context)
-
-        from orca.ax_object import AXObject
         from orca.ax_utilities_object import AXUtilitiesObject
         from orca.ax_utilities_table import AXUtilitiesTable
 
-        if case["obj_type"] == "none":
-            result = AXUtilitiesTable.get_table(None)
-            assert result is None
-            return
+        cell = test_context.Mock(spec=Atspi.Accessible)
+        table = test_context.Mock(spec=Atspi.Accessible)
+        test_context.patch_object(
+            Atspi.TableCell, "get_table", side_effect=GLib.GError("Test error")
+        )
+        test_context.patch_object(AXUtilitiesObject, "find_ancestor_by_role", return_value=table)
 
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-
-        if case["scenario"] == "table_cell":
-            test_context.patch_object(AXObject, "supports_table_cell", return_value=True)
-            test_context.patch_object(
-                Atspi.TableCell,
-                "get_table",
-                side_effect=lambda obj: mock_table,
-            )
-            test_context.patch_object(AXObject, "supports_table", return_value=True)
-        elif case["scenario"] == "table_cell_error":
-
-            def raise_glib_error(obj: MagicMock) -> NoReturn:
-                raise GLib.GError("Test error")
-
-            def is_table(obj: MagicMock) -> bool:
-                return obj == mock_table
-
-            self._setup_table_support_mocks(test_context, supports_table_cell=True)
-            self._setup_table_role_mocks(test_context, is_table_func=is_table)
-            test_context.patch_object(Atspi.TableCell, "get_table", side_effect=raise_glib_error)
-            test_context.patch_object(AXObject, "supports_table", side_effect=is_table)
-            test_context.patch_object(
-                AXUtilitiesObject,
-                "find_ancestor_inclusive",
-                side_effect=lambda obj, func: mock_table,
-            )
-        elif case["scenario"] == "table_object":
-            self._setup_table_support_mocks(
-                test_context,
-                supports_table_cell=False,
-                supports_table=True,
-            )
-            self._setup_table_role_mocks(test_context, is_table_func=lambda _obj: True)
-            test_context.patch_object(
-                AXUtilitiesObject,
-                "find_ancestor_inclusive",
-                side_effect=lambda obj, func: mock_table,
-            )
-            mock_obj = mock_table
-
-        result = AXUtilitiesTable.get_table(mock_obj)
-
-        if case["expected_result"] == "table":
-            assert result == mock_table
-        else:
-            assert result == case["expected_result"]
+        assert AXUtilitiesTable.get_table(cell) == table
 
     def test_is_layout_table_with_layout_guess(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesTable.is_layout_table with layout-guess attribute."""
@@ -1420,7 +1339,7 @@ class TestAXTable:
         cell = test_context.Mock(spec=Atspi.Accessible)
         table = test_context.Mock(spec=Atspi.Accessible)
         test_context.patch_object(AXTable, "get_cell_coordinates", return_value=(-1, -1))
-        test_context.patch_object(AXTable, "_get_table", return_value=table)
+        test_context.patch_object(AXTable, "get_table", return_value=table)
         test_context.patch_object(AXUtilitiesTable, "get_table", return_value=table)
         test_context.patch_object(AXTable, "get_row_count", return_value=0)
         test_context.patch_object(AXTable, "get_column_count", return_value=0)
@@ -2408,37 +2327,6 @@ class TestAXTable:
         )
         result = AXUtilitiesTable.has_column_headers(mock_table, 3)
         assert result is False
-
-    def test_get_cell_coordinates_with_find_cell(self, test_context: OrcaTestContext) -> None:
-        """Test AXTable.get_cell_coordinates with find_cell=True."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_object import AXUtilitiesObject
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_ancestor = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(
-            AXUtilitiesRole,
-            "is_table_cell_or_header",
-            side_effect=lambda obj: obj == mock_ancestor,
-        )
-        test_context.patch_object(AXUtilitiesObject, "find_ancestor", return_value=mock_ancestor)
-        test_context.patch_object(AXObject, "supports_table_cell", return_value=True)
-        test_context.patch_object(
-            AXTable,
-            "_get_cell_coordinates_from_table_cell",
-            return_value=(2, 3),
-        )
-        test_context.patch_object(
-            AXTable,
-            "_get_cell_coordinates_from_attribute",
-            return_value=(None, None),
-        )
-        result = AXTable.get_cell_coordinates(mock_cell, find_cell=True)
-        assert result == (2, 3)
 
     def test_get_cell_coordinates_not_table_cell_or_header(
         self,

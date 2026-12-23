@@ -189,10 +189,10 @@ class Utilities:
             results[1] = top_level
         else:
 
-            def is_dialog(x: Atspi.Accessible) -> bool:
-                return AXObject.get_role(x) in self._DIALOG_ROLES
+            def is_dialog(_obj: Atspi.Accessible, role: Atspi.Role) -> bool:
+                return role in self._DIALOG_ROLES
 
-            results[1] = AXUtilities.find_ancestor_inclusive(obj, is_dialog)
+            results[1] = AXUtilities.find_ancestor_by_role(obj, is_dialog, inclusive=True)
             # Qt can expose a top-level widget without a frame. See QTBUG-129656.
             if role in [Atspi.Role.FRAME, Atspi.Role.WINDOW] or results[1] is None:
                 results[0] = top_level
@@ -353,9 +353,9 @@ class Utilities:
 
         return AXUtilities.is_link(obj)
 
-    def _is_top_level_object(self, obj: Atspi.Accessible) -> bool:
+    def _is_top_level_object(self, obj: Atspi.Accessible, role: Atspi.Role) -> bool:
         return (
-            AXUtilities.has_top_level_role(obj)
+            AXUtilities.has_top_level_role(obj, role)
             and AXObject.get_role(AXObject.get_parent(obj)) == Atspi.Role.APPLICATION
         )
 
@@ -367,7 +367,7 @@ class Utilities:
     ) -> Atspi.Accessible | None:
         """Returns the top-level object (frame, dialog ...) containing obj."""
 
-        rv = AXUtilities.find_ancestor_inclusive(obj, self._is_top_level_object)
+        rv = AXUtilities.find_ancestor_by_role(obj, self._is_top_level_object, inclusive=True)
         tokens = ["SCRIPT UTILITIES:", rv, "is top-level object for:", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 

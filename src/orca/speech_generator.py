@@ -494,7 +494,9 @@ class SpeechGenerator(_Base):
         if ancestor is None:
             return False
 
-        document = AXUtilities.find_ancestor_inclusive(ancestor, AXUtilities.is_document)
+        document = AXUtilities.find_ancestor_by_role(
+            ancestor, AXUtilities.is_document, inclusive=True
+        )
         return not AXUtilities.is_plain_text(document)
 
     def adjust_voice_for_presentation(
@@ -605,10 +607,9 @@ class SpeechGenerator(_Base):
         role = self._get_resolved_role(obj)
         content = None
 
-        def use_ancestor_role(x: Atspi.Accessible) -> bool:
+        def use_ancestor_role(x: Atspi.Accessible, x_role: Atspi.Role) -> bool:
             nonlocal content
 
-            x_role = AXObject.get_role(x)
             is_inline_code = (
                 self._context is not None
                 and self._context.announce_inline_code
@@ -637,7 +638,7 @@ class SpeechGenerator(_Base):
                 return True
             return bool(content.strip()) and x_content.endswith(content)
 
-        return AXUtilities.find_ancestor(obj, use_ancestor_role)
+        return AXUtilities.find_ancestor_by_role(obj, use_ancestor_role)
 
     def _should_speak_role(self, obj: Atspi.Accessible) -> bool:
         if self._only_speak_displayed_text():
@@ -1555,7 +1556,7 @@ class SpeechGenerator(_Base):
             return []
 
         result: list[SpeechItem] = []
-        suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
+        suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, 0):
             result.extend([object_properties.ROLE_CONTENT_SUGGESTION])
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -1579,7 +1580,7 @@ class SpeechGenerator(_Base):
         result: list[SpeechItem] = [messages.CONTENT_DELETION_END]
         result.extend(self.voice(SYSTEM, obj=obj))
 
-        suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
+        suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, -1):
             result.extend(self._generate_pause(obj))
             result.extend([messages.CONTENT_SUGGESTION_END])
@@ -1602,7 +1603,7 @@ class SpeechGenerator(_Base):
             return []
 
         result: list[SpeechItem] = []
-        suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
+        suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, 0):
             result.extend([object_properties.ROLE_CONTENT_SUGGESTION])
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -1626,7 +1627,7 @@ class SpeechGenerator(_Base):
         result: list[SpeechItem] = [messages.CONTENT_INSERTION_END]
         result.extend(self.voice(SYSTEM, obj=obj))
 
-        suggestion = AXUtilities.find_ancestor(obj, AXUtilities.is_inline_suggestion)
+        suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, -1):
             result.extend(self._generate_pause(obj))
             result.extend([messages.CONTENT_SUGGESTION_END])
@@ -2062,7 +2063,9 @@ class SpeechGenerator(_Base):
         if not self._is_presenting_table_navigation():
             return []
 
-        cell = AXUtilities.find_ancestor_inclusive(obj, AXUtilities.is_table_cell_or_header)
+        cell = AXUtilities.find_ancestor_by_role(
+            obj, AXUtilities.is_table_cell_or_header, inclusive=True
+        )
         rowspan, colspan = AXTable.get_cell_spans(cell)
         if rowspan <= 1 and colspan <= 1:
             return []
@@ -2482,7 +2485,7 @@ class SpeechGenerator(_Base):
         if result and not isinstance(result[-1], Pause):
             result += self._generate_pause(obj)
         result += self._generate_state_has_popup(obj)
-        if cell := AXUtilities.find_ancestor(obj, AXUtilities.is_table_cell):
+        if cell := AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_table_cell):
             result += self._generate_has_formula(cell)
             if result and not isinstance(result[-1], Pause):
                 result += self._generate_pause(obj)
@@ -2954,7 +2957,9 @@ class SpeechGenerator(_Base):
 
         prior_doc = None
         if prior_obj := self._get_prior_obj():
-            prior_doc = AXUtilities.find_ancestor_inclusive(prior_obj, AXUtilities.is_document)
+            prior_doc = AXUtilities.find_ancestor_by_role(
+                prior_obj, AXUtilities.is_document, inclusive=True
+            )
 
         result = self._generate_default_prefix(obj)
         if prior_doc != obj:

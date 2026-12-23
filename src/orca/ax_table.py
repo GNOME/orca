@@ -878,7 +878,9 @@ class AXTable:
         if not AXUtilitiesRole.is_table_cell_or_header(cell):
             if not find_cell:
                 return -1, -1
-            cell = AXUtilitiesObject.find_ancestor(cell, AXUtilitiesRole.is_table_cell_or_header)
+            cell = AXUtilitiesObject.find_ancestor_by_role(
+                cell, AXUtilitiesRole.is_table_cell_or_header
+            )
             if cell is None:
                 return -1, -1
 
@@ -979,7 +981,7 @@ class AXTable:
         if row_index is not None and col_index is not None:
             return row_index, col_index
 
-        row = AXUtilitiesObject.find_ancestor(cell, AXUtilitiesRole.is_table_row)
+        row = AXUtilitiesObject.find_ancestor_by_role(cell, AXUtilitiesRole.is_table_row)
         if row is None:
             return row_index, col_index
 
@@ -1018,22 +1020,15 @@ class AXTable:
         if obj is None:
             return None
 
-        def is_table(x: Atspi.Accessible) -> bool:
-            if (
-                AXUtilitiesRole.is_table(x)
-                or AXUtilitiesRole.is_tree_table(x)
-                or AXUtilitiesRole.is_tree(x)
-            ):
+        def is_table(x: Atspi.Accessible, role: Atspi.Role) -> bool:
+            if AXUtilitiesRole.is_table(x, role) or AXUtilitiesRole.is_tree_or_tree_table(x, role):
                 return AXObject.supports_table(x)
             return False
 
-        if is_table(obj):
-            return obj
-
-        return AXUtilitiesObject.find_ancestor(obj, is_table)
+        return AXUtilitiesObject.find_ancestor_by_role(obj, is_table, inclusive=True)
 
     @staticmethod
-    def _get_table(obj: Atspi.Accessible) -> Atspi.Accessible | None:
+    def get_table(obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns obj if it is a table, or the closest ancestor table of obj."""
 
         if obj is None:
@@ -1066,7 +1061,7 @@ class AXTable:
 
         row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
         row -= 1
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, col)
+        return AXTable.get_cell_at(AXTable.get_table(cell), row, col)
 
     @staticmethod
     def get_cell_below(cell: Atspi.Accessible) -> Atspi.Accessible | None:
@@ -1074,7 +1069,7 @@ class AXTable:
 
         row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
         row += AXTable.get_cell_spans(cell, prefer_attribute=False)[0]
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, col)
+        return AXTable.get_cell_at(AXTable.get_table(cell), row, col)
 
     @staticmethod
     def get_cell_on_left(cell: Atspi.Accessible) -> Atspi.Accessible | None:
@@ -1082,7 +1077,7 @@ class AXTable:
 
         row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
         col -= 1
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, col)
+        return AXTable.get_cell_at(AXTable.get_table(cell), row, col)
 
     @staticmethod
     def get_cell_on_right(cell: Atspi.Accessible) -> Atspi.Accessible | None:
@@ -1090,21 +1085,21 @@ class AXTable:
 
         row, col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)
         col += AXTable.get_cell_spans(cell, prefer_attribute=False)[1]
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, col)
+        return AXTable.get_cell_at(AXTable.get_table(cell), row, col)
 
     @staticmethod
     def get_start_of_row(cell: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the cell at the start of cell's row."""
 
         row = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[0]
-        return AXTable.get_cell_at(AXTable._get_table(cell), row, 0)
+        return AXTable.get_cell_at(AXTable.get_table(cell), row, 0)
 
     @staticmethod
     def get_end_of_row(cell: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the cell at the end of cell's row."""
 
         row = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[0]
-        table = AXTable._get_table(cell)
+        table = AXTable.get_table(cell)
         col = AXTable.get_column_count(table) - 1
         return AXTable.get_cell_at(table, row, col)
 
@@ -1113,14 +1108,14 @@ class AXTable:
         """Returns the cell at the top of cell's column."""
 
         col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[1]
-        return AXTable.get_cell_at(AXTable._get_table(cell), 0, col)
+        return AXTable.get_cell_at(AXTable.get_table(cell), 0, col)
 
     @staticmethod
     def get_bottom_of_column(cell: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the cell at the bottom of cell's column."""
 
         col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[1]
-        table = AXTable._get_table(cell)
+        table = AXTable.get_table(cell)
         row = AXTable.get_row_count(table) - 1
         return AXTable.get_cell_at(table, row, col)
 
@@ -1139,7 +1134,7 @@ class AXTable:
         if col < 0:
             return False
 
-        table = AXTable._get_table(cell)
+        table = AXTable.get_table(cell)
         if table is None:
             return False
 
@@ -1160,7 +1155,7 @@ class AXTable:
         if row < 0:
             return False
 
-        table = AXTable._get_table(cell)
+        table = AXTable.get_table(cell)
         if table is None:
             return False
 

@@ -408,7 +408,7 @@ class AXUtilities:
     @staticmethod
     def has_role_from_aria(obj: Atspi.Accessible) -> bool: ...
     @staticmethod
-    def has_top_level_role(obj: Atspi.Accessible) -> bool: ...
+    def has_top_level_role(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool: ...
     @staticmethod
     def have_same_role(obj1: Atspi.Accessible, obj2: Atspi.Accessible) -> bool: ...
     @staticmethod
@@ -1475,6 +1475,13 @@ class AXUtilities:
     def find_ancestor(
         obj: Atspi.Accessible,
         pred: Callable[[Atspi.Accessible], bool],
+    ) -> Atspi.Accessible | None: ...
+    @staticmethod
+    def find_ancestor_by_role(
+        obj: Atspi.Accessible,
+        pred: Callable[[Atspi.Accessible, Atspi.Role], bool],
+        *,
+        inclusive: bool = False,
     ) -> Atspi.Accessible | None: ...
     @staticmethod
     def is_ancestor(

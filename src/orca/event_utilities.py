@@ -545,7 +545,9 @@ class EventUtilities:
 
         if AXUtilitiesRole.is_spin_button(obj):
             return True
-        return AXUtilitiesObject.find_ancestor(obj, AXUtilitiesRole.is_spin_button) is not None
+        return (
+            AXUtilitiesObject.find_ancestor_by_role(obj, AXUtilitiesRole.is_spin_button) is not None
+        )
 
     @staticmethod
     def _is_autocomplete_suggestion_change(obj: Atspi.Accessible) -> bool:
@@ -1051,7 +1053,9 @@ class EventUtilities:
         if not AXUtilitiesRole.is_table_cell(focus):
             return False
 
-        table = AXUtilitiesObject.find_ancestor(focus, AXUtilitiesRole.is_tree_or_tree_table)
+        table = AXUtilitiesObject.find_ancestor_by_role(
+            focus, AXUtilitiesRole.is_tree_or_tree_table
+        )
         if table is None or table == event.source:
             return False
 

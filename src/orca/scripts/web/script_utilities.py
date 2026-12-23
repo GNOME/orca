@@ -506,7 +506,7 @@ class Utilities(script_utilities.Utilities):
             return False
 
         if AXUtilities.is_image(obj):
-            return AXUtilities.find_ancestor(obj, AXUtilities.is_link) is not None
+            return AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_link) is not None
 
         if AXUtilities.is_heading(obj) and AXObject.get_child_count(obj) == 1:
             return self.is_link(AXObject.get_child(obj, 0, 1))
@@ -1405,7 +1405,7 @@ class Utilities(script_utilities.Utilities):
         if AXUtilities.is_table_cell_or_header(obj):
             obj_cell = obj
         else:
-            obj_cell = AXUtilities.find_ancestor(obj, AXUtilities.is_table_cell_or_header)
+            obj_cell = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_table_cell_or_header)
 
         def _include(x: tuple[Atspi.Accessible, int, int, str], *, before: bool) -> bool:
             if x in objects:
@@ -1525,7 +1525,7 @@ class Utilities(script_utilities.Utilities):
 
         @cache
         def _get_containing_list() -> Atspi.Accessible | None:
-            return AXUtilities.find_ancestor(obj, AXUtilities.is_list)
+            return AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_list)
 
         def _is_in_object(x: Atspi.Accessible) -> bool:
             if not x:
@@ -1552,7 +1552,7 @@ class Utilities(script_utilities.Utilities):
             if obj_list is None:
                 return True
 
-            x_list = AXUtilities.find_ancestor(x_obj, AXUtilities.is_list)
+            x_list = AXUtilities.find_ancestor_by_role(x_obj, AXUtilities.is_list)
             return x_list is None or x_list == obj_list
 
         objects = self._get_contents_for_obj(obj, offset, None)

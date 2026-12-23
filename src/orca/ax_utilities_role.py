@@ -662,10 +662,12 @@ class AXUtilitiesRole:
         return role in AXUtilitiesRole._LIVE_REGION_ROLES
 
     @staticmethod
-    def has_top_level_role(obj: Atspi.Accessible) -> bool:
+    def has_top_level_role(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
         """Returns True if obj has a role used for top-level windows."""
 
-        return AXObject.get_role(obj) in AXUtilitiesRole._TOP_LEVEL_ROLES
+        if role is None:
+            role = AXObject.get_role(obj)
+        return role in AXUtilitiesRole._TOP_LEVEL_ROLES
 
     @staticmethod
     def has_role_from_aria(obj: Atspi.Accessible) -> bool:

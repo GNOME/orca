@@ -168,6 +168,27 @@ class AXUtilitiesObject:
         return None
 
     @staticmethod
+    def find_ancestor_by_role(
+        obj: Atspi.Accessible,
+        pred: Callable[[Atspi.Accessible, Atspi.Role], bool],
+        *,
+        inclusive: bool = False,
+    ) -> Atspi.Accessible | None:
+        """Returns the nearest ancestor matching pred, passing it the object and its role."""
+
+        if inclusive and pred(obj, AXObject.get_role(obj)):
+            return obj
+
+        for ancestor in AXUtilitiesObject._iter_ancestors(obj):
+            role = AXObject.get_role(ancestor)
+            if pred(ancestor, role):
+                return ancestor
+            if role in AXUtilitiesObject._ANCESTOR_STOP_ROLES:
+                break
+
+        return None
+
+    @staticmethod
     def is_ancestor(
         obj: Atspi.Accessible,
         ancestor: Atspi.Accessible,

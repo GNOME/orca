@@ -94,32 +94,10 @@ class AXUtilitiesTable:
     DYNAMIC_ROW_HEADERS_COLUMN: ClassVar[dict[int, int]] = {}
 
     @staticmethod
-    def _is_table_with_interface(obj: Atspi.Accessible) -> bool:
-        """Returns True if obj has a table-like role and supports the table interface."""
-
-        role = AXObject.get_role(obj)
-        if (
-            AXUtilitiesRole.is_table(obj, role)
-            or AXUtilitiesRole.is_tree_table(obj, role)
-            or AXUtilitiesRole.is_tree(obj, role)
-        ):
-            return AXObject.supports_table(obj)
-        return False
-
-    @staticmethod
     def get_table(obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns obj if it is a table, otherwise returns the ancestor table of obj."""
 
-        if obj is None:
-            return None
-
-        table = AXTable.get_table_from_table_cell(obj)
-        if table is not None:
-            return table
-
-        return AXUtilitiesObject.find_ancestor_inclusive(
-            obj, AXUtilitiesTable._is_table_with_interface
-        )
+        return AXTable.get_table(obj)
 
     @staticmethod
     def get_new_row_headers(
@@ -129,7 +107,7 @@ class AXUtilitiesTable:
         """Returns row headers of cell that are not also headers of old_cell."""
 
         if old_cell and not AXUtilitiesRole.is_table_cell_or_header(old_cell):
-            old_cell = AXUtilitiesObject.find_ancestor(
+            old_cell = AXUtilitiesObject.find_ancestor_by_role(
                 old_cell, AXUtilitiesRole.is_table_cell_or_header
             )
 
@@ -148,7 +126,7 @@ class AXUtilitiesTable:
         """Returns column headers of cell that are not also headers of old_cell."""
 
         if old_cell and not AXUtilitiesRole.is_table_cell_or_header(old_cell):
-            old_cell = AXUtilitiesObject.find_ancestor(
+            old_cell = AXUtilitiesObject.find_ancestor_by_role(
                 old_cell, AXUtilitiesRole.is_table_cell_or_header
             )
 
@@ -383,7 +361,9 @@ class AXUtilitiesTable:
         if not AXUtilitiesRole.is_table(obj):
             return False
 
-        doc = AXUtilitiesObject.find_ancestor_inclusive(obj, AXUtilitiesRole.is_document)
+        doc = AXUtilitiesObject.find_ancestor_by_role(
+            obj, AXUtilitiesRole.is_document, inclusive=True
+        )
         return doc is not None and not AXUtilitiesRole.is_document_spreadsheet(doc)
 
     @staticmethod
@@ -392,7 +372,10 @@ class AXUtilitiesTable:
 
         return (
             AXUtilitiesRole.is_table(obj)
-            and AXUtilitiesObject.find_ancestor_inclusive(obj, AXUtilitiesRole.is_document) is None
+            and AXUtilitiesObject.find_ancestor_by_role(
+                obj, AXUtilitiesRole.is_document, inclusive=True
+            )
+            is None
         )
 
     @staticmethod
@@ -402,7 +385,9 @@ class AXUtilitiesTable:
         if not (AXUtilitiesRole.is_table(obj) and AXObject.supports_table(obj)):
             return False
 
-        doc = AXUtilitiesObject.find_ancestor_inclusive(obj, AXUtilitiesRole.is_document)
+        doc = AXUtilitiesObject.find_ancestor_by_role(
+            obj, AXUtilitiesRole.is_document, inclusive=True
+        )
         if doc is None:
             return False
         if AXUtilitiesRole.is_document_spreadsheet(doc):
@@ -555,7 +540,7 @@ class AXUtilitiesTable:
         if result:
             return result
 
-        row = AXUtilitiesObject.find_ancestor(cell, AXUtilitiesRole.is_table_row)
+        row = AXUtilitiesObject.find_ancestor_by_role(cell, AXUtilitiesRole.is_table_row)
         if row is None:
             return result
 

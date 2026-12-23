@@ -161,7 +161,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         ):
             return []
 
-        heading = AXUtilities.find_ancestor(obj, AXUtilities.is_heading)
+        heading = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_heading)
         if heading is None:
             return []
         return self._generate_accessible_role(heading)
@@ -308,7 +308,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             role = Atspi.Role.SECTION
 
         if AXUtilities.is_menu_item(obj):
-            combo_box = AXUtilities.find_ancestor(obj, AXUtilities.is_combo_box)
+            combo_box = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_combo_box)
             if combo_box and not AXUtilities.is_expanded(combo_box):
                 obj = combo_box
         return super().generate_braille(obj, context, role=role, include_context=include_context)
