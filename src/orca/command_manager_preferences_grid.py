@@ -198,6 +198,8 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._categories: dict[str, list[KeyboardCommand]] = {}
         self._current_category: str | None = None
         self._captured_key: tuple[str, int, int] = ("", 0, 0)
+        self._captured_keyval_and_keycode: tuple[int, int] = (0, 0)
+        self._orca_key_can_lock_caps: bool = False
         self._orca_modifier_pressed_during_capture: bool = False
         # Store modified keybindings separately so they survive apply_user_overrides()
         self._modified_keybindings: dict[str, keybindings.KeyBinding | None] = {}
@@ -500,6 +502,11 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         self._captured_key = ("", 0, 0)
         self._orca_modifier_pressed_during_capture = False
+        gdk_keymap = Gdk.Keymap.get_default()  # pylint: disable=no-value-for-parameter
+        orca_mods = orca_modifier_manager.get_manager().get_orca_modifier_keys()
+        self._orca_key_can_lock_caps = not gdk_keymap.get_caps_lock_state() and (
+            "Caps_Lock" in orca_mods or "Shift_Lock" in orca_mods
+        )
         self._keybinding_being_edited = command.get_name()
 
         def on_key_release(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
@@ -531,6 +538,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                         key_name,
                         modifiers,
                         click_count,
+                        keyval_and_keycode=self._captured_keyval_and_keycode,
                         exclude_handler=handler_name,
                         group_label=command.get_group_label(),
                     ):
@@ -691,11 +699,13 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         modifiers: int,
         click_count: int,
         *,
+        keyval_and_keycode: tuple[int, int],
         exclude_handler: str | None = None,
         group_label: str = "",
     ) -> str | None:
         """Find if a keybinding is already used and return its description."""
 
+        keyval, keycode = keyval_and_keycode
         mgr = self._manager
         for category_label, category_commands in self._categories.items():
             if group_label and mgr.are_groups_exclusive(group_label, category_label):
@@ -709,11 +719,14 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 if not binding or not binding.keysymstring:
                     continue
 
+                if binding.click_count != click_count:
+                    continue
+
+                # Besides a binding saved under the same name, another binding can match the
+                # captured key press, for example by its keycode in another layout.
                 if (
-                    binding.keysymstring == key_name
-                    and binding.modifiers == modifiers
-                    and binding.click_count == click_count
-                ):
+                    binding.keysymstring == key_name and binding.modifiers == modifiers
+                ) or binding.matches(keyval, keycode, modifiers):
                     return cmd.get_description() or cmd.get_name()
 
         return None
@@ -760,7 +773,27 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         if event_string != last_key or modifiers != last_modifiers or count == 3:
             count = 0
         self._captured_key = (event_string, modifiers, count + 1)
+        self._captured_keyval_and_keycode = (
+            self._get_captured_keyval(event),
+            event.hardware_keycode,
+        )
         return True
+
+    def _get_captured_keyval(self, event: Gdk.EventKey) -> int:
+        """Returns the keyval of the captured key press, as Orca gets it outside of the capture."""
+
+        # The capture removes the grabs of the Orca modifier keys, so pressing Caps Lock as the
+        # Orca key can turn Caps Lock on. Leave that out, but not a Caps Lock which was already on
+        # or which the user turned on while another key is the Orca modifier.
+        if not self._orca_key_can_lock_caps or not event.state & Gdk.ModifierType.LOCK_MASK:
+            return event.keyval
+
+        state = event.state & ~Gdk.ModifierType.LOCK_MASK
+        gdk_keymap = Gdk.Keymap.get_default()  # pylint: disable=no-value-for-parameter
+        found, keyval, *_rest = gdk_keymap.translate_keyboard_state(
+            event.hardware_keycode, state, event.group
+        )
+        return keyval if found else event.keyval
 
     # pylint: enable=no-member
 

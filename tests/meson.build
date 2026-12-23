@@ -136,6 +136,7 @@ orca_integration_tests = {
   ],
   'preferences': [
     'integration_tests/preferences/test_keybinding_capture.py',
+    'integration_tests/preferences/test_keybinding_layouts.py',
     'integration_tests/preferences/test_preferences.py',
     'integration_tests/preferences/test_preferences_extensions.py',
     'integration_tests/preferences/test_preferences_keybindings.py',

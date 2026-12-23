@@ -21,6 +21,8 @@
 """Key-synthesis helpers for native-app integration tests."""
 
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 import gi
 
@@ -138,14 +140,31 @@ def press_chord(
 ) -> None:
     """Holds modifiers, taps keysym, releases the modifiers in reverse order."""
 
+    with _holding(modifiers):
+        if modifiers and modifier_delay:
+            time.sleep(modifier_delay)
+        tap_key(keysym, click_count, quick=quick)
+
+
+def press_chord_on_keycode(modifiers: list[int], keycode: int) -> None:
+    """Holds modifiers and taps the key with X keycode keycode, whatever it types."""
+
+    with _holding(modifiers):
+        Atspi.generate_keyboard_event(keycode, None, Atspi.KeySynthType.PRESS)
+        time.sleep(_PRESS_RELEASE_GAP_SECONDS)
+        Atspi.generate_keyboard_event(keycode, None, Atspi.KeySynthType.RELEASE)
+
+
+@contextmanager
+def _holding(modifiers: list[int]) -> Iterator[None]:
+    """Holds modifiers while the block runs and releases them in reverse order."""
+
     pressed: list[int] = []
     try:
         for modifier in modifiers:
             press_key(modifier)
             pressed.append(modifier)
-        if pressed and modifier_delay:
-            time.sleep(modifier_delay)
-        tap_key(keysym, click_count, quick=quick)
+        yield
     finally:
         for modifier in reversed(pressed):
             release_key(modifier)
