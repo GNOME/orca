@@ -458,12 +458,11 @@ class SpeechServer(speechserver.SpeechServer):
                 debug.print_tokens(debug.LEVEL_INFO, ["FINISHED:", utterance.props.text])
                 (callback, current_utterance, handlers) = sayall_data
                 if current_utterance == utterance:
-                    callback(context, speechserver.SayAllContext.PROGRESS)
                     for handler in handlers:
                         speaker.disconnect(handler)
-                    callback(context, speechserver.SayAllContext.COMPLETED)
                     context.current_offset = context.end_offset
                     context.current_end_offset = None
+                    callback(context, speechserver.SayAllContext.COMPLETED)
                     self.say_all(utterance_iterator, callback)
 
             def _utterance_canceled(
@@ -490,17 +489,6 @@ class SpeechServer(speechserver.SpeechServer):
                         speaker.disconnect(handler)
                     callback(context, speechserver.SayAllContext.INTERRUPTED)
 
-            def _mark_reached(
-                _speaker: Spiel.Speaker,
-                utterance: Spiel.Utterance,
-                name: str,
-                sayall_data: _SayAllData,
-            ) -> None:
-                debug.print_tokens(debug.LEVEL_INFO, ["MARK REACHED:", name])
-                (callback, current_utterance, _handlers) = sayall_data
-                if current_utterance == utterance:
-                    callback(context, speechserver.SayAllContext.PROGRESS)
-
             def _range_started(
                 _speaker: Spiel.Speaker,
                 utterance: Spiel.Utterance,
@@ -508,39 +496,32 @@ class SpeechServer(speechserver.SpeechServer):
                 end: int,
                 sayall_data: _SayAllData,
             ) -> None:
+                (callback, current_utterance, _handlers) = sayall_data
+                if current_utterance != utterance:
+                    return
+
                 debug.print_tokens(debug.LEVEL_INFO, ["RANGE STARTED:", start, "-", end])
-                (callback, current_utterance, _handlers) = sayall_data
-                if current_utterance == utterance:
-                    # TODO: map start/end to current_offset/current_end_offset
-                    callback(context, speechserver.SayAllContext.PROGRESS)
+                start += context.start_offset
+                end += context.start_offset
+                if not context.start_offset <= start <= end <= context.end_offset:
+                    return
 
-            def _word_started(
-                _speaker: Spiel.Speaker,
+                context.current_offset = start
+                context.current_end_offset = end
+                callback(context, speechserver.SayAllContext.PROGRESS)
+
+            def _mark_reached(
+                speaker: Spiel.Speaker,
                 utterance: Spiel.Utterance,
-                start: int,
-                end: int,
+                name: str,
                 sayall_data: _SayAllData,
             ) -> None:
-                debug.print_tokens(debug.LEVEL_INFO, ["WORD STARTED:", start, "-", end])
-                (callback, current_utterance, _handlers) = sayall_data
-                if current_utterance == utterance:
-                    context.current_offset = start
-                    context.current_end_offset = end
-                    # TODO: map start/end to current_offset/current_end_offset
-                    callback(context, speechserver.SayAllContext.PROGRESS)
-
-            def _sentence_started(
-                _speaker: Spiel.Speaker,
-                _utterance: Spiel.Utterance,
-                start: int,
-                end: int,
-                sayall_data: _SayAllData,
-            ) -> None:
-                debug.print_tokens(debug.LEVEL_INFO, ["SENTENCE STARTED:", start, "-", end])
-                (callback, current_utterance, _handlers) = sayall_data
-                if current_utterance == _utterance:
-                    # TODO: map start/end to current_offset/current_end_offset
-                    callback(context, speechserver.SayAllContext.PROGRESS)
+                debug.print_tokens(debug.LEVEL_INFO, ["MARK REACHED:", name])
+                try:
+                    start, end = map(int, name.split(":", 1))
+                except ValueError:
+                    return
+                _range_started(speaker, utterance, start, end, sayall_data)
 
             spiel_utterance = self._create_utterance(context.utterance, acss)
             if not spiel_utterance:
@@ -556,17 +537,16 @@ class SpeechServer(speechserver.SpeechServer):
                     self._speaker.connect("utterance-error", _utterance_error, sayall_data),
                 ]
 
-            # Use the range-started signal for progress, if supported
             voice = spiel_utterance.get_voice()
             features = voice.get_features() if voice is not None else 0
             if self._speaker is not None:
                 if features & Spiel.VoiceFeature.EVENTS_WORD:
                     handlers.append(
-                        self._speaker.connect("word-started", _word_started, sayall_data),
+                        self._speaker.connect("word-started", _range_started, sayall_data),
                     )
                 if features & Spiel.VoiceFeature.EVENTS_SENTENCE:
                     handlers.append(
-                        self._speaker.connect("sentence-started", _sentence_started, sayall_data),
+                        self._speaker.connect("sentence-started", _range_started, sayall_data),
                     )
                 if features & Spiel.VoiceFeature.EVENTS_RANGE:
                     handlers.append(

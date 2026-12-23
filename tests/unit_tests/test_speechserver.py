@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
+    from orca.speechserver import SayAllContext
     from orca.spiel import SpeechServer
 
     from .orca_test_context import OrcaTestContext
@@ -133,3 +134,63 @@ def test_spiel_default_voice(spiel_server: SpeechServer) -> None:
     voice = spiel_server._get_voice(first)
     assert voice is not None
     assert voice.props.name == "First"
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("signal", "feature"),
+    [("word-started", 1), ("sentence-started", 2), ("range-started", 4), ("mark-reached", 8)],
+)
+@pytest.mark.parametrize("interrupt", [False, True])
+def test_spiel_say_all_offsets(
+    spiel_server: SpeechServer,
+    test_context: OrcaTestContext,
+    signal: str,
+    feature: int,
+    interrupt: bool,
+) -> None:
+    """Say All stops at the current word or sentence, or finishes at the end of the text."""
+
+    from orca import spiel
+    from orca.acss import ACSS
+    from orca.speechserver import SayAllContext
+
+    features = SimpleNamespace(EVENTS_WORD=1, EVENTS_SENTENCE=2, EVENTS_RANGE=4, EVENTS_SSML_MARK=8)
+    test_context.patch_object(
+        spiel, "Spiel", new=SimpleNamespace(VoiceFeature=features), create=True
+    )
+    speaker = test_context.Mock()
+    utterance = test_context.Mock()
+    utterance.get_voice.return_value.get_features.return_value = feature
+    test_context.patch_object(spiel_server, "_speaker", new=speaker)
+    test_context.patch_object(spiel_server, "_create_utterance", return_value=utterance)
+    test_context.patch_object(spiel_server, "_speak_utterance")
+    positions: list[tuple[int, int, int | None]] = []
+
+    def progress(context: SayAllContext, kind: int) -> None:
+        positions.append((kind, context.current_offset, context.current_end_offset))
+
+    def emit(name: str, *args: str | int) -> None:
+        for call in speaker.connect.call_args_list:
+            event, callback, data = call.args
+            if event == name:
+                callback(speaker, utterance, *args, data)
+                return
+        pytest.fail(f"No handler for {name}")
+
+    context = SayAllContext(None, "One. Two.", 40, 49)
+    spiel_server.say_all(iter([(context, ACSS())]), progress)
+    if signal == "mark-reached":
+        emit(signal, "5:9")
+        emit(signal, "bookmark")
+    else:
+        emit(signal, 5, 9)
+        emit(signal, 9, 12)
+    assert positions == [(SayAllContext.PROGRESS, 45, 49)]
+
+    if interrupt:
+        emit("utterance-canceled")
+        assert positions[1:] == [(SayAllContext.INTERRUPTED, 45, 49)]
+    else:
+        emit("utterance-finished")
+        assert positions[1:] == [(SayAllContext.COMPLETED, 49, None)]
