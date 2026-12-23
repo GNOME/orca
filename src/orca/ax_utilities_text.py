@@ -977,34 +977,6 @@ class AXUtilitiesText:
         return "", 0, 0
 
     @staticmethod
-    def iter_sentence(
-        obj: Atspi.Accessible,
-        offset: int | None = None,
-    ) -> Generator[tuple[str, int, int], None, None]:
-        """Generator to iterate by sentence in obj starting with the sentence at offset."""
-
-        sentence, start, end = AXText.get_sentence_at_offset(obj, offset)
-        if not sentence:
-            return
-
-        # Avoid yielding a duplicate when the starting offset is exactly at the
-        # end boundary of the current sentence. Some implementations can return
-        # the same (sentence, start, end) again for that offset.
-        if offset is None or offset < end:
-            yield sentence, start, end
-        current_start = start
-
-        while True:
-            next_sentence, next_start, next_end = AXUtilitiesText.get_next_sentence(
-                obj,
-                current_start,
-            )
-            if not next_sentence or next_start <= current_start:
-                break
-            yield next_sentence, next_start, next_end
-            current_start = next_start
-
-    @staticmethod
     def get_paragraph_at_point(obj: Atspi.Accessible, x: int, y: int) -> tuple[str, int, int]:
         """Returns the (paragraph, start, end) at the specified point."""
 

@@ -83,18 +83,6 @@ class SettingDescriptor:
     preserve_default: bool = False  # Keep explicit values when key presence has meaning.
 
 
-@dataclass
-class SettingsMapping:
-    """Describes a mapping between a preferences key and a GSettings key."""
-
-    migration_key: str
-    gs_key: str
-    gtype: str  # "b", "s", "i", "d", "as"
-    default: _Setting | None
-    enum_map: dict[int, str] | None = None
-    string_enum: bool = False
-
-
 class LookupCacheKey(NamedTuple):
     """Hashable key representing a GSettings lookup context."""
 
@@ -203,7 +191,6 @@ class GSettingsRegistry:
         self._configured_app: str | None = None
         self._profile: str = "default"
         self._descriptors: dict[tuple[str, str], SettingDescriptor] = {}
-        self._mappings: dict[str, list[SettingsMapping]] = {}
         self._enums: dict[str, dict[str, int]] = {}
         self._schemas: dict[str, str] = {}
         self._handles: dict[str, GSettingsSchemaHandle] = {}
@@ -664,39 +651,6 @@ class GSettingsRegistry:
         """Returns the nick-to-int mapping for a registered GSettings enum."""
 
         return self._enums.get(enum_id)
-
-    def register_settings_mappings(self, schema_name: str, mappings: list[SettingsMapping]) -> None:
-        """Registers prefs-to-GSettings mappings for a schema."""
-
-        self._mappings[schema_name] = mappings
-
-    def _build_mappings_from_descriptors(self, schema_name: str) -> list[SettingsMapping]:
-        """Builds SettingsMapping list from @gsetting descriptors for a schema."""
-
-        mappings: list[SettingsMapping] = []
-        for (schema, _key), desc in self._descriptors.items():
-            if schema != schema_name or desc.migration_key is None:
-                continue
-            enum_map: dict[int, str] | None = None
-            if desc.genum and desc.genum in self._enums:
-                enum_map = {v: k for k, v in self._enums[desc.genum].items()}
-            mappings.append(
-                SettingsMapping(
-                    desc.migration_key,
-                    desc.gsettings_key,
-                    desc.gtype,
-                    desc.default,
-                    enum_map,
-                ),
-            )
-        return mappings
-
-    def _get_settings_mappings(self, schema_name: str) -> list[SettingsMapping]:
-        """Returns the registered mappings for a schema name."""
-
-        if schema_name in self._mappings:
-            return self._mappings[schema_name]
-        return self._build_mappings_from_descriptors(schema_name)
 
     @staticmethod
     def _list_dconf_directory(path: str) -> list[str]:

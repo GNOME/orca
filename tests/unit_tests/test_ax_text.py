@@ -1125,60 +1125,6 @@ class TestAXText:
         result = list(AXUtilitiesText.iter_line(test_context.Mock(spec=Atspi.Accessible), 10))
         assert result == [("Second row", 10, 20), ("Third line", 20, 30)]
 
-    def test_iter_sentence_prevents_infinite_loop_when_get_next_sentence_returns_same_position(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test that iter_sentence prevents infinite loops if get_next_sentence doesn't advance."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_caret_offset", return_value=0)
-
-        def mock_get_sentence_at_offset(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
-            if offset is None:
-                offset = 0
-            return ("Test sentence", 0, 15)
-
-        def mock_get_next_sentence(_obj: MagicMock, _offset: int) -> tuple[str, int, int]:
-            return ("Next sentence", 0, 15)
-
-        test_context.patch_object(AXText, "get_sentence_at_offset", new=mock_get_sentence_at_offset)
-        test_context.patch_object(AXUtilitiesText, "get_next_sentence", new=mock_get_next_sentence)
-
-        result = list(AXUtilitiesText.iter_sentence(test_context.Mock(spec=Atspi.Accessible)))
-        assert result == [("Test sentence", 0, 15)]
-
-    def test_iter_sentence_skips_duplicate_when_offset_at_end(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Ensure iter_sentence doesn't yield the same sentence when starting at its end."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        # get_sentence_at_offset returns the same first sentence even at its end
-        test_context.patch_object(
-            AXText,
-            "get_sentence_at_offset",
-            new=lambda _obj, _offset: ("First sentence.", 0, 12),
-        )
-
-        # get_next_sentence advances to a distinct second sentence only once
-        def mock_get_next_sentence(_obj: MagicMock, offset: int) -> tuple[str, int, int]:
-            if offset == 0:
-                return ("Second sentence.", 12, 25)
-            return ("", 0, 0)
-
-        test_context.patch_object(AXUtilitiesText, "get_next_sentence", new=mock_get_next_sentence)
-
-        result = list(AXUtilitiesText.iter_sentence(test_context.Mock(spec=Atspi.Accessible), 12))
-        assert result == [("Second sentence.", 12, 25)]
-
     @pytest.mark.parametrize(
         "case",
         [

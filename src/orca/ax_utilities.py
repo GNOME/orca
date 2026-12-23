@@ -421,39 +421,6 @@ class AXUtilities:
         return None
 
     @staticmethod
-    def get_all_widgets(
-        obj: Atspi.Accessible,
-        *,
-        must_be_showing_and_visible: bool = True,
-        exclude_push_button: bool = False,
-    ) -> list[Atspi.Accessible]:
-        """Returns all the descendants of obj with a widget role"""
-
-        roles = list(AXUtilitiesRole.get_widget_roles())
-        if exclude_push_button and Atspi.Role.BUTTON in roles:
-            roles.remove(Atspi.Role.BUTTON)
-
-        result = None
-        if AXObject.supports_collection(obj):
-            if not must_be_showing_and_visible:
-                result = AXUtilitiesCollection.find_all_with_role(obj, roles)
-            else:
-                states = [Atspi.StateType.SHOWING, Atspi.StateType.VISIBLE]
-                result = AXUtilitiesCollection.find_all_with_role_and_all_states(obj, roles, states)
-
-            if not AXUtilities.COMPARE_COLLECTION_PERFORMANCE:
-                return result
-
-        def is_match(acc: Atspi.Accessible) -> bool:
-            if AXObject.get_role(acc) not in roles:
-                return False
-            if must_be_showing_and_visible:
-                return AXUtilitiesState.is_showing_and_visible(acc)
-            return True
-
-        return AXUtilitiesObject.find_all_descendants(obj, is_match)
-
-    @staticmethod
     def get_default_button(obj: Atspi.Accessible) -> Atspi.Accessible | None:
         """Returns the default button descendant of obj"""
 
@@ -1265,40 +1232,6 @@ class AXUtilities:
             AXUtilitiesRole.is_tree_or_tree_table,
             inclusive=inclusive,
         )
-
-    @staticmethod
-    def is_message_dialog(obj: Atspi.Accessible) -> bool:
-        """Returns True if obj is a dialog that should be treated as a message dialog"""
-
-        if not AXUtilitiesRole.is_dialog_or_alert(obj):
-            return False
-
-        if not AXObject.supports_collection(obj):
-            widgets = AXUtilities.get_all_widgets(obj, exclude_push_button=True)
-            return not widgets
-
-        tokens = ["AXUtilities:", obj]
-        result = True
-        if AXUtilitiesCollection.has_scroll_pane(obj):
-            tokens.append("is not a message dialog: has scroll pane")
-            result = False
-        elif AXUtilitiesCollection.has_split_pane(obj):
-            tokens.append("is not a message dialog: has split pane")
-            result = False
-        elif AXUtilitiesCollection.has_tree_or_tree_table(obj):
-            tokens.append("is not a message dialog: has tree or tree table")
-            result = False
-        elif AXUtilitiesCollection.has_combo_box_or_list_box(obj):
-            tokens.append("is not a message dialog: has combo box or list box")
-            result = False
-        elif AXUtilitiesCollection.has_editable_object(obj):
-            tokens.append("is not a message dialog: has editable object")
-            result = False
-        else:
-            tokens.append("is believed to be a message dialog")
-
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return result
 
     @staticmethod
     def is_redundant_object(obj1: Atspi.Accessible, obj2: Atspi.Accessible) -> bool:

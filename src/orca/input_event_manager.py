@@ -445,19 +445,6 @@ class InputEventManager:
 
         return False
 
-    def last_event_was_shortcut_for(self, obj: Atspi.Accessible) -> bool:
-        """Returns True if the last event is believed to be a shortcut key for obj."""
-
-        string = self._last_key_and_modifiers()[0]
-        if not string:
-            return False
-
-        rv = AXUtilities.has_matching_shortcut(obj, string)
-        if rv:
-            tokens = ["INPUT EVENT MANAGER: Last event was shortcut for", obj]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return rv
-
     def last_event_was_printable_key(self, *, unmodified: bool = False) -> bool:
         """Returns True if the last event is believed to be a printable key."""
 

@@ -184,7 +184,6 @@ class TestInputEventManager:
         ax_utilities_class.is_widget_controlled_by_line_navigation = test_context.Mock(
             return_value=False,
         )
-        ax_utilities_class.has_matching_shortcut = test_context.Mock(return_value=False)
         ax_utilities_class.is_table_header = test_context.Mock(return_value=False)
         ax_utilities_class.is_terminal = test_context.Mock(return_value=False)
         ax_utilities_mock.AXUtilities = ax_utilities_class
@@ -617,47 +616,6 @@ class TestInputEventManager:
         )
         result = input_event_manager._last_key_and_modifiers()
         assert result == (case["expected_key"], case["expected_modifiers"])
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "empty_key_string",
-                "key_string": "",
-                "has_shortcut": False,
-                "expected_result": False,
-            },
-            {
-                "id": "matching_shortcut",
-                "key_string": "f",
-                "has_shortcut": True,
-                "expected_result": True,
-            },
-            {
-                "id": "no_matching_shortcut",
-                "key_string": "f",
-                "has_shortcut": False,
-                "expected_result": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_last_event_was_shortcut_for(
-        self,
-        test_context: OrcaTestContext,
-        case: dict[str, Any],
-    ) -> None:
-        """Test InputEventManager.last_event_was_shortcut_for."""
-
-        input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
-        mock_obj = test_context.Mock()
-        input_event_manager._last_key_and_modifiers = test_context.Mock(
-            return_value=(case["key_string"], 0),
-        )
-        ax_utilities_class = essential_modules["orca.ax_utilities"].AXUtilities
-        ax_utilities_class.has_matching_shortcut.return_value = case["has_shortcut"]
-        result = input_event_manager.last_event_was_shortcut_for(mock_obj)
-        assert result == case["expected_result"]
 
     @pytest.mark.parametrize(
         "case",

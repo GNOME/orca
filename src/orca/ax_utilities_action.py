@@ -84,20 +84,6 @@ class AXUtilitiesAction:
         return AXAction.do_action(obj, index)
 
     @staticmethod
-    def has_matching_shortcut(obj: Atspi.Accessible, key: str) -> bool:
-        """Returns True if any action shortcut on obj matches key."""
-
-        if not key:
-            return False
-
-        n_actions = AXAction.get_n_actions(obj)
-        for i in range(n_actions):
-            shortcuts = AXAction.get_action_key_binding(obj, i, n_actions).split(";")
-            if any(s.endswith(key.upper()) for s in shortcuts):
-                return True
-        return False
-
-    @staticmethod
     def _get_first_action_keybinding(obj: Atspi.Accessible) -> str:
         """Returns the first non-empty action keybinding for obj."""
 
