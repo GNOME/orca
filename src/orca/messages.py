@@ -2703,6 +2703,9 @@ def table_size(n_rows: int, n_columns: int) -> str:
     # Translators: this represents the number of rows in a table.
     row_string = ngettext("table with %d row", "table with %d rows", n_rows) % n_rows
 
+    if n_columns == 0:
+        return row_string
+
     # Translators: this represents the number of columns in a table.
     col_string = ngettext("%d column", "%d columns", n_columns) % n_columns
 

@@ -89,3 +89,28 @@ def test_unknown_row_count(web_table_declared_size: BrowserSession) -> None:
         ["t", "leaving table.", size, "column header sorted", "Priority", "button"],
         [helpers.BrailleLine(1, "Priority button", "Priority button", "\x00" * 15)],
     )
+
+
+@pytest.mark.native_app
+def test_message_list(web_table_declared_size: BrowserSession) -> None:
+    """Tab to a list of messages and hear the number of rows."""
+
+    session = web_table_declared_size
+    helpers.reset_web_state(session)
+    for _ in range(2):
+        helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    assert helpers.capture(session) == (
+        [
+            "leaving table.",
+            "table with 16 rows",
+            "Inbox",
+            "List with 2 items",
+            "Project update",
+            "Focus mode",
+        ],
+        [
+            helpers.BrailleLine(1, "Project update", "Project update", "\x00" * 14),
+            helpers.BrailleLine(0, "Focus mode", "Focus mode", "\x00" * 10),
+        ],
+    )
