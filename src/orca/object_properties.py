@@ -622,8 +622,6 @@ STATE_INVALID_GRAMMAR_SPEECH = C_("error", "invalid grammar")
 # speech because braille displays have a limited size.
 STATE_INVALID_GRAMMAR_BRAILLE = C_("error", "grammar")
 
-# TODO: Look at why we're doing this as lists.
-
 CHECK_BOX_INDICATORS_SPEECH = [STATE_NOT_CHECKED, STATE_CHECKED, STATE_PARTIALLY_CHECKED]
 EXPANSION_INDICATORS_SPEECH = [STATE_COLLAPSED, STATE_EXPANDED]
 INVALID_INDICATORS_SPEECH = [

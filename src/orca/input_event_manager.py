@@ -43,6 +43,7 @@ from . import (
     debug,
     focus_manager,
     input_event,
+    keybindings,
     script_manager,
 )
 from .ax_utilities import AXUtilities
@@ -773,9 +774,7 @@ class InputEventManager:
         ):
             return False
 
-        # TODO: JD - 8 is the value of keybindings.MODIFIER_ORCA, but we need to
-        # avoid a circular import.
-        return not mods & 1 << 8
+        return not mods & 1 << keybindings.MODIFIER_ORCA
 
     def last_event_was_alt_modified(self) -> bool:
         """Returns True if the last event was alt-modified."""

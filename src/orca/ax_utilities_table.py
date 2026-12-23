@@ -511,7 +511,7 @@ class AXUtilitiesTable:
 
         cell = AXTable.get_cell_at(table, 0, column)
         attrs = AXObject.get_attributes_dict(cell)
-        return attrs.get("colindextext", attrs.get("coltext", str(column + 1)))
+        return attrs.get("colindextext", str(column + 1))
 
     @staticmethod
     def get_row_label(table: Atspi.Accessible, row: int) -> str:
@@ -519,7 +519,7 @@ class AXUtilitiesTable:
 
         cell = AXTable.get_cell_at(table, row, 0)
         attrs = AXObject.get_attributes_dict(cell)
-        return attrs.get("rowindextext", attrs.get("rowtext", str(row + 1)))
+        return attrs.get("rowindextext", str(row + 1))
 
     @staticmethod
     def get_label_for_cell_coordinates(cell: Atspi.Accessible) -> str:
@@ -528,10 +528,8 @@ class AXUtilitiesTable:
         attrs = AXObject.get_attributes_dict(cell)
         result = ""
 
-        # The attribute officially has the word "index" in it for clarity.
-        # TODO - JD: Google Sheets needs to start using the correct attribute name.
-        col_label = attrs.get("colindextext", attrs.get("coltext"))
-        row_label = attrs.get("rowindextext", attrs.get("rowtext"))
+        col_label = attrs.get("colindextext")
+        row_label = attrs.get("rowindextext")
         if col_label is not None and row_label is not None:
             result = f"{col_label}{row_label}"
 
@@ -545,8 +543,8 @@ class AXUtilitiesTable:
             return result
 
         attrs = AXObject.get_attributes_dict(row)
-        col_label = attrs.get("colindextext", attrs.get("coltext", col_label))
-        row_label = attrs.get("rowindextext", attrs.get("rowtext", row_label))
+        col_label = attrs.get("colindextext", col_label)
+        row_label = attrs.get("rowindextext", row_label)
         if col_label is not None and row_label is not None:
             result = f"{col_label}{row_label}"
 
