@@ -3931,8 +3931,16 @@ class SpeechGenerator(_Base):
         result = self._generate_default_prefix(obj)
         result += self._generate_accessible_label_and_name(obj)
         result += self._generate_accessible_role(obj)
-        result += self._generate_value(obj)
-        result += self._generate_value_as_percentage(obj)
+
+        value = AXValue.get_current_value_text(obj)
+        percent = None if self._only_speak_displayed_text() else AXValue.get_value_as_percent(obj)
+        if value and (percent is None or value != str(percent)):
+            result.append(value)
+            result.extend(self.voice(DEFAULT, obj=obj))
+        if percent is not None:
+            result.append(messages.percentage(percent))
+            result.extend(self.voice(SYSTEM, obj=obj))
+
         result += self._generate_state_sensitive(obj)
         result += self._generate_pause(obj)
         result += self._generate_keyboard_mnemonic(obj)

@@ -102,11 +102,17 @@ class AXValue:
 
         minimum = AXValue.get_minimum_value(obj)
         maximum = AXValue.get_maximum_value(obj)
-        if minimum == maximum:
+        if minimum >= maximum:
             return None
 
         value = AXValue.get_current_value(obj)
-        result = int(((value - minimum) / (maximum - minimum)) * 100)
+        if not minimum <= value <= maximum:
+            return None
+
+        if minimum == 0 and maximum == 100:
+            result = int(value)
+        else:
+            result = int(((value - minimum) / (maximum - minimum)) * 100)
         tokens = ["AXValue: Current value of", obj, "as percent is", result]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return result
