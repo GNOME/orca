@@ -127,7 +127,6 @@ orca_integration_tests = {
     'integration_tests/core/test_brlapi_routing.py',
     'integration_tests/core/test_browser_accessibility.py',
     'integration_tests/core/test_dbus_with_orca.py',
-    'integration_tests/core/test_flat_review_find.py',
     'integration_tests/core/test_gsettings.py',
     'integration_tests/core/test_inaccessible_app.py',
     'integration_tests/core/test_keyboard_layouts.py',
@@ -192,6 +191,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_braille.py',
     'integration_tests/gtk/test_gtk_entry_caret_navigation.py',
     'integration_tests/gtk/test_gtk_flat_review_text_view.py',
+    'integration_tests/gtk/test_gtk_flat_review_find.py',
     'integration_tests/gtk/test_gtk_flat_review_focus_tracking.py',
     'integration_tests/gtk/test_gtk_flat_review_window_change.py',
     'integration_tests/gtk/test_gtk_flat_review_move_commands.py',
@@ -506,6 +506,10 @@ foreach group, test_files : orca_integration_tests
       ]
         continue
       endif
+      test_suites = suites
+      if variant == 'gtk3' and test_name == 'test_gtk_mouse_presenter_commands'
+        test_suites += ['core']
+      endif
       is_gsettings = test_name == 'test_gsettings'
       test_timeout = test_timeouts.get(test_name, 120)
       test(
@@ -513,7 +517,7 @@ foreach group, test_files : orca_integration_tests
         is_gsettings ? python : integration_wrapper,
         args: is_gsettings ? ['-m', 'tests.integration_retry', files(test_file)] : [files(test_file)] + app_args,
         env: test_env,
-        suite: suites,
+        suite: test_suites,
         timeout: test_timeout,
         is_parallel: is_gsettings,
       )

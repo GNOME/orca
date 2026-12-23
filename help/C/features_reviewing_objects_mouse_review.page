@@ -23,6 +23,11 @@
     review, it is not limited to the active window.
   </p>
   <p>
+    On X11, mouse review requires AT-SPI to be built with libXRes support. Even with this
+    support, mouse review may not work in some applications or desktop environments. Display
+    scaling may also cause Orca to present the wrong object or nothing at all.
+  </p>
+  <p>
     Orca also provides pointer-routing and clicking commands. Mouse review, pointer routing, and
     simulated clicks may not work as expected, or at all, on Wayland. Accessible actions can
     still work when supported by the application or toolkit.

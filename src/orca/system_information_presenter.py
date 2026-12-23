@@ -334,7 +334,7 @@ class SystemInformationPresenter(Extension):
         *,
         notify_user: bool = True,
     ) -> bool:
-        """Presents the state of locked modifier keys. Requires AT-SPI 2.59.0 or later."""
+        """Presents the state of locked modifier keys."""
 
         tokens = [
             "SYSTEM INFORMATION PRESENTER: present_modifier_keys_state. Script:",

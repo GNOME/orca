@@ -26,11 +26,15 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
+from tests.integration_tests.apps import gtk
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
+
+# GTK 4.25 added the single-line state needed to review entry text (gtk#8507).
+_requires_entry_text = version_helpers.requires_gtk_version("4.0", 4, 25, when=gtk.is_gtk4())
 
 _FIRST = "Apple pie recipe $l"
 _SECOND = "Banana bread recipe $l"
@@ -72,6 +76,7 @@ def _close_dialog_and_check_entry(session: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@_requires_entry_text
 def test_find_wrap_around(gtk_two_entries: NativeAppSession) -> None:
     """Find Next and Find Previous announce wrapping and present each match."""
 
@@ -101,6 +106,7 @@ def test_find_wrap_around(gtk_two_entries: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@_requires_entry_text
 @pytest.mark.parametrize(
     "option, query, word, cursor",
     [
@@ -129,6 +135,7 @@ def test_find_before_caret(
 
 
 @pytest.mark.native_app
+@_requires_entry_text
 def test_find_phrase(gtk_two_entries: NativeAppSession) -> None:
     """Searching forward for a phrase presents its first word."""
 
@@ -140,6 +147,7 @@ def test_find_phrase(gtk_two_entries: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@_requires_entry_text
 @pytest.mark.parametrize(
     "option, query",
     [
@@ -176,6 +184,7 @@ def test_find_previous_without_query(gtk_two_entries: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@_requires_entry_text
 @pytest.mark.parametrize(
     "query, word, cursor, line",
     [
@@ -210,6 +219,7 @@ def test_new_search_from_top(
 
 
 @pytest.mark.native_app
+@_requires_entry_text
 def test_show_contents_after_find_next(gtk_two_entries: NativeAppSession) -> None:
     """Show Flat Review Contents opens at the character under review in the second match."""
 

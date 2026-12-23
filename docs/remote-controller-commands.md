@@ -306,11 +306,11 @@ These commands are available directly on the main service object at `/org/gnome/
 - **`LeftClickItem`:** Performs a left mouse button click on the current item.
 - **`RightClickItem`:** Performs a right mouse button click on the current item.
 - **`RoutePointerToItem`:** Moves the mouse pointer to the current item.
-- **`ToggleMouseReview`:** Toggle mouse reviewing on or off (requires Wnck).
+- **`ToggleMouseReview`:** Toggle mouse reviewing on or off.
 
 #### Properties
 
-- **`IsEnabled`** (`b`, read/write): Whether mouse review is enabled (requires Wnck).
+- **`IsEnabled`** (`b`, read/write): Whether mouse review is enabled.
 - **`PresentTooltips`** (`b`, read/write): Whether tooltips displayed due to mouse hover are spoken (requires X11).
 
 ---
@@ -686,7 +686,7 @@ These commands are available directly on the main service object at `/org/gnome/
 - **`PresentBatteryStatus`:** Presents the battery status.
 - **`PresentCpuAndMemoryUsage`:** Presents the cpu and memory usage.
 - **`PresentDate`:** Presents the current date.
-- **`PresentModifierKeysState`:** Presents the state of locked modifier keys. Requires AT-SPI 2.59.0 or later.
+- **`PresentModifierKeysState`:** Presents the state of locked modifier keys.
 - **`PresentTime`:** Presents the current time.
 
 #### Properties

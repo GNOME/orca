@@ -116,9 +116,6 @@ class TestAXDocument:
     @pytest.mark.parametrize(
         "atspi_version,getter_is_safe",
         [
-            pytest.param((2, 58, 8), False, id="gnome-49-before-fix"),
-            pytest.param((2, 58, 9), True, id="gnome-49-with-fix"),
-            pytest.param((2, 59, 2), False, id="gnome-50-development-before-fix"),
             pytest.param((2, 60, 6), False, id="gnome-50-before-fix"),
             pytest.param((2, 60, 7), True, id="gnome-50-with-fix"),
             pytest.param((2, 61, 1), False, id="gnome-51-development-before-fix"),

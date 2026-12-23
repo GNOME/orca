@@ -28,12 +28,12 @@ from typing import TYPE_CHECKING
 
 import gi
 import pytest
-from Xlib import display  # type: ignore[import-untyped]
+from Xlib import X, display  # type: ignore[import-untyped]
 
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from tests.integration_tests import helpers, version_helpers
+from tests.integration_tests import helpers
 from tests.integration_tests.apps import gtk
 
 if TYPE_CHECKING:
@@ -42,20 +42,27 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 
-pytestmark = [
-    pytest.mark.native_app,
-    version_helpers.requires_version("AT-SPI", version_helpers.atspi_version(), 2, 60),
-]
+pytestmark = pytest.mark.native_app
 
 
-@pytest.fixture
-def mouse_review_key(gtk_buttons: NativeAppSession) -> Iterator[str]:
-    """Binds the mouse review command if pointer monitoring is available."""
+@pytest.fixture(scope="module", autouse=True)
+def require_pointer_monitoring() -> None:
+    """Skips the mouse review tests if AT-SPI cannot monitor the pointer on X11."""
 
     device = Atspi.Device.new_full("org.gnome.Orca.Tests")
     monitor = Atspi.DeviceCapability.POINTER_MONITOR
     if not device.set_capabilities(device.get_capabilities() | monitor) & monitor:
-        pytest.skip("AT-SPI was built without X11 pointer monitoring support")
+        reason = (
+            "Mouse review is unavailable on X11 because AT-SPI could not enable pointer "
+            "monitoring. Check that at-spi2-core was built with libXRes support."
+        )
+        # Meson runs one test file per process and treats exit status 77 as a skip.
+        pytest.exit(reason, returncode=77)
+
+
+@pytest.fixture
+def mouse_review_key(gtk_buttons: NativeAppSession) -> Iterator[str]:
+    """Binds the mouse review command."""
 
     session = gtk_buttons
     key, modifiers = session.orca.available_keybindings()[0]
@@ -76,7 +83,22 @@ def test_toggle_mouse_review(gtk_buttons: NativeAppSession, mouse_review_key: st
 
 
 @pytest.mark.skipif(gtk.is_gtk4(), reason="GTK4 reports that the pointer is outside the window")
-def test_review_buttons(gtk_buttons: NativeAppSession, mouse_review_key: str) -> None:
+@pytest.mark.parametrize(
+    "framed",
+    [
+        pytest.param(False, id="unframed"),
+        pytest.param(
+            True,
+            id="framed",
+            marks=pytest.mark.xfail(
+                reason="AT-SPI reports the owner of the X11 frame instead of the application.",
+                strict=True,
+                raises=AssertionError,
+            ),
+        ),
+    ],
+)
+def test_review_buttons(gtk_buttons: NativeAppSession, mouse_review_key: str, framed: bool) -> None:
     """Moving the mouse between buttons presents each button only while mouse review is on."""
 
     xvfb = os.environ.get("ORCA_TEST_XVFB_DISPLAY")
@@ -88,7 +110,17 @@ def test_review_buttons(gtk_buttons: NativeAppSession, mouse_review_key: str) ->
     with closing(display.Display()) as connection:
         window = connection.get_input_focus().focus
         # AT-SPI ignores pointer movement in windows at the screen origin.
-        window.configure(x=100, y=100)
+        if framed:
+            # Put the application inside another client's window as an X11 window manager would.
+            root = connection.screen().root
+            frame = root.create_window(100, 100, 320, 280, 0, X.CopyFromParent)
+            frame.map()
+            # Return the application window to the root when this connection closes.
+            window.change_save_set(X.SetModeInsert)
+            window.reparent(frame, 10, 30)
+            window.set_input_focus(X.RevertToParent, X.CurrentTime)
+        else:
+            window.configure(x=100, y=100)
         connection.sync()
         session.orca.press_bound_key(mouse_review_key)
         session.reader.drain()

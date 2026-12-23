@@ -43,11 +43,9 @@ LONG_PARAGRAPH = (
 
 _ATSPI_VERSION = version_helpers.atspi_version()
 # Chromium's document-selection bugs are exposed with AT-SPI 2.61.2 and the
-# 2.60.7/2.58.9 backports, where Orca enables the document-selection API.
-USES_DOCUMENT_SELECTION = (
-    version_helpers.version_at_least(_ATSPI_VERSION, 2, 61, 2)
-    or (_ATSPI_VERSION[:2] == (2, 60) and _ATSPI_VERSION[2] >= 7)
-    or (_ATSPI_VERSION[:2] == (2, 58) and _ATSPI_VERSION[2] >= 9)
+# 2.60.7 backport, where Orca enables the document-selection API.
+USES_DOCUMENT_SELECTION = version_helpers.version_at_least(_ATSPI_VERSION, 2, 61, 2) or (
+    _ATSPI_VERSION[:2] == (2, 60) and _ATSPI_VERSION[2] >= 7
 )
 
 

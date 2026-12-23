@@ -45,10 +45,8 @@ class AXDocument:
             return False, []
 
         atspi_version = Atspi.get_version()  # pylint: disable=no-value-for-parameter
-        getter_is_safe = (
-            atspi_version >= (2, 61, 2)
-            or (atspi_version[:2] == (2, 60) and atspi_version[2] >= 7)
-            or (atspi_version[:2] == (2, 58) and atspi_version[2] >= 9)
+        getter_is_safe = atspi_version >= (2, 61, 2) or (
+            atspi_version[:2] == (2, 60) and atspi_version[2] >= 7
         )
         if getter_is_safe:
             try:

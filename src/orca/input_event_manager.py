@@ -64,7 +64,6 @@ class InputEventManager:
         ax_device_manager.get_manager().start_key_watcher(
             self._on_key_pressed,
             self._on_key_released,
-            self.process_keyboard_event,
         )
 
     def stop_key_watcher(self) -> None:
@@ -118,8 +117,8 @@ class InputEventManager:
         modifiers: int,
         text: str,
     ) -> None:
-        self.process_keyboard_event(
-            _device, pressed=True, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
+        self._process_keyboard_event(
+            pressed=True, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
         )
 
     def _on_key_released(
@@ -130,26 +129,25 @@ class InputEventManager:
         modifiers: int,
         text: str,
     ) -> None:
-        self.process_keyboard_event(
-            _device, pressed=False, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
+        self._process_keyboard_event(
+            pressed=False, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
         )
 
-    # orca-rules: keyword-only-parameters - AT-SPI calls this method positionally.
-    def process_keyboard_event(
+    def _process_keyboard_event(
         self,
-        _device: Atspi.Device,
+        *,
         pressed: bool,
         keycode: int,
         keysym: int,
         modifiers: int,
         text: str,
-    ) -> bool:
+    ) -> None:
         """Processes this Atspi keyboard event."""
 
         if self._paused:
             msg = "INPUT EVENT MANAGER: Keyboard event processing is paused."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         event = input_event.KeyboardEvent(
             pressed=pressed, keycode=keycode, keysym=keysym, modifiers=modifiers, text=text
@@ -157,7 +155,7 @@ class InputEventManager:
         if event in [self._last_input_event, self._last_non_modifier_key_event]:
             msg = "INPUT EVENT MANAGER: Received duplicate event."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         manager = focus_manager.get_manager()
         if pressed:
@@ -203,7 +201,6 @@ class InputEventManager:
             self._previous_non_modifier_key_event = self._last_non_modifier_key_event
             self._last_non_modifier_key_event = event
         self._last_input_event = event
-        return True
 
     def _determine_keyboard_event_click_count(self, event: input_event.KeyboardEvent) -> int:
         """Determines the click count of event."""

@@ -151,7 +151,7 @@ integration-tests-toolkits:
       PY
     - python3 -c 'from PyQt5.QtCore import qVersion; print("Qt5", qVersion())'
     - python3 -c 'from PySide6.QtCore import qVersion; print("Qt6", qVersion())'
-    - meson test -C "${MESON_BUILD_DIR}" --suite gtk --suite qt --num-processes 1 --timeout-multiplier 2 --print-errorlogs
+    - meson test -C "${MESON_BUILD_DIR}" --suite gtk --suite qt --no-suite core --num-processes 1 --timeout-multiplier 2 --print-errorlogs
 
 integration-tests-base:
   extends: .integration-tests

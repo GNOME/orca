@@ -13,9 +13,26 @@ if not python3.language_version().version_compare(f'>= @python_minimum_version@'
   error(f'Python @python_minimum_version@ or newer is required.')
 endif
 
-# Hard dependencies (checked via pkg-config)
-dependency('atspi-2', version: '>= 2.58.6')
-dependency('atk-bridge-2.0', version: '>= 2.58.6')
+# Check versions without requiring development files for AT-SPI's private dependencies.
+pkg_config = find_program('pkg-config', 'pkgconf')
+pkg_config_env = environment({'PKG_CONFIG_PATH': get_option('pkg_config_path')})
+if meson.has_external_property('pkg_config_libdir')
+  pkg_config_env.set('PKG_CONFIG_LIBDIR', meson.get_external_property('pkg_config_libdir'))
+endif
+if meson.has_external_property('sys_root')
+  pkg_config_env.set('PKG_CONFIG_SYSROOT_DIR', meson.get_external_property('sys_root'))
+endif
+
+foreach package : ['atspi-2', 'atk-bridge-2.0']
+  result = run_command(pkg_config, '--modversion', package, env: pkg_config_env, check: false)
+  if result.returncode() != 0
+    error(f'Could not determine the version of @package@. ' + result.stderr().strip())
+  endif
+  version = result.stdout().strip()
+  if not version.version_compare('>= 2.60.0')
+    error(f'@package@ 2.60.0 or newer is required (found @version@).')
+  endif
+endforeach
 dependency('pygobject-3.0', version: '>= 3.18')
 
 # Verify the AT-SPI Python overrides are installed. See at-spi2-core#172.
@@ -63,7 +80,6 @@ optional_modules = {
   'brlapi': 'braille output',
   'louis': 'contracted braille',
   'psutil': 'system information commands',
-  'gi.repository.Wnck': 'mouse review',
 }
 
 summary = {}
@@ -75,6 +91,16 @@ foreach module, description : optional_modules
     summary += {description: f'no (missing @module@)'}
   endif
 endforeach
+
+# Query AT-SPI's build dependencies without requiring libXRes on the build host.
+requires = run_command(
+  pkg_config, '--print-requires-private', 'atspi-2', env: pkg_config_env, check: false
+)
+xres = 'unknown'
+if requires.returncode() == 0
+  xres = 'xres' in requires.stdout().split() ? 'yes' : 'no'
+endif
+summary += {'AT-SPI built with libXRes (X11 mouse review)': xres}
 
 # MathCAT support for presentation of math in speech and braille
 mathcat_rules_dir = ''

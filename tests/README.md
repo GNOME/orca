@@ -93,6 +93,15 @@ application exists, Orca cannot provide access to it. For this reason, the `core
 suite's browser smoke tests include coverage for the browser being launched without
 the variables set in the environment to help identify this need.
 
+Meson skips the BrlAPI routing test if the Python bindings for BrlAPI are
+missing. The test simulates a braille display and does not require BRLTTY
+to be running.
+
+The `core` suite also checks mouse review on X11. If AT-SPI cannot enable pointer
+monitoring, Meson reports the mouse review test as skipped. Check that
+at-spi2-core was built with libXRes support. Use
+`meson test -C _build --suite core --verbose` to see the reason for the skip.
+
 The other integration-test suites are mainly intended for maintainer use for the
 purpose of preventing regressions in Orca. At the present time, the current stable
 versions of Fedora and openSUSE are officially supported. This is because the

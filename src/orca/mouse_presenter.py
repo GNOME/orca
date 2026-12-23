@@ -30,7 +30,6 @@
 from __future__ import annotations
 
 import math
-import os
 import time
 from collections import deque
 from typing import TYPE_CHECKING
@@ -40,19 +39,11 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
-try:
-    if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
-        gi.require_version("Wnck", "3.0")
-        from gi.repository import Wnck  # pylint: disable=no-name-in-module
-except Exception:  # noqa: S110 - Wnck is optional; unavailable on Wayland
-    pass
-
 from . import (
     ax_device_manager,
     ax_event_synthesizer,
     dbus_service,
     debug,
-    event_manager,
     flat_review_presenter,
     focus_manager,
     gsettings_registry,
@@ -407,33 +398,9 @@ class MousePresenter(Extension):
     def __init__(self) -> None:
         self._active: bool = False
         self._current_mouse_over: _ItemContext = _ItemContext()
-        self._workspace = None
-        self._windows: list[Wnck.Window] = []
-        self._all_windows: list[Wnck.Window] = []
-        self._handler_ids: dict[int, Wnck.Screen] = {}
-        self._event_queue: deque[Atspi.Event | tuple[Atspi.Accessible, int, int]] = deque()
+        self._event_queue: deque[tuple[Atspi.Accessible, int, int]] = deque()
         self._mouse_review_capable: bool = False
-        self._use_atspi: bool = False
-
-        atspi_version = Atspi.get_version()  # pylint: disable=no-value-for-parameter
-        if (
-            atspi_version[0] > 2
-            or atspi_version[1] >= 60
-            or (atspi_version[0] == 2 and atspi_version[1] == 59 and atspi_version[2] >= 90)
-        ):
-            self._use_atspi = True
-
         super().__init__()
-
-    def _report_mouse_review_unavailable(self) -> None:
-        """Reports that mouse review cannot be supported by the current backend."""
-
-        if self._use_atspi:
-            msg = "MOUSE REVIEW ERROR: Not supported by AT-SPI device"
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        else:
-            msg = "MOUSE REVIEW ERROR: Wnck or at-spi2-core >= 2.60 required"
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
     def _ensure_mouse_review_capable(self) -> bool:
         """Returns True if mouse review support is available, enabling it lazily."""
@@ -442,17 +409,15 @@ class MousePresenter(Extension):
             return True
 
         try:
-            if self._use_atspi:
-                manager = ax_device_manager.get_manager()
-                manager.activate()
-                self._mouse_review_capable = manager.enable_pointer_monitoring()
-            else:
-                self._mouse_review_capable = Wnck.Screen.get_default() is not None  # pylint: disable=no-value-for-parameter
+            manager = ax_device_manager.get_manager()
+            manager.activate()
+            self._mouse_review_capable = manager.enable_pointer_monitoring()
         except Exception:
             debug.print_exception(debug.LEVEL_WARNING)
 
         if not self._mouse_review_capable:
-            self._report_mouse_review_unavailable()
+            msg = "MOUSE REVIEW ERROR: Not supported by AT-SPI device"
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return self._mouse_review_capable
 
     def _get_commands(self) -> list[Command]:
@@ -499,48 +464,13 @@ class MousePresenter(Extension):
             frame = script.utilities.top_level_object(obj)
         self._current_mouse_over = _ItemContext(obj=obj, frame=frame, script=script)
 
-        if self._use_atspi:
-            ax_device_manager.get_manager().start_pointer_watcher(self._on_pointer_moved)
-        else:
-            event_manager.get_manager().register_event_observer("mouse:abs", self._listener)
-            screen = Wnck.Screen.get_default()  # pylint: disable=no-value-for-parameter
-            if screen is None:
-                self._active = False
-                return
-
-            # On first startup windows and workspace are likely to be None,
-            # but the signals we connect to will get emitted when proper values
-            # become available;  but in case we got disabled and re-enabled we
-            # have to get the initial values manually.
-            stacked = screen.get_windows_stacked()
-            if stacked:
-                stacked.reverse()
-                self._all_windows = stacked
-            self._workspace = screen.get_active_workspace()
-            if self._workspace:
-                self._update_workspace_windows()
-
-            i = screen.connect("window-stacking-changed", self._on_stacking_changed)
-            self._handler_ids[i] = screen
-            i = screen.connect("active-workspace-changed", self._on_workspace_changed)
-            self._handler_ids[i] = screen
-
+        ax_device_manager.get_manager().start_pointer_watcher(self._on_pointer_moved)
         self._active = True
 
     def deactivate(self) -> None:
         """Deactivates mouse review."""
 
-        if self._use_atspi:
-            ax_device_manager.get_manager().stop_pointer_watcher()
-        else:
-            event_manager.get_manager().deregister_event_observer(self._listener)
-
-            for key, value in self._handler_ids.items():
-                value.disconnect(key)
-            self._handler_ids = {}
-            self._workspace = None
-            self._windows = []
-            self._all_windows = []
+        ax_device_manager.get_manager().stop_pointer_watcher()
         self._event_queue.clear()
         self._active = False
 
@@ -597,13 +527,13 @@ class MousePresenter(Extension):
     )
     @dbus_service.getter
     def get_is_enabled(self) -> bool:
-        """Returns whether mouse review is enabled (requires Wnck)."""
+        """Returns whether mouse review is enabled."""
 
         return self._get_setting(MouseSettings.KEY_ENABLED, default=False)
 
     @dbus_service.setter
     def set_is_enabled(self, value: bool) -> bool:
-        """Sets whether mouse review is enabled (requires Wnck)."""
+        """Sets whether mouse review is enabled."""
 
         if value and not self._ensure_mouse_review_capable():
             return False
@@ -746,7 +676,7 @@ class MousePresenter(Extension):
         *,
         notify_user: bool = True,
     ) -> bool:
-        """Toggle mouse reviewing on or off (requires Wnck)."""
+        """Toggle mouse reviewing on or off."""
 
         tokens = [
             "MOUSE REVIEW: ToggleMouseReview. Script:",
@@ -771,74 +701,6 @@ class MousePresenter(Extension):
 
         return True
 
-    def _update_workspace_windows(self) -> None:
-        self._windows = [w for w in self._all_windows if w.is_on_workspace(self._workspace)]
-
-    def _on_stacking_changed(self, screen: Wnck.Screen) -> None:
-        """Callback for Wnck's window-stacking-changed signal."""
-
-        stacked = screen.get_windows_stacked()
-        stacked.reverse()
-        self._all_windows = stacked
-        if self._workspace:
-            self._update_workspace_windows()
-
-    def _on_workspace_changed(
-        self, screen: Wnck.Screen, _prev_ws: Wnck.Workspace | None = None
-    ) -> None:
-        """Callback for Wnck's active-workspace-changed signal."""
-
-        self._workspace = screen.get_active_workspace()
-        self._update_workspace_windows()
-
-    def _accessible_window_at_point_deprecated(
-        self, point_x: int, point_y: int
-    ) -> tuple[Atspi.Accessible | None, int, int]:
-        """Returns the accessible window and window based coordinates for the screen coordinates."""
-
-        window = None
-        for w in self._windows:
-            if w.is_minimized():
-                continue
-
-            x, y, width, height = w.get_client_window_geometry()
-            if x <= point_x <= x + width and y <= point_y <= y + height:
-                window = w
-                break
-
-        if not window:
-            return None, -1, -1
-
-        window_app = window.get_application()
-        app = AXUtilities.get_application_with_pid(window_app.get_pid()) if window_app else None
-        if not app:
-            return None, -1, -1
-
-        # Adjust the pointer screen coordinates to be relative to the window. This is
-        # needed because we won't be able to get the screen coordinates in Wayland.
-        relative_x = point_x - x
-        relative_y = point_y - y
-
-        candidates = list(
-            AXObject.iter_children(
-                app,
-                lambda x: AXComponent.object_contains_point(x, relative_x, relative_y),
-            ),
-        )
-        if len(candidates) == 1:
-            return candidates[0], relative_x, relative_y
-
-        name = window.get_name()
-        matches = [o for o in candidates if AXObject.get_name(o) == name]
-        if len(matches) == 1:
-            return matches[0], relative_x, relative_y
-
-        matches = [o for o in matches if AXUtilities.is_active(o)]
-        if len(matches) == 1:
-            return matches[0], relative_x, relative_y
-
-        return None, -1, -1
-
     def _accessible_window_at_point(
         self, app: Atspi.Accessible, point_x: int, point_y: int
     ) -> tuple[Atspi.Accessible | None, int, int]:
@@ -862,25 +724,14 @@ class MousePresenter(Extension):
 
         return None, -1, -1
 
-    def _on_mouse_moved_deprecated(self, event: Atspi.Event) -> None:
-        """Callback for mouse:abs events."""
-
-        point_x, point_y = event.detail1, event.detail2
-        window, window_x, window_y = self._accessible_window_at_point_deprecated(point_x, point_y)
-        self._mouse_moved_common(window, window_x, window_y)
-
     def _on_mouse_moved(self, obj: Atspi.Accessible, point_x: int, point_y: int) -> None:
         """Callback for pointer-moved events."""
 
         if AXObject.get_role(obj) == Atspi.Role.APPLICATION:
             window, window_x, window_y = self._accessible_window_at_point(obj, point_x, point_y)
-            self._mouse_moved_common(window, window_x, window_y)
         else:
-            self._mouse_moved_common(obj, point_x, point_y)
+            window, window_x, window_y = obj, point_x, point_y
 
-    def _mouse_moved_common(
-        self, window: Atspi.Accessible | None, window_x: int, window_y: int
-    ) -> None:
         tokens = ["MOUSE REVIEW: Window at (", window_x, ",", window_y, ") is", window]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if not window:
@@ -941,45 +792,13 @@ class MousePresenter(Extension):
         if new.present(self._current_mouse_over):
             self._current_mouse_over = new
 
-    def _process_event_deprecated(self) -> None:
-        if not self._event_queue:
-            return
-
-        event = self._event_queue.popleft()
-        if self._event_queue or isinstance(event, tuple):
-            return
-
-        start_time = time.monotonic()
-        tokens = ["\nvvvvv PROCESS OBJECT EVENT", event.type, "vvvvv"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
-
-        self._on_mouse_moved_deprecated(event)
-
-        tokens = [
-            "TOTAL PROCESSING TIME:",
-            round(time.monotonic() - start_time, 4),
-            "\n^^^^^ PROCESS OBJECT EVENT",
-            event.type,
-            "^^^^^\n",
-        ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
-
-    def _listener(self, event: Atspi.Event) -> None:
-        """Generic listener for events of interest."""
-
-        if event.type.startswith("mouse:abs"):
-            self._event_queue.append(event)
-            GLib.timeout_add(50, self._process_event_deprecated)
-
     def _process_event(self) -> None:
         if not self._event_queue:
             return
 
-        event = self._event_queue.popleft()
-        if self._event_queue or not isinstance(event, tuple):
+        obj, x, y = self._event_queue.popleft()
+        if self._event_queue:
             return
-
-        obj, x, y = event
 
         start_time = time.monotonic()
         tokens: list[str | float] = ["\nvvvvv PROCESS POINTER-MOVED EVENT", "vvvvv"]

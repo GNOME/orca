@@ -192,7 +192,6 @@ class TestInputEventManager:
         gi_repo_mock = essential_modules["gi.repository"]
 
         atspi_mock = test_context.Mock()
-        atspi_mock.get_version = test_context.Mock(return_value=(2, 56, 0))
         atspi_mock.Device = test_context.Mock()
         atspi_mock.Device.new_full = test_context.Mock()
         atspi_mock.Device.new = test_context.Mock()
@@ -285,20 +284,6 @@ class TestInputEventManager:
 
         assert input_event_manager.get_last_input_event() is input_event_manager._last_input_event
 
-    def test_start_key_watcher(self, test_context: OrcaTestContext) -> None:
-        """Test InputEventManager.start_key_watcher."""
-
-        input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
-        ax_device_mgr = essential_modules["ax_device_manager"]
-
-        input_event_manager.start_key_watcher()
-
-        ax_device_mgr.get_manager.return_value.start_key_watcher.assert_called_once_with(
-            input_event_manager._on_key_pressed,
-            input_event_manager._on_key_released,
-            input_event_manager.process_keyboard_event,
-        )
-
     def test_stop_key_watcher(self, test_context: OrcaTestContext) -> None:
         """Test InputEventManager.stop_key_watcher."""
 
@@ -334,107 +319,15 @@ class TestInputEventManager:
         )
         input_event_manager._last_input_event.set_click_count.assert_called_once_with(2)
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "key_press_active_window",
-                "pressed": True,
-                "keycode": 65,
-                "keysym": 97,
-                "modifiers": 0,
-                "text": "a",
-                "window_can_be_active": True,
-                "new_window_found": None,
-            },
-            {
-                "id": "key_press_inactive_window_with_alternative",
-                "pressed": True,
-                "keycode": 65,
-                "keysym": 97,
-                "modifiers": 0,
-                "text": "a",
-                "window_can_be_active": False,
-                "new_window_found": "mock_window",
-            },
-            {
-                "id": "key_press_inactive_window_no_alternative",
-                "pressed": True,
-                "keycode": 65,
-                "keysym": 97,
-                "modifiers": 0,
-                "text": "a",
-                "window_can_be_active": False,
-                "new_window_found": None,
-            },
-            {
-                "id": "key_release",
-                "pressed": False,
-                "keycode": 65,
-                "keysym": 97,
-                "modifiers": 0,
-                "text": "a",
-                "window_can_be_active": True,
-                "new_window_found": None,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_process_keyboard_event(
-        self, test_context: OrcaTestContext, case: dict[str, Any]
-    ) -> None:
-        """Test InputEventManager.process_keyboard_event."""
-
-        input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
-        new_window_found = case["new_window_found"]
-        if new_window_found == "mock_window":
-            new_window_found = test_context.Mock()
-        mock_device = test_context.Mock()
-        mock_window = test_context.Mock()
-        mock_focus = test_context.Mock()
-        mock_script = test_context.Mock()
-        mock_focus_manager = essential_modules["orca.focus_manager"]
-        mock_focus_manager.get_active_window.return_value = mock_window
-        mock_focus_manager.get_locus_of_focus.return_value = mock_focus
-        mock_script_manager = essential_modules["orca.script_manager"]
-        mock_script_manager.get_active_script.return_value = mock_script
-        essential_modules["ax_utilities_class"].can_be_active_window.return_value = case[
-            "window_can_be_active"
-        ]
-        essential_modules["ax_utilities_class"].find_active_window.return_value = new_window_found
-        input_event_manager._determine_keyboard_event_click_count = test_context.Mock(
-            return_value=1,
-        )
-        result = input_event_manager.process_keyboard_event(
-            mock_device,
-            case["pressed"],
-            case["keycode"],
-            case["keysym"],
-            case["modifiers"],
-            case["text"],
-        )
-        assert result is True
-        assert isinstance(
-            input_event_manager._last_input_event,
-            essential_modules["orca.input_event"].KeyboardEvent,
-        )
-        input_event_manager._last_input_event.process.assert_called_once()
-
     def test_process_keyboard_event_duplicate(self, test_context: OrcaTestContext) -> None:
-        """Test InputEventManager.process_keyboard_event with duplicate event."""
+        """A duplicate key press leaves the original event in place."""
 
-        input_event_manager, essential_modules = self._setup_input_event_manager(test_context)
-        mock_device = test_context.Mock()
-        keyboard_event_instance = essential_modules["orca.input_event"].KeyboardEvent(
-            True,
-            65,
-            97,
-            0,
-            "a",
-        )
-        input_event_manager._last_input_event = keyboard_event_instance
-        result = input_event_manager.process_keyboard_event(mock_device, True, 65, 97, 0, "a")
-        assert result is False
+        manager, _ = self._setup_input_event_manager(test_context)
+        manager._on_key_pressed(None, 65, 97, 0, "a")
+        original = manager._last_input_event
+        assert original is not None
+        manager._on_key_pressed(None, 65, 97, 0, "a")
+        assert manager._last_input_event is original
 
     @pytest.mark.parametrize(
         "case",
@@ -635,9 +528,9 @@ class TestInputEventManager:
         """Releasing Shift before a letter still identifies the original command."""
 
         manager, _ = self._setup_input_event_manager(test_context)
-        manager.process_keyboard_event(None, True, 38, 65, 1, "A")
+        manager._on_key_pressed(None, 38, 65, 1, "A")
         press = manager._last_input_event
-        manager.process_keyboard_event(None, False, 38, 97, 0, "a")
+        manager._on_key_released(None, 38, 97, 0, "a")
 
         assert manager.is_release_for(manager._last_input_event, press, ignore_modifiers=True)
         assert manager.last_event_equals_or_is_release_for_event(press)
@@ -647,12 +540,12 @@ class TestInputEventManager:
         """A plain Down release belongs to the new press, not an earlier Alt+Shift+Down."""
 
         manager, _ = self._setup_input_event_manager(test_context)
-        manager.process_keyboard_event(None, True, 116, 65364, 9, "Down")
+        manager._on_key_pressed(None, 116, 65364, 9, "Down")
         older = manager._last_input_event
-        manager.process_keyboard_event(None, False, 116, 65364, 0, "Down")
-        manager.process_keyboard_event(None, True, 116, 65364, 0, "Down")
+        manager._on_key_released(None, 116, 65364, 0, "Down")
+        manager._on_key_pressed(None, 116, 65364, 0, "Down")
         newer = manager._last_input_event
-        manager.process_keyboard_event(None, False, 116, 65364, 0, "Down")
+        manager._on_key_released(None, 116, 65364, 0, "Down")
 
         assert not manager.last_event_equals_or_is_release_for_event(older)
         assert manager.last_event_equals_or_is_release_for_event(newer)
@@ -661,9 +554,9 @@ class TestInputEventManager:
         """A late V release after a mouse click does not restore the paste command."""
 
         manager, _ = self._setup_input_event_manager(test_context)
-        manager.process_keyboard_event(None, True, 55, 118, 4, "v")
+        manager._on_key_pressed(None, 55, 118, 4, "v")
         manager.process_mouse_button_event(test_context.Mock())
-        manager.process_keyboard_event(None, False, 55, 118, 0, "v")
+        manager._on_key_released(None, 55, 118, 0, "v")
 
         from orca.input_event import KeyboardEvent
 
@@ -1193,9 +1086,9 @@ class TestInputEventManager:
         manager, modules = self._setup_input_event_manager(test_context)
         modifiers = modules["atspi"].ModifierType
         ctrl_shift = (1 << modifiers.CONTROL) | (1 << modifiers.SHIFT)
-        manager.process_keyboard_event(None, True, 29, ord("Y"), ctrl_shift, "Y")
+        manager._on_key_pressed(None, 29, ord("Y"), ctrl_shift, "Y")
         assert not manager.last_event_was_redo()
-        manager.process_keyboard_event(None, True, 38, ord("A"), ctrl_shift, "A")
+        manager._on_key_pressed(None, 38, ord("A"), ctrl_shift, "A")
         assert not manager.last_event_was_select_all()
 
     @pytest.mark.parametrize(

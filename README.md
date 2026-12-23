@@ -31,7 +31,8 @@ Orca has the following dependencies:
 * Python 3: Python platform
 * pygobject-3.0: Python bindings for the GObject library
 * gtk+-3.0: GTK+ toolkit
-* at-spi2-core 2.58.6 or newer, built with Python support
+* at-spi2-core 2.60.0 or newer, built with Python support.
+  Mouse review on X11 requires at-spi2-core to be built with libXRes support.
 * gpaste: Clipboard manager for non-KDE Wayland sessions (optional).
   This is needed for Orca's commands which copy or append items to the clipboard.
   In KDE sessions, Orca attempts to use Klipper.
@@ -50,7 +51,6 @@ Orca has the following dependencies:
 * cargo: Used to build MathCAT (<https://daisy.github.io/MathCAT/>) for MathML support.
   MathCAT is built by default, so cargo is required unless you opt out by
   passing `-Dmathcat=false` to `meson setup`.
-* libwnck3: Used for mouse review in X11 (optional, deprecated)
 
 You are strongly encouraged to also have the latest stable versions
 of AT-SPI2 and ATK for the GNOME 51.x release.

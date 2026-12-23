@@ -36,9 +36,13 @@ from tests.integration_tests.apps import gtk3_text_view
 from tests.integration_tests.harness import keyboard, sandbox
 from tests.integration_tests.orca_fixtures import _name_equals, _run_app_with_orca
 
+try:
+    import brlapi
+except ModuleNotFoundError:
+    brlapi = None
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
@@ -48,10 +52,14 @@ def _packet(kind: str, payload: bytes = b"") -> bytes:
 
 
 @pytest.fixture(name="display_text_view")
-def _display_text_view(tmp_path: Path) -> Iterator[tuple[NativeAppSession, threading.Event]]:
+def _display_text_view(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[tuple[NativeAppSession, threading.Event]]:
     """Opens the text view with a simulated 40-cell BrlAPI display."""
 
-    brlapi = pytest.importorskip("brlapi")
+    if brlapi is None:
+        pytest.exit("The BrlAPI Python bindings are not installed.", returncode=77)
+
     route = threading.Event()
 
     class Display(socketserver.StreamRequestHandler):
@@ -84,6 +92,7 @@ def _display_text_view(tmp_path: Path) -> Iterator[tuple[NativeAppSession, threa
                 self.wfile.write(reply)
 
     with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Display) as server:
+        tmp_path = tmp_path_factory.mktemp("brlapi")
         env = sandbox.build_sandbox_env(tmp_path)
         env["BRLAPI_HOST"] = f"127.0.0.1:{server.server_address[1] - 4101}"
         env["BRLAPI_AUTH"] = "none"

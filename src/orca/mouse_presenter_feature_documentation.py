@@ -41,6 +41,10 @@ def get_feature_documentation() -> FeatureDocumentationDoc:
                     "move it. Unlike flat review, it is not limited to the active window."
                 ),
                 details=(
+                    "On X11, mouse review requires AT-SPI to be built with libXRes support. "
+                    "Even with this support, mouse review may not work in some applications "
+                    "or desktop environments. Display scaling may also cause Orca to present "
+                    "the wrong object or nothing at all.\n\n"
                     "Orca also provides pointer-routing and clicking commands. Mouse review, "
                     "pointer routing, and simulated clicks may not work as expected, or at all, "
                     "on Wayland. Accessible actions can still work when supported by the "

@@ -76,7 +76,6 @@ class AXDeviceManager:
         self,
         on_pressed: Callable[[Atspi.Device, int, int, int, str], None],
         on_released: Callable[[Atspi.Device, int, int, int, str], None],
-        legacy_callback: Callable[[Atspi.Device, bool, int, int, int, str], bool],
     ) -> None:
         """Connects key event handlers to the device."""
 
@@ -90,12 +89,8 @@ class AXDeviceManager:
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
-        atspi_version = Atspi.get_version()  # pylint: disable=no-value-for-parameter
-        if atspi_version[0] > 2 or atspi_version[1] >= 60:
-            self._key_pressed_id = self._device.connect("key-pressed", on_pressed)
-            self._key_released_id = self._device.connect("key-released", on_released)
-        else:
-            self._device.add_key_watcher(legacy_callback)
+        self._key_pressed_id = self._device.connect("key-pressed", on_pressed)
+        self._key_released_id = self._device.connect("key-released", on_released)
 
     def stop_key_watcher(self) -> None:
         """Disconnects key event handlers from the device."""
@@ -108,12 +103,10 @@ class AXDeviceManager:
         if self._device is None:
             return
 
-        atspi_version = Atspi.get_version()  # pylint: disable=no-value-for-parameter
-        if atspi_version[0] > 2 or atspi_version[1] >= 60:
-            self._device.disconnect(self._key_pressed_id)
-            self._device.disconnect(self._key_released_id)
-            self._key_pressed_id = 0
-            self._key_released_id = 0
+        self._device.disconnect(self._key_pressed_id)
+        self._device.disconnect(self._key_released_id)
+        self._key_pressed_id = 0
+        self._key_released_id = 0
 
     def enable_pointer_monitoring(self) -> bool:
         """Enables pointer monitoring on the device. Returns True on success."""
@@ -338,8 +331,6 @@ class AXDeviceManager:
         """Returns a bitmask of locked modifiers, or 0 if unavailable."""
 
         self._ensure_allowed_call("get_locked_modifiers")
-
-        # Requires at-spi2-core >= 2.59.0. Earlier versions always return 0.
 
         if self._device is None:
             msg = "AXDeviceManager: get_locked_modifiers called with no device"

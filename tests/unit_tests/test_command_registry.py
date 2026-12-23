@@ -406,7 +406,6 @@ class TestCommandRegistry:
             "gi.repository.Atspi",
             "gi.repository.Gtk",
             "gi.repository.GLib",
-            "gi.repository.Wnck",
             "dasbus",
             "dasbus.connection",
             "dasbus.error",
@@ -434,7 +433,6 @@ class TestCommandRegistry:
 
         gi_repository_mock = essential_modules["gi.repository"]
         atspi_mock = essential_modules["gi.repository.Atspi"]
-        atspi_mock.get_version = test_context.Mock(return_value=(2, 52, 0))
         gi_repository_mock.Atspi = atspi_mock
 
         gtk_mock = essential_modules["gi.repository.Gtk"]
@@ -452,29 +450,6 @@ class TestCommandRegistry:
         glib_mock = essential_modules["gi.repository.GLib"]
         glib_error_mock = type("GError", (Exception,), {})
         glib_mock.GError = glib_error_mock
-
-        gio_wnck = essential_modules["gi.repository.Wnck"]
-
-        class Screen:
-            """Docstring for Screen."""
-
-            @staticmethod
-            def get_windows_stacked() -> list[MagicMock]:
-                """Docstring for get_windows_stacked."""
-                return []
-
-            @staticmethod
-            def get_active_workspace() -> None:
-                """Docstring for get_active_workspace."""
-                return None
-
-            @staticmethod
-            def connect(_fill1: Any, _fill2: Any) -> None:
-                """Docstring for connect."""
-                return None
-
-        gio_wnck.Screen.get_default = test_context.Mock(return_value=Screen)
-        gi_repository_mock.Wnck = gio_wnck
 
         debug_mock = essential_modules["orca.debug"]
         debug_mock.debugFile = None
