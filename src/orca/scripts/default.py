@@ -535,37 +535,38 @@ class Script(script.Script):
 
         manager = focus_manager.get_manager()
         focus = manager.get_locus_of_focus()
-        if focus != event.source:
+        source = event.source
+        if focus != source:
             if reason == TextEventReason.FOCUS_CHANGE:
                 msg = "DEFAULT: Caret moved due to focus change (focus event missing)"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                manager.set_locus_of_focus(event, event.source)
+                manager.set_locus_of_focus(event, source)
                 return True
 
-            states = AXObject.get_state_set(event.source)
-            focused = AXUtilities.is_focused(event.source, states)
+            states = AXObject.get_state_set(source)
+            focused = AXUtilities.is_focused(source, states)
             if (
                 not focused
-                and AXUtilities.is_focusable(event.source, states)
+                and AXUtilities.is_focusable(source, states)
                 and not AXUtilities.is_focused(focus)
             ):
-                AXObject.clear_cache(event.source, reason="Possible missing focus event.")
-                focused = AXUtilities.is_focused(event.source)
+                AXObject.clear_cache(source, reason="Possible missing focus event.")
+                focused = AXUtilities.is_focused(source)
 
             if not focused:
                 msg = "DEFAULT: Change is from unfocused source that is not the locus of focus"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
             # TODO - JD: See if this can be removed. If it's still needed document why.
-            manager.set_locus_of_focus(event, event.source, notify_script=False)
+            manager.set_locus_of_focus(event, source, notify_script=False)
 
-        if text_selection_manager.get_manager().get_current_selection_command(event.source):
+        if text_selection_manager.get_manager().get_current_selection_command(source):
             msg = "DEFAULT: Ignoring caret-moved event caused by Orca's text selection"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
         obj, previous_offset = manager.get_last_cursor_position()
-        if previous_offset == event.detail1 and obj == event.source:
+        if previous_offset == event.detail1 and obj == source:
             if reason not in self._NAVIGATION_REASONS:
                 msg = "DEFAULT: Event is for last saved cursor position"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -578,18 +579,18 @@ class Script(script.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             # Don't interrupt selection speech when handling the accompanying caret event.
             if not text_selection_presenter.get_presenter().selection_removal_was_presented(
-                event.source
-            ) and not AXUtilities.has_selected_text(event.source):
+                source
+            ) and not AXUtilities.has_selected_text(source):
                 presentation_manager.get_manager().interrupt_presentation()
 
-        offset = AXText.get_caret_offset(event.source)
+        offset = AXText.get_caret_offset(source)
 
         # Preserve the previous position if the focus event already saved this one.
         manager.set_caret_position(
             self,
-            event.source,
+            source,
             offset,
-            update_cursor_history=offset != previous_offset or obj != event.source,
+            update_cursor_history=offset != previous_offset or obj != source,
         )
 
         # The text-changed and text-selection-changed handlers already refreshed braille
@@ -598,17 +599,17 @@ class Script(script.Script):
         if reason in self._CARET_REASONS_ALREADY_PRESENTED:
             tokens = ["DEFAULT: Ignoring event due to reason (", reason, ")"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
 
-        if AXUtilities.has_selected_text(event.source):
+        if AXUtilities.has_selected_text(source):
             msg = "DEFAULT: Event source has text selections"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             text_selection_presenter.get_presenter().present_text_selection_change(
                 self,
-                event.source,
+                source,
             )
-            self._update_braille_caret_position(event.source)
+            self._update_braille_caret_position(source)
             return True
 
         text, _start, _end = AXUtilities.get_cached_selected_text(obj)
@@ -617,7 +618,7 @@ class Script(script.Script):
             obj,
         ):
             if reason in self._SELECTION_REASONS:
-                self._update_braille_caret_position(event.source)
+                self._update_braille_caret_position(source)
             msg = "DEFAULT: Event handled as text selection change"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
@@ -813,18 +814,18 @@ class Script(script.Script):
         if not event.detail1:
             return True
 
-        states = AXObject.get_state_set(event.source)
-        if not AXUtilities.is_focused(event.source, states):
-            tokens = ["DEFAULT:", event.source, "lacks focused state. Clearing cache."]
+        obj = event.source
+        states = AXObject.get_state_set(obj)
+        if not AXUtilities.is_focused(obj, states):
+            tokens = ["DEFAULT:", obj, "lacks focused state. Clearing cache."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            AXObject.clear_cache(event.source, reason="Event detail1 does not match state.")
-            states = AXObject.get_state_set(event.source)
-            if not AXUtilities.is_focused(event.source, states):
+            AXObject.clear_cache(obj, reason="Event detail1 does not match state.")
+            states = AXObject.get_state_set(obj)
+            if not AXUtilities.is_focused(obj, states):
                 msg = "DEFAULT: Clearing cache did not update state."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-        obj = event.source
         window, dialog = self.utilities.frame_and_dialog(obj)
         if window and not AXUtilities.can_be_active_window(window) and not dialog:
             return True
@@ -1089,11 +1090,12 @@ class Script(script.Script):
         """Callback for object:text-selection-changed accessibility events."""
 
         selection_manager = text_selection_manager.get_manager()
-        selection_command = selection_manager.get_selection_command_for_object(event.source)
+        source = event.source
+        selection_command = selection_manager.get_selection_command_for_object(source)
         event_is_from_orca_selection = selection_command is not None
         if (
-            AXUtilities.is_focusable(event.source)
-            and not AXUtilities.is_focused(event.source)
+            AXUtilities.is_focusable(source)
+            and not AXUtilities.is_focused(source)
             and not event_is_from_orca_selection
         ):
             msg = "DEFAULT: Ignoring event from focusable but unfocused source"
@@ -1108,46 +1110,46 @@ class Script(script.Script):
         if reason == TextEventReason.UNKNOWN and not event_is_from_orca_selection:
             msg = "DEFAULT: Ignoring event because reason for change is unknown"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
         if reason == TextEventReason.SPIN_BUTTON_VALUE_CHANGE:
             msg = "DEFAULT: Ignoring selection; spin button value is presented via value-changed"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
         if reason == TextEventReason.SEARCH_PRESENTABLE:
             msg = "DEFAULT: Presenting line believed to be search match"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            self.say_line(event.source, AXText.get_caret_offset(event.source))
-            AXUtilities.update_cached_selected_text(event.source)
+            self.say_line(source, AXText.get_caret_offset(source))
+            AXUtilities.update_cached_selected_text(source)
             return True
         if reason == TextEventReason.SEARCH_UNPRESENTABLE:
             msg = "DEFAULT: Ignoring event believed to be unpresentable search results change"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
         if reason in self._TEXT_REMOVAL_REASONS:
             msg = "DEFAULT: Ignoring event believed to be text removal"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
         if reason == TextEventReason.AUTO_SELECTION:
             msg = "DEFAULT: Ignoring auto-selection believed to be side effect of typing"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
         if reason == TextEventReason.AUTO_UNSELECTION:
             msg = "DEFAULT: Ignoring auto-unselection believed to be side effect of typing"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            AXUtilities.update_cached_selected_text(event.source)
+            AXUtilities.update_cached_selected_text(source)
             return True
 
-        selection_objs = (event.source,)
+        selection_objs = (source,)
         if selection_command is not None:
             selection_objs = selection_command.get_objects() or selection_objs
             container = selection_command.get_selection_container()
             if container is not None and AXUtilities.is_document(container):
-                selection_objs = (event.source,)
+                selection_objs = (source,)
         tokens = ["DEFAULT: Reconciling text selection changes in", selection_objs]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         for selection_obj in selection_objs:
@@ -1162,7 +1164,7 @@ class Script(script.Script):
         if selection_focus is not None:
             self.update_braille(selection_focus.accessible_object, offset=selection_focus.offset)
         else:
-            self.update_braille(event.source)
+            self.update_braille(source)
         return True
 
     def _on_column_reordered(self, event: Atspi.Event) -> bool:

@@ -934,7 +934,8 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        document = self.utilities.get_top_level_document_for_object(event.source)
+        source = event.source
+        document = self.utilities.get_top_level_document_for_object(source)
         if not document:
             if (
                 self.utilities.in_find_container()
@@ -942,15 +943,15 @@ class Script(default.Script):
             ):
                 msg = "WEB: Event handled: Presenting find results"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                document_presenter.get_presenter().present_find_results(event.source, event.detail1)
+                document_presenter.get_presenter().present_find_results(source, event.detail1)
                 return True
 
             msg = "WEB: Event source is not in document content"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        parent = AXObject.get_parent(event.source)
-        if AXUtilities.is_entry(parent) and AXObject.get_index_in_parent(event.source) < 0:
+        parent = AXObject.get_parent(source)
+        if AXUtilities.is_entry(parent) and AXObject.get_index_in_parent(source) < 0:
             msg = "WEB: Ignoring caret event from excluded entry child"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
@@ -967,17 +968,17 @@ class Script(default.Script):
             # Clearing a selection can produce only a caret event.
             if (
                 command.get_selection_anchor() is None
-                and AXUtilities.get_cached_selected_text(event.source)[0]
+                and AXUtilities.get_cached_selected_text(source)[0]
             ):
                 if command.should_notify_user():
                     text_selection_presenter.get_presenter().present_text_selection_change(
-                        self, event.source
+                        self, source
                     )
                 else:
                     text_selection_manager.get_manager().update_state_for_unpresentable_selection_change(
-                        event.source
+                        source
                     )
-                self.update_braille(event.source)
+                self.update_braille(source)
                 return True
             msg = "WEB: Ignoring caret-moved event caused by Orca's text selection"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -1013,26 +1014,26 @@ class Script(default.Script):
             return True
 
         if reason == TextEventReason.MOUSE_PRIMARY_BUTTON:
-            if (event.source, event.detail1) == (obj, offset):
+            if (source, event.detail1) == (obj, offset):
                 msg = "WEB: Event is for the current reading position."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-            if (event.source, event.detail1) == self._last_mouse_button_context:
+            if (source, event.detail1) == self._last_mouse_button_context:
                 msg = "WEB: Event is for last mouse button context."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-            self._last_mouse_button_context = event.source, event.detail1
+            self._last_mouse_button_context = source, event.detail1
 
             msg = "WEB: Event handled: Last command was mouse button"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             focus_manager.get_manager().set_caret_position(
-                self, event.source, event.detail1, root=document
+                self, source, event.detail1, root=document
             )
             notify = not AXUtilities.is_entry_descendant(obj, inclusive=True)
             focus_manager.get_manager().set_locus_of_focus(
-                event, event.source, notify_script=notify, force=True
+                event, source, notify_script=notify, force=True
             )
             return True
 
@@ -1056,23 +1057,23 @@ class Script(default.Script):
             tokens = ["WEB: Event handled: Updating position due to", reason]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if (
-                event.source == focus
+                source == focus
                 and event.detail1 >= 0
-                and (obj, offset) != (event.source, event.detail1)
+                and (obj, offset) != (source, event.detail1)
                 and document_presenter.get_presenter().in_focus_mode(self.app)
             ):
                 focus_manager.get_manager().set_caret_position(
-                    self, event.source, event.detail1, root=document, update_cursor_history=True
+                    self, source, event.detail1, root=document, update_cursor_history=True
                 )
             else:
                 focus_manager.get_manager().set_last_cursor_position(
-                    event.source, event.detail1, root=document
+                    source, event.detail1, root=document
                 )
             return True
 
         i_e_manager = input_event_manager.get_manager()
         if (
-            AXUtilities.is_item_for_editable_combo_box(focus, event.source)
+            AXUtilities.is_item_for_editable_combo_box(focus, source)
             and not i_e_manager.last_event_was_character_navigation()
             and not i_e_manager.last_event_was_line_boundary_navigation()
         ):
@@ -1080,14 +1081,12 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        if not self.utilities.treat_as_text_object(event.source) and not AXUtilities.is_editable(
-            event.source,
+        if not self.utilities.treat_as_text_object(source) and not AXUtilities.is_editable(
+            source,
         ):
             if reason in self._SELECTION_REASONS:
-                text_selection_presenter.get_presenter().present_text_selection_change(
-                    self, event.source
-                )
-                self.update_braille(event.source)
+                text_selection_presenter.get_presenter().present_text_selection_change(self, source)
+                self.update_braille(source)
                 return True
             msg = "WEB: Event ignored: Was for non-editable object we're treating as textless"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -1097,9 +1096,9 @@ class Script(default.Script):
 
         in_focus_mode = document_presenter.get_presenter().in_focus_mode(self.app)
         if in_focus_mode:
-            obj, offset = event.source, event.detail1
+            obj, offset = source, event.detail1
         else:
-            obj, offset = self.utilities.first_context(event.source, event.detail1)
+            obj, offset = self.utilities.first_context(source, event.detail1)
 
         if reason == TextEventReason.NAVIGATION_BY_PAGE:
             msg = "WEB: Caret moved due to scrolling."
@@ -1111,7 +1110,7 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             notify = force = handled = True
 
-        elif reason == TextEventReason.UNKNOWN and event.source != focus:
+        elif reason == TextEventReason.UNKNOWN and source != focus:
             msg = "WEB: Event ignored: Reason is unknown and source is not the locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
@@ -1124,7 +1123,7 @@ class Script(default.Script):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if (
                 in_focus_mode
-                and not AXUtilities.is_editable(event.source)
+                and not AXUtilities.is_editable(source)
                 and (obj, offset) == focus_manager.get_manager().get_last_cursor_position()
             ):
                 msg = "WEB: Event ignored. In focus mode and caret hasn't moved."
@@ -1379,7 +1378,8 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        document = self.utilities.get_top_level_document_for_object(event.source)
+        source = event.source
+        document = self.utilities.get_top_level_document_for_object(source)
         if not document:
             msg = "WEB: Could not get document for event source"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -1395,12 +1395,12 @@ class Script(default.Script):
         if prev_document != document:
             tokens = ["WEB: document changed from", prev_document, "to", document]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        elif document == event.source:
+        elif document == source:
             msg = "WEB: Ignoring focus change to document ancestor of focus"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        if AXUtilities.is_link(event.source) and AXUtilities.is_ancestor(focus, event.source):
+        if AXUtilities.is_link(source) and AXUtilities.is_ancestor(focus, source):
             msg = "WEB: Ignoring focus change on link ancestor of focus"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
@@ -1428,10 +1428,8 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        if AXUtilities.is_embedded_descendant(event.source):
-            if AXUtilities.is_tool_tip(event.source) and AXUtilities.is_ancestor(
-                focus, event.source
-            ):
+        if AXUtilities.is_embedded_descendant(source):
+            if AXUtilities.is_tool_tip(source) and AXUtilities.is_ancestor(focus, source):
                 msg = "WEB: Event believed to be side effect of tooltip navigation."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
@@ -1439,25 +1437,25 @@ class Script(default.Script):
             msg = "WEB: Event handled: Setting locusOfFocus to embedded descendant"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             presentation_manager.get_manager().interrupt_if_needed_for_focus_change(
-                focus, event.source, event
+                focus, source, event
             )
 
-            focus_manager.get_manager().set_locus_of_focus(event, event.source)
+            focus_manager.get_manager().set_locus_of_focus(event, source)
             return True
 
-        if AXUtilities.is_editable(event.source):
+        if AXUtilities.is_editable(source):
             msg = "WEB: Event source is editable"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        if AXUtilities.is_dialog_or_alert(event.source):
-            if AXUtilities.is_ancestor(focus, event.source, inclusive=True):
+        if AXUtilities.is_dialog_or_alert(source):
+            if AXUtilities.is_ancestor(focus, source, inclusive=True):
                 msg = "WEB: Ignoring event from ancestor of focus"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             else:
                 msg = "WEB: Event handled: Setting locusOfFocus to event source"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                focus_manager.get_manager().set_locus_of_focus(event, event.source)
+                focus_manager.get_manager().set_locus_of_focus(event, source)
             return True
 
         position = focus_manager.get_manager().resolve_caret_position(self, document)
@@ -1471,11 +1469,11 @@ class Script(default.Script):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.utilities.clear_content_cache()
             # Presenting the replacement needs the reading position from before the focus change.
-            if not last_was_navigation or AXUtilities.is_document(event.source):
+            if not last_was_navigation or AXUtilities.is_document(source):
                 focus_manager.get_manager().clear_caret_position(self, document)
 
             obj, offset = AXUtilities.find_reading_position(
-                event.source, self.utilities.get_caret_policy(), self.utilities.is_document
+                source, self.utilities.get_caret_policy(), self.utilities.is_document
             )
             # The document can regain focus before the browser exposes the caret at the match.
             if (
@@ -1500,12 +1498,12 @@ class Script(default.Script):
                 msg = "WEB: Search for reading position failed"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
-        if not (AXUtilities.is_focusable(event.source) and AXUtilities.is_focused(event.source)):
+        if not (AXUtilities.is_focusable(source) and AXUtilities.is_focused(source)):
             msg = "WEB: Event ignored: Source is not focusable or focused"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        if not AXUtilities.is_document(event.source):
+        if not AXUtilities.is_document(source):
             msg = "WEB: Deferring to other scripts for handling non-document source"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
@@ -1528,7 +1526,7 @@ class Script(default.Script):
             cause = "Context is not a non-focused link"
         elif self.utilities.is_child_of_current_fragment(obj):
             cause = "Context is child of current fragment"
-        elif document == event.source and AXUtilities.get_document_uri_fragment(event.source):
+        elif document == source and AXUtilities.get_document_uri_fragment(source):
             cause = "Document URI is fragment"
         else:
             return False

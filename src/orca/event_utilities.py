@@ -508,16 +508,17 @@ class EventUtilities:
             return reason
 
         reason = TextEventReason.UNKNOWN
-        if event.type.startswith("object:text-changed:insert"):
+        event_type = event.type
+        if event_type.startswith("object:text-changed:insert"):
             reason = EventUtilities._get_text_insertion_event_reason(event)
-        elif event.type.startswith("object:text-caret-moved"):
+        elif event_type.startswith("object:text-caret-moved"):
             reason = EventUtilities._get_caret_moved_event_reason(event)
-        elif event.type.startswith("object:text-changed:delete"):
+        elif event_type.startswith("object:text-changed:delete"):
             reason = EventUtilities._get_text_deletion_event_reason(event)
-        elif event.type.startswith("object:text-selection-changed"):
+        elif event_type.startswith("object:text-selection-changed"):
             reason = EventUtilities._get_text_selection_changed_event_reason(event)
         else:
-            raise ValueError(f"Unexpected event type: {event.type}")
+            raise ValueError(f"Unexpected event type: {event_type}")
 
         EventUtilities._CACHE.set_text_event_reason(event, reason)
         tokens = ["EVENT UTILITIES: Reason for", event, ":", reason]
@@ -968,7 +969,7 @@ class EventUtilities:
         obj = event.source
         focus = focus_manager.get_manager().get_locus_of_focus()
 
-        selection_command = selection_manager.get_current_selection_command(event.source)
+        selection_command = selection_manager.get_current_selection_command(obj)
         if selection_command is not None and not selection_command.should_notify_user():
             return TextEventReason.SELECTION_UNPRESENTABLE
         if selection_command is not None:
@@ -1693,28 +1694,29 @@ class EventUtilities:
     def _is_presentable_text_event(event: Atspi.Event) -> bool:
         """Returns True if this text event should be presented."""
 
-        source_states = AXObject.get_state_set(event.source)
+        source = event.source
+        source_states = AXObject.get_state_set(source)
         if not (
-            AXUtilitiesState.is_editable(event.source, source_states)
-            or AXUtilitiesRole.is_terminal(event.source)
+            AXUtilitiesState.is_editable(source, source_states)
+            or AXUtilitiesRole.is_terminal(source)
         ):
             msg = "EVENT UTILITIES: The source is neither editable nor a terminal."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         focus = focus_manager.get_manager().get_locus_of_focus()
-        if focus != event.source and not AXUtilitiesState.is_focused(event.source, source_states):
+        if focus != source and not AXUtilitiesState.is_focused(source, source_states):
             msg = "EVENT UTILITIES: The source is neither focused, nor the locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
             # This can happen in web content where the focus is a contenteditable element and a
             # new child element is created for new or changed text.
-            if AXUtilitiesObject.is_ancestor(event.source, focus):
+            if AXUtilitiesObject.is_ancestor(source, focus):
                 msg = "EVENT UTILITIES: The locus of focus is an ancestor of the source."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-            if AXUtilities.is_item_for_editable_combo_box(focus, event.source):
+            if AXUtilities.is_item_for_editable_combo_box(focus, source):
                 msg = "EVENT UTILITIES: The locus of focus is an item of the source."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True

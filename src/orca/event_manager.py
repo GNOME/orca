@@ -438,20 +438,20 @@ class EventManager:
 
         return False
 
-    def _ignore_by_role(self, event: Atspi.Event, role: Atspi.Role) -> bool | None:
+    def _ignore_by_role(
+        self, event: Atspi.Event, source: Atspi.Accessible, role: Atspi.Role, *, event_type: str
+    ) -> bool | None:
         """Returns True/False if the source role determines ignore, or None if inconclusive."""
-
-        event_type = event.type
 
         # gnome-shell fires "focused" events spuriously after the Alt+Tab switcher
         # is used and something else has claimed focus.
-        if AXUtilities.is_window(event.source, role) and "focused" in event_type:
+        if AXUtilities.is_window(source, role) and "focused" in event_type:
             tokens = ["EVENT MANAGER: Ignoring", event_type, "based on type and role"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
-        if AXUtilities.is_frame(event.source, role):
-            app = AXUtilities.get_application(event.source)
+        if AXUtilities.is_frame(source, role):
+            app = AXUtilities.get_application(source)
             ignore = AXUtilities.is_mutter_x11_frames(app)
             prefix = "Ignoring" if ignore else "Not ignoring"
             reason = "application" if ignore else "role"
@@ -461,7 +461,7 @@ class EventManager:
 
         # Events from the text role are typically something we want to handle.
         # One exception is a huge text insertion.
-        if AXUtilities.is_text(event.source, role):
+        if AXUtilities.is_text(source, role):
             if event_type.startswith("object:text-changed:insert") and event.detail2 > 5000:
                 tokens = ["EVENT_MANAGER: Ignoring", event_type, "due to size of inserted text"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -471,9 +471,7 @@ class EventManager:
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return False
 
-        if AXUtilities.is_notification(event.source, role) or AXUtilities.is_alert(
-            event.source, role
-        ):
+        if AXUtilities.is_notification(source, role) or AXUtilities.is_alert(source, role):
             tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to role"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
@@ -485,12 +483,15 @@ class EventManager:
         event: Atspi.Event,
         focus: Atspi.Accessible | None,
         role: Atspi.Role,
+        *,
+        source: Atspi.Accessible,
+        event_type: str,
     ) -> bool | None:
         """Returns False if focus/state means we should not ignore, or None if inconclusive."""
 
-        event_type = event.type
-        if focus in (event.source, event.any_data):
-            reason = "source" if focus == event.source else "any_data"
+        source_has_focus = focus == source
+        if source_has_focus or focus == event.any_data:
+            reason = "source" if source_has_focus else "any_data"
             tokens = [
                 "EVENT_MANAGER: Not ignoring",
                 event_type,
@@ -501,8 +502,8 @@ class EventManager:
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
 
-        source_states = AXObject.get_state_set(event.source)
-        if AXUtilities.is_selected(event.source, source_states):
+        source_states = AXObject.get_state_set(source)
+        if AXUtilities.is_selected(source, source_states):
             tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to source being selected"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return False
@@ -512,8 +513,8 @@ class EventManager:
         # spam filtering below to catch this bad behavior coming from a focused object, so
         # only return early here if the focused object doesn't manage descendants, or the
         # event is not a focus claim.
-        if AXUtilities.is_focused(event.source, source_states):
-            if not AXUtilities.manages_descendants(event.source, source_states) or (
+        if AXUtilities.is_focused(source, source_states):
+            if not AXUtilities.manages_descendants(source, source_states) or (
                 event_type.startswith("object:state-changed:focused") and event.detail1
             ):
                 tokens = ["EVENT_MANAGER: Not ignoring", event_type, "due to source being focused"]
@@ -521,9 +522,9 @@ class EventManager:
                 return False
 
         if event_type.startswith("object:text-changed:insert") and AXUtilities.has_live_region_role(
-            event.source, role
+            source, role
         ):
-            live = AXObject.get_attribute(event.source, "live")
+            live = AXObject.get_attribute(source, "live")
             if live and live != "off":
                 tokens = [
                     "EVENT_MANAGER: Not ignoring",
@@ -546,9 +547,10 @@ class EventManager:
         last_app_hash, last_source_hash, last_time = self._event_history.get(
             event_type, (None, None, 0)
         )
-        app = AXUtilities.get_application(event.source)
+        source = event.source
+        app = AXUtilities.get_application(source)
         app_hash = hash(app)
-        source_hash = hash(event.source)
+        source_hash = hash(source)
         now = time.monotonic()
         ignore = last_app_hash == app_hash and now - last_time < 0.1
         if ignore and event_type in ("object:text-selection-changed", "object:text-caret-moved"):
@@ -557,7 +559,7 @@ class EventManager:
                 since=last_time
             )
         if ignore and event_type == "object:selection-changed" and last_source_hash != source_hash:
-            ignore = not AXUtilities.is_focused(event.source)
+            ignore = not AXUtilities.is_focused(source)
         self._event_history[event_type] = app_hash, source_hash, now
         if ignore:
             # A focus loss still renders a queued focus gain for the same object obsolete.
@@ -584,11 +586,11 @@ class EventManager:
     def _ignore_children_changed(
         self,
         event: Atspi.Event,
+        event_type: str,
         focus: Atspi.Accessible | None,
     ) -> bool | None:
         """Returns True/False for children-changed events, or None if not applicable."""
 
-        event_type = event.type
         if not event_type.startswith("object:children-changed"):
             return None
 
@@ -620,10 +622,9 @@ class EventManager:
         return None
 
     @staticmethod
-    def _ignore_property_change(event: Atspi.Event, role: Atspi.Role) -> bool | None:
+    def _ignore_property_change(event_type: str, role: Atspi.Role) -> bool | None:
         """Returns True/False for property-change events, or None if not applicable."""
 
-        event_type = event.type
         if not event_type.startswith("object:property-change"):
             return None
 
@@ -643,10 +644,9 @@ class EventManager:
         return None
 
     @staticmethod
-    def _ignore_state_changed(event: Atspi.Event, role: Atspi.Role) -> bool | None:
+    def _ignore_state_changed(event: Atspi.Event, event_type: str, role: Atspi.Role) -> bool | None:
         """Returns True to ignore a state change, or None to continue filtering."""
 
-        event_type = event.type
         if not event_type.startswith("object:state-changed"):
             return None
 
@@ -689,10 +689,9 @@ class EventManager:
         return True
 
     @staticmethod
-    def _ignore_active_descendant_or_selection(event: Atspi.Event) -> bool | None:
+    def _ignore_active_descendant_or_selection(event: Atspi.Event, event_type: str) -> bool | None:
         """Returns True/False for active-descendant and selection events."""
 
-        event_type = event.type
         if event_type.startswith("object:active-descendant-changed"):
             child = event.any_data
             if child is None or AXUtilities.is_invalid_role(child):
@@ -706,7 +705,8 @@ class EventManager:
             return False
 
         if event_type.startswith("object:selection-changed"):
-            if AXObject.is_dead(event.source, AXUtilities.get_application(event.source)):
+            source = event.source
+            if AXObject.is_dead(source, AXUtilities.get_application(source)):
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "from dead source"]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return True
@@ -719,10 +719,11 @@ class EventManager:
         event: Atspi.Event,
         focus: Atspi.Accessible | None,
         role: Atspi.Role,
+        *,
+        event_type: str,
     ) -> bool | None:
         """Returns True/False for text caret-moved and text-changed events."""
 
-        event_type = event.type
         if event_type.startswith("object:text-caret-moved"):
             if role == Atspi.Role.LABEL:
                 tokens = ["EVENT MANAGER: Ignoring", event_type, "due to role of unfocused source"]
@@ -762,24 +763,31 @@ class EventManager:
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        role = AXObject.get_role(event.source)
-        if (result := self._ignore_by_role(event, role)) is not None:
+        source = event.source
+        role = AXObject.get_role(source)
+        if (result := self._ignore_by_role(event, source, role, event_type=event_type)) is not None:
             return result
 
         focus = focus_manager.get_manager().get_locus_of_focus()
-        if (result := self._ignore_by_focus_state(event, focus, role)) is not None:
+        if (
+            result := self._ignore_by_focus_state(
+                event, focus, role, source=source, event_type=event_type
+            )
+        ) is not None:
             return result
-        if (result := self._ignore_property_change(event, role)) is not None:
+        if (result := self._ignore_property_change(event_type, role)) is not None:
             return result
-        if (result := self._ignore_state_changed(event, role)) is not None:
+        if (result := self._ignore_state_changed(event, event_type, role)) is not None:
             return result
         if (result := self._ignore_by_spam_filter(event)) is not None:
             return result
-        if (result := self._ignore_active_descendant_or_selection(event)) is not None:
+        if (result := self._ignore_active_descendant_or_selection(event, event_type)) is not None:
             return result
-        if (result := self._ignore_children_changed(event, focus)) is not None:
+        if (result := self._ignore_children_changed(event, event_type, focus)) is not None:
             return result
-        if (result := self._ignore_text_events(event, focus, role)) is not None:
+        if (
+            result := self._ignore_text_events(event, focus, role, event_type=event_type)
+        ) is not None:
             return result
 
         return False
@@ -812,7 +820,8 @@ class EventManager:
     def _enqueue_object_event(self, e: Atspi.Event) -> None:
         """Callback for Atspi object events."""
 
-        if e.type.startswith(
+        event_type = e.type
+        if event_type.startswith(
             (
                 "object:text-changed",
                 "object:text-attributes-changed",
@@ -823,7 +832,7 @@ class EventManager:
         ):
             braille.clear_cache()
 
-        if e.type.startswith(("object:text-changed:insert", "object:text-changed:delete")):
+        if event_type.startswith(("object:text-changed:insert", "object:text-changed:delete")):
             generator.Generator.clear_cached_text(e.source)
 
         # If we are enqueuing events, we're not dead and should not be killed
@@ -834,36 +843,36 @@ class EventManager:
         if self._ignore(e):
             return
 
+        source = e.source
         self._queue_println(e)
-        app = AXUtilities.get_application(e.source)
+        app = AXUtilities.get_application(source)
         tokens = ["EVENT MANAGER: App for event source is", app]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-        if AXObject.check_hung(e.source, app):
+        if AXObject.check_hung(source, app):
             tokens = ["EVENT MANAGER: Dropping", e, "from hung source or app"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return
 
-        script = script_manager.get_manager().get_script(app, e.source)
+        script = script_manager.get_manager().get_script(app, source)
 
         priority = self._get_priority(e)
         with self._gidle_lock:
             counter = next(self._counter)
             self._event_queue.put((priority, counter, e, script))
-            event_type = e.type
             key = (script, event_type)
             if key not in self._pending_events:
                 self._pending_events[key] = {}
             self._pending_events[key][counter] = e
             if event_type.startswith(EventManager._SKIPPABLE_SAME_TYPE_PREFIXES):
-                self._latest_event[(event_type, hash(e.source))] = counter
+                self._latest_event[(event_type, hash(source))] = counter
                 if event_type == "window:deactivate":
-                    self._deactivated_windows.add(e.source)
+                    self._deactivated_windows.add(source)
                 elif self._deactivated_windows and (
                     event_type == "window:activate"
                     or (event_type == "object:state-changed:active" and e.detail1)
                 ):
-                    self._deactivated_windows.discard(e.source)
+                    self._deactivated_windows.discard(source)
             if not self._gidle_id:
                 self._gidle_id = GLib.idle_add(self._dequeue_object_event)
         tokens = ["EVENT MANAGER: Queued", e, "priority:", priority.name, ", counter:", counter]
@@ -895,7 +904,8 @@ class EventManager:
         try:
             with self._gidle_lock:
                 priority, counter, event, script = self._event_queue.get_nowait()
-                key = (script, event.type)
+                event_type = event.type
+                key = (script, event_type)
                 pending = self._pending_events[key]
                 del pending[counter]
                 if not pending:
@@ -910,12 +920,13 @@ class EventManager:
                 counter,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            event_name = event_type.upper()
             start_time = time.monotonic()
             tokens = [
                 "\nvvvvv START ",
                 priority.name,
                 "-PRIORITY OBJECT EVENT",
-                event.type.upper(),
+                event_name,
                 "(queue size:",
                 self._event_queue.qsize(),
                 ") vvvvv",
@@ -928,7 +939,7 @@ class EventManager:
                 "\n^^^^^ FINISHED ",
                 priority.name,
                 "-PRIORITY OBJECT EVENT",
-                event.type.upper(),
+                event_name,
                 "^^^^^\n",
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=False)
@@ -1094,7 +1105,8 @@ class EventManager:
     ) -> tuple[bool, str]:
         """Returns whether to activate the script for this event and the reason."""
 
-        if not event.source:
+        source = event.source
+        if not source:
             return False, "event.source? What event.source??"
 
         if not script:
@@ -1102,7 +1114,7 @@ class EventManager:
             if not script:
                 return False, "There is no script for this event."
 
-        app = AXUtilities.get_application(event.source)
+        app = AXUtilities.get_application(source)
         if app and not AXUtilities.is_application_in_desktop(app):
             return False, "The application is unknown to AT-SPI2"
 
@@ -1196,31 +1208,30 @@ class EventManager:
         script_mgr = script_manager.get_manager()
         focus_mgr = focus_manager.get_manager()
 
+        source = event.source
         event_type = event.type
         if (
             event_type.startswith("object:children-changed:remove")
-            and event.source == AXUtilities.get_desktop()
+            and source == AXUtilities.get_desktop()
         ):
             script_mgr.reclaim_scripts()
             return True
 
-        app = AXUtilities.get_application(event.source)
-        if AXObject.is_dead(event.source, app) or AXUtilities.is_defunct(event.source):
+        app = AXUtilities.get_application(source)
+        if AXObject.is_dead(source, app) or AXUtilities.is_defunct(source):
             if (
                 event_type.startswith("window:activate")
-                and AXObject.object_is_known_dead(event.source)
-                and AXObject.revalidate_if_known_dead(event.source)
+                and AXObject.object_is_known_dead(source)
+                and AXObject.revalidate_if_known_dead(source)
             ):
-                app = AXUtilities.get_application(event.source)
-                if not AXObject.is_dead(event.source, app) and not AXUtilities.is_defunct(
-                    event.source
-                ):
+                app = AXUtilities.get_application(source)
+                if not AXObject.is_dead(source, app) and not AXUtilities.is_defunct(source):
                     return False
 
-            tokens = ["EVENT MANAGER: Ignoring defunct object:", event.source]
+            tokens = ["EVENT MANAGER: Ignoring defunct object:", source]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
-            if event_type.startswith("window:de") and focus_mgr.get_active_window() == event.source:
+            if event_type.startswith("window:de") and focus_mgr.get_active_window() == source:
                 focus_mgr.clear_state("Active window is dead or defunct")
                 script_mgr.set_active_script(None, "Active window is dead or defunct")
             return True
@@ -1228,8 +1239,8 @@ class EventManager:
         if event_type.startswith("window:") and event_type.endswith("destroy"):
             script_mgr.reclaim_scripts()
 
-        if AXUtilities.is_iconified(event.source):
-            tokens = ["EVENT MANAGER: Ignoring iconified object:", event.source]
+        if AXUtilities.is_iconified(source):
+            tokens = ["EVENT MANAGER: Ignoring iconified object:", source]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 

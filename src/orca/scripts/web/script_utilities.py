@@ -2969,10 +2969,11 @@ class Utilities(script_utilities.Utilities):
 
         manager = focus_manager.get_manager()
         focus = manager.get_locus_of_focus()
-        if event.any_data == focus:
+        removed_child = event.any_data
+        if removed_child == focus:
             msg = "WEB: Removed child is locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        elif AXUtilities.find_ancestor(focus, lambda x: x == event.any_data):
+        elif AXUtilities.find_ancestor(focus, lambda x: x == removed_child):
             msg = "WEB: Removed child is ancestor of locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         else:
