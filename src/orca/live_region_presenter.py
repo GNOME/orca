@@ -381,10 +381,18 @@ class LiveRegionPresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        if not self.get_present_live_region_from_inactive_tab():
-            this_doc = script.utilities.get_top_level_document_for_object(event.source)
+        this_doc = script.utilities.get_top_level_document_for_object(event.source)
+        if this_doc is None:
+            active_window = focus_manager.get_manager().get_active_window()
+            if active_window is not None:
+                window = script.utilities.top_level_object(event.source)
+                if window is not None and window != active_window:
+                    msg = "LIVE REGION PRESENTER: Ignoring event from an inactive window."
+                    debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+                    return False
+        elif not self.get_present_live_region_from_inactive_tab():
             active_doc = script.utilities.active_document()
-            if this_doc and active_doc and this_doc != active_doc:
+            if active_doc and this_doc != active_doc:
                 tokens = [
                     "LIVE REGION PRESENTER: Event from",
                     this_doc,

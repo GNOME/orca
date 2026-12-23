@@ -291,3 +291,38 @@ class TestLiveRegionPresenter:
         AXUtilities.is_live_region.return_value = True
         presenter.set_is_enabled(False)
         assert not presenter.is_presentable_live_region_event(script, event)
+
+    @pytest.mark.parametrize("present_inactive_tabs", [False, True])
+    def test_live_regions_in_other_windows(
+        self, test_context: OrcaTestContext, present_inactive_tabs: bool
+    ) -> None:
+        """Only document updates in other windows follow the inactive-tab preference."""
+
+        from orca import focus_manager
+        from orca.ax_utilities import AXUtilities
+        from orca.live_region_presenter import LiveRegionPresenter
+
+        presenter = LiveRegionPresenter()
+        presenter.set_present_live_region_from_inactive_tab(present_inactive_tabs)
+        script = test_context.Mock()
+        event = test_context.Mock(type="object:text-changed:insert")
+        AXUtilities.is_live_region.return_value = True
+        AXUtilities.find_ancestor.return_value = None
+        manager = focus_manager.get_manager()
+        active_window = test_context.Mock()
+        manager.get_active_window.return_value = active_window
+        script.utilities.get_top_level_document_for_object.return_value = None
+        script.utilities.top_level_object.return_value = test_context.Mock()
+        assert not presenter.is_presentable_live_region_event(script, event)
+
+        manager.get_active_window.return_value = None
+        assert presenter.is_presentable_live_region_event(script, event)
+        manager.get_active_window.return_value = active_window
+        script.utilities.top_level_object.return_value = active_window
+        assert presenter.is_presentable_live_region_event(script, event)
+        script.utilities.top_level_object.return_value = None
+        assert presenter.is_presentable_live_region_event(script, event)
+
+        script.utilities.get_top_level_document_for_object.return_value = test_context.Mock()
+        script.utilities.active_document.return_value = test_context.Mock()
+        assert presenter.is_presentable_live_region_event(script, event) == present_inactive_tabs
