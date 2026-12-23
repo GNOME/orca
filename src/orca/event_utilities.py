@@ -1414,8 +1414,15 @@ class EventUtilities:
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        if AXUtilitiesRole.is_combo_box(event.source):
+        role = AXObject.get_role(event.source)
+        if AXUtilitiesRole.is_combo_box(event.source, role):
             msg = "EVENT UTILITIES: The source is a combo box."
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+        elif (
+            AXUtilitiesRole.is_list_item(event.source, role)
+            and input_event_manager.get_manager().last_event_was_delete()
+        ):
+            msg = "EVENT UTILITIES: The list item may have been reused after deletion."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif EventUtilities._strings_are_redundant(old_name, new_name):
             tokens = [

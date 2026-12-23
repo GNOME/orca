@@ -62,3 +62,22 @@ def test_focused_option_removed(web_option_removal: BrowserSession) -> None:
             helpers.BrailleLine(1, option_b, option_b, "\x00" * len(option_b)),
         ],
     )
+
+
+@pytest.mark.native_app
+def test_reused_option(web_option_removal: BrowserSession) -> None:
+    """Delete announces the next message even when its subject is similar."""
+
+    session = web_option_removal
+    helpers.reset_web_state(session)
+    for _ in range(3):
+        helpers.tab_and_swallow_presentation(session)
+
+    first = "Project update 1"
+    previous = [helpers.BrailleLine(1, first, first, "\x00" * len(first))]
+    for subject in ("Project update 2", "Project update 3"):
+        keyboard.tap_key(keyboard.KEYSYM_DELETE)
+        line = helpers.BrailleLine(1, subject, subject, "\x00" * len(subject))
+        lines = helpers.expected_for_browser(session, [line], firefox=[line] * 3)
+        assert helpers.capture(session, wait_async=True) == ([subject], previous + lines)
+        previous = []

@@ -18,6 +18,16 @@ function removeActive() {
 function onKey(e) {
   if (e.key === "Delete") { removeActive(); e.preventDefault(); }
 }
+function deleteMessage(event) {
+  if (event.key !== "Delete") return;
+  event.preventDefault();
+  const row = event.target;
+  const next = row.nextElementSibling;
+  if (next) {
+    row.textContent = next.textContent;
+    next.remove();
+  }
+}
 </script>
 </head>
 <body>
@@ -28,5 +38,10 @@ function onKey(e) {
   <li role="option" id="opt3" aria-selected="false">Option C</li>
 </ul>
 <p><button type="button" onclick="removeActive()">Remove</button></p>
+<div role="listbox" aria-label="Inbox">
+  <div role="option" aria-selected="true" tabindex="0" onkeydown="deleteMessage(event)">Project update 1</div>
+  <div role="option">Project update 2</div>
+  <div role="option">Project update 3</div>
+</div>
 </body>
 </html>

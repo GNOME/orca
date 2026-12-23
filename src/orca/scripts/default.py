@@ -48,6 +48,7 @@ from orca import (
     flat_review_finder,
     flat_review_presenter,
     focus_manager,
+    generator,
     guilabels,
     input_event_manager,
     learn_mode_presenter,
@@ -715,7 +716,8 @@ class Script(script.Script):
             if AXUtilities.is_combo_box(event.source):
                 return True
 
-            # Force the update so that braille is refreshed.
+            # Reused rows can change their text without a text-changed event.
+            generator.Generator.clear_cached_text(event.source)
             manager.set_locus_of_focus(event, event.source, notify_script=True, force=True)
             return True
 
