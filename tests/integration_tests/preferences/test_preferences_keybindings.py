@@ -281,8 +281,6 @@ def test_unsaved_binding_after_layout_change(
 
 _SLEEP = "Toggle sleep mode for the current application"
 _BYPASS = "Toggle all Orca command keys"
-# Down presses from Screen Reader Management to the group in the list of command groups.
-_GROUP_POSITIONS = {"Bypass mode": 3, "Sleep mode": 21}
 _SLEEP_ORCA_Q = "entries={'toggle_sleep_mode': [['q', '255', '256', '1']]}\n"
 _BYPASS_ORCA_F8 = "entries={'bypass_mode_toggle': [['F8', '255', '256', '1']]}\n"
 _SLEEP_CHORD = [keyboard.KEYSYM_SHIFT_L, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_CONTROL_L]
@@ -299,8 +297,14 @@ def _check_command(session: NativeAppSession, group: str, presentation: list[str
     """Moves from a preferences control into the group and checks its only command."""
 
     preferences_helpers.go_to_commands(session)
-    for _ in range(_GROUP_POSITIONS[group]):
-        keyboard.tap_key(keyboard.KEYSYM_DOWN, quick=True)
+    if group == "Sleep mode":
+        # The optional Math navigation group precedes Sleep mode.
+        keyboard.tap_key(keyboard.KEYSYM_END)
+        for _ in range(4):
+            keyboard.tap_key(keyboard.KEYSYM_UP, quick=True)
+    else:
+        for _ in range(3):
+            keyboard.tap_key(keyboard.KEYSYM_DOWN, quick=True)
     session.reader.wait_for_speech(group)
     session.reader.drain()
     keyboard.tap_key(keyboard.KEYSYM_RETURN)
