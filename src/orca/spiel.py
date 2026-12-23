@@ -685,15 +685,16 @@ class SpeechServer(speechserver.SpeechServer):
     def get_output_module(self) -> str:
         """Returns the output module associated with this speech server."""
 
-        if self._provider is not None:
-            return self._provider.props.name
-
         return self._id
 
     def set_output_module(self, module_id: str) -> None:
         """Set the speech output module to the specified provider."""
 
-        if module_id not in SpeechServer._active_providers:
+        if module_id == SpeechServer.DEFAULT_SERVER_ID:
+            provider = next(iter(SpeechServer._active_providers.values()), None)
+        else:
+            provider = SpeechServer._active_providers.get(module_id)
+        if provider is None:
             tokens: list[str | int | dict[str, Spiel.Provider] | Exception | None] = [
                 "SPIEL:",
                 module_id,
@@ -725,9 +726,8 @@ class SpeechServer(speechserver.SpeechServer):
 
         old_id = self._id
         self._id = module_id
-        self._provider = SpeechServer._active_providers.get(self._id)
-        if self._provider is None:
-            self._provider = next(iter(SpeechServer._active_providers.values()))
+        self._provider = provider
+        self._current_voice = None
 
         if old_id in SpeechServer._active_servers:
             del SpeechServer._active_servers[old_id]
@@ -803,6 +803,10 @@ class SpeechServer(speechserver.SpeechServer):
             return
 
         voice_name = family.get(speechserver.VoiceFamily.NAME, "")
+        if voice_name == self._default_voice_name:
+            self._current_voice = None
+            return
+
         language = family.get(speechserver.VoiceFamily.LANG, "")
         dialect = family.get(speechserver.VoiceFamily.DIALECT, "")
         if dialect:
