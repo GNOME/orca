@@ -840,7 +840,6 @@ class TestVoicesPreferencesGridUI:
 
         additional_modules = [
             "orca.speechserver",
-            "orca.acss",
             "orca.presentation_manager",
         ]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
@@ -861,47 +860,57 @@ class TestVoicesPreferencesGridUI:
 
         return essential_modules
 
-    def test_save_settings_includes_speech_server_factory(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test save_settings includes speech-server-factory."""
+    def test_change_speech_system(self, test_context: OrcaTestContext) -> None:
+        """Switching speech systems saves the new synthesizer and voice families."""
 
         self._setup_dependencies(test_context)
 
         from orca import gsettings_registry
+        from orca.acss import ACSS
+        from orca.enums import VoiceType
         from orca.speech_manager import SpeechManager
         from orca.speech_manager_preferences_grid import VoicesPreferencesGrid
 
         registry = gsettings_registry.get_registry()
-        registry.set_runtime_value("speech", "speech-server-factory", "spiel")
-        registry.set_runtime_value("speech", "speech-server", "Spiel")
-        registry.set_runtime_value("speech", "synthesizer", "Piper")
-
+        registry.set_runtime_value("speech", "synthesizer", "voxin")
         manager = SpeechManager()
+        test_context.patch_object(
+            manager, "_get_server_module_map", return_value={"Spiel": "spiel"}
+        )
+        family = {"name": "New voice"}
+        server = test_context.Mock()
+        server.get_factory_name.return_value = "Spiel"
+        server.get_speech_servers.return_value = [server]
+        server.get_info.return_value = ["Spiel", "Piper"]
+        server.get_output_module.return_value = "Piper"
+        server.get_voice_families.return_value = [family]
+        test_context.patch_object(manager, "_init_server_from_module", return_value=server)
 
-        grid_mock = test_context.Mock()
-        grid_mock._manager = manager
-        grid_mock._voices = {
-            "default": {},
-            "uppercase": {},
-            "hyperlink": {},
-            "system": {},
-        }
-        grid_mock._has_unsaved_changes = True
-        grid_mock._speak_numbers_switch.get_active.return_value = False
-        grid_mock._use_color_names_switch.get_active.return_value = True
-        grid_mock._enable_pause_breaks_switch.get_active.return_value = True
-        grid_mock._use_pronunciation_dict_switch.get_active.return_value = True
-        grid_mock._auto_language_switching_content_switch.get_active.return_value = True
-        grid_mock._auto_language_switching_ui_switch.get_active.return_value = True
-        grid_mock._only_switch_configured_languages_switch.get_active.return_value = False
+        grid = VoicesPreferencesGrid.__new__(VoicesPreferencesGrid)
+        grid._manager = manager
+        grid._initializing = False
+        grid._speech_synthesizers_combo = test_context.Mock()
+        grid._speech_synthesizers_combo.get_model.return_value = None
+        grid._changed_voice_types = set()
+        grid._voices = {vt: ACSS({"family": {"name": "Old voice"}, "rate": 61}) for vt in VoiceType}
+        grid._speak_numbers_switch = test_context.Mock()
+        grid._use_color_names_switch = test_context.Mock()
+        grid._enable_pause_breaks_switch = test_context.Mock()
+        grid._use_pronunciation_dict_switch = test_context.Mock()
+        grid._auto_language_switching_content_switch = test_context.Mock()
+        grid._auto_language_switching_ui_switch = test_context.Mock()
+        grid._only_switch_configured_languages_switch = test_context.Mock()
 
-        result = VoicesPreferencesGrid.save_settings(grid_mock)
+        systems = test_context.Mock()
+        systems.get_active.return_value = 0
+        systems.get_model.return_value.get_value.return_value = "Spiel"
+        grid._on_speech_system_changed(systems)
+        result = grid.save_settings()
 
         assert result["speech-server-factory"] == "spiel"
         assert result["speech-server"] == "Spiel"
         assert result["synthesizer"] == "Piper"
+        assert result["voices"] == {vt: {"family": family, "rate": 61} for vt in VoiceType}
 
 
 @pytest.mark.unit

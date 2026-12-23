@@ -608,7 +608,7 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self._initializing = False
         self._populate_speech_synthesizers()
 
-    def _populate_speech_synthesizers(self) -> None:
+    def _populate_speech_synthesizers(self, *, system_changed: bool = False) -> None:
         """Populate the speech synthesizers combo."""
 
         self._initializing = True
@@ -642,10 +642,12 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             if tree_iter:
                 selected_synth = model.get_value(tree_iter, 0)
 
-        if selected_synth:
-            self._manager.set_current_synthesizer(selected_synth)
-
-        self._voice_families = self._manager.get_voice_families()
+        if system_changed and selected_synth:
+            self._set_synthesizer(selected_synth)
+        else:
+            if selected_synth:
+                self._manager.set_current_synthesizer(selected_synth)
+            self._voice_families = self._manager.get_voice_families()
         self._initializing = False
         # Note: Voice widgets are created on-demand in dialogs, so we don't populate them here
 
@@ -773,9 +775,8 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             SpeechManagerSettings.KEY_SPEECH_SERVER,
             server_name,
         )
-        self._manager.set_current_server(server_name)
-
-        self._populate_speech_synthesizers()
+        switched = self._manager.set_current_server(server_name)
+        self._populate_speech_synthesizers(system_changed=switched)
         self._has_unsaved_changes = True
 
     def _on_speech_synthesizer_changed(self, widget: Gtk.ComboBox) -> None:
@@ -790,7 +791,10 @@ class VoicesPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
         model = widget.get_model()
         tree_iter = model.get_iter(active)
-        synth_name = model.get_value(tree_iter, 0)
+        self._set_synthesizer(model.get_value(tree_iter, 0))
+
+    def _set_synthesizer(self, synth_name: str) -> None:
+        """Select the synthesizer and use its default family for each voice type."""
 
         # Without the override, script activation reverts
         # the live module to the dconf value before the user has clicked save.
