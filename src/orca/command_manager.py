@@ -153,7 +153,6 @@ class CommandManager:  # pylint: disable=too-many-instance-attributes
         genum="org.gnome.Orca.KeyboardLayout",
         default="desktop",
         summary="Keyboard layout (desktop, laptop)",
-        migration_key="keyboardLayout",
     )
     @dbus_service.getter
     def get_keyboard_layout_is_desktop(self) -> bool:

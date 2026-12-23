@@ -590,7 +590,6 @@ class LiveRegionPresenter(Extension):
         gtype="b",
         default=True,
         summary="Enable live region support",
-        migration_key="enableLiveRegions",
     )
     def get_is_enabled(self) -> bool:
         """Returns whether live region support is enabled."""
@@ -616,7 +615,6 @@ class LiveRegionPresenter(Extension):
         gtype="b",
         default=False,
         summary="Present live regions from inactive tabs",
-        migration_key="presentLiveRegionFromInactiveTab",
     )
     def get_present_live_region_from_inactive_tab(self) -> bool:
         """Returns whether live region messages are presented from inactive tabs."""

@@ -482,7 +482,6 @@ class BraillePresenter(Extension):
         gtype="i",
         default=32,
         summary="Braille monitor cell count",
-        migration_key="brailleMonitorCellCount",
     )
     @dbus_service.getter
     def get_monitor_cell_count(self) -> UInt32:
@@ -512,7 +511,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=False,
         summary="Show Unicode braille dots in braille monitor",
-        migration_key="brailleMonitorShowDots",
     )
     @dbus_service.getter
     def get_monitor_show_dots(self) -> bool:
@@ -539,7 +537,6 @@ class BraillePresenter(Extension):
         gtype="s",
         default="#000000",
         summary="Braille monitor foreground color",
-        migration_key="brailleMonitorForeground",
     )
     @dbus_service.getter
     def get_monitor_foreground(self) -> str:
@@ -568,7 +565,6 @@ class BraillePresenter(Extension):
         gtype="s",
         default="#ffffff",
         summary="Braille monitor background color",
-        migration_key="brailleMonitorBackground",
     )
     @dbus_service.getter
     def get_monitor_background(self) -> str:
@@ -817,7 +813,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Enable braille output",
-        migration_key="enableBraille",
     )
     @dbus_service.getter
     def get_braille_is_enabled(self) -> bool:
@@ -859,7 +854,6 @@ class BraillePresenter(Extension):
         genum="org.gnome.Orca.VerbosityLevel",
         default="verbose",
         summary="Braille verbosity level (brief, verbose)",
-        migration_key="brailleVerbosityLevel",
     )
     @dbus_service.getter
     def get_verbosity_level(self) -> str:
@@ -904,7 +898,6 @@ class BraillePresenter(Extension):
         genum="org.gnome.Orca.VerbosityLevel",
         default="verbose",
         summary="Braille rolename style (brief, verbose)",
-        migration_key="brailleRolenameStyle",
     )
     @dbus_service.getter
     def get_rolename_style(self) -> str:
@@ -944,7 +937,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Present mnemonics on braille display",
-        migration_key="displayObjectMnemonic",
     )
     @dbus_service.getter
     def get_present_mnemonics(self) -> bool:
@@ -971,7 +963,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Display ancestors of current object",
-        migration_key="enableBrailleContext",
     )
     @dbus_service.getter
     def get_display_ancestors(self) -> bool:
@@ -998,7 +989,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=False,
         summary="Show progress bar updates in braille",
-        migration_key="brailleProgressBarUpdates",
     )
     @dbus_service.getter
     def get_braille_progress_bar_updates(self) -> bool:
@@ -1027,7 +1017,6 @@ class BraillePresenter(Extension):
         gtype="i",
         default=10,
         summary="Progress bar braille update interval in seconds",
-        migration_key="progressBarBrailleInterval",
     )
     @dbus_service.getter
     def get_progress_bar_braille_interval(self) -> UInt32:
@@ -1054,7 +1043,6 @@ class BraillePresenter(Extension):
         genum="org.gnome.Orca.ProgressBarVerbosity",
         default="application",
         summary="Progress bar braille verbosity (all, application, window)",
-        migration_key="progressBarBrailleVerbosity",
     )
     @dbus_service.getter
     def get_progress_bar_braille_verbosity(self) -> UInt32:
@@ -1127,7 +1115,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=False,
         summary="Enable contracted braille",
-        migration_key="enableContractedBraille",
     )
     @dbus_service.getter
     def get_contracted_braille_is_enabled(self) -> bool:
@@ -1155,7 +1142,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Use computer braille at cursor position",
-        migration_key="enableComputerBrailleAtCursor",
     )
     @dbus_service.getter
     def get_computer_braille_at_cursor_is_enabled(self) -> bool:
@@ -1194,7 +1180,6 @@ class BraillePresenter(Extension):
         gtype="s",
         default="",
         summary="Braille contraction table name",
-        migration_key="brailleContractionTable",
     )
     @dbus_service.getter
     def get_contraction_table(self) -> str:
@@ -1275,7 +1260,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Show end-of-line indicator",
-        migration_key="enableBrailleEOL",
     )
     @dbus_service.getter
     def get_end_of_line_indicator_is_enabled(self) -> bool:
@@ -1303,7 +1287,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=False,
         summary="Enable braille word wrap",
-        migration_key="enableBrailleWordWrap",
     )
     @dbus_service.getter
     def get_word_wrap_is_enabled(self) -> bool:
@@ -1331,7 +1314,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Enable braille flash messages",
-        migration_key="enableFlashMessages",
     )
     @dbus_service.getter
     def get_flash_messages_are_enabled(self) -> bool:
@@ -1363,7 +1345,6 @@ class BraillePresenter(Extension):
         gtype="i",
         default=5000,
         summary="Flash message duration in milliseconds",
-        migration_key="brailleFlashTime",
     )
     @dbus_service.getter
     def get_flash_message_duration(self) -> UInt32:
@@ -1432,7 +1413,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=False,
         summary="Make flash messages persistent",
-        migration_key="flashIsPersistent",
     )
     @dbus_service.getter
     def get_flash_messages_are_persistent(self) -> bool:
@@ -1459,7 +1439,6 @@ class BraillePresenter(Extension):
         gtype="b",
         default=True,
         summary="Use detailed flash messages",
-        migration_key="flashIsDetailed",
     )
     @dbus_service.getter
     def get_flash_messages_are_detailed(self) -> bool:
@@ -1501,7 +1480,6 @@ class BraillePresenter(Extension):
         genum="org.gnome.Orca.BrailleIndicator",
         default="dots78",
         summary="Braille selector indicator style (none, dot7, dot8, dots78)",
-        migration_key="brailleSelectorIndicator",
     )
     @dbus_service.getter
     def get_selector_indicator(self) -> str:
@@ -1557,7 +1535,6 @@ class BraillePresenter(Extension):
         genum="org.gnome.Orca.BrailleIndicator",
         default="dots78",
         summary="Braille link indicator style (none, dot7, dot8, dots78)",
-        migration_key="brailleLinkIndicator",
     )
     @dbus_service.getter
     def get_link_indicator(self) -> str:
@@ -1613,7 +1590,6 @@ class BraillePresenter(Extension):
         genum="org.gnome.Orca.BrailleIndicator",
         default="none",
         summary="Braille text attributes indicator style (none, dot7, dot8, dots78)",
-        migration_key="textAttributesBrailleIndicator",
     )
     @dbus_service.getter
     def get_text_attributes_indicator(self) -> str:

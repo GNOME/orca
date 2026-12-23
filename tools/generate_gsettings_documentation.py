@@ -189,10 +189,11 @@ def generate_documentation(
     lines.append(
         "Orca v50 automatically migrated JSON settings from `~/.local/share/orca/` "
         "into dconf on first launch. Users upgrading from Orca v49 or earlier directly "
-        "to v51 or later can use the standalone import tool:"
+        "to v51 or later can use the import tool in the `gnome-51` branch:"
     )
     lines.append("")
     lines.append("```sh")
+    lines.append("git checkout gnome-51")
     lines.append("python tools/gsettings_import_json.py import ~/.local/share/orca")
     lines.append("```")
     lines.append("")

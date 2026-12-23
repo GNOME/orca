@@ -247,7 +247,6 @@ class StructuralNavigator(Extension):
         gtype="b",
         default=True,
         summary="Wrap when reaching top/bottom",
-        migration_key="wrappedStructuralNavigation",
     )
     @dbus_service.getter
     def get_navigation_wraps(self) -> bool:
@@ -272,7 +271,6 @@ class StructuralNavigator(Extension):
         gtype="i",
         default=75,
         summary="Minimum text length for large objects",
-        migration_key="largeObjectTextLength",
     )
     @dbus_service.getter
     def get_large_object_text_length(self) -> UInt32:
@@ -304,7 +302,6 @@ class StructuralNavigator(Extension):
         gtype="b",
         default=True,
         summary="Enable structural navigation",
-        migration_key="structuralNavigationEnabled",
     )
     @dbus_service.getter
     def get_is_enabled(self) -> bool:
@@ -365,7 +362,6 @@ class StructuralNavigator(Extension):
         gtype="b",
         default=False,
         summary="Structural navigation triggers focus mode",
-        migration_key="structNavTriggersFocusMode",
     )
     @dbus_service.getter
     def get_triggers_focus_mode(self) -> bool:

@@ -152,7 +152,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Enable key echo",
-        migration_key="enableKeyEcho",
     )
     @dbus_service.getter
     def get_key_echo_enabled(self) -> bool:
@@ -177,7 +176,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=False,
         summary="Echo inserted characters",
-        migration_key="enableEchoByCharacter",
     )
     @dbus_service.getter
     def get_character_echo_enabled(self) -> bool:
@@ -202,7 +200,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=False,
         summary="Echo completed words",
-        migration_key="enableEchoByWord",
     )
     @dbus_service.getter
     def get_word_echo_enabled(self) -> bool:
@@ -227,7 +224,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=False,
         summary="Echo completed sentences",
-        migration_key="enableEchoBySentence",
     )
     @dbus_service.getter
     def get_sentence_echo_enabled(self) -> bool:
@@ -252,7 +248,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo alphabetic keys",
-        migration_key="enableAlphabeticKeys",
     )
     @dbus_service.getter
     def get_alphabetic_keys_enabled(self) -> bool:
@@ -277,7 +272,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo numeric keys",
-        migration_key="enableNumericKeys",
     )
     @dbus_service.getter
     def get_numeric_keys_enabled(self) -> bool:
@@ -302,7 +296,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo punctuation keys",
-        migration_key="enablePunctuationKeys",
     )
     @dbus_service.getter
     def get_punctuation_keys_enabled(self) -> bool:
@@ -327,7 +320,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo space key",
-        migration_key="enableSpace",
     )
     @dbus_service.getter
     def get_space_enabled(self) -> bool:
@@ -354,7 +346,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo modifier keys",
-        migration_key="enableModifierKeys",
     )
     @dbus_service.getter
     def get_modifier_keys_enabled(self) -> bool:
@@ -381,7 +372,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo function keys",
-        migration_key="enableFunctionKeys",
     )
     @dbus_service.getter
     def get_function_keys_enabled(self) -> bool:
@@ -408,7 +398,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=True,
         summary="Echo action keys",
-        migration_key="enableActionKeys",
     )
     @dbus_service.getter
     def get_action_keys_enabled(self) -> bool:
@@ -435,7 +424,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=False,
         summary="Echo navigation keys",
-        migration_key="enableNavigationKeys",
     )
     @dbus_service.getter
     def get_navigation_keys_enabled(self) -> bool:
@@ -460,7 +448,6 @@ class TypingEchoPresenter(Extension):
         gtype="b",
         default=False,
         summary="Echo diacritical keys",
-        migration_key="enableDiacriticalKeys",
     )
     @dbus_service.getter
     def get_diacritical_keys_enabled(self) -> bool:

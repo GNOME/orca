@@ -78,7 +78,6 @@ class SettingDescriptor:
     default: _Setting | None
     voice_type: str | None = None
     genum: str | None = None
-    migration_key: str | None = None
     user_visible: bool = True
     preserve_default: bool = False  # Keep explicit values when key presence has meaning.
 
@@ -596,7 +595,6 @@ class GSettingsRegistry:
         gtype: str = "",
         genum: str | None = None,
         voice_type: str | None = None,
-        migration_key: str | None = None,
         user_visible: bool = True,
         preserve_default: bool = False,
     ) -> Callable[[_F], _F]:
@@ -610,7 +608,6 @@ class GSettingsRegistry:
                 default=default,
                 voice_type=voice_type,
                 genum=genum,
-                migration_key=migration_key,
                 user_visible=user_visible,
                 preserve_default=preserve_default,
             )

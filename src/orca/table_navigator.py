@@ -690,7 +690,6 @@ class TableNavigator(Extension):
         gtype="b",
         default=True,
         summary="Enable table navigation",
-        migration_key="tableNavigationEnabled",
     )
     @dbus_service.getter
     def get_is_enabled(self) -> bool:
@@ -741,7 +740,6 @@ class TableNavigator(Extension):
         gtype="b",
         default=False,
         summary="Skip blank cells during navigation",
-        migration_key="skipBlankCells",
     )
     @dbus_service.getter
     def get_skip_blank_cells(self) -> bool:

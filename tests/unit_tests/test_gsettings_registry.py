@@ -203,7 +203,6 @@ class TestGsettingDecorator:
         assert desc.schema == "test-schema"
         assert desc.gtype == "b"
         assert desc.default is True
-        assert desc.migration_key is None
         assert desc.user_visible is True
         assert desc.preserve_default is False
 
@@ -304,47 +303,6 @@ class TestGsettingDecorator:
         assert registry._descriptors[("test", "hidden")].user_visible is False
 
         del registry._descriptors[("test", "hidden")]
-
-    def test_decorator_registers_migration_key(self, test_context: OrcaTestContext) -> None:
-        """Test @gsetting decorator stores migration_key in the descriptor."""
-
-        self._setup(test_context)
-        from orca.gsettings_registry import get_registry
-
-        registry = get_registry()
-
-        @registry.gsetting(
-            key="test-sk",
-            schema="test",
-            gtype="b",
-            default=True,
-            summary="Test",
-            migration_key="enableTestSetting",
-        )
-        def some_getter() -> bool:
-            return True
-
-        desc = registry._descriptors[("test", "test-sk")]
-        assert desc.migration_key == "enableTestSetting"
-
-        del registry._descriptors[("test", "test-sk")]
-
-    def test_decorator_migration_key_defaults_to_none(self, test_context: OrcaTestContext) -> None:
-        """Test @gsetting decorator defaults migration_key to None when omitted."""
-
-        self._setup(test_context)
-        from orca.gsettings_registry import get_registry
-
-        registry = get_registry()
-
-        @registry.gsetting(key="test-no-sk", schema="test", gtype="s", default="", summary="Test")
-        def some_getter() -> str:
-            return ""
-
-        desc = registry._descriptors[("test", "test-no-sk")]
-        assert desc.migration_key is None
-
-        del registry._descriptors[("test", "test-no-sk")]
 
     def test_decorator_preserves_function(self, test_context: OrcaTestContext) -> None:
         """Test @gsetting decorator returns the function unchanged."""
@@ -720,7 +678,6 @@ class TestDescriptorKeyCollision:
             gtype="b",
             default=True,
             summary="Test",
-            migration_key="enableBraille",
         )
         def get_braille_enabled() -> bool:
             return True
@@ -731,7 +688,6 @@ class TestDescriptorKeyCollision:
             gtype="b",
             default=True,
             summary="Test",
-            migration_key="enableSound",
         )
         def get_sound_enabled() -> bool:
             return True
@@ -739,8 +695,6 @@ class TestDescriptorKeyCollision:
         try:
             assert ("braille", "enabled") in registry._descriptors
             assert ("sound", "enabled") in registry._descriptors
-            assert registry._descriptors[("braille", "enabled")].migration_key == "enableBraille"
-            assert registry._descriptors[("sound", "enabled")].migration_key == "enableSound"
         finally:
             registry._descriptors.pop(("braille", "enabled"), None)
             registry._descriptors.pop(("sound", "enabled"), None)

@@ -600,7 +600,6 @@ class SpeechManager(Extension):
         gtype="s",
         default="speechdispatcherfactory",
         summary="Speech server factory module",
-        migration_key="speechServerFactory",
     )
     def get_speech_server_factory(self) -> str:
         """Returns the speech server factory module name."""
@@ -1073,7 +1072,6 @@ class SpeechManager(Extension):
         schema="voice",
         gtype="b",
         default=False,
-        migration_key="established",
         summary="Whether this voice type has been user-customized",
     )
     def get_established(self) -> bool:
@@ -1522,7 +1520,6 @@ class SpeechManager(Extension):
         genum="org.gnome.Orca.CapitalizationStyle",
         default="none",
         summary="Capitalization style (none, spell, icon)",
-        migration_key="capitalizationStyle",
     )
     @dbus_service.getter
     def get_capitalization_style(self, app_name: str | None = None) -> str:
@@ -1613,7 +1610,6 @@ class SpeechManager(Extension):
         genum="org.gnome.Orca.PunctuationStyle",
         default="most",
         summary="Punctuation verbosity level (none, some, most, all)",
-        migration_key="verbalizePunctuationStyle",
     )
     @dbus_service.getter
     def get_punctuation_level(self, app_name: str | None = None) -> str:
@@ -1878,7 +1874,6 @@ class SpeechManager(Extension):
         gtype="b",
         default=True,
         summary="Enable speech output",
-        migration_key="enableSpeech",
     )
     @dbus_service.getter
     def get_speech_is_enabled(self) -> bool:
@@ -1916,7 +1911,6 @@ class SpeechManager(Extension):
         gtype="b",
         default=False,
         summary="Speak numbers as individual digits",
-        migration_key="speakNumbersAsDigits",
     )
     @dbus_service.getter
     def get_speak_numbers_as_digits(self, app_name: str | None = None) -> bool:
@@ -1945,7 +1939,6 @@ class SpeechManager(Extension):
         gtype="b",
         default=True,
         summary="Use color names instead of values",
-        migration_key="useColorNames",
     )
     @dbus_service.getter
     def get_use_color_names(self, app_name: str | None = None) -> bool:
@@ -1974,7 +1967,6 @@ class SpeechManager(Extension):
         gtype="b",
         default=True,
         summary="Insert pauses between utterances",
-        migration_key="enablePauseBreaks",
     )
     @dbus_service.getter
     def get_insert_pauses_between_utterances(self, app_name: str | None = None) -> bool:
@@ -2006,7 +1998,6 @@ class SpeechManager(Extension):
         gtype="b",
         default=True,
         summary="Apply user pronunciation dictionary",
-        migration_key="usePronunciationDictionary",
     )
     @dbus_service.getter
     def get_use_pronunciation_dictionary(self, app_name: str | None = None) -> bool:
@@ -2038,7 +2029,6 @@ class SpeechManager(Extension):
         gtype="b",
         default=True,
         summary="Automatically switch voice based on document content language",
-        migration_key="enableAutoLanguageSwitching",
     )
     @dbus_service.getter
     def get_auto_language_switching(self, app_name: str | None = None) -> bool:

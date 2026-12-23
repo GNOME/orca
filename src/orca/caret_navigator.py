@@ -161,7 +161,6 @@ class CaretNavigator(Extension):
         gtype="b",
         default=True,
         summary="Enable caret navigation",
-        migration_key="caretNavigationEnabled",
     )
     @dbus_service.getter
     def get_is_enabled(self) -> bool:
@@ -242,7 +241,6 @@ class CaretNavigator(Extension):
         gtype="b",
         default=False,
         summary="Caret navigation triggers focus mode",
-        migration_key="caretNavTriggersFocusMode",
     )
     @dbus_service.getter
     def get_triggers_focus_mode(self) -> bool:
@@ -272,7 +270,6 @@ class CaretNavigator(Extension):
         gtype="b",
         default=True,
         summary="Use document layout mode",
-        migration_key="layoutMode",
     )
     @dbus_service.getter
     def get_layout_mode(self) -> bool:

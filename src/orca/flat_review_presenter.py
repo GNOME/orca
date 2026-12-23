@@ -1596,7 +1596,6 @@ class FlatReviewPresenter(Extension):
         gtype="b",
         default=False,
         summary="Restrict flat review to current object",
-        migration_key="flatReviewIsRestricted",
     )
     @dbus_service.getter
     def get_is_restricted(self) -> bool:

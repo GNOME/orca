@@ -47,9 +47,10 @@ You can read and write individual Orca settings with `dconf`.
 
 ## Migrating from JSON Settings
 
-Orca v50 automatically migrated JSON settings from `~/.local/share/orca/` into dconf on first launch. Users upgrading from Orca v49 or earlier directly to v51 or later can use the standalone import tool:
+Orca v50 automatically migrated JSON settings from `~/.local/share/orca/` into dconf on first launch. Users upgrading from Orca v49 or earlier directly to v51 or later can use the import tool in the `gnome-51` branch:
 
 ```sh
+git checkout gnome-51
 python tools/gsettings_import_json.py import ~/.local/share/orca
 ```
 

@@ -125,7 +125,6 @@ class SystemInformationPresenter(Extension):
         gtype="s",
         default="%x",
         summary="Date format string",
-        migration_key="presentDateFormat",
     )
     @dbus_service.getter
     def get_date_format(self) -> str:
@@ -167,7 +166,6 @@ class SystemInformationPresenter(Extension):
         gtype="s",
         default="%X",
         summary="Time format string",
-        migration_key="presentTimeFormat",
     )
     @dbus_service.getter
     def get_time_format(self) -> str:

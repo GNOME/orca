@@ -241,7 +241,6 @@ class MathPresenter(Extension):
         gtype="s",
         default="Auto",
         summary="Math speech language (Auto uses system locale)",
-        migration_key="mathLanguage",
     )
     @dbus_service.getter
     def get_language(self) -> str:
@@ -280,7 +279,6 @@ class MathPresenter(Extension):
         gtype="s",
         default="ClearSpeak",
         summary="Math speech style",
-        migration_key="mathSpeechStyle",
     )
     @dbus_service.getter
     def get_speech_style(self) -> str:
@@ -319,7 +317,6 @@ class MathPresenter(Extension):
         gtype="s",
         default="Medium",
         summary="Math speech verbosity",
-        migration_key="mathVerbosity",
     )
     @dbus_service.getter
     def get_verbosity(self) -> str:
@@ -346,7 +343,6 @@ class MathPresenter(Extension):
         gtype="s",
         default="Nemeth",
         summary="Math braille code",
-        migration_key="mathBrailleCode",
     )
     @dbus_service.getter
     def get_braille_code(self) -> str:
@@ -384,7 +380,6 @@ class MathPresenter(Extension):
         genum="org.gnome.Orca.MathCopyFormat",
         default="mathml",
         summary="Format for copying math content to clipboard",
-        migration_key="mathCopyFormat",
     )
     @dbus_service.getter
     def get_copy_format(self) -> str:
@@ -417,7 +412,6 @@ class MathPresenter(Extension):
         genum="org.gnome.Orca.MathNavMode",
         default="enhanced",
         summary="Math navigation granularity (enhanced, simple, character)",
-        migration_key="mathNavMode",
     )
     @dbus_service.getter
     def get_nav_mode(self) -> str:
@@ -453,7 +447,6 @@ class MathPresenter(Extension):
         genum="org.gnome.Orca.MathBrailleNavHighlight",
         default="off",
         summary="Braille navigation highlight style (off, first-char, end-points, all)",
-        migration_key="mathBrailleNavHighlight",
     )
     @dbus_service.getter
     def get_braille_nav_highlight(self) -> str:
@@ -494,7 +487,6 @@ class MathPresenter(Extension):
         gtype="b",
         default=False,
         summary="Automatically exit 2D math structures when moving past the edge",
-        migration_key="mathAutoZoomOut",
     )
     @dbus_service.getter
     def get_auto_zoom_out(self) -> bool:

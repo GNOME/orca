@@ -681,7 +681,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=True,
         summary="Announce blockquotes",
-        migration_key="sayAllContextBlockquote",
     )
     @dbus_service.getter
     def get_announce_blockquote(self) -> bool:
@@ -760,7 +759,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=True,
         summary="Announce non-landmark forms",
-        migration_key="sayAllContextNonLandmarkForm",
     )
     @dbus_service.getter
     def get_announce_form(self) -> bool:
@@ -785,7 +783,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=True,
         summary="Announce groupings",
-        migration_key="sayAllContextPanel",
     )
     @dbus_service.getter
     def get_announce_grouping(self) -> bool:
@@ -860,7 +857,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=True,
         summary="Announce landmarks",
-        migration_key="sayAllContextLandmark",
     )
     @dbus_service.getter
     def get_announce_landmark(self) -> bool:
@@ -887,7 +883,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=True,
         summary="Announce lists",
-        migration_key="sayAllContextList",
     )
     @dbus_service.getter
     def get_announce_list(self) -> bool:
@@ -912,7 +907,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=True,
         summary="Announce tables",
-        migration_key="sayAllContextTable",
     )
     @dbus_service.getter
     def get_announce_table(self) -> bool:
@@ -989,7 +983,6 @@ class SayAllPresenter(Extension):
         genum="org.gnome.Orca.SayAllStyle",
         default="sentence",
         summary="Say All style (line, sentence)",
-        migration_key="sayAllStyle",
     )
     @dbus_service.getter
     def get_style(self) -> str:
@@ -1029,7 +1022,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=False,
         summary="Enable structural navigation in Say All",
-        migration_key="structNavInSayAll",
     )
     @dbus_service.getter
     def get_structural_navigation_enabled(self) -> bool:
@@ -1056,7 +1048,6 @@ class SayAllPresenter(Extension):
         gtype="b",
         default=False,
         summary="Enable rewind and fast forward in Say All",
-        migration_key="rewindAndFastForwardInSayAll",
     )
     @dbus_service.getter
     def get_rewind_and_fast_forward_enabled(self) -> bool:

@@ -840,7 +840,6 @@ class DocumentPresenter(Extension):
         gtype="b",
         default=True,
         summary="Native navigation triggers focus mode",
-        migration_key="nativeNavTriggersFocusMode",
     )
     @dbus_service.getter
     def get_native_nav_triggers_focus_mode(self) -> bool:
@@ -872,7 +871,6 @@ class DocumentPresenter(Extension):
         gtype="b",
         default=True,
         summary="Auto-detect sticky focus mode for web apps",
-        migration_key="autoStickyFocusModeForWebApps",
     )
     @dbus_service.getter
     def get_auto_sticky_focus_mode_for_web_apps(self) -> bool:
@@ -902,7 +900,6 @@ class DocumentPresenter(Extension):
         gtype="b",
         default=True,
         summary="Perform say all when document loads",
-        migration_key="sayAllOnLoad",
     )
     @dbus_service.getter
     def get_say_all_on_load(self) -> bool:
@@ -930,7 +927,6 @@ class DocumentPresenter(Extension):
         gtype="b",
         default=True,
         summary="Present page summary when document loads",
-        migration_key="pageSummaryOnLoad",
     )
     @dbus_service.getter
     def get_page_summary_on_load(self) -> bool:
@@ -960,7 +956,6 @@ class DocumentPresenter(Extension):
         genum="org.gnome.Orca.FindResultsVerbosity",
         default="all",
         summary="Find results verbosity (none, if-line-changed, all)",
-        migration_key="findResultsVerbosity",
     )
     def get_find_results_verbosity_name(self) -> str:
         """Returns the find results verbosity level as a string name."""
@@ -1025,7 +1020,6 @@ class DocumentPresenter(Extension):
         gtype="i",
         default=4,
         summary="Minimum length for find results to be spoken",
-        migration_key="findResultsMinimumLength",
     )
     @dbus_service.getter
     def get_find_results_minimum_length(self) -> UInt32:
