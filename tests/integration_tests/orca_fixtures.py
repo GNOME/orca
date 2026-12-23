@@ -125,6 +125,31 @@ class BrowserSession(NativeAppSession):
     browser: str
 
 
+@pytest.fixture(scope="module", name="layouts")
+def _layouts(request: pytest.FixtureRequest) -> Iterator[None]:
+    """Loads the keyboard layouts given as parameter on the test display before Orca starts."""
+
+    display = os.environ.get("ORCA_TEST_XVFB_DISPLAY")
+    if not display or display != os.environ.get("DISPLAY"):
+        pytest.fail("Keyboard layout tests require the integration wrapper's Xvfb display.")
+    original = subprocess.check_output(["xkbcomp", display, "-"], timeout=5)
+    keymap = f"""
+xkb_keymap {{
+    xkb_keycodes {{ include "evdev+aliases(qwerty)" }};
+    xkb_types {{ include "complete" }};
+    xkb_compatibility {{ include "complete" }};
+    xkb_symbols {{ include "pc+{request.param}+inet(evdev)+group(alt_shift_toggle)" }};
+}};
+"""
+    try:
+        subprocess.run(
+            ["xkbcomp", "-w0", "-", display], input=keymap.encode(), check=True, timeout=5
+        )
+        yield
+    finally:
+        subprocess.run(["xkbcomp", "-w0", "-", display], input=original, check=True, timeout=5)
+
+
 @pytest.fixture(scope="session", name="orca")
 def _orca(tmp_path_factory: pytest.TempPathFactory) -> Iterator[OrcaSession]:
     """Launches Orca as a subprocess for the test session and quits it at the end."""

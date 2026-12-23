@@ -79,6 +79,7 @@ from .orca_fixtures import (  # noqa: F401
     _gtk_two_windows,
     _gtk_widget_notebook,
     _gtk_word_counts,
+    _layouts,
     _nautilus,
     _notification_daemon,
     _orca,

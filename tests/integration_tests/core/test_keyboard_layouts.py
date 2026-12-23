@@ -22,8 +22,6 @@
 
 from __future__ import annotations
 
-import os
-import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -32,34 +30,7 @@ from tests.integration_tests import helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-
     from tests.integration_tests.orca_fixtures import NativeAppSession
-
-
-@pytest.fixture(scope="module", name="layouts")
-def _layouts(request: pytest.FixtureRequest) -> Iterator[None]:
-    """Loads two layouts on the test display before Orca starts."""
-
-    display = os.environ.get("ORCA_TEST_XVFB_DISPLAY")
-    if not display or display != os.environ.get("DISPLAY"):
-        pytest.fail("Keyboard layout tests require the integration wrapper's Xvfb display.")
-    original = subprocess.check_output(["xkbcomp", display, "-"], timeout=5)
-    keymap = f"""
-xkb_keymap {{
-    xkb_keycodes {{ include "evdev+aliases(qwerty)" }};
-    xkb_types {{ include "complete" }};
-    xkb_compatibility {{ include "complete" }};
-    xkb_symbols {{ include "pc+{request.param}+inet(evdev)+group(alt_shift_toggle)" }};
-}};
-"""
-    try:
-        subprocess.run(
-            ["xkbcomp", "-w0", "-", display], input=keymap.encode(), check=True, timeout=5
-        )
-        yield
-    finally:
-        subprocess.run(["xkbcomp", "-w0", "-", display], input=original, check=True, timeout=5)
 
 
 @pytest.mark.native_app
