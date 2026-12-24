@@ -61,6 +61,15 @@ class Rule:
         return ""
 
     @staticmethod
+    def is_lookup(name: str) -> bool:
+        """Recognizes lookups by Orca's naming conventions."""
+
+        name = name.removeprefix("_")
+        if name.startswith(("get_or_", "get_and_", "find_or_")):
+            return False
+        return name.startswith(("get_", "find_", *PREDICATE_PREFIXES))
+
+    @staticmethod
     def scopes(tree: ast.Module) -> Iterator[ast.AST]:
         """Yields the module and everything in it which has its own names."""
 
@@ -807,12 +816,51 @@ class LookupBeforeReturn(Rule):
                 owner = func.value.id
                 if not owner.startswith("AX") and owner not in ("Atspi", "self"):
                     return False
-                name = func.attr.removeprefix("_")
-                if name.startswith(("get_or_", "get_and_", "find_or_")):
-                    return False
-                if not name.startswith(("get_", "find_", *PREDICATE_PREFIXES)):
+                if not Rule.is_lookup(func.attr):
                     return False
         return True
+
+
+class UnusedReturnValue(Rule):
+    """Checks for discarded lookups and collections."""
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports standalone calls to local helpers and AX lookups."""
+
+        results: dict[tuple[str, str], str] = {}
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef):
+                results["", node.name] = Rule.type_name(node.returns)
+            elif isinstance(node, ast.ClassDef):
+                for member in node.body:
+                    if isinstance(member, ast.FunctionDef):
+                        results[node.name, member.name] = Rule.type_name(member.returns)
+
+        for statement in tree.body:
+            owner = statement.name if isinstance(statement, ast.ClassDef) else ""
+            for expr in ast.walk(statement):
+                if not isinstance(expr, ast.Expr) or not isinstance(expr.value, ast.Call):
+                    continue
+                func = expr.value.func
+                if isinstance(func, ast.Name):
+                    receiver, name = "", func.id
+                elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+                    receiver, name = func.value.id, func.attr
+                    if receiver in ("self", "cls"):
+                        receiver = owner
+                else:
+                    continue
+
+                result = results.get((receiver, name))
+                if result == "None" or (result is None and not receiver.startswith("AX")):
+                    continue
+                if (
+                    result in ("list", "tuple", "dict", "set", "frozenset")
+                    or Rule.is_lookup(name)
+                    or name.removeprefix("_").startswith("iter_")
+                ):
+                    yield expr.lineno, f"use the result of {ast.unparse(func)}()"
 
 
 class Checker:
@@ -835,6 +883,7 @@ class Checker:
             "print-tokens-items": PrintTokensItems,
             "type-annotations": TypeAnnotations,
             "type-checking-imports": TypeCheckingImports,
+            "unused-return-value": UnusedReturnValue,
         }
 
     @staticmethod

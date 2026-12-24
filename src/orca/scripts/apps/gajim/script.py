@@ -51,5 +51,6 @@ class Script(default.Script):
         # Hack to "tickle" the accessible hierarchy. Otherwise, the
         # events we need to present text added to the chatroom are
         # missing.
+        # orca-rules: unused-return-value
         AXUtilities.find_all_page_tabs(event.source)
         return super()._on_window_activated(event)

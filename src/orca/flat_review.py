@@ -286,7 +286,7 @@ class Zone:
     def get_index_of_word(self, word: Word) -> int:
         """Returns the index of the specified Word with respect to this Zone."""
 
-        # Ensure words are initialized
+        # orca-rules: unused-return-value - Populate the word index.
         self.get_words()
         key = (word.get_start_offset(), word.get_string())
         return self._word_index_map.get(key, -1)

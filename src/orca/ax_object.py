@@ -666,7 +666,7 @@ class AXObject:
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         else:
-            # This performs our check and includes any errors.
+            # orca-rules: unused-return-value - Log inconsistent child information.
             AXObject.get_active_descendant_checked(parent, obj)
 
         return parent
