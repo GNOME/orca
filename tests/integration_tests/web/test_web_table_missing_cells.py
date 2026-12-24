@@ -103,3 +103,48 @@ def test_navigation_around_a_missing_cell(web_missing_cells: BrowserSession) -> 
         ["Type column header Input", "Row 3, column 2."],
         [helpers.BrailleLine(1, "Input", "Input", "\x00" * 5)],
     )
+
+
+@pytest.mark.native_app
+def test_aria_table_positions(web_missing_cells: BrowserSession) -> None:
+    """Reads the row and column numbers supplied by the table as the user moves between cells."""
+
+    session = web_missing_cells
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_T)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_T)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [
+        "t",
+        "leaving table.",
+        "Orders",
+        "table with 50 rows 9 columns",
+        "Item",
+        "column header",
+    ]
+    assert brailled == [helpers.BrailleLine(1, "Item", "Item", "\x00" * 4)]
+
+    for key, expected, text in (
+        (keyboard.KEYSYM_RIGHT, ["Price", "column header", "Row 1, column 4."], "Price"),
+        (keyboard.KEYSYM_LEFT, ["Item", "column header", "Row 1, column 3."], "Item"),
+        (
+            keyboard.KEYSYM_DOWN,
+            ["Sold out", "Row 21, column 3.", "Cell spans 2 columns"],
+            "Sold out",
+        ),
+        (keyboard.KEYSYM_DOWN, ["Tea", "Row 22, column 3."], "Tea"),
+        (keyboard.KEYSYM_RIGHT, ["Price column header $3", "Row 22, column 4."], "$3"),
+    ):
+        _table_nav(key)
+        assert helpers.capture(session) == (
+            expected,
+            [helpers.BrailleLine(1, text, text, "\x00" * len(text))],
+        )
+
+    session.orca.call("TableNavigator", "MoveLeft", False)
+    assert helpers.capture(session) == ([], [])
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Item Tea", "column 3 of 9 row 22 of 50"]
+    assert brailled == [helpers.BrailleLine(1, "Tea", "Tea", "\x00" * 3)]

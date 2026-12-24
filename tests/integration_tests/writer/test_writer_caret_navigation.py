@@ -274,3 +274,17 @@ def test_reopen_context_menu(writer: NativeAppSession) -> None:
     assert spoken == ["Example.rtf \u2014 LibreOffice Writer", "Focus mode", "First line"]
     text = "First line $l"
     assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
+def test_move_by_paragraph(writer: NativeAppSession) -> None:
+    """Reads the next and previous paragraph."""
+
+    writer.orca.set("BraillePresenter", "DisplayAncestors", False)
+    helpers.move_to_top(writer)
+    for key, text in (
+        (keyboard.KEYSYM_DOWN, "Second line"),
+        (keyboard.KEYSYM_DOWN, "Third line"),
+        (keyboard.KEYSYM_UP, "Second line"),
+    ):
+        _check_key(writer, key, text, text, control=True, cursor=1)

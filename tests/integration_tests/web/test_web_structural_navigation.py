@@ -255,3 +255,58 @@ def test_container_start_not_in_a_container(web_structural_navigation: BrowserSe
         ["<", "Not in a container."],
         [helpers.BrailleLine(0, "Not in a container.", "Not in a container.", "\x00" * 19)],
     )
+
+
+@pytest.mark.native_app
+def test_navigation_turned_off(web_structural_navigation: BrowserSession) -> None:
+    """Tests disabling and re-enabling structural navigation."""
+
+    session = web_structural_navigation
+    helpers.reset_web_state(session)
+    session.orca.set("StructuralNavigator", "IsEnabled", False)
+    keyboard.tap_key(keyboard.KEYSYM_B)
+    assert helpers.capture(session) == (["b"], [])
+
+    session.orca.set("StructuralNavigator", "IsEnabled", True)
+    keyboard.tap_key(keyboard.KEYSYM_B)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["b", "Save", "button"]
+    assert brailled == [helpers.BrailleLine(1, "Save button", "Save button", "\x00" * 11)]
+
+
+@pytest.mark.native_app
+def test_page_content_not_in_gui_mode(web_structural_navigation: BrowserSession) -> None:
+    """Finds the next heading in document mode and skips page content in GUI mode."""
+
+    session = web_structural_navigation
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_H)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["h", "More information", "heading 2"]
+    assert brailled[-1].full == "More information h2"
+    helpers.move_to_top(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_Z)
+    try:
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["GUI mode"]
+        assert brailled[-1].full == "GUI mode"
+        for key, name in (
+            (keyboard.KEYSYM_Q, "blockquotes"),
+            (keyboard.KEYSYM_X, "check boxes"),
+            (keyboard.KEYSYM_H, "headings"),
+            (keyboard.KEYSYM_P, "paragraphs"),
+            (keyboard.KEYSYM_R, "radio buttons"),
+            (keyboard.KEYSYM_U, "unvisited links"),
+            (keyboard.KEYSYM_K, "links"),
+        ):
+            keyboard.tap_key(key)
+            spoken, brailled = helpers.capture(session)
+            message = f"No more {name}."
+            assert spoken == [chr(key), message]
+            assert brailled[-1] == helpers.BrailleLine(0, message, message, "\x00" * len(message))
+    finally:
+        for message in ("Structural navigation disabled", "Document mode"):
+            session.orca.press_orca_key(keyboard.KEYSYM_Z)
+            spoken, brailled = helpers.capture(session)
+            assert spoken == [message]
+            assert brailled[-1].full == message

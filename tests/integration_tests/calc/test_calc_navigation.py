@@ -356,3 +356,64 @@ def test_reopen_context_menu(calc: NativeAppSession) -> None:
     ]
     text = "Crop A1"
     assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+
+
+def test_edit_cell(calc: NativeAppSession) -> None:
+    """Reads characters while editing a cell and the cell again when editing is canceled."""
+
+    _start(calc)
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
+    keyboard.tap_key(keyboard.KEYSYM_F2)
+    helpers.capture(calc, wait_async=True)
+    for key, letter, cursor in (
+        (keyboard.KEYSYM_LEFT, "s", 5),
+        (keyboard.KEYSYM_LEFT, "n", 4),
+        (keyboard.KEYSYM_HOME, "B", 1),
+        (keyboard.KEYSYM_RIGHT, "e", 2),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(calc, wait_async=True)
+        assert spoken == [letter]
+        assert (brailled[-1].full, brailled[-1].cursor_cell) == ("Beans $l", cursor)
+
+    keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
+    spoken, brailled = helpers.capture(calc, wait_async=True)
+    assert spoken == ["B"]
+    assert brailled[-1].full == "eans $l"
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    spoken, brailled = helpers.capture(calc, wait_async=True)
+    assert spoken == ["Beans", "A2"]
+    assert brailled[-1].full == "Beans A2"
+    assert _move(calc, keyboard.KEYSYM_UP) == (["Crop", "A1"], "Crop A1")
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
+
+
+def test_return_from_dialog(calc: NativeAppSession) -> None:
+    """Reads the cell after closing a dialog."""
+
+    _start(calc)
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_1)
+    helpers.focus_window("Format Cells")
+    helpers.capture(calc, wait_async=True)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    spoken, brailled = helpers.capture(calc, wait_async=True)
+    title = "harvest.fods — LibreOffice Calc"
+    assert spoken == [title, "Focus mode", "Sheet Spring", "Beans", "A2"]
+    assert brailled[-1].full == "Beans A2"
+
+
+def test_pan_in_cell(calc: NativeAppSession) -> None:
+    """Pans left and right in a cell without moving to another one."""
+
+    _start(calc)
+    calc.orca.set("BraillePresenter", "MonitorCellCount", 5)
+    calc.orca.set("BraillePresenter", "MonitorIsEnabled", True)
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
+    with helpers.bound_pan_keys(calc) as (left, right):
+        for key, visible in ((right, [" A2"]), (right, []), (left, ["Beans"]), (left, [])):
+            calc.orca.press_bound_key(key)
+            spoken, brailled = helpers.capture(calc, wait_async=True)
+            assert spoken == []
+            assert [line.visible for line in brailled] == visible
+    assert _move(calc, keyboard.KEYSYM_RIGHT) == (["12", "B2"], "12 B2")
