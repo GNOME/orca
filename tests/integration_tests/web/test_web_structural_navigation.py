@@ -298,6 +298,8 @@ def test_page_content_not_in_gui_mode(web_structural_navigation: BrowserSession)
             (keyboard.KEYSYM_R, "radio buttons"),
             (keyboard.KEYSYM_U, "unvisited links"),
             (keyboard.KEYSYM_K, "links"),
+            (keyboard.KEYSYM_T, "tables"),
+            (keyboard.KEYSYM_O, "large objects"),
         ):
             keyboard.tap_key(key)
             spoken, brailled = helpers.capture(session)

@@ -489,7 +489,7 @@ class AXUtilitiesCollection:
         rule = AXCollection.create_match_rule(roles=roles, attributes=attributes)
         grids = AXCollection.get_all_matches(root, rule)
         if pred is not None:
-            AXUtilitiesCollection._apply_predicate(grids, pred)
+            grids = AXUtilitiesCollection._apply_predicate(grids, pred)
 
         return grids
 
@@ -750,7 +750,7 @@ class AXUtilitiesCollection:
 
         tables = AXCollection.get_all_matches(root, rule)
         if pred is not None:
-            AXUtilitiesCollection._apply_predicate(tables, pred)
+            tables = AXUtilitiesCollection._apply_predicate(tables, pred)
 
         return tables
 

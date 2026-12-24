@@ -1114,9 +1114,12 @@ class StructuralNavigator(Extension):
     ########################
 
     def _get_all_large_objects(self, script: default.Script) -> list[Atspi.Accessible]:
+        is_gui_mode = self.get_mode(script) == StructuralNavigationMode.GUI
         minimum_length = self.get_large_object_text_length()
 
         def _is_large(obj: Atspi.Accessible) -> bool:
+            if is_gui_mode and not self._is_non_document_object(obj):
+                return False
             if AXUtilities.is_heading(obj):
                 return True
             if AXUtilities.is_list(obj):
