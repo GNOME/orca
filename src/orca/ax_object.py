@@ -466,6 +466,12 @@ class AXObject:
         )
 
     @staticmethod
+    def has_collection_interface(obj: Atspi.Accessible) -> bool:
+        """Returns True if obj has the collection interface, even if we should not use it."""
+
+        return AXObject._supports_interface(obj, Atspi.Accessible.get_collection_iface)
+
+    @staticmethod
     def supports_collection(obj: Atspi.Accessible) -> bool:
         """Returns True if the collection interface is supported on obj"""
 

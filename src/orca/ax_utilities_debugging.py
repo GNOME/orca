@@ -184,7 +184,7 @@ class AXUtilitiesDebugging:
 
         iface_checks = [
             (AXObject.supports_action, "Action"),
-            (AXObject.supports_collection, "Collection"),
+            (AXObject.has_collection_interface, "Collection"),
             (AXObject.supports_component, "Component"),
             (AXObject.supports_document, "Document"),
             (AXObject.supports_editable_text, "EditableText"),
