@@ -417,3 +417,48 @@ def test_pan_in_cell(calc: NativeAppSession) -> None:
             assert spoken == []
             assert [line.visible for line in brailled] == visible
     assert _move(calc, keyboard.KEYSYM_RIGHT) == (["12", "B2"], "12 B2")
+
+
+@pytest.mark.parametrize(
+    "key, value, cell, back",
+    [
+        (keyboard.KEYSYM_RETURN, "Peas", "A3", keyboard.KEYSYM_UP),
+        (keyboard.KEYSYM_TAB, "12", "B2", keyboard.KEYSYM_LEFT),
+        (keyboard.KEYSYM_UP, "Crop", "A1", keyboard.KEYSYM_DOWN),
+    ],
+    ids=["return", "tab", "up"],
+)
+def test_move_after_typing_in_cell(
+    calc: NativeAppSession, key: int, value: str, cell: str, back: int
+) -> None:
+    """Tests moving to another cell after typing in one."""
+
+    _start(calc)
+    assert _move(calc, keyboard.KEYSYM_DOWN) == (["Beans", "A2"], "Beans A2")
+    keyboard.type_text("Corn")
+    try:
+        helpers.capture(calc, wait_async=True)
+        assert _move(calc, key) == ([value, cell], f"{value} {cell}")
+        assert _move(calc, back) == (["Corn", "A2"], "Corn A2")
+    finally:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+        helpers.capture(calc, wait_async=True)
+
+
+def test_hold_arrow_key(calc: NativeAppSession) -> None:
+    """Tests holding down an arrow key."""
+
+    _start(calc)
+    spoken, _brailled = _move(calc, keyboard.KEYSYM_PAGE_DOWN)
+    assert int(spoken[-1].removeprefix("A")) > 5
+    keyboard.press_key(keyboard.KEYSYM_UP)
+    try:
+        assert calc.reader.wait_for_speech("Crop", timeout=10, consume=False).text == "Crop"
+        assert calc.reader.wait_for_braille("Crop", timeout=10).full == "Crop A1"
+    finally:
+        keyboard.release_key(keyboard.KEYSYM_UP)
+    helpers.capture(calc, wait_async=True)
+    assert _move(calc, keyboard.KEYSYM_KP_ENTER) == (
+        ["Crop", "A1", "column 1 of 16384 row 1 of 1048576"],
+        "Crop A1",
+    )

@@ -90,6 +90,32 @@ def test_table_navigation(gtk_tree_view: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_hold_arrow_key(gtk_tree_view: NativeAppSession) -> None:
+    """Tests holding down an arrow key in a GTK table."""
+
+    session = gtk_tree_view
+    _reset_to_first_cell(session)
+    keyboard.tap_key(keyboard.KEYSYM_F6)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    spoken, _brailled = helpers.capture(session)
+    assert spoken == ["Katherine", "Mathematician", "Hampton", "Done check box not checked"]
+    keyboard.press_key(keyboard.KEYSYM_UP)
+    try:
+        assert session.reader.wait_for_speech("Ada", consume=False).text == "Ada"
+        record = session.reader.wait_for_braille("Ada")
+        assert record.full == " Name column header Ada Engineer London < > check box Done"
+    finally:
+        keyboard.release_key(keyboard.KEYSYM_UP)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    assert helpers.capture(session) == (
+        ["Name Ada", "column 1 of 4 row 1 of 4"],
+        [helpers.BrailleLine(1, " Name column header Ada", "Ada", "\x00" * 23)],
+    )
+
+
+@pytest.mark.native_app
 def test_table_selection_where_am_i_and_endpoints(gtk_tree_view: NativeAppSession) -> None:
     """Tests selection state, Where Am I, and first/last-row movement in a GTK table."""
 

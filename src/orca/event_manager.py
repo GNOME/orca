@@ -560,6 +560,8 @@ class EventManager:
             )
         if ignore and event_type == "object:selection-changed" and last_source_hash != source_hash:
             ignore = not AXUtilities.is_focused(source)
+        if ignore and event_type == "object:active-descendant-changed":
+            ignore = last_source_hash != source_hash
         self._event_history[event_type] = app_hash, source_hash, now
         if ignore:
             # A focus loss still renders a queued focus gain for the same object obsolete.
