@@ -146,6 +146,8 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return []
 
         result = super()._generate_table_cell_contents(obj)
+        if not self._script.utilities.in_document_content(obj):
+            return result
 
         if not AXUtilities.is_spreadsheet_cell(obj):
             if table_navigator.get_navigator().last_input_event_was_navigation_command():

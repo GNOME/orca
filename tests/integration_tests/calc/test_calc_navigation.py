@@ -403,6 +403,25 @@ def test_return_from_dialog(calc: NativeAppSession) -> None:
     assert brailled[-1].full == "Beans A2"
 
 
+def test_table_in_dialog(calc: NativeAppSession) -> None:
+    """Tests moving in a table in a dialog."""
+
+    _start(calc)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_1)
+    helpers.focus_window("Format Cells")
+    helpers.capture(calc, wait_async=True)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(calc, wait_async=True)
+    down = _move(calc, keyboard.KEYSYM_DOWN)
+    where_am_i = _move(calc, keyboard.KEYSYM_KP_ENTER)
+    up = _move(calc, keyboard.KEYSYM_UP)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    helpers.capture(calc, wait_async=True)
+    assert down == (["Percent"], "Percent")
+    assert where_am_i == (["Percent", "column 1 of 1 row 4 of 11"], "Percent")
+    assert up == (["Number"], "Number")
+
+
 def test_pan_in_cell(calc: NativeAppSession) -> None:
     """Pans left and right in a cell without moving to another one."""
 
