@@ -280,11 +280,18 @@ def test_page_content_not_in_gui_mode(web_structural_navigation: BrowserSession)
 
     session = web_structural_navigation
     helpers.reset_web_state(session)
+    assert _next(session, keyboard.KEYSYM_P) == ["p", "Intro paragraph."]
+    heading = "Structural navigation h1"
     keyboard.tap_key(keyboard.KEYSYM_H)
-    spoken, brailled = helpers.capture(session)
-    assert spoken == ["h", "More information", "heading 2"]
-    assert brailled[-1].full == "More information h2"
-    helpers.move_to_top(session)
+    assert helpers.capture(session) == (
+        ["h", "Wrapping to top.", "Structural navigation", "heading 1"],
+        [
+            helpers.BrailleLine(0, "Wrapping to top.", "Wrapping to top.", "\x00" * 16),
+            helpers.BrailleLine(1, heading, heading, "\x00" * len(heading)),
+        ],
+    )
+
+    assert _next(session, keyboard.KEYSYM_P) == ["p", "Intro paragraph."]
     session.orca.press_orca_key(keyboard.KEYSYM_Z)
     try:
         spoken, brailled = helpers.capture(session)
