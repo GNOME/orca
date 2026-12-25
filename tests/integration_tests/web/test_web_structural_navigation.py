@@ -319,3 +319,21 @@ def test_page_content_not_in_gui_mode(web_structural_navigation: BrowserSession)
             spoken, brailled = helpers.capture(session)
             assert spoken == [message]
             assert brailled[-1].full == message
+
+
+@pytest.mark.native_app
+def test_navigation_without_presentation(web_structural_navigation: BrowserSession) -> None:
+    """Tests moving without presenting the new location."""
+
+    session = web_structural_navigation
+    helpers.reset_web_state(session)
+    for command, speech, braille in (
+        ("NextButton", ["Save", "button"], "Save button"),
+        ("NextLink", ["https link First link", "different site"], "First link"),
+    ):
+        session.orca.call("StructuralNavigator", command, False)
+        assert helpers.capture(session) == ([], [])
+        keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == speech
+        assert brailled[-1].full == braille

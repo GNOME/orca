@@ -179,3 +179,30 @@ def test_list_headings_at_level(web_headings: BrowserSession) -> None:
         assert _next(session, keyboard.KEYSYM_DOWN) == []
     finally:
         _next(session, keyboard.KEYSYM_ESCAPE)
+
+
+@pytest.mark.native_app
+def test_find_in_page(web_headings: BrowserSession) -> None:
+    """Tests finding text in the page."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
+    try:
+        helpers.capture(session, quiescence=0.1, wait_async=True)
+        keyboard.type_text("Int")
+        helpers.capture(session, quiescence=0.5, wait_async=True)
+        keyboard.type_text("r")
+        count = helpers.expected_for_browser(session, "Result 1 of 1", firefox="1 of 1 match")
+        spoken, brailled = helpers.capture(session, quiescence=0.6)
+        assert spoken == ["r", "Intro.", count]
+        assert brailled[-1].full == count
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Intro.", "Browse mode"]
+    assert brailled[-1].full == "Browse mode"
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Add", "button"]
+    assert brailled[-1].full == "Add button"

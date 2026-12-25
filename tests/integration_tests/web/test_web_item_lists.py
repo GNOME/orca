@@ -87,6 +87,28 @@ _LISTS: list[_ItemList] = [
     _IMAGES,
     _LANDMARKS,
     (
+        keyboard.KEYSYM_O,
+        "Large Objects",
+        "Object",
+        [
+            [_TITLE, "heading"],
+            ["Packing", "heading"],
+            ["List with 2 items", "list"],
+            ["Notes", "heading"],
+            ["Costs", "heading"],
+            ["Prices", "table"],
+            ["Choices", "heading"],
+            ["More", "heading"],
+        ],
+    ),
+    (
+        keyboard.KEYSYM_K,
+        "Links",
+        "Link",
+        [["Home", "visited", _PAGE], ["Map", "unvisited", "https://example.com/"]],
+    ),
+    (keyboard.KEYSYM_I, "List Items", "List Item", [["• Socks"], ["• Shoes"]]),
+    (
         keyboard.KEYSYM_R,
         "Radio Buttons",
         "Radio Button",
@@ -98,6 +120,7 @@ _LISTS: list[_ItemList] = [
         "Caption",
         [["Prices", "table with 2 rows 2 columns"]],
     ),
+    (keyboard.KEYSYM_U, "Unvisited Links", "Link", [["Map", "https://example.com/"]]),
     (keyboard.KEYSYM_V, "Visited Links", "Link", [["Home", _PAGE]]),
 ]
 
@@ -167,6 +190,17 @@ def test_item_list(web_item_lists: BrowserSession, items: _ItemList) -> None:
     """Reads each row and returns to the first heading on Escape."""
 
     _check_list(web_item_lists, items)
+
+
+@pytest.mark.native_app
+def test_list_clickables(web_item_lists: BrowserSession) -> None:
+    """Tests listing the clickables."""
+
+    # Firefox exposes a click action on labels.
+    rows = [["Show details", "section"]]
+    labels = [[name, "label"] for name in ("Window seat", "Bus", "City", "Class")]
+    rows = helpers.expected_for_browser(web_item_lists, rows, firefox=labels + rows)
+    _check_list(web_item_lists, (keyboard.KEYSYM_A, "Clickables", "Clickable", rows))
 
 
 @pytest.mark.native_app

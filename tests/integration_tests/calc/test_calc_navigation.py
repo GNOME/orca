@@ -481,3 +481,46 @@ def test_hold_arrow_key(calc: NativeAppSession) -> None:
         ["Crop", "A1", "column 1 of 16384 row 1 of 1048576"],
         "Crop A1",
     )
+
+
+def test_toggle_speaking_row(calc: NativeAppSession) -> None:
+    """Tests switching between speaking the row and speaking the cell."""
+
+    _start(calc)
+    row = ["Beans", "A2", "12", "B2", "18", "C2 blank", "D2"]
+    for message, speech, braille in (
+        ("Speak row", row, "Beans A2 12 B2 18 C2  D2"),
+        ("Speak cell", ["Peas", "A3"], "Peas A3"),
+    ):
+        calc.orca.press_orca_key(keyboard.KEYSYM_F11)
+        spoken, brailled = helpers.capture(calc)
+        assert spoken == [message]
+        assert brailled[-1].full == message
+        assert _move(calc, keyboard.KEYSYM_DOWN) == (speech, braille)
+
+
+def test_present_formula(calc: NativeAppSession) -> None:
+    """Tests presenting the formula of a cell."""
+
+    _start(calc)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(calc, wait_async=True)
+    ((key, modifiers),) = calc.orca.available_keybindings(1)
+    with calc.orca.bound_command("present_cell_formula", key, modifiers):
+        calc.orca.press_bound_key(key)
+        spoken, brailled = helpers.capture(calc)
+        assert spoken == ["empty"]
+        assert brailled[-1].full == "empty"
+
+        keyboard.type_text("=b2-b3")
+        try:
+            assert _move(calc, keyboard.KEYSYM_RETURN) == (["blank", "A5"], " A5")
+            assert _move(calc, keyboard.KEYSYM_UP) == (["-12", "has formula A4"], "-12 A4")
+            calc.orca.press_bound_key(key)
+            spoken, brailled = helpers.capture(calc)
+            assert spoken == ["B2-B3"]
+            assert brailled[-1].full == "B2-B3"
+        finally:
+            keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+            helpers.capture(calc, wait_async=True)

@@ -401,3 +401,34 @@ def test_voice_dialog_slider(
         [value],
         [_voice_control("Default", f"{name}: {value} horizontal slider", 1)],
     )
+
+
+@pytest.mark.native_app
+def test_sleep_mode_for_application(preferences: NativeAppSession) -> None:
+    """Tests turning on sleep mode for an application."""
+
+    session = preferences
+    preferences_helpers.go_to_page(session, "Sleep mode")
+    helpers.tab_and_swallow_presentation(session)
+    group = "Always use sleep mode with these applications"
+    row = (
+        "orca application Screen Reader Preferences, Sleep mode, Default frame viewport viewport "
+        f"{group} list box "
+    )
+    for key, speech, indicator in (
+        (keyboard.KEYSYM_TAB, [f"{group} List with 1 item", "OrcaTextView off switch"], "& y"),
+        (keyboard.KEYSYM_SPACE, ["on"], "&=y"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == speech
+        assert brailled[-1].full == f"{row} {indicator} OrcaTextView switch"
+
+    preferences_helpers.choose_option(session, "Save")
+    session.reader.wait_for_speech("Screen reader settings reloaded.", timeout=3.0)
+    session.reader.drain()
+    helpers.focus_window("OrcaTextView")
+    message = "Sleep mode enabled for OrcaTextView."
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [message]
+    assert brailled[-1].full == message

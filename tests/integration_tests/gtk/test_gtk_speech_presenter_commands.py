@@ -154,3 +154,38 @@ def test_toggle_table_cell_read_mode_outside_table(gtk_text_view: NativeAppSessi
         ["Not in a table."],
         [helpers.BrailleLine(0, "Not in a table.", "Not in a table.", "\x00" * 15)],
     )
+
+
+def _check_cycle(session: NativeAppSession, command: str, expected: tuple[str, ...]) -> None:
+    ((key, modifiers),) = session.orca.available_keybindings(1)
+    try:
+        with session.orca.bound_command(command, key, modifiers):
+            for message in expected:
+                session.orca.press_bound_key(key)
+                spoken, brailled = helpers.capture(session)
+                assert spoken == [message]
+                assert brailled[-1] == helpers.BrailleLine(
+                    0, message, message[:32], "\x00" * len(message)
+                )
+    finally:
+        session.orca.set("ProfileManager", "ActiveProfile", "default")
+
+
+@pytest.mark.native_app
+def test_cycle_punctuation_level(gtk_text_view: NativeAppSession) -> None:
+    """Tests cycling through the punctuation levels."""
+
+    session = gtk_text_view
+    levels = ("all", "none", "some", "most", "all")
+    messages = tuple(f"Punctuation level set to {level}." for level in levels)
+    _check_cycle(session, "cycleSpeakingPunctuationLevelHandler", messages)
+
+
+@pytest.mark.native_app
+def test_cycle_capitalization_style(gtk_text_view: NativeAppSession) -> None:
+    """Tests cycling through the capitalization styles."""
+
+    session = gtk_text_view
+    styles = ("spell", "icon", "none", "spell")
+    messages = tuple(f"Capitalization style set to {style}." for style in styles)
+    _check_cycle(session, "cycleCapitalizationStyleHandler", messages)

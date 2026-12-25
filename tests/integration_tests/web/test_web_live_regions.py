@@ -357,3 +357,37 @@ def test_restore_live_regions(web_live_regions: BrowserSession) -> None:
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken == ["Connection lost"]
     assert brailled == [helpers.BrailleLine(0, "Connection lost", "Connection lost", "\x00" * 15)]
+
+
+@pytest.mark.native_app
+def test_live_regions_disabled(web_live_regions: BrowserSession) -> None:
+    """Tests live region commands and updates when live regions are disabled."""
+
+    session = web_live_regions
+    _reload(session)
+    ((key, modifiers),) = session.orca.available_keybindings(1)
+    session.orca.press_orca_key(keyboard.KEYSYM_BACKSLASH)
+    try:
+        _check_message(session, "Live regions disabled")
+        for command in (
+            "present_previous_live_region_message",
+            "present_next_live_region_message",
+            "advance_live_politeness",
+            "toggle_live_region_presentation",
+        ):
+            with session.orca.bound_command(command, key, modifiers):
+                session.orca.press_bound_key(key)
+                _check_message(session, "Live region support is disabled")
+
+        _tab_to_button(session, "Save")
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        assert helpers.capture(session, wait_async=True, overall=1.0) == ([], [])
+    finally:
+        session.orca.press_orca_key(keyboard.KEYSYM_BACKSLASH)
+    _check_message(session, "Live regions enabled")
+
+    _tab_to_button(session, "Break")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Connection lost"]
+    assert brailled == [helpers.BrailleLine(0, "Connection lost", "Connection lost", "\x00" * 15)]

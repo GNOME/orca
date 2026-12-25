@@ -288,3 +288,62 @@ def test_review_subpage_row(preferences: NativeAppSession) -> None:
         f"{prefix} {label} button",
         f"{label} button",
     )
+
+
+def _open_global_voice_settings(session: NativeAppSession) -> None:
+    preferences_helpers.go_to_global_voice_settings(session)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    session.reader.wait_for_speech("Speech system")
+    session.reader.drain()
+
+
+@pytest.mark.native_app
+def test_save_global_voice_settings(preferences: NativeAppSession) -> None:
+    """Tests changing and saving the global voice settings."""
+
+    session = preferences
+    groups = {
+        "Global Voice Settings": (
+            ("Punctuation Level", "Most", "All"),
+            ("Capitalization style", "Voice only", "Icon"),
+            ("Speak numbers as digits", "off", "on"),
+            ("Speak colors as names", "on", "off"),
+            ("Insert pauses to break up speech", "on", "off"),
+            ("Use pronunciation dictionary", "on", "off"),
+        ),
+        "Language Switching": (
+            ("Document content", "on", "off"),
+            ("UI elements", "off", "on"),
+            ("Limit switching to configured voices", "off", "on"),
+        ),
+    }
+
+    def check_control(speech: list[str], group: str, label: str, value: str) -> None:
+        spoken, brailled = helpers.capture(session)
+        assert spoken == speech
+        indicator = {"on": "&=y", "off": "& y"}.get(value)
+        text = f"{indicator} {label} switch" if indicator else f"{label} {value} combo box"
+        assert brailled[-1].full == f"{_frame('Global Voice Settings')} {group} list box  {text}"
+
+    def tab_to_control(group: str, label: str, value: str) -> str:
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        role = "switch" if value in ("on", "off") else "combo box"
+        speech = [f"{label} {value} {role}"]
+        if label == "Document content":
+            speech.insert(0, "Language Switching List with 3 items")
+        check_control(speech, group, label, value)
+        return role
+
+    _open_global_voice_settings(session)
+    for group, controls in groups.items():
+        for label, old, new in controls:
+            role = tab_to_control(group, label, old)
+            is_switch = role == "switch"
+            keyboard.tap_key(keyboard.KEYSYM_SPACE if is_switch else keyboard.KEYSYM_DOWN)
+            check_control([new], group, label, new)
+
+    preferences_helpers.save_and_reopen(session)
+    _open_global_voice_settings(session)
+    for group, controls in groups.items():
+        for label, _old, new in controls:
+            tab_to_control(group, label, new)
