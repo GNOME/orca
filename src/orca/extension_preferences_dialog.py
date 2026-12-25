@@ -82,6 +82,7 @@ class ExtensionPreferencesDialog:
             transient_for.connect("destroy", self._on_parent_destroy)
 
         self._label_size_group = orca_gui_helpers.create_horizontal_size_group()
+        self._add_buttons_by_key: dict[str, Gtk.Button] = {}
         self._content_height_request = 0
         self._build()
         self._dialog.set_default_size(720, self._dialog_height_request())
@@ -495,6 +496,7 @@ class ExtensionPreferencesDialog:
         add_button.get_accessible().set_name(
             f"{pref.label}: {guilabels.EXTENSIONS_SETTINGS_NEW_ITEM}"
         )
+        self._add_buttons_by_key[pref.key] = add_button
         orca_gui_helpers.set_margins(header_box, start=12, end=12, top=12, bottom=6)
 
         self._populate_string_listbox(pref, listbox, values)
@@ -506,6 +508,7 @@ class ExtensionPreferencesDialog:
             hexpand=True,
             vexpand=True,
         )
+        scrolled_window.set_can_focus(False)
         scrolled_window.set_margin_start(12)
         scrolled_window.set_margin_end(12)
         scrolled_window.set_margin_bottom(12)
@@ -599,6 +602,7 @@ class ExtensionPreferencesDialog:
             return
         values[index] = value
         self._populate_string_listbox(pref, listbox, values)
+        self._focus_item(pref, listbox, index)
 
     def _delete_string_list_item(
         self,
@@ -611,6 +615,20 @@ class ExtensionPreferencesDialog:
 
         del values[index]
         self._populate_string_listbox(pref, listbox, values)
+        self._focus_item(pref, listbox, index)
+
+    def _focus_item(self, pref: ExtensionPreference, listbox: Gtk.ListBox, index: int) -> None:
+        """Gives focus to the item at index, the last item, or the button to add an item."""
+
+        row = listbox.get_row_at_index(index)
+        if row is None and index:
+            row = listbox.get_row_at_index(index - 1)
+        if row is None:
+            self._add_buttons_by_key[pref.key].grab_focus()
+            return
+
+        listbox.select_row(row)
+        row.grab_focus()
 
     def _create_dictionary_section(
         self,
@@ -642,6 +660,7 @@ class ExtensionPreferencesDialog:
         add_button.get_accessible().set_name(
             f"{pref.label}: {guilabels.EXTENSIONS_SETTINGS_NEW_ITEM}"
         )
+        self._add_buttons_by_key[pref.key] = add_button
         orca_gui_helpers.set_margins(header_box, start=12, end=12, top=12, bottom=6)
 
         self._populate_dictionary_listbox(pref, listbox, values)
@@ -653,6 +672,7 @@ class ExtensionPreferencesDialog:
             hexpand=True,
             vexpand=True,
         )
+        scrolled_window.set_can_focus(False)
         scrolled_window.set_margin_start(12)
         scrolled_window.set_margin_end(12)
         scrolled_window.set_margin_bottom(12)
@@ -673,11 +693,15 @@ class ExtensionPreferencesDialog:
             listbox.remove(child)
         for index, (key, value) in enumerate(values.items()):
 
-            def delete_handler(_button: Gtk.Button, item_key: str = key) -> None:
-                self._delete_dictionary_item(pref, listbox, values, item_key)
+            def delete_handler(
+                _button: Gtk.Button, item_key: str = key, position: int = index
+            ) -> None:
+                self._delete_dictionary_item(pref, listbox, values, item_key, position)
 
-            def edit_handler(_button: Gtk.Button, item_key: str = key) -> None:
-                self._edit_dictionary_item(pref, listbox, values, item_key)
+            def edit_handler(
+                _button: Gtk.Button, item_key: str = key, position: int = index
+            ) -> None:
+                self._edit_dictionary_item(pref, listbox, values, item_key, position)
 
             actions = (
                 orca_gui_helpers.ListRowAction(
@@ -726,6 +750,7 @@ class ExtensionPreferencesDialog:
         listbox: Gtk.ListBox,
         values: dict[str, Scalar],
         key: str,
+        index: int,
     ) -> None:
         """Edit a dictionary item."""
 
@@ -735,9 +760,11 @@ class ExtensionPreferencesDialog:
         new_key, new_value = result
         if new_key != key:
             del values[key]
+            index = len(values)
         values[new_key] = new_value
         self._set_value(pref.key, values)
         self._populate_dictionary_listbox(pref, listbox, values)
+        self._focus_item(pref, listbox, index)
 
     def _delete_dictionary_item(
         self,
@@ -745,12 +772,14 @@ class ExtensionPreferencesDialog:
         listbox: Gtk.ListBox,
         values: dict[str, Scalar],
         key: str,
+        index: int,
     ) -> None:
         """Delete a dictionary item."""
 
         del values[key]
         self._set_value(pref.key, values)
         self._populate_dictionary_listbox(pref, listbox, values)
+        self._focus_item(pref, listbox, index)
 
     def _run_string_list_item_editor(
         self,

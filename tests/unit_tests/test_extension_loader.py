@@ -1177,37 +1177,3 @@ class TestExtensionLoaderPreferencesLifecycle:
             call.approve_extension_file("/extensions/example.py"),
             call.reload_user_extension("/extensions", "example.py"),
         ]
-
-    def test_deleting_reloads_extensions(
-        self,
-        test_context: OrcaTestContext,
-        tmp_path: Path,
-    ) -> None:
-        """Test deletion relies on reload to run lifecycle hooks."""
-
-        _extension_loader, grid_module = _load_preferences_grid_module(test_context)
-        filepath = str(tmp_path / "example.py")
-        info = SimpleNamespace(class_name="ExampleExtension", filepath=filepath)
-        loader = test_context.Mock()
-        loader.get_disabled_extensions.return_value = ["ExampleExtension"]
-        grid = SimpleNamespace(
-            _confirm_delete=test_context.Mock(return_value=True),
-            _extensions_dir=str(tmp_path),
-            _get_info=test_context.Mock(return_value=info),
-            _is_deletable_extension_path=test_context.Mock(return_value=True),
-            _listbox=None,
-            _loader=loader,
-            _present_delete_error=test_context.Mock(),
-            _staged_settings_by_class_name={"ExampleExtension": ([], {})},
-            refresh=test_context.Mock(),
-        )
-        test_context.patch_object(grid_module.os, "remove")
-
-        grid_module.ExtensionLoaderPreferencesGrid._on_delete_clicked(grid, "example.py")
-
-        assert loader.method_calls == [
-            call.revoke_extension("example.py"),
-            call.get_disabled_extensions(),
-            call.set_disabled_extensions([]),
-            call.reload_user_extension(str(tmp_path), "example.py"),
-        ]

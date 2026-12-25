@@ -651,11 +651,30 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             self._staged_settings_by_class_name.pop(info.class_name, None)
 
         self._loader.reload_user_extension(self._extensions_dir, filename)
-        self.refresh()
-        if self._listbox is not None:
-            row = self._listbox.get_row_at_index(0)
-            if row:
-                row.grab_focus()
+        self._remove_row(filename)
+
+    def _remove_row(self, filename: str) -> None:
+        """Removes the row for filename and gives focus to the next row, or to the last one."""
+
+        assert self._listbox is not None
+        row = self._delete_buttons_by_filename.pop(filename).get_ancestor(Gtk.ListBoxRow)
+        assert isinstance(row, Gtk.ListBoxRow)
+        index = row.get_index()
+        self._switches_by_filename.pop(filename)
+        self._info_buttons_by_filename.pop(filename)
+        self._settings_buttons_by_filename.pop(filename)
+        self._summary_labels_by_filename.pop(filename)
+        self._approval_button_size_group.remove_widget(
+            self._approval_buttons_by_filename.pop(filename)
+        )
+        self._listbox.remove(row)
+        if not self._delete_buttons_by_filename:
+            self.refresh()
+        row = self._listbox.get_row_at_index(index)
+        if row is None:
+            row = self._listbox.get_row_at_index(index - 1)
+        self._listbox.select_row(row)
+        row.grab_focus()
 
     def _is_deletable_extension_path(self, filepath: str) -> bool:
         """Returns True if filepath is a direct child of the user extensions directory."""

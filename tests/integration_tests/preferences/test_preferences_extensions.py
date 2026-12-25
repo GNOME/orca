@@ -132,6 +132,10 @@ class Sample(Extension):
         ]
 """
 
+_THREE_ITEMS = _ALL_CONTROLS.replace('["one"]', '["one", "two", "three"]').replace(
+    '{"a": "Ann"}', '{"a": "Ann", "b": "Bob", "c": "Cat"}'
+)
+
 _CLOCK = """
 from orca import keybindings
 from orca.command import KeyboardCommand
@@ -578,11 +582,17 @@ def test_delete_last_extension_focus(extensions: NativeAppSession) -> None:
     """Deleting the last extension presents the message that no extensions were found."""
 
     session = extensions
-    _tab_to_button(session, 4, "Delete")
+    _approve(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_F9)
+    assert helpers.capture(session) == ([], [helpers.BrailleLine(0, _CELLS, _CELLS, "\x00" * 5)])
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    _check(session, ["Delete button"], "Delete button")
     _request_deletion(session)
     keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
     session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
     _check_empty_list(session, after_deletion=True)
+    session.orca.press_orca_key(keyboard.KEYSYM_F9)
+    assert helpers.capture(session) == ([], [])
 
 
 _SAMPLE_DIALOG = "orca application Sample dialog viewport"
@@ -728,6 +738,132 @@ def test_extension_setting_controls(extensions: NativeAppSession) -> None:
     _tab(session, ["Speed horizontal slider 0.51 51 percent."], "Speed 0.51 horizontal slider")
     _tab(session, ["Size Large combo box"], "Size Large combo box", cursor=6)
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+def _tab_to_button_after(session: NativeAppSession, button: str, count: int) -> None:
+    for _ in range(20):
+        session.reader.reset()
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        if helpers.speech(session)[-1:] == [button]:
+            break
+    else:
+        pytest.fail(f"Tab did not reach {button}")
+    for _ in range(count):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.drain()
+    session.reader.reset()
+
+
+def _check_editor(session: NativeAppSession, title: str, label: str, value: str = "") -> None:
+    spoken, braille = _open_dialog(session, title)
+    contents = [value, "selected"] if value else []
+    assert spoken == [f"{title} dialog", f"{label} text", *contents]
+    if value:
+        assert braille == f"orca application {title} dialog {label} {value} $l"
+    else:
+        assert braille == f"{label}  $l"
+
+
+def _tab_to_first_item(session: NativeAppSession, setting: str) -> None:
+    _approve_and_open_all_controls(session)
+    _tab_to_button_after(session, f"{setting}: New item button", 2)
+
+
+def _focused_item(setting: str, item: str) -> tuple[list[str], str]:
+    """Returns the speech and braille for an item which has focus."""
+
+    context = f"{_SAMPLE_DIALOG} viewport {setting} list box"
+    speech = [*item.split(), "Delete button", "Edit button"]
+    return speech, f"{context} {item} Delete button Edit button"
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_THREE_ITEMS, id="three_items")], indirect=True
+)
+@pytest.mark.parametrize(
+    "setting,label,old,new,item",
+    [("Words", "Edit", "one", "four", "four"), ("Names", "Name", "a", "d", "d Ann")],
+    ids=["list", "dictionary"],
+)
+def test_focus_after_editing_item(
+    extensions: NativeAppSession, setting: str, label: str, old: str, new: str, item: str
+) -> None:
+    """Saving an edit presents the updated item."""
+
+    session = extensions
+    _tab_to_first_item(session, setting)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    context = f"{_SAMPLE_DIALOG} viewport {setting} list box"
+    _check(session, ["Edit button"], "Edit button", prefix=f"{context} ")
+    _check_editor(session, "Edit", label, old)
+    items = f"{setting} List with 3 items"
+    _return_to_settings(
+        session, keyboard.KEYSYM_ESCAPE, [items, "Edit button"], f"{context}  Edit button"
+    )
+    _check_editor(session, "Edit", label, old)
+    keyboard.type_text(new)
+    session.reader.drain()
+    speech, braille = _focused_item(setting, item)
+    _return_to_settings(session, keyboard.KEYSYM_RETURN, [items, *speech], braille)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_THREE_ITEMS, id="three_items")], indirect=True
+)
+@pytest.mark.parametrize(
+    "setting,items",
+    [("Words", ("one", "two", "three")), ("Names", ("a Ann", "b Bob", "c Cat"))],
+    ids=["list", "dictionary"],
+)
+def test_focus_after_deleting_item(
+    extensions: NativeAppSession, setting: str, items: tuple[str, str, str]
+) -> None:
+    """Deleting an item presents its neighbor or the New item button."""
+
+    session = extensions
+    _tab_to_first_item(session, setting)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    session.reader.drain()
+    first, _second, third = items
+    for count, item in ((2, third), (1, first)):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        session.reader.wait_for_speech("Delete button")
+        session.reader.drain()
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        speech, braille = _focused_item(setting, item)
+        # We also present the dialog and the list if the deleted button is already gone.
+        size = "1 item" if count == 1 else "2 items"
+        listing = f"{setting} List with {size}"
+        assert spoken in (speech, [listing, *speech], ["Sample dialog", listing, *speech])
+        assert brailled[-1].full == braille
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Delete button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    new_item = f"{setting}: New item button"
+    _check(session, [new_item], new_item, prefix=_SAMPLE_DIALOG)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions",
+    [pytest.param(_ALL_CONTROLS.replace('["one"]', "[]"), id="empty_list")],
+    indirect=True,
+)
+def test_tab_past_empty_list(extensions: NativeAppSession) -> None:
+    """Tab skips an empty list and presents the next setting."""
+
+    session = extensions
+    _approve_and_open_all_controls(session)
+    _tab_to_button_after(session, "Words: New item button", 0)
+    new_item = "Names: New item button"
+    _tab(session, [new_item], new_item, prefix=_SAMPLE_DIALOG)
 
 
 def _approval(*sources: tuple[str, str]) -> str:
@@ -888,4 +1024,75 @@ def test_extension_statuses(several_extensions: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_END)
     website = "Website: https://example.org button"
     _check(session, [website], website, prefix=f"{prefix} ")
+    _close_info(session)
+
+
+@pytest.mark.native_app
+def test_focus_after_deleting_extension(several_extensions: NativeAppSession) -> None:
+    """Deleting an extension presents the next one."""
+
+    session = several_extensions
+    _tab_to_button(session, 12, "Delete")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    session.reader.wait_for_speech("No button")
+    session.reader.drain()
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
+    session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    text, switch = "Timer: timer.py", "off switch"
+    buttons = ["Info button", "Settings button grayed", "Delete button", "Revoke button"]
+    context = [
+        "Screen Reader Preferences, User Extensions, Default",
+        "User Extensions List with 4 items",
+    ]
+    assert spoken == [*context, text, switch, *buttons]
+    assert brailled[-1].full == _extension_row_braille(text, switch, buttons)
+
+
+@pytest.mark.native_app
+def test_delete_extension_package(several_extensions: NativeAppSession) -> None:
+    """Deleting the last package moves focus to the previous extension."""
+
+    session = several_extensions
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Only approve extensions that you trust.")
+    session.reader.drain()
+    for _ in range(17):
+        helpers.tab_and_swallow_presentation(session)
+    _tab_to_extension_row(
+        session,
+        "Local weather: weather\nChecks your forecast",
+        "off switch grayed",
+        ["Info button", "Settings button grayed", "Delete button", "Approve button"],
+    )
+    _check_buttons(session, "Info button", "Delete button", "Approve button")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["Revoke"], "Revoke button")
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    _check(session, ["Delete button"], "Delete button")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    _check(
+        session,
+        [
+            "alert Warning",
+            (
+                "Delete user extension? The following extension will be permanently deleted from "
+                "your user extensions folder: Local weather. Do you want to continue?"
+            ),
+            "No button",
+            "Alt+N",
+        ],
+        "No button Alt+N",
+        prefix="orca application Warning alert",
+    )
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
+    session.reader.wait_for_speech("User Extensions List with 4 items")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check(session, ["off switch"], "& y switch")
+    _check_buttons(session, "Info button")
+    _open_info(session, "Timer", 3)
     _close_info(session)
