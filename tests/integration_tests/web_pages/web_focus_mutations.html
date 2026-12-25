@@ -28,5 +28,9 @@ function relabel(btn, text) {
 
 <p><button type="button" id="relabel-distinct" onclick="relabel(this, 'Loading complete')">Refresh</button></p>
 <p id="unsaved">Unsaved changes</p>
+
+<h2>Notes</h2>
+<p><button type="button" onclick="document.getElementById('note').focus()">Edit note</button></p>
+<p><input type="text" id="note" aria-label="Note" value="abc" spellcheck="false"></p>
 </body>
 </html>

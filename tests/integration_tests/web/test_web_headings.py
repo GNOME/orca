@@ -206,3 +206,33 @@ def test_find_in_page(web_headings: BrowserSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Add", "button"]
     assert brailled[-1].full == "Add button"
+
+
+@pytest.mark.native_app
+def test_reload_page_in_sticky_browse_mode(web_headings: BrowserSession) -> None:
+    """Tests reloading the page in sticky browse mode."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
+    session.orca.call("DocumentPresenter", "EnableStickyBrowseMode", True)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Browse mode is sticky."]
+    assert brailled[-1].full == "Browse mode is sticky."
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+    assert spoken == [
+        "Orca Web Headings ready",
+        "document web",
+        *("Doc Title", "heading 1", "Intro.", "Add", "button"),
+        *("Section One", "heading 2", "Sub A", "heading 3", "Body A."),
+        *("Section Two", "heading 2", "Sub B", "heading 3", "Body B."),
+        *("Appendix", "heading 1", "End."),
+    ]
+    assert brailled[-1].full == "End."
+
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Appendix", "heading 1"]
+    assert brailled[-1].full == "Appendix h1"

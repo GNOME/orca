@@ -1421,7 +1421,8 @@ class Script(default.Script):
             return True
 
         if (
-            document_presenter.get_presenter().browse_mode_is_sticky(self.app)
+            prev_document == document
+            and document_presenter.get_presenter().browse_mode_is_sticky(self.app)
             and not input_event_manager.get_manager().last_event_was_tab_navigation()
         ):
             msg = "WEB: Element claimed focus, but browse mode is sticky"

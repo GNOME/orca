@@ -105,3 +105,34 @@ def test_distinct_relabel_is_announced(web_focus_mutations: BrowserSession) -> N
     assert brailled[-1] == helpers.BrailleLine(
         1, "Loading complete button", "Loading complete button", "\x00" * 23
     )
+
+
+@pytest.mark.native_app
+def test_focus_change_in_sticky_browse_mode(web_focus_mutations: BrowserSession) -> None:
+    """Tests the page changing focus in sticky browse mode."""
+
+    session = web_focus_mutations
+    helpers.reset_web_state(session)
+    for key, speech, braille in (
+        (keyboard.KEYSYM_2, ["2", "Notes", "heading 2"], "Notes h2"),
+        (keyboard.KEYSYM_DOWN, ["Edit note", "button"], "Edit note button"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == speech
+        assert brailled[-1].full == braille
+
+    message = "Browse mode is sticky."
+    session.orca.call("DocumentPresenter", "EnableStickyBrowseMode", True)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [message]
+    assert brailled[-1].full == message
+
+    for key, speech in (
+        (keyboard.KEYSYM_RETURN, []),
+        (keyboard.KEYSYM_KP_ENTER, ["Edit note", "button"]),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == speech
+        assert brailled[-1].full == "Edit note button"

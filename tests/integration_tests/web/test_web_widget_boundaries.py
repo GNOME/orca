@@ -31,6 +31,8 @@ from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
@@ -45,6 +47,74 @@ def test_sticky_focus_mode(web_widget_boundaries: BrowserSession) -> None:
         spoken, brailled = helpers.capture(session)
         assert spoken == [message]
         assert brailled[-1] == helpers.BrailleLine(0, message, message, "\x00" * len(message))
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    ("command", "message"),
+    [
+        ("EnableStickyFocusMode", "Focus mode is sticky."),
+        ("EnableStickyBrowseMode", "Browse mode is sticky."),
+    ],
+    ids=["focus", "browse"],
+)
+def test_close_find_bar_in_sticky_mode(
+    web_widget_boundaries: BrowserSession, command: str, message: str
+) -> None:
+    """Tests closing the browser's find bar in a sticky mode."""
+
+    session = web_widget_boundaries
+    helpers.reset_web_state(session)
+    session.orca.call("DocumentPresenter", command, True)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [message]
+    assert brailled[-1].full == message
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
+    helpers.capture(session, wait_async=True, quiescence=0.5)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    heading = ["Widget boundaries", "heading 1"]
+    assert spoken == [*heading, message]
+    assert brailled[-1].full == message
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == heading
+    assert brailled[-1].full == "Widget boundaries h1"
+
+
+@pytest.mark.native_app
+def test_switch_windows_in_sticky_browse_mode(
+    web_widget_boundaries: BrowserSession, tmp_path: Path
+) -> None:
+    """Tests switching to another window and back in sticky browse mode."""
+
+    session = web_widget_boundaries
+    helpers.reset_web_state(session)
+    message = "Browse mode is sticky."
+    session.orca.call("DocumentPresenter", "EnableStickyBrowseMode", True)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [message]
+    assert brailled[-1].full == message
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Before colors."]
+    assert brailled[-1].full == "Before colors."
+
+    title = "Orca Web Widget Boundaries ready"
+    with helpers.xterm_window(tmp_path):
+        session.reader.drain()
+        helpers.focus_window(title)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        location = ["Before colors.", message]
+        assert spoken == helpers.expected_for_browser(session, [title, *location], firefox=location)
+        assert brailled[-1].full == message
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Colors", "List with 3 items", "Red"]
+    assert brailled[-1].full == "Red"
 
 
 @pytest.mark.native_app
