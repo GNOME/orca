@@ -35,10 +35,6 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterable, Sequence
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from types import FrameType
 
 try:
     from setproctitle import setproctitle
@@ -238,22 +234,15 @@ def other_orcas() -> list[int]:
     pid = os.getpid()
     return [p for p in orcas if p != pid]
 
-def cleanup(sigval: int) -> None:
-    """Tries to clean up any other running Orca instances owned by this user."""
+def cleanup() -> None:
+    """Stops the current instances of Orca and waits for them to exit."""
 
     orcas_to_kill = other_orcas()
     debug.print_message(debug.LEVEL_INFO, f"INFO: Cleaning up these PIDs: {orcas_to_kill}")
-
-    def on_timeout(_signum: int, _frame: FrameType | None) -> None:
-        orcas_to_kill = other_orcas()
-        debug.print_message(debug.LEVEL_INFO, f"INFO: Timeout cleaning up: {orcas_to_kill}")
-        for pid in orcas_to_kill:
+    for pid in orcas_to_kill:
+        with contextlib.suppress(ProcessLookupError):
             os.kill(pid, signal.SIGKILL)
 
-    for pid in orcas_to_kill:
-        os.kill(pid, sigval)
-    signal.signal(signal.SIGALRM, on_timeout)
-    signal.alarm(2)
     while other_orcas():
         time.sleep(0.5)
 
@@ -406,7 +395,7 @@ def main() -> int:
     dbus_service.get_remote_controller().set_handler(remote_controller_bridge.get_bridge())
 
     if args.replace:
-        cleanup(signal.SIGKILL)
+        cleanup()
 
     if not in_graphical_desktop():
         print(messages.CLI_NO_DESKTOP_ERROR)
