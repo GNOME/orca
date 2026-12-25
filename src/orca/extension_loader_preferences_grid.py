@@ -41,6 +41,7 @@ from . import (
     extension_preferences,
     extension_preferences_dialog,
     guilabels,
+    messages,
     orca_gui_helpers,
     preferences_grid_base,
 )
@@ -585,9 +586,14 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
             extension_loader.UserExtensionStatus.DISABLED,
         )
         if revoking:
-            self._loader.revoke_extension(filename)
+            saved = self._loader.revoke_extension(filename)
         else:
-            self._loader.approve_extension_file(info.filepath)
+            saved = self._loader.approve_extension_file(info.filepath) is not None
+        if not saved:
+            self._present_message(
+                messages.EXTENSION_APPROVAL_SAVE_FAILED % self._get_display_name(info)
+            )
+            return
 
         self._loader.reload_user_extension(self._extensions_dir, filename)
         if info := self._get_info(filename):

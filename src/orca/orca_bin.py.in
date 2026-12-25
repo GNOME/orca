@@ -64,7 +64,7 @@ if os.path.isdir(_share_dir):
 import importlib
 import importlib.util
 import traceback
-from gi.repository import GLib
+from gi.repository import Gio, GLib
 
 from orca import debug
 from orca import messages
@@ -290,6 +290,13 @@ def _load_customizations(prefs_dir: str) -> None:
 
     debug.print_tokens(debug.LEVEL_ALL, tokens, timestamp=True)
 
+def _approval_saved(filename: str, expected_hash: str | None) -> bool:
+    """Waits for pending writes and checks the stored approval before exiting."""
+
+    Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
+    approved = extension_loader.get_loader().get_approved_extensions()
+    return approved.get(filename) == expected_hash
+
 def _approve_extension(extensions_dir: str, filename: str) -> int:
     """Approves a user extension for loading."""
 
@@ -301,7 +308,10 @@ def _approve_extension(extensions_dir: str, filename: str) -> int:
         return 1
 
     loader = extension_loader.get_loader()
-    loader.approve_extension_file(filepath)
+    file_hash = loader.approve_extension_file(filepath)
+    if not file_hash or not _approval_saved(os.path.basename(filepath), file_hash):
+        print(messages.EXTENSION_APPROVAL_SAVE_FAILED % filename)
+        return 1
     print(messages.CLI_EXTENSION_APPROVED % filename)
 
     class_name = loader.get_class_name(filepath)
@@ -319,7 +329,9 @@ def _revoke_extension(filename: str) -> int:
         print(messages.CLI_EXTENSION_NOT_APPROVED % filename)
         return 1
 
-    loader.revoke_extension(filename)
+    if not loader.revoke_extension(filename) or not _approval_saved(filename, None):
+        print(messages.EXTENSION_APPROVAL_SAVE_FAILED % filename)
+        return 1
     print(messages.CLI_EXTENSION_REVOKED % filename)
     return 0
 
@@ -384,6 +396,13 @@ def main() -> int:
     if args.debug:
         _open_debug_file(args.debug_file)
 
+    prefs_dir = os.path.join(GLib.get_user_data_dir(), "orca")  # pylint: disable=no-value-for-parameter
+    extensions_dir = os.path.join(prefs_dir, "extensions")
+    if args.approve_extension:
+        return _approve_extension(extensions_dir, args.approve_extension)
+    if args.revoke_extension:
+        return _revoke_extension(args.revoke_extension)
+
     dbus_service.get_remote_controller().set_handler(remote_controller_bridge.get_bridge())
 
     if args.replace:
@@ -394,15 +413,7 @@ def main() -> int:
         return 1
 
     debug.print_message(debug.LEVEL_INFO, "INFO: Preparing to launch.", timestamp=True)
-    prefs_dir = os.path.join(GLib.get_user_data_dir(), "orca")  # pylint: disable=no-value-for-parameter
     _create_prefs_dirs(prefs_dir)
-
-    extensions_dir = os.path.join(prefs_dir, "extensions")
-    if args.approve_extension:
-        return _approve_extension(extensions_dir, args.approve_extension)
-    if args.revoke_extension:
-        return _revoke_extension(args.revoke_extension)
-
     _load_customizations(prefs_dir)
     extension_loader.get_loader().discover_and_load(extensions_dir)
 

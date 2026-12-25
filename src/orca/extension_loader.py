@@ -150,12 +150,11 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
     def get_approved_extensions(self) -> dict[str, str]:
         """Returns the dict of approved extensions (filename -> sha256)."""
 
-        return gsettings_registry.get_registry().layered_lookup(
-            self._SCHEMA,
-            ExtensionLoaderSettings.KEY_APPROVED_USER_EXTENSIONS,
-            "a{ss}",
-            default={},
+        # Extension approval applies across profiles, including at startup.
+        value = gsettings_registry.get_registry().get_default_profile_value(
+            self._SCHEMA, ExtensionLoaderSettings.KEY_APPROVED_USER_EXTENSIONS
         )
+        return value.unpack() if value is not None else {}
 
     def set_approved_extensions(self, value: dict[str, str]) -> bool:
         """Sets the dict of approved extensions."""
@@ -165,6 +164,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             ExtensionLoaderSettings.KEY_APPROVED_USER_EXTENSIONS,
             "a{ss}",
             value,
+            profile="default",
         )
 
     @gsettings_registry.get_registry().gsetting(
@@ -184,27 +184,26 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             default={},
         )
 
-    def approve_extension(self, filename: str, sha256_hash: str) -> None:
+    def approve_extension(self, filename: str, sha256_hash: str) -> bool:
         """Approves an extension by recording its filename and hash."""
 
-        approved = dict(self.get_approved_extensions())
+        approved = self.get_approved_extensions()
         approved[filename] = sha256_hash
-        self.set_approved_extensions(approved)
+        return self.set_approved_extensions(approved)
 
-    def approve_extension_file(self, filepath: str) -> str:
-        """Computes the hash and approves the extension. Returns the hash."""
+    def approve_extension_file(self, filepath: str) -> str | None:
+        """Returns the hash of the approved extension or None if the write failed."""
 
         filename = self._get_source_id(filepath)
         file_hash = self._compute_hash(filepath)
-        self.approve_extension(filename, file_hash)
-        return file_hash
+        return file_hash if self.approve_extension(filename, file_hash) else None
 
-    def revoke_extension(self, filename: str) -> None:
+    def revoke_extension(self, filename: str) -> bool:
         """Revokes approval for an extension."""
 
-        approved = dict(self.get_approved_extensions())
+        approved = self.get_approved_extensions()
         approved.pop(filename, None)
-        self.set_approved_extensions(approved)
+        return self.set_approved_extensions(approved)
 
     def discover_user_extensions(self, extensions_dir: str) -> list[UserExtensionInfo]:
         """Returns metadata for user extension files without executing them."""
@@ -345,19 +344,6 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 file_hash,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            profile = gsettings_registry.get_registry().get_active_profile()
-            tokens = [
-                "EXTENSION LOADER: To approve, run: dconf write",
-                "/org/gnome/orca/",
-                profile,
-                "/extensions/approved-user-extensions",
-                "\"{'",
-                filename,
-                "': '",
-                file_hash,
-                "'}\"",
-            ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if approved_hash != file_hash:
@@ -371,19 +357,6 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
                 ". Not loading until re-approved.",
             ]
             debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
-            profile = gsettings_registry.get_registry().get_active_profile()
-            tokens = [
-                "EXTENSION LOADER: To re-approve, run: dconf write",
-                "/org/gnome/orca/",
-                profile,
-                "/extensions/approved-user-extensions",
-                "\"{'",
-                filename,
-                "': '",
-                file_hash,
-                "'}\"",
-            ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return None
 
         if disabled:

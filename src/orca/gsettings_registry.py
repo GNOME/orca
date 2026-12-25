@@ -459,6 +459,15 @@ class GSettingsRegistry:
         self._runtime_values.clear()
         self.clear_value_cache(keep_listings=True)
 
+    def get_default_profile_value(self, schema: str, key: str) -> GLib.Variant | None:
+        """Returns the value stored in Default without applying profile or app overrides."""
+
+        handle = self._get_handle(schema)
+        if handle is None:
+            return None
+        gs = handle.get_for_profile("default")
+        return gs.get_user_value(key) if gs is not None else None
+
     def set_dict(
         self,
         schema: str,
@@ -467,15 +476,17 @@ class GSettingsRegistry:
         value: Mapping[str, _DictionaryValue],
         *,
         sub_path: str = "",
+        profile: str = "",
     ) -> bool:
-        """Sets a dict value in dconf for the current profile."""
+        """Sets a dict in the specified profile or the current profile."""
 
-        gs = self.get_settings(schema, self._profile, sub_path)
+        gs = self.get_settings(schema, profile or self._profile, sub_path)
         if gs is None:
             return False
         if gtype == "a{sv}":
             value = self._variant_dict(value)
-        gs.set_value(key, GLib.Variant(gtype, value))
+        if not gs.set_value(key, GLib.Variant(gtype, value)):
+            return False
         self.clear_value_cache()
         return True
 

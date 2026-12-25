@@ -311,6 +311,13 @@ CLI_EXTENSION_REVOKED = _("Revoked approval for: %s")
 # extension that was not approved. The string substitution is the filename.
 CLI_EXTENSION_NOT_APPROVED = _("Extension not approved: %s")
 
+# Translators: Users must approve an extension before Orca will load it.
+# This message is presented if Orca cannot save the user's decision to grant
+# or revoke that approval. On the command line, Orca prints the message with
+# the extension's filename or package name substituted for %s. In Preferences,
+# Orca presents it in speech and braille using the extension's display name.
+EXTENSION_APPROVAL_SAVE_FAILED = _('Could not save the approval status of "%s".')
+
 CLI_EXTENSION_APPROVED_BUT_DISABLED = _(
     # Translators: This warning is presented after approving an extension that is
     # currently disabled. The string substitution is the extension's class name.

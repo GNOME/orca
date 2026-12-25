@@ -22,15 +22,18 @@
 
 from __future__ import annotations
 
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.integration_tests import helpers, orca_fixtures, preferences_helpers
 from tests.integration_tests.harness import keyboard
+from tests.integration_tests.harness.sandboxed_dconf import SandboxedDconf
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from pathlib import Path
 
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
@@ -133,6 +136,53 @@ def _approve(session: NativeAppSession) -> None:
     _tab_to_button(session, 5, "Approve")
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     _check(session, ["Revoke"], "Revoke button")
+
+
+@pytest.fixture
+def _lock_approval(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Locks the extension approval key in a private dconf profile."""
+
+    if not SandboxedDconf.is_available():
+        pytest.skip("dconf is not installed")
+    locks = tmp_path / "policy" / "locks"
+    locks.mkdir(parents=True)
+    (locks / "extensions").write_text(
+        "/org/gnome/orca/default/extensions/approved-user-extensions\n", encoding="utf-8"
+    )
+    database = tmp_path / "database"
+    subprocess.run(["dconf", "compile", database, locks.parent], check=True)
+    profile = tmp_path / "profile"
+    profile.write_text(f"user-db:user\nfile-db:{database}\n", encoding="utf-8")
+    monkeypatch.setenv("DCONF_PROFILE", str(profile))
+
+
+@pytest.mark.native_app
+@pytest.mark.usefixtures("_lock_approval")
+def test_extension_approval_locked(extensions: NativeAppSession) -> None:
+    """Approving an extension announces that the decision could not be saved."""
+
+    _tab_to_button(extensions, 5, "Approve")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    message = 'Could not save the approval status of "Sample".'
+    assert helpers.capture(extensions) == (
+        [message],
+        [helpers.BrailleLine(0, message, message[:32], "\x00" * len(message))],
+    )
+
+
+@pytest.mark.native_app
+def test_extension_profile_approval(extensions: NativeAppSession) -> None:
+    """Revoking an extension in another profile presents the Approve button."""
+
+    session = extensions
+    _approve(session)
+    preferences_helpers.go_to_page(session, "Profiles")
+    preferences_helpers.create_profile(session, "Work")
+    preferences_helpers.save_and_reopen(session)
+    preferences_helpers.go_to_page(session, "User Extensions")
+    _tab_to_button(session, 7, "Revoke")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["Approve"], "Approve button", prefix=_ROW.replace("Default", "Work"))
 
 
 @pytest.mark.native_app

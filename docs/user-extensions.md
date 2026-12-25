@@ -45,7 +45,8 @@ SHA256 hash.
 
 Use the User Extensions page in Orca's Preferences window to approve,
 re-approve, revoke, or delete user extensions. The page computes the
-extension's SHA256 hash and persists the approval in dconf. When deleting an
+extension's SHA256 hash and persists the approval in dconf. Approving or
+revoking an extension applies to all profiles. When deleting an
 extension, it removes the extension file or package directory from the user
 extensions folder and cleans up Orca's approval and disabled-state records for
 that extension. This is the recommended way to manage user extensions.
