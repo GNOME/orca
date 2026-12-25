@@ -559,14 +559,14 @@ class SpeechServer(speechserver.SpeechServer):
 
             self._speak_utterance(spiel_utterance, acss)
 
-    def _maybe_shutdown(self) -> bool:
+    def _maybe_shutdown(self) -> None:
         # If we're not the last speaker, don't shut down.
         if len(SpeechServer._active_servers) > 1:
-            return False
+            return
 
         # If there's not a default speaker, there's nothing we can do.
         if SpeechServer.DEFAULT_SPEAKER is None:
-            return True
+            return
 
         # Don't immediately cut off speech.
         for _ in range(200):
@@ -579,7 +579,6 @@ class SpeechServer(speechserver.SpeechServer):
             time.sleep(0.01)
 
         SpeechServer.DEFAULT_SPEAKER = None
-        return True
 
     def stop(self) -> None:
         if self._speaker is not None:

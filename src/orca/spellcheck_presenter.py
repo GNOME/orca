@@ -399,7 +399,7 @@ class SpellCheckPresenter:
 
         return False
 
-    def _handle_change_to_entry_sensitive_changed(self, event: Atspi.Event) -> bool:
+    def _handle_change_to_entry_sensitive_changed(self, event: Atspi.Event) -> None:
         """Handles sensitive state change on the change-to entry."""
 
         tokens = [
@@ -411,13 +411,13 @@ class SpellCheckPresenter:
         if self._widgets is None or event.source != self._widgets.change_to_entry:
             tokens = ["SPELL CHECK PRESENTER:", event.source, "is not the change-to entry"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return False
+            return
 
         msg = "SPELL CHECK PRESENTER: Change-to entry sensitivity changed. Checking for completion."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        return self._present_completion_message()
+        self._present_completion_message()
 
-    def _handle_name_changed(self, event: Atspi.Event) -> bool:
+    def _handle_name_changed(self, event: Atspi.Event) -> None:
         """Handles name-changed events that might indicate a new misspelled word."""
 
         tokens = ["SPELL CHECK PRESENTER: Handling name change for", event.source]
@@ -426,18 +426,18 @@ class SpellCheckPresenter:
         if self._widgets is None:
             msg = "SPELL CHECK PRESENTER: Spellcheck is not active."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         if not AXUtilities.is_ancestor(event.source, self._widgets.window, inclusive=True):
             tokens = ["SPELL CHECK PRESENTER:", event.source, "is not in the spellcheck window"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return False
+            return
 
         msg = "SPELL CHECK PRESENTER: Name changed in spellcheck window; checking for error change"
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        return self._check_and_present_if_error_changed()
+        self._check_and_present_if_error_changed()
 
-    def _handle_suggestions_list_change(self, event: Atspi.Event) -> bool:
+    def _handle_suggestions_list_change(self, event: Atspi.Event) -> None:
         """Handles selection-changed and active-descendant-changed events for suggestions list."""
 
         tokens = [
@@ -451,7 +451,7 @@ class SpellCheckPresenter:
         if self._widgets is None or event.source != self._widgets.suggestions_list:
             tokens = ["SPELL CHECK PRESENTER:", event.source, "is not the suggestions list"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return False
+            return
 
         items = AXUtilities.get_selected_children(event.source)
         selected_item = items[0] if len(items) == 1 else None
@@ -473,7 +473,7 @@ class SpellCheckPresenter:
                 )
                 self._script.update_braille(selected_item)
                 self._present_suggestion_list_item()
-            return True
+            return
 
         if selected_item == self._state.last_presented_suggestion:
             tokens = [
@@ -481,7 +481,7 @@ class SpellCheckPresenter:
                 selected_item,
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return True
+            return
 
         msg = "SPELL CHECK PRESENTER: List is not focused; checking for error change"
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -491,9 +491,8 @@ class SpellCheckPresenter:
             self._state.error_widget_text = ""
 
         self._check_and_present_if_error_changed()
-        return True
 
-    def _check_and_present_if_error_changed(self) -> bool:
+    def _check_and_present_if_error_changed(self) -> None:
         """Checks if the misspelled word changed and presents if so."""
 
         if self._widgets is None or self._state.completion_announced:
@@ -504,12 +503,13 @@ class SpellCheckPresenter:
                 "; not checking for error change",
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return False
+            return
 
         if self._is_complete():
             msg = "SPELL CHECK PRESENTER: Spellcheck is complete; presenting completion"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return self._present_completion_message()
+            self._present_completion_message()
+            return
 
         # Check full error widget text first - if it changed, we have a new error
         error_text = AXText.get_all_text(self._widgets.error_widget)
@@ -520,13 +520,14 @@ class SpellCheckPresenter:
         if not current_word:
             msg = "SPELL CHECK PRESENTER: No current error word"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         # Multi-word content in non-editable widget is not a misspelled word (may be completion msg)
         if len(current_word.split()) > 1 and not AXUtilities.is_editable(
             self._widgets.error_widget,
         ):
-            return self._present_completion_message()
+            self._present_completion_message()
+            return
 
         # Check if context line changed (detects same word at different position)
         current_context_line: tuple[str, int, int] = ("", -1, -1)
@@ -545,7 +546,7 @@ class SpellCheckPresenter:
         if not error_text_changed and not context_changed:
             msg = "SPELL CHECK PRESENTER: Error text and context unchanged; not presenting"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         msg = "SPELL CHECK PRESENTER: Error changed; presenting"
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -553,7 +554,6 @@ class SpellCheckPresenter:
         self._present_error_details(current_word, error_text)
         self._state.error_widget_text = error_widget_text
         self._state.context_line = current_context_line
-        return True
 
     def _handle_window_activated(self, event: Atspi.Event) -> bool:
         """Handles window activation."""
@@ -582,16 +582,15 @@ class SpellCheckPresenter:
             self._script.update_braille(self._widgets.change_to_entry)
         return True
 
-    def _present_context(self, word: str, error_text: str) -> bool:
+    def _present_context(self, word: str, error_text: str) -> None:
         """Presents the context of the misspelled word."""
 
         string = self._get_context_string(word, error_text)
         if not string:
-            return False
+            return
 
         msg = messages.MISSPELLED_WORD_CONTEXT % string.strip()
         presentation_manager.get_manager().speak_message(msg)
-        return True
 
     def _get_context_string(self, word: str, error_text: str) -> str:
         """Returns the context string containing the misspelled word."""
@@ -623,19 +622,19 @@ class SpellCheckPresenter:
 
         return string
 
-    def _present_completion_message(self) -> bool:
+    def _present_completion_message(self) -> None:
         """Presents the message that spellcheck is complete."""
 
         if self._widgets is None or not self._is_complete():
-            return False
+            return
 
         if self._state.completion_announced:
             msg = "SPELL CHECK PRESENTER: Completion already announced"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return True
+            return
 
         if self._script is None:
-            return False
+            return
 
         msg = AXText.get_all_text(self._widgets.error_widget) or AXObject.get_name(
             self._widgets.error_widget,
@@ -646,33 +645,32 @@ class SpellCheckPresenter:
         # Don't restore previous braille content to prevent accidental clicks on old elements.
         manager.present_braille_message(msg, restore_previous=False)
         self._state.completion_announced = True
-        return True
 
     def present_error_details(
         self,
         *,
         detailed: bool = False,
         script: default.Script | None = None,
-    ) -> bool:
+    ) -> None:
         """Presents the details of the error."""
 
         if script is not None:
             self._script = script
 
-        return self._present_error_details(detailed=detailed)
+        self._present_error_details(detailed=detailed)
 
     def _present_error_details(
         self, word: str = "", error_text: str = "", *, detailed: bool = False
-    ) -> bool:
+    ) -> None:
         """Presents the error, reusing the text and word if we just checked for a change."""
 
         if self._is_complete():
             msg = "SPELL CHECK PRESENTER: Not presenting error details: spellcheck is complete"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         if self._widgets is None or self._script is None:
-            return False
+            return
 
         if not word:
             error_text = AXText.get_all_text(self._widgets.error_widget)
@@ -682,7 +680,7 @@ class SpellCheckPresenter:
         if not word:
             msg = "SPELL CHECK PRESENTER: Not presenting mistake: misspelled word not found"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         msg = messages.MISSPELLED_WORD % word
         presentation_manager.get_manager().speak_message(msg)
@@ -692,21 +690,21 @@ class SpellCheckPresenter:
         self._present_suggestion(detailed=detailed)
         if detailed or self.get_present_context():
             self._present_context(word, error_text)
-        return True
 
-    def _present_suggestion(self, *, detailed: bool = False) -> bool:
+    def _present_suggestion(self, *, detailed: bool = False) -> None:
         """Presents the suggested correction."""
 
         if self._widgets is None:
             msg = "SPELL CHECK PRESENTER: Not presenting suggestion: spellcheck is not active"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         if not self._widgets.change_to_entry:
-            return self._present_suggestion_list_item(detailed=detailed, include_label=True)
+            self._present_suggestion_list_item(detailed=detailed, include_label=True)
+            return
 
         if self._script is None:
-            return False
+            return
 
         label = AXUtilities.get_displayed_label(self._widgets.change_to_entry) or AXObject.get_name(
             self._widgets.change_to_entry,
@@ -721,30 +719,28 @@ class SpellCheckPresenter:
         if len(items) == 1:
             self._state.last_presented_suggestion = items[0]
 
-        return True
-
     def _present_suggestion_list_item(
         self,
         *,
         detailed: bool = False,
         include_label: bool = False,
-    ) -> bool:
+    ) -> None:
         """Presents the current item from the suggestions list."""
 
         if self._widgets is None:
             msg = "SPELL CHECK PRESENTER: Not presenting suggested item: spellcheck is not active"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
+            return
 
         if self._script is None:
-            return False
+            return
 
         items = AXUtilities.get_selected_children(self._widgets.suggestions_list)
         if len(items) != 1:
-            return False
+            return
 
         if items[0] == self._state.last_presented_suggestion:
-            return False
+            return
         self._state.last_presented_suggestion = items[0]
 
         if include_label:
@@ -768,8 +764,6 @@ class SpellCheckPresenter:
             total = AXUtilities.get_set_size(items[0])
             msg = object_properties.GROUP_INDEX_SPEECH % {"index": index, "total": total}
             presentation_manager.get_manager().speak_message(msg)
-
-        return True
 
     def _clear_state(self) -> None:
         """Clears all session state."""

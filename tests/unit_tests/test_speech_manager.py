@@ -352,18 +352,6 @@ class TestSpeechManager:
                 "expected_result": True,
             },
             {
-                "id": "update_capitalization_style",
-                "method_name": "update_capitalization_style",
-                "method_args": [],
-                "expected_result": True,
-            },
-            {
-                "id": "update_punctuation_level",
-                "method_name": "update_punctuation_level",
-                "method_args": [],
-                "expected_result": True,
-            },
-            {
                 "id": "update_synthesizer",
                 "method_name": "update_synthesizer",
                 "method_args": [],

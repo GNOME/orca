@@ -476,20 +476,17 @@ class ChatPresenter(Extension):
         script: default.Script,
         event: Atspi.Event,
         status: str,
-    ) -> bool:
+    ) -> None:
         """Presents a change in typing status for the current conversation."""
 
         if not self.get_announce_buddy_typing():
-            return False
+            return
 
         chat = script.chat
         conversation = chat.get_conversation_for_object(event.source)
         if conversation and status != conversation.get_typing_status():
             presentation_manager.get_manager().speak_accessible_text(event.source, status)
             conversation.set_typing_status(status)
-            return True
-
-        return False
 
     @dbus_service.command
     def present_previous_message(

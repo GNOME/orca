@@ -106,16 +106,15 @@ class TextSelectionPresenter:
         return input_event_manager.get_manager().last_event_equals_or_is_release_for_event(event)
 
     @staticmethod
-    def _present_pending_page_change(obj: Atspi.Accessible) -> bool:
+    def _present_pending_page_change(obj: Atspi.Accessible) -> None:
         """Presents a page change associated with obj's selection command."""
 
         page_number = text_selection_manager.get_manager().take_deferred_page_change_for_selection(
             obj
         )
         if page_number is None:
-            return False
+            return
         presentation_manager.get_manager().present_message(messages.PAGE_NUMBER % page_number)
-        return True
 
     def _compute_changes(
         self,

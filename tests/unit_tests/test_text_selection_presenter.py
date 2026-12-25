@@ -73,7 +73,7 @@ class TestTextSelectionPresenter:
         manager = dependencies["orca.text_selection_manager"].get_manager.return_value
         manager.take_deferred_page_change_for_selection.return_value = 2
 
-        assert TextSelectionPresenter()._present_pending_page_change(target)
+        TextSelectionPresenter()._present_pending_page_change(target)
         manager.take_deferred_page_change_for_selection.assert_called_once_with(target)
         presentation_manager.get_manager.return_value.present_message.assert_called_once_with(
             "Page 2"

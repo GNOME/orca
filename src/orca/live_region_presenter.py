@@ -596,18 +596,17 @@ class LiveRegionPresenter(Extension):
 
         return self._get_setting(LiveRegionSettings.KEY_ENABLED, default=True)
 
-    def set_is_enabled(self, value: bool) -> bool:
+    def set_is_enabled(self, value: bool) -> None:
         """Sets whether live region support is enabled."""
 
         if self.get_is_enabled() == value:
-            return True
+            return
 
         tokens = ["LIVE REGION PRESENTER: Setting enabled to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
             self._SCHEMA, LiveRegionSettings.KEY_ENABLED, value
         )
-        return True
 
     @gsettings_registry.get_registry().gsetting(
         key=LiveRegionSettings.KEY_PRESENT_FROM_INACTIVE_TAB,
@@ -621,11 +620,11 @@ class LiveRegionPresenter(Extension):
 
         return self._get_setting(LiveRegionSettings.KEY_PRESENT_FROM_INACTIVE_TAB, default=False)
 
-    def set_present_live_region_from_inactive_tab(self, value: bool) -> bool:
+    def set_present_live_region_from_inactive_tab(self, value: bool) -> None:
         """Sets whether live region messages are presented from inactive tabs."""
 
         if self.get_present_live_region_from_inactive_tab() == value:
-            return True
+            return
 
         tokens = ["LIVE REGION PRESENTER: Setting presentLiveRegionFromInactiveTab to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -634,7 +633,6 @@ class LiveRegionPresenter(Extension):
             LiveRegionSettings.KEY_PRESENT_FROM_INACTIVE_TAB,
             value,
         )
-        return True
 
     def toggle_monitoring(self, _script: default.Script, _event: input_event.InputEvent) -> bool:
         """Toggles live region monitoring on and off."""

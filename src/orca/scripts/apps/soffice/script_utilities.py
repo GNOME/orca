@@ -125,12 +125,12 @@ class Utilities(script_utilities.Utilities):
         return True
 
     # pylint: disable-next=too-many-locals
-    def handle_cell_selection_change(self, obj: Atspi.Accessible) -> bool:
+    def handle_cell_selection_change(self, obj: Atspi.Accessible) -> None:
         """Presents the selection change for obj."""
 
         first_coords, last_coords = AXUtilities.get_selected_cell_coordinates_range(obj)
         if first_coords == (-1, -1) or last_coords == (-1, -1):
-            return True
+            return
 
         current_list: list[tuple[int, int]] = []
         for r in range(first_coords[0], last_coords[0] + 1):
@@ -185,5 +185,3 @@ class Utilities(script_utilities.Utilities):
 
         for msg in msgs:
             presentation_manager.get_manager().speak_message(msg)
-
-        return bool(msgs)

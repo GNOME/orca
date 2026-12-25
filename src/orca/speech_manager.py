@@ -1592,17 +1592,16 @@ class SpeechManager(Extension):
             presentation_manager.get_manager().present_message(full, brief)
         return True
 
-    def update_capitalization_style(self) -> bool:
+    def update_capitalization_style(self) -> None:
         """Updates the capitalization style on the speech server."""
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return True
+            return
 
         server.update_capitalization_style(self.get_capitalization_style())
-        return True
 
     @gsettings_registry.get_registry().gsetting(
         key=SpeechManagerSettings.KEY_PUNCTUATION_LEVEL,
@@ -1686,18 +1685,17 @@ class SpeechManager(Extension):
             presentation_manager.get_manager().present_message(full, brief)
         return True
 
-    def update_punctuation_level(self) -> bool:
+    def update_punctuation_level(self) -> None:
         """Updates the punctuation level on the speech server."""
 
         server = self._get_server()
         if server is None:
             msg = "SPEECH MANAGER: Cannot get speech server."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return True
+            return
 
         level_str = self.get_punctuation_level()
         server.update_punctuation_level(PunctuationStyle[level_str.upper()])
-        return True
 
     def update_synthesizer(self, server_id: str | None = "") -> None:
         """Updates the synthesizer to the specified id or value from settings."""

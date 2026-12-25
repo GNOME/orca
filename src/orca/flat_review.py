@@ -1270,10 +1270,9 @@ class Context:
         focused_region.reposition_cursor()
         return regions, focused_region
 
-    def go_to_start_of(self, review_type: int = WINDOW) -> bool:
-        """Returns True if moving to the start of the specified type succeeded."""
+    def go_to_start_of(self, review_type: int = WINDOW) -> None:
+        """Moves to the start of the window, line, or zone."""
 
-        before = [self._line_index, self._zone_index, self._word_index, self._char_index]
         self._char_index = 0
         self._word_index = 0
         if review_type == Context.WINDOW:
@@ -1282,15 +1281,12 @@ class Context:
         elif review_type == Context.LINE:
             self._zone_index = 0
 
-        return before != [self._line_index, self._zone_index, self._word_index, self._char_index]
-
-    def go_to_end_of(self, review_type: int = WINDOW) -> bool:
-        """Returns True if moving to the end of the specified type succeeded."""
+    def go_to_end_of(self, review_type: int = WINDOW) -> None:
+        """Moves to the end of the window, line, or zone."""
 
         if not self._lines:
-            return False
+            return
 
-        before = [self._line_index, self._zone_index, self._word_index, self._char_index]
         if review_type == Context.WINDOW:
             self._line_index = len(self._lines) - 1
         elif review_type == Context.LINE:
@@ -1298,7 +1294,7 @@ class Context:
 
         zone = self._get_current_zone()
         if zone is None:
-            return False
+            return
         if words := zone.get_words():
             self._word_index = len(words) - 1
             word = words[self._word_index]
@@ -1307,8 +1303,6 @@ class Context:
         else:
             self._word_index = 0
             self._char_index = 0
-
-        return before != [self._line_index, self._zone_index, self._word_index, self._char_index]
 
     def go_previous_line(self, *, wrap: bool = False) -> bool:
         """Returns True if moving to the previous line succeeded."""

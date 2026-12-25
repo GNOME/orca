@@ -1124,7 +1124,8 @@ class FlatReviewPresenter(Extension):
         if not context.set_current_to_zone_with_object(obj):
             self._context = None
             self.get_or_create_context(script)
-        return self._item_presentation(script, event)
+        self._item_presentation(script, event)
+        return True
 
     @dbus_service.command
     def move_focus_to_review(
@@ -1738,7 +1739,7 @@ class FlatReviewPresenter(Extension):
         script: default.Script,
         event: input_event.InputEvent | None = None,
         speech_type: int = 1,
-    ) -> bool:
+    ) -> None:
         """Presents the current line."""
 
         self._context = self.get_or_create_context(script)
@@ -1788,7 +1789,6 @@ class FlatReviewPresenter(Extension):
         self._update_braille(script)
         self._last_presented_unit = flat_review.Context.LINE
         self._current_contents = line_string
-        return True
 
     def present_find_result(self, script: default.Script, context: flat_review.Context) -> None:
         """Presents the match without synchronizing review with the focused object."""
@@ -1803,7 +1803,7 @@ class FlatReviewPresenter(Extension):
         speech_type: int = 1,
         *,
         context: flat_review.Context | None = None,
-    ) -> bool:
+    ) -> None:
         """Presents the current item/word."""
 
         self._context = context or self.get_or_create_context(script)
@@ -1849,14 +1849,13 @@ class FlatReviewPresenter(Extension):
         self._update_braille(script)
         self._last_presented_unit = flat_review.Context.WORD
         self._current_contents = word_string
-        return True
 
     def _character_presentation(
         self,
         script: default.Script,
         event: input_event.InputEvent | None = None,
         speech_type: int = 1,
-    ) -> bool:
+    ) -> None:
         """Presents the current character."""
 
         focus = focus_manager.get_manager().get_locus_of_focus()
@@ -1885,12 +1884,11 @@ class FlatReviewPresenter(Extension):
                 presenter.speak_character(char_string)
 
         if not self._context:
-            return True
+            return
 
         self._update_braille(script)
         self._last_presented_unit = flat_review.Context.CHAR
         self._current_contents = char_string
-        return True
 
 
 class FlatReviewContextGUI:

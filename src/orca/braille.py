@@ -2889,7 +2889,7 @@ def toggle_contracted_braille(event: InputEvent | None) -> None:
     refresh()
 
 
-def process_routing_key(event: BrailleEvent) -> bool:
+def process_routing_key(event: BrailleEvent) -> None:
     """Handle a routing key BrailleEvent and dispatch to the line."""
 
     tokens = ["BRAILLE: Process routing key. Source ID:", _STATE.flash_event_source_id]
@@ -2897,7 +2897,7 @@ def process_routing_key(event: BrailleEvent) -> bool:
 
     if _STATE.flash_event_source_id:
         kill_flash()
-        return True
+        return
 
     cell = event.event["argument"]
 
@@ -2905,8 +2905,6 @@ def process_routing_key(event: BrailleEvent) -> bool:
         cursor = cell + _STATE.viewport[0]
         line_number = _STATE.viewport[1]
         _STATE.lines[line_number].process_routing_key(cursor)
-
-    return True
 
 
 def _process_braille_event(event: dict[str, int]) -> None:
@@ -3067,12 +3065,12 @@ def set_brlapi_priority(level: int = BRLAPI_PRIORITY_DEFAULT) -> None:
     )
 
 
-def init(callback: Callable[[dict[str, int]], None] | None = None) -> bool:
+def init(callback: Callable[[dict[str, int]], None] | None = None) -> None:
     """Initialize braille and start an asynchronous BrlAPI connection."""
 
     if not _STATE.enable_braille:
         systemd.get_manager().set_status("Braille", "disabled")
-        return False
+        return
 
     tokens = ["BRAILLE: Initializing. Callback:", callback]
     debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -3081,18 +3079,18 @@ def init(callback: Callable[[dict[str, int]], None] | None = None) -> bool:
         msg = "BRAILLE: Initialization failed: BrlApi is not defined."
         debug.print_message(debug.LEVEL_WARNING, msg, timestamp=True)
         systemd.get_manager().set_status("Braille", "unavailable (no BrlAPI)")
-        return False
+        return
 
     if _STATE.brlapi_running:
         msg = "BRAILLE: BrlAPI is already running."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        return True
+        return
 
     _STATE.callback = callback
     if _STATE.brlapi_connecting:
         msg = "BRAILLE: BrlAPI connection already in progress."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        return True
+        return
 
     tokens = ["BRAILLE: WINDOWPATH=", os.environ.get("WINDOWPATH")]
     debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -3101,11 +3099,10 @@ def init(callback: Callable[[dict[str, int]], None] | None = None) -> bool:
     debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
     _start_brlapi_connection()
-    return True
 
 
-def shutdown() -> bool:
-    """Shut down braille and return True if it ran."""
+def shutdown() -> None:
+    """Shut down braille."""
 
     msg = "BRAILLE: Attempting braille shutdown."
     debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -3151,9 +3148,8 @@ def shutdown() -> bool:
     else:
         msg = "BRAILLE: Braille was not running."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        return False
+        return
 
     msg = "BRAILLE: Braille shutdown complete."
     debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
     systemd.get_manager().set_status("Braille", "disabled")
-    return True

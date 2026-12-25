@@ -1319,8 +1319,8 @@ class Script(script.Script):
         event: Atspi.Event,
         obj: Atspi.Accessible | None = None,
         reason: TextEventReason = TextEventReason.UNKNOWN,
-    ) -> bool:
-        """Presents text at the new position, based on heuristics. Returns True if handled."""
+    ) -> None:
+        """Presents text at the new caret position."""
 
         obj = obj or event.source
         self._update_braille_caret_position(obj)
@@ -1332,20 +1332,20 @@ class Script(script.Script):
         if caret_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "DEFAULT: Event ignored: Last command was caret nav"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return True
+            return
 
         if reason == TextEventReason.SAY_ALL:
             msg = "DEFAULT: Not presenting text because SayAll is active"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return True
+            return
 
         if reason in self._LINE_PRESENTATION_REASONS:
             self.say_line(obj, event.detail1)
-            return True
+            return
 
         if reason == TextEventReason.NAVIGATION_BY_WORD:
             self.say_word(obj, event.detail1)
-            return True
+            return
 
         character_reasons = (
             TextEventReason.NAVIGATION_BY_CHARACTER,
@@ -1353,14 +1353,12 @@ class Script(script.Script):
         )
         if reason in character_reasons:
             self.say_character(obj, event.detail1)
-            return True
+            return
 
         if reason == TextEventReason.MOUSE_PRIMARY_BUTTON:
             text, _start, _end = AXUtilities.get_cached_selected_text(event.source)
             if not text:
                 self.say_line(obj, event.detail1)
-                return True
-        return False
 
     def say_character(
         self,

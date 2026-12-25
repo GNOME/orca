@@ -102,13 +102,13 @@ class LearnModePresenter(Extension):
         self,
         _script: default.Script | None = None,
         _event: input_event.InputEvent | None = None,
-    ) -> bool:
+    ) -> None:
         """Quits learn mode."""
 
         if not self._is_active:
             msg = "LEARN MODE PRESENTER: Quit called when already inactive"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return True
+            return
 
         presenter = presentation_manager.get_manager()
         presenter.present_message(messages.LEARN_MODE_STOP)
@@ -122,7 +122,6 @@ class LearnModePresenter(Extension):
         )
         command_manager.get_manager().clear_modal_handler(self)
         command_manager.get_manager().clear_modal_braille_handler(self)
-        return True
 
     def will_handle_event(  # pylint: disable=unused-argument
         self,
