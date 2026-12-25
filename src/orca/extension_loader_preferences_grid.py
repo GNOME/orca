@@ -188,12 +188,14 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
         self.attach(section_box, 0, row, 1, 1)
 
     def reload(self) -> None:
-        """Reload extension metadata and refresh the UI."""
+        """Discard staged settings and refresh the extension list."""
 
+        self._staged_settings_by_class_name.clear()
+        self._has_unsaved_changes = False
         self.refresh()
 
     def save_settings(
-        self, _profile: str = "", _app_name: str = ""
+        self, profile: str = "", _app_name: str = ""
     ) -> dict[str, extension_preferences.PreferenceValue]:
         """Save settings for this grid."""
 
@@ -205,11 +207,13 @@ class ExtensionLoaderPreferencesGrid(preferences_grid_base.PreferencesGridBase):
 
             for pref in preferences:
                 value = values[pref.key]
-                if value == pref.default:
+                result[f"{class_name}/{pref.key}"] = value
+                if value == extension.settings.get(pref.key, pref.default):
+                    continue
+                if value == pref.default and profile == "default":
                     extension.settings.reset(pref.key)
                 else:
                     extension.settings.set(pref.key, value)
-                result[f"{class_name}/{pref.key}"] = value
 
         self._staged_settings_by_class_name = {}
         self._has_unsaved_changes = False

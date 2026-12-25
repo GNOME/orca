@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -336,6 +337,100 @@ def test_extension_settings(extensions: NativeAppSession) -> None:
     session.reader.drain()
     _open_settings(session, enabled=True)
     _check_saved_fields(session)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+@pytest.fixture(name="extension_profiles")
+def _extension_profiles(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+    """Opens preferences with the same extension limit in Work and Default."""
+
+    approved = {"sample.py": hashlib.sha256(_EXTENSION.encode()).hexdigest()}
+    settings = f"""
+[default/extensions]
+approved-user-extensions={approved}
+[default/extensions/sample]
+settings={{'details': <true>, 'limit': <4>}}
+[work/metadata]
+display-name='Work'
+internal-name='work'
+[work/extensions/sample]
+settings={{'limit': <4>}}
+"""
+    with orca_fixtures.text_view_with_dconf(
+        tmp_path_factory, settings, extension=_EXTENSION
+    ) as session:
+        preferences_helpers.open_preferences(session)
+        yield session
+
+
+def _open_profile_settings(session: NativeAppSession, *, enabled: bool) -> None:
+    preferences_helpers.go_to_page(session, "User Extensions")
+    _tab_to_button(session, 5, "Settings")
+    _open_settings(session, enabled=enabled)
+
+
+def _turn_off_details(session: NativeAppSession) -> None:
+    _open_profile_settings(session, enabled=True)
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["off"], "& y Show details switch", prefix=_DIALOG)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_O)
+    session.reader.wait_for_speech("Settings button")
+
+
+@pytest.mark.native_app
+def test_extension_profile_settings(extension_profiles: NativeAppSession) -> None:
+    """Changing Default's limit leaves Work's saved settings intact."""
+
+    session = extension_profiles
+    preferences_helpers.select_first_custom_profile(session)
+    session.reader.wait_for_speech("Work selected radio button")
+    _turn_off_details(session)
+    preferences_helpers.save_and_reopen(session)
+
+    preferences_helpers.go_to_profile_list(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Work selected radio button")
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    session.reader.wait_for_speech("Default selected radio button")
+    _open_profile_settings(session, enabled=True)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Limit spin button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    _check(session, ["5"], "Limit 5 $l", prefix=_DIALOG, cursor=7)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_O)
+    session.reader.wait_for_speech("Settings button")
+    preferences_helpers.save_and_reopen(session)
+
+    preferences_helpers.select_first_custom_profile(session)
+    session.reader.wait_for_speech("Work selected radio button")
+    _open_profile_settings(session, enabled=False)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Limit spin button", "4"]
+    text = "Limit 4 $l"
+    full = _DIALOG + " " + text
+    mask = "\x00" * full.index("4") + "\xc0" + "\x00" * 3
+    assert brailled[-1] == helpers.BrailleLine(8, full, text, mask)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+@pytest.mark.native_app
+def test_discard_extension_settings(extension_profiles: NativeAppSession) -> None:
+    """Switching profiles discards the unsaved change to Show details."""
+
+    session = extension_profiles
+    _turn_off_details(session)
+    preferences_helpers.select_first_custom_profile(session)
+    helpers.focus_window("Screen Reader", dialog=True)
+    session.reader.wait_for_speech("Cancel button")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Continue button")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    helpers.focus_window("Screen Reader")
+    session.reader.wait_for_speech("Screen Reader Preferences")
+    preferences_helpers.save_and_reopen(session)
+    _open_profile_settings(session, enabled=True)
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
 
 
