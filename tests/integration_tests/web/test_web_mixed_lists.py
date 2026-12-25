@@ -26,11 +26,14 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
+
+
+_HAS_OLD_DESCRIPTION_LISTS = version_helpers.firefox_is_older_than_build(164, 20261221095020)
 
 
 def _assert_line(session: BrowserSession, speech: list[str], text: str) -> None:
@@ -45,22 +48,25 @@ def _mixed_list_count(session: BrowserSession) -> str:
     return helpers.expected_for_browser(session, "List with 3 items", firefox="List with 2 items")
 
 
-def _description_list(session: BrowserSession) -> str:
-    # Firefox includes the itemless outer list in the nesting level.
-    return helpers.expected_for_browser(
-        session,
-        "Description list with 1 term",
-        firefox="Description list with 1 term Nesting level 1",
-    )
+def _description_list() -> str:
+    # Older versions of Firefox include the itemless outer list in the nesting level.
+    if _HAS_OLD_DESCRIPTION_LISTS:
+        return "Description list with 1 term Nesting level 1"
+    return "Description list with 1 term"
 
 
-def _itemless_list_entry(session: BrowserSession) -> list[str]:
-    # Known issue: Chromium counts the description list as one list item.
-    return helpers.expected_for_browser(
-        session,
-        ["List with 1 item", _description_list(session)],
-        firefox=[_description_list(session)],
-    )
+def _itemless_list_entry() -> list[str]:
+    if _HAS_OLD_DESCRIPTION_LISTS:
+        return [_description_list()]
+    # Known issue: The description list is counted as one list item.
+    return ["List with 1 item", _description_list()]
+
+
+def _leaving_description_list() -> list[str]:
+    # The description list and its outer list are both presented on exit.
+    if _HAS_OLD_DESCRIPTION_LISTS:
+        return ["leaving list."]
+    return ["leaving list.", "leaving list."]
 
 
 @pytest.mark.native_app
@@ -73,7 +79,7 @@ def test_caret_navigation(web_mixed_lists: BrowserSession, layout_mode: bool) ->
     session.orca.set("CaretNavigator", "LayoutMode", layout_mode)
     # Firefox exposes trailing whitespace after the itemless list's text.
     tail = helpers.expected_for_browser(session, "Tail", firefox="Tail ")
-    description_list = _description_list(session)
+    description_list = _description_list()
     down = (
         ([_mixed_list_count(session), "foo"], "foo"),
         (["\u2022 bar"], "\u2022 bar"),
@@ -81,7 +87,7 @@ def test_caret_navigation(web_mixed_lists: BrowserSession, layout_mode: bool) ->
         (["\u2022 bla"], "\u2022 bla"),
         (["qux"], "qux"),
         (["leaving list.", "No list items", "heading 2"], "No list items h2"),
-        ([*_itemless_list_entry(session), "Term", "description term"], "Term "),
+        ([*_itemless_list_entry(), "Term", "description term"], "Term "),
         (["Definition", "description value"], "Definition description value"),
         (["leaving list.", tail], tail),
         (["End"], "End"),
@@ -90,15 +96,11 @@ def test_caret_navigation(web_mixed_lists: BrowserSession, layout_mode: bool) ->
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         _assert_line(session, speech, text)
 
-    # Chromium announces both the description list and its outer list on exit.
-    leaving = helpers.expected_for_browser(
-        session, ["leaving list.", "leaving list."], firefox=["leaving list."]
-    )
     up = (
         ([tail], tail),
         ([description_list, "Definition", "description value"], "Definition description value"),
         (["Term", "description term"], "Term "),
-        ([*leaving, "No list items", "heading 2"], "No list items h2"),
+        ([*_leaving_description_list(), "No list items", "heading 2"], "No list items h2"),
         ([_mixed_list_count(session), "qux"], "qux"),
         (["\u2022 bla"], "\u2022 bla"),
         (["\u2022 baz"], "\u2022 baz"),
@@ -134,16 +136,51 @@ def test_structural_navigation(web_mixed_lists: BrowserSession) -> None:
             "L",
             "Wrapping to bottom.",
             "leaving list.",
-            *_itemless_list_entry(session),
+            *_itemless_list_entry(),
             "Term",
             "description term",
         ],
         "Term ",
     )
     keyboard.tap_key(keyboard.KEYSYM_L)
-    leaving = helpers.expected_for_browser(
-        session, ["leaving list.", "leaving list."], firefox=["leaving list."]
-    )
     _assert_line(
-        session, ["l", "Wrapping to top.", *leaving, _mixed_list_count(session), "foo"], "foo"
+        session,
+        [
+            "l",
+            "Wrapping to top.",
+            *_leaving_description_list(),
+            _mixed_list_count(session),
+            "foo",
+        ],
+        "foo",
     )
+
+
+@pytest.mark.native_app
+@pytest.mark.xfail(
+    _HAS_OLD_DESCRIPTION_LISTS,
+    reason="Firefox exposes description lists as lists: "
+    "https://bugzilla.mozilla.org/show_bug.cgi?id=1868815",
+    raises=AssertionError,
+    strict=True,
+)
+def test_list_lists(web_mixed_lists: BrowserSession) -> None:
+    """Tests the dialog which lists the lists on the page."""
+
+    session = web_mixed_lists
+    helpers.reset_web_state(session)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_L)
+    helpers.focus_window("Lists: 3 items found")
+    rows = [helpers.capture(session)]
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        rows.append(helpers.capture(session))
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    helpers.capture(session, wait_async=True)
+
+    items = ["List with 3 items", "List with 0 items", "Description list with 1 term"]
+    context = ["Lists: 3 items found dialog", "table with 3 rows 1 column"]
+    assert [spoken for spoken, _brailled in rows] == [[*context, items[0]], [items[1]], [items[2]]]
+    assert [brailled[-1].full for _spoken, brailled in rows] == [
+        f" List column header {item}" for item in items
+    ]
