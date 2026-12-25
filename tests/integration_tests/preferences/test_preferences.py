@@ -432,3 +432,20 @@ def test_sleep_mode_for_application(preferences: NativeAppSession) -> None:
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken == [message]
     assert brailled[-1].full == message
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    assert helpers.capture(session, wait_async=True) == ([], [])
+    session.orca.press_orca_key(keyboard.KEYSYM_T)
+    assert helpers.capture(session, wait_async=True) == ([], [])
+
+    modifiers = [keyboard.KEYSYM_SHIFT_L, keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_CONTROL_L]
+    keyboard.press_chord(modifiers, keyboard.KEYSYM_Q)
+    message = "Sleep mode disabled for OrcaTextView."
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == [message]
+    assert brailled[-1].full == message
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    line = "Line two has additional words to make it long enough that "
+    assert spoken == [line]
+    assert brailled[-1].full == f"{line} $l"

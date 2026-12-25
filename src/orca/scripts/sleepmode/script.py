@@ -36,6 +36,7 @@ from orca import (
     orca_modifier_manager,
     presentation_manager,
     script,
+    script_manager,
     sleep_mode_manager,
 )
 from orca.ax_object import AXObject
@@ -81,7 +82,6 @@ class Script(script.Script):
         tokens = ["SLEEP MODE: focus changed from", old_focus, "to", new_focus, "due to", event]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         if old_focus is None and AXUtilities.is_application(AXObject.get_parent(new_focus)):
-            focus_manager.get_manager().clear_state("Sleep mode enabled for this app.")
             text = messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(self.app)
             manager = presentation_manager.get_manager()
             manager.speak_message(text)
@@ -97,11 +97,22 @@ class Script(script.Script):
     def _on_window_activated(self, event: Atspi.Event) -> bool:
         """Callback for window:activate accessibility events."""
 
-        focus_manager.get_manager().clear_state("Sleep mode enabled for this app.")
+        focus_mgr = focus_manager.get_manager()
+        focus_mgr.clear_state("Sleep mode enabled for this app.")
+        focus_mgr.set_active_window(event.source, set_window_as_focus=True)
         msg = messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(self.app)
         manager = presentation_manager.get_manager()
         manager.speak_message(msg)
 
         # Don't restore previous braille content because Orca is no longer active.
         manager.present_braille_message(msg, restore_previous=False)
+        return True
+
+    def _on_window_deactivated(self, event: Atspi.Event) -> bool:
+        """Callback for window:deactivate accessibility events."""
+
+        focus_mgr = focus_manager.get_manager()
+        if event.source == focus_mgr.get_active_window():
+            focus_mgr.clear_state("Window deactivated")
+            script_manager.get_manager().set_active_script(None, "Window deactivated")
         return True

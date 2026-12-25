@@ -32,6 +32,8 @@ from tests.integration_tests import helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from tests.integration_tests.orca_fixtures import NativeAppSession
 
 _SLEEP_MODE_MODIFIERS = [
@@ -87,6 +89,33 @@ def test_toggle_sleep_mode_for_application(gtk_text_view: NativeAppSession) -> N
     assert brailled[-1].full == "Verbosity level: brief"
     keyboard.press_chord([keyboard.KEYSYM_KP_INSERT], keyboard.KEYSYM_V)
     helpers.capture(session)
+
+
+@pytest.mark.native_app
+def test_leave_application_in_sleep_mode(gtk_text_view: NativeAppSession, tmp_path: Path) -> None:
+    """Orca commands work in xterm after leaving an application in sleep mode."""
+
+    session = gtk_text_view
+    helpers.move_to_bottom(session)
+
+    enabled = "Sleep mode enabled for OrcaTextView."
+    assert _toggle_sleep_mode(session) == [enabled]
+    with helpers.xterm_window(tmp_path):
+        session.reader.drain()
+        for message in ("Verbosity level: brief", "Verbosity level: verbose"):
+            session.orca.press_orca_key(keyboard.KEYSYM_V)
+            spoken, brailled = helpers.capture(session)
+            assert spoken == [message]
+            assert brailled[-1].full == message
+
+        helpers.focus_window("OrcaTextView")
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [enabled]
+        assert brailled[-1].full == enabled
+
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    assert helpers.capture(session) == ([], [])
+    assert _toggle_sleep_mode(session) == ["Sleep mode disabled for OrcaTextView."]
 
 
 @pytest.mark.native_app
