@@ -315,12 +315,17 @@ class BraillePresenter(Extension):
             start_offset, end_offset = ranges[0][0], ranges[-1][1]
         else:
             caret_offset = AXText.get_caret_offset(caret_context.accessible)
+            if caret_offset < 0 or caret_offset == caret_context.offset:
+                return True
             start_offset = min(caret_context.offset, caret_offset)
             end_offset = max(caret_context.offset, caret_offset)
 
-        AXUtilities.set_selected_text(caret_context.accessible, start_offset, end_offset)
+        if not AXUtilities.set_selected_text(caret_context.accessible, start_offset, end_offset):
+            return True
+
         text = AXUtilities.get_selected_text(caret_context.accessible)[0]
-        clipboard_manager.get_manager().set_text(text)
+        if text:
+            clipboard_manager.get_manager().set_text(text)
         if not braille.try_reposition_cursor(caret_context.accessible, selection_changed=True):
             if script is not None:
                 script.update_braille(caret_context.accessible)

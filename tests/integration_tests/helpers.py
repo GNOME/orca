@@ -366,18 +366,21 @@ def check_braille_line_navigation(session: NativeAppSession) -> None:
 
 
 def check_braille_copy(session: NativeAppSession, end: int) -> None:
-    """Completes the selection and presents the selected word and clipboard contents."""
+    """Copies a word and checks that an empty selection leaves it on the clipboard."""
 
     session.orca.press_braille_key("CUTLINE", end)
     session.reader.drain()
     session.orca.press_orca_key(keyboard.KEYSYM_UP, [keyboard.KEYSYM_SHIFT_L])
     assert capture(session) == (["Selected text is:  pie"], [])
-    session.orca.call("ClipboardPresenter", "PresentClipboardContents", True)
-    message = "Clipboard contains: pie"
-    assert capture(session) == (
-        [message],
-        [BrailleLine(0, message, message, "\x00" * len(message))],
-    )
+    check_clipboard_contents(session, "pie")
+
+    keyboard.tap_key(keyboard.KEYSYM_HOME)
+    capture(session)
+    session.orca.press_braille_key("CUTBEGIN", 4)
+    capture(session)
+    session.orca.press_braille_key("CUTLINE", 4)
+    capture(session)
+    check_clipboard_contents(session, "pie")
 
 
 def check_braille_translation(session: NativeAppSession, plain: str, contracted: str) -> None:
