@@ -504,18 +504,25 @@ class BrailleGenerator(_Base):
         """Provides a default/role-agnostic generation of text objects."""
 
         result = self._generate_default_prefix(obj)
+        label = self._as_string(
+            self._generate_accessible_label_and_name(obj)
+            or self._generate_accessible_placeholder_text(obj),
+        )
+        end_offset = self._get_end_offset(obj)
+        # Present a multi-line label once instead of appending its first line to its name.
+        if self._is_generating_descendants and end_offset is None and "\n" in label:
+            if AXUtilities.is_label(obj) and AXText.get_character_count(obj) == len(label):
+                end_offset = len(label)
+
         result += [
             braille.Text(
                 obj,
-                self._as_string(
-                    self._generate_accessible_label_and_name(obj)
-                    or self._generate_accessible_placeholder_text(obj),
-                ),
+                label,
                 self._as_string(
                     self._generate_eol(obj) + self._generate_keyboard_mnemonic(obj),
                 ),
                 start_offset=self._get_start_offset(obj),
-                end_offset=self._get_end_offset(obj),
+                end_offset=end_offset,
                 caret_offset=self._get_caret_offset(obj, self._get_offset()),
                 indicate_links=self._context.indicate_links,
             ),

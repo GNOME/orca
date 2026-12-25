@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import hashlib
+import struct
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -129,6 +130,40 @@ class Sample(Extension):
                 value_validator=str.isalpha,
             ),
         ]
+"""
+
+_CLOCK = """
+from orca import keybindings
+from orca.command import KeyboardCommand
+from orca.extension import Extension
+
+
+class Clock(Extension):
+    GROUP_LABEL = "Clock"
+
+    def _get_commands(self):
+        key = keybindings.KeyBinding("t", keybindings.ORCA_MODIFIER_MASK)
+        return [
+            KeyboardCommand(
+                "clock", self.present, self.GROUP_LABEL, "Clock", desktop_keybinding=key
+            )
+        ]
+
+    def present(self):
+        return True
+"""
+
+_PACKAGE = """
+from orca import extension
+
+translation = extension.get_translation(__file__)
+
+
+class Weather(extension.Extension):
+    GROUP_LABEL: str = translation.pgettext("title", "Weather")
+    DESCRIPTION = translation.gettext("Checks the forecast")
+    AUTHOR = "Someone"
+    WEBSITE = "https://example.org"
 """
 
 
@@ -693,3 +728,164 @@ def test_extension_setting_controls(extensions: NativeAppSession) -> None:
     _tab(session, ["Speed horizontal slider 0.51 51 percent."], "Speed 0.51 horizontal slider")
     _tab(session, ["Size Large combo box"], "Size Large combo box", cursor=6)
     keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+def _approval(*sources: tuple[str, str]) -> str:
+    """Returns the settings which approve each (filename, contents)."""
+
+    approved = {name: hashlib.sha256(source.encode()).hexdigest() for name, source in sources}
+    return f"[default/extensions]\napproved-user-extensions={approved}\n"
+
+
+def _translations(messages: dict[str, str]) -> bytes:
+    """Returns the contents of a compiled translation file."""
+
+    entries = sorted({"": "Content-Type: text/plain; charset=UTF-8\n", **messages}.items())
+    count = len(entries)
+    offset = 28 + 16 * count
+    tables = strings = b""
+    for column in zip(*entries, strict=True):
+        for text in column:
+            encoded = text.encode()
+            tables += struct.pack("<II", len(encoded), offset + len(strings))
+            strings += encoded + b"\0"
+    header = struct.pack("<7I", 0x950412DE, 0, count, 28, 28 + 8 * count, 0, 0)
+    return header + tables + strings
+
+
+@pytest.fixture(name="several_extensions")
+def _several_extensions(tmp_path_factory: pytest.TempPathFactory) -> Iterator[NativeAppSession]:
+    """Opens the User Extensions page with extensions in different states."""
+
+    timer = _CLOCK.replace("Clock", "Timer")
+    sample = _CLOCK.replace("Clock", "Sample")
+    extensions: dict[str, str | bytes] = {
+        "clock.py": _CLOCK,
+        "empty/readme.txt": "This is not an extension.",
+        "notes.py": "class Notes:\n    pass\n",
+        "sample.py": sample,
+        "timer.py": timer,
+        "weather/__init__.py": _PACKAGE,
+        "weather/__init__.py~": "This is an old copy.",
+        "weather/locale/en/LC_MESSAGES/weather.mo": _translations(
+            {"Checks the forecast": "Checks your forecast"}
+        ),
+        "weather/locale/en_US/LC_MESSAGES/weather.mo": _translations(
+            {"title\x04Weather": "Local weather"}
+        ),
+    }
+    settings = _approval(("clock.py", _CLOCK), ("sample.py", "Something else"), ("timer.py", timer))
+    settings += "disabled-extensions=['Timer']\n"
+    with orca_fixtures.text_view_with_dconf(
+        tmp_path_factory, settings, extensions=extensions
+    ) as session:
+        preferences_helpers.open_preferences(session)
+        preferences_helpers.go_to_page(session, "User Extensions")
+        yield session
+
+
+def _extension_row_braille(text: str, switch: str, buttons: list[str]) -> str:
+    names = " ".join(button.removesuffix(" grayed") for button in buttons)
+    indicator = "&=y" if switch.startswith("on") else "& y"
+    return f"{_ROW.rstrip()} {text} {indicator} switch {names}"
+
+
+def _tab_to_extension_row(
+    session: NativeAppSession, text: str, switch: str, buttons: list[str], *context: str
+) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [*context, text, switch, *buttons]
+    assert brailled[-1].full == _extension_row_braille(text, switch, buttons)
+
+
+def _check_buttons(session: NativeAppSession, *buttons: str) -> None:
+    for button in buttons:
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+
+
+def _open_info(session: NativeAppSession, name: str, count: int) -> str:
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    prefix = f"orca application {name} dialog list box"
+    speech = [f"{name} dialog", f"List with {count} items", f"Name: {name}"]
+    _check(session, speech, f"Name: {name}", prefix=prefix)
+    return prefix
+
+
+def _close_info(session: NativeAppSession) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    session.reader.wait_for_speech("Info button")
+    session.reader.drain()
+
+
+@pytest.mark.native_app
+def test_extension_statuses(several_extensions: NativeAppSession) -> None:
+    """Tab presents each extension's status and available actions."""
+
+    session = several_extensions
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Only approve extensions that you trust.")
+    session.reader.drain()
+
+    info, settings, delete = "Info button", "Settings button grayed", "Delete button"
+    row = ("Clock: clock.py", "on switch", [info, settings, delete, "Revoke button"])
+    _tab_to_extension_row(session, *row, "User Extensions List with 5 items")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check(session, ["on switch"], "&=y switch")
+    _check_buttons(session, info)
+    prefix = _open_info(session, "Clock", 3)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    status = "Status: Approved; Some commands were unbound due to conflicts."
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [status]
+    assert brailled[-1].full == f"{prefix} {status}"
+    assert brailled[-1].visible == "Status: Approved; Some commands "
+    _close_info(session)
+    _check_buttons(session, delete, "Revoke button")
+
+    off = "off switch grayed"
+    _tab_to_extension_row(
+        session,
+        "Invalid: notes.py\nInvalid",
+        off,
+        [info, settings, delete, "Approve button grayed"],
+    )
+    _check_buttons(session, info, delete)
+
+    _tab_to_extension_row(
+        session,
+        "Sample: sample.py\nModified; re-approval required",
+        off,
+        [info, settings, delete, "Re-approve button"],
+    )
+    _check_buttons(session, info, delete, "Re-approve button")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["Revoke"], "Revoke button")
+
+    row = ("Timer: timer.py", "off switch", [info, settings, delete, "Revoke button"])
+    _tab_to_extension_row(session, *row)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check(session, ["off switch"], "& y switch")
+    _check_buttons(session, info, delete, "Revoke button")
+
+    _tab_to_extension_row(
+        session,
+        "Local weather: weather\nChecks your forecast",
+        off,
+        [info, settings, delete, "Approve button"],
+    )
+    _check_buttons(session, info)
+    prefix = _open_info(session, "Local weather", 6)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    _check(
+        session,
+        ["Description: Checks your forecast"],
+        "Description: Checks your forecast",
+        prefix=prefix,
+    )
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    website = "Website: https://example.org button"
+    _check(session, [website], website, prefix=f"{prefix} ")
+    _close_info(session)
