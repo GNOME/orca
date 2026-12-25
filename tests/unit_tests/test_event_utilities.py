@@ -54,7 +54,6 @@ _STATE_NAMESPACE_ATTRIBUTES = {
     "checked": "LAST_KNOWN_CHECKED",
     "expanded": "LAST_KNOWN_EXPANDED",
     "indeterminate": "LAST_KNOWN_INDETERMINATE",
-    "invalid_entry": "LAST_KNOWN_INVALID_ENTRY",
     "pressed": "LAST_KNOWN_PRESSED",
     "selected": "LAST_KNOWN_SELECTED",
 }
@@ -473,24 +472,6 @@ class TestEventUtilities:
         result = method(mock_event)
         assert result is case["expected_result"]
 
-    def test_is_presentable_invalid_entry_change_same_state(
-        self, test_context: OrcaTestContext
-    ) -> None:
-        """Test EventUtilities.is_presentable_invalid_entry_change when the state did not change."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_state import AXUtilitiesState
-        from orca.event_utilities import EventUtilities
-
-        mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_event.source = mock_obj
-
-        _set_last_known_state(EventUtilities, "invalid_entry", mock_obj, True)
-        test_context.patch_object(AXUtilitiesState, "is_invalid_entry", return_value=True)
-
-        assert EventUtilities.is_presentable_invalid_entry_change(mock_event) is False
-
     def test_save_object_info_for_events_with_object(self, test_context: OrcaTestContext) -> None:
         """Test EventUtilities.save_object_info_for_events with valid object."""
 
@@ -521,6 +502,7 @@ class TestEventUtilities:
         test_context.patch_object(AXUtilitiesState, "is_checked", return_value=True)
         test_context.patch_object(AXUtilitiesState, "is_expanded", return_value=False)
         test_context.patch_object(AXUtilitiesState, "is_indeterminate", return_value=True)
+        test_context.patch_object(AXUtilitiesState, "is_invalid_entry", return_value=False)
         test_context.patch_object(AXUtilitiesState, "is_pressed", return_value=False)
         test_context.patch_object(AXUtilitiesState, "is_selected", return_value=True)
 

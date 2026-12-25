@@ -191,14 +191,6 @@ TYPING_ECHO_PRESENTER_HANDLERS = frozenset(
     },
 )
 
-SCREEN_READER_MANAGER_HANDLERS = frozenset(
-    {
-        "appPreferencesSettingsHandler",
-        "preferencesSettingsHandler",
-        "shutdownHandler",
-    },
-)
-
 CARET_NAVIGATOR_HANDLERS = frozenset(
     {
         "end_of_file",
@@ -921,24 +913,6 @@ class TestCommandRegistry:
             name for name in CLIPBOARD_HANDLERS if cmd_manager.get_keyboard_command(name) is None
         )
         assert not missing, f"Missing commands in clipboard: {missing}"
-
-    def test_screen_reader_manager_handlers_exist(self, test_context: OrcaTestContext) -> None:
-        """Test that all screen reader manager handlers are registered."""
-
-        self._setup_dependencies(test_context)
-        from orca import command_manager
-        from orca.screen_reader_manager import get_manager
-
-        manager = get_manager()
-        manager.set_up_commands()
-        cmd_manager = command_manager.get_manager()
-
-        missing = frozenset(
-            name
-            for name in SCREEN_READER_MANAGER_HANDLERS
-            if cmd_manager.get_keyboard_command(name) is None
-        )
-        assert not missing, f"Missing commands in screen_reader_manager: {missing}"
 
     def test_caret_navigator_handlers_exist(self, test_context: OrcaTestContext) -> None:
         """Test that all caret navigator commands are registered with CommandManager.

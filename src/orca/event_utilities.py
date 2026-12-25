@@ -101,7 +101,6 @@ class _EventUtilitiesCache:
     LAST_KNOWN_CHECKED_STATE = "EventUtilities.last-known-checked-state"
     LAST_KNOWN_EXPANDED = "EventUtilities.last-known-expanded"
     LAST_KNOWN_INDETERMINATE = "EventUtilities.last-known-indeterminate"
-    LAST_KNOWN_INVALID_ENTRY = "EventUtilities.last-known-invalid-entry"
     LAST_KNOWN_PRESSED = "EventUtilities.last-known-pressed"
     LAST_KNOWN_SELECTED = "EventUtilities.last-known-selected"
     LAST_KNOWN_VALUE = "EventUtilities.last-known-value"
@@ -116,7 +115,6 @@ class _EventUtilitiesCache:
         LAST_KNOWN_CHECKED_STATE,
         LAST_KNOWN_EXPANDED,
         LAST_KNOWN_INDETERMINATE,
-        LAST_KNOWN_INVALID_ENTRY,
         LAST_KNOWN_PRESSED,
         LAST_KNOWN_SELECTED,
         LAST_KNOWN_VALUE,
@@ -288,6 +286,7 @@ class EventUtilities:
 
     _CACHE = _EventUtilitiesCache()
     _LAST_FOCUS_NAME: str | None = None
+    _LAST_FOCUS_ERROR: str | None = None
     _LAST_TERMINAL_LINE_NAVIGATION_DELETION: TerminalDeletionRecord | None = None
     _LAST_TERMINAL_LINE_NAVIGATION_REPAINT_LINE: TerminalRepaintRecord | None = None
 
@@ -475,11 +474,8 @@ class EventUtilities:
             obj,
             state=AXUtilitiesState.is_indeterminate(obj, state_set),
         )
-        EventUtilities._CACHE.set_state(
-            EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
-            obj,
-            state=AXUtilitiesState.is_invalid_entry(obj, state_set),
-        )
+        invalid = AXUtilitiesState.is_invalid_entry(obj, state_set)
+        EventUtilities._LAST_FOCUS_ERROR = EventUtilities._get_error_text(obj) if invalid else None
         if AXUtilitiesRole.is_check_box(obj):
             EventUtilities._CACHE.set_checked_state(obj, EventUtilities._get_checked_state(obj))
         EventUtilities._CACHE.set_state(
@@ -1326,29 +1322,34 @@ class EventUtilities:
         return True
 
     @staticmethod
+    def _get_error_text(obj: Atspi.Accessible) -> str:
+        """Returns the text of the entry's error messages."""
+
+        return "\n".join(map(AXUtilities.expand_eocs, AXUtilitiesRelation.get_error_message(obj)))
+
+    @staticmethod
     def is_presentable_invalid_entry_change(event: Atspi.Event) -> bool:
         """Returns True if this event should be presented as an invalid-entry-state change."""
 
-        old_state = EventUtilities._CACHE.get_state(
-            EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
-            event.source,
-        )
-        new_state = AXUtilitiesState.is_invalid_entry(event.source)
-        if old_state == new_state:
-            msg = "EVENT UTILITIES: The new state matches the old state."
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
-
-        EventUtilities._CACHE.set_state(
-            EventUtilities._CACHE.LAST_KNOWN_INVALID_ENTRY,
-            event.source,
-            state=new_state,
-        )
         if event.source != focus_manager.get_manager().get_locus_of_focus():
             msg = "EVENT UTILITIES: The event is not from the locus of focus."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
+        invalid = AXUtilitiesState.is_invalid_entry(event.source)
+        if invalid != bool(event.detail1):
+            msg = "EVENT UTILITIES: The invalid-entry event is obsolete."
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            return False
+
+        # An invalid entry can have a different error or no error message at all.
+        error = EventUtilities._get_error_text(event.source) if invalid else None
+        if error == EventUtilities._LAST_FOCUS_ERROR:
+            msg = "EVENT UTILITIES: The invalid state and error message are unchanged."
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+            return False
+
+        EventUtilities._LAST_FOCUS_ERROR = error
         msg = "EVENT UTILITIES: Event is presentable."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return True

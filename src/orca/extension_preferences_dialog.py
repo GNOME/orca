@@ -46,6 +46,33 @@ if TYPE_CHECKING:
     from .extension_preferences import PreferenceValue, Scalar
 
 
+class _ValidatedEntryAccessible(Gtk.EntryAccessible):
+    """Exposes the invalid state while the entry has an error message."""
+
+    def do_ref_state_set(self) -> Atk.StateSet:
+        states = Gtk.EntryAccessible.do_ref_state_set(self)
+        if self.ref_relation_set().contains(Atk.RelationType.ERROR_MESSAGE):
+            states.add_state(Atk.StateType.INVALID_ENTRY)
+        return states
+
+
+class _ValidatedEntry(Gtk.Entry):
+    """An entry with an accessible validation error."""
+
+    def __init__(
+        self, text: str, changed: Callable[[Gtk.Entry], None], activate: Callable[[Gtk.Entry], None]
+    ) -> None:
+        super().__init__()
+        self.set_text(text)
+        self.set_size_request(-1, 40)
+        self.set_hexpand(True)
+        self.connect("changed", changed)
+        self.connect("activate", activate)
+
+
+_ValidatedEntry.set_accessible_type(_ValidatedEntryAccessible)
+
+
 class ExtensionPreferencesDialog:
     """Default staged preferences dialog for a user extension."""
 
@@ -856,9 +883,6 @@ class ExtensionPreferencesDialog:
         def value_error_message() -> str:
             return pref.value_error or guilabels.EXTENSIONS_SETTINGS_INVALID_VALUE
 
-        key_state = {"is_invalid": False}
-        value_state = {"is_invalid": False}
-
         def update_ok_button(_widget: Gtk.Entry) -> None:
             key_valid = key_is_valid(key_entry.get_text())
             value_valid = value_is_valid(value_entry.get_text())
@@ -876,7 +900,6 @@ class ExtensionPreferencesDialog:
                 key_entry,
                 key_error_label,
                 is_invalid=key_is_invalid,
-                validation_state=key_state,
             )
 
             value_error_label.set_text(value_error_message())
@@ -887,7 +910,6 @@ class ExtensionPreferencesDialog:
                 value_entry,
                 value_error_label,
                 is_invalid=value_is_invalid,
-                validation_state=value_state,
             )
 
         def activate_entry(_widget: Gtk.Entry) -> None:
@@ -908,20 +930,8 @@ class ExtensionPreferencesDialog:
         key_label.set_xalign(0)
         value_label = Gtk.Label(label=value_label_text)
         value_label.set_xalign(0)
-        key_entry = orca_gui_helpers.create_entry(
-            key,
-            size_request=(-1, 40),
-            changed_handler=update_ok_button,
-            activate_handler=activate_entry,
-        )
-        value_entry = orca_gui_helpers.create_entry(
-            value,
-            size_request=(-1, 40),
-            changed_handler=update_ok_button,
-            activate_handler=activate_entry,
-        )
-        key_entry.set_hexpand(True)
-        value_entry.set_hexpand(True)
+        key_entry = _ValidatedEntry(key, update_ok_button, activate_entry)
+        value_entry = _ValidatedEntry(value, update_ok_button, activate_entry)
         key_label.set_mnemonic_widget(key_entry)
         value_label.set_mnemonic_widget(value_entry)
         orca_gui_helpers.add_labelled_by(key_entry, key_label)
@@ -942,12 +952,8 @@ class ExtensionPreferencesDialog:
         update_ok_button(key_entry)
         key_entry.grab_focus()
         response = dialog.run()
-        self._sync_validation_accessibility(
-            key_entry, key_error_label, is_invalid=False, validation_state=key_state
-        )
-        self._sync_validation_accessibility(
-            value_entry, value_error_label, is_invalid=False, validation_state=value_state
-        )
+        self._sync_validation_accessibility(key_entry, key_error_label, is_invalid=False)
+        self._sync_validation_accessibility(value_entry, value_error_label, is_invalid=False)
         result = (
             (key_entry.get_text().strip(), value_entry.get_text().strip())
             if response == Gtk.ResponseType.OK
@@ -978,8 +984,6 @@ class ExtensionPreferencesDialog:
             text = text.strip()
             return bool(text) and (validator is None or validator(text))
 
-        validation_state = {"is_invalid": False}
-
         def get_validation_error(text: str) -> str:
             if callable(validation_error):
                 return validation_error(text)
@@ -998,7 +1002,6 @@ class ExtensionPreferencesDialog:
                 widget,
                 error_label,
                 is_invalid=is_invalid,
-                validation_state=validation_state,
             )
 
         def activate_entry(widget: Gtk.Entry) -> None:
@@ -1015,13 +1018,7 @@ class ExtensionPreferencesDialog:
 
         label = Gtk.Label(label=title)
         label.set_xalign(0)
-        entry = orca_gui_helpers.create_entry(
-            value,
-            size_request=(-1, 40),
-            changed_handler=update_ok_button,
-            activate_handler=activate_entry,
-        )
-        entry.set_hexpand(True)
+        entry = _ValidatedEntry(value, update_ok_button, activate_entry)
         label.set_mnemonic_widget(entry)
         orca_gui_helpers.add_labelled_by(entry, label)
         grid.attach(label, 0, 0, 1, 1)
@@ -1037,14 +1034,10 @@ class ExtensionPreferencesDialog:
         error_label.set_visible(is_invalid)
         error_label.set_sensitive(is_invalid)
         error_label.set_can_focus(is_invalid)
-        self._sync_validation_accessibility(
-            entry, error_label, is_invalid=is_invalid, validation_state=validation_state
-        )
+        self._sync_validation_accessibility(entry, error_label, is_invalid=is_invalid)
         entry.grab_focus()
         response = dialog.run()
-        self._sync_validation_accessibility(
-            entry, error_label, is_invalid=False, validation_state=validation_state
-        )
+        self._sync_validation_accessibility(entry, error_label, is_invalid=False)
         result = entry.get_text().strip() if response == Gtk.ResponseType.OK else None
         dialog.destroy()
         return result or None
@@ -1069,7 +1062,6 @@ class ExtensionPreferencesDialog:
         error_label: Gtk.Label,
         *,
         is_invalid: bool,
-        validation_state: dict[str, bool],
     ) -> None:
         """Sync validation state and error-message relations."""
 
@@ -1078,21 +1070,12 @@ class ExtensionPreferencesDialog:
         if entry_accessible is None or error_accessible is None:
             return
 
-        previous_is_invalid = validation_state["is_invalid"]
-        if previous_is_invalid != is_invalid:
-            entry_accessible.notify_state_change(Atk.StateType.INVALID_ENTRY, is_invalid)
-            validation_state["is_invalid"] = is_invalid
+        relations = entry_accessible.ref_relation_set()
+        if relations.contains(Atk.RelationType.ERROR_MESSAGE) == is_invalid:
+            return
 
-        ExtensionPreferencesDialog._remove_relation(
-            entry_accessible,
-            Atk.RelationType.ERROR_MESSAGE,
-        )
-        ExtensionPreferencesDialog._remove_relation(
-            error_accessible,
-            Atk.RelationType.ERROR_FOR,
-        )
         if is_invalid:
-            entry_accessible.ref_relation_set().add_relation_by_type(
+            relations.add_relation_by_type(
                 Atk.RelationType.ERROR_MESSAGE,
                 error_accessible,
             )
@@ -1100,6 +1083,14 @@ class ExtensionPreferencesDialog:
                 Atk.RelationType.ERROR_FOR,
                 entry_accessible,
             )
+        else:
+            ExtensionPreferencesDialog._remove_relation(
+                entry_accessible, Atk.RelationType.ERROR_MESSAGE
+            )
+            ExtensionPreferencesDialog._remove_relation(
+                error_accessible, Atk.RelationType.ERROR_FOR
+            )
+        entry_accessible.notify_state_change(Atk.StateType.INVALID_ENTRY, is_invalid)
 
     @staticmethod
     def _remove_relation(accessible: Atk.Object, relation_type: Atk.RelationType) -> None:

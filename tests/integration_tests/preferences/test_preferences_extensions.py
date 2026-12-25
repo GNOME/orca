@@ -764,6 +764,149 @@ def _check_editor(session: NativeAppSession, title: str, label: str, value: str 
         assert braille == f"{label}  $l"
 
 
+def _type_invalid(session: NativeAppSession, title: str, label: str, text: str, error: str) -> None:
+    keyboard.type_text(text)
+    session.reader.wait_for_speech(f"invalid entry: {error}")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    assert helpers.capture(session) == ([], [])
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    full = f"orca application {title} dialog {error}"
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [f"{error} selected"]
+    assert brailled[-1].full == full
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [f"{label} text", text, "selected", f"invalid entry: {error}"]
+    assert (
+        brailled[-1].full == f"orca application {title} dialog {label} {text} $l invalid: {error}"
+    )
+
+
+def _submit(session: NativeAppSession) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    session.reader.wait_for_speech("Sample dialog")
+    session.reader.drain()
+
+
+def _check_first_item(session: NativeAppSession, label: str, count: int, item: str) -> None:
+    items = "1 item" if count == 1 else f"{count} items"
+    buttons = "Delete button Edit button"
+    _tab_to_button_after(session, f"{label}: New item button", 0)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check(
+        session,
+        [f"{label} List with {items}", *item.split(), "Delete button", "Edit button"],
+        f"{item} {buttons}",
+        prefix=f"{_SAMPLE_DIALOG} viewport {label} list box",
+    )
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_ALL_CONTROLS, id="all_controls")], indirect=True
+)
+def test_extension_list_setting(extensions: NativeAppSession) -> None:
+    """Reopening a list presents the edited items."""
+
+    session = extensions
+    _approve_and_open_all_controls(session)
+
+    new_item = "Words: New item button"
+    _tab_to_button_after(session, new_item, 0)
+    _check_editor(session, "New item", "New item")
+    _type_invalid(session, "New item", "New item", "1", "Use only letters.")
+    _type_invalid(session, "New item", "New item", "one", "Item already exists.")
+    _return_to_settings(session, keyboard.KEYSYM_ESCAPE, [new_item], f"{_SAMPLE_DIALOG} {new_item}")
+    _check_editor(session, "New item", "New item")
+    keyboard.type_text("two")
+    session.reader.drain()
+    _return_to_settings(session, keyboard.KEYSYM_RETURN, [new_item], f"{_SAMPLE_DIALOG} {new_item}")
+    _accept_and_reopen(session)
+
+    _check_first_item(session, "Words", 2, "one")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Edit button")
+    session.reader.drain()
+    _check_editor(session, "Edit", "Edit", "one")
+    keyboard.type_text("three")
+    session.reader.drain()
+    _submit(session)
+    _accept_and_reopen(session)
+
+    _check_first_item(session, "Words", 2, "three")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Delete button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.drain()
+    _accept_and_reopen(session)
+    _check_first_item(session, "Words", 1, "two")
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_ALL_CONTROLS, id="all_controls")], indirect=True
+)
+def test_extension_dictionary_setting(extensions: NativeAppSession) -> None:
+    """Reopening a dictionary presents the edited items."""
+
+    session = extensions
+    _approve_and_open_all_controls(session)
+
+    new_item = "Names: New item button"
+    _tab_to_button_after(session, new_item, 0)
+    _check_editor(session, "New item", "Name")
+    _type_invalid(session, "New item", "Name", "1", "Invalid item.")
+    _type_invalid(session, "New item", "Name", "a", "Item already exists.")
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    keyboard.type_text("b")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Value text"]
+    assert brailled[-1].full == "Value  $l"
+    keyboard.type_text("2")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Invalid value. selected"]
+    assert brailled[-1].full == "orca application New item dialog Invalid value."
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("selected")
+    keyboard.type_text("Bob")
+    session.reader.drain()
+    _return_to_settings(session, keyboard.KEYSYM_RETURN, [new_item], f"{_SAMPLE_DIALOG} {new_item}")
+    _accept_and_reopen(session)
+
+    _check_first_item(session, "Names", 2, "a Ann")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Edit button")
+    session.reader.drain()
+    _check_editor(session, "Edit", "Name", "a")
+    keyboard.type_text("c")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("selected")
+    keyboard.type_text("Cat")
+    session.reader.drain()
+    _submit(session)
+    _accept_and_reopen(session)
+
+    _check_first_item(session, "Names", 2, "ab Bob")
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.wait_for_speech("Delete button")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.drain()
+    _accept_and_reopen(session)
+    _check_first_item(session, "Names", 1, "c Cat")
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+
+
 def _tab_to_first_item(session: NativeAppSession, setting: str) -> None:
     _approve_and_open_all_controls(session)
     _tab_to_button_after(session, f"{setting}: New item button", 2)
@@ -848,6 +991,57 @@ def test_focus_after_deleting_item(
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     new_item = f"{setting}: New item button"
     _check(session, [new_item], new_item, prefix=_SAMPLE_DIALOG)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_ALL_CONTROLS, id="all_controls")], indirect=True
+)
+def test_fix_invalid_name(extensions: NativeAppSession) -> None:
+    """Correcting a duplicate name announces that the entry is valid."""
+
+    session = extensions
+    _approve_and_open_all_controls(session)
+    _tab_to_button_after(session, "Names: New item button", 0)
+    _check_editor(session, "New item", "Name")
+    _type_invalid(session, "New item", "Name", "a", "Item already exists.")
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    session.reader.drain()
+    keyboard.type_text("b")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert brailled[-1].full == "orca application New item dialog Name ab $l"
+    assert spoken == ["b", "Entry valid."]
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_ALL_CONTROLS, id="all_controls")], indirect=True
+)
+def test_type_invalid_value(extensions: NativeAppSession) -> None:
+    """Typing a number in a letters-only field presents the error."""
+
+    session = extensions
+    _approve_and_open_all_controls(session)
+    _tab_to_button_after(session, "Names: New item button", 0)
+    _check_editor(session, "New item", "Name")
+    keyboard.type_text("b")
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Value text"]
+    assert brailled[-1].full == "Value  $l"
+    keyboard.type_text("2")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    dialog = "orca application New item dialog"
+    assert brailled[-1].full == f"{dialog} Value 2 $l invalid: Invalid value."
+    assert spoken == ["2", "invalid entry: Invalid value."]
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_A)
+    session.reader.drain()
+    keyboard.type_text("3")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert brailled[-1].full == f"{dialog} Value 3 $l invalid: Invalid value."
+    assert spoken == ["3", "Text unselected."]
 
 
 @pytest.mark.native_app
