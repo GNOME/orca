@@ -29,6 +29,7 @@ import sys
 
 import gi
 from dasbus.connection import SessionMessageBus
+from dasbus.error import DBusError
 
 gi.require_version("Atspi", "2.0")
 gi.require_version("Gdk", "3.0")
@@ -207,10 +208,9 @@ def _ensure_accessibility_enabled() -> int | None:
             msg = "ORCA: Enabling accessibility."
             debug.print_message(debug.LEVEL_INFO, msg, True)
             proxy.Set("org.a11y.Status", "IsEnabled", GLib.Variant("b", True))
-    except GLib.GError as error:
-        tokens = ["ORCA: Could not connect to D-Bus session bus:", error]
-        debug.print_tokens(debug.LEVEL_SEVERE, tokens, True)
-        print(msg, file=sys.stderr)  # noqa: T201
+    except (GLib.GError, DBusError, TimeoutError) as error:
+        tokens = ["ORCA: Could not enable accessibility:", error]
+        debug.print_tokens(debug.LEVEL_SEVERE, tokens, timestamp=True)
         return 1
     return None
 
