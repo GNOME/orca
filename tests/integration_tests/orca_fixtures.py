@@ -92,7 +92,7 @@ from .harness.orca_session import OrcaSession
 from .harness.sandboxed_dconf import SandboxedDconf
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterator, Mapping
     from types import ModuleType
     from typing import Literal
 
@@ -720,7 +720,10 @@ def _preferences(
 
 @contextlib.contextmanager
 def text_view_with_dconf(
-    tmp_path_factory: pytest.TempPathFactory, settings: str = "", *, extension: str = ""
+    tmp_path_factory: pytest.TempPathFactory,
+    settings: str = "",
+    *,
+    extensions: Mapping[str, str | bytes] | None = None,
 ) -> Iterator[NativeAppSession]:
     """Runs the text view with a private dconf service."""
 
@@ -736,10 +739,10 @@ def text_view_with_dconf(
 
     sandbox_dir = tmp_path_factory.mktemp("orca-dconf")
     env = sandbox.build_sandbox_env(sandbox_dir, use_dconf=True)
-    if extension:
-        directory = Path(env["XDG_DATA_HOME"]) / "orca" / "extensions"
-        directory.mkdir(parents=True)
-        (directory / "sample.py").write_text(extension, encoding="utf-8")
+    for name, contents in (extensions or {}).items():
+        path = Path(env["XDG_DATA_HOME"]) / "orca" / "extensions" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(contents if isinstance(contents, bytes) else contents.encode())
     dconf = SandboxedDconf(env)
     try:
         _wait_for_bus_name(dconf.start(), SandboxedDconf.get_service_name())

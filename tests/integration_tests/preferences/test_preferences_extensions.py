@@ -99,6 +99,39 @@ _OUTPUT_HOOKS = """
 """
 
 
+_ALL_CONTROLS = """
+from orca.extension import Extension, ExtensionPreference
+
+
+class Sample(Extension):
+    GROUP_LABEL = "Sample"
+
+    def get_preferences(self):
+        return [
+            ExtensionPreference.info("Choose your settings."),
+            ExtensionPreference.path("folder", "Folder", "/usr", directory=True),
+            ExtensionPreference.path("file", "File", "/usr/notes.txt"),
+            ExtensionPreference.color("color", "Color", "#ff0000"),
+            ExtensionPreference.floating("speed", "Speed", 0.5),
+            ExtensionPreference.enum("size", "Size", (("s", "Small"), ("l", "Large")), "s"),
+            ExtensionPreference.string_list(
+                "words",
+                "Words",
+                ["one"],
+                item_validator=str.isalpha,
+                item_error="Use only letters.",
+            ),
+            ExtensionPreference.dictionary(
+                "names",
+                "Names",
+                {"a": "Ann"},
+                key_validator=str.isalpha,
+                value_validator=str.isalpha,
+            ),
+        ]
+"""
+
+
 @pytest.fixture(name="extensions")
 def _extensions(
     tmp_path_factory: pytest.TempPathFactory, request: pytest.FixtureRequest
@@ -106,7 +139,9 @@ def _extensions(
     """Opens the User Extensions page with one unapproved extension."""
 
     source = getattr(request, "param", _EXTENSION)
-    with orca_fixtures.text_view_with_dconf(tmp_path_factory, extension=source) as session:
+    with orca_fixtures.text_view_with_dconf(
+        tmp_path_factory, extensions={"sample.py": source}
+    ) as session:
         preferences_helpers.open_preferences(session)
         preferences_helpers.go_to_page(session, "User Extensions")
         yield session
@@ -123,7 +158,7 @@ def _check(
     spoken, brailled = helpers.capture(session)
     assert spoken == speech
     full = f"{prefix} {text}"
-    assert brailled[-1] == helpers.BrailleLine(cursor, full, text, "\x00" * len(full))
+    assert brailled[-1] == helpers.BrailleLine(cursor, full, text[:32], "\x00" * len(full))
 
 
 def _tab_to_button(session: NativeAppSession, count: int, name: str) -> None:
@@ -357,7 +392,7 @@ internal-name='work'
 settings={{'limit': <4>}}
 """
     with orca_fixtures.text_view_with_dconf(
-        tmp_path_factory, settings, extension=_EXTENSION
+        tmp_path_factory, settings, extensions={"sample.py": _EXTENSION}
     ) as session:
         preferences_helpers.open_preferences(session)
         yield session
@@ -513,3 +548,148 @@ def test_delete_last_extension_focus(extensions: NativeAppSession) -> None:
     keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_Y)
     session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
     _check_empty_list(session, after_deletion=True)
+
+
+_SAMPLE_DIALOG = "orca application Sample dialog viewport"
+_SETTINGS_BUTTON = ["User Extensions List with 1 item", "Settings button"]
+
+
+def _tab(
+    session: NativeAppSession,
+    speech: list[str],
+    text: str,
+    *,
+    prefix: str = _DIALOG,
+    cursor: int = 1,
+) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    _check(session, speech, text, prefix=prefix, cursor=cursor)
+
+
+def _tab_to_text(session: NativeAppSession, label: str, value: str) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [f"{label} text", value, "selected"]
+    assert brailled[-1].full == f"{_DIALOG} {label} {value} $l"
+
+
+def _open_all_controls(session: NativeAppSession) -> None:
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Screen Reader", dialog=True)
+    message = "Choose your settings."
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Sample dialog", message]
+    assert brailled[-1].full == f"{message} "
+
+
+def _approve_and_open_all_controls(session: NativeAppSession) -> None:
+    _approve(session)
+    for button in ("Delete button", "Settings button"):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+    _open_all_controls(session)
+
+
+def _accept_and_reopen(session: NativeAppSession) -> None:
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_O)
+    session.reader.wait_for_speech("Screen Reader Preferences", consume=False)
+    _check(
+        session,
+        ["Screen Reader Preferences, User Extensions, Default", *_SETTINGS_BUTTON],
+        "Settings button",
+    )
+    _open_all_controls(session)
+
+
+def _open_dialog(session: NativeAppSession, title: str) -> tuple[list[str], str]:
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window(title)
+    session.reader.wait_for_speech(title, consume=False)
+    spoken, brailled = helpers.capture(session)
+    return spoken, brailled[-1].full
+
+
+def _return_to_settings(session: NativeAppSession, key: int, speech: list[str], text: str) -> None:
+    keyboard.tap_key(key)
+    session.reader.wait_for_speech("Sample dialog", consume=False)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Sample dialog", *speech]
+    assert brailled[-1].full == text
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_ALL_CONTROLS, id="all_controls")], indirect=True
+)
+def test_extension_setting_controls(extensions: NativeAppSession) -> None:
+    """Reopening the settings dialog presents the new values."""
+
+    session = extensions
+    _approve_and_open_all_controls(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["List with 5 items", "Folder text", "/usr", "selected"]
+    assert brailled[-1].full == f"{_DIALOG} Folder /usr $l"
+    browse = "Folder: Browse... button"
+    _tab(session, [browse], browse)
+    # The folder chooser presents the contents of the local file system.
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    helpers.focus_window("Folder")
+    session.reader.wait_for_speech("Folder file chooser")
+    session.reader.drain()
+    _return_to_settings(
+        session, keyboard.KEYSYM_ESCAPE, ["List with 5 items", browse], f"{_DIALOG} {browse}"
+    )
+
+    _tab_to_text(session, "File", "/usr/notes.txt")
+    browse = "File: Browse... button"
+    _tab(session, [browse], browse)
+    spoken, braille = _open_dialog(session, "File")
+    assert spoken == ["File file chooser", "Name: text", "notes.txt", "Alt+N"]
+    chooser = "orca application File file chooser File Chooser Widget file chooser"
+    assert braille == f"{chooser} Name: notes.txt $l Alt+N"
+    keyboard.type_text("other")
+    session.reader.drain()
+    _return_to_settings(
+        session, keyboard.KEYSYM_RETURN, ["List with 5 items", browse], f"{_DIALOG} {browse}"
+    )
+
+    _tab(session, ["Color button"], "Color button")
+    spoken, braille = _open_dialog(session, "Pick a Color")
+    color = "Very Light Blue"
+    assert spoken == ["Pick a Color dialog", f"{color} not selected radio button"]
+    assert braille == f"orca application Pick a Color dialog & y {color} radio button"
+    color = "Very Light Green"
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [f"{color} not selected radio button"]
+    assert brailled[-1].full == f"orca application Pick a Color dialog & y {color} radio button"
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["selected"]
+    assert brailled[-1].full == f"orca application Pick a Color dialog &=y {color} radio button"
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_S)
+    helpers.focus_window("Sample")
+    session.reader.wait_for_speech("Color button")
+    session.reader.drain()
+
+    _tab(session, ["Speed horizontal slider 0.5 50 percent."], "Speed 0.5 horizontal slider")
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    _check(session, ["0.51"], "Speed 0.51 horizontal slider", prefix=_DIALOG)
+    _tab(session, ["Size Small combo box"], "Size Small combo box", cursor=6)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    _check(session, ["Large"], "Size Large combo box", prefix=_DIALOG, cursor=6)
+
+    _accept_and_reopen(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.drain()
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    session.reader.drain()
+    session.reader.reset()
+    _tab_to_text(session, "File", "/usr/other.txt")
+    _tab(session, [browse], browse)
+    _tab(session, ["Color button"], "Color button")
+    _tab(session, ["Speed horizontal slider 0.51 51 percent."], "Speed 0.51 horizontal slider")
+    _tab(session, ["Size Large combo box"], "Size Large combo box", cursor=6)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)

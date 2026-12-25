@@ -439,7 +439,7 @@ test_timeouts = {
   'test_nautilus': 300,
   'test_web_clipboard': 180,
   'test_gsettings': 30,
-  'test_preferences_extensions': 180,
+  'test_preferences_extensions': 480,
   'test_preferences_keybindings': 180,
   'test_preferences_profiles': 480,
   'test_preferences_pronunciation': 180,
