@@ -463,7 +463,7 @@ class GSettingsRegistry:
         """Returns the value stored in Default without applying profile or app overrides."""
 
         handle = self._get_handle(schema)
-        if handle is None:
+        if handle is None or not handle.has_key(key):
             return None
         gs = handle.get_for_profile("default")
         return gs.get_user_value(key) if gs is not None else None
@@ -720,77 +720,46 @@ class GSettingsRegistry:
             "as": gs.set_strv,
             "a{sv}": lambda k, v: gs.set_value(k, GLib.Variant("a{sv}", self._variant_dict(v))),
         }
-        readers: dict[str, Callable[[str], _Setting]] = {
-            "b": gs.get_boolean,
-            "s": gs.get_string,
-            "i": gs.get_int,
-            "d": gs.get_double,
-            "as": gs.get_strv,
-            "a{sv}": lambda k: gs.get_value(k).unpack(),
-        }
-        global_readers: dict[str, Callable[[str], _Setting]] = {}
-        if global_gs is not None:
-            global_readers = {
-                "b": global_gs.get_boolean,
-                "s": global_gs.get_string,
-                "i": global_gs.get_int,
-                "d": global_gs.get_double,
-                "as": global_gs.get_strv,
-                "a{sv}": lambda k: global_gs.get_value(k).unpack(),
-            }
 
-        for key, value in settings.items():
+        for key, requested in settings.items():
             setting = self._descriptors.get((schema_name, key))
             if setting is None:
                 continue
 
+            value = requested
+            gtype = setting.gtype
             if setting.genum:
-                nick: str
-                if isinstance(value, str):
-                    nick = value
-                else:
+                gtype = "s"
+                if not isinstance(value, str):
                     enum_data = self._enums.get(setting.genum, {})
                     reverse = {v: k for k, v in enum_data.items()}
                     assert isinstance(value, (int, float))
-                    resolved = reverse.get(int(value))
-                    if resolved is None:
+                    value = reverse.get(int(value))
+                    if value is None:
                         continue
-                    nick = resolved
-                is_redundant = (
-                    not setting.preserve_default and skip_defaults and nick == setting.default
-                )
-                if not setting.preserve_default and not is_redundant and global_gs is not None:
-                    is_redundant = nick == global_gs.get_string(key)
-                if is_redundant:
-                    if gs.get_user_value(key) is not None:
-                        gs.reset(key)
-                    continue
-                if not app_name or gs.get_user_value(key) is None or gs.get_string(key) != nick:
-                    gs.set_string(key, nick)
-                continue
-
-            is_redundant = (
-                not setting.preserve_default and skip_defaults and value == setting.default
-            )
-            if not setting.preserve_default and not is_redundant and global_gs is not None:
-                global_reader = global_readers.get(setting.gtype)
-                if global_reader is not None:
-                    is_redundant = value == global_reader(key)
-            if is_redundant:
-                if gs.get_user_value(key) is not None:
-                    gs.reset(key)
-                continue
-            reader = readers.get(setting.gtype)
-            if reader is not None and reader(key) == value:
-                if (not app_name and not setting.preserve_default) or gs.get_user_value(
-                    key
-                ) is not None:
-                    continue
             if value is None:
                 tokens = ["GSETTINGS: Skipping None value for", schema_name, "/", key]
                 debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 continue
-            writer = writers.get(setting.gtype)
+
+            stored = gs.get_user_value(key)
+            if not setting.preserve_default:
+                redundant = skip_defaults and value == setting.default
+                if not redundant and (global_gs is not None or stored is None):
+                    # An unset key in a custom profile inherits from Default.
+                    inherited = global_gs.get_user_value(key) if global_gs is not None else None
+                    if inherited is None and profile != "default":
+                        inherited = self.get_default_profile_value(schema_name, key)
+                    fallback = inherited.unpack() if inherited is not None else setting.default
+                    redundant = value == fallback
+                if redundant:
+                    if stored is not None:
+                        gs.reset(key)
+                    continue
+
+            if stored is not None and stored.unpack() == value:
+                continue
+            writer = writers.get(gtype)
             if writer is not None:
                 writer(key, value)
 

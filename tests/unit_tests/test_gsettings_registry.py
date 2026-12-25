@@ -30,6 +30,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from gi.repository import GLib
 
 if TYPE_CHECKING:
     from typing import Any
@@ -242,12 +243,13 @@ class TestGsettingDecorator:
 
         state = {"value": stored_value}
         gs = test_context.Mock()
-        gs.get_boolean.side_effect = lambda _key: bool(state["value"])
-        gs.get_user_value.side_effect = lambda _key: state["value"]
+        gs.get_user_value.side_effect = lambda _key: (
+            GLib.Variant("b", state["value"]) if state["value"] is not None else None
+        )
         gs.set_boolean.side_effect = lambda _key, value: state.update(value=value)
         gs.reset.side_effect = lambda _key: state.update(value=None)
         global_gs = test_context.Mock()
-        global_gs.get_boolean.return_value = False
+        global_gs.get_user_value.return_value = None
         test_context.patch_object(
             registry,
             "get_settings",

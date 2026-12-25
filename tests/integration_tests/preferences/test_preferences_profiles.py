@@ -480,6 +480,80 @@ def test_rename_conflict(preferences: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences",
+    [
+        (
+            "[default/typing-echo]\nkey-echo=false\nword-echo=true\n"
+            "[work/metadata]\ndisplay-name='Work'\ninternal-name='work'\n"
+        )
+    ],
+    indirect=True,
+    ids=["word-echo"],
+)
+def test_override_inherited_setting(preferences: NativeAppSession) -> None:
+    """After turning off word echo in Work, reopening preferences presents it as off."""
+
+    session = preferences
+    preferences_helpers.select_first_custom_profile(session)
+    session.reader.wait_for_speech("Work selected radio button")
+    frame = "orca application Screen Reader Preferences, Echo, Work frame"
+    for state, marker in (("on", "&=y"), ("off", "& y")):
+        preferences_helpers.go_to_page(session, "Echo")
+        for _ in range(3):
+            helpers.tab_and_swallow_presentation(session)
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        text = f"{marker} Word switch"
+        full = f"{frame} viewport viewport Typing Echo list box  {text}"
+        assert helpers.capture(session) == (
+            [f"Word {state} switch"],
+            [helpers.BrailleLine(1, full, text, "\x00" * len(full))],
+        )
+        if state == "on":
+            keyboard.tap_key(keyboard.KEYSYM_SPACE)
+            session.reader.wait_for_speech("off")
+            preferences_helpers.save_and_reopen(session)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "preferences",
+    [
+        (
+            "[default/spellcheck]\nspell-error=false\n"
+            "[work/metadata]\ndisplay-name='Work'\ninternal-name='work'\n"
+        )
+    ],
+    indirect=True,
+    ids=["spell-error"],
+)
+def test_override_inherited_setting_for_app(preferences: NativeAppSession) -> None:
+    """The editor presents Spell error as on after overriding Work's inherited setting."""
+
+    session = preferences
+    preferences_helpers.select_first_custom_profile(session)
+    session.reader.wait_for_speech("Work selected radio button")
+    preferences_helpers.choose_option(session, "Cancel")
+    helpers.focus_window("Screen Reader", dialog=True)
+    session.reader.wait_for_speech("Use Work button")
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    _open_app_spell_check(session)
+    session.reader.wait_for_speech("Spell error off switch")
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    session.reader.wait_for_speech("on")
+    preferences_helpers.choose_option(session, "Save")
+    session.reader.wait_for_speech("Screen reader settings reloaded.")
+    _open_app_spell_check(session)
+    frame = "orca application Screen Reader Preferences for OrcaTextView, Spell Check, Work frame"
+    text = "&=y Spell error switch"
+    full = f"{frame} viewport viewport Spell Check list box  {text}"
+    assert helpers.capture(session) == (
+        ["Spell Check List with 3 items", "Spell error on switch"],
+        [helpers.BrailleLine(1, full, text, "\x00" * len(full))],
+    )
+
+
+@pytest.mark.native_app
 def test_profile_keybinding(preferences: NativeAppSession) -> None:
     """After saving F8 in Work, switching profiles presents F8 only in Work."""
 
