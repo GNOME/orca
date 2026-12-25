@@ -237,19 +237,17 @@ class TestTypingEchoPresenter:
             presentation_manager.get_manager(), "speak_accessible_text"
         )
         obj = test_context.Mock()
-        test_context.patch_object(AXText, "get_caret_offset", return_value=2)
         previous = "a" if unit == "word" else "."
         test_context.patch_object(
             AXText,
             "get_character_at_offset",
-            side_effect=[(" ", 1, 2), (previous, 0, 1)],
+            return_value=(previous, 0, 1),
         )
         if unit == "word":
             presenter.set_word_echo_enabled(True)
             test_context.patch_object(AXText, "get_word_at_offset", return_value=("", 0, 0))
-            assert not presenter.echo_previous_word(obj)
         else:
             presenter.set_sentence_echo_enabled(True)
             test_context.patch_object(AXText, "get_sentence_at_offset", return_value=("", 0, 0))
-            assert not presenter.echo_previous_sentence(obj)
+        presenter.echo_previous_word_or_sentence(obj, " ", 1)
         speak.assert_not_called()

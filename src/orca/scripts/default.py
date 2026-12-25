@@ -1081,11 +1081,9 @@ class Script(script.Script):
         if AXText.get_selected_ranges(event.source):
             return True
 
-        presenter = typing_echo_presenter.get_presenter()
-        if presenter.echo_previous_sentence(event.source):
-            return True
-
-        presenter.echo_previous_word(event.source)
+        typing_echo_presenter.get_presenter().echo_previous_word_or_sentence(
+            event.source, text, event.detail1
+        )
         return True
 
     def _on_text_selection_changed(self, event: Atspi.Event) -> bool:

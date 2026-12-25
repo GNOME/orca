@@ -126,15 +126,19 @@ class Script(default.Script):
                 event, old_focus, new_focus, caret_offset=caret_offset
             )
 
-        # TODO - JD: This is a hack that needs to be done better. For now it
-        # fixes the broken echo previous word on Return.
         if (
             new_focus != old_focus
             and AXUtilities.is_paragraph(new_focus)
             and AXUtilities.is_paragraph(old_focus)
         ):
             if input_event_manager.get_manager().last_event_was_return():
-                typing_echo_presenter.get_presenter().echo_previous_word(old_focus)
+                # Writer can trim trailing spaces when it splits the paragraph.
+                obj, offset = focus_manager.get_manager().get_last_cursor_position()
+                if obj == old_focus and offset > 0:
+                    typing_echo_presenter.get_presenter().echo_previous_word_or_sentence(
+                        old_focus, "\n", offset
+                    )
+                self.update_braille(new_focus, offset=0)
                 return True
 
             # TODO - JD: And this hack is another one that needs to be done better.

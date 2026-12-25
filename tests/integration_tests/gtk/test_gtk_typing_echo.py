@@ -166,6 +166,24 @@ def test_sentence_echo(gtk_text_view: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_sentence_echo_leading_space(gtk_text_view: NativeAppSession) -> None:
+    """Inserting a space before the first sentence does not echo it."""
+
+    session = gtk_text_view
+    _set_echo(session, key=False, word=False, sentence=True, character=False)
+    session.orca.set("BraillePresenter", "DisplayAncestors", False)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_A)
+    _type("Cat.")
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_HOME)
+    _quiet(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert brailled[-1] == helpers.BrailleLine(2, " Cat. $l", " Cat. $l", "\x00" * 8)
+
+
+@pytest.mark.native_app
 def test_sentence_echo_completed_by_newline(gtk_text_view: NativeAppSession) -> None:
     """Tests that sentence echo speaks a sentence when it is completed by a newline."""
 

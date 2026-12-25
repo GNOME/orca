@@ -486,56 +486,44 @@ class TypingEchoPresenter(Extension):
         self._present_locking_keys = value
         return True
 
-    def echo_previous_sentence(self, obj: Atspi.Accessible) -> bool:
-        """Speaks the sentence prior to the caret if at a sentence boundary."""
+    def echo_previous_word_or_sentence(
+        self, obj: Atspi.Accessible, delimiter: str, offset: int
+    ) -> None:
+        """Echoes the word or sentence preceding the delimiter at offset."""
 
-        if not self.get_sentence_echo_enabled():
-            return False
+        whitespace = delimiter.isspace()
+        if not delimiter or (not whitespace and delimiter not in string.punctuation):
+            return
 
-        offset = AXText.get_caret_offset(obj)
-        char, start = AXText.get_character_at_offset(obj, offset - 1)[0:-1]
-        previous_char, previous_start = AXText.get_character_at_offset(obj, start - 1)[0:-1]
-        if not (char in string.whitespace + "\u00a0" and previous_char in "!.?:;"):
-            return False
+        sentence = whitespace and self.get_sentence_echo_enabled()
+        word = self.get_word_echo_enabled()
+        if not (sentence or word):
+            return
 
-        sentence = AXText.get_sentence_at_offset(obj, previous_start)[0]
-        if not sentence:
-            msg = "TYPING ECHO PRESENTER: At a sentence boundary, but no sentence found."
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return False
-
-        presentation_manager.get_manager().speak_accessible_text(obj, sentence)
-        return True
-
-    def echo_previous_word(self, obj: Atspi.Accessible) -> bool:
-        """Speaks the word prior to the caret if at a word boundary."""
-
-        if not self.get_word_echo_enabled():
-            return False
-
-        offset = AXText.get_caret_offset(obj)
-        if offset == -1:
-            offset = AXText.get_character_count(obj)
-
+        if offset < 0:
+            caret = AXText.get_caret_offset(obj)
+            if caret == -1:
+                caret = AXText.get_character_count(obj)
+            offset = caret - 1
         if offset <= 0:
-            return False
+            return
 
-        # If the previous character is not a word delimiter, there's nothing to echo.
-        prev_char, prev_start = AXText.get_character_at_offset(obj, offset - 1)[0:-1]
-        if prev_char not in string.punctuation + string.whitespace + "\u00a0":
-            return False
+        previous, previous_start, _end = AXText.get_character_at_offset(obj, offset - 1)
+        if not previous:
+            return
 
-        # Two back-to-back delimiters should not result in a re-echo.
-        prev_char, prev_start = AXText.get_character_at_offset(obj, prev_start - 1)[0:-1]
-        if prev_char in string.punctuation + string.whitespace + "\u00a0":
-            return False
+        if sentence and previous in "!.?:;":
+            text = AXText.get_sentence_at_offset(obj, previous_start)[0]
+            if not text:
+                msg = "TYPING ECHO PRESENTER: At a sentence boundary, but no sentence found."
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+        elif word and not previous.isspace() and previous not in string.punctuation:
+            text = AXText.get_word_at_offset(obj, previous_start)[0]
+        else:
+            return
 
-        word = AXText.get_word_at_offset(obj, prev_start)[0]
-        if not word:
-            return False
-
-        presentation_manager.get_manager().speak_accessible_text(obj, word)
-        return True
+        if text:
+            presentation_manager.get_manager().speak_accessible_text(obj, text)
 
     def _should_echo_orca_modifier(self, event: input_event.KeyboardEvent) -> bool:
         """Returns whether an Orca modifier event should be echoed."""
