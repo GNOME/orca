@@ -114,21 +114,13 @@ class ProfileManager(Extension):
         """Returns available profiles by enumerating stored metadata."""
 
         try:
-            result = subprocess.run(  # noqa: S603
-                ["dconf", "list", gsettings_registry.GSETTINGS_PATH_PREFIX],  # noqa: S607
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-        except (subprocess.CalledProcessError, FileNotFoundError):
+            names = registry.list_dconf_directory(gsettings_registry.GSETTINGS_PATH_PREFIX)
+        except (OSError, subprocess.SubprocessError):
             return [["Default", "default"]]
 
         default_profile: list[str] | None = None
         profiles: list[list[str]] = []
-        for entry in result.stdout.strip().split("\n"):
-            if not entry.endswith("/"):
-                continue
-            sanitized_name = entry.rstrip("/")
+        for sanitized_name in names:
             gs = registry.get_settings("metadata", sanitized_name)
             if gs is None:
                 continue
@@ -230,6 +222,7 @@ class ProfileManager(Extension):
             subprocess.run(  # noqa: S603 - dconf is a system dependency, not untrusted input
                 ["dconf", "reset", "-f", path],  # noqa: S607 - full path would break across distros
                 check=True,
+                timeout=5,
             )
             tokens: list[str | Exception] = [
                 "PROFILE MANAGER: Cleared GSettings for profile:",

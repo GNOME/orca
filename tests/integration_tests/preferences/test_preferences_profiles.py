@@ -143,7 +143,7 @@ def test_close_after_profile_change(preferences: NativeAppSession, remove: bool)
     """Reopening preferences presents the renamed profile or Default after removal."""
 
     session = preferences
-    _open_with_profile(session, "Italian")
+    _open_with_profile(session, "My Profile")
     if remove:
         preferences_helpers.remove_profile(session)
         session.reader.drain(quiescence_timeout=0.2)
@@ -155,6 +155,15 @@ def test_close_after_profile_change(preferences: NativeAppSession, remove: bool)
     preferences_helpers.close_preferences()
     session.reader.drain(quiescence_timeout=0.2)
     preferences_helpers.reopen_preferences(session)
+    if remove:
+        preferences_helpers.go_to_profile_list(session)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [" Current Profile List with 1 item", "Default selected radio button"]
+        frame = "orca application Screen Reader Preferences, Profiles, Default frame"
+        assert (
+            brailled[-1].full
+            == f"{frame} viewport viewport  Current Profile list box  &=y Default radio button"
+        )
     _check_apply_profile(session, "Default" if remove else "Reading")
 
 

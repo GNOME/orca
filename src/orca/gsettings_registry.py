@@ -661,8 +661,8 @@ class GSettingsRegistry:
         return self._enums.get(enum_id)
 
     @staticmethod
-    def _list_dconf_directory(path: str) -> list[str]:
-        """Lists child directories, propagating errors to callers modifying profiles."""
+    def list_dconf_directory(path: str) -> list[str]:
+        """Lists child directories without caching the result or suppressing errors."""
 
         result = subprocess.run(  # noqa: S603
             ["dconf", "list", path],  # noqa: S607
@@ -681,7 +681,7 @@ class GSettingsRegistry:
         # The dconf tool does not see this process's pending GSettings writes.
         Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
         try:
-            entries = self._list_dconf_directory(path)
+            entries = self.list_dconf_directory(path)
         except (OSError, subprocess.SubprocessError):
             return []
         self._dconf_listings[path] = tuple(entries)
@@ -769,16 +769,16 @@ class GSettingsRegistry:
         root = f"{GSETTINGS_PATH_PREFIX}{profile}/"
         prefixes = [""]
         if include_apps:
-            prefixes.extend(f"apps/{app}/" for app in self._list_dconf_directory(root + "apps/"))
+            prefixes.extend(f"apps/{app}/" for app in self.list_dconf_directory(root + "apps/"))
 
         for prefix in prefixes:
-            stored = self._list_dconf_directory(root + prefix) if prefix else None
+            stored = self.list_dconf_directory(root + prefix) if prefix else None
             for schema in self._schemas:
                 if schema != "voice" and (stored is None or schema in stored):
                     yield schema, prefix + schema
 
             if stored is None or "voice-sets" in stored:
-                sets = self._list_dconf_directory(root + prefix + "voice-sets/")
+                sets = self.list_dconf_directory(root + prefix + "voice-sets/")
                 if not prefix and PRIMARY_VOICE_SET not in sets:
                     sets.append(PRIMARY_VOICE_SET)
                 for name in sets:
@@ -786,7 +786,7 @@ class GSettingsRegistry:
                         yield "voice", prefix + self.voice_set_sub_path(voice_type, name)
 
             if stored is None or "extensions" in stored:
-                for name in self._list_dconf_directory(root + prefix + "extensions/"):
+                for name in self.list_dconf_directory(root + prefix + "extensions/"):
                     yield "extensions", f"{prefix}extensions/{name}"
 
     @staticmethod
@@ -848,7 +848,7 @@ class GSettingsRegistry:
         if source != target:
             Gio.Settings.sync()  # pylint: disable=no-value-for-parameter
             try:
-                if self._list_dconf_directory(f"{GSETTINGS_PATH_PREFIX}{target}/"):
+                if self.list_dconf_directory(f"{GSETTINGS_PATH_PREFIX}{target}/"):
                     return False
                 for schema, path in self._iter_profile_paths(
                     source, include_apps=copy_apps or rename
