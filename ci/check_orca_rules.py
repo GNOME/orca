@@ -631,6 +631,54 @@ class BooleanArguments(Rule):
         return False
 
 
+class SubprocessCalls(Rule):
+    """Checks for missing timeouts and discarded exit statuses."""
+
+    @staticmethod
+    def _imports(tree: ast.Module) -> tuple[set[str], dict[str, str]]:
+        """Returns local names for subprocess and its imported functions."""
+
+        modules: set[str] = set()
+        functions: dict[str, str] = {}
+        for node in Rule.nodes_in(tree):
+            match node:
+                case ast.Import(names=names):
+                    modules.update(a.asname or a.name for a in names if a.name == "subprocess")
+                case ast.ImportFrom(module="subprocess", level=0, names=names):
+                    functions.update((a.asname or a.name, a.name) for a in names)
+        return modules, functions
+
+    @staticmethod
+    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports calls that can wait indefinitely or silently ignore failure."""
+
+        modules, functions = SubprocessCalls._imports(tree)
+        if not modules and not functions:
+            return
+
+        discarded = {node.value for node in ast.walk(tree) if isinstance(node, ast.Expr)}
+        calls = (node for node in ast.walk(tree) if isinstance(node, ast.Call))
+        for call in calls:
+            match call.func:
+                case ast.Name(id=key):
+                    name = functions.get(key)
+                case ast.Attribute(value=ast.Name(id=key), attr=attr) if key in modules:
+                    name = attr
+                case _:
+                    continue
+            if name not in ("run", "call", "check_call", "check_output"):
+                continue
+
+            options = {kw.arg: kw.value for kw in call.keywords}
+            timeout = options.get("timeout")
+            if timeout is None or (isinstance(timeout, ast.Constant) and timeout.value is None):
+                yield call.lineno, f"set a timeout for subprocess.{name}()"
+            if call in discarded and name in ("run", "call"):
+                check = options.get("check")
+                if not isinstance(check, ast.Constant) or check.value is not True:
+                    yield call.lineno, "use subprocess.run() with check=True or inspect the result"
+
+
 class TypeAnnotations(Rule):
     """Requires annotated functions and a specific type in place of Any."""
 
@@ -881,6 +929,7 @@ class Checker:
             "private-fields": PrivateFields,
             "print-message-arguments": PrintMessageArguments,
             "print-tokens-items": PrintTokensItems,
+            "subprocess-calls": SubprocessCalls,
             "type-annotations": TypeAnnotations,
             "type-checking-imports": TypeCheckingImports,
             "unused-return-value": UnusedReturnValue,
@@ -905,6 +954,7 @@ class Checker:
                 DynamicAttributes,
                 PrivateFields,
                 BooleanArguments,
+                SubprocessCalls,
             ):
                 continue
             for line, description in rule.check(tree):
