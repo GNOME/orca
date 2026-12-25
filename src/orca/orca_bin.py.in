@@ -415,7 +415,6 @@ def main() -> int:
     debug.print_message(debug.LEVEL_INFO, "INFO: Preparing to launch.", timestamp=True)
     _create_prefs_dirs(prefs_dir)
     _load_customizations(prefs_dir)
-    extension_loader.get_loader().discover_and_load(extensions_dir)
 
     if os.environ.get("ORCA_PROFILING"):
         debug.debugLevel = debug.LEVEL_OFF
@@ -426,6 +425,8 @@ def main() -> int:
         except (ValueError, KeyError, OSError):
             print(messages.CLI_LOAD_PROFILE_ERROR.format(args.profile))
             gsettings_registry.get_registry().set_active_profile("default")
+
+    extension_loader.get_loader().discover_and_load(extensions_dir)
 
     if args.speech_system:
         try:

@@ -29,6 +29,7 @@ import sys
 import time
 import uuid
 from collections.abc import Iterator
+from pathlib import Path
 from typing import Any
 
 import gi
@@ -51,18 +52,26 @@ class OrcaSession:
     _BINARY_ENV_VAR = "ORCA_TEST_BINARY"
     _RPC_ENV_VAR = "ORCA_TEST_RPC_SECRET"
 
-    def __init__(self, env: dict[str, str]) -> None:
+    def __init__(self, env: dict[str, str], profile: str = "") -> None:
         self._env = env
+        self._profile = profile
         self._rpc_secret = secrets.token_hex(32)
         self._env[self._RPC_ENV_VAR] = self._rpc_secret
         self._process: subprocess.Popen[bytes] | None = None
         self._bus = SessionMessageBus()
         self._orca_modifier_keysym: int | None = None
 
+    def get_extensions_directory(self) -> Path:
+        """Returns the user extensions directory in the test sandbox."""
+
+        return Path(self._env["XDG_DATA_HOME"]) / "orca" / "extensions"
+
     def launch(self, readiness_timeout: float = 45.0) -> None:
         """Starts Orca as a subprocess and waits for the D-Bus service to come up."""
 
         argv = [self._resolve_orca_binary()]
+        if self._profile:
+            argv.append(f"--profile={self._profile}")
         # Set ORCA_TEST_DEBUG_FILE to capture Orca's own debug log for a run (single test
         # at a time; multiple Orca processes would share the path).
         debug_file = os.environ.get("ORCA_TEST_DEBUG_FILE")

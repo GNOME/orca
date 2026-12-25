@@ -157,6 +157,29 @@ class Clock(Extension):
         return True
 """
 
+_HOME = """
+from orca import keybindings
+from orca.command import KeyboardCommand
+from orca.extension import Extension
+
+
+class Home(Extension):
+    GROUP_LABEL = "Home"
+
+    def _get_commands(self):
+        key = keybindings.KeyBinding("F1", keybindings.ORCA_ALT_MODIFIER_MASK)
+        return [
+            KeyboardCommand(
+                "home", self.present, self.GROUP_LABEL, "Home", desktop_keybinding=key
+            )
+        ]
+
+    def present(self):
+        return self.controller.present_message_internal(self.GROUP_LABEL)
+"""
+
+_OFFICE = _HOME.replace("Home", "Office").replace("home", "office").replace("F1", "F2")
+
 _PACKAGE = """
 from orca import extension
 
@@ -1112,6 +1135,84 @@ def _several_extensions(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Na
         preferences_helpers.open_preferences(session)
         preferences_helpers.go_to_page(session, "User Extensions")
         yield session
+
+
+def _check_extensions_in_profile(session: NativeAppSession, profile: str) -> None:
+    for name, key, enabled_profile in (
+        ("Home", keyboard.KEYSYM_F1, "default"),
+        ("Office", keyboard.KEYSYM_F2, "work"),
+    ):
+        session.orca.press_orca_key(key, [keyboard.KEYSYM_ALT_L])
+        spoken, brailled = helpers.capture(session)
+        if profile == enabled_profile:
+            assert spoken == [name]
+            assert brailled == [helpers.BrailleLine(0, name, name, "\x00" * len(name))]
+        else:
+            assert (spoken, brailled) == ([], [])
+
+
+@pytest.fixture(name="profile_extensions")
+def _profile_extensions(
+    tmp_path_factory: pytest.TempPathFactory, profile: str
+) -> Iterator[NativeAppSession]:
+    """Starts Orca with different extensions enabled in Default and Work."""
+
+    settings = f"""{_approval(("home.py", _HOME), ("office.py", _OFFICE))}
+disabled-extensions=['Office']
+[work/metadata]
+display-name='Work'
+internal-name='work'
+[work/extensions]
+disabled-extensions=['Home']
+[quiet/metadata]
+display-name='Quiet'
+internal-name='quiet'
+[quiet/extensions]
+disabled-extensions=['Home', 'Office']
+"""
+    with orca_fixtures.text_view_with_dconf(
+        tmp_path_factory,
+        settings,
+        extensions={"home.py": _HOME, "office.py": _OFFICE},
+        profile=profile,
+    ) as session:
+        yield session
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("profile", ["default", "work"])
+def test_extensions_enabled_in_one_profile(
+    profile_extensions: NativeAppSession, profile: str
+) -> None:
+    """Only the active profile's enabled commands present messages."""
+
+    session = profile_extensions
+    other = "work" if profile == "default" else "default"
+    _check_extensions_in_profile(session, profile)
+    for new_profile in (other, profile):
+        session.orca.set("ProfileManager", "ActiveProfile", new_profile)
+        session.reader.drain()
+        _check_extensions_in_profile(session, new_profile)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("profile", ["default", "work"])
+def test_disable_modified_extension(profile_extensions: NativeAppSession, profile: str) -> None:
+    """Switching profiles silences a command from a modified extension."""
+
+    session = profile_extensions
+    _check_extensions_in_profile(session, profile)
+    if profile == "default":
+        name, source, key = "home.py", _HOME, keyboard.KEYSYM_F1
+    else:
+        name, source, key = "office.py", _OFFICE, keyboard.KEYSYM_F2
+    path = session.orca.get_extensions_directory() / name
+    path.write_text(source + "\n", encoding="utf-8")
+    for new_profile in ("quiet", profile):
+        session.orca.set("ProfileManager", "ActiveProfile", new_profile)
+        session.reader.drain()
+        session.orca.press_orca_key(key, [keyboard.KEYSYM_ALT_L])
+        assert helpers.capture(session) == ([], [])
 
 
 def _extension_row_braille(text: str, switch: str, buttons: list[str]) -> str:

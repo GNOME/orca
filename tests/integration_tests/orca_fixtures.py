@@ -724,6 +724,7 @@ def text_view_with_dconf(
     settings: str = "",
     *,
     extensions: Mapping[str, str | bytes] | None = None,
+    profile: str = "",
 ) -> Iterator[NativeAppSession]:
     """Runs the text view with a private dconf service."""
 
@@ -756,6 +757,7 @@ def text_view_with_dconf(
             argv=[sys.executable, "-m", app_module, str(content_file)],
             ready_predicate=_name_equals(gtk3_text_view.APP_TITLE),
             env=env,
+            profile=profile,
         )
     finally:
         dconf.stop()
@@ -981,6 +983,7 @@ def _run_app_with_orca(
     ready_predicate: Callable[[Atspi.Accessible], bool] | None = None,
     prepare_window: Callable[[int], None] | None = None,
     env: dict[str, str] | None = None,
+    profile: str = "",
 ) -> Iterator[NativeAppSession]:
     """Runs argv with Orca attached, yielding a NativeAppSession until teardown."""
 
@@ -993,7 +996,7 @@ def _run_app_with_orca(
             _wait_until_ready(_process.pid, ready_predicate)
         if prepare_window is not None:
             prepare_window(_process.pid)
-        orca = OrcaSession(env)
+        orca = OrcaSession(env, profile)
         orca.launch()
         try:
             orca.set_log_file("SpeechPresenter", str(speech_log))

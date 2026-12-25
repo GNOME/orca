@@ -40,7 +40,7 @@ from .extension_loader_settings import ExtensionLoaderSettings
 
 if TYPE_CHECKING:
     import gettext
-    from collections.abc import Callable
+    from collections.abc import Callable, Collection
 
     import gi
 
@@ -113,6 +113,9 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         self._braille_output_handlers: list[Extension] = []
         self._region_changed_handlers: list[Extension] = []
         self._orca_is_ready = False
+        self._extensions_dir = ""
+        self._disabled_sources: dict[str, str] = {}
+        gsettings_registry.get_registry().add_profile_change_observer(self._on_profile_changed)
 
     @gsettings_registry.get_registry().gsetting(
         key=ExtensionLoaderSettings.KEY_DISABLED_EXTENSIONS,
@@ -249,30 +252,39 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
     def reload_user_extension(self, extensions_dir: str, source_id: str) -> None:
         """Reloads one user extension while preserving unrelated instances."""
 
-        old_extension = self._user_extensions_by_source.pop(source_id, None)
-        if old_extension is not None:
+        removed = self._unload_user_extension(source_id)
+        self._disabled_sources.pop(source_id, None)
+        extension = self._load_user_extension_source(extensions_dir, source_id)
+        if extension is not None:
+            self._update_user_commands({source_id: extension})
+        elif removed:
+            self._update_user_commands({})
+
+    def _unload_user_extension(self, source_id: str) -> bool:
+        """Stops the extension from source_id and removes its modules."""
+
+        extension = self._user_extensions_by_source.pop(source_id, None)
+        if extension is not None:
             if self._orca_is_ready:
-                self._run_lifecycle_hook(old_extension, old_extension.on_disabled)
-            old_extension.disable()
-            self._sync_user_extension_lists()
+                self._run_lifecycle_hook(extension, extension.on_disabled)
+            extension.disable()
 
         self._remove_user_extension_modules(source_id)
-        new_extension = self._load_user_extension_source(extensions_dir, source_id)
-        if old_extension is None and new_extension is None:
-            return
+        return extension is not None
 
-        # Re-register commands in source order so keybinding conflict winners
-        # do not depend on which extension was reloaded.
+    def _update_user_commands(self, added: dict[str, Extension]) -> None:
+        """Registers commands in source order so the same extension wins binding conflicts."""
+
         for extension in self._user_extensions_by_source.values():
             extension.reset_commands()
 
-        if new_extension is not None:
-            self._user_extensions_by_source[source_id] = new_extension
+        self._user_extensions_by_source.update(added)
         self._sync_user_extension_lists()
         self.set_up_user_commands()
         command_manager.get_manager().activate_commands("reloaded user extension")
-        if self._orca_is_ready and new_extension is not None:
-            self._run_lifecycle_hook(new_extension, new_extension.on_enabled)
+        if self._orca_is_ready:
+            for extension in added.values():
+                self._run_lifecycle_hook(extension, extension.on_enabled)
 
     def register_builtin(self, getter: Callable[[], Extension], group_label: str) -> None:
         """Registers a built-in extension with the loader."""
@@ -282,6 +294,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
     def discover_and_load(self, extensions_dir: str) -> None:
         """Scans the extensions directory and loads approved user extensions."""
 
+        self._extensions_dir = extensions_dir
         if not os.path.isdir(extensions_dir):
             tokens = ["EXTENSION LOADER: Extensions directory not found:", extensions_dir]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -298,6 +311,39 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             self._user_extensions_by_source[filename] = extension
 
         self._sync_user_extension_lists()
+
+    def _on_profile_changed(self, _profile: str) -> None:
+        """Starts and stops extensions whose enabled state changed with the profile."""
+
+        if not self._user_extensions_by_source and not self._disabled_sources:
+            return
+
+        disabled = set(self.get_disabled_extensions())
+        removed = {
+            filename: extension.module_name
+            for filename, extension in self._user_extensions_by_source.items()
+            if extension.module_name in disabled
+        }
+        for filename in removed:
+            self._unload_user_extension(filename)
+
+        self._disabled_sources.update(removed)
+        enabled = {name for name, cls in self._disabled_sources.items() if cls not in disabled}
+        added: dict[str, Extension] = {}
+        if enabled and os.path.isdir(self._extensions_dir):
+            approved = self.get_approved_extensions()
+            for filename, filepath, _is_package in self._get_extension_sources(
+                self._extensions_dir
+            ):
+                if filename not in enabled or filename not in approved:
+                    continue
+                extension = self._load_user_extension(filename, filepath, approved, disabled)
+                if extension is not None:
+                    del self._disabled_sources[filename]
+                    added[filename] = extension
+
+        if removed or added:
+            self._update_user_commands(added)
 
     def _load_user_extension_source(
         self,
@@ -330,11 +376,17 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         filename: str,
         filepath: str,
         approved: dict[str, str],
-        disabled: list[str],
+        disabled: Collection[str],
     ) -> Extension | None:
         """Loads an approved, enabled user-extension source."""
 
-        file_hash = self._compute_hash(filepath)
+        try:
+            file_hash = self._compute_hash(filepath)
+        except OSError as error:
+            tokens = ["EXTENSION LOADER: Cannot read", filename, ":", error]
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
+            return None
+
         approved_hash = approved.get(filename)
         if approved_hash is None:
             tokens = [
@@ -361,7 +413,8 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
         if disabled:
             class_name = self.get_class_name(filepath)
-            if class_name in disabled:
+            if class_name is not None and class_name in disabled:
+                self._disabled_sources[filename] = class_name
                 tokens = ["EXTENSION LOADER: Extension", class_name, "is disabled. Skipping."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 return None
@@ -372,6 +425,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
 
         # Static metadata can differ from the subclass selected when the module is loaded.
         if extension.module_name in disabled:
+            self._disabled_sources[filename] = extension.module_name
             tokens = [
                 "EXTENSION LOADER: Extension",
                 extension.module_name,

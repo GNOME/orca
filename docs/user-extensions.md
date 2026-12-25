@@ -77,8 +77,9 @@ no effect.
 ## Disabling Extensions
 
 Use the User Extensions page in Orca's Preferences window to enable or disable
-user extensions. This is the recommended way to manage enabled state for user
-extensions.
+user extensions for the current profile. Profiles inherit the list of disabled
+extensions from Default until you change it in that profile. Approving or
+revoking an extension applies to all profiles.
 
 User extensions can also be disabled via `dconf`, primarily for testing or
 scripting. Note that `dconf write` replaces the entire list:
@@ -826,9 +827,10 @@ commands and keybinding conflicts without replacing those unrelated instances.
 
 An extension that is newly enabled or approved receives `on_enabled()`. An
 active extension that is disabled, revoked, or deleted receives
-`on_disabled()`. Approval and the saved enabled state are separate, so
-re-approving an extension restores that state. A disabled extension remains
-unloaded and receives neither hook.
+`on_disabled()`. The same is true when switching to a profile in which the
+extension is enabled or disabled. Approval and the saved enabled state are
+separate, so re-approving an extension restores that state. A disabled extension
+remains unloaded and receives neither hook.
 
 These hooks are not called during startup or shutdown. Use `on_ready()` for
 startup initialization and `on_shutdown()` for exit cleanup.
