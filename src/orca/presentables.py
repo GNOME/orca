@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from typing import Self
 
     from gi.repository import Atspi
 
@@ -230,3 +231,68 @@ def render(message: MessageText, values: object = _NO_VALUES) -> str:
     """Returns localized defaults for callers such as Find and list dialogs."""
 
     return _DEFAULT.render(message, values)
+
+
+class ReviewText(str):
+    """The original review text with a separate rendering for speech."""
+
+    __slots__ = ("render_speech",)
+
+    render_speech: Callable[[], str]
+
+    def __new__(cls, text: str, speak: Callable[[], str]) -> Self:
+        result = super().__new__(cls, text)
+        result.render_speech = speak
+        return result
+
+    @staticmethod
+    def for_speech(text: str) -> str:
+        """Resolves customizations only when speaking the review text."""
+
+        return text.render_speech() if isinstance(text, ReviewText) else text
+
+    def get_word(self, word: str, offset: int) -> str:
+        """Speak a replacement once, at the first word of the original role."""
+
+        def speak() -> str:
+            replacement = self.render_speech()
+            if replacement == self:
+                return word
+            return replacement if offset == 0 else ""
+
+        return ReviewText(word, speak)
+
+    @staticmethod
+    def join_parts(parts: list[str]) -> str:
+        """Joins review text without leaving gaps for silenced properties."""
+
+        if not parts:
+            return ""
+        if len(parts) == 1:
+            return parts[0]
+        text = " ".join(parts)
+        if not any(isinstance(part, ReviewText) for part in parts):
+            return text
+
+        def speak() -> str:
+            spoken = (ReviewText.for_speech(part) for part in parts)
+            return " ".join(filter(None, spoken))
+
+        return ReviewText(text, speak)
+
+    @staticmethod
+    def render(message: MessageText, values: object = _NO_VALUES) -> str:
+        """Keep customized properties with their localized text and formatting values."""
+
+        text = render(message, values)
+        if isinstance(values, dict) and isinstance(role := values.get("role"), ReviewText):
+
+            def speak() -> str:
+                name = role.render_speech()
+                result = SPEECH.render(message, {**values, "role": name})
+                return result if name else result.strip()
+
+            return ReviewText(text, speak)
+        if SPEECH.uses_default(message):
+            return text
+        return ReviewText(text, functools.partial(SPEECH.render, message, values))

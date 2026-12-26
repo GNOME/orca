@@ -53,6 +53,45 @@ def test_customized_checkbox(gtk_customized_checkbox: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_flat_review_checkbox(gtk_customized_checkbox: NativeAppSession) -> None:
+    """Reviewing a check box speaks the chosen state and copies the original word."""
+
+    session = gtk_customized_checkbox
+    helpers.tab_and_swallow_presentation(session)
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["yes Backward"]
+    assert brailled[-1].full == "[+] Backward $l"
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_BEGIN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["yes"]
+    assert brailled[-1].full == "[+] Backward $l"
+
+    ((key, mods),) = session.orca.available_keybindings(1)
+    with session.orca.bound_command("flatReviewCopyHandler", key, mods):
+        session.orca.press_bound_key(key)
+        helpers.capture(session)
+        helpers.check_clipboard_contents(session, "checked")
+
+
+@pytest.mark.native_app
+def test_flat_review_silent_state(gtk_customized_checkbox: NativeAppSession) -> None:
+    """Reviewing a silenced state keeps the label and the braille indicator."""
+
+    session = gtk_customized_checkbox
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Forward"]
+    assert brailled[-1].full == "< > Forward $l"
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_BEGIN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == []
+    assert brailled[-1].full == "< > Forward $l"
+
+
+@pytest.mark.native_app
 def test_customized_messages(gtk_customized_checkbox: NativeAppSession) -> None:
     """Requesting the status bar and default button presents independent speech and braille."""
 

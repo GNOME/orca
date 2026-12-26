@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
 @pytest.mark.native_app
 def test_flat_review_scroll_bar(gtk_customized_expander: NativeAppSession) -> None:
-    """Reviewing a scroll bar with its braille role hidden still shows the value and line ending."""
+    """Reviewing a scroll bar with its role hidden speaks and brailles the chosen percentages."""
 
     session = gtk_customized_expander
     session.orca.set("BraillePresenter", "DisplayAncestors", False)
@@ -48,7 +48,7 @@ def test_flat_review_scroll_bar(gtk_customized_expander: NativeAppSession) -> No
         helpers.capture(session)
     keyboard.tap_key(keyboard.KEYSYM_KP_PAGE_UP)
     spoken, brailled = helpers.capture(session)
-    assert spoken == ["vertical scroll bar 0 percent."]
+    assert spoken == ["0 percent complete"]
     assert [line.full for line in brailled] == ["0 pct end"]
 
 

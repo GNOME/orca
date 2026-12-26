@@ -219,18 +219,26 @@ class Zone:
 
     WORDS_RE = re.compile(r"(\S+\s*)")
 
-    def __init__(self, obj: Atspi.Accessible, string: str, rect: Atspi.Rect) -> None:
+    def __init__(
+        self, obj: Atspi.Accessible, string: str, rect: Atspi.Rect, *, role: str = ""
+    ) -> None:
         """Creates a new Zone.
 
         Arguments:
         - obj: the Accessible associated with this Zone
         - string: the string being displayed for this Zone
         - rect: an Atspi.Rect instance representing the extents of this Zone
+        - role: the role appended to this Zone
         """
 
         self._obj: Atspi.Accessible = obj
         self._start_offset: int = 0
-        self._string: str = string
+        self._role = role
+        self._string = (
+            presentables.ReviewText.join_parts([string, role])
+            if string and role
+            else string or role
+        )
         self._rect: Atspi.Rect = rect
         self._words: list[Word] = []
         self._line: Line | None = None
@@ -285,7 +293,12 @@ class Zone:
         # TODO - JD: For now, don't fake character and word extents.
         # The main goal is to improve reviewability.
         for i, word in enumerate(re.finditer(self.WORDS_RE, self._string)):
-            word_obj = Word(self, word.start(), word.group())
+            text = word.group()
+            if isinstance(self._role, presentables.ReviewText):
+                offset = word.start() - (len(self._string) - len(self._role))
+                if offset >= 0:
+                    text = self._role.get_word(text, offset)
+            word_obj = Word(self, word.start(), text)
             self._words.append(word_obj)
             key = (word_obj.get_start_offset(), word_obj.get_string())
             self._word_index_map[key] = i
@@ -545,9 +558,9 @@ class StateZone(Zone):
             return ""
 
         generator = script.get_speech_generator()
-        with presentables.SPEECH.use_default_text():
+        with generator.flat_review_text():
             result = generator.get_state_indicator(self._obj)
-        return " ".join([r for r in result if isinstance(r, str)])
+        return presentables.ReviewText.join_parts([r for r in result if isinstance(r, str)])
 
 
 class ValueZone(Zone):
@@ -588,15 +601,14 @@ class ValueZone(Zone):
             return ""
 
         generator = script.get_speech_generator()
-        with presentables.SPEECH.use_default_text():
+        with generator.flat_review_text():
             rolename = generator.get_localized_role_name(self._obj)
             if not rolename:
                 return ""
             value = generator.get_value(self._obj)
-        result = ""
-        if value:
-            result = f"{rolename} {value[0]}"
-        return result
+        if value and isinstance(value[0], str):
+            return presentables.ReviewText.join_parts([rolename, value[0]])
+        return ""
 
 
 class Line:
@@ -640,7 +652,7 @@ class Line:
     def get_string(self) -> str:
         """Returns the string of this Line, which is the concatenation of all Zones."""
 
-        return " ".join([zone.get_string() for zone in self._zones])
+        return presentables.ReviewText.join_parts([zone.get_string() for zone in self._zones])
 
     def get_braille_regions(
         self, current_zone: Zone | None
@@ -882,16 +894,17 @@ class Context:
                 string = ""
                 role = AXObject.get_role(obj)
                 generator = self._script.get_speech_generator()
-                with presentables.SPEECH.use_default_text():
+                role_name = ""
+                with generator.flat_review_text():
                     if not AXUtilities.is_table_row(obj, role):
                         string = generator.get_name(obj, in_flat_review=True)
                     if role in self._TEXT_ENTRY_ROLES:
                         role_name = generator.get_localized_role_name(obj, role=role)
-                        string = f"{string} {role_name}".strip()
+                        string = string.strip()
                     elif not string:
-                        string = generator.get_role_name(obj)
-                if string:
-                    zones.append(Zone(obj, string, rect))
+                        role_name = generator.get_role_name(obj)
+                if string or role_name:
+                    zones.append(Zone(obj, string, rect, role=role_name))
 
         zone = StateZone(obj, rect)
         if zone.get_string():

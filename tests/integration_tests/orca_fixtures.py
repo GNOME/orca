@@ -633,6 +633,7 @@ presentables_catalog.set_customizations(
     speech={
         "role-check-box": "",
         "state-checked": "yes",
+        "state-not-checked": "",
         "state-partially-checked": "mixed",
         "status-bar-not-found-full": "No status",
         "dialog-not-in-a": "",

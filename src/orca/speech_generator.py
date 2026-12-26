@@ -66,7 +66,7 @@ from .generator import GeneratorMode
 from .speechserver import VoiceFamily
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Iterator, Sequence
     from typing import ParamSpec, TypeVar
 
     from . import script
@@ -238,6 +238,17 @@ class SpeechGenerator(_Base):
             return object_properties.ROLE_MULTI_LINE_TEXT
 
         return super()._get_presentable_role(obj, role=role)
+
+    @contextlib.contextmanager
+    def flat_review_text(self) -> Iterator[None]:
+        """Keep the text for navigation when generating speech for flat review."""
+
+        prior = self._render
+        self._render = presentables.ReviewText.render
+        try:
+            yield
+        finally:
+            self._render = prior
 
     def get_role_name(self, obj: Atspi.Accessible) -> str:
         """Returns the generated rolename of obj as a string."""

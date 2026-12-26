@@ -50,6 +50,7 @@ from . import (
     input_event,
     input_event_manager,
     messages,
+    presentables,
     presentation_manager,
     script_manager,
     speech_presenter,
@@ -1362,7 +1363,8 @@ class FlatReviewPresenter(Extension):
             presenter.speak_message(messages.WHITE_SPACE)
         else:
             obj = self._context.get_current_object() if self._context else None
-            presenter.speak_accessible_text(obj, string)
+            if spoken := presentables.ReviewText.for_speech(string):
+                presenter.speak_accessible_text(obj, spoken)
 
     def _present_review_update(self, script: default.Script) -> None:
         """Presents the current review unit when it changes via a live update."""
@@ -1463,7 +1465,7 @@ class FlatReviewPresenter(Extension):
         string = self._context.get_current_line_string()
         while string is not None:
             obj = self._context.get_current_object()
-            lines.append((string.rstrip("\n"), obj))
+            lines.append((string, obj))
             if not self._context.go_next_line():
                 break
             string = self._context.get_current_line_string()
@@ -1490,8 +1492,9 @@ class FlatReviewPresenter(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         for string, obj in self._get_all_lines(script, event)[0]:
-            if not string.isspace():
-                presentation_manager.get_manager().speak_accessible_text(obj, string)
+            spoken = presentables.ReviewText.for_speech(string).rstrip("\n")
+            if spoken and not spoken.isspace():
+                presentation_manager.get_manager().speak_accessible_text(obj, spoken)
 
         self._last_input_event = event
         return True
@@ -1517,7 +1520,7 @@ class FlatReviewPresenter(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line_tuples, location = self._get_all_lines(script, event)
-        text = "\n".join(string for string, _obj in line_tuples)
+        text = "\n".join(string.rstrip("\n") for string, _obj in line_tuples)
         title = guilabels.FLAT_REVIEW_CONTENTS
         self._gui = FlatReviewContextGUI(script, title, text, location)
         self._gui.show_gui()
@@ -1761,13 +1764,7 @@ class FlatReviewPresenter(Extension):
                 )
                 if indentation:
                     presenter.speak_message(indentation)
-                if line_string.isupper() and (speech_type < 2 or speech_type > 3):
-                    presenter.speak_accessible_text(
-                        self._context.get_current_object(),
-                        line_string,
-                        self._context.get_current_line_start_offset(),
-                    )
-                elif speech_type == 2:
+                if speech_type == 2:
                     presenter.spell_item(
                         line_string,
                         self._context.get_current_object(),
@@ -1779,10 +1776,10 @@ class FlatReviewPresenter(Extension):
                         self._context.get_current_object(),
                         self._context.get_current_line_start_offset(),
                     )
-                else:
+                elif spoken := presentables.ReviewText.for_speech(line_string):
                     presenter.speak_accessible_text(
                         self._context.get_current_object(),
-                        line_string,
+                        spoken,
                         self._context.get_current_line_start_offset(),
                     )
 
@@ -1814,36 +1811,45 @@ class FlatReviewPresenter(Extension):
         )
         if not isinstance(event, input_event.BrailleEvent):
             presenter = presentation_manager.get_manager()
-            if not word_string or word_string == "\n":
+            if (
+                not word_string
+                or word_string == "\n"
+                or (
+                    not isinstance(word_string, presentables.ReviewText)
+                    and self._context.get_current_line_string() == "\n"
+                )
+            ):
                 presenter.speak_message(messages.BLANK)
-            else:
-                line_string = self._context.get_current_line_string()
-                if line_string == "\n":
-                    presenter.speak_message(messages.BLANK)
-                elif word_string.isspace():
-                    presenter.speak_message(messages.WHITE_SPACE)
-                elif speech_type == 2:
-                    presenter.spell_item(
-                        word_string,
-                        self._context.get_current_object(),
-                        self._context.get_current_word_start_offset(),
-                    )
-                elif speech_type == 3:
-                    presenter.spell_phonetically(
-                        word_string,
-                        self._context.get_current_object(),
-                        self._context.get_current_word_start_offset(),
-                    )
-                elif (
-                    speech_type == 1
-                    and (offset := self._context.get_current_word_start_offset()) is not None
-                ):
+            elif word_string.isspace():
+                presenter.speak_message(messages.WHITE_SPACE)
+            elif speech_type == 2:
+                presenter.spell_item(
+                    word_string,
+                    self._context.get_current_object(),
+                    self._context.get_current_word_start_offset(),
+                )
+            elif speech_type == 3:
+                presenter.spell_phonetically(
+                    word_string,
+                    self._context.get_current_object(),
+                    self._context.get_current_word_start_offset(),
+                )
+            elif (
+                speech_type == 1
+                and (offset := self._context.get_current_word_start_offset()) is not None
+            ):
+                spoken = (
+                    word_string
+                    if context is not None
+                    else presentables.ReviewText.for_speech(word_string)
+                )
+                if spoken:
                     speech_presenter.get_presenter().speak_phrase(
                         script,
                         self._context.get_current_object(),
                         offset,
                         offset + len(word_string),
-                        word_string,
+                        spoken,
                     )
 
         self._update_braille(script)
