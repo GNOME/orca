@@ -103,8 +103,8 @@ class TestSystemInformationPresenter:
         messages_mock.BATTERY_PLUGGED_IN_FALSE = "not plugged in"
         messages_mock.CPU_AND_MEMORY_USAGE_UNKNOWN = "CPU and memory usage unknown"
         messages_mock.CPU_AND_MEMORY_USAGE_LEVELS = "CPU: %d%%. Memory: %d%%"
-        messages_mock.memory_usage_gb = test_context.Mock(return_value="5.2GB / 16GB")
-        messages_mock.memory_usage_mb = test_context.Mock(return_value="512MB / 1024MB")
+        messages_mock.MEMORY_USAGE_GB = "%gGB / %gGB"
+        messages_mock.MEMORY_USAGE_MB = "%gMB / %gMB"
         messages_mock.LOCKING_KEY_STATE_ON = "on"
         messages_mock.LOCKING_KEY_STATE_OFF = "off"
         messages_mock.MODIFIER_KEYS_STATE_UNAVAILABLE = "Modifier key state is not available."
@@ -252,14 +252,15 @@ class TestSystemInformationPresenter:
         pres_manager.present_message.reset_mock()
         result = presenter.present_battery_status(mock_script, mock_event, notify_user=True)
 
-        pres_manager.present_message.assert_called_once_with(expected_message)
+        pres_manager.present_message.assert_called_once()
+        assert str(pres_manager.present_message.call_args.args[0]) == expected_message
         assert result
 
     @pytest.mark.parametrize(
         "psutil_available,memory_size,expected_message",
         [
-            (True, "gb", "CPU: 46%. Memory: 67%. 5.2GB / 16GB"),
-            (True, "mb", "CPU: 46%. Memory: 67%. 512MB / 1024MB"),
+            (True, "gb", "CPU: 46%. Memory: 67%. 8GB / 16GB"),
+            (True, "mb", "CPU: 46%. Memory: 67%. 256MB / 512MB"),
             (False, None, "CPU and memory usage unknown"),
         ],
     )
@@ -312,13 +313,10 @@ class TestSystemInformationPresenter:
         if psutil_available:
             essential_modules["psutil"].cpu_percent.assert_called_once()
             essential_modules["psutil"].virtual_memory.assert_called_once()
-            if memory_size == "gb":
-                essential_modules["orca.messages"].memory_usage_gb.assert_called_once()
-            elif memory_size == "mb":
-                essential_modules["orca.messages"].memory_usage_mb.assert_called_once()
 
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
-        pres_manager.present_message.assert_called_once_with(expected_message)
+        pres_manager.present_message.assert_called_once()
+        assert str(pres_manager.present_message.call_args.args[0]) == expected_message
         assert result
 
     @pytest.mark.parametrize(
@@ -348,7 +346,8 @@ class TestSystemInformationPresenter:
         result = presenter.present_modifier_keys_state(mock_script)
 
         pres_manager = essential_modules["orca.presentation_manager"].get_manager()
-        pres_manager.present_message.assert_called_once_with(expected_message)
+        pres_manager.present_message.assert_called_once()
+        assert str(pres_manager.present_message.call_args.args[0]) == expected_message
         assert result
 
     def test_present_modifier_keys_state_device_inactive(

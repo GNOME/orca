@@ -49,6 +49,7 @@ from . import (
     input_event,
     keynames,
     messages,
+    presentables,
     presentation_manager,
     system_information_presenter_command_definitions,
 )
@@ -278,9 +279,13 @@ class SystemInformationPresenter(Extension):
             presentation_manager.get_manager().present_message(messages.BATTERY_STATUS_UNKNOWN)
             return True
         if battery.power_plugged:
-            msg = f"{messages.BATTERY_LEVEL % battery.percent} {messages.BATTERY_PLUGGED_IN_TRUE}"
+            msg = presentables.JoinedMessage(
+                (messages.BATTERY_LEVEL % battery.percent, messages.BATTERY_PLUGGED_IN_TRUE)
+            )
         else:
-            msg = f"{messages.BATTERY_LEVEL % battery.percent} {messages.BATTERY_PLUGGED_IN_FALSE}"
+            msg = presentables.JoinedMessage(
+                (messages.BATTERY_LEVEL % battery.percent, messages.BATTERY_PLUGGED_IN_FALSE)
+            )
 
         presentation_manager.get_manager().present_message(msg)
         return True
@@ -316,11 +321,13 @@ class SystemInformationPresenter(Extension):
         memory = psutil.virtual_memory()
         memory_percent = round(memory.percent)
         if memory.total > 1024**3:
-            details = messages.memory_usage_gb(memory.used / (1024**3), memory.total / (1024**3))
+            details = messages.MEMORY_USAGE_GB % (memory.used / (1024**3), memory.total / (1024**3))
         else:
-            details = messages.memory_usage_mb(memory.used / (1024**2), memory.total / (1024**2))
+            details = messages.MEMORY_USAGE_MB % (memory.used / (1024**2), memory.total / (1024**2))
 
-        msg = f"{messages.CPU_AND_MEMORY_USAGE_LEVELS % (cpu_usage, memory_percent)}. {details}"
+        msg = presentables.JoinedMessage(
+            (messages.CPU_AND_MEMORY_USAGE_LEVELS % (cpu_usage, memory_percent), details), ". "
+        )
         presentation_manager.get_manager().present_message(msg)
         return True
 
@@ -357,7 +364,7 @@ class SystemInformationPresenter(Extension):
             ("Num_Lock", Atspi.ModifierType.NUMLOCK),
         ]
 
-        parts: list[str] = []
+        parts: list[presentables.JoinedMessage] = []
         for key_name, modifier_type in modifiers:
             bit = 1 << modifier_type
             is_locked = bool(locked & bit)
@@ -380,9 +387,11 @@ class SystemInformationPresenter(Extension):
                 state = messages.LOCKING_KEY_STATE_ON
             else:
                 state = messages.LOCKING_KEY_STATE_OFF
-            parts.append(f"{localized_name} {state}")
+            parts.append(presentables.JoinedMessage((localized_name, state)))
 
-        presentation_manager.get_manager().present_message(". ".join(parts))
+        presentation_manager.get_manager().present_message(
+            presentables.JoinedMessage(tuple(parts), ". ")
+        )
         return True
 
 

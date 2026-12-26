@@ -714,7 +714,7 @@ class TypingEchoPresenter(Extension):
             self._delayed_terminal_press = event
             return
 
-        if locking_state_string := event.get_locking_state_string():
+        if locking_state_string := event.get_locking_state_string(braille=True):
             keyname = event.get_key_name()
             msg = f"{keyname} {locking_state_string}"
             presentation_manager.get_manager().present_braille_message(msg)

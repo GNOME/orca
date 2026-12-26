@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from orca import messages, notification_presenter, presentation_manager
+from orca import messages, notification_presenter, presentables, presentation_manager
 from orca.ax_text import AXText
 from orca.ax_utilities import AXUtilities
 from orca.scripts import default
@@ -43,10 +43,10 @@ class Script(default.Script):
         """Callback for window:create accessibility events."""
 
         texts = [AXText.get_all_text(acc) for acc in AXUtilities.find_all_labels(event.source)]
-        text = f"{messages.NOTIFICATION} {' '.join(texts)}"
+        text = presentables.JoinedMessage((messages.NOTIFICATION, " ".join(texts)))
 
         presenter = presentation_manager.get_manager()
-        presenter.speak_accessible_text(event.source, text)
+        presenter.speak_accessible_text(event.source, presentables.SPEECH.render(text))
         presenter.present_braille_message(text)
         notification_presenter.get_presenter().save_notification(text)
         return True

@@ -696,6 +696,33 @@ class TestChatPresenter:
 
         pres_manager.speak_accessible_text.assert_called_once()
 
+    @pytest.mark.parametrize("room_last", [False, True])
+    def test_chat_room_name(self, test_context: OrcaTestContext, room_last: bool) -> None:
+        """Incoming messages show the room in braille even when we silence it in speech."""
+
+        modules, script = self._setup_verbosity_test(test_context, 0)
+        from orca import presentables
+        from orca.chat_presenter import get_presenter
+
+        room = presentables.Message("chat-message-from-room", "Message from %s", ("room",))
+        modules["orca.messages"].CHAT_MESSAGE_FROM_ROOM = room
+        speech = presentables.Renderer()
+        speech.set_templates({room.id: ""}, {})
+        test_context.patch_object(presentables, "SPEECH", new=speech)
+        braille = presentables.Renderer()
+        braille.set_templates({room.id: "[{room}]"}, {})
+        test_context.patch_object(presentables, "BRAILLE", new=braille)
+        presenter = get_presenter()
+        presenter.set_speak_room_name(True)
+        presenter.set_speak_room_name_last(room_last)
+        obj = test_context.Mock()
+        presenter.utter_message(script, obj, "Room", "Hello")
+
+        manager = modules["orca.presentation_manager"].get_manager()
+        manager.speak_accessible_text.assert_called_once_with(obj, "Hello")
+        message = manager.present_braille_message.call_args.args[0]
+        assert braille.render(message) == ("Hello [Room]" if room_last else "[Room] Hello")
+
     def test_utter_message_active_channel_speaks_when_active(
         self,
         test_context: OrcaTestContext,

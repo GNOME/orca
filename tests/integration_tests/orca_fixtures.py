@@ -152,6 +152,7 @@ def _make_native_app_fixture(
     scope: Literal["session", "function"] = "session",
     name: str | None = None,
     required_font: str | None = None,
+    customizations: str = "",
 ) -> Callable[..., Iterator[NativeAppSession]]:
     @pytest.fixture(
         scope=scope,
@@ -185,6 +186,7 @@ def _make_native_app_fixture(
             ready_predicate=_name_equals(app.APP_TITLE),
             lines=lines,
             args=getattr(request, "param", ()),
+            customizations=customizations,
         )
 
     return fixture
@@ -562,6 +564,21 @@ _gtk_text_view_emoji = _make_native_app_fixture(
         "End.",
     ),
 )
+_gtk_text_view_indentation = _make_native_app_fixture(
+    gtk3_text_view,
+    name="gtk_text_view_indentation",
+    scope="function",
+    required_font=gtk3_text_view.FONT_FAMILY,
+    lines=("Start.", "    First.", "    Second.", " Third.", "End."),
+    customizations="""
+from orca import presentables_catalog
+
+presentables_catalog.set_customizations(
+    speech={"spaces-count": "Indent {count}", "role-frame": "spoken frame"},
+    braille={"role-frame": "brailled frame"},
+)
+""",
+)
 _gtk_text_view_repeated_symbols = _make_native_app_fixture(
     gtk3_text_view,
     name="gtk_text_view_repeated_symbols",
@@ -582,11 +599,53 @@ _gtk_buttons = _make_native_app_fixture(gtk3_buttons)
 _gtk_combo_box = _make_native_app_fixture(gtk3_combo_box, scope="function")
 _gtk_entry_completion = _make_native_app_fixture(gtk3_entry_completion, scope="function")
 _gtk_expander = _make_native_app_fixture(gtk3_expander, scope="function")
+_gtk_customized_expander = _make_native_app_fixture(
+    gtk3_expander,
+    name="gtk_customized_expander",
+    scope="function",
+    customizations="""
+from orca import presentables_catalog
+
+presentables_catalog.set_customizations(
+    speech={"role-scroll-bar-vertical": "", "percentage": "{value} percent complete"},
+    braille={
+        "role-scroll-bar-vertical": "",
+        "percentage": "{value} pct",
+        "eol-indicator": " end",
+        "state-read-only": "",
+    },
+)
+""",
+)
 _gtk_note_reader = _make_native_app_fixture(gtk3_note_reader)
 _gtk_hidden_widgets = _make_native_app_fixture(gtk3_hidden_widgets, scope="function")
 _gtk_multi_select_list = _make_native_app_fixture(gtk3_multi_select_list, scope="function")
 _gtk_tree_view = _make_native_app_fixture(gtk3_tree_view, scope="function")
 _gtk_tri_state_checkbox = _make_native_app_fixture(gtk3_tri_state_checkbox, scope="function")
+_gtk_customized_checkbox = _make_native_app_fixture(
+    gtk3_tri_state_checkbox,
+    name="gtk_customized_checkbox",
+    scope="function",
+    customizations="""
+from orca import presentables_catalog
+
+presentables_catalog.set_customizations(
+    speech={
+        "role-check-box": "",
+        "state-checked": "yes",
+        "state-partially-checked": "mixed",
+        "status-bar-not-found-full": "No status",
+        "dialog-not-in-a": "",
+    },
+    braille={
+        "role-check-box": "box",
+        "state-checked": "[+]",
+        "status-bar-not-found-full": "No bar",
+    },
+    abbreviated_braille={"role-check-box": "cb"},
+)
+""",
+)
 _gtk_two_entries = _make_native_app_fixture(gtk3_two_entries, scope="function")
 _gtk_two_windows = _make_native_app_fixture(gtk3_two_windows, scope="function")
 _gtk_widget_notebook = _make_native_app_fixture(gtk3_widget_notebook)
@@ -905,10 +964,15 @@ def _run_native_app(
     ready_predicate: Callable[[Atspi.Accessible], bool],
     lines: tuple[str, ...] = (),
     args: tuple[str, ...] = (),
+    customizations: str = "",
 ) -> Iterator[NativeAppSession]:
     """Runs app_module under its own Orca subprocess and yields a NativeAppSession."""
 
     sandbox_dir = tmp_path_factory.mktemp("orca-native-app")
+    if customizations:
+        path = sandbox_dir / "data" / "orca" / "orca-customizations.py"
+        path.parent.mkdir(parents=True)
+        path.write_text(customizations, encoding="utf-8")
     argv = [sys.executable, "-m", app_module, *args]
     if lines:
         content_file = sandbox_dir / "app-content.txt"

@@ -2867,11 +2867,8 @@ def files_found(count: int) -> str:
 FILES_FOUND = presentables.Message("files-found", files_found, ("count",))
 
 
-def form_count(count: int, *, only_if_found: bool = True) -> str:
+def form_count(count: int) -> str:
     """Returns a string description of the number of forms in a document."""
-
-    if not count and only_if_found:
-        return ""
 
     # Translators: This message presents the number of forms in a document.
     return ngettext("%d form", "%d forms", count) % count
@@ -2880,11 +2877,8 @@ def form_count(count: int, *, only_if_found: bool = True) -> str:
 FORM_COUNT = presentables.Message("form-count", form_count, ("count",))
 
 
-def heading_count(count: int, *, only_if_found: bool = True) -> str:
+def heading_count(count: int) -> str:
     """Returns a string description of the number of headings in a document."""
-
-    if not count and only_if_found:
-        return ""
 
     # Translators: This message presents the number of headings in a document.
     return ngettext("%d heading", "%d headings", count) % count
@@ -2904,11 +2898,8 @@ def item_count(count: int) -> str:
 ITEM_COUNT = presentables.Message("item-count", item_count, ("count",))
 
 
-def landmark_count(count: int, *, only_if_found: bool = True) -> str:
+def landmark_count(count: int) -> str:
     """Returns a string description of the number of landmarks in a document."""
-
-    if not count and only_if_found:
-        return ""
 
     # Translators: This message presents the number of landmarks in a document.
     # ARIA role landmarks are the W3C defined HTML tag attribute 'role' used to
@@ -2973,6 +2964,7 @@ def list_item_count(count: int) -> str:
 
 
 LIST_ITEM_COUNT = presentables.Message("list-item-count", list_item_count, ("count",))
+LIST_SIZE_UNKNOWN = presentables.Message("list-size-unknown", list_item_count(-1))
 
 
 def available_list_item_count(count: int) -> str:
@@ -3019,6 +3011,7 @@ def feed_article_count(count: int) -> str:
 
 
 FEED_ARTICLE_COUNT = presentables.Message("feed-article-count", feed_article_count, ("count",))
+FEED_SIZE_UNKNOWN = presentables.Message("feed-size-unknown", feed_article_count(-1))
 
 
 def description_list_term_count(count: int) -> str:
@@ -3182,11 +3175,8 @@ def tabs_count(count: int) -> str:
 TABS_COUNT = presentables.Message("tabs-count", tabs_count, ("count",))
 
 
-def table_count(count: int, *, only_if_found: bool = True) -> str:
+def table_count(count: int) -> str:
     """Returns a string description of the number of tables in a document."""
-
-    if not count and only_if_found:
-        return ""
 
     # Translators: This message presents the number of tables in a document.
     return ngettext("%d table", "%d tables", count) % count
@@ -3244,6 +3234,25 @@ def table_size(n_rows: int, n_columns: int) -> str:
 
 
 TABLE_SIZE = presentables.Message("table-size", table_size, ("n_rows", "n_columns"))
+TABLE_SIZE_UNKNOWN = presentables.Message("table-size-unknown", table_size(-1, -1))
+TABLE_ROWS_UNKNOWN = presentables.Message(
+    "table-rows-unknown", lambda n_columns: table_size(-1, n_columns), ("n_columns",)
+)
+TABLE_COLUMNS_UNKNOWN = presentables.Message(
+    "table-columns-unknown", lambda n_rows: table_size(n_rows, -1), ("n_rows",)
+)
+
+
+def get_table_size_message(rows: int, columns: int) -> presentables.MessageText:
+    """Only offers the dimensions we know as template fields."""
+
+    if rows == -1:
+        if columns == -1:
+            return TABLE_SIZE_UNKNOWN
+        return TABLE_ROWS_UNKNOWN % columns
+    if columns == -1:
+        return TABLE_COLUMNS_UNKNOWN % rows
+    return TABLE_SIZE % (rows, columns)
 
 
 def seconds_ago(count: int) -> str:
@@ -3312,11 +3321,8 @@ def memory_usage_mb(used: float, total: float) -> str:
 MEMORY_USAGE_MB = presentables.Message("memory-usage-mb", memory_usage_mb, ("used", "total"))
 
 
-def unvisited_link_count(count: int, *, only_if_found: bool = True) -> str:
+def unvisited_link_count(count: int) -> str:
     """Returns a string description of the number of unvisited links in a document."""
-
-    if not count and only_if_found:
-        return ""
 
     # Translators: This message presents the number of unvisited links in a
     # document.
@@ -3328,11 +3334,8 @@ UNVISITED_LINK_COUNT = presentables.Message(
 )
 
 
-def visited_link_count(count: int, *, only_if_found: bool = True) -> str:
+def visited_link_count(count: int) -> str:
     """Returns a string description of the number of visited links in a document."""
-
-    if not count and only_if_found:
-        return ""
 
     # Translators: This message presents the number of visited links in a
     # document.

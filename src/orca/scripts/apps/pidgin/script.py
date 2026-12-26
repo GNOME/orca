@@ -82,7 +82,7 @@ class Script(default.Script):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
-        line = presentables.render(messages.CHAT_NEW_TAB, AXObject.get_name(event.any_data))
+        line = presentables.SPEECH.render(messages.CHAT_NEW_TAB, AXObject.get_name(event.any_data))
         presentation_manager.get_manager().speak_accessible_text(event.any_data, line)
         return True
 

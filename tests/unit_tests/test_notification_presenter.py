@@ -46,10 +46,10 @@ class TestNotificationPresenter:
             ["orca.command_manager", "orca.presentation_manager"]
         )
         messages = modules["orca.messages"]
-        messages.seconds_ago = lambda x: f"{x} seconds ago"
-        messages.minutes_ago = lambda x: f"{x} minutes ago"
-        messages.hours_ago = lambda x: f"{x} hours ago"
-        messages.days_ago = lambda x: f"{x} days ago"
+        messages.SECONDS_AGO = "%d seconds ago"
+        messages.MINUTES_AGO = "%d minutes ago"
+        messages.HOURS_AGO = "%d hours ago"
+        messages.DAYS_AGO = "%d days ago"
         return modules
 
     def test_save_notification_max_size_limit(self, test_context: OrcaTestContext) -> None:

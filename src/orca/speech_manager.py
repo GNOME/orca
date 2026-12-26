@@ -40,6 +40,7 @@ from . import (
     input_event,
     language_utilities,
     messages,
+    presentables,
     presentation_manager,
     speech_manager_command_definitions,
     speechserver,
@@ -1175,8 +1176,9 @@ class SpeechManager(Extension):
         new_rate = max(0, self.get_rate() - 5)
         self.set_rate(new_rate)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_SLOWER} {new_rate}"
-            presentation_manager.get_manager().present_message(full, str(new_rate))
+            brief = str(new_rate)
+            full = presentables.JoinedMessage((messages.SPEECH_SLOWER, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1211,8 +1213,9 @@ class SpeechManager(Extension):
         new_rate = min(100, self.get_rate() + 5)
         self.set_rate(new_rate)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_FASTER} {new_rate}"
-            presentation_manager.get_manager().present_message(full, str(new_rate))
+            brief = str(new_rate)
+            full = presentables.JoinedMessage((messages.SPEECH_FASTER, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1275,8 +1278,9 @@ class SpeechManager(Extension):
         new_pitch = max(0.0, self.get_pitch() - 0.5)
         self.set_pitch(new_pitch)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_LOWER} {new_pitch:g}"
-            presentation_manager.get_manager().present_message(full, f"{new_pitch:g}")
+            brief = f"{new_pitch:g}"
+            full = presentables.JoinedMessage((messages.SPEECH_LOWER, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1311,8 +1315,9 @@ class SpeechManager(Extension):
         new_pitch = min(10.0, self.get_pitch() + 0.5)
         self.set_pitch(new_pitch)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_HIGHER} {new_pitch:g}"
-            presentation_manager.get_manager().present_message(full, f"{new_pitch:g}")
+            brief = f"{new_pitch:g}"
+            full = presentables.JoinedMessage((messages.SPEECH_HIGHER, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1375,8 +1380,9 @@ class SpeechManager(Extension):
         new_pitch_range = max(0.0, self.get_pitch_range() - 0.5)
         self.set_pitch_range(new_pitch_range)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_LESS_INFLECTION} {new_pitch_range:g}"
-            presentation_manager.get_manager().present_message(full, f"{new_pitch_range:g}")
+            brief = f"{new_pitch_range:g}"
+            full = presentables.JoinedMessage((messages.SPEECH_LESS_INFLECTION, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1411,8 +1417,9 @@ class SpeechManager(Extension):
         new_pitch_range = min(10.0, self.get_pitch_range() + 0.5)
         self.set_pitch_range(new_pitch_range)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_MORE_INFLECTION} {new_pitch_range:g}"
-            presentation_manager.get_manager().present_message(full, f"{new_pitch_range:g}")
+            brief = f"{new_pitch_range:g}"
+            full = presentables.JoinedMessage((messages.SPEECH_MORE_INFLECTION, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1473,8 +1480,9 @@ class SpeechManager(Extension):
         new_volume = max(0.0, self.get_volume() - 0.5)
         self.set_volume(new_volume)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_SOFTER} {new_volume:g}"
-            presentation_manager.get_manager().present_message(full, f"{new_volume:g}")
+            brief = f"{new_volume:g}"
+            full = presentables.JoinedMessage((messages.SPEECH_SOFTER, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 
@@ -1509,8 +1517,9 @@ class SpeechManager(Extension):
         new_volume = min(10.0, self.get_volume() + 0.5)
         self.set_volume(new_volume)
         if notify_user and script is not None:
-            full = f"{messages.SPEECH_LOUDER} {new_volume:g}"
-            presentation_manager.get_manager().present_message(full, f"{new_volume:g}")
+            brief = f"{new_volume:g}"
+            full = presentables.JoinedMessage((messages.SPEECH_LOUDER, brief))
+            presentation_manager.get_manager().present_message(full, brief)
 
         return True
 

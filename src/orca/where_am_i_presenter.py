@@ -41,6 +41,7 @@ from . import (
     math_navigator,
     math_presenter,
     messages,
+    presentables,
     presentation_manager,
     speech_manager,
     spellcheck_presenter,
@@ -110,10 +111,10 @@ class WhereAmIPresenter(Extension):
 
         localized_key = ax_text_attribute.get_localized_name()
         use_color_names = speech_manager.get_manager().get_use_color_names()
-        localized_value = ax_text_attribute.get_localized_value(
+        localized_value = ax_text_attribute.get_presentable_value(
             value, use_color_names=use_color_names
         )
-        return f"{localized_key}: {localized_value}"
+        return presentables.JoinedMessage((localized_key, localized_value), ": ")
 
     def _get_all_available_text_attributes(self, attrs: dict[str, str]) -> list[str]:
         """Returns localized descriptions of all available text attributes."""

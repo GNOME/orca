@@ -252,39 +252,26 @@ class SpeechGenerator(_Base):
         self,
         obj: Atspi.Accessible,
         context: SpeechGeneratorContext,
-    ) -> list[list[SpeechItem]]:
-        """Returns an array of strings the represents details about the window title for obj."""
+    ) -> list[presentables.MessageText]:
+        """Returns the window title, leaving roles and counts for each output to render."""
 
         self._context = context
-        return self._generate_window_title_contents(obj)
-
-    def _generate_window_title_contents(self, obj: Atspi.Accessible) -> list[list[SpeechItem]]:
-        result = []
+        result: list[presentables.MessageText] = []
         frame, dialog = self._script.utilities.frame_and_dialog(obj)
         if frame:
-            frame_result = self._generate_accessible_label_and_name(frame)
-            if not frame_result:
-                frame_result = self._generate_accessible_role(frame)
-            if frame_result:
-                result.append(frame_result)
+            title = self._generate_accessible_label_and_name(frame)
+            if title and isinstance(title[0], str):
+                result.append(title[0])
+            elif self._should_speak_role(frame):
+                result.append(self._get_presentable_role(frame))
 
-        if dialog:
-            if dialog_result := self._generate_accessible_label_and_name(dialog):
-                result.append(dialog_result)
-        elif spreadsheet := AXUtilities.find_ancestor(
-            obj,
-            AXUtilities.is_spreadsheet_table,
-        ):
-            if spreadsheet_result := self._generate_accessible_label_and_name(spreadsheet):
-                result.append(spreadsheet_result)
+        if secondary := dialog or AXUtilities.find_ancestor(obj, AXUtilities.is_spreadsheet_table):
+            title = self._generate_accessible_label_and_name(secondary)
+            if title and isinstance(title[0], str):
+                result.append(title[0])
 
-        alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
-        if alert_and_dialog_count > 0:
-            dialogs: list[SpeechItem] = [
-                presentables.render(messages.DIALOG_COUNT_SPEECH, alert_and_dialog_count)
-            ]
-            dialogs.extend(self.voice(DEFAULT, obj=obj))
-            result.append(dialogs)
+        if count := len(AXUtilities.get_unfocused_alerts_and_dialogs(obj)):
+            result.append(messages.DIALOG_COUNT_SPEECH % count)
         return result
 
     def _only_speak_displayed_text(self) -> bool:
@@ -747,7 +734,7 @@ class SpeechGenerator(_Base):
         level = AXUtilities.get_heading_level(obj)
         if level:
             result = [
-                presentables.render(
+                self._render(
                     object_properties.ROLE_HEADING_LEVEL_SPEECH,
                     {"role": self.get_localized_role_name(obj), "level": level},
                 ),
@@ -821,7 +808,7 @@ class SpeechGenerator(_Base):
         if AXUtilities.is_tree_or_tree_table_descendant(obj):
             child_nodes = self._script.utilities.child_nodes(obj)
             result: list[SpeechItem] = (
-                [presentables.render(messages.ITEM_COUNT, len(child_nodes))] if child_nodes else []
+                [self._render(messages.ITEM_COUNT, len(child_nodes))] if child_nodes else []
             )
             if result:
                 result.extend(self.voice(SYSTEM, obj=obj))
@@ -832,11 +819,14 @@ class SpeechGenerator(_Base):
         if AXUtilities.is_list(obj, role) or is_list_box:
             set_size = AXUtilities.get_set_size(obj)
             if set_size:
-                count_message = presentables.render(messages.LIST_ITEM_COUNT, set_size)
+                if set_size == -1:
+                    count_message = self._render(messages.LIST_SIZE_UNKNOWN)
+                else:
+                    count_message = self._render(messages.LIST_ITEM_COUNT, set_size)
                 if set_size > 0 and is_list_box:
                     available_count = AXUtilities.get_sensitive_child_count(obj)
                     if 0 < available_count < set_size:
-                        count_message = presentables.render(
+                        count_message = self._render(
                             messages.AVAILABLE_LIST_ITEM_COUNT, available_count
                         )
                 result = [count_message]
@@ -851,7 +841,7 @@ class SpeechGenerator(_Base):
         if AXUtilities.is_layered_pane(obj, role):
             children = list(AXObject.iter_children(obj, AXUtilities.is_icon_or_canvas))
             if not children:
-                result = [presentables.render(messages.ZERO_ITEMS)]
+                result = [self._render(messages.ZERO_ITEMS)]
                 result.extend(self.voice(SYSTEM, obj=obj))
                 return result
 
@@ -871,12 +861,10 @@ class SpeechGenerator(_Base):
         result: list[str | ACSS] = []
         child_count = AXObject.get_child_count(container)
         selected_count = len(AXUtilities.selected_children(container))
-        result.append(
-            presentables.render(messages.SELECTED_ITEMS_COUNT, (selected_count, child_count))
-        )
+        result.append(self._render(messages.SELECTED_ITEMS_COUNT, (selected_count, child_count)))
         result.extend(self.voice(SYSTEM, obj=obj))
         result.append(
-            presentables.render(
+            self._render(
                 object_properties.ICON_INDEX_SPEECH,
                 {"index": AXObject.get_index_in_parent(obj) + 1, "total": child_count},
             ),
@@ -906,7 +894,7 @@ class SpeechGenerator(_Base):
         result: list[str | ACSS] = []
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
-            result.append(presentables.render(messages.DIALOG_COUNT_SPEECH, alert_and_dialog_count))
+            result.append(self._render(messages.DIALOG_COUNT_SPEECH, alert_and_dialog_count))
             result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -969,7 +957,7 @@ class SpeechGenerator(_Base):
         ]
         for predicate, msg in dpub_landmark_checks:
             if predicate(obj):
-                return presentables.render(msg)
+                return self._render(msg)
         return ""
 
     @staticmethod
@@ -990,7 +978,7 @@ class SpeechGenerator(_Base):
         ]
         for predicate, msg in dpub_section_checks:
             if predicate(obj):
-                return presentables.render(msg)
+                return presentables.SPEECH.render(msg)
         return ""
 
     @staticmethod
@@ -1009,7 +997,7 @@ class SpeechGenerator(_Base):
         ]
         for predicate, msg in landmark_checks:
             if predicate(obj):
-                return presentables.render(msg)
+                return presentables.SPEECH.render(msg)
         return ""
 
     def _generate_leaving(self, obj: Atspi.Accessible) -> list[SpeechItem]:
@@ -1054,13 +1042,13 @@ class SpeechGenerator(_Base):
             result = messages.LEAVING_DETAILS
         elif role == Atspi.Role.BLOCK_QUOTE:
             result = (
-                presentables.render(messages.LEAVING_N_BLOCKQUOTES, count)
+                self._render(messages.LEAVING_N_BLOCKQUOTES, count)
                 if count > 1
                 else messages.LEAVING_BLOCKQUOTE
             )
         elif AXUtilities.is_document_list(obj):
             result = (
-                presentables.render(messages.LEAVING_N_LISTS, count)
+                self._render(messages.LEAVING_N_LISTS, count)
                 if count > 1
                 else messages.LEAVING_LIST
             )
@@ -1085,7 +1073,7 @@ class SpeechGenerator(_Base):
         elif role == Atspi.Role.SUGGESTION and not AXUtilities.is_inline_suggestion(obj, role):
             result = messages.LEAVING_SUGGESTION
 
-        return [presentables.render(result)]
+        return [self._render(result)]
 
     def _should_present_common_ancestor(
         self,
@@ -1387,7 +1375,7 @@ class SpeechGenerator(_Base):
 
     def _generate_parent_role_name(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if self._get_resolved_role(obj) == Atspi.Role.ICON and (self._is_where_am_i()):
-            return [presentables.render(object_properties.ROLE_ICON_PANEL)]
+            return [self._render(object_properties.ROLE_ICON_PANEL)]
 
         parent = AXObject.get_parent(obj)
         if AXUtilities.is_table_cell(parent) or AXUtilities.is_menu(parent):
@@ -1431,7 +1419,7 @@ class SpeechGenerator(_Base):
             return []
 
         position += 1
-        result.append(presentables.render(string, {"index": position, "total": total}))
+        result.append(self._render(string, {"index": position, "total": total}))
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1486,19 +1474,19 @@ class SpeechGenerator(_Base):
         if link_uri_info[0] in ["ftp", "ftps", "file"]:
             file_name = link_uri_info[2].split("/")
             result.append(
-                presentables.render(
+                self._render(
                     messages.LINK_TO_FILE, {"uri": link_uri_info[0], "file": file_name[-1]}
                 )
             )
             result.extend(self.voice(SYSTEM, obj=obj))
             return result
 
-        link_output = presentables.render(messages.LINK_WITH_PROTOCOL, link_uri_info[0])
+        link_output = self._render(messages.LINK_WITH_PROTOCOL, link_uri_info[0])
         text = AXText.get_all_text(obj)
         if not AXUtilities.is_visited(obj):
-            link_output = presentables.render(messages.LINK_WITH_PROTOCOL, link_uri_info[0])
+            link_output = self._render(messages.LINK_WITH_PROTOCOL, link_uri_info[0])
         else:
-            link_output = presentables.render(messages.LINK_WITH_PROTOCOL_VISITED, link_uri_info[0])
+            link_output = self._render(messages.LINK_WITH_PROTOCOL_VISITED, link_uri_info[0])
         if not text:
             text = AXUtilities.get_link_basename(obj)
         if text:
@@ -1526,9 +1514,9 @@ class SpeechGenerator(_Base):
         doc_uri_info = urllib.parse.urlparse(doc_uri)
         if link_uri_info[1] == doc_uri_info[1]:
             if link_uri_info[2] == doc_uri_info[2]:
-                result.append(presentables.render(messages.LINK_SAME_PAGE))
+                result.append(self._render(messages.LINK_SAME_PAGE))
             else:
-                result.append(presentables.render(messages.LINK_SAME_SITE))
+                result.append(self._render(messages.LINK_SAME_SITE))
         else:
             link_domain = link_uri_info[1].split(".")
             doc_domain = doc_uri_info[1].split(".")
@@ -1538,9 +1526,9 @@ class SpeechGenerator(_Base):
                 and link_domain[-1] == doc_domain[-1]
                 and link_domain[-2] == doc_domain[-2]
             ):
-                result.append(presentables.render(messages.LINK_SAME_SITE))
+                result.append(self._render(messages.LINK_SAME_SITE))
             else:
-                result.append(presentables.render(messages.LINK_DIFFERENT_SITE))
+                result.append(self._render(messages.LINK_DIFFERENT_SITE))
 
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -1563,11 +1551,11 @@ class SpeechGenerator(_Base):
         if size_string:
             size = int(size_string)
             if size < 10000:
-                result.append(presentables.render(messages.FILE_SIZE_BYTES, size))
+                result.append(self._render(messages.FILE_SIZE_BYTES, size))
             elif size < 1000000:
-                result.append(presentables.render(messages.FILE_SIZE_KB, float(size) * 0.001))
+                result.append(self._render(messages.FILE_SIZE_KB, float(size) * 0.001))
             elif size >= 1000000:
-                result.append(presentables.render(messages.FILE_SIZE_MB, float(size) * 0.000001))
+                result.append(self._render(messages.FILE_SIZE_MB, float(size) * 0.000001))
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
         return result
@@ -1586,11 +1574,11 @@ class SpeechGenerator(_Base):
         result: list[SpeechItem] = []
         suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, 0):
-            result.extend([presentables.render(object_properties.ROLE_CONTENT_SUGGESTION)])
+            result.extend([self._render(object_properties.ROLE_CONTENT_SUGGESTION)])
             result.extend(self.voice(SYSTEM, obj=obj))
             result.extend(self._generate_pause(obj))
 
-        result.extend([presentables.render(messages.CONTENT_DELETION_START)])
+        result.extend([self._render(messages.CONTENT_DELETION_START)])
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1605,13 +1593,13 @@ class SpeechGenerator(_Base):
             if length and length != end_offset:
                 return []
 
-        result: list[SpeechItem] = [presentables.render(messages.CONTENT_DELETION_END)]
+        result: list[SpeechItem] = [self._render(messages.CONTENT_DELETION_END)]
         result.extend(self.voice(SYSTEM, obj=obj))
 
         suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, -1):
             result.extend(self._generate_pause(obj))
-            result.extend([presentables.render(messages.CONTENT_SUGGESTION_END)])
+            result.extend([self._render(messages.CONTENT_SUGGESTION_END)])
             result.extend(self.voice(SYSTEM, obj=obj))
 
             container = AXUtilities.find_ancestor(obj, lambda x: bool(AXUtilities.get_details(x)))
@@ -1633,11 +1621,11 @@ class SpeechGenerator(_Base):
         result: list[SpeechItem] = []
         suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, 0):
-            result.extend([presentables.render(object_properties.ROLE_CONTENT_SUGGESTION)])
+            result.extend([self._render(object_properties.ROLE_CONTENT_SUGGESTION)])
             result.extend(self.voice(SYSTEM, obj=obj))
             result.extend(self._generate_pause(obj))
 
-        result.extend([presentables.render(messages.CONTENT_INSERTION_START)])
+        result.extend([self._render(messages.CONTENT_INSERTION_START)])
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1652,13 +1640,13 @@ class SpeechGenerator(_Base):
             if length and length != end_offset:
                 return []
 
-        result: list[SpeechItem] = [presentables.render(messages.CONTENT_INSERTION_END)]
+        result: list[SpeechItem] = [self._render(messages.CONTENT_INSERTION_END)]
         result.extend(self.voice(SYSTEM, obj=obj))
 
         suggestion = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_inline_suggestion)
         if suggestion and obj == AXObject.get_child(suggestion, -1):
             result.extend(self._generate_pause(obj))
-            result.extend([presentables.render(messages.CONTENT_SUGGESTION_END)])
+            result.extend([self._render(messages.CONTENT_SUGGESTION_END)])
             result.extend(self.voice(SYSTEM, obj=obj))
 
             container = AXUtilities.find_ancestor(obj, lambda x: bool(AXUtilities.get_details(x)))
@@ -1691,9 +1679,9 @@ class SpeechGenerator(_Base):
             return []
 
         message = (
-            presentables.render(messages.CONTENT_CODE_START)
+            self._render(messages.CONTENT_CODE_START)
             if self._get_resolved_role(obj) == "ROLE_CODE_BLOCK"
-            else presentables.render(object_properties.ROLE_CODE_BLOCK)
+            else self._render(object_properties.ROLE_CODE_BLOCK)
         )
         result: list[SpeechItem] = [message]
         result.extend(self.voice(SYSTEM, obj=obj))
@@ -1719,7 +1707,7 @@ class SpeechGenerator(_Base):
             if re.search(r"\S\s+\S", text) is None:
                 return []
 
-        result: list[SpeechItem] = [presentables.render(messages.CONTENT_CODE_END)]
+        result: list[SpeechItem] = [self._render(messages.CONTENT_CODE_END)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1739,7 +1727,7 @@ class SpeechGenerator(_Base):
             result.extend(self.voice(SYSTEM, obj=obj))
             result.extend(self._generate_pause(obj))
 
-        result.append(presentables.render(messages.CONTENT_MARK_START))
+        result.append(self._render(messages.CONTENT_MARK_START))
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1754,7 +1742,7 @@ class SpeechGenerator(_Base):
             if length and length != end_offset:
                 return []
 
-        result: list[str | ACSS] = [presentables.render(messages.CONTENT_MARK_END)]
+        result: list[str | ACSS] = [self._render(messages.CONTENT_MARK_END)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1766,8 +1754,9 @@ class SpeechGenerator(_Base):
         """Adds the voice to the state generated for obj."""
 
         result = cast("list[SpeechItem]", items)
-        if result:
-            result.extend(self.voice(voice, obj=obj))
+        if not result or not result[0]:
+            return []
+        result.extend(self.voice(voice, obj=obj))
         return result
 
     @log_generator_output
@@ -1817,7 +1806,7 @@ class SpeechGenerator(_Base):
         if not AXUtilities.has_popup(obj):
             return []
 
-        return [presentables.render(messages.HAS_POPUP), *self.voice(SYSTEM, obj=obj)]
+        return [self._render(messages.HAS_POPUP), *self.voice(SYSTEM, obj=obj)]
 
     @log_generator_output
     def _generate_state_invalid(self, obj: Atspi.Accessible) -> list[SpeechItem]:
@@ -1887,9 +1876,7 @@ class SpeechGenerator(_Base):
             return []
 
         if AXUtilities.is_list_item(obj, role):
-            result: list[str | ACSS] = [
-                presentables.render(object_properties.STATE_UNSELECTED_LIST_ITEM)
-            ]
+            result: list[str | ACSS] = [self._render(object_properties.STATE_UNSELECTED_LIST_ITEM)]
             result.extend(self.voice(STATE, obj=obj))
             return result
 
@@ -1904,7 +1891,7 @@ class SpeechGenerator(_Base):
         else:
             return []
 
-        result = [presentables.render(object_properties.STATE_UNSELECTED_TABLE_CELL)]
+        result = [self._render(object_properties.STATE_UNSELECTED_TABLE_CELL)]
         result.extend(self.voice(STATE, obj=obj))
         return result
 
@@ -1936,7 +1923,7 @@ class SpeechGenerator(_Base):
         if number is None:
             return []
 
-        result: list[SpeechItem] = [presentables.render(messages.PROGRESS_BAR_NUMBER, number)]
+        result: list[SpeechItem] = [self._render(messages.PROGRESS_BAR_NUMBER, number)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -1945,7 +1932,7 @@ class SpeechGenerator(_Base):
         result: list[SpeechItem] = []
         percent = AXValue.get_value_as_percent(obj)
         if percent is not None:
-            result.append(presentables.render(messages.PERCENTAGE, percent))
+            result.append(self._render(messages.PERCENTAGE, percent))
             result.extend(self.voice(SYSTEM, obj=obj))
 
         return result
@@ -2018,7 +2005,7 @@ class SpeechGenerator(_Base):
         if (rows < 0 or cols < 0) and not AXUtilities.get_set_size_is_unknown(obj):
             return []
 
-        result: list[SpeechItem] = [presentables.render(messages.TABLE_SIZE, (rows, cols))]
+        result: list[SpeechItem] = [self._render(messages.get_table_size_message(rows, cols))]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2044,7 +2031,7 @@ class SpeechGenerator(_Base):
         if col == -1:
             return []
 
-        result: list[str | ACSS] = [presentables.render(messages.TABLE_COLUMN, col + 1)]
+        result: list[str | ACSS] = [self._render(messages.TABLE_COLUMN, col + 1)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2063,7 +2050,7 @@ class SpeechGenerator(_Base):
         if row == -1:
             return []
 
-        result: list[str | ACSS] = [presentables.render(messages.TABLE_ROW, row + 1)]
+        result: list[str | ACSS] = [self._render(messages.TABLE_ROW, row + 1)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2080,9 +2067,7 @@ class SpeechGenerator(_Base):
             return []
 
         result: list[SpeechItem] = [
-            presentables.render(
-                messages.TABLE_CELL_COORDINATES, {"row": row + 1, "column": col + 1}
-            )
+            self._render(messages.TABLE_CELL_COORDINATES, {"row": row + 1, "column": col + 1})
         ]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
@@ -2102,7 +2087,7 @@ class SpeechGenerator(_Base):
         if rowspan <= 1 and colspan <= 1:
             return []
 
-        result: list[SpeechItem] = [presentables.render(messages.CELL_SPAN, (rowspan, colspan))]
+        result: list[SpeechItem] = [self._render(messages.CELL_SPAN, (rowspan, colspan))]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2137,12 +2122,10 @@ class SpeechGenerator(_Base):
         columns = AXTable.get_column_count(table)
 
         result.append(
-            presentables.render(
-                messages.TABLE_COLUMN_DETAILED, {"index": (col + 1), "total": columns}
-            )
+            self._render(messages.TABLE_COLUMN_DETAILED, {"index": (col + 1), "total": columns})
         )
         result.append(
-            presentables.render(messages.TABLE_ROW_DETAILED, {"index": (row + 1), "total": rows})
+            self._render(messages.TABLE_ROW_DETAILED, {"index": (row + 1), "total": rows})
         )
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
@@ -2153,9 +2136,10 @@ class SpeechGenerator(_Base):
             return []
 
         if self._get_reason() == PresentationReason.WHERE_AM_I_BASIC:
-            result: list[SpeechItem] = [f"{messages.HAS_FORMULA}. {formula}"]
+            label = self._render(messages.HAS_FORMULA)
+            result: list[SpeechItem] = [f"{label}. {formula}" if label else formula]
         else:
-            result = [presentables.render(messages.HAS_FORMULA)]
+            result = [self._render(messages.HAS_FORMULA)]
 
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
@@ -2179,7 +2163,7 @@ class SpeechGenerator(_Base):
                 and not AXUtilities.is_table_cell_or_header(obj)
                 and not self._is_ancestor()
             ):
-                result[0] = presentables.render(messages.BLANK)
+                result[0] = self._render(messages.BLANK)
             return result
 
         presenter = speech_presenter.get_presenter()
@@ -2224,7 +2208,7 @@ class SpeechGenerator(_Base):
                 and not AXUtilities.is_table_cell_or_header(obj)
                 and not self._is_ancestor()
             ):
-                result = [presentables.render(messages.BLANK)]
+                result = [self._render(messages.BLANK)]
                 result.extend(self.voice(string=text, obj=obj))
                 return result
 
@@ -2283,11 +2267,11 @@ class SpeechGenerator(_Base):
                 has_spelling = AXUtilities.attributes_indicate_spelling_error(attrs)
                 has_grammar = AXUtilities.attributes_indicate_grammar_error(attrs)
                 if has_spelling and not prev_had_spelling:
-                    annotations.extend([presentables.render(messages.MISSPELLED), *system_voice])
+                    annotations.extend([self._render(messages.MISSPELLED), *system_voice])
                 elif has_grammar and not prev_had_grammar:
                     annotations.extend(
                         [
-                            presentables.render(object_properties.STATE_INVALID_GRAMMAR_SPEECH),
+                            self._render(object_properties.STATE_INVALID_GRAMMAR_SPEECH),
                             *system_voice,
                         ]
                     )
@@ -2399,7 +2383,7 @@ class SpeechGenerator(_Base):
         if not AXUtilities.is_all_text_selected(obj):
             return []
 
-        result: list[str | ACSS] = [presentables.render(messages.TEXT_SELECTED)]
+        result: list[str | ACSS] = [self._render(messages.TEXT_SELECTED)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 
@@ -2444,7 +2428,7 @@ class SpeechGenerator(_Base):
 
         percent_value = AXValue.get_value_as_percent(obj)
         if percent_value is not None:
-            result: list[SpeechItem] = [presentables.render(messages.PERCENTAGE, percent_value)]
+            result: list[SpeechItem] = [self._render(messages.PERCENTAGE, percent_value)]
             result.extend(self.voice(SYSTEM, obj=obj))
             return result
 
@@ -3979,7 +3963,7 @@ class SpeechGenerator(_Base):
             result.append(value)
             result.extend(self.voice(DEFAULT, obj=obj))
         if percent is not None:
-            result.append(presentables.render(messages.PERCENTAGE, percent))
+            result.append(self._render(messages.PERCENTAGE, percent))
             result.extend(self.voice(SYSTEM, obj=obj))
 
         result += self._generate_state_sensitive(obj)
@@ -4122,7 +4106,7 @@ class SpeechGenerator(_Base):
             and not self._reading_row
             and not self._is_ancestor()
         ):
-            result.append(presentables.render(messages.BLANK))
+            result.append(self._render(messages.BLANK))
             if result:
                 result.extend(self.voice(DEFAULT, obj=obj))
         elif has_formula := self._generate_has_formula(obj):
@@ -4396,7 +4380,7 @@ class SpeechGenerator(_Base):
             if self._is_say_all() or not self._context.speak_blank_lines or self._is_ancestor():
                 string = ""
             else:
-                string = presentables.render(messages.BLANK)
+                string = self._render(messages.BLANK)
             result = [[string, *self.voice(DEFAULT)]]
 
         return result
@@ -4462,7 +4446,7 @@ class SpeechGenerator(_Base):
         if not line or line == "\n":
             if not self._context.speak_blank_lines:
                 return []
-            return [presentables.render(messages.BLANK), *self.voice(DEFAULT)]
+            return [self._render(messages.BLANK), *self.voice(DEFAULT)]
 
         return self._generate_text_with_attribute_changes(
             obj,

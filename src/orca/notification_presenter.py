@@ -45,6 +45,7 @@ from . import (
     messages,
     notification_presenter_command_definitions,
     orca_gui_helpers,
+    presentables,
     presentation_manager,
 )
 from .extension import Extension
@@ -69,14 +70,14 @@ class NotificationPresenter(Extension):
         # the list. The current index is relative to, and used directly, with the
         # python list, i.e. self._notifications[-3] would return the third-to-last
         # notification message.
-        self._notifications: list[tuple[str, float]] = []
+        self._notifications: list[tuple[presentables.MessageText, float]] = []
         self._current_index: int = -1
         super().__init__()
 
     def _get_commands(self) -> list[Command]:
         return notification_presenter_command_definitions.get_commands(self)
 
-    def save_notification(self, message: str) -> None:
+    def save_notification(self, message: presentables.MessageText) -> None:
         """Adds message to the list of notification messages."""
 
         tokens = ["NOTIFICATION PRESENTER: Adding '", message, "'."]
@@ -94,17 +95,20 @@ class NotificationPresenter(Extension):
         self._current_index = -1
 
     def _timestamp_to_string(self, timestamp: float) -> str:
+        return presentables.render(self._timestamp_message(timestamp))
+
+    def _timestamp_message(self, timestamp: float) -> presentables.MessageText:
         seconds = round(time.time() - timestamp)
         if seconds < 60:
-            return messages.seconds_ago(seconds)
+            return messages.SECONDS_AGO % seconds
 
         if (minutes := round(seconds / 60)) < 60:
-            return messages.minutes_ago(minutes)
+            return messages.MINUTES_AGO % minutes
 
         if (hours := round(seconds / 3600)) < 24:
-            return messages.hours_ago(hours)
+            return messages.HOURS_AGO % hours
 
-        return messages.days_ago(round(seconds / 86400))
+        return messages.DAYS_AGO % round(seconds / 86400)
 
     @dbus_service.command
     def present_last_notification(
@@ -134,7 +138,7 @@ class NotificationPresenter(Extension):
             return True
 
         message, timestamp = self._notifications[-1]
-        string = f"{message} {self._timestamp_to_string(timestamp)}"
+        string = presentables.JoinedMessage((message, self._timestamp_message(timestamp)))
         presentation_manager.get_manager().present_message(string)
         self._current_index = -1
         return True
@@ -183,7 +187,7 @@ class NotificationPresenter(Extension):
                 presentation_manager.get_manager().present_message(messages.LIST_TOP)
                 message, timestamp = self._notifications[self._current_index]
 
-        string = f"{message} {self._timestamp_to_string(timestamp)}"
+        string = presentables.JoinedMessage((message, self._timestamp_message(timestamp)))
         presentation_manager.get_manager().present_message(string)
         return True
 
@@ -231,7 +235,7 @@ class NotificationPresenter(Extension):
                 presentation_manager.get_manager().present_message(messages.LIST_BOTTOM)
                 message, timestamp = self._notifications[self._current_index]
 
-        string = f"{message} {self._timestamp_to_string(timestamp)}"
+        string = presentables.JoinedMessage((message, self._timestamp_message(timestamp)))
         presentation_manager.get_manager().present_message(string)
         return True
 
@@ -269,7 +273,7 @@ class NotificationPresenter(Extension):
             return True
 
         rows = [
-            (message, self._timestamp_to_string(timestamp))
+            (str(message), self._timestamp_to_string(timestamp))
             for message, timestamp in reversed(self._notifications)
         ]
         title = guilabels.notifications_count(len(self._notifications))

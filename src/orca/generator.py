@@ -198,6 +198,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     def __init__(self, script: Script, mode: GeneratorMode) -> None:
         self._mode: GeneratorMode = mode
+        renderer = presentables.SPEECH if mode is GeneratorMode.SPEECH else presentables.BRAILLE
+        self._render = renderer.render
         self._script: Script = script
         self._context: _Context = None  # type: ignore[assignment]
         self._reading_row: bool = False
@@ -556,7 +558,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     ) -> str:
         """Returns a string representing the localized rolename of obj."""
 
-        return presentables.render(self._get_presentable_role(obj, role=role))
+        return self._render(self._get_presentable_role(obj, role=role))
 
     def _get_presentable_role(
         self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
@@ -1057,13 +1059,14 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         if count in (-1, 1):
             return []
 
-        return [f"({presentables.render(messages.VALUE_COUNT_FOR_TERM, count)})"]
+        text = self._render(messages.VALUE_COUNT_FOR_TERM, count)
+        return [f"({text})"] if text else []
 
     ##################################### STATE #####################################
 
     @log_generator_output
     def _generate_state_current(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
-        result = AXUtilities.get_current_item_status_string(obj)
+        result = self._render(AXUtilities.get_current_item_status_string(obj))
         if not result:
             return []
         return [f"({result})"]
@@ -1077,10 +1080,10 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set):
-            return [presentables.render(indicators[1])]
+            return [self._render(indicators[1])]
         if AXUtilities.is_indeterminate(obj, state_set):
-            return [presentables.render(indicators[2])]
-        return [presentables.render(indicators[0])]
+            return [self._render(indicators[2])]
+        return [self._render(indicators[0])]
 
     @log_generator_output
     def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[_Item]:
@@ -1102,8 +1105,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set) or AXUtilities.is_pressed(obj, state_set):
-            return [presentables.render(indicators[1])]
-        return [presentables.render(indicators[0])]
+            return [self._render(indicators[1])]
+        return [self._render(indicators[0])]
 
     @log_generator_output
     def _generate_state_checked_if_checkable(
@@ -1126,11 +1129,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_collapsed(obj, state_set):
-            return [presentables.render(indicators[0])]
+            return [self._render(indicators[0])]
         if AXUtilities.is_expanded(obj, state_set):
-            return [presentables.render(indicators[1])]
+            return [self._render(indicators[1])]
         if AXUtilities.is_expandable(obj, state_set):
-            return [presentables.render(indicators[0])]
+            return [self._render(indicators[0])]
         return []
 
     @log_generator_output
@@ -1154,16 +1157,16 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         result = []
         if error == "spelling":
-            indicator = presentables.render(indicators[1])
+            indicator = self._render(indicators[1])
         elif error == "grammar":
-            indicator = presentables.render(indicators[2])
+            indicator = self._render(indicators[2])
         else:
-            indicator = presentables.render(indicators[0])
+            indicator = self._render(indicators[0])
 
         targets = AXUtilities.get_error_message(obj) or ""
         error_message = "\n".join(map(AXUtilities.expand_eocs, targets or []))
         if error_message:
-            result.append(f"{indicator}: {error_message}")
+            result.append(f"{indicator}: {error_message}" if indicator else error_message)
         else:
             result.append(indicator)
 
@@ -1178,7 +1181,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         # doesn't generate this state. Shouldn't it be presented in braille?
 
         if self._mode is GeneratorMode.SPEECH:
-            return [presentables.render(object_properties.STATE_MULTISELECT_SPEECH)]
+            return [self._render(object_properties.STATE_MULTISELECT_SPEECH)]
         return []
 
     @log_generator_output
@@ -1190,8 +1193,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set) or AXUtilities.is_pressed(obj, state_set):
-            return [presentables.render(indicators[1])]
-        return [presentables.render(indicators[0])]
+            return [self._render(indicators[1])]
+        return [self._render(indicators[0])]
 
     @log_generator_output
     def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1199,8 +1202,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [presentables.render(object_properties.STATE_READ_ONLY_BRAILLE)]
-        return [presentables.render(object_properties.STATE_READ_ONLY_SPEECH)]
+            return [self._render(object_properties.STATE_READ_ONLY_BRAILLE)]
+        return [self._render(object_properties.STATE_READ_ONLY_SPEECH)]
 
     @log_generator_output
     def _generate_state_required(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1211,8 +1214,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [presentables.render(object_properties.STATE_REQUIRED_BRAILLE)]
-        return [presentables.render(object_properties.STATE_REQUIRED_SPEECH)]
+            return [self._render(object_properties.STATE_REQUIRED_BRAILLE)]
+        return [self._render(object_properties.STATE_REQUIRED_SPEECH)]
 
     @log_generator_output
     def _generate_state_selected_for_radio_button(
@@ -1224,8 +1227,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             indicators = object_properties.RADIO_BUTTON_INDICATORS_SPEECH
 
         if AXUtilities.is_checked(obj):
-            return [presentables.render(indicators[1])]
-        return [presentables.render(indicators[0])]
+            return [self._render(indicators[1])]
+        return [self._render(indicators[0])]
 
     @log_generator_output
     def _generate_state_sensitive(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1236,8 +1239,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [presentables.render(object_properties.STATE_INSENSITIVE_BRAILLE)]
-        return [presentables.render(object_properties.STATE_INSENSITIVE_SPEECH)]
+            return [self._render(object_properties.STATE_INSENSITIVE_BRAILLE)]
+        return [self._render(object_properties.STATE_INSENSITIVE_SPEECH)]
 
     @log_generator_output
     def _generate_state_unselected(self, obj: Atspi.Accessible) -> Sequence[_Item]:
@@ -1403,9 +1406,9 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [presentables.render(object_properties.NESTING_LEVEL_BRAILLE, level)]
+            return [self._render(object_properties.NESTING_LEVEL_BRAILLE, level)]
         if self._mode is GeneratorMode.SPEECH:
-            return [presentables.render(object_properties.NESTING_LEVEL_SPEECH, level)]
+            return [self._render(object_properties.NESTING_LEVEL_SPEECH, level)]
         return []
 
     @log_generator_output
@@ -1444,9 +1447,9 @@ class Generator(Generic[_Item, _Context, _TextItem]):
                 return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [presentables.render(object_properties.NODE_LEVEL_BRAILLE, level + 1)]
+            return [self._render(object_properties.NODE_LEVEL_BRAILLE, level + 1)]
         if self._mode is GeneratorMode.SPEECH:
-            return [presentables.render(object_properties.NODE_LEVEL_SPEECH, level + 1)]
+            return [self._render(object_properties.NODE_LEVEL_SPEECH, level + 1)]
         return []
 
     ################################ PROGRESS BARS ##################################
@@ -1556,7 +1559,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             cell_result = self._generate_table_cell_contents(cell)
             if cell_result and result and make_region is not None:
                 result.append(
-                    make_region(presentables.render(object_properties.TABLE_CELL_DELIMITER_BRAILLE))
+                    make_region(self._render(object_properties.TABLE_CELL_DELIMITER_BRAILLE))
                 )
             result.extend(cell_result)
             prior = cell
@@ -1626,10 +1629,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if not self._is_nameless_toggle(obj):
             role_string = self.get_localized_role_name(obj, role=Atspi.Role.COLUMN_HEADER)
-            if self._mode is GeneratorMode.SPEECH:
-                if self._context.verbose and not self._is_where_am_i():
-                    text = f"{text} {role_string}"
-            elif self._mode is GeneratorMode.BRAILLE and self._context.verbose:
+            if (
+                role_string
+                and self._context.verbose
+                and (self._mode is GeneratorMode.BRAILLE or not self._is_where_am_i())
+            ):
                 text = f"{text} {role_string}"
 
         result.append(text)
@@ -1653,10 +1657,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return result
 
         role_string = self.get_localized_role_name(obj, role=Atspi.Role.ROW_HEADER)
-        if self._mode is GeneratorMode.SPEECH:
-            if self._context.verbose and not self._is_where_am_i():
-                text = f"{text} {role_string}"
-        elif self._mode is GeneratorMode.BRAILLE and self._context.verbose:
+        if (
+            role_string
+            and self._context.verbose
+            and (self._mode is GeneratorMode.BRAILLE or not self._is_where_am_i())
+        ):
             text = f"{text} {role_string}"
 
         result.append(text)
@@ -1664,7 +1669,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     @log_generator_output
     def _generate_table_sort_order(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
-        description = AXUtilities.get_presentable_sort_order_from_header(obj)
+        description = self._render(AXUtilities.get_presentable_sort_order_from_header(obj))
         if not description:
             return []
 
@@ -1712,7 +1717,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     def _generate_value_as_percentage(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         percent = AXValue.get_value_as_percent(obj)
         if percent is not None:
-            return [f"{percent}%"]
+            return [self._render(object_properties.PERCENTAGE_BRAILLE, percent)]
 
         return []
 

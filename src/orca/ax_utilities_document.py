@@ -285,29 +285,26 @@ class AXUtilitiesDocument:
         return result
 
     @staticmethod
-    def get_document_summary(document: Atspi.Accessible, *, only_if_found: bool = True) -> str:
-        """Returns a string summarizing the document's structure and objects of interest."""
+    def get_document_summary(
+        document: Atspi.Accessible, *, only_if_found: bool = True
+    ) -> presentables.MessageText:
+        """Returns the page summary with the counts to present."""
 
-        result = []
         counts = AXUtilitiesDocument._get_object_counts(document)
-        result.append(
-            messages.landmark_count(counts.get("landmarks", 0), only_if_found=only_if_found)
+        items = (
+            ("landmarks", messages.LANDMARK_COUNT),
+            ("headings", messages.HEADING_COUNT),
+            ("forms", messages.FORM_COUNT),
+            ("tables", messages.TABLE_COUNT),
+            ("visited_links", messages.VISITED_LINK_COUNT),
+            ("unvisited_links", messages.UNVISITED_LINK_COUNT),
         )
-        result.append(
-            messages.heading_count(counts.get("headings", 0), only_if_found=only_if_found)
+        parts = tuple(
+            message % counts.get(key, 0)
+            for key, message in items
+            if not only_if_found or counts.get(key, 0)
         )
-        result.append(messages.form_count(counts.get("forms", 0), only_if_found=only_if_found))
-        result.append(messages.table_count(counts.get("tables", 0), only_if_found=only_if_found))
-        result.append(
-            messages.visited_link_count(counts.get("visited_links", 0), only_if_found=only_if_found)
-        )
-        result.append(
-            messages.unvisited_link_count(
-                counts.get("unvisited_links", 0), only_if_found=only_if_found
-            ),
-        )
-        result = list(filter(lambda x: x, result))
-        if not result:
+        if not parts:
             return ""
 
-        return presentables.render(messages.PAGE_SUMMARY_PREFIX, ", ".join(result))
+        return messages.PAGE_SUMMARY_PREFIX % presentables.JoinedMessage(parts, ", ")

@@ -95,8 +95,10 @@ class TestAXTextAttribute:
             "weight": "Weight",
             "family-name": "Family Name",
         }
-        messages_mock.pixel_count = test_context.Mock(
-            side_effect=lambda count: f"{count} pixel{'s' if count != 1.0 else ''}",
+        from orca import presentables
+
+        messages_mock.PIXEL_COUNT = presentables.Message(
+            "pixel-count", lambda count: f"{count} pixel{'s' if count != 1 else ''}", ("count",)
         )
 
         text_attribute_names_mock = essential_modules["orca.text_attribute_names"]

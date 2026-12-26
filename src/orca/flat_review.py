@@ -34,7 +34,16 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import braille, braille_presenter, debug, focus_manager, script_manager, speech_presenter
+from . import (
+    braille,
+    braille_presenter,
+    debug,
+    focus_manager,
+    object_properties,
+    presentables,
+    script_manager,
+    speech_presenter,
+)
 from .ax_component import AXComponent
 from .ax_object import AXObject
 from .ax_text import AXText
@@ -535,7 +544,9 @@ class StateZone(Zone):
         if script is None:
             return ""
 
-        result = script.get_speech_generator().get_state_indicator(self._obj)
+        generator = script.get_speech_generator()
+        with presentables.SPEECH.use_default_text():
+            result = generator.get_state_indicator(self._obj)
         return " ".join([r for r in result if isinstance(r, str)])
 
 
@@ -563,13 +574,11 @@ class ValueZone(Zone):
 
         generator = script.get_braille_generator()
         rolename = generator.get_localized_role_name(self._obj)
-        if not rolename:
-            return None
         value = generator.get_value(self._obj)
-        if value:
-            result = f"{rolename} {value[0]}"
-            return braille.ReviewComponent(self._obj, result, 0, self)
-        return None
+        if not value:
+            return None
+        result = " ".join(filter(None, (rolename, value[0])))
+        return braille.ReviewComponent(self._obj, result, 0, self) if result else None
 
     def get_string(self) -> str:
         """Returns the string being displayed for this Zone."""
@@ -579,10 +588,11 @@ class ValueZone(Zone):
             return ""
 
         generator = script.get_speech_generator()
-        rolename = generator.get_localized_role_name(self._obj)
-        if not rolename:
-            return ""
-        value = generator.get_value(self._obj)
+        with presentables.SPEECH.use_default_text():
+            rolename = generator.get_localized_role_name(self._obj)
+            if not rolename:
+                return ""
+            value = generator.get_value(self._obj)
         result = ""
         if value:
             result = f"{rolename} {value[0]}"
@@ -632,23 +642,30 @@ class Line:
 
         return " ".join([zone.get_string() for zone in self._zones])
 
-    def get_braille_regions(self) -> list[braille.Region]:
-        """Returns a list of braille regions for this Line."""
+    def get_braille_regions(
+        self, current_zone: Zone | None
+    ) -> tuple[list[braille.Region], braille.Region | None]:
+        """Returns the regions for this line and the one for the current zone."""
 
         regions: list[braille.Region] = []
+        focused_region = None
         for zone in self._zones:
             region = zone.get_braille_region()
+            if zone is current_zone:
+                focused_region = region
             if region is not None:
                 if regions:
                     regions.append(braille.Region(" "))
                 regions.append(region)
 
         if braille_presenter.get_presenter().get_end_of_line_indicator_is_enabled():
-            if regions:
-                regions.append(braille.Region(" "))
-            regions.append(braille.Region("$l"))
+            indicator = presentables.BRAILLE.render(object_properties.EOL_INDICATOR_BRAILLE)
+            if not regions:
+                indicator = indicator.removeprefix(" ")
+            if indicator:
+                regions.append(braille.Region(indicator))
 
-        return regions
+        return regions, focused_region
 
 
 class Context:
@@ -864,15 +881,15 @@ class Context:
             else:
                 string = ""
                 role = AXObject.get_role(obj)
-                if not AXUtilities.is_table_row(obj, role):
-                    string = self._script.get_speech_generator().get_name(obj, in_flat_review=True)
-                if role in self._TEXT_ENTRY_ROLES:
-                    role_name = self._script.get_speech_generator().get_localized_role_name(
-                        obj, role=role
-                    )
-                    string = f"{string} {role_name}".strip()
-                elif not string:
-                    string = self._script.get_speech_generator().get_role_name(obj)
+                generator = self._script.get_speech_generator()
+                with presentables.SPEECH.use_default_text():
+                    if not AXUtilities.is_table_row(obj, role):
+                        string = generator.get_name(obj, in_flat_review=True)
+                    if role in self._TEXT_ENTRY_ROLES:
+                        role_name = generator.get_localized_role_name(obj, role=role)
+                        string = f"{string} {role_name}".strip()
+                    elif not string:
+                        string = generator.get_role_name(obj)
                 if string:
                     zones.append(Zone(obj, string, rect))
 
@@ -1236,16 +1253,10 @@ class Context:
         if not self._lines:
             return [], None
 
-        focused_region = None
         line = self._lines[self._line_index]
-        regions = line.get_braille_regions()
-
         zone = self._get_current_zone()
-        if zone is None:
-            return regions, None
-
-        focused_region = zone.get_braille_region()
-        if focused_region is None:
+        regions, focused_region = line.get_braille_regions(zone)
+        if zone is None or focused_region is None:
             return regions, None
 
         cursor_offset = 0

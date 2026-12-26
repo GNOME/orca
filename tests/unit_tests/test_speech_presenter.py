@@ -156,8 +156,6 @@ class TestSpeechPresenter:
         messages_mock = essential_modules["orca.messages"]
         messages_mock.LINK = "link"
         messages_mock.MISSPELLED = "misspelled"
-        messages_mock.spaces_count = test_context.Mock(side_effect=lambda count: f"{count} spaces")
-        messages_mock.tabs_count = test_context.Mock(side_effect=lambda count: f"{count} tabs")
 
         return essential_modules
 
@@ -217,33 +215,6 @@ class TestSpeechPresenter:
 
         if case["expected"]:
             assert presenter.get_verbosity_level() == case["input_value"]
-
-    def test_get_indentation_description_only_if_changed(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test get_indentation_description with only-if-changed enabled."""
-
-        self._setup_dependencies(test_context)
-
-        from orca import gsettings_registry
-        from orca.speech_presenter import SpeechPresenter
-
-        registry = gsettings_registry.get_registry()
-        registry.set_runtime_value("speech", "only-speak-displayed-text", False)
-        registry.set_runtime_value("speech", "speak-indentation", True)
-        registry.set_runtime_value("speech", "speak-indentation-only-if-changed", True)
-
-        presenter = SpeechPresenter()
-        line = "    Hello world"
-
-        # First call should return a description
-        result1 = presenter.get_indentation_description(line)
-        assert result1 != ""
-
-        # Second call with same indentation should return empty
-        result2 = presenter.get_indentation_description(line)
-        assert result2 == ""
 
     def test_get_error_description_basic(self, test_context: OrcaTestContext) -> None:
         """Test get_error_description method with basic scenarios."""

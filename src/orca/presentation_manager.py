@@ -306,7 +306,7 @@ class PresentationManager:
 
         speech_pres = speech_presenter.get_presenter()
         spoken = full if speech_pres.get_messages_are_detailed() else brief
-        text = presentables.render(spoken)
+        text = presentables.SPEECH.render(spoken)
         if text:
             self.speak_message(text, voice_type)
 
@@ -315,7 +315,14 @@ class PresentationManager:
             return
 
         message = full if braille_pres.get_flash_messages_are_detailed() else brief
-        message = text if message is spoken else presentables.render(message)
+        if (
+            message is spoken
+            and presentables.SPEECH.uses_default(message)
+            and presentables.BRAILLE.uses_default(message)
+        ):
+            message = text
+        else:
+            message = presentables.BRAILLE.render(message)
         if not message:
             return
 
@@ -336,8 +343,12 @@ class PresentationManager:
             presenter.kill_flash(restore_saved=True)
             return
 
+        text = presentables.BRAILLE.render(message)
+        if not text:
+            return
+
         presenter.present_message(
-            presentables.render(message),
+            text,
             restore_previous=not persistent,
             flash_time=-1 if persistent else None,
         )
@@ -410,8 +421,11 @@ class PresentationManager:
     ) -> None:
         """Displays a single line in braille."""
 
+        text = presentables.BRAILLE.render(message)
+        if not text:
+            return
         braille_presenter.get_presenter().present_message(
-            presentables.render(message),
+            text,
             restore_previous=restore_previous,
         )
 
@@ -501,7 +515,9 @@ class PresentationManager:
         if not speech_manager.get_manager().get_speech_is_enabled_and_not_muted():
             return
         if not isinstance(text, str):
-            text = presentables.render(text)
+            text = presentables.SPEECH.render(text)
+            if not text:
+                return
         speech_presenter.get_presenter().speak_message(text, voice_type)
 
     # pylint: disable-next=too-many-arguments
@@ -640,8 +656,8 @@ class PresentationManager:
     def present_window_title(self, script: default.Script, obj: Atspi.Accessible) -> None:
         """Generates and presents the window title."""
 
-        for string in speech_presenter.get_presenter().generate_window_title_strings(script, obj):
-            self.present_message(string)
+        for message in speech_presenter.get_presenter().generate_window_title_messages(script, obj):
+            self.present_message(message)
 
 
 _manager: PresentationManager = PresentationManager()

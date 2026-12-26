@@ -280,7 +280,7 @@ class BrailleGenerator(_Base):
             if isinstance(role, Atspi.Role):
                 name = short_role_names.get(role)
                 if name:
-                    return presentables.Role.for_atspi(role, name)
+                    return presentables.Role.for_atspi(role, name, abbreviated=True)
 
         return super()._get_presentable_role(obj, role=role)
 
@@ -321,7 +321,7 @@ class BrailleGenerator(_Base):
 
         level = AXUtilities.get_heading_level(obj)
         if level:
-            return [presentables.render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
+            return [self._render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
         if not self._context.verbose:
             return []
 
@@ -340,9 +340,7 @@ class BrailleGenerator(_Base):
         result = []
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
-            result.append(
-                presentables.render(messages.DIALOG_COUNT_BRAILLE, alert_and_dialog_count)
-            )
+            result.append(self._render(messages.DIALOG_COUNT_BRAILLE, alert_and_dialog_count))
 
         return result
 
@@ -392,7 +390,9 @@ class BrailleGenerator(_Base):
     @log_generator_output
     def _generate_progress_bar_index(self, obj: Atspi.Accessible) -> list[str]:
         number = self._get_progress_bar_number(obj)
-        return [str(number)] if number is not None else []
+        if number is None:
+            return []
+        return [self._render(object_properties.PROGRESS_BAR_NUMBER_BRAILLE, number)]
 
     @log_generator_output
     def _generate_progress_bar_value(self, obj: Atspi.Accessible) -> list[str]:
@@ -413,14 +413,15 @@ class BrailleGenerator(_Base):
         # entry in a fill-in-the-blank sentence). A code block's marks the end of the
         # presented line, so it belongs only on the line's last item.
         if AXUtilities.is_editable(obj):
-            return [presentables.render(object_properties.EOL_INDICATOR_BRAILLE)]
+            # Keep a routing cell past the last character when the indicator is hidden.
+            return [self._render(object_properties.EOL_INDICATOR_BRAILLE) or " "]
 
         if not AXUtilities.is_code_block_descendant(obj, inclusive=True):
             return []
 
         position = self._get_content_position(obj)
         if position.index == position.total - 1:
-            return [presentables.render(object_properties.EOL_INDICATOR_BRAILLE)]
+            return [self._render(object_properties.EOL_INDICATOR_BRAILLE)]
 
         return []
 
@@ -538,15 +539,15 @@ class BrailleGenerator(_Base):
         # for things like paragraphs. For now, maintain the original logic so that we can
         # land the refactor. Then follow up with improvements.
         invalid = self._generate_state_invalid(obj)
-        if invalid:
+        if invalid and invalid[0]:
             result += [braille.Region(" " + self._as_string(invalid))]
 
         required = self._generate_state_required(obj)
-        if required:
+        if required and required[0]:
             result += [braille.Region(" " + self._as_string(required))]
 
         readonly = self._generate_state_read_only(obj)
-        if readonly:
+        if readonly and readonly[0]:
             result += [braille.Region(" " + self._as_string(readonly))]
 
         result += self._generate_default_suffix(obj)

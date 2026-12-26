@@ -1294,9 +1294,9 @@ class Script(default.Script):
 
         presentation_manager.get_manager().present_message(messages.TABLE_REORDERED_COLUMNS)
         header = AXUtilities.find_ancestor_inclusive(focus, AXUtilities.is_table_header)
-        msg = AXUtilities.get_presentable_sort_order_from_header(header, include_name=True)
-        if msg:
-            presentation_manager.get_manager().present_message(msg)
+        order = AXUtilities.get_presentable_sort_order_from_header(header, include_name=True)
+        if order:
+            presentation_manager.get_manager().present_message(order)
         return True
 
     def _on_document_load_complete(self, event: Atspi.Event) -> bool:
@@ -1569,9 +1569,9 @@ class Script(default.Script):
 
         presentation_manager.get_manager().present_message(messages.TABLE_REORDERED_ROWS)
         header = AXUtilities.find_ancestor_inclusive(focus, AXUtilities.is_table_header)
-        msg = AXUtilities.get_presentable_sort_order_from_header(header, include_name=True)
-        if msg:
-            presentation_manager.get_manager().present_message(msg)
+        order = AXUtilities.get_presentable_sort_order_from_header(header, include_name=True)
+        if order:
+            presentation_manager.get_manager().present_message(order)
         return True
 
     def _on_selected_changed(self, event: Atspi.Event) -> bool:

@@ -154,11 +154,20 @@ class AXTextAttribute(enum.Enum):
     def get_localized_value(self, value: str | None, *, use_color_names: bool) -> str:
         """Returns the localized value of the attribute."""
 
+        return presentables.render(
+            self.get_presentable_value(value, use_color_names=use_color_names)
+        )
+
+    def get_presentable_value(
+        self, value: str | None, *, use_color_names: bool
+    ) -> presentables.MessageText:
+        """Returns the attribute value to present in speech or braille."""
+
         if value is None:
             return ""
 
         if value.endswith("px"):
-            return messages.pixel_count(int(float(value[:-2])))
+            return messages.PIXEL_COUNT % int(float(value[:-2]))
 
         if self in [AXTextAttribute.BG_COLOR, AXTextAttribute.FG_COLOR]:
             return colornames.get_presentable_color_name(value, use_color_names=use_color_names)
@@ -201,25 +210,26 @@ class AXTextAttribute(enum.Enum):
         """Returns a localized description for announcing a change."""
 
         if self == AXTextAttribute.WEIGHT:
+            bold = presentables.SPEECH.render(messages.BOLD)
             if new_value and (
                 new_value == "bold" or (new_value.isdigit() and int(new_value) > 400)
             ):
-                return presentables.render(messages.BOLD)
-            return presentables.render(
-                messages.TEXT_ATTRIBUTE_OFF, presentables.render(messages.BOLD)
-            )
+                return bold
+            return presentables.SPEECH.render(messages.TEXT_ATTRIBUTE_OFF, bold) if bold else ""
 
         if self == AXTextAttribute.STYLE:
             if new_value in ("italic", "oblique"):
                 return self.get_localized_value(new_value, use_color_names=use_color_names)
-            return presentables.render(
+            return presentables.SPEECH.render(
                 messages.TEXT_ATTRIBUTE_OFF,
                 self.get_localized_value("italic", use_color_names=use_color_names),
             )
 
         if self in (AXTextAttribute.UNDERLINE, AXTextAttribute.STRIKETHROUGH):
             if self.value_is_default(new_value):
-                return presentables.render(messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name())
+                return presentables.SPEECH.render(
+                    messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name()
+                )
             if new_value in ("single", "solid", "true"):
                 return self.get_localized_name()
             localized = self.get_localized_value(new_value, use_color_names=use_color_names)
@@ -227,19 +237,23 @@ class AXTextAttribute(enum.Enum):
 
         if self == AXTextAttribute.MARK:
             if self.value_is_default(new_value):
-                return presentables.render(messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name())
+                return presentables.SPEECH.render(
+                    messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name()
+                )
             return self.get_localized_name()
 
         if self == AXTextAttribute.INVALID:
             if new_value == "spelling":
-                return presentables.render(messages.MISSPELLED)
+                return presentables.SPEECH.render(messages.MISSPELLED)
             if new_value == "grammar":
-                return presentables.render(object_properties.STATE_INVALID_GRAMMAR_SPEECH)
+                return presentables.SPEECH.render(object_properties.STATE_INVALID_GRAMMAR_SPEECH)
             return ""
 
         if self in (AXTextAttribute.TEXT_POSITION, AXTextAttribute.VERTICAL_ALIGN):
             if self.value_is_default(new_value):
-                return presentables.render(messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name())
+                return presentables.SPEECH.render(
+                    messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name()
+                )
             localized = self.get_localized_value(new_value, use_color_names=use_color_names)
             # TODO - JD: LO reports percentages instead of "super"/"sub".
             if localized == new_value and new_value and new_value.endswith("%"):
@@ -250,8 +264,9 @@ class AXTextAttribute(enum.Enum):
                     )
             return localized
 
-        localized = self.get_localized_value(new_value, use_color_names=use_color_names)
-        return f"{self.get_localized_name()}: {localized}"
+        value_to_present = self.get_presentable_value(new_value, use_color_names=use_color_names)
+        text = presentables.SPEECH.render(value_to_present)
+        return f"{self.get_localized_name()}: {text}" if text else ""
 
 
 class AXText:

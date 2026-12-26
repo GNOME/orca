@@ -125,7 +125,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
         level = AXUtilities.get_heading_level(obj)
         if level:
-            return [presentables.render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
+            return [self._render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
 
         # TODO - JD: Can this logic be moved to the default braille generator?
         do_not_display = list(self._ROLES_NOT_DISPLAYED_IN_CONTENT)
@@ -140,7 +140,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         role = self._get_resolved_role(obj)
         if obj == self._context.focus and self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
-                result.append(presentables.render(messages.IMAGE_MAP_LINK))
+                result.append(self._render(messages.IMAGE_MAP_LINK))
 
         elif role not in do_not_display and (
             role != Atspi.Role.SECTION or AXUtilities.is_dpub(obj)

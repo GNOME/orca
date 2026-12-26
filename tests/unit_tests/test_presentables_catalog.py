@@ -123,3 +123,99 @@ def test_role_defaults() -> None:
             assert entry.abbreviated_braille.default == braille_rolenames.short_role_names[role]
         else:
             assert entry.abbreviated_braille is None
+
+
+def test_invalid_templates_use_defaults() -> None:
+    """Invalid fields, unsupported outputs and unknown IDs leave other choices intact."""
+
+    from orca import messages, presentables, presentables_catalog
+
+    rejected = presentables_catalog.set_customizations(
+        speech={
+            "not-found": "Missing",
+            "selected-items-count": "{selected.real}",
+            "character-count": "{count:100}",
+            "list-item-count": "{count!r}",
+            "profile-current": "{name[0]}",
+            "table-size": "{rows}",
+            "blank": "{",
+            "eol-indicator": "",
+            "unknown": "",
+        },
+        braille={"not-found": "{count}"},
+    )
+    try:
+        assert rejected == {
+            "selected-items-count",
+            "character-count",
+            "list-item-count",
+            "profile-current",
+            "table-size",
+            "blank",
+            "eol-indicator",
+            "unknown",
+            "not-found",
+        }
+        assert presentables.SPEECH.render(messages.NOT_FOUND) == "Missing"
+        assert presentables.BRAILLE.render(messages.NOT_FOUND) == str(messages.NOT_FOUND)
+        assert presentables.SPEECH.render("plain text") == "plain text"
+    finally:
+        presentables_catalog.set_customizations()
+    assert presentables.SPEECH.render(messages.NOT_FOUND) == str(messages.NOT_FOUND)
+
+
+def test_template_values() -> None:
+    """Each output can reorder or omit values without changing the localized original."""
+
+    from orca import messages, object_properties, presentables, presentables_catalog
+
+    selected = messages.SELECTED_ITEMS_COUNT % (1, 3)
+    original = str(selected)
+    presentables_catalog.set_customizations(
+        speech={
+            "selected-items-count": "{total} total, {selected} selected",
+            "profile-current": "{{{name}}}",
+            "role-heading-level": "{level} {role}",
+            "table-size": "{n_rows} x {n_columns}",
+            "table-rows-unknown": "{n_columns} columns",
+        },
+        braille={"selected-items-count": "{selected}", "role-heading-level": "#{level}"},
+    )
+    try:
+        assert presentables.SPEECH.render(selected) == "3 total, 1 selected"
+        assert presentables.BRAILLE.render(selected) == "1"
+        assert (
+            presentables.SPEECH.render(messages.SELECTED_ITEMS_COUNT % (2, 3))
+            == "3 total, 2 selected"
+        )
+        assert str(selected) == original
+        assert presentables.SPEECH.render(messages.PROFILE_CURRENT % "{name}") == "{{name}}"
+        heading = object_properties.ROLE_HEADING_LEVEL_SPEECH % {"role": "heading", "level": 2}
+        assert presentables.SPEECH.render(heading) == "2 heading"
+        assert presentables.BRAILLE.render(object_properties.ROLE_HEADING_LEVEL_BRAILLE % 2) == "#2"
+        assert presentables.SPEECH.render(messages.get_table_size_message(-1, 4)) == "4 columns"
+        assert presentables.SPEECH.render(messages.get_table_size_message(3, 4)) == "3 x 4"
+    finally:
+        presentables_catalog.set_customizations()
+
+
+def test_combined_messages() -> None:
+    """A summary omits silenced counts and disappears when all counts are silent."""
+
+    from orca import messages, presentables, presentables_catalog
+
+    parts = presentables.JoinedMessage((messages.HEADING_COUNT % 3, messages.FORM_COUNT % 1), ", ")
+    summary = messages.PAGE_SUMMARY_PREFIX % parts
+    presentables_catalog.set_customizations(
+        speech={"heading-count": "", "form-count": "", "page-summary-prefix": "Page: {summary}"},
+        braille={
+            "heading-count": "{count}h",
+            "form-count": "",
+            "page-summary-prefix": "[{summary}]",
+        },
+    )
+    try:
+        assert presentables.SPEECH.render(summary) == ""
+        assert presentables.BRAILLE.render(summary) == "[3h]"
+    finally:
+        presentables_catalog.set_customizations()

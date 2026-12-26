@@ -731,5 +731,9 @@ TOGGLE_BUTTON_INDICATORS_BRAILLE = [
     presentables.State(STATE_PRESSED.id, "&=y"),
 ]
 
+# Compact braille forms of the corresponding messages.
+PROGRESS_BAR_NUMBER_BRAILLE = presentables.Message("progress-bar-number", "%d", ("number",))
+PERCENTAGE_BRAILLE = presentables.Message("percentage", "%d%%", ("value",))
+
 TABLE_CELL_DELIMITER_BRAILLE = presentables.ObjectProperty("table-cell-delimiter", " ")
 EOL_INDICATOR_BRAILLE = presentables.ObjectProperty("eol-indicator", " $l")

@@ -393,18 +393,16 @@ class ChatPresenter(Extension):
         if not active_channel and verbosity == ChatMessageVerbosity.CURRENT_ANY_APP.value:
             return
 
-        text = ""
+        content: presentables.MessageText = message
         if room_name and self.get_speak_room_name():
-            text = presentables.render(messages.CHAT_MESSAGE_FROM_ROOM, room_name)
+            room = messages.CHAT_MESSAGE_FROM_ROOM % room_name
+            parts = (message, room) if self.get_speak_room_name_last() else (room, message)
+            content = presentables.JoinedMessage(parts)
 
-        if not self.get_speak_room_name_last():
-            text = f"{text} {message}"
-        else:
-            text = f"{message} {text}"
-
-        if text.strip():
-            presentation_manager.get_manager().speak_accessible_text(obj, text)
-        presentation_manager.get_manager().present_braille_message(text)
+        manager = presentation_manager.get_manager()
+        if (text := presentables.SPEECH.render(content)).strip():
+            manager.speak_accessible_text(obj, text)
+        manager.present_braille_message(content)
 
     def present_message_at_index(self, script: default.Script, index: int) -> None:
         """Presents the chat message at the specified index."""

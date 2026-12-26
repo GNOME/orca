@@ -206,15 +206,15 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         attrs = AXObject.get_attributes_dict(obj)
         popup_type = attrs.get("haspopup", "false").lower()
         if popup_type == "dialog":
-            result = [presentables.render(messages.HAS_POPUP_DIALOG)]
+            result = [self._render(messages.HAS_POPUP_DIALOG)]
         elif popup_type == "grid":
-            result = [presentables.render(messages.HAS_POPUP_GRID)]
+            result = [self._render(messages.HAS_POPUP_GRID)]
         elif popup_type == "listbox":
-            result = [presentables.render(messages.HAS_POPUP_LISTBOX)]
+            result = [self._render(messages.HAS_POPUP_LISTBOX)]
         elif popup_type in ("menu", "true"):
-            result = [presentables.render(messages.HAS_POPUP_MENU)]
+            result = [self._render(messages.HAS_POPUP_MENU)]
         elif popup_type == "tree":
-            result = [presentables.render(messages.HAS_POPUP_TREE)]
+            result = [self._render(messages.HAS_POPUP_TREE)]
 
         if result:
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
@@ -236,7 +236,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not self._script.utilities.is_clickable_element(obj):
             return []
 
-        result: list[SpeechItem] = [presentables.render(object_properties.STATE_CLICKABLE)]
+        result: list[SpeechItem] = [self._render(object_properties.STATE_CLICKABLE)]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
@@ -292,7 +292,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         to_present = ", ".join(set(map(obj_string, objs)))
         result: list[SpeechItem] = [
-            presentables.render(object_properties.RELATION_HAS_DETAILS, to_present)
+            self._render(object_properties.RELATION_HAS_DETAILS, to_present)
         ]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
@@ -336,9 +336,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if len(words) > 5:
                 words = [*words[0:5], "..."]
 
-            result.append(
-                presentables.render(object_properties.RELATION_DETAILS_FOR, " ".join(words))
-            )
+            result.append(self._render(object_properties.RELATION_DETAILS_FOR, " ".join(words)))
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             result.extend(self._generate_pause(o))
 
@@ -506,12 +504,17 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         if AXUtilities.is_description_list(obj):
             result: list[SpeechItem] = [
-                presentables.render(messages.DESCRIPTION_LIST_TERM_COUNT, set_size)
+                self._render(messages.DESCRIPTION_LIST_TERM_COUNT, set_size)
             ]
+        elif set_size == -1:
+            message = (
+                messages.FEED_SIZE_UNKNOWN if role == "ROLE_FEED" else messages.LIST_SIZE_UNKNOWN
+            )
+            result = [self._render(message)]
         elif role == "ROLE_FEED":
-            result = [presentables.render(messages.FEED_ARTICLE_COUNT, set_size)]
+            result = [self._render(messages.FEED_ARTICLE_COUNT, set_size)]
         else:
-            result = [presentables.render(messages.LIST_ITEM_COUNT, set_size)]
+            result = [self._render(messages.LIST_ITEM_COUNT, set_size)]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
@@ -620,7 +623,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 and not AXUtilities.is_editable(parent)
                 and not mgr.last_event_was_caret_navigation()
             ):
-                result.append(presentables.render(object_properties.ROLE_EDITABLE_CONTENT))
+                result.append(self._render(object_properties.ROLE_EDITABLE_CONTENT))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         elif role == Atspi.Role.HEADING:
@@ -628,7 +631,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 level = AXUtilities.get_heading_level(obj)
                 if level:
                     result.append(
-                        presentables.render(
+                        self._render(
                             object_properties.ROLE_HEADING_LEVEL_SPEECH,
                             {"role": self.get_localized_role_name(obj), "level": level},
                         ),
@@ -640,7 +643,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         elif self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
-                result.append(presentables.render(messages.IMAGE_MAP_LINK))
+                result.append(self._render(messages.IMAGE_MAP_LINK))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             else:
                 if self._script.utilities.has_useless_canvas_descendant(obj):
@@ -741,10 +744,10 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
             row, col = AXTable.get_cell_coordinates(obj)
             if AXUtilities.cell_row_changed(obj):
-                result.append(presentables.render(messages.TABLE_ROW, row + 1))
+                result.append(self._render(messages.TABLE_ROW, row + 1))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             if AXUtilities.cell_column_changed(obj):
-                result.append(presentables.render(messages.TABLE_COLUMN, col + 1))
+                result.append(self._render(messages.TABLE_COLUMN, col + 1))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         return result
@@ -947,7 +950,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if self._is_say_all() or not self._context.speak_blank_lines or self._is_ancestor():
                 string = ""
             else:
-                string = presentables.render(messages.BLANK)
+                string = self._render(messages.BLANK)
             # TODO - Why not [[string, *self.voice(speech_generator.DEFAULT)]] ?
             result = [string, *self.voice(speech_generator.DEFAULT)]
 

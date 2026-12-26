@@ -638,17 +638,17 @@ class KeyboardEvent(InputEvent):
 
         return not self._modifiers & (1 << mod)
 
-    def get_locking_state_string(self) -> str:
+    def get_locking_state_string(self, *, braille: bool = False) -> str:
         """Returns the string reflecting the locking state."""
 
         locked = self.get_locking_state()
         if locked is None:
             return ""
 
-        if not locked:
-            return presentables.render(messages.LOCKING_KEY_STATE_OFF)
-
-        return presentables.render(messages.LOCKING_KEY_STATE_ON)
+        renderer = presentables.BRAILLE if braille else presentables.SPEECH
+        return renderer.render(
+            messages.LOCKING_KEY_STATE_ON if locked else messages.LOCKING_KEY_STATE_OFF
+        )
 
     def get_key_name(self) -> str:
         """Returns the string to be used for presenting the key."""

@@ -85,9 +85,10 @@ class ClipboardPresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        contents = manager.get_text()
-        if not contents or len(contents) > 5000:
-            contents = presentables.render(messages.CHARACTER_COUNT, len(contents))
+        text = manager.get_text()
+        contents: presentables.MessageText = text
+        if not text or len(text) > 5000:
+            contents = messages.CHARACTER_COUNT % len(text)
         presentation_manager.get_manager().present_message(
             messages.CLIPBOARD_CONTAINS % contents,
             contents,

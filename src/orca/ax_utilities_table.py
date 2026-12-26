@@ -292,7 +292,7 @@ class AXUtilitiesTable:
         obj: Atspi.Accessible,
         *,
         include_name: bool = False,
-    ) -> str:
+    ) -> presentables.MessageText:
         """Returns the end-user-consumable row/column sort order from its header."""
 
         if not AXUtilitiesRole.is_table_header(obj):
@@ -303,16 +303,16 @@ class AXUtilitiesTable:
             return ""
 
         if sort_order == "ascending":
-            result = presentables.render(object_properties.SORT_ORDER_ASCENDING)
+            result = object_properties.SORT_ORDER_ASCENDING
         elif sort_order == "descending":
-            result = presentables.render(object_properties.SORT_ORDER_DESCENDING)
+            result = object_properties.SORT_ORDER_DESCENDING
         else:
-            result = presentables.render(object_properties.SORT_ORDER_OTHER)
+            result = object_properties.SORT_ORDER_OTHER
 
         if include_name:
             name = AXObject.get_name(obj)
             if name:
-                result = f"{name}. {result}"
+                return presentables.JoinedMessage((name, result), ". ")
 
         return result
 

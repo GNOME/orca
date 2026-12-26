@@ -1458,12 +1458,14 @@ class SpeechPresenter(Extension):
 
         end_offset = start_offset + len(line)
         links = AXUtilities.get_all_links_in_range(obj, start_offset, end_offset)
+        if not links or not (label := presentables.SPEECH.render(messages.LINK)):
+            return line
         offsets = [AXHypertext.get_link_end_offset(link) for link in links]
         offsets = sorted([offset - start_offset for offset in offsets], reverse=True)
         tokens = list(line)
         for o in offsets:
             if 0 <= o <= len(tokens):
-                text = f" {messages.LINK}"
+                text = f" {label}"
                 if o < len(tokens) and tokens[o].isalnum():
                     text += " "
                 tokens[o:o] = text
@@ -1475,9 +1477,10 @@ class SpeechPresenter(Extension):
         def replacement(match: re.Match[str]) -> str:
             char = match.group(1)
             count = len(match.group(0))
-            if match.start() > 0 and text[match.start() - 1].isalnum():
-                return f" {messages.repeated_char_count(char, count)}"
-            return messages.repeated_char_count(char, count)
+            description = presentables.SPEECH.render(messages.REPEATED_CHAR_COUNT, (char, count))
+            if description and match.start() > 0 and text[match.start() - 1].isalnum():
+                return f" {description}"
+            return description
 
         limit = self.get_repeated_character_limit()
         if len(text) < 4 or limit < 4:
@@ -1515,10 +1518,9 @@ class SpeechPresenter(Extension):
         tabs = [m.span() for m in re.finditer("\t+", line)]
         spans = sorted(spaces + tabs)
         for span in spans:
-            if span in spaces:
-                result += f"{messages.spaces_count(span[1] - span[0])} "
-            else:
-                result += f"{messages.tabs_count(span[1] - span[0])} "
+            message = messages.SPACES_COUNT if span in spaces else messages.TABS_COUNT
+            if description := presentables.SPEECH.render(message, span[1] - span[0]):
+                result += f"{description} "
 
         if only_if_changed is None:
             only_if_changed = self.get_speak_indentation_only_if_changed()
@@ -1529,7 +1531,7 @@ class SpeechPresenter(Extension):
 
             if not result and self._last_indentation_description:
                 self._last_indentation_description = ""
-                return messages.spaces_count(0)
+                return presentables.SPEECH.render(messages.SPACES_COUNT, 0)
 
         self._last_indentation_description = result
         return result
@@ -1561,9 +1563,9 @@ class SpeechPresenter(Extension):
         msg = ""
         if AXUtilities.attributes_indicate_spelling_error(attributes):
             # TODO - JD: We're using the message here to preserve existing behavior.
-            msg = presentables.render(messages.MISSPELLED)
+            msg = presentables.SPEECH.render(messages.MISSPELLED)
         elif AXUtilities.attributes_indicate_grammar_error(attributes):
-            msg = presentables.render(object_properties.STATE_INVALID_GRAMMAR_SPEECH)
+            msg = presentables.SPEECH.render(object_properties.STATE_INVALID_GRAMMAR_SPEECH)
 
         if only_if_changed and msg == self._last_error_description:
             return ""
@@ -2406,19 +2408,20 @@ class SpeechPresenter(Extension):
 
         context = self._build_generator_context()
         generator = script.get_speech_generator()
-        utterances = generator.generate_speech(obj, context)
+        with presentables.SPEECH.use_default_text():
+            utterances = generator.generate_speech(obj, context)
         return generator.utterances_to_string(utterances)
 
-    def generate_window_title_strings(
+    def generate_window_title_messages(
         self,
         script: default.Script,
         obj: Atspi.Accessible,
-    ) -> list[str]:
-        """Returns the window title as a list of strings."""
+    ) -> list[presentables.MessageText]:
+        """Returns the messages to present for the window title."""
 
         context = self._build_generator_context()
-        title = script.get_speech_generator().generate_window_title(obj, context)
-        return [s for s, _ in title if isinstance(s, str)]
+        with presentables.SPEECH.use_default_text():
+            return script.get_speech_generator().generate_window_title(obj, context)
 
     def speak_contents(
         self,
@@ -2534,12 +2537,12 @@ class SpeechPresenter(Extension):
             line_string = AXText.get_line_at_offset(obj, max(0, offset))[0]
             if not line_string or line_string == "\n":
                 if self.get_speak_blank_lines():
-                    self.speak_message(presentables.render(messages.BLANK))
+                    self.speak_message(presentables.SPEECH.render(messages.BLANK))
                 return
 
         if character in ["\n", "\r\n"]:
             if self.get_speak_blank_lines():
-                self.speak_message(presentables.render(messages.BLANK))
+                self.speak_message(presentables.SPEECH.render(messages.BLANK))
             return
 
         run = self.present_text_attribute_state(obj, offset, character)

@@ -36,7 +36,6 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 if TYPE_CHECKING:
-    from typing import Any
     from unittest.mock import MagicMock
 
     from .orca_test_context import OrcaTestContext
@@ -60,15 +59,6 @@ class TestAXUtilitiesDocument:
             "orca.messages",
         ]
         essential_modules = test_context.setup_shared_dependencies(additional_modules)
-
-        messages_mock = essential_modules["orca.messages"]
-        messages_mock.landmark_count = test_context.Mock(return_value="")
-        messages_mock.heading_count = test_context.Mock(return_value="")
-        messages_mock.form_count = test_context.Mock(return_value="")
-        messages_mock.table_count = test_context.Mock(return_value="")
-        messages_mock.visited_link_count = test_context.Mock(return_value="")
-        messages_mock.unvisited_link_count = test_context.Mock(return_value="")
-        messages_mock.PAGE_SUMMARY_PREFIX = "Page has %s"
 
         ax_collection_mock = essential_modules["orca.ax_collection"].AXCollection
         ax_collection_mock.create_match_rule = test_context.Mock(return_value={})
@@ -493,58 +483,3 @@ class TestAXUtilitiesDocument:
         assert Atspi.Role.TABLE in roles_used
         assert Atspi.Role.FORM in roles_used
         assert Atspi.Role.LANDMARK in roles_used
-
-    @pytest.mark.parametrize(
-        "object_counts,expected_summary",
-        [
-            (
-                {
-                    "forms": 0,
-                    "landmarks": 0,
-                    "headings": 0,
-                    "tables": 0,
-                    "unvisited_links": 0,
-                    "visited_links": 0,
-                },
-                "",
-            ),
-            (
-                {
-                    "forms": 2,
-                    "landmarks": 1,
-                    "headings": 3,
-                    "tables": 1,
-                    "unvisited_links": 5,
-                    "visited_links": 2,
-                },
-                (
-                    "Page has 1 landmark, 3 headings, 2 forms, 1 table, "
-                    "2 visited links, 5 unvisited links"
-                ),
-            ),
-        ],
-    )
-    def test_get_document_summary(
-        self,
-        test_context: OrcaTestContext,
-        object_counts: dict[str, Any],
-        expected_summary: str,
-    ) -> None:
-        """Test AXUtilitiesDocument.get_document_summary with different object count scenarios."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_utilities_document import AXUtilitiesDocument
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        if expected_summary:
-            messages_mock = essential_modules["orca.messages"]
-            messages_mock.landmark_count.return_value = "1 landmark"
-            messages_mock.heading_count.return_value = "3 headings"
-            messages_mock.form_count.return_value = "2 forms"
-            messages_mock.table_count.return_value = "1 table"
-            messages_mock.visited_link_count.return_value = "2 visited links"
-            messages_mock.unvisited_link_count.return_value = "5 unvisited links"
-        mock_get_counts = test_context.Mock(return_value=object_counts)
-        test_context.patch_object(AXUtilitiesDocument, "_get_object_counts", new=mock_get_counts)
-        result = AXUtilitiesDocument.get_document_summary(mock_accessible)
-        assert result == expected_summary

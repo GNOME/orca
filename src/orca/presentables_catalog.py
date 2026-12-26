@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import gi
 
@@ -30,6 +31,9 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 from . import braille_rolenames, messages, object_properties, presentables
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,7 +73,7 @@ def build_catalog() -> dict[str, CatalogEntry]:
         # Orca supplies its own localized name for some roles, such as switch.
         shared.setdefault(full.id, full)
         if short := braille_rolenames.short_role_names.get(role):
-            abbreviated[full.id] = presentables.Role.for_atspi(role, short)
+            abbreviated[full.id] = presentables.Role.for_atspi(role, short, abbreviated=True)
 
     return {
         key: CatalogEntry(
@@ -79,3 +83,40 @@ def build_catalog() -> dict[str, CatalogEntry]:
         )
         for key in shared | speech | braille
     }
+
+
+def set_customizations(
+    *,
+    speech: dict[str, str] | None = None,
+    braille: dict[str, str] | None = None,
+    abbreviated_braille: dict[str, str] | None = None,
+) -> set[str]:
+    """Replaces all customizations and returns IDs rejected for any output.
+
+    An empty string silences an item. Omitted or invalid entries use the
+    localized default. Call without arguments to restore all defaults.
+    """
+
+    catalog = build_catalog() if speech or braille or abbreviated_braille else {}
+    rejected: set[str] = set()
+
+    def validated(
+        templates: dict[str, str] | None,
+        get_default: Callable[[CatalogEntry], presentables.Presentable | None],
+    ) -> dict[str, str]:
+        result = {}
+        for key, template in (templates or {}).items():
+            entry = catalog.get(key)
+            message = get_default(entry) if entry else None
+            if message is None or not presentables.is_valid_template(message, template):
+                rejected.add(key)
+                continue
+            result[key] = template
+        return result
+
+    presentables.SPEECH.set_templates(validated(speech, lambda entry: entry.speech), {})
+    presentables.BRAILLE.set_templates(
+        validated(braille, lambda entry: entry.braille),
+        validated(abbreviated_braille, lambda entry: entry.abbreviated_braille),
+    )
+    return rejected

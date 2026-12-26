@@ -37,8 +37,8 @@ class AXUtilitiesState:
     """Utilities for accessible states."""
 
     @staticmethod
-    def get_current_item_status_string(obj: Atspi.Accessible) -> str:
-        """Returns the current item status string of obj."""
+    def get_current_item_status_string(obj: Atspi.Accessible) -> presentables.MessageText:
+        """Returns the current item status of obj."""
 
         if not AXUtilitiesState.is_active(obj):
             return ""
@@ -58,7 +58,7 @@ class AXUtilitiesState:
             status = messages.CURRENT_STEP
         else:
             status = messages.CURRENT_ITEM
-        return presentables.render(status)
+        return status
 
     @staticmethod
     def has_no_state(obj: Atspi.Accessible, state_set: Atspi.StateSet | None = None) -> bool:
