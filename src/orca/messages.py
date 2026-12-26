@@ -1120,7 +1120,7 @@ INDENTATION_ON_FULL = presentables.Message("indentation-on-full", _("Spoken inde
 INVALID_ENTRY_FIXED = presentables.Message("invalid-entry-fixed", C_("error", "Entry valid."))
 
 LEARN_MODE_START_BRAILLE = presentables.Message(
-    "learn-mode-start-braille",
+    "learn-mode-start",
     # Translators: Orca has a "Learn Mode" that will allow the user to type any key
     # on the keyboard and hear what the effects of that key would be.  The effects
     # might be what Orca would do if it had a handler for the particular key
@@ -1131,7 +1131,7 @@ LEARN_MODE_START_BRAILLE = presentables.Message(
 )
 
 LEARN_MODE_START_SPEECH = presentables.Message(
-    "learn-mode-start-speech",
+    LEARN_MODE_START_BRAILLE.id,
     _(
         # Translators: Orca has a "Learn Mode" that will allow the user to type any key
         # on the keyboard and hear what the effects of that key would be.  The effects
@@ -2831,9 +2831,7 @@ def dialog_count_braille(count: int) -> str:
     return ngettext("(%d dialog)", "(%d dialogs)", count) % count
 
 
-DIALOG_COUNT_BRAILLE = presentables.Message(
-    "dialog-count-braille", dialog_count_braille, ("count",)
-)
+DIALOG_COUNT_BRAILLE = presentables.Message("dialog-count", dialog_count_braille, ("count",))
 
 
 def dialog_count_speech(count: int) -> str:
@@ -2845,7 +2843,7 @@ def dialog_count_speech(count: int) -> str:
     return ngettext("%d unfocused dialog", "%d unfocused dialogs", count) % count
 
 
-DIALOG_COUNT_SPEECH = presentables.Message("dialog-count-speech", dialog_count_speech, ("count",))
+DIALOG_COUNT_SPEECH = presentables.Message(DIALOG_COUNT_BRAILLE.id, dialog_count_speech, ("count",))
 
 
 def file_size_bytes(size: int) -> str:
