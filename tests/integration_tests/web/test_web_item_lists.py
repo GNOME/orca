@@ -155,6 +155,7 @@ def _open_list(
 
     try:
         size = f"{count} row{'s' if count > 1 else ''} {columns} column{'s' if columns > 1 else ''}"
+        session.reader.wait_for_speech(rows[0][0], consume=False)
         _check_row(session, header, rows[0], f"{title} dialog", f"table with {size}")
         for row in rows[1:stop_at_row]:
             keyboard.tap_key(keyboard.KEYSYM_DOWN)
