@@ -32,12 +32,8 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Gtk", "3.0")
 from gi.repository import Atk, Gdk, Gtk  # pylint: disable=no-name-in-module
 
-from . import guilabels, orca_gui_helpers
-from .extension_preferences import (
-    ExtensionPreference,
-    ExtensionPreferenceKind,
-    is_supported_in_generated_dialog,
-)
+from . import extension_preferences, guilabels, orca_gui_helpers
+from .extension_preferences import ExtensionPreference, ExtensionPreferenceKind
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -85,7 +81,11 @@ class ExtensionPreferencesDialog:
         transient_for: Gtk.Window | None = None,
     ) -> None:
         self._extension = extension
-        self._preferences = [pref for pref in preferences if is_supported_in_generated_dialog(pref)]
+        self._preferences = [
+            pref
+            for pref in preferences
+            if extension_preferences.is_supported_in_generated_dialog(pref)
+        ]
         initial_values = initial_values or {}
         self._values = {
             pref.key: self._normalize_value(

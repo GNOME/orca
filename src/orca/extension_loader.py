@@ -35,7 +35,8 @@ from enum import Enum
 from typing import TYPE_CHECKING
 
 from . import command_manager, debug, gsettings_registry
-from .extension import Extension, RegionChange, get_translation
+from . import extension as extension_module
+from .extension import Extension, RegionChange
 from .extension_loader_settings import ExtensionLoaderSettings
 
 if TYPE_CHECKING:
@@ -694,7 +695,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         except (OSError, SyntaxError):
             return result
 
-        translation = get_translation(source_path)
+        translation = extension_module.get_translation(source_path)
         for node in ast.walk(tree):
             if not isinstance(node, ast.ClassDef):
                 continue

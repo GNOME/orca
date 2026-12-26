@@ -12,6 +12,7 @@ import ast
 import pathlib
 import sys
 from collections.abc import Iterator
+from functools import cache
 from itertools import pairwise
 from typing import ClassVar, NamedTuple
 
@@ -35,8 +36,10 @@ class Rule:
 
     ALLOWS_EXCEPTIONS: ClassVar[bool] = True
 
-    @staticmethod
-    def check(tree: ast.Module) -> Iterator[tuple[int, str]]:
+    def __init__(self, path: str) -> None:
+        self.path = path
+
+    def check(self, tree: ast.Module) -> Iterator[tuple[int, str]]:
         """Yields the line and the description, for each break of this rule."""
 
         raise NotImplementedError
@@ -399,6 +402,53 @@ class PrintTokensItems(Rule):
         if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
             return PrintTokensItems._is_text(node.left) and PrintTokensItems._is_text(node.right)
         return False
+
+
+class FunctionImports(Rule):
+    """Requires Orca functions to be accessed through their modules."""
+
+    ALLOWS_EXCEPTIONS = False
+
+    @staticmethod
+    @cache
+    def _functions(module: pathlib.Path) -> set[str]:
+        """Returns the functions defined by a module without importing it."""
+
+        for path in (
+            module.with_suffix(".py"),
+            module / "__init__.py",
+            module.with_suffix(".py.in"),
+            module.with_suffix(".pyi"),
+        ):
+            if path.is_file():
+                tree = ast.parse(path.read_text(encoding="utf-8"))
+                return {
+                    node.name
+                    for node in tree.body
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                }
+        return set()
+
+    def check(self, tree: ast.Module) -> Iterator[tuple[int, str]]:
+        """Reports direct imports of Orca functions other than translation helpers."""
+
+        source = pathlib.Path(self.path).absolute()
+        for node in Rule.nodes_in(tree):
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            parts = node.module.split(".") if node.module else []
+            if node.level:
+                root = source.parents[node.level - 1]
+            elif parts and parts[0] == "orca":
+                root = pathlib.Path(__file__).parents[1] / "src"
+            else:
+                continue
+            module = root.joinpath(*parts)
+            for alias in node.names:
+                if module.name == "orca_i18n" and alias.name in ("_", "C_", "ngettext"):
+                    continue
+                if alias.name in self._functions(module):
+                    yield alias.lineno, f"import the module instead of the function {alias.name}"
 
 
 class ImportsOutsideTopLevel(Rule):
@@ -922,6 +972,7 @@ class Checker:
             "boolean-arguments": BooleanArguments,
             "keyword-only-parameters": KeywordOnlyParameters,
             "dynamic-attributes": DynamicAttributes,
+            "function-imports": FunctionImports,
             "function-names": FunctionNames,
             "gsettings-keys": GSettingsKeys,
             "imports-outside-top-level": ImportsOutsideTopLevel,
@@ -946,6 +997,7 @@ class Checker:
         found = set()
         for name, rule in Checker.rules().items():
             if path.endswith((".py.in", ".pyi")) and rule not in (
+                FunctionImports,
                 ImportsOutsideTopLevel,
                 TypeCheckingImports,
                 TypeAnnotations,
@@ -957,7 +1009,7 @@ class Checker:
                 SubprocessCalls,
             ):
                 continue
-            for line, description in rule.check(tree):
+            for line, description in rule(path).check(tree):
                 if rule.ALLOWS_EXCEPTIONS and Checker._is_allowed(lines, line, name):
                     continue
                 found.add(Problem(line, name, description))

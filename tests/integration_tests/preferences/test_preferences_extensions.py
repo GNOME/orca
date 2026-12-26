@@ -213,11 +213,12 @@ _PACKAGE = """
 from orca import extension
 
 translation = extension.get_translation(__file__)
+_ = translation.gettext
 
 
 class Weather(extension.Extension):
     GROUP_LABEL: str = translation.pgettext("title", "Weather")
-    DESCRIPTION = translation.gettext("Checks the forecast")
+    DESCRIPTION = _("Checks the forecast")
     AUTHOR = "Someone"
     WEBSITE = "https://example.org"
 """
