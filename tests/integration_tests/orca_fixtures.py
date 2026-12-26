@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import contextlib
 import curses
+import hashlib
 import importlib.util
 import os
 import re
@@ -788,27 +789,12 @@ def text_view_with_dconf(
 ) -> Iterator[NativeAppSession]:
     """Runs the text view with a private dconf service."""
 
-    if not SandboxedDconf.is_available():
-        pytest.skip("dconf is not installed")
     if gtk.is_gtk4() and not version_helpers.has_typelib("Gtk", "4.0"):
         pytest.skip("GTK 4.0 typelib is not available")
     if not _font_is_installed(gtk3_text_view.FONT_FAMILY):
         pytest.skip(f"Font not installed: {gtk3_text_view.FONT_FAMILY}")
-    # A dconf service that is already running stores settings outside the sandbox.
-    if _bus_name_has_owner(SandboxedDconf.get_service_name()):
-        pytest.fail("A dconf service is already running on this session bus")
-
     sandbox_dir = tmp_path_factory.mktemp("orca-dconf")
-    env = sandbox.build_sandbox_env(sandbox_dir, use_dconf=True)
-    for name, contents in (extensions or {}).items():
-        path = Path(env["XDG_DATA_HOME"]) / "orca" / "extensions" / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(contents if isinstance(contents, bytes) else contents.encode())
-    dconf = SandboxedDconf(env)
-    try:
-        _wait_for_bus_name(dconf.start(), SandboxedDconf.get_service_name())
-        if settings:
-            dconf.load("/org/gnome/orca/", settings)
+    with _dconf_environment(sandbox_dir, settings, extensions) as env:
         content_file = sandbox_dir / "app-content.txt"
         content_file.write_text("\n".join(_TEXT_VIEW_LINES), encoding="utf-8")
         app_module = gtk.app_module("text_view") if gtk.is_gtk4() else gtk3_text_view.__name__
@@ -819,6 +805,31 @@ def text_view_with_dconf(
             env=env,
             profile=profile,
         )
+
+
+@contextlib.contextmanager
+def _dconf_environment(
+    sandbox_dir: Path, settings: str, extensions: Mapping[str, str | bytes] | None
+) -> Iterator[dict[str, str]]:
+    """Start a private dconf service with the requested settings and extensions."""
+
+    if not SandboxedDconf.is_available():
+        pytest.skip("dconf is not installed")
+    # A dconf service that is already running stores settings outside the sandbox.
+    if _bus_name_has_owner(SandboxedDconf.get_service_name()):
+        pytest.fail("A dconf service is already running on this session bus")
+
+    env = sandbox.build_sandbox_env(sandbox_dir, use_dconf=True)
+    for name, contents in (extensions or {}).items():
+        path = Path(env["XDG_DATA_HOME"]) / "orca" / "extensions" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(contents if isinstance(contents, bytes) else contents.encode())
+    dconf = SandboxedDconf(env)
+    try:
+        _wait_for_bus_name(dconf.start(), SandboxedDconf.get_service_name())
+        if settings:
+            dconf.load("/org/gnome/orca/", settings)
+        yield env
     finally:
         dconf.stop()
 
@@ -1204,9 +1215,25 @@ def _document_loaded(accessible: Atspi.Accessible) -> bool:
     return False
 
 
+@contextlib.contextmanager
+def browser_with_extension(
+    tmp_path_factory: pytest.TempPathFactory, page: str, extension: str
+) -> Iterator[BrowserSession]:
+    """Run a browser with one approved Orca extension."""
+
+    sandbox_dir = tmp_path_factory.mktemp("orca-browser")
+    approved = {"sample.py": hashlib.sha256(extension.encode()).hexdigest()}
+    settings = f"[default/extensions]\napproved-user-extensions={approved}\n"
+    with _dconf_environment(sandbox_dir, settings, {"sample.py": extension}) as env:
+        yield from _run_browser_session(
+            sandbox_dir, browser_name=browser.selected_browser(), page=page, env=env
+        )
+
+
 def _run_browser_session(
-    tmp_path_factory: pytest.TempPathFactory,
+    sandbox_dir: Path,
     *,
+    env: dict[str, str] | None = None,
     browser_name: str,
     page: str,
     caret_browsing: bool = False,
@@ -1224,7 +1251,6 @@ def _run_browser_session(
     if not source_page.is_file():
         raise FileNotFoundError(f"Test page not found: {source_page}")
 
-    sandbox_dir = tmp_path_factory.mktemp("orca-browser")
     page_path = sandbox_dir / page
     if source_page.suffix.lower() in (".html", ".htm"):
         for family in ("DejaVu Sans", "DejaVu Serif", "DejaVu Sans Mono"):
@@ -1268,6 +1294,7 @@ def _run_browser_session(
     for session in _run_app_with_orca(
         sandbox_dir,
         argv=argv,
+        env=env,
         ready_predicate=ready_predicate or _name_matches(app.is_ready_title),
         prepare_window=getattr(app, "prepare_window", None),
     ):
@@ -1289,7 +1316,7 @@ def _make_web_fixture(
         tmp_path_factory: pytest.TempPathFactory,
     ) -> Iterator[BrowserSession]:
         yield from _run_browser_session(
-            tmp_path_factory,
+            tmp_path_factory.mktemp("orca-browser"),
             browser_name=browser.selected_browser(),
             page=page,
             caret_browsing=caret_browsing,
@@ -1305,7 +1332,7 @@ def _make_plain_text_fixture(page: str) -> Callable[..., Iterator[BrowserSession
         tmp_path_factory: pytest.TempPathFactory,
     ) -> Iterator[BrowserSession]:
         yield from _run_browser_session(
-            tmp_path_factory,
+            tmp_path_factory.mktemp("orca-browser"),
             browser_name=browser.selected_browser(),
             page=page,
             ready_predicate=_document_loaded,

@@ -333,6 +333,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_wrapping_text.py',
     'integration_tests/web/test_web_wrapped_link.py',
     'integration_tests/web/test_web_visited_link.py',
+    'integration_tests/web/test_web_spoken_roles.py',
     'integration_tests/web/test_web_link_starts_line.py',
     'integration_tests/web/test_web_lists.py',
     'integration_tests/web/test_web_mixed_lists.py',

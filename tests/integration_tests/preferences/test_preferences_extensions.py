@@ -76,6 +76,35 @@ class Sample(Extension):
 """
 
 
+_ROLE_HOOK = """
+    _reviewed_switch = False
+
+    def on_spoken_role(self, role):
+        from orca.extension import ActivePresentationMode
+
+        if role.is_ancestor:
+            return None
+        if role.mode == ActivePresentationMode.FLAT_REVIEW and role.role_id == "role-switch":
+            if self._reviewed_switch:
+                return ""
+            self._reviewed_switch = True
+            return "toggle"
+        if role.mode != ActivePresentationMode.FOCUS_TRACKING:
+            return None
+        if role.role_id == "role-switch":
+            return ""
+        if role.role_id == "role-button":
+            name = role.obj.get_name()
+            if name == "Delete":
+                return ""
+            if name == "Settings":
+                return "control"
+            if name == "Info":
+                raise RuntimeError("Cannot handle this button")
+        return None
+"""
+
+
 _OUTPUT_HOOKS = """
     def on_speech_output(self, output):
         from orca.extension import SpeechOutputResult
@@ -314,6 +343,43 @@ def test_extension_approval(extensions: NativeAppSession) -> None:
     _check(session, ["Approve"], "Approve button")
     for button in ("Delete button", "Info button"):
         keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        _check(session, [button], button)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "extensions", [pytest.param(_EXTENSION + _ROLE_HOOK, id="role")], indirect=True
+)
+def test_extension_spoken_roles(extensions: NativeAppSession) -> None:
+    """Shift+Tab and flat review change spoken roles and preserve names, states and braille."""
+
+    session = extensions
+    _approve(session)
+    for speech, braille in (
+        ("Delete", "Delete button"),
+        ("Settings control", "Settings button"),
+        ("Info button", "Info button"),
+        ("on", "&=y switch"),
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        _check(session, [speech], braille)
+
+    for key, expected in (
+        (keyboard.KEYSYM_KP_UP, ["on toggle Revoke"]),
+        (keyboard.KEYSYM_KP_BEGIN, ["on"]),
+        (keyboard.KEYSYM_KP_RIGHT, []),
+        (keyboard.KEYSYM_KP_RIGHT, ["Revoke"]),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == "&=y switch Revoke $l"
+    helpers.toggle_flat_review(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_SPACE)
+    _check(session, ["off"], "& y switch")
+    for button in ("Info button", "Delete button"):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
         _check(session, [button], button)
 
 

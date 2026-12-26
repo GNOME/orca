@@ -44,12 +44,14 @@ from gi.repository import Atspi
 
 from . import (
     debug,
+    extension_loader,
     generator,
     input_event_manager,
     math_presenter,
     messages,
     object_properties,
     presentables,
+    speech_manager,
     speech_presenter,
     speechserver,
     text_attribute_manager,
@@ -62,6 +64,7 @@ from .ax_text import AXText, AXTextAttribute
 from .ax_utilities import AXUtilities
 from .ax_value import AXValue
 from .enums import ActivePresentationMode, PresentationReason, VoiceType
+from .extension import SpokenHeading, SpokenRole
 from .generator import GeneratorMode
 from .speechserver import VoiceFamily
 
@@ -70,6 +73,7 @@ if TYPE_CHECKING:
     from typing import ParamSpec, TypeVar
 
     from . import script
+    from .extension import Extension
     from .generator_context import SpeechGeneratorContext
 
     _P = ParamSpec("_P")
@@ -244,11 +248,14 @@ class SpeechGenerator(_Base):
         """Keep the text for navigation when generating speech for flat review."""
 
         prior = self._render
+        in_flat_review = self._in_flat_review
         self._render = presentables.ReviewText.render
+        self._in_flat_review = True
         try:
             yield
         finally:
             self._render = prior
+            self._in_flat_review = in_flat_review
 
     def get_role_name(self, obj: Atspi.Accessible) -> str:
         """Returns the generated rolename of obj as a string."""
@@ -725,6 +732,114 @@ class SpeechGenerator(_Base):
 
         return not AXUtilities.is_ancestor(next_obj, obj)
 
+    def get_spoken_role(
+        self,
+        obj: Atspi.Accessible,
+        *,
+        role: Atspi.Role | None = None,
+        name: str | presentables.Presentable | None = None,
+        heading_level: int | None = None,
+    ) -> str:
+        """Let extensions change the complete role selected for speech."""
+
+        context = self._context
+        handlers = context.spoken_role_handlers if context is not None else ()
+        if heading_level is not None:
+            name = object_properties.ROLE_HEADING_LEVEL_SPEECH
+            text = self._render(
+                name, {"role": self.get_localized_role_name(obj), "level": heading_level}
+            )
+        elif name is not None:
+            text = self._render(name)
+        elif not handlers and not self._in_flat_review:
+            return self.get_localized_role_name(obj, role=role)
+        else:
+            name = self._get_presentable_role(obj, role=role)
+            text = self._render(name)
+
+        role_id = name.id if isinstance(name, presentables.Presentable) else None
+        if self._in_flat_review:
+            if not extension_loader.get_loader().has_spoken_role_handlers():
+                return text
+            return self._defer_spoken_role(obj, role_id, text, heading_level)
+        if not handlers:
+            return text
+        return self._apply_spoken_role_handlers(
+            obj,
+            role_id,
+            text,
+            handlers,
+            heading_level=heading_level,
+            is_ancestor=self._is_ancestor(),
+            mode=context.active_mode,
+        )
+
+    @staticmethod
+    def _defer_spoken_role(
+        obj: Atspi.Accessible,
+        role_id: str | None,
+        text: str,
+        heading_level: int | None,
+    ) -> str:
+        """Defer role hooks until the user asks to hear this part of the window."""
+
+        def speak() -> str:
+            spoken = presentables.ReviewText.for_speech(text)
+            handlers = extension_loader.get_loader().get_spoken_role_handlers()
+            if (
+                not handlers
+                or not speech_manager.get_manager().get_speech_is_enabled_and_not_muted()
+            ):
+                return spoken
+            return SpeechGenerator._apply_spoken_role_handlers(
+                obj,
+                role_id,
+                spoken,
+                handlers,
+                heading_level=heading_level,
+                is_ancestor=False,
+                mode=ActivePresentationMode.FLAT_REVIEW,
+            )
+
+        return presentables.ReviewText(text, speak)
+
+    @staticmethod
+    def _apply_spoken_role_handlers(
+        obj: Atspi.Accessible,
+        role_id: str | None,
+        text: str,
+        handlers: tuple[Extension, ...],
+        *,
+        heading_level: int | None,
+        is_ancestor: bool,
+        mode: ActivePresentationMode | None,
+    ) -> str:
+        if not text:
+            return ""
+
+        for handler in handlers:
+            if heading_level is None:
+                spoken = SpokenRole(obj, role_id, text, is_ancestor=is_ancestor, mode=mode)
+            else:
+                spoken = SpokenHeading(
+                    obj, role_id, text, is_ancestor=is_ancestor, mode=mode, level=heading_level
+                )
+            try:
+                replacement = handler.on_spoken_role(spoken)
+            except Exception:  # pylint: disable=broad-exception-caught
+                debug.print_exception(debug.LEVEL_WARNING)
+                continue
+            if replacement is None:
+                continue
+            if not isinstance(replacement, str):
+                tokens = ["SPEECH GENERATOR:", handler.module_name, "returned a non-string role"]
+                debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
+                continue
+            if not replacement:
+                return ""
+            text = replacement
+        return text
+
     @log_generator_output
     def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         if not self._should_speak_role(obj):
@@ -736,24 +851,12 @@ class SpeechGenerator(_Base):
                 return self._generate_accessible_role(parent)
 
         if AXUtilities.is_single_line_autocomplete_entry(obj):
-            result: list[SpeechItem] = [
-                self.get_localized_role_name(obj, role=Atspi.Role.AUTOCOMPLETE)
-            ]
+            result: list[SpeechItem] = [self.get_spoken_role(obj, role=Atspi.Role.AUTOCOMPLETE)]
             result.extend(self.voice(SYSTEM, obj=obj))
             return result
 
         level = AXUtilities.get_heading_level(obj)
-        if level:
-            result = [
-                self._render(
-                    object_properties.ROLE_HEADING_LEVEL_SPEECH,
-                    {"role": self.get_localized_role_name(obj), "level": level},
-                ),
-            ]
-            result.extend(self.voice(SYSTEM, obj=obj))
-            return result
-
-        result = [self.get_localized_role_name(obj)]
+        result = [self.get_spoken_role(obj, heading_level=level or None)]
         result.extend(self.voice(SYSTEM, obj=obj))
         return result
 

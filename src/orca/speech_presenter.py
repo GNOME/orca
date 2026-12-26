@@ -2295,6 +2295,7 @@ class SpeechPresenter(Extension):
         reason: PresentationReason | None = None,
         prior_obj: Atspi.Accessible | None = None,
         *,
+        include_role_hooks: bool = False,
         eliminate_pauses: bool = False,
         index: int | None = None,
         total: int | None = None,
@@ -2316,9 +2317,15 @@ class SpeechPresenter(Extension):
         # regardless of the setting.
         auto_switch = speech_mgr.get_active_voice_set() == gsettings_registry.PRIMARY_VOICE_SET
 
+        enabled = speech_mgr.get_speech_is_enabled()
+        handlers: tuple[Extension, ...] = ()
+        if include_role_hooks and enabled and not speech_mgr.get_speech_is_muted():
+            handlers = extension_loader.get_loader().get_spoken_role_handlers()
+
         return SpeechGeneratorContext(
             next_content_subject=next_obj,
-            enabled=speech_mgr.get_speech_is_enabled(),
+            enabled=enabled,
+            spoken_role_handlers=handlers,
             verbose=self.use_verbose_speech(),
             focus=mgr.get_locus_of_focus(),
             in_focus_mode=document_presenter.get_presenter().get_in_focus_mode(),
@@ -2396,6 +2403,7 @@ class SpeechPresenter(Extension):
 
         context = self._build_generator_context(
             prior_obj=prior_obj,
+            include_role_hooks=True,
             eliminate_pauses=eliminate_pauses,
             index=index,
             total=total,
@@ -2438,7 +2446,9 @@ class SpeechPresenter(Extension):
         if not (active_script := self._get_active_script()):
             return
 
-        context = self._build_generator_context(reason, prior_obj=prior_obj)
+        context = self._build_generator_context(
+            reason, prior_obj=prior_obj, include_role_hooks=True
+        )
         generator = active_script.get_speech_generator()
         utterances = generator.generate_contents(contents, context)
         obj = contents[0][0] if contents else None
@@ -2457,6 +2467,7 @@ class SpeechPresenter(Extension):
         context = self._build_generator_context(
             reason,
             prior_obj=prior_obj,
+            include_role_hooks=True,
         )
         utterances = script.get_speech_generator().generate_speech(obj, context)
         self._speak(utterances, obj=obj)

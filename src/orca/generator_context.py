@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 
     from .acss import ACSS
     from .enums import ActivePresentationMode, PresentationReason
+    from .extension import Extension
     from .speechserver import SpeechServer
 
 
@@ -124,6 +125,7 @@ class SpeechGeneratorContext(GeneratorContext):
     language: str
     dialect: str
     eliminate_pauses: bool
+    spoken_role_handlers: tuple[Extension, ...] = ()
 
 
 @dataclass(frozen=True)

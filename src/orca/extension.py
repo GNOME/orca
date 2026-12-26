@@ -56,6 +56,8 @@ __all__ = [
     "RegionChange",
     "SpeechOutput",
     "SpeechOutputResult",
+    "SpokenHeading",
+    "SpokenRole",
     "get_translation",
 ]
 
@@ -86,6 +88,24 @@ def get_translation(source_file: str) -> gettext.NullTranslations:
         tokens = ["EXTENSION: Failed to load translations for", source_file, ":", error]
         debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
         return gettext.NullTranslations()
+
+
+@dataclass(frozen=True)
+class SpokenRole:
+    """A role Orca is including in the speech for an object."""
+
+    obj: Atspi.Accessible
+    role_id: str | None
+    text: str
+    is_ancestor: bool
+    mode: ActivePresentationMode | None
+
+
+@dataclass(frozen=True)
+class SpokenHeading(SpokenRole):
+    """A heading whose role includes its level."""
+
+    level: int
 
 
 @dataclass(frozen=True)
@@ -367,6 +387,11 @@ class Extension:
         """Override to provide declarative preferences."""
 
         return []
+
+    def on_spoken_role(self, role: SpokenRole) -> str | None:  # pylint: disable=unused-argument
+        """Return None to keep the role, replacement text, or an empty string to silence it."""
+
+        return None
 
     def on_speech_output(  # pylint: disable=unused-argument
         self,

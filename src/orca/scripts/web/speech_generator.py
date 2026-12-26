@@ -581,7 +581,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             ):
                 return []
 
-            result: list[SpeechItem] = [roledescription]
+            result: list[SpeechItem] = [self.get_spoken_role(obj, name=roledescription)]
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             return result
 
@@ -613,7 +613,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 and end != AXText.get_character_count(obj)
             ):
                 return []
-            result.append(self.get_localized_role_name(obj))
+            result.append(self.get_spoken_role(obj))
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         elif is_editable and self._script.utilities.is_document(obj):
@@ -623,37 +623,30 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 and not AXUtilities.is_editable(parent)
                 and not mgr.last_event_was_caret_navigation()
             ):
-                result.append(self._render(object_properties.ROLE_EDITABLE_CONTENT))
+                result.append(
+                    self.get_spoken_role(obj, name=object_properties.ROLE_EDITABLE_CONTENT)
+                )
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         elif role == Atspi.Role.HEADING:
             if self._get_content_position(obj).last_for_object:
                 level = AXUtilities.get_heading_level(obj)
-                if level:
-                    result.append(
-                        self._render(
-                            object_properties.ROLE_HEADING_LEVEL_SPEECH,
-                            {"role": self.get_localized_role_name(obj), "level": level},
-                        ),
-                    )
-                    result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
-                else:
-                    result.append(self.get_localized_role_name(obj))
-                    result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
+                result.append(self.get_spoken_role(obj, heading_level=level or None))
+                result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         elif self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
-                result.append(self._render(messages.IMAGE_MAP_LINK))
+                result.append(self.get_spoken_role(obj, name=messages.IMAGE_MAP_LINK))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             else:
                 if self._script.utilities.has_useless_canvas_descendant(obj):
-                    result.append(self.get_localized_role_name(obj, role=Atspi.Role.IMAGE))
+                    result.append(self.get_spoken_role(obj, role=Atspi.Role.IMAGE))
                     result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
-                result.append(self.get_localized_role_name(obj))
+                result.append(self.get_spoken_role(obj))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         else:
-            result.append(self.get_localized_role_name(obj))
+            result.append(self.get_spoken_role(obj))
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         if ancestor := self._get_ancestor_with_usable_role(obj):

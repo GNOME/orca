@@ -109,6 +109,7 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
         self._enabled_builtins: list[Extension] = []
         self._user_extensions: list[Extension] = []
         self._user_extensions_by_source: dict[str, Extension] = {}
+        self._spoken_role_handlers: list[Extension] = []
         self._speech_output_handlers: list[Extension] = []
         self._braille_output_handlers: list[Extension] = []
         self._region_changed_handlers: list[Extension] = []
@@ -447,6 +448,11 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             self._user_extensions_by_source[source_id]
             for source_id in sorted(self._user_extensions_by_source)
         ]
+        self._spoken_role_handlers = [
+            extension
+            for extension in self._user_extensions
+            if type(extension).on_spoken_role is not Extension.on_spoken_role
+        ]
         self._speech_output_handlers = [
             extension
             for extension in self._user_extensions
@@ -563,6 +569,20 @@ class ExtensionLoader:  # pylint: disable=too-many-public-methods
             extension.on_shutdown()
         except Exception:  # pylint: disable=broad-exception-caught
             debug.print_exception(debug.LEVEL_WARNING)
+
+    def has_spoken_role_handlers(self) -> bool:
+        """Returns whether any loaded extension implements the spoken role hook."""
+
+        return bool(self._spoken_role_handlers)
+
+    def get_spoken_role_handlers(self) -> tuple[Extension, ...]:
+        """Returns enabled user extensions that handle spoken roles."""
+
+        if not self._spoken_role_handlers:
+            return ()
+
+        disabled = self.get_disabled_extensions()
+        return tuple(ext for ext in self._spoken_role_handlers if ext.module_name not in disabled)
 
     def get_speech_output_handlers(self) -> list[Extension]:
         """Returns enabled user extensions that can handle outgoing speech."""

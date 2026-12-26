@@ -107,8 +107,8 @@ User extensions should only rely on what this document describes, including
 what the examples use. Anything else in Orca, even if it is public, is for
 Orca's own use and may change or be removed as Orca's internals change.
 
-Everything this document describes is available in Orca 51.0 and later. When
-something is added, this document will say which version added it. Nothing is
+Unless otherwise noted, the API described here is available in Orca 51.0 and
+later. Each addition lists the version that introduced it. Nothing is
 currently deprecated. If something is deprecated or scheduled for removal, this
 document will say so.
 
@@ -927,6 +927,34 @@ event)`. To consume a command, return `True` without executing the command.
 
 For a complete extension using modal input handling, see
 [Example 2](#example-2-modal-command-observer).
+
+### Spoken Role Hook (Added in Orca 52.beta)
+
+Override `on_spoken_role(role)` to change how Orca speaks an object's role.
+
+The hook receives a `SpokenRole` from `orca.extension` with these fields.
+
+- `obj` is the accessible object whose role Orca is presenting.
+- `role_id` is Orca's internal identifier for the role being presented.
+  This role can differ from the object's AT-SPI role. `role_id` can be
+  `None` when the application supplies the role description.
+- `text` is the complete text Orca would speak for the role.
+- `is_ancestor` indicates whether Orca is presenting ancestor context.
+- `mode` is the current `ActivePresentationMode`, or `None` if no mode is active.
+  The Region Changed Hook section lists the modes.
+
+For `role-heading-level`, the hook receives a `SpokenHeading` from
+`orca.extension`. This subclass of `SpokenRole` adds a `level` field
+with the numeric heading level.
+
+Return `None` to keep the current text, a string to replace it, or `""` to
+silence the entire role.
+
+Orca calls the hook in extension load order while generating speech, before
+`on_speech_output()`. Each extension receives the previous extension's
+replacement. Silencing the role stops further role hooks for that role.
+If a hook raises an exception or returns an invalid value, Orca keeps the
+current text and continues.
 
 ### Speech Output Hooks
 

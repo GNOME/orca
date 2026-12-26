@@ -602,7 +602,7 @@ class ValueZone(Zone):
 
         generator = script.get_speech_generator()
         with generator.flat_review_text():
-            rolename = generator.get_localized_role_name(self._obj)
+            rolename = generator.get_spoken_role(self._obj)
             if not rolename:
                 return ""
             value = generator.get_value(self._obj)
@@ -899,7 +899,7 @@ class Context:
                     if not AXUtilities.is_table_row(obj, role):
                         string = generator.get_name(obj, in_flat_review=True)
                     if role in self._TEXT_ENTRY_ROLES:
-                        role_name = generator.get_localized_role_name(obj, role=role)
+                        role_name = generator.get_spoken_role(obj, role=role)
                         string = string.strip()
                     elif not string:
                         role_name = generator.get_role_name(obj)
