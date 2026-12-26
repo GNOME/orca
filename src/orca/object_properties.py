@@ -136,7 +136,7 @@ ROLE_CODE_BLOCK = presentables.Role("role-code-block", C_("role", "code"))
 # This role refers to a container with a proposed change. This change can
 # include the insertion and/or deletion of content, and would typically be seen
 # in a collaborative editor, such as in Google Docs.
-ROLE_CONTENT_SUGGESTION = presentables.Role("role-content-suggestion", C_("role", "suggestion"))
+ROLE_CONTENT_SUGGESTION = presentables.Role("role-suggestion", C_("role", "suggestion"))
 
 # Translators: This string should be treated as a role describing an object.
 # Examples of roles include "checkbox", "radio button", "paragraph", and "link."
