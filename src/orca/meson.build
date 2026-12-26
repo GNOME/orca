@@ -180,6 +180,7 @@ lib_sources = [
   'preferences_grid_base.py',
   'preferences_window.py',
   'presentables.py',
+  'presentables_catalog.py',
   'presentation_manager.py',
   'profile_manager.py',
   'profile_manager_command_definitions.py',
