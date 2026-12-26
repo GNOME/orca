@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orca master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
-"POT-Creation-Date: 2026-12-22 05:14+0000\n"
-"PO-Revision-Date: 2026-12-25 21:38+0100\n"
+"POT-Creation-Date: 2026-12-26 10:23+0000\n"
+"PO-Revision-Date: 2026-12-26 19:03+0100\n"
 "Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: Slovenian GNOME Translation Team <gnome-si@googlegroups.com>\n"
 "Language: sl_SI\n"
@@ -10235,9 +10235,19 @@ msgstr "Preklicana odobritev za: %s"
 msgid "Extension not approved: %s"
 msgstr "Razširitev ni odobrena: %s"
 
+#. Translators: Users must approve an extension before Orca will load it.
+#. This message is presented if Orca cannot save the user's decision to grant
+#. or revoke that approval. On the command line, Orca prints the message with
+#. the extension's filename or package name substituted for %s. In Preferences,
+#. Orca presents it in speech and braille using the extension's display name.
+#: src/orca/messages.py:319
+#, python-format
+msgid "Could not save the approval status of \"%s\"."
+msgstr "Ni mogoče shraniti stanja odobritve za »%s«."
+
 #. Translators: This warning is presented after approving an extension that is
 #. currently disabled. The string substitution is the extension's class name.
-#: src/orca/messages.py:317
+#: src/orca/messages.py:324
 #, python-format
 msgid "Warning: %s is currently disabled and will not load until enabled."
 msgstr ""
@@ -10246,13 +10256,13 @@ msgstr ""
 
 #. Translators: This is the description of command line option '-s, --setup'
 #. that will place the user in Orca's GUI preferences window.
-#: src/orca/messages.py:322
+#: src/orca/messages.py:329
 msgid "Show the preferences window"
 msgstr "Pokaži okno z nastavitvami"
 
 #. Translators: This text is the description displayed when Orca is launched
 #. from the command line and the help text is displayed.
-#: src/orca/messages.py:326
+#: src/orca/messages.py:333
 msgid "Report bugs on https://gitlab.gnome.org/GNOME/orca/-/issues."
 msgstr ""
 "Poročila o hroščih se zbirajo na https://gitlab.gnome.org/GNOME/orca/-/"
@@ -10262,7 +10272,7 @@ msgstr ""
 #. the user having to switch to a clipboard manager. This message is spoken by Orca
 #. before speaking the text which is in the clipboard. The string substitution is
 #. for the clipboard contents.
-#: src/orca/messages.py:332
+#: src/orca/messages.py:339
 #, python-format
 msgid "Clipboard contains: %s"
 msgstr "Odložišče vsebuje: %s"
@@ -10273,7 +10283,7 @@ msgstr "Odložišče vsebuje: %s"
 #. document matches the clipboard contents, Orca will indicate that fact
 #. instead of presenting the full string which was just deleted. This message
 #. is the full/verbose indication.
-#: src/orca/messages.py:340
+#: src/orca/messages.py:347
 msgid "Cut selection to clipboard."
 msgstr "Izreži izbrano v odložišče."
 
@@ -10283,20 +10293,20 @@ msgstr "Izreži izbrano v odložišče."
 #. document matches the clipboard contents, Orca will indicate that fact
 #. instead of presenting the full string which was just deleted. This message
 #. is the brief indication.
-#: src/orca/messages.py:348
+#: src/orca/messages.py:355
 msgctxt "clipboard"
 msgid "cut"
 msgstr "izreži"
 
 #. Translators: This message is the detailed message presented when the contents
 #. of the clipboard have changed and match the current selection.
-#: src/orca/messages.py:352
+#: src/orca/messages.py:359
 msgid "Copied selection to clipboard."
 msgstr "Kopirana izbira v odložišče."
 
 #. Translators: This message is the brief message presented when the contents
 #. of the clipboard have changed and match the current selection.
-#: src/orca/messages.py:356
+#: src/orca/messages.py:363
 msgctxt "clipboard"
 msgid "copied"
 msgstr "kopirano"
@@ -10307,7 +10317,7 @@ msgstr "kopirano"
 #. document matches the clipboard contents, Orca will indicate that fact
 #. instead of presenting the full string which was just inserted. This message
 #. is the full/verbose indication.
-#: src/orca/messages.py:364
+#: src/orca/messages.py:371
 msgid "Pasted contents from clipboard."
 msgstr "Prilepljena vsebina iz odložišča."
 
@@ -10317,7 +10327,7 @@ msgstr "Prilepljena vsebina iz odložišča."
 #. document matches the clipboard contents, Orca will indicate that fact
 #. instead of presenting the full string which was just inserted. This message
 #. is the brief indication.
-#: src/orca/messages.py:372
+#: src/orca/messages.py:379
 msgctxt "clipboard"
 msgid "pasted"
 msgstr "prilepljeno"
@@ -10327,7 +10337,7 @@ msgstr "prilepljeno"
 #. to have this typing status announced by Orca; others find that announcement
 #. unpleasant. Therefore, it is a setting in Orca. This string to be translated
 #. is presented when the value of the setting is toggled.
-#: src/orca/messages.py:379
+#: src/orca/messages.py:386
 msgid "Do not announce when your buddies are typing."
 msgstr "Ne oznani, kadar prijatelji tipkajo sporočilo."
 
@@ -10336,7 +10346,7 @@ msgstr "Ne oznani, kadar prijatelji tipkajo sporočilo."
 #. to have this typing status announced by Orca; others find that announcement
 #. unpleasant. Therefore, it is a setting in Orca. This string to be translated
 #. is presented when the value of the setting is toggled.
-#: src/orca/messages.py:386
+#: src/orca/messages.py:393
 msgid "announce when your buddies are typing."
 msgstr "oznani, kadar prijatelji tipkajo sporočilo"
 
@@ -10346,7 +10356,7 @@ msgstr "oznani, kadar prijatelji tipkajo sporočilo"
 #. a given message came from just from hearing/reading it. This string to be
 #. translated is presented to the user to clarify where an incoming message
 #. came from. The name of the chat room is the string substitution.
-#: src/orca/messages.py:394
+#: src/orca/messages.py:401
 #, python-format
 msgid "Message from chat room %s"
 msgstr "Sporočilo klepetalnice %s"
@@ -10355,7 +10365,7 @@ msgstr "Sporočilo klepetalnice %s"
 #. conversation has been added to the existing conversations. The "tab" here
 #. refers to the tab which contains the label for a GtkNotebook page. The
 #. label on the tab is the string substitution.
-#: src/orca/messages.py:400
+#: src/orca/messages.py:407
 #, python-format
 msgid "New chat tab %s"
 msgstr "Nov zavihek klepeta %s"
@@ -10367,7 +10377,7 @@ msgstr "Nov zavihek klepeta %s"
 #. has an option to present the name of the room first ("#a11y <joanie> hello!"
 #. instead of "<joanie> hello!"). This string to be translated is presented when
 #. the value of the setting is toggled.
-#: src/orca/messages.py:409
+#: src/orca/messages.py:416
 msgid "Do not speak chat room name."
 msgstr "Ne izgovori imena klepetalnice."
 
@@ -10378,7 +10388,7 @@ msgstr "Ne izgovori imena klepetalnice."
 #. has an option to present the name of the room first ("#a11y <joanie> hello!"
 #. instead of "<joanie> hello!"). This string to be translated is presented when
 #. the value of the setting is toggled.
-#: src/orca/messages.py:418
+#: src/orca/messages.py:425
 msgid "speak chat room name."
 msgstr "izgovori ime klepetalnice."
 
@@ -10388,7 +10398,7 @@ msgstr "izgovori ime klepetalnice."
 #. from). Other users prefer to have specific room history (e.g. the last ten
 #. messages from #a11y). Therefore, this is a setting in Orca. This string to be
 #. translated is presented when the value of the setting is toggled.
-#: src/orca/messages.py:426
+#: src/orca/messages.py:433
 msgid "Do not provide chat room specific message histories."
 msgstr "Ne omogoči podpore zgodovini določenih sporočil v klepetalnicah."
 
@@ -10398,34 +10408,34 @@ msgstr "Ne omogoči podpore zgodovini določenih sporočil v klepetalnicah."
 #. from). Other users prefer to have specific room history (e.g. the last ten
 #. messages from #a11y). Therefore, this is a setting in Orca. This string to be
 #. translated is presented when the value of the setting is toggled.
-#: src/orca/messages.py:434
+#: src/orca/messages.py:441
 msgid "Provide chat room specific message histories."
 msgstr "Omogoči podporo zgodovini določenih sporočil v klepetalnicah."
 
 #. Translators: This is presented when the user has navigated to the top of the
 #. chat message history.
-#: src/orca/messages.py:438
+#: src/orca/messages.py:445
 msgctxt "chat"
 msgid "Top"
 msgstr "Na vrhu"
 
 #. Translators: This is presented when the user has navigated to the bottom of the
 #. chat message history.
-#: src/orca/messages.py:442
+#: src/orca/messages.py:449
 msgctxt "chat"
 msgid "Bottom"
 msgstr "Na dnu"
 
 #. Translators: This is presented when the user tries to navigate the chat message
 #. history but there are no messages.
-#: src/orca/messages.py:446
+#: src/orca/messages.py:453
 msgid "No chat messages"
 msgstr "Brez sporočil v klepetu"
 
 #. Translators: This phrase is spoken to inform the user that what is about to
 #. be said is code or preformatted text, such as content inside an HTML 'pre'
 #. or 'code' element.
-#: src/orca/messages.py:451
+#: src/orca/messages.py:458
 msgctxt "content"
 msgid "code start"
 msgstr "začetek kode"
@@ -10433,7 +10443,7 @@ msgstr "začetek kode"
 #. Translators: This phrase is spoken to inform the user that they have reached
 #. the end of code or preformatted text, such as content inside an HTML 'pre'
 #. or 'code' element.
-#: src/orca/messages.py:456
+#: src/orca/messages.py:463
 msgctxt "content"
 msgid "code end"
 msgstr "konec kode"
@@ -10441,7 +10451,7 @@ msgstr "konec kode"
 #. Translators: This phrase is spoken to inform the user that what is about to
 #. be said is content marked for deletion in a document, such as content which
 #. is inside an HTML 'del' element, or the removed code in a diff.
-#: src/orca/messages.py:461
+#: src/orca/messages.py:468
 msgctxt "content"
 msgid "deletion start"
 msgstr "začetek brisanja"
@@ -10449,7 +10459,7 @@ msgstr "začetek brisanja"
 #. Translators: This phrase is spoken to inform the user that they have reached
 #. the end of content marked for deletion in a document, such as content which
 #. is inside an HTML 'del' element, or the removed code in a diff.
-#: src/orca/messages.py:466
+#: src/orca/messages.py:473
 msgctxt "content"
 msgid "deletion end"
 msgstr "konec brisanja"
@@ -10457,7 +10467,7 @@ msgstr "konec brisanja"
 #. Translators: This phrase is spoken to inform the user that what is about to
 #. be said is content marked for insertion in a document, such as content which
 #. is inside an HTML 'ins' element, or the added code in a diff.
-#: src/orca/messages.py:471
+#: src/orca/messages.py:478
 msgctxt "content"
 msgid "insertion start"
 msgstr "začetek vstavljanja"
@@ -10465,7 +10475,7 @@ msgstr "začetek vstavljanja"
 #. Translators: This phrase is spoken to inform the user that they have reached
 #. the end of content marked for deletion in a document, such as content which
 #. is inside an HTML 'ins' element, or the added code in a diff.
-#: src/orca/messages.py:476
+#: src/orca/messages.py:483
 msgctxt "content"
 msgid "insertion end"
 msgstr "konec vstavljanja"
@@ -10473,7 +10483,7 @@ msgstr "konec vstavljanja"
 #. Translators: This phrase is spoken to inform the user that what is about to
 #. be said is content marked/highlighted in a document, such as content which
 #. is inside an HTML 'mark' element.
-#: src/orca/messages.py:481
+#: src/orca/messages.py:488
 msgctxt "content"
 msgid "highlight start"
 msgstr "začetek poudarjanja"
@@ -10481,7 +10491,7 @@ msgstr "začetek poudarjanja"
 #. Translators: This phrase is spoken to inform the user that they have reached
 #. the end of content marked/highlighted in a document, such as content which
 #. is inside an HTML 'mark' element.
-#: src/orca/messages.py:486
+#: src/orca/messages.py:493
 msgctxt "content"
 msgid "highlight end"
 msgstr "konec poudarjanja"
@@ -10489,7 +10499,7 @@ msgstr "konec poudarjanja"
 #. Translators: This phrase is spoken to inform the user that what is about to
 #. be said is content marked/highlighted in a document, such as content which
 #. is inside an HTML 'mark' element or which has the CSS custom highlight applied.
-#: src/orca/messages.py:491
+#: src/orca/messages.py:498
 msgctxt "content"
 msgid "highlighted"
 msgstr "poudarjeno"
@@ -10499,7 +10509,7 @@ msgstr "poudarjeno"
 #. proposed change. This change can include the insertion and/or deletion
 #. of content, and would typically be seen in a collaborative editor, such as
 #. in Google Docs.
-#: src/orca/messages.py:498
+#: src/orca/messages.py:505
 msgctxt "content"
 msgid "suggestion end"
 msgstr "konec predloga"
@@ -10508,63 +10518,63 @@ msgstr "konec predloga"
 #. or end of a container. Examples of containers include tables, lists, and
 #. blockquotes. If the user attempts to use this command in an object which is
 #. not a container, this message will be presented.
-#: src/orca/messages.py:504
+#: src/orca/messages.py:511
 msgid "Not in a container."
 msgstr "Ni v predmetu."
 
 #. Translators: This message is presented when the user selects all of the items
 #. in a container that supports selection, such as a GUI table or a list of icons.
-#: src/orca/messages.py:508
+#: src/orca/messages.py:515
 msgid "all items selected"
 msgstr "izbrani so vsi predmeti"
 
 #. Translators: This message is presented when the user is in a date picker and
 #. navigates to the item which reflects the current date.
-#: src/orca/messages.py:512
+#: src/orca/messages.py:519
 msgid "Current date"
 msgstr "Trenutni datum"
 
 #. Translators: This message is presented wwhen the user is in a time picker/schedule
 #. and navigates to the item which reflects the current time.
-#: src/orca/messages.py:516
+#: src/orca/messages.py:523
 msgid "Current time"
 msgstr "Trenutni čas"
 
 #. Translators: This message is presented when the user is in a map or flow chart and
 #. navigates to the item which reflects the current location.
-#: src/orca/messages.py:520
+#: src/orca/messages.py:527
 msgid "Current location"
 msgstr "Trenutno mesto"
 
 #. Translators: This message is presented when the user is in a table of contents or
 #. other set of pagination links and navigates to the item which reflects the current
 #. page.
-#: src/orca/messages.py:525
+#: src/orca/messages.py:532
 msgid "Current page"
 msgstr "Trenutna stran"
 
 #. Translators: This message is presented when the user is in a wizard or other
 #. step-based interface and navigates to the item which reflects the current step.
-#: src/orca/messages.py:529
+#: src/orca/messages.py:536
 msgid "Current step"
 msgstr "Trenutni korak"
 
 #. Translators: This message is presented when the user is in a list of generic or
 #. unspecified items and navigates to the link/object which reflects the current item.
-#: src/orca/messages.py:533
+#: src/orca/messages.py:540
 msgid "Current item"
 msgstr "Trenutni predmet"
 
 #. Translators: Orca has a command to report CPU and memory usage. This message
 #. is presented to the user when they use this command but Orca was unable to
 #. retrieve this information.
-#: src/orca/messages.py:538
+#: src/orca/messages.py:545
 msgid "CPU and memory usage unknown"
 msgstr "Uporaba CPE in pomnilnika ni znana"
 
 #. Translators: Orca has a command to report CPU and memory usage levels. This
 #. message presents the levels to the user.
-#: src/orca/messages.py:542
+#: src/orca/messages.py:549
 #, python-format
 msgid "CPU: %d%%. Memory: %d%%"
 msgstr "CPE: %d%%. Pomnilnik: %d%%"
@@ -10573,21 +10583,21 @@ msgstr "CPE: %d%%. Pomnilnik: %d%%"
 #. the AT-SPI cache in case there is stale information due to an application
 #. bug. This message is presented when the user tried to clear the cache but
 #. an error occurred.
-#: src/orca/messages.py:548
+#: src/orca/messages.py:555
 msgid "Clearing cache failed."
 msgstr "Brisanje predpomnilnika ni uspelo."
 
 #. Translators: Orca has a command for advanced users and developers to clear
 #. the AT-SPI cache in case there is stale information due to an application
 #. bug. This message is presented when the user performs the command.
-#: src/orca/messages.py:553
+#: src/orca/messages.py:560
 msgid "Clearing cache."
 msgstr "Brisanje predpomnilnika."
 
 #. Translators: The "default" button in a dialog box is the button that gets
 #. activated when Enter is pressed anywhere within that dialog box. The string
 #. substitution is the name of the button (e.g. "OK" or "Close").
-#: src/orca/messages.py:558
+#: src/orca/messages.py:565
 #, python-format
 msgid "Default button is %s"
 msgstr "Privzeti gumb je %s"
@@ -10598,7 +10608,7 @@ msgstr "Privzeti gumb je %s"
 #. grayed out / cannot be activated. The string substitution is the name of
 #. the button (e.g. "OK" or "Close"). When translating "Grayed," please use
 #. the same word used for the string in object_properties.py.
-#: src/orca/messages.py:566
+#: src/orca/messages.py:573
 #, python-format
 msgid "Default button is %s. Grayed"
 msgstr "Privzeti gumb je %s. Posiven"
@@ -10607,14 +10617,14 @@ msgstr "Privzeti gumb je %s. Posiven"
 #. activated when Enter is pressed anywhere within that dialog box. Orca has
 #. a command to present the default button. This is the message Orca will
 #. present if it could not find the default button.
-#: src/orca/messages.py:572
+#: src/orca/messages.py:579
 msgid "Default button not found"
 msgstr "Privzetega gumba ni mogoče najti"
 
 #. Translators: this message is presented when the user tries to perform a command
 #. specific to dialog boxes, such as presenting the default button, but is not in
 #. a dialog.
-#: src/orca/messages.py:577
+#: src/orca/messages.py:584
 msgid "Not in a dialog"
 msgstr "Ni v pogovornem oknu"
 
@@ -10622,7 +10632,7 @@ msgstr "Ni v pogovornem oknu"
 #. document, Orca will speak information about what they have selected or
 #. unselected. This message is presented when the user selects the entire
 #. document by pressing Ctrl+A.
-#: src/orca/messages.py:583
+#: src/orca/messages.py:590
 msgid "entire document selected"
 msgstr "izbran celoten dokument"
 
@@ -10631,14 +10641,14 @@ msgstr "izbran celoten dokument"
 #. unselected. This message is presented when the entire document had been
 #. selected but the user presses a key (e.g. an arrow key) causing the
 #. selection to be completely removed.
-#: src/orca/messages.py:590
+#: src/orca/messages.py:597
 msgid "entire document unselected"
 msgstr "izbor celotnega dokumenta je preklican"
 
 #. Translators: Orca allows you to dynamically define which row of a spreadsheet
 #. or table should be treated as containing column headers. This message is
 #. presented when the user sets the row to a particular row number.
-#: src/orca/messages.py:595
+#: src/orca/messages.py:602
 #, python-format
 msgid "Dynamic column header set for row %d"
 msgstr "Dejavna glava stolpcev določena v vrstici %d"
@@ -10647,7 +10657,7 @@ msgstr "Dejavna glava stolpcev določena v vrstici %d"
 #. or table should be treated as containing column headers. This message is
 #. presented when the user unsets the row so it is no longer treated as if it
 #. contained column headers.
-#: src/orca/messages.py:601
+#: src/orca/messages.py:608
 msgid "Dynamic column header cleared."
 msgstr "Glava stolpca je počiščena."
 
@@ -10655,7 +10665,7 @@ msgstr "Glava stolpca je počiščena."
 #. spreadsheet or table should be treated as containing column headers. This
 #. message is presented when the user sets the column to a particular column
 #. number.
-#: src/orca/messages.py:607
+#: src/orca/messages.py:614
 #, python-format
 msgid "Dynamic row header set for column %s"
 msgstr "Dinamično določena glave vrstice za stolpec %s"
@@ -10664,24 +10674,24 @@ msgstr "Dinamično določena glave vrstice za stolpec %s"
 #. spreadsheet or table should be treated as containing column headers. This
 #. message is presented when the user unsets the column so it is no longer
 #. treated as if it contained row headers.
-#: src/orca/messages.py:613
+#: src/orca/messages.py:620
 msgid "Dynamic row header cleared."
 msgstr "Počiščena je dinamična določitev glave vrstice"
 
 #. Translators: this is used to announce that the current input line in a
 #. spreadsheet is blank/empty.
-#: src/orca/messages.py:617
+#: src/orca/messages.py:624
 msgid "empty"
 msgstr "prazno"
 
 #. Translators: This is the size of a file in kilobytes
-#: src/orca/messages.py:620
+#: src/orca/messages.py:627
 #, python-format
 msgid "%.2f kilobytes"
 msgstr "%.2f kilobajtov"
 
 #. Translators: This is the size of a file in megabytes
-#: src/orca/messages.py:623
+#: src/orca/messages.py:630
 #, python-format
 msgid "%.2f megabytes"
 msgstr "%.2f megabajtov"
@@ -10692,7 +10702,7 @@ msgstr "%.2f megabajtov"
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know that he/she successfully appended the contents under
 #. flat review onto the existing contents of the clipboard.
-#: src/orca/messages.py:631
+#: src/orca/messages.py:638
 msgid "Appended contents to clipboard."
 msgstr "Pripni vsebino v odložišče."
 
@@ -10702,7 +10712,7 @@ msgstr "Pripni vsebino v odložišče."
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know that he/she successfully copied the contents under flat
 #. review to the clipboard.
-#: src/orca/messages.py:639
+#: src/orca/messages.py:646
 msgid "Copied contents to clipboard."
 msgstr "Vsebina je kopirana v odložišče."
 
@@ -10712,7 +10722,7 @@ msgstr "Vsebina je kopirana v odložišče."
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know that he/she attempted to use a flat review command when
 #. not using flat review.
-#: src/orca/messages.py:647
+#: src/orca/messages.py:654
 msgid "Not using flat review."
 msgstr "Način vrstičnega pregleda ni v uporabi."
 
@@ -10721,7 +10731,7 @@ msgstr "Način vrstičnega pregleda ni v uporabi."
 #. the text from all objects in a window (e.g., buttons, labels, etc.) as a
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know he/she just entered flat review.
-#: src/orca/messages.py:654
+#: src/orca/messages.py:661
 msgid "Entering flat review."
 msgstr "Omogočen je način vrstičnega pregleda."
 
@@ -10730,7 +10740,7 @@ msgstr "Omogočen je način vrstičnega pregleda."
 #. the text from all objects in a window (e.g., buttons, labels, etc.) as a
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know he/she just entered flat review.
-#: src/orca/messages.py:661
+#: src/orca/messages.py:668
 msgid "Leaving flat review."
 msgstr "Izstop iz načina vrstičnega pregleda."
 
@@ -10740,7 +10750,7 @@ msgstr "Izstop iz načina vrstičnega pregleda."
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know that flat review is being restricted to the current
 #. object of interest.
-#: src/orca/messages.py:669
+#: src/orca/messages.py:676
 msgid "Flat review restricted to the current object"
 msgstr "Vrstični pregled je omejen na trenutni predmet"
 
@@ -10750,7 +10760,7 @@ msgstr "Vrstični pregled je omejen na trenutni predmet"
 #. sequence of words in a sequence of lines.  This message is presented when
 #. the user asks Orca to move focus to the flat review location but neither the
 #. focus nor the caret could be moved there.
-#: src/orca/messages.py:677
+#: src/orca/messages.py:684
 msgid "Location unchanged"
 msgstr "Mesto je nespremenjeno"
 
@@ -10760,37 +10770,37 @@ msgstr "Mesto je nespremenjeno"
 #. sequence of words in a sequence of lines.  This message is presented to
 #. let the user know that flat review is unrestricted,
 #. that is, the entire window can be explored.
-#: src/orca/messages.py:685
+#: src/orca/messages.py:692
 msgid "Flat review unrestricted"
 msgstr "Vrstični pregled brez omejitev"
 
 #. Translators: this means a particular cell in a spreadsheet has a formula
 #. (e.g., "=sum(a1:d1)")
-#: src/orca/messages.py:689
+#: src/orca/messages.py:696
 msgid "has formula"
 msgstr "s formulo"
 
 #. Translators: this message will be presented to indicate the focused object
 #. will cause a dialog to appear if activated.
-#: src/orca/messages.py:693
+#: src/orca/messages.py:700
 msgid "opens dialog"
 msgstr "odpre pogovorno okno"
 
 #. Translators: this message will be presented to indicate the focused object
 #. will cause a grid to appear if activated. A grid is an interactive table.
-#: src/orca/messages.py:697
+#: src/orca/messages.py:704
 msgid "opens grid"
 msgstr "odpre razpredelnico"
 
 #. Translators: this message will be presented to indicate the focused object
 #. will cause a listbox to appear if activated.
-#: src/orca/messages.py:701
+#: src/orca/messages.py:708
 msgid "opens listbox"
 msgstr "odpre seznam strani"
 
 #. Translators: this message will be presented to indicate the focused object
 #. will cause a menu to appear if activated.
-#: src/orca/messages.py:705
+#: src/orca/messages.py:712
 msgid "opens menu"
 msgstr "odpre meni"
 
@@ -10798,13 +10808,13 @@ msgstr "odpre meni"
 #. will cause a tree to appear if activated. A tree is a list with sub-levels
 #. which can be expanded or collapsed, similar to the list of folders in an
 #. email client.
-#: src/orca/messages.py:711
+#: src/orca/messages.py:718
 msgid "opens tree"
 msgstr "odpre drevesno strukturo"
 
 #. Translators: this message will be presented to indicate the focused object
 #. will cause a popup to appear if activated.
-#: src/orca/messages.py:715
+#: src/orca/messages.py:722
 msgid "opens popup"
 msgstr "odpre pojavno okno"
 
@@ -10813,7 +10823,7 @@ msgstr "odpre pojavno okno"
 #. been divided into regions. Each region can be clicked on and has an associated
 #. link. Please see http://en.wikipedia.org/wiki/Imagemap for more information
 #. and examples.
-#: src/orca/messages.py:722
+#: src/orca/messages.py:729
 msgid "image map link"
 msgstr "povezava načrta slike"
 
@@ -10821,7 +10831,7 @@ msgstr "povezava načrta slike"
 #. that the key combination (e.g., Ctrl+Alt+f) they just entered has already been
 #. bound to another command and is thus unavailable. The string substituted in is
 #. the name of the command which already has the binding.
-#: src/orca/messages.py:728
+#: src/orca/messages.py:735
 #, python-format
 msgid "The key entered is already bound to %s"
 msgstr "Vnesena tipka je že določena za %s"
@@ -10830,14 +10840,14 @@ msgstr "Vnesena tipka je že določena za %s"
 #. that the key combination they just entered cannot be used for the command
 #. being edited because it includes the Orca modifier. Some commands, such as the
 #. one which leaves sleep mode, must work while the Orca modifier is not available.
-#: src/orca/messages.py:734
+#: src/orca/messages.py:741
 msgid "This command cannot be bound to a key using the Orca modifier"
 msgstr "Ta ukaz ne more biti povezan s tipko z uporabo spremenilne tipke Orke"
 
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. that Orca has recorded a new key combination (e.g. Alt+Ctrl+g) as a result of
 #. their input. The string substituted in is the new key combination.
-#: src/orca/messages.py:739
+#: src/orca/messages.py:746
 #, python-format
 msgid "Key captured: %s. Press enter to confirm."
 msgstr "Zajeta tipka: %s. Za potrditev pritisnite tipko vnosa."
@@ -10845,7 +10855,7 @@ msgstr "Zajeta tipka: %s. Za potrditev pritisnite tipko vnosa."
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. that Orca has assigned a new key combination (e.g. Alt+Ctrl+g) as a result of
 #. their input. The string substituted in is the new key combination.
-#: src/orca/messages.py:744
+#: src/orca/messages.py:751
 #, python-format
 msgid "The new key is: %s"
 msgstr "Nov ključ je: %s"
@@ -10853,21 +10863,21 @@ msgstr "Nov ključ je: %s"
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. Orca is about to delete an existing key combination (e.g. Alt+Ctrl+g) as a
 #. result of their input.
-#: src/orca/messages.py:749
+#: src/orca/messages.py:756
 msgid "Key binding deleted. Press enter to confirm."
 msgstr "Tipkovna bližnjica je izbrisana. Za potrditev pritisnite tipko enter."
 
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. Orca has deleted an existing key combination (e.g. Alt+Ctrl+g) as a result of
 #. their input.
-#: src/orca/messages.py:754
+#: src/orca/messages.py:761
 msgid "The keybinding has been removed."
 msgstr "Tipkovna bližnjica je odstranjena."
 
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. that a pronunciation dictionary entry has been deleted. The string substituted
 #. in is the word that was deleted.
-#: src/orca/messages.py:759
+#: src/orca/messages.py:766
 #, python-format
 msgid "%s deleted"
 msgstr "%s izbrisano"
@@ -10875,7 +10885,7 @@ msgstr "%s izbrisano"
 #. Translators: This is a spoken and/or brailled message asking the user to press
 #. a new key combination (e.g., Alt+Ctrl+g) to create a new key binding for an
 #. Orca command.
-#: src/orca/messages.py:764
+#: src/orca/messages.py:771
 msgid "enter new key"
 msgstr "vnos novega ključa"
 
@@ -10891,7 +10901,7 @@ msgstr "vnos novega ključa"
 #. echo and can cycle through the various levels quickly via a command. The
 #. following string is a brief message which will be presented to the user who
 #. is cycling amongst the various echo options.
-#: src/orca/messages.py:778
+#: src/orca/messages.py:785
 msgctxt "key echo"
 msgid "key"
 msgstr "ključ"
@@ -10906,7 +10916,7 @@ msgstr "ključ"
 #. is pressed.
 #. A user can choose to have no echo, one type of echo, or multiple types of
 #. echo and can cycle through the various levels quickly via a command.
-#: src/orca/messages.py:790
+#: src/orca/messages.py:797
 msgid "Echo set to key."
 msgstr "Odmev vnosa določen na znak."
 
@@ -10922,7 +10932,7 @@ msgstr "Odmev vnosa določen na znak."
 #. echo and can cycle through the various levels quickly via a command. The
 #. following string is a brief message which will be presented to the user who
 #. is cycling amongst the various echo options.
-#: src/orca/messages.py:804
+#: src/orca/messages.py:811
 msgctxt "key echo"
 msgid "None"
 msgstr "Brez"
@@ -10937,7 +10947,7 @@ msgstr "Brez"
 #. is pressed.
 #. A user can choose to have no echo, one type of echo, or multiple types of
 #. echo and can cycle through the various levels quickly via a command.
-#: src/orca/messages.py:816
+#: src/orca/messages.py:823
 msgid "Echo set to None."
 msgstr "Odmev vnosa ni določen."
 
@@ -10953,7 +10963,7 @@ msgstr "Odmev vnosa ni določen."
 #. echo and can cycle through the various levels quickly via a command. The
 #. following string is a brief message which will be presented to the user who
 #. is cycling amongst the various echo options.
-#: src/orca/messages.py:830
+#: src/orca/messages.py:837
 msgctxt "key echo"
 msgid "key and word"
 msgstr "ključ in beseda"
@@ -10968,7 +10978,7 @@ msgstr "ključ in beseda"
 #. is pressed.
 #. A user can choose to have no echo, one type of echo, or multiple types of
 #. echo and can cycle through the various levels quickly via a command.
-#: src/orca/messages.py:842
+#: src/orca/messages.py:849
 msgid "Echo set to key and word."
 msgstr "Odmev vnosa določen na znak in besedo."
 
@@ -10984,7 +10994,7 @@ msgstr "Odmev vnosa določen na znak in besedo."
 #. echo and can cycle through the various levels quickly via a command. The
 #. following string is a brief message which will be presented to the user who
 #. is cycling amongst the various echo options.
-#: src/orca/messages.py:856
+#: src/orca/messages.py:863
 msgctxt "key echo"
 msgid "sentence"
 msgstr "stavek"
@@ -10999,7 +11009,7 @@ msgstr "stavek"
 #. is pressed.
 #. A user can choose to have no echo, one type of echo, or multiple types of
 #. echo and can cycle through the various levels quickly via a command.
-#: src/orca/messages.py:868
+#: src/orca/messages.py:875
 msgid "Echo set to sentence."
 msgstr "Odmev vnosa določen na stavek."
 
@@ -11015,7 +11025,7 @@ msgstr "Odmev vnosa določen na stavek."
 #. echo and can cycle through the various levels quickly via a command. The
 #. following string is a brief message which will be presented to the user who
 #. is cycling amongst the various echo options.
-#: src/orca/messages.py:882
+#: src/orca/messages.py:889
 msgctxt "key echo"
 msgid "word"
 msgstr "beseda"
@@ -11030,7 +11040,7 @@ msgstr "beseda"
 #. is pressed.
 #. A user can choose to have no echo, one type of echo, or multiple types of
 #. echo and can cycle through the various levels quickly via a command.
-#: src/orca/messages.py:894
+#: src/orca/messages.py:901
 msgid "Echo set to word."
 msgstr "Odmev vnosa določen na besedo."
 
@@ -11046,7 +11056,7 @@ msgstr "Odmev vnosa določen na besedo."
 #. echo and can cycle through the various levels quickly via a command. The
 #. following string is a brief message which will be presented to the user who
 #. is cycling amongst the various echo options.
-#: src/orca/messages.py:908
+#: src/orca/messages.py:915
 msgctxt "key echo"
 msgid "word and sentence"
 msgstr "beseda in stavek"
@@ -11061,32 +11071,32 @@ msgstr "beseda in stavek"
 #. is pressed.
 #. A user can choose to have no echo, one type of echo, or multiple types of
 #. echo and can cycle through the various levels quickly via a command.
-#: src/orca/messages.py:920
+#: src/orca/messages.py:927
 msgid "Echo set to word and sentence."
 msgstr "Odmev vnosa določen na besedo in stavek."
 
 #. Translators: This brief message indicates that indentation will not be
 #. spoken.
-#: src/orca/messages.py:924
+#: src/orca/messages.py:931
 msgctxt "indentation"
 msgid "Disabled"
 msgstr "Onemogočeno"
 
 #. Translators: This detailed message indicates that indentation will not be
 #. spoken.
-#: src/orca/messages.py:928
+#: src/orca/messages.py:935
 msgid "Spoken indentation disabled."
 msgstr "Izgovorjava zamikanja je onemogočena."
 
 #. Translators: This brief message indicates that indentation will be spoken.
-#: src/orca/messages.py:931
+#: src/orca/messages.py:938
 msgctxt "indentation"
 msgid "Enabled"
 msgstr "Omogočeno"
 
 #. Translators: This detailed message indicates that indentation will be
 #. spoken.
-#: src/orca/messages.py:935
+#: src/orca/messages.py:942
 msgid "Spoken indentation enabled."
 msgstr "Izgovorjava zamikanja je omogočena."
 
@@ -11096,7 +11106,7 @@ msgstr "Izgovorjava zamikanja je omogočena."
 #. goes away as a consequence of the user fixing the error, Orca will present
 #. this string. When translating this string please use language similar to
 #. that used for `C_("error", "invalid entry")` in object_properties.py.
-#: src/orca/messages.py:943
+#: src/orca/messages.py:950
 msgctxt "error"
 msgid "Entry valid."
 msgstr "Vnos je veljaven."
@@ -11107,7 +11117,7 @@ msgstr "Vnos je veljaven."
 #. combination, or they might just be to echo the name of the key if Orca doesn't
 #. have a handler. This message is what is presented on the braille display when
 #. entering Learn Mode.
-#: src/orca/messages.py:951
+#: src/orca/messages.py:958
 msgid "Learn mode.  Press escape to exit."
 msgstr "Učni način. Za izhod pritisnite tipko Esc."
 
@@ -11117,7 +11127,7 @@ msgstr "Učni način. Za izhod pritisnite tipko Esc."
 #. combination, or they might just be to echo the name of the key if Orca doesn't
 #. have a handler. This message is what is spoken to the user when entering Learn
 #. Mode.
-#: src/orca/messages.py:960
+#: src/orca/messages.py:967
 msgid ""
 "Entering learn mode.  Press any key to hear its function.  To view the "
 "screen reader's documentation, press F1. To get a list of the screen "
@@ -11130,20 +11140,20 @@ msgstr ""
 
 #. Translators: This message is presented when a user is navigating within
 #. an article and then navigates out of it.
-#: src/orca/messages.py:968
+#: src/orca/messages.py:975
 msgctxt "role"
 msgid "leaving article."
 msgstr "zapušča članek."
 
 #. Translators: This message is presented when a user is navigating within a
 #. blockquote and then navigates out of it.
-#: src/orca/messages.py:972
+#: src/orca/messages.py:979
 msgid "leaving blockquote."
 msgstr "zapušča navedek."
 
 #. Translators: This message is presented when a user is navigating within
 #. a code block and then navigates out of it.
-#: src/orca/messages.py:976
+#: src/orca/messages.py:983
 msgctxt "role"
 msgid "leaving code."
 msgstr "zapušča kodo."
@@ -11157,14 +11167,14 @@ msgstr "zapušča kodo."
 #. This message is presented when a user just navigated out of a container holding
 #. detailed information about another object.
 #. See https://w3c.github.io/aria/#aria-details
-#: src/orca/messages.py:987
+#: src/orca/messages.py:994
 msgid "leaving details."
 msgstr "zapušča podrobnosti."
 
 #. Translators: This message is presented when a user is navigating within a
 #. document (e.g. an embedded PDF viewer or the rendered preview of a document)
 #. and then navigates out of it into the surrounding page.
-#: src/orca/messages.py:992
+#: src/orca/messages.py:999
 msgid "leaving document."
 msgstr "zapušča dokument."
 
@@ -11172,7 +11182,7 @@ msgstr "zapušča dokument."
 #. an object and then navigates out of it. The word or phrase that follows
 #. "leaving" should be consistent with the translation provided for the
 #. corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:998
+#: src/orca/messages.py:1005
 msgctxt "role"
 msgid "leaving feed."
 msgstr "zapušča vir."
@@ -11181,21 +11191,21 @@ msgstr "zapušča vir."
 #. an object and then navigates out of it. The word or phrase that follows
 #. "leaving" should be consistent with the translation provided for the
 #. corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1004
+#: src/orca/messages.py:1011
 msgctxt "role"
 msgid "leaving figure."
 msgstr "zapušča sliko."
 
 #. Translators: This message is presented when a user is navigating within a
 #. form and then navigates out of it.
-#: src/orca/messages.py:1008
+#: src/orca/messages.py:1015
 msgid "leaving form."
 msgstr "zapušča obrazec."
 
 #. Translators: This message is presented when a user is navigating within a
 #. panel and then navigates out of it. A grouping is a container of related
 #. widgets.
-#: src/orca/messages.py:1013
+#: src/orca/messages.py:1020
 msgid "leaving grouping."
 msgstr "zapušča skupek."
 
@@ -11203,7 +11213,7 @@ msgstr "zapušča skupek."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1019
+#: src/orca/messages.py:1026
 msgctxt "role"
 msgid "leaving banner."
 msgstr "zapušča pasico."
@@ -11212,7 +11222,7 @@ msgstr "zapušča pasico."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1025
+#: src/orca/messages.py:1032
 msgctxt "role"
 msgid "leaving complementary content."
 msgstr "zapušča dodatno vsebino."
@@ -11221,7 +11231,7 @@ msgstr "zapušča dodatno vsebino."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1031
+#: src/orca/messages.py:1038
 msgctxt "role"
 msgid "leaving information."
 msgstr "zapušča podrobnosti."
@@ -11230,7 +11240,7 @@ msgstr "zapušča podrobnosti."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1037
+#: src/orca/messages.py:1044
 msgctxt "role"
 msgid "leaving main content."
 msgstr "zapušča glavno vsebino."
@@ -11239,7 +11249,7 @@ msgstr "zapušča glavno vsebino."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1043
+#: src/orca/messages.py:1050
 msgctxt "role"
 msgid "leaving navigation."
 msgstr "zapušča krmarjenje."
@@ -11248,7 +11258,7 @@ msgstr "zapušča krmarjenje."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1049
+#: src/orca/messages.py:1056
 msgctxt "role"
 msgid "leaving region."
 msgstr "zapušča območje."
@@ -11257,33 +11267,33 @@ msgstr "zapušča območje."
 #. a type of landmark and then navigates out of it. The word or phrase that
 #. follows "leaving" should be consistent with the translation provided for
 #. the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1055
+#: src/orca/messages.py:1062
 msgctxt "role"
 msgid "leaving search."
 msgstr "zapušča iskanje."
 
 #. Translators: This message is presented when a user is navigating within a
 #. list and then navigates out of it.
-#: src/orca/messages.py:1059
+#: src/orca/messages.py:1066
 msgid "leaving list."
 msgstr "zapušča seznam."
 
 #. Translators: This message is presented when a user is navigating within a
 #. panel and then navigates out of it. A panel is a generic container of
 #. objects, such as a group of related form fields.
-#: src/orca/messages.py:1064
+#: src/orca/messages.py:1071
 msgid "leaving panel."
 msgstr "zapušča podokno."
 
 #. Translators: This message is presented when a user is navigating within a
 #. table and then navigates out of it.
-#: src/orca/messages.py:1068
+#: src/orca/messages.py:1075
 msgid "leaving table."
 msgstr "zapušča razpredelnico."
 
 #. Translators: This message is presented when a user is navigating within a
 #. tooltip in a web application and then navigates out of it.
-#: src/orca/messages.py:1072
+#: src/orca/messages.py:1079
 msgid "leaving tooltip."
 msgstr "zapušča orodni namig."
 
@@ -11291,7 +11301,7 @@ msgstr "zapušča orodni namig."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1078
+#: src/orca/messages.py:1085
 msgctxt "role"
 msgid "leaving abstract."
 msgstr "zapušča povzetek."
@@ -11300,7 +11310,7 @@ msgstr "zapušča povzetek."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1084
+#: src/orca/messages.py:1091
 msgctxt "role"
 msgid "leaving acknowledgments."
 msgstr "zapušča zahvale."
@@ -11309,7 +11319,7 @@ msgstr "zapušča zahvale."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1090
+#: src/orca/messages.py:1097
 msgctxt "role"
 msgid "leaving afterword."
 msgstr "zapušča razlago."
@@ -11318,7 +11328,7 @@ msgstr "zapušča razlago."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1096
+#: src/orca/messages.py:1103
 msgctxt "role"
 msgid "leaving appendix."
 msgstr "zapušča dodatek."
@@ -11327,7 +11337,7 @@ msgstr "zapušča dodatek."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1102
+#: src/orca/messages.py:1109
 msgctxt "role"
 msgid "leaving bibliography."
 msgstr "zapušča bibliografijo."
@@ -11336,7 +11346,7 @@ msgstr "zapušča bibliografijo."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1108
+#: src/orca/messages.py:1115
 msgctxt "role"
 msgid "leaving chapter."
 msgstr "zapušča poglavje."
@@ -11345,7 +11355,7 @@ msgstr "zapušča poglavje."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1114
+#: src/orca/messages.py:1121
 msgctxt "role"
 msgid "leaving colophon."
 msgstr "zapušča kolofon."
@@ -11354,7 +11364,7 @@ msgstr "zapušča kolofon."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1120
+#: src/orca/messages.py:1127
 msgctxt "role"
 msgid "leaving conclusion."
 msgstr "zapušča zaključek."
@@ -11363,7 +11373,7 @@ msgstr "zapušča zaključek."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1126
+#: src/orca/messages.py:1133
 msgctxt "role"
 msgid "leaving credit."
 msgstr "zapušča zaslugo."
@@ -11372,7 +11382,7 @@ msgstr "zapušča zaslugo."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1132
+#: src/orca/messages.py:1139
 msgctxt "role"
 msgid "leaving credits."
 msgstr "zapušča zasluge."
@@ -11381,7 +11391,7 @@ msgstr "zapušča zasluge."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1138
+#: src/orca/messages.py:1145
 msgctxt "role"
 msgid "leaving dedication."
 msgstr "zapušča posvetilo."
@@ -11390,7 +11400,7 @@ msgstr "zapušča posvetilo."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1144
+#: src/orca/messages.py:1151
 msgctxt "role"
 msgid "leaving endnotes."
 msgstr "zapušča končne opombe."
@@ -11399,7 +11409,7 @@ msgstr "zapušča končne opombe."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1150
+#: src/orca/messages.py:1157
 msgctxt "role"
 msgid "leaving epigraph."
 msgstr "zapušča epigraf."
@@ -11408,7 +11418,7 @@ msgstr "zapušča epigraf."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1156
+#: src/orca/messages.py:1163
 msgctxt "role"
 msgid "leaving epilogue."
 msgstr "zapušča epilog."
@@ -11417,7 +11427,7 @@ msgstr "zapušča epilog."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1162
+#: src/orca/messages.py:1169
 msgctxt "role"
 msgid "leaving errata."
 msgstr "zapušča seznam tiskarskih napak."
@@ -11426,7 +11436,7 @@ msgstr "zapušča seznam tiskarskih napak."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1168
+#: src/orca/messages.py:1175
 msgctxt "role"
 msgid "leaving example."
 msgstr "zapušča primer."
@@ -11435,7 +11445,7 @@ msgstr "zapušča primer."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1174
+#: src/orca/messages.py:1181
 msgctxt "role"
 msgid "leaving foreword."
 msgstr "zapušča predgovor."
@@ -11444,7 +11454,7 @@ msgstr "zapušča predgovor."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1180
+#: src/orca/messages.py:1187
 msgctxt "role"
 msgid "leaving glossary."
 msgstr "zapušča slovar."
@@ -11453,7 +11463,7 @@ msgstr "zapušča slovar."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1186
+#: src/orca/messages.py:1193
 msgctxt "role"
 msgid "leaving index."
 msgstr "zapušča pojmovno kazalo."
@@ -11462,7 +11472,7 @@ msgstr "zapušča pojmovno kazalo."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1192
+#: src/orca/messages.py:1199
 msgctxt "role"
 msgid "leaving introduction."
 msgstr "zapušča uvod."
@@ -11471,7 +11481,7 @@ msgstr "zapušča uvod."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1198
+#: src/orca/messages.py:1205
 msgctxt "role"
 msgid "leaving page list."
 msgstr "zapušča seznam strani."
@@ -11480,7 +11490,7 @@ msgstr "zapušča seznam strani."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1204
+#: src/orca/messages.py:1211
 msgctxt "role"
 msgid "leaving part."
 msgstr "zapušča del."
@@ -11489,7 +11499,7 @@ msgstr "zapušča del."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1210
+#: src/orca/messages.py:1217
 msgctxt "role"
 msgid "leaving preface."
 msgstr "zapušča predgovor."
@@ -11498,7 +11508,7 @@ msgstr "zapušča predgovor."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1216
+#: src/orca/messages.py:1223
 msgctxt "role"
 msgid "leaving prologue."
 msgstr "zapušča prolog."
@@ -11507,7 +11517,7 @@ msgstr "zapušča prolog."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1222
+#: src/orca/messages.py:1229
 msgctxt "role"
 msgid "leaving pullquote."
 msgstr "zapušča poudarjeni navedek."
@@ -11516,7 +11526,7 @@ msgstr "zapušča poudarjeni navedek."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1228
+#: src/orca/messages.py:1235
 msgctxt "role"
 msgid "leaving QNA."
 msgstr "zapušča vprašanja in odgovore."
@@ -11526,7 +11536,7 @@ msgstr "zapušča vprašanja in odgovore."
 #. a proposed change. This change can include the insertion and/or deletion
 #. of content, and would typically be seen in a collaborative editor, such as
 #. in Google Docs.
-#: src/orca/messages.py:1235
+#: src/orca/messages.py:1242
 msgctxt "role"
 msgid "leaving suggestion."
 msgstr "zapušča predlog."
@@ -11535,7 +11545,7 @@ msgstr "zapušča predlog."
 #. a document container and then navigates out of it. The word or phrase
 #. that follows "leaving" should be consistent with the translation provided
 #. for the corresponding term with context "role" found in object_properties.py
-#: src/orca/messages.py:1241
+#: src/orca/messages.py:1248
 msgctxt "role"
 msgid "leaving table of contents."
 msgstr "zapušča kazalo vsebine."
@@ -11546,50 +11556,50 @@ msgstr "zapušča kazalo vsebine."
 #. combination, or they might just be to echo the name of the key if Orca doesn't
 #. have a handler. This message is what is presented in speech and braille when
 #. exiting Learn Mode.
-#: src/orca/messages.py:1249
+#: src/orca/messages.py:1256
 msgid "Exiting learn mode."
 msgstr "Izhod iz učnega načina."
 
 #. Translators: this indicates that this piece of text is a hypertext link.
-#: src/orca/messages.py:1252
+#: src/orca/messages.py:1259
 msgid "link"
 msgstr "povezava"
 
 #. Translators: this is an indication that a given link points to an object
 #. that is on the same page.
-#: src/orca/messages.py:1256
+#: src/orca/messages.py:1263
 msgid "same page"
 msgstr "ista spletna stran"
 
 #. Translators: this is an indication that a given link points to an object
 #. that is at the same site (but not on the same page as the link).
-#: src/orca/messages.py:1260
+#: src/orca/messages.py:1267
 msgid "same site"
 msgstr "isto spletišče"
 
 #. Translators: this is an indication that a given link points to an object
 #. that is at a different site than that of the link.
-#: src/orca/messages.py:1264
+#: src/orca/messages.py:1271
 msgid "different site"
 msgstr "drugo spletišče"
 
 #. Translators: this refers to a link to a file, where the first item is the
 #. protocol (ftp, ftps, or file) and the second item the name of the file being
 #. linked to.
-#: src/orca/messages.py:1269
+#: src/orca/messages.py:1276
 #, python-format
 msgid "%(uri)s link to %(file)s"
 msgstr "%(uri)s povezan z datoteko %(file)s"
 
 #. Translators: this message conveys the protocol of a link eg. http, mailto.
-#: src/orca/messages.py:1272
+#: src/orca/messages.py:1279
 #, python-format
 msgid "%s link"
 msgstr "%s povezava"
 
 #. Translators: this message conveys the protocol of a link eg. http, mailto.
 #. along with the visited state of that link.
-#: src/orca/messages.py:1276
+#: src/orca/messages.py:1283
 #, python-format
 msgid "visited %s link"
 msgstr "obiskana povezava %s"
@@ -11602,7 +11612,7 @@ msgstr "obiskana povezava %s"
 #. features to facilitate accessing live regions. This message is presented to
 #. inform the user that Orca's live region's "politeness" level has changed to
 #. "off" for all of the live regions.
-#: src/orca/messages.py:1286
+#: src/orca/messages.py:1293
 msgid "All live regions set to off"
 msgstr "Vsi samodejno posodobljeni predeli nastavljeni na nedejavno"
 
@@ -11614,7 +11624,7 @@ msgstr "Vsi samodejno posodobljeni predeli nastavljeni na nedejavno"
 #. features to facilitate accessing live regions. This message is presented to
 #. inform the user that Orca's live region's "politeness" level for all live
 #. regions has been restored to their original values.
-#: src/orca/messages.py:1296
+#: src/orca/messages.py:1303
 msgid "live regions politeness levels restored"
 msgstr "Shranjena raven prijaznosti samodejno posodobljenih predelov"
 
@@ -11626,7 +11636,7 @@ msgstr "Shranjena raven prijaznosti samodejno posodobljenih predelov"
 #. features to facilitate accessing live regions. This message is presented to
 #. inform the user that Orca's live region's "politeness" level has changed for
 #. the current live region.
-#: src/orca/messages.py:1306
+#: src/orca/messages.py:1313
 msgid "setting live region to assertive"
 msgstr "nastavitev samodejno posodobljenih predelov na nedoločno"
 
@@ -11638,7 +11648,7 @@ msgstr "nastavitev samodejno posodobljenih predelov na nedoločno"
 #. features to facilitate accessing live regions. This message is presented to
 #. inform the user that Orca's live region's "politeness" level has changed for
 #. the current live region.
-#: src/orca/messages.py:1316
+#: src/orca/messages.py:1323
 msgid "setting live region to off"
 msgstr "nastavitev samodejno posodobljenih predelov na nedejavno"
 
@@ -11650,7 +11660,7 @@ msgstr "nastavitev samodejno posodobljenih predelov na nedejavno"
 #. features to facilitate accessing live regions. This message is presented to
 #. inform the user that Orca's live region's "politeness" level has changed for
 #. the current live region.
-#: src/orca/messages.py:1326
+#: src/orca/messages.py:1333
 msgid "setting live region to polite"
 msgstr "nastavitev samodejno posodobljenih predelov na prijazno"
 
@@ -11659,7 +11669,7 @@ msgstr "nastavitev samodejno posodobljenih predelov na prijazno"
 #. Orca has several features to facilitate accessing live regions. This message
 #. is presented in response to a command that toggles whether or not Orca pays
 #. attention to changes in live regions.
-#: src/orca/messages.py:1333
+#: src/orca/messages.py:1340
 msgid "Live regions disabled"
 msgstr "Polja v živo so onemogočena"
 
@@ -11668,7 +11678,7 @@ msgstr "Polja v živo so onemogočena"
 #. Orca has several features to facilitate accessing live regions. This message
 #. is presented in response to a command that toggles whether or not Orca pays
 #. attention to changes in live regions.
-#: src/orca/messages.py:1340
+#: src/orca/messages.py:1347
 msgid "Live regions enabled"
 msgstr "Polja v živo so omogočena"
 
@@ -11677,7 +11687,7 @@ msgstr "Polja v živo so omogočena"
 #. Orca has several features to facilitate accessing live regions. This message
 #. is presented when the user attempts to perform a live region command, but
 #. live region support is disabled.
-#: src/orca/messages.py:1347
+#: src/orca/messages.py:1354
 msgid "Live region support is disabled"
 msgstr "Podpora poljem v živo je onemogočena"
 
@@ -11685,7 +11695,7 @@ msgstr "Podpora poljem v živo je onemogočena"
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
 #. Orca has several features to facilitate accessing live regions. This message
 #. is presented when the user is at the beginning of the list of stored messages.
-#: src/orca/messages.py:1353
+#: src/orca/messages.py:1360
 msgctxt "live region"
 msgid "Top"
 msgstr "Na vrhu"
@@ -11694,7 +11704,7 @@ msgstr "Na vrhu"
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
 #. Orca has several features to facilitate accessing live regions. This message
 #. is presented when the user is at the end of the list of stored messages.
-#: src/orca/messages.py:1359
+#: src/orca/messages.py:1366
 msgctxt "live region"
 msgid "Bottom"
 msgstr "Na dnu"
@@ -11704,14 +11714,14 @@ msgstr "Na dnu"
 #. Orca has several features to facilitate accessing live regions. This message
 #. is presented when the user tries to navigate through live region messages,
 #. but there are no messages to navigate.
-#: src/orca/messages.py:1366
+#: src/orca/messages.py:1373
 msgid "No live region messages"
 msgstr "Ni sporočil polja v živo"
 
 #. Translators: Orca has a command that allows the user to move the mouse pointer
 #. to the current object. This is a brief message which will be presented if for
 #. some reason Orca cannot identify/find the current location.
-#: src/orca/messages.py:1371
+#: src/orca/messages.py:1378
 msgctxt "location"
 msgid "Not found"
 msgstr "Ni mogoče najti mesta"
@@ -11719,7 +11729,7 @@ msgstr "Ni mogoče najti mesta"
 #. Translators: Orca has a command that allows the user to move the mouse pointer
 #. to the current object. This is a detailed message which will be presented if
 #. for some reason Orca cannot identify/find the current location.
-#: src/orca/messages.py:1376
+#: src/orca/messages.py:1383
 msgid "Could not find current location."
 msgstr "Ni mogoče najti trenutnega mesta"
 
@@ -11728,7 +11738,7 @@ msgstr "Ni mogoče najti trenutnega mesta"
 #. size, bold, italic, underline, foreground color, and background color. This
 #. message is presented when the current character does not expose any formatting
 #. information to Orca.
-#: src/orca/messages.py:1383
+#: src/orca/messages.py:1390
 msgid "Character format unknown."
 msgstr "Oblikovanje znakov ni znano."
 
@@ -11738,7 +11748,7 @@ msgstr "Oblikovanje znakov ni znano."
 #. message is presented when Orca obtains formatting information, but none of the
 #. formatting attributes configured to be presented differ from their default
 #. values.
-#: src/orca/messages.py:1391
+#: src/orca/messages.py:1398
 msgid "Default character format."
 msgstr "Privzeta oblika znakov."
 
@@ -11747,7 +11757,7 @@ msgstr "Privzeta oblika znakov."
 #. lowercase; if Caps Lock is "on", they will instead appear in uppercase. This
 #. string is also applied to Num Lock and potentially will be applied to similar
 #. keys in the future.
-#: src/orca/messages.py:1398
+#: src/orca/messages.py:1405
 msgctxt "locking key state"
 msgid "off"
 msgstr "onemogočeno"
@@ -11757,27 +11767,27 @@ msgstr "onemogočeno"
 #. lowercase; if Caps Lock is "on", they will instead appear in uppercase. This
 #. string is also applied to Num Lock and potentially will be applied to similar
 #. keys in the future.
-#: src/orca/messages.py:1405
+#: src/orca/messages.py:1412
 msgctxt "locking key state"
 msgid "on"
 msgstr "omogočeno"
 
 #. Translators: Orca has a command to present the state of modifier keys. This message
 #. is presented if the modifier key state cannot be obtained from the system.
-#: src/orca/messages.py:1409
+#: src/orca/messages.py:1416
 msgid "Modifier key state is not available."
 msgstr "Stanje spremenilne tipke ni na voljo."
 
 #. Translators: This is to inform the user of the presence of the red squiggly
 #. line which indicates that a given word is not spelled correctly.
-#: src/orca/messages.py:1413
+#: src/orca/messages.py:1420
 msgid "misspelled"
 msgstr "napačno črkovano"
 
 #. Translators: Orca tries to provide more compelling output of the spell check
 #. dialog in some applications. The first thing it does is let the user know
 #. what the misspelled word is.
-#: src/orca/messages.py:1418
+#: src/orca/messages.py:1425
 #, python-format
 msgid "Misspelled word: %s"
 msgstr "Napačno črkovana beseda: %s"
@@ -11785,7 +11795,7 @@ msgstr "Napačno črkovana beseda: %s"
 #. Translators: Orca tries to provide more compelling output of the spell check
 #. dialog in some applications. The second thing it does is give the phrase
 #. containing the misspelled word in the document. This is known as the context.
-#: src/orca/messages.py:1423
+#: src/orca/messages.py:1430
 #, python-format
 msgid "Context is %s"
 msgstr "Vsebina je %s"
@@ -11803,7 +11813,7 @@ msgstr "Vsebina je %s"
 #. key presses as commands to read the content; in focus mode, Orca treats
 #. key presses as something that should be handled by the focused widget.
 #. This string is the message presented when Orca switches to browse mode.
-#: src/orca/messages.py:1438
+#: src/orca/messages.py:1445
 msgid "Browse mode"
 msgstr "Načina brskanja"
 
@@ -11820,7 +11830,7 @@ msgstr "Načina brskanja"
 #. key presses as commands to read the content; in focus mode, Orca treats
 #. key presses as something that should be handled by the focused widget.
 #. This string is the message presented when Orca switches to focus mode.
-#: src/orca/messages.py:1453
+#: src/orca/messages.py:1460
 msgid "Focus mode"
 msgstr "Način pozornosti"
 
@@ -11833,7 +11843,7 @@ msgstr "Način pozornosti"
 #. navigation and use interaction model. As a result, Orca has a command which
 #. enables setting a "sticky" focus mode which disables all automatic toggling.
 #. This string is the message presented when Orca switches to sticky focus mode.
-#: src/orca/messages.py:1464
+#: src/orca/messages.py:1471
 msgid "Focus mode is sticky."
 msgstr "Lepljivi način pozornosti."
 
@@ -11846,7 +11856,7 @@ msgstr "Lepljivi način pozornosti."
 #. navigation and use interaction model. As a result, Orca has a command which
 #. enables setting a "sticky" browse mode which disables all automatic toggling.
 #. This string is the message presented when Orca switches to sticky browse mode.
-#: src/orca/messages.py:1475
+#: src/orca/messages.py:1482
 msgid "Browse mode is sticky."
 msgstr "Lepljivi način brskanja"
 
@@ -11855,7 +11865,7 @@ msgstr "Lepljivi način brskanja"
 #. for handling. Browse mode intercepts keys for Orca commands and caret navigation.
 #. This string is the message presented when the user tries to toggle browse mode
 #. and is not in document content where this mode is applicable.
-#: src/orca/messages.py:1482
+#: src/orca/messages.py:1489
 msgid "Not in a document."
 msgstr "Ni v dokumentu."
 
@@ -11870,7 +11880,7 @@ msgstr "Ni v dokumentu."
 #. it is disabled, Orca will treat each object as if it were on a separate line,
 #. both for presentation and navigation. This string is presented when the user
 #. switches to layout mode via an Orca command.
-#: src/orca/messages.py:1495
+#: src/orca/messages.py:1502
 msgid "Layout mode."
 msgstr "Način razporeditve"
 
@@ -11886,81 +11896,81 @@ msgstr "Način razporeditve"
 #. both for presentation and navigation. This string is presented when the user
 #. toggles layout mode off via an Orca command and switches to the aforementioned
 #. object-based presentation.
-#: src/orca/messages.py:1509
+#: src/orca/messages.py:1516
 msgid "Object mode."
 msgstr "Predmetni način"
 
 #. Translators: Orca supports desktop and laptop keyboard layouts. This message
 #. is presented when the user switches to the desktop keyboard layout.
-#: src/orca/messages.py:1513
+#: src/orca/messages.py:1520
 msgid "Desktop layout."
 msgstr "Postavitev namizja."
 
 #. Translators: Orca supports desktop and laptop keyboard layouts. This message
 #. is presented when the user switches to the laptop keyboard layout.
-#: src/orca/messages.py:1517
+#: src/orca/messages.py:1524
 msgid "Laptop layout."
 msgstr "Postavitev prenosnika."
 
 #. Translators: This message is presented to the user when the command to move
 #. the mouse pointer to a particular object is believed to have succeeded.
-#: src/orca/messages.py:1521
+#: src/orca/messages.py:1528
 msgid "Pointer moved to object."
 msgstr "Kazalnik je premaknjen na predmet."
 
 #. Translators: Orca has a feature to speak the item under the pointer. This feature,
 #. known as mouse review, can be enabled and disabled via command. The following is
 #. the message which Orca will present when mouse review is toggled off via command.
-#: src/orca/messages.py:1526
+#: src/orca/messages.py:1533
 msgid "Mouse review disabled."
 msgstr "Govor je onemogočen."
 
 #. Translators: Orca has a feature to speak the item under the pointer. This feature,
 #. known as mouse review, can be enabled and disabled via command. The following is
 #. the message which Orca will present when mouse review is toggled on via command.
-#: src/orca/messages.py:1531
+#: src/orca/messages.py:1538
 msgid "Mouse review enabled."
 msgstr "Govor je omogočen."
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This message is spoken when the current node in the hierarchy
 #. has no children.
-#: src/orca/messages.py:1536
+#: src/orca/messages.py:1543
 msgid "No children."
 msgstr "Ni podrejenih predmetov"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This message is spoken when the current node in the hierarchy
 #. has no next sibling.
-#: src/orca/messages.py:1541
+#: src/orca/messages.py:1548
 msgid "No next."
 msgstr "Ni naslednjega predmeta."
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This message is spoken when the current node in the hierarchy
 #. has no parent.
-#: src/orca/messages.py:1546
+#: src/orca/messages.py:1553
 msgid "No parent."
 msgstr "Ni nadrejenega predmeta"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This message is spoken when the current node in the hierarchy
 #. has no previous sibling.
-#: src/orca/messages.py:1551
+#: src/orca/messages.py:1558
 msgid "No previous."
 msgstr "Ni predhodnega predmeta"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This hierarchy can be simplified to aid with navigation. This
 #. message is spoken when the simplified view is enabled.
-#: src/orca/messages.py:1556
+#: src/orca/messages.py:1563
 msgid "Simplified navigation enabled."
 msgstr "Poenostavljeno krmarjenje predmeta je omogočeno."
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This hierarchy can be simplified to aid with navigation. This
 #. message is spoken when the simplified view is disabled.
-#: src/orca/messages.py:1561
+#: src/orca/messages.py:1568
 msgid "Simplified navigation disabled."
 msgstr "Poenostavljeno krmarjenje predmeta je onemogočeno."
 
@@ -11969,7 +11979,7 @@ msgstr "Poenostavljeno krmarjenje predmeta je onemogočeno."
 #. presents when the object has no actions. The string substitution will be the
 #. name of the object if it has a name (e.g. "OK" or "Close") or it's accessible,
 #. localized rolename if it does not.
-#: src/orca/messages.py:1568
+#: src/orca/messages.py:1575
 #, python-format
 msgid "No actions found on: %s"
 msgstr "Ni najdenih dejavnosti na: %s"
@@ -11978,28 +11988,28 @@ msgstr "Ni najdenih dejavnosti na: %s"
 #. to annotation. Annotations include content insertions, content deletions,
 #. suggestions, and highlights. This is a detailed message which will be presented to
 #. the user if no more annotations can be found.
-#: src/orca/messages.py:1574
+#: src/orca/messages.py:1581
 msgid "No more annotations."
 msgstr "Ni več pripomb."
 
 #. Translators: This is for navigating document content by moving from blockquote
 #. to blockquote. This is a detailed message which will be presented to the user
 #. if no more blockquotes can be found.
-#: src/orca/messages.py:1579
+#: src/orca/messages.py:1586
 msgid "No more blockquotes."
 msgstr "Ni več navedkov."
 
 #. Translators: This is for navigating document content by moving from button
 #. to button. This is a detailed message which will be presented to the user
 #. if no more buttons can be found.
-#: src/orca/messages.py:1584
+#: src/orca/messages.py:1591
 msgid "No more buttons."
 msgstr "Ni več gumbov."
 
 #. Translators: This is for navigating document content by moving from check
 #. box to check box. This is a detailed message which will be presented to the
 #. user if no more check boxes can be found.
-#: src/orca/messages.py:1589
+#: src/orca/messages.py:1596
 msgid "No more check boxes."
 msgstr "Ni več  potrditvenih polj"
 
@@ -12007,42 +12017,42 @@ msgstr "Ni več  potrditvenih polj"
 #. object' to 'large object'. A 'large object' is a logical chunk of text,
 #. such as a paragraph, a list, a table, etc. This is a detailed message which
 #. will be presented to the user if no more check boxes can be found.
-#: src/orca/messages.py:1595
+#: src/orca/messages.py:1602
 msgid "No more large objects."
 msgstr "Ni več velikih predmetov."
 
 #. Translators: This is for navigating document content by moving amongst web
 #. elements which have an "onClick" action. This is a detailed message which
 #. will be presented to the user if no more clickable elements can be found.
-#: src/orca/messages.py:1600
+#: src/orca/messages.py:1607
 msgid "No more clickables."
 msgstr "Ni več predmetov, ki jih je mogoče klikniti."
 
 #. Translators: This is for navigating document content by moving from combo
 #. box to combo box. This is a detailed message which will be presented to the
 #. user if no more combo boxes can be found.
-#: src/orca/messages.py:1605
+#: src/orca/messages.py:1612
 msgid "No more combo boxes."
 msgstr "Ni več pojavnih menijev."
 
 #. Translators: This is for navigating document content by moving from entry
 #. to entry. This is a detailed message which will be presented to the user
 #. if no more entries can be found.
-#: src/orca/messages.py:1610
+#: src/orca/messages.py:1617
 msgid "No more entries."
 msgstr "Ni več vnosov."
 
 #. Translators: This is for navigating document content by moving from form
 #. field to form field. This is a detailed message which will be presented to
 #. the user if no more form fields can be found.
-#: src/orca/messages.py:1615
+#: src/orca/messages.py:1622
 msgid "No more form fields."
 msgstr "Ni več polj v obrazcu."
 
 #. Translators: This is for navigating document content by moving from heading
 #. to heading. This is a detailed message which will be presented to the user
 #. if no more headings can be found.
-#: src/orca/messages.py:1620
+#: src/orca/messages.py:1627
 msgid "No more headings."
 msgstr "Ni več naslovov."
 
@@ -12050,7 +12060,7 @@ msgstr "Ni več naslovov."
 #. to heading at a particular level (i.e. only <h1> or only <h2>, etc.). This
 #. is a detailed message which will be presented to the user if no more headings
 #. at the desired level can be found.
-#: src/orca/messages.py:1626
+#: src/orca/messages.py:1633
 #, python-format
 msgid "No more headings at level %d."
 msgstr "Ni več naslovov na ravni %d."
@@ -12058,14 +12068,14 @@ msgstr "Ni več naslovov na ravni %d."
 #. Translators: This is for navigating document content by moving from iframe
 #. to iframe. This is a detailed message which will be presented to the user
 #. if no more iframes can be found.
-#: src/orca/messages.py:1631
+#: src/orca/messages.py:1638
 msgid "No more internal frames."
 msgstr "Ni več notranjih okvirjev."
 
 #. Translators: This is for navigating document content by moving from image
 #. to image. This is a detailed message which will be presented to the user
 #. if no more images can be found.
-#: src/orca/messages.py:1636
+#: src/orca/messages.py:1643
 msgid "No more images."
 msgstr "Ni drugih slik"
 
@@ -12074,28 +12084,28 @@ msgstr "Ni drugih slik"
 #. used to identify important parts of a webpage like banners, main content,
 #. search, etc. This is a detailed message which will be presented to the user if
 #. no more landmarks can be found.
-#: src/orca/messages.py:1643
+#: src/orca/messages.py:1650
 msgid "No more landmarks."
 msgstr "Ni več mestnih oznak."
 
 #. Translators: This is for navigating document content by moving from link to
 #. link (regardless of visited state). This is a detailed message which will be
 #. presented to the user if no more links can be found.
-#: src/orca/messages.py:1648
+#: src/orca/messages.py:1655
 msgid "No more links."
 msgstr "Ni več povezav."
 
 #. Translators: This is for navigating document content by moving from bulleted/
 #. numbered list to bulleted/numbered list. This is a detailed message which will
 #. be presented to the user if no more lists can be found.
-#: src/orca/messages.py:1653
+#: src/orca/messages.py:1660
 msgid "No more lists."
 msgstr "Ni več seznamov"
 
 #. Translators: This is for navigating document content by moving from bulleted/
 #. numbered list item to bulleted/numbered list item. This is a detailed message
 #. which will be presented to the user if no more list items can be found.
-#: src/orca/messages.py:1658
+#: src/orca/messages.py:1665
 msgid "No more list items."
 msgstr "Ni več predmetov seznama"
 
@@ -12104,70 +12114,70 @@ msgstr "Ni več predmetov seznama"
 #. periodically updated, e.g. stock ticker. This is a detailed message which
 #. will be presented to the user if no more live regions can be found. For
 #. more info, see https://w3c.github.io/aria/#dfn-live-region
-#: src/orca/messages.py:1665
+#: src/orca/messages.py:1672
 msgid "No more live regions."
 msgstr "Ni več samodejno posodobljenih predelov"
 
 #. Translators: This is for navigating document content by moving from math
 #. expression to math expression. This is a detailed message which will be
 #. presented to the user if no more math expressions can be found.
-#: src/orca/messages.py:1670
+#: src/orca/messages.py:1677
 msgid "No more math expressions."
 msgstr "Ni več matematičnih izrazov."
 
 #. Translators: This is for navigating document content by moving from paragraph
 #. to paragraph. This is a detailed message which will be presented to the user
 #. if no more paragraphs can be found.
-#: src/orca/messages.py:1675
+#: src/orca/messages.py:1682
 msgid "No more paragraphs."
 msgstr "Ni več odstavkov."
 
 #. Translators: This is for navigating document content by moving from radio
 #. button to radio button. This is a detailed message which will be presented to
 #. the user if no more radio buttons can be found.
-#: src/orca/messages.py:1680
+#: src/orca/messages.py:1687
 msgid "No more radio buttons."
 msgstr "Ni več radijskih gumbov"
 
 #. Translators: This is for navigating document content by moving from separator
 #. to separator (e.g. <hr> tags). This is a detailed message which will be
 #. presented to the user if no more separators can be found.
-#: src/orca/messages.py:1685
+#: src/orca/messages.py:1692
 msgid "No more separators."
 msgstr "Ni več ločilnikov."
 
 #. Translators: This is for navigating document content by moving from table to
 #. to table. This is a detailed message which will be presented to the user if
 #. no more tables can be found.
-#: src/orca/messages.py:1690
+#: src/orca/messages.py:1697
 msgid "No more tables."
 msgstr "Ni več razpredelnic."
 
 #. Translators: This is for navigating document content by moving from unvisited
 #. link to unvisited link. This is a detailed message which will be presented to
 #. the user if no more unvisited links can be found.
-#: src/orca/messages.py:1695
+#: src/orca/messages.py:1702
 msgid "No more unvisited links."
 msgstr "Ni več neobiskanih povezav"
 
 #. Translators: This is for navigating document content by moving from visited
 #. link to visited link. This is a detailed message which will be presented to
 #. the user if no more visited links can be found.
-#: src/orca/messages.py:1700
+#: src/orca/messages.py:1707
 msgid "No more visited links."
 msgstr "Ni več obiskanih povezav."
 
 #. Translators: Orca has a dedicated command to speak the currently-selected
 #. text. This message is what Orca will present if the user performs this
 #. command when no text is selected.
-#: src/orca/messages.py:1705
+#: src/orca/messages.py:1712
 msgid "No selected text."
 msgstr "Ni izbranega besedila"
 
 #. Translators: Orca has a dedicated command to speak detailed information
 #. about the currently-focused link. This message is what Orca will present
 #. if the user performs this command when not on a link.
-#: src/orca/messages.py:1710
+#: src/orca/messages.py:1717
 msgid "Not on a link."
 msgstr "Ni na povezavi."
 
@@ -12178,33 +12188,33 @@ msgstr "Ni na povezavi."
 #. to interact with the application. Unfortunately, not all apps support
 #. updating the focus in response to a grab. Therefore Orca will present this
 #. message to indicate that the focus was not updated.
-#: src/orca/messages.py:1719
+#: src/orca/messages.py:1726
 msgid "Not focused."
 msgstr "Nima pozornosti."
 
 #. Translators: This message alerts the user to the fact that what will be
 #. presented next came from a notification.
-#: src/orca/messages.py:1723
+#: src/orca/messages.py:1730
 msgid "Notification"
 msgstr "Obvestilo"
 
 #. Translators: This is a brief message presented to the user when the bottom of
 #. the list of notifications is reached.
-#: src/orca/messages.py:1727
+#: src/orca/messages.py:1734
 msgctxt "notification"
 msgid "Bottom"
 msgstr "Na dnu"
 
 #. Translators: This is a brief message presented to the user when the top of the
 #. list of notifications is reached.
-#: src/orca/messages.py:1731
+#: src/orca/messages.py:1738
 msgctxt "notification"
 msgid "Top"
 msgstr "Na vrhu"
 
 #. Translators: This message is presented to the user when the notifications list
 #. is empty.
-#: src/orca/messages.py:1735
+#: src/orca/messages.py:1742
 msgid "No notification messages"
 msgstr "Ni obvestil"
 
@@ -12213,7 +12223,7 @@ msgstr "Ni obvestil"
 #. three"). There is an associated Orca command for quickly toggling between the
 #. two options. This string to be translated is the brief message spoken when the
 #. user has enabled speaking numbers as digits.
-#: src/orca/messages.py:1742
+#: src/orca/messages.py:1749
 msgctxt "number style"
 msgid "digits"
 msgstr "števke"
@@ -12223,7 +12233,7 @@ msgstr "števke"
 #. three"). There is an associated Orca command for quickly toggling between the
 #. two options. This string to be translated is the verbose message spoken when
 #. the user has enabled speaking numbers as digits.
-#: src/orca/messages.py:1749
+#: src/orca/messages.py:1756
 msgid "Speak numbers as digits."
 msgstr "Izgovori števila kot števke"
 
@@ -12232,7 +12242,7 @@ msgstr "Izgovori števila kot števke"
 #. three"). There is an associated Orca command for quickly toggling between the
 #. two options. This string to be translated is the brief message spoken when the
 #. user has enabled speaking numbers as words.
-#: src/orca/messages.py:1756
+#: src/orca/messages.py:1763
 msgctxt "number style"
 msgid "words"
 msgstr "besede"
@@ -12242,40 +12252,40 @@ msgstr "besede"
 #. three"). There is an associated Orca command for quickly toggling between the
 #. two options. This string to be translated is the verbose message spoken when
 #. the user has enabled speaking numbers as words.
-#: src/orca/messages.py:1763
+#: src/orca/messages.py:1770
 msgid "Speak numbers as words."
 msgstr "Izgovori števila kot besede"
 
 #. Translators: This brief message is presented to indicate the state of widgets
 #. (checkboxes, push buttons, toggle buttons) on a toolbar which are associated
 #. with text formatting (bold, italics, underlining, justification, etc.).
-#: src/orca/messages.py:1768
+#: src/orca/messages.py:1775
 msgid "off"
 msgstr "onemogočeno"
 
 #. Translators: This brief message is presented to indicate the state of widgets
 #. (checkboxes, push buttons, toggle buttons) on a toolbar which are associated
 #. with text formatting (bold, italics, underlining, justification, etc.).
-#: src/orca/messages.py:1773
+#: src/orca/messages.py:1780
 msgid "on"
 msgstr "omogočeno"
 
 #. Translators: This message is presented to the user when a web page or similar
 #. item has started loading.
-#: src/orca/messages.py:1777
+#: src/orca/messages.py:1784
 msgid "Loading.  Please wait."
 msgstr "Nalaganje. Počakajte."
 
 #. Translators: This message is presented to the user when a web page or similar
 #. item has finished loading.
-#: src/orca/messages.py:1781
+#: src/orca/messages.py:1788
 msgid "Finished loading."
 msgstr "Končano nalaganje."
 
 #. Translators: This message is presented to the user when a web page or similar
 #. item has finished loading. The string substitution is for the name of the
 #. object which has just finished loading (most likely the page's title).
-#: src/orca/messages.py:1786
+#: src/orca/messages.py:1793
 #, python-format
 msgid "Finished loading %s."
 msgstr "Končano nalaganje %s."
@@ -12283,7 +12293,7 @@ msgstr "Končano nalaganje %s."
 #. Translators: This message is presented to the user when the page of the
 #. current document changes, e.g. as a result of navigation or scrolling.
 #. The string substitution is the number of the current page.
-#: src/orca/messages.py:1791
+#: src/orca/messages.py:1798
 #, python-format
 msgid "Page %d"
 msgstr "Stran %d"
@@ -12293,7 +12303,7 @@ msgstr "Stran %d"
 #. (landmarks, forms, links, tables, etc.). The following string precedes the
 #. presentation of the summary. The string substitution is a list of items, such
 #. as "10 headings, 1 form, 52 links".
-#: src/orca/messages.py:1798
+#: src/orca/messages.py:1805
 #, python-format
 msgid "Page has %s."
 msgstr "Stran vključuje %s."
@@ -12303,7 +12313,7 @@ msgstr "Stran vključuje %s."
 #. which apply to a given task, such as a "Spanish" profile which would use
 #. Spanish text-to-speech and Spanish braille and selected when reading Spanish
 #. content. The string representing the profile name is created by the user.
-#: src/orca/messages.py:1805
+#: src/orca/messages.py:1812
 #, python-format
 msgid "Profile set to %s."
 msgstr "Nastavljen je profil %s."
@@ -12313,7 +12323,7 @@ msgstr "Nastavljen je profil %s."
 #. is a collection of settings which apply to a given task, such as a "Spanish"
 #. profile which would use Spanish text-to-speech and Spanish braille and
 #. selected when reading Spanish content.
-#: src/orca/messages.py:1812
+#: src/orca/messages.py:1819
 msgid "No profiles found."
 msgstr "Ni najdenih profilov."
 
@@ -12321,7 +12331,7 @@ msgstr "Ni najdenih profilov."
 #. name of the currently active profile. A profile is a collection of settings
 #. which apply to a given task, such as a "Spanish" profile which would use
 #. Spanish text-to-speech and Spanish braille.
-#: src/orca/messages.py:1818
+#: src/orca/messages.py:1825
 #, python-format
 msgid "Current profile is %s."
 msgstr "Nastavljen je profil %s."
@@ -12329,7 +12339,7 @@ msgstr "Nastavljen je profil %s."
 #. Translators: this is an index value so that we can present value changes
 #. regarding a specific progress bar in environments where there are multiple
 #. progress bars (e.g. in the Firefox downloads dialog).
-#: src/orca/messages.py:1823
+#: src/orca/messages.py:1830
 #, python-format
 msgid "Progress bar %d."
 msgstr "Vrstica napredka %d."
@@ -12338,7 +12348,7 @@ msgstr "Vrstica napredka %d."
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1829
+#: src/orca/messages.py:1836
 msgctxt "spoken punctuation"
 msgid "All"
 msgstr "Vsa"
@@ -12347,7 +12357,7 @@ msgstr "Vsa"
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1835
+#: src/orca/messages.py:1842
 msgid "Punctuation level set to all."
 msgstr "Izgovarjanje ločil je določeno na izgovorjavo vseh."
 
@@ -12355,7 +12365,7 @@ msgstr "Izgovarjanje ločil je določeno na izgovorjavo vseh."
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1841
+#: src/orca/messages.py:1848
 msgctxt "spoken punctuation"
 msgid "Most"
 msgstr "Večino"
@@ -12364,7 +12374,7 @@ msgstr "Večino"
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1847
+#: src/orca/messages.py:1854
 msgid "Punctuation level set to most."
 msgstr "Izgovarjanje ločil je določeno na izgovorjavo večine."
 
@@ -12372,7 +12382,7 @@ msgstr "Izgovarjanje ločil je določeno na izgovorjavo večine."
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1853
+#: src/orca/messages.py:1860
 msgctxt "spoken punctuation"
 msgid "None"
 msgstr "Brez"
@@ -12381,7 +12391,7 @@ msgstr "Brez"
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1859
+#: src/orca/messages.py:1866
 msgid "Punctuation level set to none."
 msgstr "Izgovarjanje ločil je onemogočeno."
 
@@ -12389,7 +12399,7 @@ msgstr "Izgovarjanje ločil je onemogočeno."
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1865
+#: src/orca/messages.py:1872
 msgctxt "spoken punctuation"
 msgid "Some"
 msgstr "Nekatera"
@@ -12398,27 +12408,27 @@ msgstr "Nekatera"
 #. through the different levels of spoken punctuation. The options are:
 #. All punctuation marks will be spoken, None will be spoken, Most will be
 #. spoken, or Some will be spoken.
-#: src/orca/messages.py:1871
+#: src/orca/messages.py:1878
 msgid "Punctuation level set to some."
 msgstr "Izgovarjanje ločil je omejeno na izgovorjavo nekaterih."
 
 #. Translators: Orca lets users customize screen reader settings for a specific
 #. application. This message is presented when the user asks to open those
 #. preferences but Orca cannot identify the current application.
-#: src/orca/messages.py:1876
+#: src/orca/messages.py:1883
 msgid "Cannot open preferences for an unknown application."
 msgstr "Nastavitev za neznani program ni možno odpreti."
 
 #. Translators: This message is presented to the user when Orca's preferences
 #. have been reloaded.
-#: src/orca/messages.py:1880
+#: src/orca/messages.py:1887
 msgid "Screen reader settings reloaded."
 msgstr "Nastavitve zaslonskega bralnika so ponovno naložene."
 
 #. Translators: Orca has a dedicated command to speak the currently-selected
 #. text. This message is spoken by Orca before speaking the text which is
 #. selected. The string substitution is for the selected text.
-#: src/orca/messages.py:1885
+#: src/orca/messages.py:1892
 #, python-format
 msgid "Selected text is: %s"
 msgstr "Izbrano besedilo je: %s"
@@ -12428,7 +12438,7 @@ msgstr "Izbrano besedilo je: %s"
 #. large string. Therefore, if the text which has just been deleted from a
 #. document matches the previously-selected contents, Orca will indicate that
 #. fact instead of presenting the full string which was just deleted.
-#: src/orca/messages.py:1892
+#: src/orca/messages.py:1899
 msgid "Selection deleted."
 msgstr "Izbira je izbrisana."
 
@@ -12440,14 +12450,14 @@ msgstr "Izbira je izbrisana."
 #. and then pressed Ctrl+Z to undo that deletion). In this instance, Orca
 #. will indicate the restoration rather than presenting the full string
 #. which was just inserted.
-#: src/orca/messages.py:1902
+#: src/orca/messages.py:1909
 msgid "Selection restored."
 msgstr "Izbira je obnovljena."
 
 #. Translators: This message is presented to the user when text had been
 #. selected in a document and no longer is, e.g. as the result of navigating
 #. without holding down the shift key.
-#: src/orca/messages.py:1907
+#: src/orca/messages.py:1914
 msgid "Text unselected."
 msgstr "Neizbrano besedilo."
 
@@ -12455,7 +12465,7 @@ msgstr "Neizbrano besedilo."
 #. current object in pixels. This string refers to the brief/non-verbose output
 #. presented in response to the command. The string substitutions are all for
 #. quantities (in pixels).
-#: src/orca/messages.py:1913
+#: src/orca/messages.py:1920
 #, python-format
 msgid "Size: %d, %d. Location: %d, %d."
 msgstr "Velikost: %d, %d. Mesto: %d, %d."
@@ -12464,20 +12474,20 @@ msgstr "Velikost: %d, %d. Mesto: %d, %d."
 #. current object in pixels. This string refers to the full/verbose output
 #. presented in response to the command. The string substitutions are all for
 #. quantities (in pixels).
-#: src/orca/messages.py:1919
+#: src/orca/messages.py:1926
 #, python-format
 msgid "Width: %d. Height: %d. %d from left. %d from top."
 msgstr "Širina: %d. Višina: %d. %d z leve. %d od vrha."
 
 #. Translators: This message is presented to the user when speech synthesis
 #. has been temporarily turned off.
-#: src/orca/messages.py:1923
+#: src/orca/messages.py:1930
 msgid "Speech disabled."
 msgstr "Govor je onemogočen."
 
 #. Translators: This message is presented to the user when speech synthesis
 #. has been turned back on.
-#: src/orca/messages.py:1927
+#: src/orca/messages.py:1934
 msgid "Speech enabled."
 msgstr "Govor je omogočen."
 
@@ -12486,7 +12496,7 @@ msgstr "Govor je omogočen."
 #. including the braille dots and the text characters they correspond to. This
 #. message is presented to the user when the on-screen braille display has been
 #. turned on.
-#: src/orca/messages.py:1934
+#: src/orca/messages.py:1941
 msgid "On-screen braille enabled."
 msgstr "Brajica na zalonu je omogočena."
 
@@ -12495,21 +12505,21 @@ msgstr "Brajica na zalonu je omogočena."
 #. including the braille dots and the text characters they correspond to. This
 #. message is presented to the user when the on-screen braille display has been
 #. turned off.
-#: src/orca/messages.py:1941
+#: src/orca/messages.py:1948
 msgid "On-screen braille disabled."
 msgstr "Brajica na zalonu je onemogočena."
 
 #. Translators: The on-screen speech display is a graphical window that displays a
 #. scrolling log of all text spoken by the screen reader. This message is presented
 #. to the user when the on-screen speech display has been turned on.
-#: src/orca/messages.py:1946
+#: src/orca/messages.py:1953
 msgid "On-screen speech enabled."
 msgstr "Prikaz govora na zaslonu je omogočen."
 
 #. Translators: The on-screen speech display is a graphical window that displays a
 #. scrolling log of all text spoken by the screen reader. This message is presented
 #. to the user when the on-screen speech display has been turned off.
-#: src/orca/messages.py:1951
+#: src/orca/messages.py:1958
 msgid "On-screen speech disabled."
 msgstr "Prikaz govora na zaslonu je onemogočen."
 
@@ -12526,7 +12536,7 @@ msgstr "Prikaz govora na zaslonu je onemogočen."
 #. resume working. This string is the message Orca presents when sleep mode is
 #. disabled by the user. The string substitution is the name of the application.
 #. For example "Sleep mode disabled for VirtualBox."
-#: src/orca/messages.py:1966
+#: src/orca/messages.py:1973
 #, python-format
 msgid "Sleep mode disabled for %s."
 msgstr "Za program %s je nedejaven način onemogočen."
@@ -12544,7 +12554,7 @@ msgstr "Za program %s je nedejaven način onemogočen."
 #. resume working. This string is the message Orca presents when sleep mode is
 #. enabled by the user. The string substitution is the name of the application.
 #. For example "Sleep mode enabled for VirtualBox."
-#: src/orca/messages.py:1981
+#: src/orca/messages.py:1988
 #, python-format
 msgid "Sleep mode enabled for %s."
 msgstr "Za program %s je nedejaven način omogočen."
@@ -12562,7 +12572,7 @@ msgstr "Za program %s je nedejaven način omogočen."
 #. resume working. This string is the message Orca presents when sleep mode is
 #. disabled by the user and Orca cannot identify the application because it
 #. provides no accessibility information.
-#: src/orca/messages.py:1996
+#: src/orca/messages.py:2003
 msgid "Sleep mode disabled for an unknown application."
 msgstr "Za neznan program je nedejaven način onemogočen."
 
@@ -12579,47 +12589,47 @@ msgstr "Za neznan program je nedejaven način onemogočen."
 #. resume working. This string is the message Orca presents when sleep mode is
 #. enabled by the user and Orca cannot identify the application because it
 #. provides no accessibility information.
-#: src/orca/messages.py:2011
+#: src/orca/messages.py:2018
 msgid "Sleep mode enabled for an unknown application."
 msgstr "Za neznan program je nedejaven način omogočen."
 
 #. Translators: This string announces speech rate change.
-#: src/orca/messages.py:2014
+#: src/orca/messages.py:2021
 msgid "faster."
 msgstr "hitreje."
 
 #. Translators: This string announces speech rate change.
-#: src/orca/messages.py:2017
+#: src/orca/messages.py:2024
 msgid "slower."
 msgstr "počasneje."
 
 #. Translators: This string announces speech pitch change.
-#: src/orca/messages.py:2020
+#: src/orca/messages.py:2027
 msgid "higher."
 msgstr "višje."
 
 #. Translators: This string announces speech pitch change.
-#: src/orca/messages.py:2023
+#: src/orca/messages.py:2030
 msgid "lower."
 msgstr "nižje."
 
 #. Translators: This string announces speech volume change.
-#: src/orca/messages.py:2026
+#: src/orca/messages.py:2033
 msgid "louder."
 msgstr "glasneje."
 
 #. Translators: This string announces speech volume change.
-#: src/orca/messages.py:2029
+#: src/orca/messages.py:2036
 msgid "softer."
 msgstr "tišje."
 
 #. Translators: This string announces speech inflection (pitch range) change.
-#: src/orca/messages.py:2032
+#: src/orca/messages.py:2039
 msgid "more inflection."
 msgstr "Višja intonacija."
 
 #. Translators: This string announces speech inflection (pitch range) change.
-#: src/orca/messages.py:2035
+#: src/orca/messages.py:2042
 msgid "less inflection."
 msgstr "Nižja intonacija."
 
@@ -12628,7 +12638,7 @@ msgstr "Nižja intonacija."
 #. applications and reads content. The two levels are "brief" and "verbose".
 #. The following string is a message spoken to the user upon toggling
 #. this setting via command.
-#: src/orca/messages.py:2042
+#: src/orca/messages.py:2049
 msgctxt "Speech"
 msgid "Verbosity level: brief"
 msgstr "Raven podrobnosti: kratko"
@@ -12638,25 +12648,25 @@ msgstr "Raven podrobnosti: kratko"
 #. applications and reads content. The two levels are "brief" and "verbose".
 #. The following string is a message spoken to the user upon toggling
 #. this setting via command.
-#: src/orca/messages.py:2049
+#: src/orca/messages.py:2056
 msgctxt "Speech"
 msgid "Verbosity level: verbose"
 msgstr "Raven podrobnosti: podrobno"
 
 #. Translators: This message is presented to the user when Orca is launched.
-#: src/orca/messages.py:2052
+#: src/orca/messages.py:2059
 msgid "Screen reader on."
 msgstr "Zaslonski bralnik je omogočen."
 
 #. Translators: This message is presented to the user when Orca is quit.
-#: src/orca/messages.py:2055
+#: src/orca/messages.py:2062
 msgid "Screen reader off."
 msgstr "Zaslonski bralnik je onemogočen."
 
 #. Translators: Orca has a command to present the contents of the status bar.
 #. This is a brief message which will be presented if Orca cannot find the
 #. status bar (e.g. because there isn't one).
-#: src/orca/messages.py:2060
+#: src/orca/messages.py:2067
 msgctxt "status bar"
 msgid "Not found"
 msgstr "Ni mogoče najti"
@@ -12664,7 +12674,7 @@ msgstr "Ni mogoče najti"
 #. Translators: Orca has a command to present the contents of the status bar.
 #. This is a detailed message which will be presented if Orca cannot find the
 #. status bar (e.g. because there isn't one).
-#: src/orca/messages.py:2065
+#: src/orca/messages.py:2072
 msgid "Status bar not found"
 msgstr "Vrstice stanja ni mogoče najti"
 
@@ -12672,7 +12682,7 @@ msgstr "Vrstice stanja ni mogoče najti"
 #. window and then move focus to that text.  For example, they may want to find
 #. the "OK" button.  This message lets them know a string they were searching
 #. for was not found.
-#: src/orca/messages.py:2071
+#: src/orca/messages.py:2078
 msgid "string not found"
 msgstr "niza ni mogoče najti"
 
@@ -12680,7 +12690,7 @@ msgstr "niza ni mogoče najti"
 #. a document or other container by object type. H moves you to the next heading,
 #. Shift H to the previous heading, T to the next table, and so on. This message
 #. is presented when the user disables the structural navigation feature of Orca.
-#: src/orca/messages.py:2077
+#: src/orca/messages.py:2084
 msgid "Structural navigation disabled"
 msgstr "Strukturno krmarjenje onemogočeno"
 
@@ -12689,7 +12699,7 @@ msgstr "Strukturno krmarjenje onemogočeno"
 #. Shift H to the previous heading, T to the next table, and so on. This message
 #. is presented when the user enables the structural navigation feature for
 #. navigating within the current document.
-#: src/orca/messages.py:2084
+#: src/orca/messages.py:2091
 msgid "Document mode"
 msgstr "Način dokumenta"
 
@@ -12698,7 +12708,7 @@ msgstr "Način dokumenta"
 #. Shift H to the previous heading, T to the next table, and so on. This message
 #. is presented when the user enables the structural navigation feature for
 #. navigating within the GUI of the current application.
-#: src/orca/messages.py:2091
+#: src/orca/messages.py:2098
 msgid "GUI mode"
 msgstr "Način grafičnega vmesnika"
 
@@ -12708,7 +12718,7 @@ msgstr "Način grafičnega vmesnika"
 #. type, such as from link to link, or from heading to heading, or from form
 #. field to form field. This is a brief message which will be presented to the
 #. user if the desired structural navigation object could not be found.
-#: src/orca/messages.py:2099
+#: src/orca/messages.py:2106
 msgctxt "structural navigation"
 msgid "Not found"
 msgstr "Predmeta ni mogoče najti"
@@ -12721,7 +12731,7 @@ msgstr "Predmeta ni mogoče najti"
 #. the AtspiCollection interface. If an object claims to not support that
 #. interface, Orca will present this message to the user to indicate that
 #. structural navigation is not available. This is the detailed version.
-#: src/orca/messages.py:2109
+#: src/orca/messages.py:2116
 msgid "Not supported for this location."
 msgstr "Za to lokacijo ni podprto."
 
@@ -12733,13 +12743,13 @@ msgstr "Za to lokacijo ni podprto."
 #. the AtspiCollection interface. If an object claims to not support that
 #. interface, Orca will present this message to the user to indicate that
 #. structural navigation is not available. This is the brief version.
-#: src/orca/messages.py:2119
+#: src/orca/messages.py:2126
 msgctxt "structural navigation"
 msgid "Not supported"
 msgstr "Ni podprto"
 
 #. Translators: This message describes the (row, col) position of a table cell.
-#: src/orca/messages.py:2122
+#: src/orca/messages.py:2129
 #, python-format
 msgid "Row %(row)d, column %(column)d."
 msgstr "Vrstica %(row)d, stolpec %(column)d."
@@ -12747,93 +12757,93 @@ msgstr "Vrstica %(row)d, stolpec %(column)d."
 #. Translators: When users are navigating a table, they sometimes want the entire
 #. row of a table read; other times they want just the current cell presented.
 #. This string is a message presented to the user when this setting is toggled.
-#: src/orca/messages.py:2127
+#: src/orca/messages.py:2134
 msgid "Speak cell"
 msgstr "Izgovori celico"
 
 #. Translators: When users are navigating a table, they sometimes want the entire
 #. row of a table read; other times they want just the current cell presented.
 #. This string is a message presented to the user when this setting is toggled.
-#: src/orca/messages.py:2132
+#: src/orca/messages.py:2139
 msgid "Speak row"
 msgstr "Izgovori vrstico"
 
 #. Translators: a uniform table is one in which each table cell occupies one row
 #. and one column (i.e. a perfect grid). In contrast, a non-uniform table is one
 #. in which at least one table cell occupies more than one row and/or column.
-#: src/orca/messages.py:2137
+#: src/orca/messages.py:2144
 msgid "Non-uniform"
 msgstr "Neenotna razpredelnica"
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. If the user gives a table navigation command but is not in a
 #. table, presents this message.
-#: src/orca/messages.py:2142
+#: src/orca/messages.py:2149
 msgid "Not in a table."
 msgstr "Ni v razpredelnici."
 
 #. Translators: Orca has commands for navigating within a table, e.g. to the
 #. next cell in a given direction. This string is the message that will be
 #. presented when those commands are disabled.
-#: src/orca/messages.py:2147
+#: src/orca/messages.py:2154
 msgid "Table navigation disabled."
 msgstr "Krmarjenje po razpredelnici je onemogočeno."
 
 #. Translators: Orca has commands for navigating within a table, e.g. to the
 #. next cell in a given direction. This string is the message that will be
 #. presented when those commands are enabled.
-#: src/orca/messages.py:2152
+#: src/orca/messages.py:2159
 msgid "Table navigation enabled."
 msgstr "Krmarjenje po razpredelnici je omogočeno."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This string is presented when entering that mode.
-#: src/orca/messages.py:2156
+#: src/orca/messages.py:2163
 msgid "MathCAT on."
 msgstr "MathCAT vključen."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This string is presented when leaving that mode.
-#: src/orca/messages.py:2160
+#: src/orca/messages.py:2167
 msgid "MathCAT off."
 msgstr "MathCAT izključen."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This is presented when the user tries to enter
 #. math navigation but is not on a math element.
-#: src/orca/messages.py:2165
+#: src/orca/messages.py:2172
 msgid "Not in math."
 msgstr "Ni v matematiki."
 
 #. Translators: Orca has a modal math navigation mode for exploring math
 #. expressions via MathCAT. This hint is presented when the user reaches the
 #. edge of the expression and cannot move further in the current direction.
-#: src/orca/messages.py:2170
+#: src/orca/messages.py:2177
 msgid "Press Escape to exit."
 msgstr " Za izhod pritisnite ubežnico (tipko Esc)."
 
 #. Translators: This is a message presented to users when the columns in a table
 #. have been reordered.
-#: src/orca/messages.py:2174
+#: src/orca/messages.py:2181
 msgid "Columns reordered"
 msgstr "Stolpci so prerazporejeni"
 
 #. Translators: This is a message presented to users when the rows in a table
 #. have been reordered.
-#: src/orca/messages.py:2178
+#: src/orca/messages.py:2185
 msgid "Rows reordered"
 msgstr "Vrstice so prerazporejene"
 
 #. Translators: this is in reference to a column in a table. The substitution
 #. is the index (e.g. the first column is "column 1").
-#: src/orca/messages.py:2182
+#: src/orca/messages.py:2189
 #, python-format
 msgid "column %d"
 msgstr "stolpec %d"
 
 #. Translators: this is in reference to a column in a table. If the user is in
 #. the first column of a table with five columns, the position is "column 1 of 5"
-#: src/orca/messages.py:2186
+#: src/orca/messages.py:2193
 #, python-format
 msgid "column %(index)d of %(total)d"
 msgstr "stolpec %(index)d od %(total)d"
@@ -12841,21 +12851,21 @@ msgstr "stolpec %(index)d od %(total)d"
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the cell below the current cell and is already in the last row.
-#: src/orca/messages.py:2191
+#: src/orca/messages.py:2198
 msgid "Bottom of column."
 msgstr "Dno stolpca."
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the cell above the current cell and is already in the first row.
-#: src/orca/messages.py:2196
+#: src/orca/messages.py:2203
 msgid "Top of column."
 msgstr "Vrh stolpca."
 
 #. Translators: this message is spoken to announce that a table column just became
 #. selected (e.g as a result of navigation via Shift + Arrows). The string substitution
 #. is the column label (e.g. "B").
-#: src/orca/messages.py:2201
+#: src/orca/messages.py:2208
 #, python-format
 msgid "Column %s selected"
 msgstr "Stolpec %s je izbran"
@@ -12865,7 +12875,7 @@ msgstr "Stolpec %s je izbran"
 #. string substitution is the label of the first column in the range. The second string
 #. substitution is the label in the last column in the range. An example message for
 #. Calc would be "Columns B through F selected".
-#: src/orca/messages.py:2208
+#: src/orca/messages.py:2215
 #, python-format
 msgid "Columns %s through %s selected"
 msgstr "Stolpci med %s in %s so izbrani"
@@ -12875,7 +12885,7 @@ msgstr "Stolpci med %s in %s so izbrani"
 #. string substitution is the label of the first column in the range. The second string
 #. substitution is the label in the last column in the range. An example message for
 #. Calc would be "Columns B through F unselected".
-#: src/orca/messages.py:2215
+#: src/orca/messages.py:2222
 #, python-format
 msgid "Columns %s through %s unselected"
 msgstr "Stolpci med %s in %s sedaj niso izbrani"
@@ -12883,21 +12893,21 @@ msgstr "Stolpci med %s in %s sedaj niso izbrani"
 #. Translators: this message is spoken to announce that a table column just became
 #. unselected (e.g as a result of navigation via Shift + Arrows). The string substitution
 #. is the column label (e.g. "B").
-#: src/orca/messages.py:2220
+#: src/orca/messages.py:2227
 #, python-format
 msgid "Column %s unselected"
 msgstr "Stolpec %s sedaj ni izbran"
 
 #. Translators: this is in reference to a row in a table. The substitution is
 #. the index (e.g. the first row is "row 1").
-#: src/orca/messages.py:2224
+#: src/orca/messages.py:2231
 #, python-format
 msgid "row %d"
 msgstr "vrstica %d"
 
 #. Translators: this is in reference to a row in a table. If the user is in the
 #. the first row of a table with five rows, the position is "row 1 of 5"
-#: src/orca/messages.py:2228
+#: src/orca/messages.py:2235
 #, python-format
 msgid "row %(index)d of %(total)d"
 msgstr "vrstica %(index)d od %(total)d"
@@ -12905,46 +12915,46 @@ msgstr "vrstica %(index)d od %(total)d"
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the left of the current cell and is already in the first column.
-#: src/orca/messages.py:2233
+#: src/orca/messages.py:2240
 msgid "Beginning of row."
 msgstr "Začetek vrstice."
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the right of the current cell and is already in the last column.
-#: src/orca/messages.py:2238
+#: src/orca/messages.py:2245
 msgid "End of row."
 msgstr "Konec vrstice."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. deleted a table row.
-#: src/orca/messages.py:2242
+#: src/orca/messages.py:2249
 msgid "Row deleted."
 msgstr "Vrstica je izbrisana."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. deleted the last row of a table.
-#: src/orca/messages.py:2246
+#: src/orca/messages.py:2253
 msgid "Last row deleted."
 msgstr "Zadnja vrstica je izbrisana."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. inserted a table row.
-#: src/orca/messages.py:2250
+#: src/orca/messages.py:2257
 msgid "Row inserted."
 msgstr "Vrstica je vstavljena."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. inserted a table row at the end of the table. This typically happens when the
 #. user presses Tab from within the last cell of the table.
-#: src/orca/messages.py:2255
+#: src/orca/messages.py:2262
 msgid "Row inserted at the end of the table."
 msgstr "Vrstica je vstavljena na koncu razpredelnice."
 
 #. Translators: this message is spoken to announce that a table row just became selected
 #. (e.g as a result of navigation via Shift + Arrows). The string substitution is the row
 #. label (e.g. "2").
-#: src/orca/messages.py:2260
+#: src/orca/messages.py:2267
 #, python-format
 msgid "Row %s selected"
 msgstr "Vrstica %s je izbrana"
@@ -12954,7 +12964,7 @@ msgstr "Vrstica %s je izbrana"
 #. string substitution is the label of the first row in the range. The second string
 #. substitution is the label of the last row in the range. An example message for
 #. Calc would be "Rows 2 through 10 selected".
-#: src/orca/messages.py:2267
+#: src/orca/messages.py:2274
 #, python-format
 msgid "Rows %s through %s selected"
 msgstr "Vrstice med %s in %s so izbrane"
@@ -12964,7 +12974,7 @@ msgstr "Vrstice med %s in %s so izbrane"
 #. string substitution is the label of the first row in the range. The second string
 #. substitution is the label of the last row in the range. An example message for
 #. Calc would be "Rows 2 through 10 unselected".
-#: src/orca/messages.py:2274
+#: src/orca/messages.py:2281
 #, python-format
 msgid "Rows %s through %s unselected"
 msgstr "Vrstice med %s in %s sedaj niso izbrane"
@@ -12972,21 +12982,21 @@ msgstr "Vrstice med %s in %s sedaj niso izbrane"
 #. Translators: this message is spoken to announce that a table row just became
 #. unselected (e.g as a result of navigation via Shift + Arrows). The string
 #. substitution is the row label (e.g. "2").
-#: src/orca/messages.py:2279
+#: src/orca/messages.py:2286
 #, python-format
 msgid "Row %s unselected"
 msgstr "Vrstica %s sedaj ni izbrana"
 
 #. Translators: when the user selects (highlights) text in a document, Orca lets
 #. them know.
-#: src/orca/messages.py:2283
+#: src/orca/messages.py:2290
 msgctxt "text"
 msgid "selected"
 msgstr "izbrano"
 
 #. Translators: when the user unselects (un-highlights) text in a document, Orca
 #. lets them know.
-#: src/orca/messages.py:2287
+#: src/orca/messages.py:2294
 msgctxt "text"
 msgid "unselected"
 msgstr "neizbrano"
@@ -12994,47 +13004,47 @@ msgstr "neizbrano"
 #. Translators: Orca has a feature to speak the time when the user presses a
 #. shortcut key. This is one of the alternative formats that the user may wish
 #. it to be presented with.
-#: src/orca/messages.py:2292
+#: src/orca/messages.py:2299
 msgid "%H hours, %M minutes and %S seconds"
 msgstr "%H ur, %M minut in %S sekund"
 
 #. Translators: Orca has a feature to speak the time when the user presses a
 #. shortcut key. This is one of the alternative formats that the user may wish
 #. it to be presented with.
-#: src/orca/messages.py:2297
+#: src/orca/messages.py:2304
 msgid "%H hours and %M minutes"
 msgstr "%H ur in %M minut"
 
 #. Translators: this is information about a unicode character reported to the
 #. user.  The value is the unicode number value of this character in hex.
-#: src/orca/messages.py:2301
+#: src/orca/messages.py:2308
 #, python-format
 msgid "Unicode %s"
 msgstr "Unicode %s"
 
 #. Translators: This string is presented when an application's undo command is
 #. used in a document resulting in a change to that document's contents.
-#: src/orca/messages.py:2305
+#: src/orca/messages.py:2312
 msgctxt "command"
 msgid "undo"
 msgstr "razveljavi"
 
 #. Translators: This string is presented when an application's redo command is
 #. used in a document resulting in a change to that document's contents.
-#: src/orca/messages.py:2309
+#: src/orca/messages.py:2316
 msgctxt "command"
 msgid "redo"
 msgstr "ponovno uveljavi"
 
 #. Translators: This message presents the Orca version number.
-#: src/orca/messages.py:2312
+#: src/orca/messages.py:2319
 #, python-format
 msgid "Screen reader version %s."
 msgstr "Različica zaslonskega bralnika %s"
 
 #. Translators: This is presented when the user has navigated to a line with only
 #. whitespace characters (space, tab, etc.) on it.
-#: src/orca/messages.py:2316
+#: src/orca/messages.py:2323
 msgid "white space"
 msgstr "prazen prostor"
 
@@ -13042,7 +13052,7 @@ msgstr "prazen prostor"
 #. top of a page or list is reached without that object being found, we "wrap" to
 #. the bottom and continue looking upwards. We need to inform the user when this
 #. is taking place.
-#: src/orca/messages.py:2322
+#: src/orca/messages.py:2329
 msgid "Wrapping to bottom."
 msgstr "Prelom na dnu."
 
@@ -13050,21 +13060,21 @@ msgstr "Prelom na dnu."
 #. bottom of a page or list is reached without that object being found, we "wrap"
 #. to the top and continue looking downwards. We need to inform the user when
 #. this is taking place.
-#: src/orca/messages.py:2328
+#: src/orca/messages.py:2335
 msgid "Wrapping to top."
 msgstr "Prelom na vrhu."
 
 #. Translators, normally layered panes and tables have items in them. Thus it is
 #. noteworthy when this is not the case. This message is presented to the user to
 #. indicate the current layered pane or table contains zero items.
-#: src/orca/messages.py:2333
+#: src/orca/messages.py:2340
 msgid "0 items"
 msgstr "0 predmetov"
 
 #. Translators: The cell here refers to a cell within a table within a
 #. document. We need to announce when the cell occupies or "spans" more
 #. than a single row and/or column.
-#: src/orca/messages.py:2344 src/orca/messages.py:2357
+#: src/orca/messages.py:2351 src/orca/messages.py:2364
 #, python-format
 msgid "Cell spans %d row"
 msgid_plural "Cell spans %d rows"
@@ -13074,7 +13084,7 @@ msgstr[2] "Celica je razširjena preko %d vrstic"
 msgstr[3] "Celica je razširjena preko %d vrstic"
 
 #. Translators: this represents the number of columns in a table.
-#: src/orca/messages.py:2347
+#: src/orca/messages.py:2354
 #, python-format
 msgid " %d column"
 msgid_plural " %d columns"
@@ -13086,7 +13096,7 @@ msgstr[3] "%d stolpci"
 #. Translators: The cell here refers to a cell within a table within a
 #. document. We need to announce when the cell occupies or "spans" more
 #. than a single row and/or column.
-#: src/orca/messages.py:2352
+#: src/orca/messages.py:2359
 #, python-format
 msgid "Cell spans %d column"
 msgid_plural "Cell spans %d columns"
@@ -13096,7 +13106,7 @@ msgstr[2] "Celica je razširjena preko %d stolpcev"
 msgstr[3] "Celica je razširjena preko %d stolpcev"
 
 #. Translators: This message describes the number of characters in a string.
-#: src/orca/messages.py:2366
+#: src/orca/messages.py:2373
 #, python-format
 msgid "%d characters"
 msgid_plural "%d characters"
@@ -13107,7 +13117,7 @@ msgstr[3] "%d znaki"
 
 #. Translators: This message describes the number of characters that were just
 #. selected in a body of text.
-#: src/orca/messages.py:2374
+#: src/orca/messages.py:2381
 #, python-format
 msgid "%d character selected"
 msgid_plural "%d characters selected"
@@ -13118,7 +13128,7 @@ msgstr[3] "Izbrani so %d znaki"
 
 #. Translators: This message describes the number of characters that were just
 #. unselected in a body of text.
-#: src/orca/messages.py:2382
+#: src/orca/messages.py:2389
 #, python-format
 msgid "%d character unselected"
 msgid_plural "%d characters unselected"
@@ -13130,7 +13140,7 @@ msgstr[3] "%d znaki niso izbrani"
 #. Translators: People can enter a string of text that is too wide to be
 #. fully displayed in a spreadsheet cell. This message will be spoken if
 #. such a cell is encountered.
-#: src/orca/messages.py:2391
+#: src/orca/messages.py:2398
 #, python-format
 msgid "%d character too long"
 msgid_plural "%d characters too long"
@@ -13142,7 +13152,7 @@ msgstr[3] "%d znaki predolgo"
 #. Translators: This message informs the user how many unfocused alert and
 #. dialog windows a newly (re)focused application has. It is added at the
 #. end of a braille message containing the app which just claimed focus.
-#: src/orca/messages.py:2400
+#: src/orca/messages.py:2407
 #, python-format
 msgid "(%d dialog)"
 msgid_plural "(%d dialogs)"
@@ -13154,7 +13164,7 @@ msgstr[3] "(%d pogovorna okna)"
 #. Translators: This message informs the user how many unfocused alert and
 #. dialog windows a newly (re)focused application has. It is added at the
 #. end of a spoken message containing the app which just claimed focus.
-#: src/orca/messages.py:2409
+#: src/orca/messages.py:2416
 #, python-format
 msgid "%d unfocused dialog"
 msgid_plural "%d unfocused dialogs"
@@ -13164,7 +13174,7 @@ msgstr[2] "%d pogovorni okni brez pozornosti"
 msgstr[3] "%d pogovorna okna brez pozornosti"
 
 #. Translators: This is the size of a file in bytes
-#: src/orca/messages.py:2416
+#: src/orca/messages.py:2423
 #, python-format
 msgid "%d byte"
 msgid_plural "%d bytes"
@@ -13175,7 +13185,7 @@ msgstr[3] "%d bajti"
 
 #. Translators: This message informs the user hoq many files were found as
 #. a result of a search.
-#: src/orca/messages.py:2424
+#: src/orca/messages.py:2431
 #, python-format
 msgid "%d file found"
 msgid_plural "%d files found"
@@ -13185,7 +13195,7 @@ msgstr[2] "%d najdeni datoteki"
 msgstr[3] "%d najdene datoteke"
 
 #. Translators: This message presents the number of forms in a document.
-#: src/orca/messages.py:2434
+#: src/orca/messages.py:2441
 #, python-format
 msgid "%d form"
 msgid_plural "%d forms"
@@ -13195,7 +13205,7 @@ msgstr[2] "%d obrazca"
 msgstr[3] "%d obrazci"
 
 #. Translators: This message presents the number of headings in a document.
-#: src/orca/messages.py:2444
+#: src/orca/messages.py:2451
 #, python-format
 msgid "%d heading"
 msgid_plural "%d headings"
@@ -13206,7 +13216,7 @@ msgstr[3] "%d naslovi"
 
 #. Translators: This message presents the number of items in a layered pane
 #. or table.
-#: src/orca/messages.py:2452
+#: src/orca/messages.py:2459
 #, python-format
 msgid "%d item"
 msgid_plural "%d items"
@@ -13218,7 +13228,7 @@ msgstr[3] "%d predmeti"
 #. Translators: This message presents the number of landmarks in a document.
 #. ARIA role landmarks are the W3C defined HTML tag attribute 'role' used to
 #. identify important part of webpage like banners, main context, search etc.
-#: src/orca/messages.py:2464
+#: src/orca/messages.py:2471
 #, python-format
 msgid "%d landmark"
 msgid_plural "%d landmarks"
@@ -13230,7 +13240,7 @@ msgstr[3] "%d mestne oznake"
 #. Translators: Orca has several commands that search for, and present a list
 #. of, objects based on one or more criteria. This is a message that will be
 #. presented to the user to indicate how many matching items were found.
-#: src/orca/messages.py:2473
+#: src/orca/messages.py:2480
 #, python-format
 msgid "%d item found"
 msgid_plural "%d items found"
@@ -13242,7 +13252,7 @@ msgstr[3] "%d najdeni predmeti"
 #. Translators: This message is presented when a user is navigating within a
 #. series of nested blockquotes, such as can be seen in deep email threads,
 #. and then navigates out of several levels at once.
-#: src/orca/messages.py:2482
+#: src/orca/messages.py:2489
 #, python-format
 msgid "Leaving %d blockquote."
 msgid_plural "Leaving %d blockquotes."
@@ -13253,7 +13263,7 @@ msgstr[3] "Konec %d navedkov."
 
 #. Translators: This message is presented when a user is navigating within a
 #. series of nested lists and then navigates out of several levels at once.
-#: src/orca/messages.py:2490
+#: src/orca/messages.py:2497
 #, python-format
 msgid "Leaving %d list."
 msgid_plural "Leaving %d lists."
@@ -13268,12 +13278,12 @@ msgstr[3] "Konec %d seznamov."
 #. you're currently viewing messages 1-100 out of some huge, unspecified
 #. number. Normally Orca announces "list with n items" when the count is
 #. known. This is the corresponding message for the unknown-count scenario.
-#: src/orca/messages.py:2503
+#: src/orca/messages.py:2510
 msgid "List of unknown size"
 msgstr "Seznam neznane velikosti"
 
 #. Translators: This message describes a bulleted or numbered list.
-#: src/orca/messages.py:2506
+#: src/orca/messages.py:2513
 #, python-format
 msgid "List with %d item"
 msgid_plural "List with %d items"
@@ -13285,7 +13295,7 @@ msgstr[3] "Seznam s skupno %d predmeti"
 #. Translators: This message describes the number of available items in a list which
 #. also contains unavailable items. Available items are those which the user can
 #. navigate to and interact with; unavailable items are insensitive.
-#: src/orca/messages.py:2515
+#: src/orca/messages.py:2522
 #, python-format
 msgid "List with %d available item"
 msgid_plural "List with %d available items"
@@ -13296,7 +13306,7 @@ msgstr[3] "Seznam s %d razpoložljivimi predmeti"
 
 #. Translators: This message describes the number of items of a bulleted or numbered list
 #. that is inside of another list.
-#: src/orca/messages.py:2523
+#: src/orca/messages.py:2530
 #, python-format
 msgid "Nested list with %d item"
 msgid_plural "Nested list with %d items"
@@ -13310,13 +13320,13 @@ msgstr[3] "Gnezden seznam s skupno %d predmeti"
 #. scrolling, adding and/or removing items as the user moves up or down.
 #. Normally Orca announces "feed with n articles" when the count is known.
 #. This is the corresponding message for the unknown-count scenario.
-#: src/orca/messages.py:2535
+#: src/orca/messages.py:2542
 msgid "Feed of unknown size"
 msgstr "Vir neznane velikosti"
 
 #. Translators: This message describes the number of articles (news items,
 #. social media posts, etc.) in a feed.
-#: src/orca/messages.py:2539
+#: src/orca/messages.py:2546
 #, python-format
 msgid "Feed with %d article"
 msgid_plural "Feed with %d articles"
@@ -13325,7 +13335,7 @@ msgstr[1] "Vir s skupno %d prispevkom"
 msgstr[2] "Vir s skupno %d prispevkoma"
 msgstr[3] "Vir s skupno %d prispevki"
 
-#: src/orca/messages.py:2549
+#: src/orca/messages.py:2556
 #, python-format
 msgid "Description list with %d term"
 msgid_plural "Description list with %d terms"
@@ -13336,7 +13346,7 @@ msgstr[3] "Seznam opisov s skupno %d vnosi"
 
 #. Translators: A GtkNotebook (https://docs.gtk.org/gtk4/class.Notebook.html) is an
 #. example of a "tab list". This message describes the tab list to the user.
-#: src/orca/messages.py:2558
+#: src/orca/messages.py:2565
 #, python-format
 msgid "Tab list with %d tab"
 msgid_plural "Tab list with %d tabs"
@@ -13349,7 +13359,7 @@ msgstr[3] "Seznam zavihkov s %d zavihki"
 #. A given term ("dt" element) can have 0 or more values ("dd" elements).
 #. This message presents the number values a particular term has.
 #. See https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dl
-#: src/orca/messages.py:2568
+#: src/orca/messages.py:2575
 #, python-format
 msgid "%d value"
 msgid_plural "%d values"
@@ -13358,45 +13368,9 @@ msgstr[1] "%d vrednost"
 msgstr[2] "%d vrednosti"
 msgstr[3] "%d vrednosti"
 
-#. Translators: this represents the number of rows in a mathematical table.
-#. See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-#: src/orca/messages.py:2576
-#, python-format
-msgid "math table with %d row"
-msgid_plural "math table with %d rows"
-msgstr[0] "matematična razpredelnica s %d vrsticami"
-msgstr[1] "matematična razpredelnica z %d vrstico"
-msgstr[2] "matematična razpredelnica z %d vrsticama"
-msgstr[3] "matematična razpredelnica  %d vrsticami"
-
-#. Translators: this represents the number of columns in a mathematical table.
-#. See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-#. Translators: this represents the number of rows in a mathematic table
-#. which is nested inside another mathematical table.
-#. See http://www.w3.org/TR/MathML3/chapter3.html#presm.mtable
-#. Translators: this represents the number of columns in a table.
-#: src/orca/messages.py:2579 src/orca/messages.py:2595
-#: src/orca/messages.py:2736
-#, python-format
-msgid "%d column"
-msgid_plural "%d columns"
-msgstr[0] "%d stolpcev"
-msgstr[1] "%d stolpec"
-msgstr[2] "%d stolpca"
-msgstr[3] "%d stolpci"
-
-#: src/orca/messages.py:2590
-#, python-format
-msgid "nested math table with %d row"
-msgid_plural "nested math table with %d rows"
-msgstr[0] "gnezdena matematična razpredelnica s %d vrsticami"
-msgstr[1] "gnezdena matematična razpredelnica z %d vrstico"
-msgstr[2] "gnezdena matematična razpredelnica z %d vrsticama"
-msgstr[3] "gnezdena matematična razpredelnica z %d vrsticami"
-
 #. Translators: This message is presented to inform the user of the number of
 #. messages in a list.
-#: src/orca/messages.py:2605
+#: src/orca/messages.py:2583
 #, python-format
 msgid "%d message.\n"
 msgid_plural "%d messages.\n"
@@ -13407,7 +13381,7 @@ msgstr[3] "%d sporočila.\n"
 
 #. Translators: This message is presented to inform the user of the value of
 #. a slider, progress bar, or other such component.
-#: src/orca/messages.py:2613
+#: src/orca/messages.py:2591
 #, python-format
 msgid "%d percent."
 msgid_plural "%d percent."
@@ -13419,7 +13393,7 @@ msgstr[3] "%d odstotki."
 #. Translators: This message announces the percentage of the document that
 #. has been read. The value is calculated by knowing the index of the current
 #. position divided by the total number of objects on the page.
-#: src/orca/messages.py:2622
+#: src/orca/messages.py:2600
 #, python-format
 msgid "%d percent of document read"
 msgid_plural "%d percent of document read"
@@ -13430,7 +13404,7 @@ msgstr[3] "Prebrani so %d odstotki dokumenta"
 
 #. Translators: this represents a text attribute expressed in pixels, such as
 #. a margin, indentation, font size, etc.
-#: src/orca/messages.py:2630
+#: src/orca/messages.py:2608
 #, python-format
 msgid "%d pixel"
 msgid_plural "%d pixels"
@@ -13442,7 +13416,7 @@ msgstr[3] "%d točke"
 #. Translators: Orca will tell you how many characters are repeated on a line
 #. of text. For example: "22 space characters". The %d is the number and the
 #. %s is the spoken word for the character.
-#: src/orca/messages.py:2640
+#: src/orca/messages.py:2618
 #, python-format
 msgid "%(count)d %(repeatChar)s character"
 msgid_plural "%(count)d %(repeatChar)s characters"
@@ -13453,7 +13427,7 @@ msgstr[3] "%(repeatChar)s %(count)d ponovitve"
 
 #. Translators: This message is presented to indicate the number of selected
 #. objects (e.g. icons) and the total number of those objects.
-#: src/orca/messages.py:2652
+#: src/orca/messages.py:2630
 #, python-format
 msgid "%(index)d of %(total)d item selected"
 msgid_plural "%(index)d of %(total)d items selected"
@@ -13462,7 +13436,7 @@ msgstr[1] "%(index)d od %(total)d izbranega predmeta"
 msgstr[2] "%(index)d od %(total)d izbranih predmetov"
 msgstr[3] "%(index)d od %(total)d izbranih predmetov"
 
-#: src/orca/messages.py:2665
+#: src/orca/messages.py:2643
 #, python-format
 msgid "%d Screen reader command found."
 msgid_plural "%d Screen reader commands found."
@@ -13473,7 +13447,7 @@ msgstr[3] "Najdeni so %d ukazi zaslonskega bralnika."
 
 #. Translators: This message is presented to inform the user of the number of
 #. space characters in a string.
-#: src/orca/messages.py:2675
+#: src/orca/messages.py:2653
 #, python-format
 msgid "%d space"
 msgid_plural "%d spaces"
@@ -13484,7 +13458,7 @@ msgstr[3] "%d presledki"
 
 #. Translators: This message is presented to inform the user of the number of
 #. tab characters in a string.
-#: src/orca/messages.py:2683
+#: src/orca/messages.py:2661
 #, python-format
 msgid "%d tab"
 msgid_plural "%d tabs"
@@ -13494,7 +13468,7 @@ msgstr[2] "%d tabulatorja"
 msgstr[3] "%d tabulatorji"
 
 #. Translators: This message presents the number of tables in a document.
-#: src/orca/messages.py:2693
+#: src/orca/messages.py:2671
 #, python-format
 msgid "%d table"
 msgid_plural "%d tables"
@@ -13507,14 +13481,14 @@ msgstr[3] "%d razpredelnice"
 #. number of rows and the number of columns are unknown. Normally
 #. Orca announces the table dimensions (e.g. "table with 100 rows
 #. 15 columns"). When both counts are unknown, it presents this.
-#: src/orca/messages.py:2705
+#: src/orca/messages.py:2683
 msgid "table of unknown size"
 msgstr "kazalo neznane velikosti"
 
 #. Translators: This message describes a table for which the number of
 #. rows is unknown, but the number of columns is known. This might occur
 #. in a vertically infinitely scrollable table or grid on the web.
-#: src/orca/messages.py:2712
+#: src/orca/messages.py:2690
 #, python-format
 msgid "table with %d column, row count unknown"
 msgid_plural "table with %d columns, row count unknown"
@@ -13526,7 +13500,7 @@ msgstr[3] "razpredelnica s skupno %d stolpci, število vrstic ni znano"
 #. Translators: This message describes a table for which the number of
 #. columns is unknown, but the number of rows is known. This might occur
 #. in a horizontally infinitely scrollable table or grid on the web.
-#: src/orca/messages.py:2725
+#: src/orca/messages.py:2703
 #, python-format
 msgid "table with %d row, column count unknown"
 msgid_plural "table with %d rows, column count unknown"
@@ -13536,7 +13510,7 @@ msgstr[2] "razpredelnica s skupno %d vrsticama, število stolpcev ni znano"
 msgstr[3] "razpredelnica s skupno %d vrsticami, število stolpcev ni znano"
 
 #. Translators: this represents the number of rows in a table.
-#: src/orca/messages.py:2733
+#: src/orca/messages.py:2711
 #, python-format
 msgid "table with %d row"
 msgid_plural "table with %d rows"
@@ -13545,9 +13519,19 @@ msgstr[1] "razpredelnica s skupno %d vrstico"
 msgstr[2] "razpredelnica s skupno %d vrsticama"
 msgstr[3] "razpredelnica s skupno %d vrsticami"
 
+#. Translators: this represents the number of columns in a table.
+#: src/orca/messages.py:2717
+#, python-format
+msgid "%d column"
+msgid_plural "%d columns"
+msgstr[0] "%d stolpcev"
+msgstr[1] "%d stolpec"
+msgstr[2] "%d stolpca"
+msgstr[3] "%d stolpci"
+
 #. Translators: This message informs the user how long ago something took
 #. place in terms of seconds.
-#: src/orca/messages.py:2746
+#: src/orca/messages.py:2727
 #, python-format
 msgid "%d second ago"
 msgid_plural "%d seconds ago"
@@ -13558,7 +13542,7 @@ msgstr[3] "Pred %d sekundami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of minutes.
-#: src/orca/messages.py:2754
+#: src/orca/messages.py:2735
 #, python-format
 msgid "%d minute ago"
 msgid_plural "%d minutes ago"
@@ -13569,7 +13553,7 @@ msgstr[3] "Pred %d minutami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of hours.
-#: src/orca/messages.py:2762
+#: src/orca/messages.py:2743
 #, python-format
 msgid "%d hour ago"
 msgid_plural "%d hours ago"
@@ -13580,7 +13564,7 @@ msgstr[3] "Pred %d urami"
 
 #. Translators: This message informs the user how long ago something took
 #. place in terms of days.
-#: src/orca/messages.py:2770
+#: src/orca/messages.py:2751
 #, python-format
 msgid "%d day ago"
 msgid_plural "%d days ago"
@@ -13591,21 +13575,21 @@ msgstr[3] "Pred %d dnevi"
 
 #. Translators: Orca has a command to report CPU and memory usage levels. This
 #. message presents the amount of memory used and total amount in GB.
-#: src/orca/messages.py:2778
+#: src/orca/messages.py:2759
 #, python-format
 msgid "%(used).1f of %(total).1f GB used."
 msgstr "Uporabljeno %(used).1f od %(total).1f GB."
 
 #. Translators: Orca has a command to report CPU and memory usage levels. This
 #. message presents the amount of memory used and total amount in MB.
-#: src/orca/messages.py:2786
+#: src/orca/messages.py:2767
 #, python-format
 msgid "%(used).1f of %(total).1f MB used."
 msgstr "Uporabljeno %(used).1f od %(total).1f MB."
 
 #. Translators: This message presents the number of unvisited links in a
 #. document.
-#: src/orca/messages.py:2797
+#: src/orca/messages.py:2778
 #, python-format
 msgid "%d unvisited link"
 msgid_plural "%d unvisited links"
@@ -13616,7 +13600,7 @@ msgstr[3] "%d neobiskane povezave"
 
 #. Translators: This message presents the number of visited links in a
 #. document.
-#: src/orca/messages.py:2808
+#: src/orca/messages.py:2789
 #, python-format
 msgid "%d visited link"
 msgid_plural "%d visited links"
