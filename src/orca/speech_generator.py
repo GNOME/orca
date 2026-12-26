@@ -144,6 +144,9 @@ _ROLES_NOT_SPOKEN_BY_DEFAULT = frozenset(
 class SpeechGenerator(_Base):
     """Produces speech presentation for accessible objects."""
 
+    # orca-rules: private-fields - Keep this method on the class for backward compatibility.
+    get_localized_role_name = _Base.get_localized_role_name
+
     def __init__(self, script: script.Script) -> None:
         super().__init__(script, GeneratorMode.SPEECH)
         self._leaving_count: int = 1
