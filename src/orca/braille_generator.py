@@ -41,6 +41,7 @@ from . import (
     math_presenter,
     messages,
     object_properties,
+    presentables,
     table_navigator,
 )
 from .ax_object import AXObject
@@ -50,7 +51,6 @@ from .braille_rolenames import short_role_names
 from .enums import PresentationReason
 from .generator import GeneratorMode
 from .generator_context import BrailleGeneratorContext, ContentItem, ContentPosition
-from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -319,7 +319,7 @@ class BrailleGenerator(_Base):
 
         level = AXUtilities.get_heading_level(obj)
         if level:
-            return [object_properties.ROLE_HEADING_LEVEL_BRAILLE % level]
+            return [presentables.render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
         if not self._context.verbose:
             return []
 
@@ -338,7 +338,9 @@ class BrailleGenerator(_Base):
         result = []
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
-            result.append(render(messages.DIALOG_COUNT_BRAILLE, alert_and_dialog_count))
+            result.append(
+                presentables.render(messages.DIALOG_COUNT_BRAILLE, alert_and_dialog_count)
+            )
 
         return result
 
@@ -409,14 +411,14 @@ class BrailleGenerator(_Base):
         # entry in a fill-in-the-blank sentence). A code block's marks the end of the
         # presented line, so it belongs only on the line's last item.
         if AXUtilities.is_editable(obj):
-            return [object_properties.EOL_INDICATOR_BRAILLE]
+            return [presentables.render(object_properties.EOL_INDICATOR_BRAILLE)]
 
         if not AXUtilities.is_code_block_descendant(obj, inclusive=True):
             return []
 
         position = self._get_content_position(obj)
         if position.index == position.total - 1:
-            return [object_properties.EOL_INDICATOR_BRAILLE]
+            return [presentables.render(object_properties.EOL_INDICATOR_BRAILLE)]
 
         return []
 

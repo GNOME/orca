@@ -36,14 +36,13 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import ax_cache_manager, debug, messages, object_properties
+from . import ax_cache_manager, debug, messages, object_properties, presentables
 from .ax_object import AXObject
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
 from .ax_value import AXValue
 from .enums import ActivePresentationMode, PresentationReason
 from .generator_context import ContentItem, ContentPosition, GeneratorContext
-from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Sequence
@@ -1051,7 +1050,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         if count in (-1, 1):
             return []
 
-        return [f"({render(messages.VALUE_COUNT_FOR_TERM, count)})"]
+        return [f"({presentables.render(messages.VALUE_COUNT_FOR_TERM, count)})"]
 
     ##################################### STATE #####################################
 
@@ -1071,10 +1070,10 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set):
-            return [indicators[1]]
+            return [presentables.render(indicators[1])]
         if AXUtilities.is_indeterminate(obj, state_set):
-            return [indicators[2]]
-        return [indicators[0]]
+            return [presentables.render(indicators[2])]
+        return [presentables.render(indicators[0])]
 
     @log_generator_output
     def _generate_state_checked_for_cell(self, obj: Atspi.Accessible) -> list[_Item]:
@@ -1096,8 +1095,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set) or AXUtilities.is_pressed(obj, state_set):
-            return [indicators[1]]
-        return [indicators[0]]
+            return [presentables.render(indicators[1])]
+        return [presentables.render(indicators[0])]
 
     @log_generator_output
     def _generate_state_checked_if_checkable(
@@ -1120,11 +1119,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_collapsed(obj, state_set):
-            return [indicators[0]]
+            return [presentables.render(indicators[0])]
         if AXUtilities.is_expanded(obj, state_set):
-            return [indicators[1]]
+            return [presentables.render(indicators[1])]
         if AXUtilities.is_expandable(obj, state_set):
-            return [indicators[0]]
+            return [presentables.render(indicators[0])]
         return []
 
     @log_generator_output
@@ -1148,11 +1147,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         result = []
         if error == "spelling":
-            indicator = indicators[1]
+            indicator = presentables.render(indicators[1])
         elif error == "grammar":
-            indicator = indicators[2]
+            indicator = presentables.render(indicators[2])
         else:
-            indicator = indicators[0]
+            indicator = presentables.render(indicators[0])
 
         targets = AXUtilities.get_error_message(obj) or ""
         error_message = "\n".join(map(AXUtilities.expand_eocs, targets or []))
@@ -1172,7 +1171,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         # doesn't generate this state. Shouldn't it be presented in braille?
 
         if self._mode is GeneratorMode.SPEECH:
-            return [object_properties.STATE_MULTISELECT_SPEECH]
+            return [presentables.render(object_properties.STATE_MULTISELECT_SPEECH)]
         return []
 
     @log_generator_output
@@ -1184,8 +1183,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set) or AXUtilities.is_pressed(obj, state_set):
-            return [indicators[1]]
-        return [indicators[0]]
+            return [presentables.render(indicators[1])]
+        return [presentables.render(indicators[0])]
 
     @log_generator_output
     def _generate_state_read_only(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1193,8 +1192,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [object_properties.STATE_READ_ONLY_BRAILLE]
-        return [object_properties.STATE_READ_ONLY_SPEECH]
+            return [presentables.render(object_properties.STATE_READ_ONLY_BRAILLE)]
+        return [presentables.render(object_properties.STATE_READ_ONLY_SPEECH)]
 
     @log_generator_output
     def _generate_state_required(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1205,8 +1204,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [object_properties.STATE_REQUIRED_BRAILLE]
-        return [object_properties.STATE_REQUIRED_SPEECH]
+            return [presentables.render(object_properties.STATE_REQUIRED_BRAILLE)]
+        return [presentables.render(object_properties.STATE_REQUIRED_SPEECH)]
 
     @log_generator_output
     def _generate_state_selected_for_radio_button(
@@ -1218,8 +1217,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             indicators = object_properties.RADIO_BUTTON_INDICATORS_SPEECH
 
         if AXUtilities.is_checked(obj):
-            return [indicators[1]]
-        return [indicators[0]]
+            return [presentables.render(indicators[1])]
+        return [presentables.render(indicators[0])]
 
     @log_generator_output
     def _generate_state_sensitive(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1230,8 +1229,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [object_properties.STATE_INSENSITIVE_BRAILLE]
-        return [object_properties.STATE_INSENSITIVE_SPEECH]
+            return [presentables.render(object_properties.STATE_INSENSITIVE_BRAILLE)]
+        return [presentables.render(object_properties.STATE_INSENSITIVE_SPEECH)]
 
     @log_generator_output
     def _generate_state_unselected(self, obj: Atspi.Accessible) -> Sequence[_Item]:
@@ -1397,9 +1396,9 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [object_properties.NESTING_LEVEL_BRAILLE % (level)]
+            return [presentables.render(object_properties.NESTING_LEVEL_BRAILLE, level)]
         if self._mode is GeneratorMode.SPEECH:
-            return [object_properties.NESTING_LEVEL_SPEECH % (level)]
+            return [presentables.render(object_properties.NESTING_LEVEL_SPEECH, level)]
         return []
 
     @log_generator_output
@@ -1438,9 +1437,9 @@ class Generator(Generic[_Item, _Context, _TextItem]):
                 return []
 
         if self._mode is GeneratorMode.BRAILLE:
-            return [object_properties.NODE_LEVEL_BRAILLE % (level + 1)]
+            return [presentables.render(object_properties.NODE_LEVEL_BRAILLE, level + 1)]
         if self._mode is GeneratorMode.SPEECH:
-            return [object_properties.NODE_LEVEL_SPEECH % (level + 1)]
+            return [presentables.render(object_properties.NODE_LEVEL_SPEECH, level + 1)]
         return []
 
     ################################ PROGRESS BARS ##################################
@@ -1549,7 +1548,9 @@ class Generator(Generic[_Item, _Context, _TextItem]):
             )
             cell_result = self._generate_table_cell_contents(cell)
             if cell_result and result and make_region is not None:
-                result.append(make_region(object_properties.TABLE_CELL_DELIMITER_BRAILLE))
+                result.append(
+                    make_region(presentables.render(object_properties.TABLE_CELL_DELIMITER_BRAILLE))
+                )
             result.extend(cell_result)
             prior = cell
         self._reading_row = prior_reading_row

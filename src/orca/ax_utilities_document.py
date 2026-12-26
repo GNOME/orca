@@ -29,7 +29,7 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import debug, messages
+from . import debug, messages, presentables
 from .ax_collection import AXCollection
 from .ax_document import AXDocument
 from .ax_object import AXObject
@@ -38,7 +38,6 @@ from .ax_utilities_role import AXUtilitiesRole
 from .ax_utilities_state import AXUtilitiesState
 from .ax_utilities_table import AXUtilitiesTable
 from .ax_utilities_text import AXUtilitiesText
-from .presentables import render
 
 
 class AXUtilitiesDocument:
@@ -311,4 +310,4 @@ class AXUtilitiesDocument:
         if not result:
             return ""
 
-        return render(messages.PAGE_SUMMARY_PREFIX, ", ".join(result))
+        return presentables.render(messages.PAGE_SUMMARY_PREFIX, ", ".join(result))

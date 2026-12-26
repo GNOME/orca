@@ -49,6 +49,7 @@ from . import (
     object_properties,
     output_recorder,
     phonnames,
+    presentables,
     presentation_manager,
     pronunciation_dictionary_manager,
     say_all_presenter,
@@ -66,7 +67,6 @@ from .ax_utilities import AXUtilities
 from .enums import PresentationReason, VoiceType
 from .extension import Extension, SpeechOutput, SpeechOutputResult
 from .generator_context import ContentPosition, SpeechGeneratorContext
-from .presentables import render
 from .speech_manager_settings import SpeechManagerSettings
 from .speech_presenter_preferences_grid import SpeechPreferencesGrid
 from .speech_presenter_settings import ProgressBarVerbosity, SpeechPreference, SpeechSettings
@@ -1561,9 +1561,9 @@ class SpeechPresenter(Extension):
         msg = ""
         if AXUtilities.attributes_indicate_spelling_error(attributes):
             # TODO - JD: We're using the message here to preserve existing behavior.
-            msg = render(messages.MISSPELLED)
+            msg = presentables.render(messages.MISSPELLED)
         elif AXUtilities.attributes_indicate_grammar_error(attributes):
-            msg = object_properties.STATE_INVALID_GRAMMAR_SPEECH
+            msg = presentables.render(object_properties.STATE_INVALID_GRAMMAR_SPEECH)
 
         if only_if_changed and msg == self._last_error_description:
             return ""
@@ -2534,12 +2534,12 @@ class SpeechPresenter(Extension):
             line_string = AXText.get_line_at_offset(obj, max(0, offset))[0]
             if not line_string or line_string == "\n":
                 if self.get_speak_blank_lines():
-                    self.speak_message(render(messages.BLANK))
+                    self.speak_message(presentables.render(messages.BLANK))
                 return
 
         if character in ["\n", "\r\n"]:
             if self.get_speak_blank_lines():
-                self.speak_message(render(messages.BLANK))
+                self.speak_message(presentables.render(messages.BLANK))
             return
 
         run = self.present_text_attribute_state(obj, offset, character)

@@ -761,8 +761,8 @@ class SpellCheckPresenter:
         ):
             index = AXUtilities.get_position_in_set(items[0]) + 1
             total = AXUtilities.get_set_size(items[0])
-            msg = object_properties.GROUP_INDEX_SPEECH % {"index": index, "total": total}
-            presentation_manager.get_manager().speak_message(msg)
+            position = object_properties.GROUP_INDEX_SPEECH % {"index": index, "total": total}
+            presentation_manager.get_manager().speak_message(position)
 
     def _clear_state(self) -> None:
         """Clears all session state."""

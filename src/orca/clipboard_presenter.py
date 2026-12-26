@@ -36,12 +36,12 @@ from . import (
     input_event,
     input_event_manager,
     messages,
+    presentables,
     presentation_manager,
     script_manager,
 )
 from .ax_utilities import AXUtilities
 from .extension import Extension
-from .presentables import render
 
 if TYPE_CHECKING:
     from gi.repository import Atspi
@@ -87,7 +87,7 @@ class ClipboardPresenter(Extension):
 
         contents = manager.get_text()
         if not contents or len(contents) > 5000:
-            contents = render(messages.CHARACTER_COUNT, len(contents))
+            contents = presentables.render(messages.CHARACTER_COUNT, len(contents))
         presentation_manager.get_manager().present_message(
             messages.CLIPBOARD_CONTAINS % contents,
             contents,

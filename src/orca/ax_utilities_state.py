@@ -29,9 +29,8 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import debug, messages
+from . import debug, messages, presentables
 from .ax_object import AXObject
-from .presentables import render
 
 
 class AXUtilitiesState:
@@ -59,7 +58,7 @@ class AXUtilitiesState:
             status = messages.CURRENT_STEP
         else:
             status = messages.CURRENT_ITEM
-        return render(status)
+        return presentables.render(status)
 
     @staticmethod
     def has_no_state(obj: Atspi.Accessible, state_set: Atspi.StateSet | None = None) -> bool:

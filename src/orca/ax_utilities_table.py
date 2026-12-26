@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from . import ax_cache_manager, debug, messages, object_properties
+from . import ax_cache_manager, debug, messages, object_properties, presentables
 from .ax_component import AXComponent
 from .ax_object import AXObject
 from .ax_selection import AXSelection
@@ -45,8 +45,6 @@ if TYPE_CHECKING:
     from typing import ClassVar
 
     import gi
-
-    from .presentables import MessageText
 
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
@@ -305,11 +303,11 @@ class AXUtilitiesTable:
             return ""
 
         if sort_order == "ascending":
-            result = object_properties.SORT_ORDER_ASCENDING
+            result = presentables.render(object_properties.SORT_ORDER_ASCENDING)
         elif sort_order == "descending":
-            result = object_properties.SORT_ORDER_DESCENDING
+            result = presentables.render(object_properties.SORT_ORDER_DESCENDING)
         else:
-            result = object_properties.SORT_ORDER_OTHER
+            result = presentables.render(object_properties.SORT_ORDER_OTHER)
 
         if include_name:
             name = AXObject.get_name(obj)
@@ -707,7 +705,7 @@ class AXUtilitiesTable:
     @staticmethod
     def get_table_selection_change_messages(
         table: Atspi.Accessible,
-    ) -> tuple[list[MessageText], bool]:
+    ) -> tuple[list[presentables.MessageText], bool]:
         """Returns selection change messages and whether they apply to the entire table."""
 
         columns = set(AXTable.get_selected_columns(table))
@@ -735,7 +733,7 @@ class AXUtilitiesTable:
     @staticmethod
     def _get_selection_change_messages(
         table: Atspi.Accessible, previous: set[int], current: set[int], *, is_row: bool
-    ) -> list[MessageText]:
+    ) -> list[presentables.MessageText]:
         """Returns messages for newly unselected and selected rows or columns."""
 
         if previous == current:
@@ -751,7 +749,7 @@ class AXUtilitiesTable:
             unselected = messages.TABLE_COLUMN_UNSELECTED, messages.TABLE_COLUMN_RANGE_UNSELECTED
             selected = messages.TABLE_COLUMN_SELECTED, messages.TABLE_COLUMN_RANGE_SELECTED
 
-        result: list[MessageText] = []
+        result: list[presentables.MessageText] = []
         for indices, (single, multiple) in (
             (previous - current, unselected),
             (current - previous, selected),

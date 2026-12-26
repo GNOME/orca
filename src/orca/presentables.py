@@ -30,8 +30,8 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, slots=True)
-class Message:
-    """A stable identifier and the localized text or formatter for a message."""
+class Presentable:
+    """A stable identifier and the localized text or formatter for presentation."""
 
     id: str
     default: str | Callable[..., str]
@@ -41,43 +41,63 @@ class Message:
         """Returns the localized text for callers that need a string."""
 
         if not isinstance(self.default, str):
-            raise TypeError(f"Message {self.id} requires values")
+            raise TypeError(f"{self.id} requires values")
         return self.default
 
-    def __mod__(self, values: object) -> FormattedMessage:
-        """Keeps the message and its values together until presentation."""
+    def __mod__(self, values: object) -> FormattedPresentable:
+        """Keeps the definition and its values together until presentation."""
 
-        return FormattedMessage(self, values)
+        return FormattedPresentable(self, values)
 
 
 @dataclass(frozen=True, slots=True)
-class FormattedMessage:
-    """A message with the values to insert into its localized text."""
+class Message(Presentable):
+    """A message we present to the user."""
 
-    message: Message
+
+@dataclass(frozen=True, slots=True)
+class ObjectProperty(Presentable):
+    """Information we present about an accessible object."""
+
+
+@dataclass(frozen=True, slots=True)
+class Role(ObjectProperty):
+    """The role we present for an object."""
+
+
+@dataclass(frozen=True, slots=True)
+class State(ObjectProperty):
+    """A state we present for an object."""
+
+
+@dataclass(frozen=True, slots=True)
+class FormattedPresentable:
+    """A definition with the values to insert into its localized text."""
+
+    presentable: Presentable
     values: object
 
     def __str__(self) -> str:
         """Returns the formatted default text."""
 
-        return render(self.message, self.values)
+        return render(self.presentable, self.values)
 
 
-MessageText = str | Message | FormattedMessage
+MessageText = str | Presentable | FormattedPresentable
 _NO_VALUES = object()
 
 
 def render(message: MessageText, values: object = _NO_VALUES) -> str:
     """Returns localized text for output or a string fragment, leaving plain text alone."""
 
-    if isinstance(message, FormattedMessage):
+    if isinstance(message, FormattedPresentable):
         values = message.values
-        message = message.message
-    if isinstance(message, Message):
+        message = message.presentable
+    if isinstance(message, Presentable):
         default = message.default
         if not isinstance(default, str):
             if values is _NO_VALUES:
-                raise TypeError(f"Message {message.id} requires values")
+                raise TypeError(f"{message.id} requires values")
             if isinstance(values, tuple):
                 return default(*values)
             return default(values)

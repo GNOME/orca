@@ -30,7 +30,7 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from . import debug, object_properties
+from . import debug, object_properties, presentables
 from .ax_collection import AXCollection
 from .ax_object import AXObject
 from .ax_utilities_action import AXUtilitiesAction
@@ -471,10 +471,10 @@ class AXUtilitiesRole:
         return AXUtilitiesRole._WIDGET_ROLES
 
     @staticmethod
-    def _get_value_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:
+    def _get_value_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str | presentables.Role:
         """Returns the localized role name for a value-supporting object, or empty string."""
 
-        name = ""
+        name: str | presentables.Role = ""
         if AXUtilitiesRole.is_horizontal_slider(obj, role):
             name = object_properties.ROLE_SLIDER_HORIZONTAL
         elif AXUtilitiesRole.is_vertical_slider(obj, role):
@@ -496,10 +496,10 @@ class AXUtilitiesRole:
         return name
 
     @staticmethod
-    def _get_dpub_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:
+    def _get_dpub_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str | presentables.Role:
         """Returns the localized role name for a DPUB object, or empty string."""
 
-        name = ""
+        name: str | presentables.Role = ""
         if AXUtilitiesRole.is_landmark(obj, role):
             name = AXUtilitiesRole._get_dpub_landmark_role_name(obj, role)
         elif AXUtilitiesRole.is_list_item(obj, role):
@@ -518,7 +518,9 @@ class AXUtilitiesRole:
         return name
 
     @staticmethod
-    def _get_dpub_landmark_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:
+    def _get_dpub_landmark_role_name(
+        obj: Atspi.Accessible, role: Atspi.Role
+    ) -> str | presentables.Role:
         """Returns the localized role name for a DPUB landmark, or empty string."""
 
         checks = (
@@ -548,10 +550,12 @@ class AXUtilitiesRole:
         return ""
 
     @staticmethod
-    def _get_dpub_section_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:
+    def _get_dpub_section_role_name(
+        obj: Atspi.Accessible, role: Atspi.Role
+    ) -> str | presentables.Role:
         """Returns the localized role name for a DPUB section, or empty string."""
 
-        name = ""
+        name: str | presentables.Role = ""
         if AXUtilitiesRole.is_dpub_abstract(obj, role):
             name = object_properties.ROLE_ABSTRACT
         elif AXUtilitiesRole.is_dpub_colophon(obj, role):
@@ -571,10 +575,10 @@ class AXUtilitiesRole:
         return name
 
     @staticmethod
-    def _get_landmark_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:
+    def _get_landmark_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str | presentables.Role:
         """Returns the localized role name for a landmark, or empty string."""
 
-        name = ""
+        name: str | presentables.Role = ""
         if AXUtilitiesRole.is_landmark_without_type(obj, role):
             pass
         elif AXUtilitiesRole.is_landmark_banner(obj, role):
@@ -594,10 +598,10 @@ class AXUtilitiesRole:
         return name
 
     @staticmethod
-    def _get_misc_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str:
+    def _get_misc_role_name(obj: Atspi.Accessible, role: Atspi.Role) -> str | presentables.Role:
         """Returns the localized role name for misc role overrides, or empty string."""
 
-        name = ""
+        name: str | presentables.Role = ""
         if AXUtilitiesRole.is_code_block(obj):
             name = object_properties.ROLE_CODE_BLOCK
         elif AXUtilitiesRole.is_suggestion(obj, role):
@@ -620,21 +624,21 @@ class AXUtilitiesRole:
         if AXObject.supports_value(obj):
             name = AXUtilitiesRole._get_value_role_name(obj, role)
             if name:
-                return name
+                return presentables.render(name)
 
         name = AXUtilitiesRole._get_misc_role_name(obj, role)
         if name:
-            return name
+            return presentables.render(name)
 
         if AXUtilitiesRole.is_dpub(obj):
             name = AXUtilitiesRole._get_dpub_role_name(obj, role)
             if name:
-                return name
+                return presentables.render(name)
 
         if AXUtilitiesRole.is_landmark(obj, role):
             name = AXUtilitiesRole._get_landmark_role_name(obj, role)
             if name:
-                return name
+                return presentables.render(name)
             if AXUtilitiesRole.is_landmark_form(obj, role):
                 role = Atspi.Role.FORM
         elif AXUtilitiesRole.is_comment(obj, role):

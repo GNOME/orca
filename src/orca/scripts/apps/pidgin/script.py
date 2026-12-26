@@ -25,10 +25,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from orca import chat_presenter, debug, messages, presentation_manager
+from orca import chat_presenter, debug, messages, presentables, presentation_manager
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
-from orca.presentables import render
 from orca.scripts import default
 
 from .script_utilities import Utilities
@@ -83,7 +82,7 @@ class Script(default.Script):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return True
 
-        line = render(messages.CHAT_NEW_TAB, AXObject.get_name(event.any_data))
+        line = presentables.render(messages.CHAT_NEW_TAB, AXObject.get_name(event.any_data))
         presentation_manager.get_manager().speak_accessible_text(event.any_data, line)
         return True
 

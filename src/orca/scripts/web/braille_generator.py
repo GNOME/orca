@@ -33,11 +33,18 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
-from orca import braille, braille_generator, debug, focus_manager, messages, object_properties
+from orca import (
+    braille,
+    braille_generator,
+    debug,
+    focus_manager,
+    messages,
+    object_properties,
+    presentables,
+)
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 from orca.generator_context import ContentItem, ContentPosition
-from orca.presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -118,7 +125,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
         level = AXUtilities.get_heading_level(obj)
         if level:
-            return [object_properties.ROLE_HEADING_LEVEL_BRAILLE % level]
+            return [presentables.render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
 
         # TODO - JD: Can this logic be moved to the default braille generator?
         do_not_display = list(self._ROLES_NOT_DISPLAYED_IN_CONTENT)
@@ -133,7 +140,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         role = self._get_resolved_role(obj)
         if obj == self._context.focus and self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
-                result.append(render(messages.IMAGE_MAP_LINK))
+                result.append(presentables.render(messages.IMAGE_MAP_LINK))
 
         elif role not in do_not_display and (
             role != Atspi.Role.SECTION or AXUtilities.is_dpub(obj)

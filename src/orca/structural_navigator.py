@@ -49,6 +49,7 @@ from . import (
     messages,
     object_properties,
     orca_gui_navlist,
+    presentables,
     presentation_manager,
     say_all_presenter,
     script_manager,
@@ -77,7 +78,6 @@ if TYPE_CHECKING:
     from .dbus_service import UInt32
     from .gsettings_registry import SettingType
     from .input_event import InputEvent
-    from .presentables import MessageText
     from .scripts import default
 
 
@@ -658,20 +658,20 @@ class StructuralNavigator(Extension):
     def _get_state_string(self, obj: Atspi.Accessible) -> str:
         if AXUtilities.is_switch(obj):
             off, on = object_properties.SWITCH_INDICATORS_SPEECH
-            return on if AXUtilities.is_checked(obj) else off
+            return presentables.render(on if AXUtilities.is_checked(obj) else off)
 
         if AXUtilities.is_check_box(obj):
             unchecked, checked, partially = object_properties.CHECK_BOX_INDICATORS_SPEECH
             if AXUtilities.is_indeterminate(obj):
-                return partially
-            return checked if AXUtilities.is_checked(obj) else unchecked
+                return presentables.render(partially)
+            return presentables.render(checked if AXUtilities.is_checked(obj) else unchecked)
 
         if AXUtilities.is_radio_button(obj):
             unselected, selected = object_properties.RADIO_BUTTON_INDICATORS_SPEECH
-            return selected if AXUtilities.is_checked(obj) else unselected
+            return presentables.render(selected if AXUtilities.is_checked(obj) else unselected)
 
         if AXUtilities.is_link(obj):
-            return (
+            return presentables.render(
                 object_properties.STATE_VISITED
                 if AXUtilities.is_visited(obj)
                 else object_properties.STATE_UNVISITED
@@ -788,7 +788,7 @@ class StructuralNavigator(Extension):
         self,
         script: default.Script,
         obj: Atspi.Accessible | None = None,
-        not_found_message: MessageText | None = None,
+        not_found_message: presentables.MessageText | None = None,
         *,
         offset: int | None = None,
         notify_user: bool = True,

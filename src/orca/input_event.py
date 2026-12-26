@@ -52,11 +52,11 @@ from . import (
     keynames,
     messages,
     orca_modifier_manager,
+    presentables,
     presentation_manager,
     script_manager,
 )
 from .ax_utilities import AXUtilities
-from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -646,9 +646,9 @@ class KeyboardEvent(InputEvent):
             return ""
 
         if not locked:
-            return render(messages.LOCKING_KEY_STATE_OFF)
+            return presentables.render(messages.LOCKING_KEY_STATE_OFF)
 
-        return render(messages.LOCKING_KEY_STATE_ON)
+        return presentables.render(messages.LOCKING_KEY_STATE_ON)
 
     def get_key_name(self) -> str:
         """Returns the string to be used for presenting the key."""

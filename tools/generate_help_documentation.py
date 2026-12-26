@@ -408,7 +408,12 @@ class SourceEvaluator:
     def _eval_call(self, node: ast.Call) -> Any:
         if isinstance(node.func, ast.Name) and node.func.id == "_":
             return self.eval(node.args[0]) if node.args else None
-        if isinstance(node.func, ast.Name) and node.func.id == "C_":
+        if self._attr_chain(node.func) in (
+            ["C_"],
+            ["presentables", "ObjectProperty"],
+            ["presentables", "Role"],
+            ["presentables", "State"],
+        ):
             return self.eval(node.args[1]) if len(node.args) > 1 else None
         return None
 
