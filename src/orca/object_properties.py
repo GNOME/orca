@@ -647,16 +647,3 @@ TOGGLE_BUTTON_INDICATORS_BRAILLE = ["& y", "&=y"]
 
 TABLE_CELL_DELIMITER_BRAILLE = " "
 EOL_INDICATOR_BRAILLE = " $l"
-
-CHECK_BOX_INDICATORS_SOUND = ["not_checked", "checked", "partially_checked"]
-EXPANSION_INDICATORS_SOUND = ["collapsed", "expanded"]
-INVALID_INDICATORS_SOUND = ["invalid", "invalid_spelling", "invalid_grammar"]
-RADIO_BUTTON_INDICATORS_SOUND = ["unselected", "selected"]
-SWITCH_INDICATORS_SOUND = ["off", "on"]
-TOGGLE_BUTTON_INDICATORS_SOUND = ["not_pressed", "pressed"]
-STATE_CLICKABLE_SOUND = "clickable"
-STATE_INSENSITIVE_SOUND = "insensitive"
-STATE_MULTISELECT_SOUND = "multiselect"
-STATE_READ_ONLY_SOUND = "readonly"
-STATE_REQUIRED_SOUND = "required"
-STATE_VISITED_SOUND = "visited"

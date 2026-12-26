@@ -31,7 +31,6 @@ from . import (
     braille_generator,
     debug,
     script_utilities,
-    sound_generator,
     speech_generator,
 )
 from .ax_object import AXObject
@@ -62,7 +61,6 @@ class Script:
         self._utilities = self.get_utilities()
 
         self._braille_generator = self._create_braille_generator()
-        self._sound_generator = self._create_sound_generator()
         self._speech_generator = self._create_speech_generator()
 
         self.set_up_commands()
@@ -168,11 +166,6 @@ class Script:
 
         return braille_generator.BrailleGenerator(self)
 
-    def _create_sound_generator(self) -> sound_generator.SoundGenerator:
-        """Creates and returns the sound generator for this script."""
-
-        return sound_generator.SoundGenerator(self)
-
     def _create_speech_generator(self) -> speech_generator.SpeechGenerator:
         """Creates and returns the speech generator for this script."""
 
@@ -182,11 +175,6 @@ class Script:
         """Returns the braille generator for this script."""
 
         return self._braille_generator
-
-    def get_sound_generator(self) -> sound_generator.SoundGenerator:
-        """Returns the sound generator for this script."""
-
-        return self._sound_generator
 
     def get_speech_generator(self) -> speech_generator.SpeechGenerator:
         """Returns the speech generator for this script."""

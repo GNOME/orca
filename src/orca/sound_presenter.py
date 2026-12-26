@@ -27,16 +27,7 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING
 
-from . import (
-    dbus_service,
-    debug,
-    document_presenter,
-    focus_manager,
-    gsettings_registry,
-    sound,
-)
-from .enums import PresentationReason
-from .generator_context import GeneratorContext
+from . import dbus_service, debug, gsettings_registry, sound
 from .sound_presenter_preferences_grid import SoundPreferencesGrid
 from .sound_presenter_settings import ProgressBarVerbosity, SoundSettings
 
@@ -47,7 +38,6 @@ if TYPE_CHECKING:
 
     from .dbus_service import UInt32
     from .gsettings_registry import SettingType
-    from .scripts import default
     from .sound import Icon, Tone
 
     gi.require_version("Atspi", "2.0")
@@ -261,65 +251,23 @@ class SoundPresenter:
 
         return present
 
-    def _build_generator_context(
-        self,
-        reason: PresentationReason | None = None,
-        prior_obj: Atspi.Accessible | None = None,
-    ) -> GeneratorContext:
-        """Builds the settings context for sound generators."""
+    def beep_progress_bar_update(self, percent: int) -> None:
+        """Plays a rising pitch with a longer tone near completion."""
 
-        mgr = focus_manager.get_manager()
-        active_mode, _obj = mgr.get_active_mode_and_object_of_interest()
-
-        return GeneratorContext(
-            enabled=self.get_sound_is_enabled(),
-            verbose=False,
-            focus=mgr.get_locus_of_focus(),
-            in_focus_mode=document_presenter.get_presenter().get_in_focus_mode(),
-            active_mode=active_mode,
-            reason=reason or PresentationReason.FOCUS_CHANGE,
-            prior_obj=prior_obj,
-            offset=None,
-            leaving=False,
-            ancestor_of=None,
-            content_item=None,
-            content_position=None,
-            content_subject=None,
-            resolved_role=None,
-            role_subject=None,
-            include_context=True,
-        )
-
-    def present_generated_sound(
-        self,
-        script: default.Script,
-        obj: Atspi.Accessible,
-        *,
-        prior_obj: Atspi.Accessible | None = None,
-        reason: PresentationReason | None = None,
-    ) -> None:
-        """Generates sound for obj using the script's sound generator and plays it."""
-
-        context = self._build_generator_context(
-            reason,
-            prior_obj=prior_obj,
-        )
-        sounds = script.get_sound_generator().generate_sound(obj, context)
-        self.play(sounds)
-
-    def play(self, sounds: list[Icon | Tone] | Icon | Tone, *, interrupt: bool = True) -> None:
-        """Plays the specified sound(s)."""
-
-        if not sounds:
+        if not self.get_sound_is_enabled():
             return
 
-        if not isinstance(sounds, list):
-            sounds = [sounds]
+        duration = 1.0 if percent >= 99 else 0.075
+        # Keep low percentages audible and reduce volume as pitch increases.
+        frequency = int(98 + percent * 5.4) if percent < 7 else percent * 22
+        volume = self.get_sound_volume() * (1 - percent / 120)
+        self.play(sound.Tone(duration, frequency, volume))
 
-        player = sound.get_player()
-        player.play(sounds[0], interrupt=interrupt)
-        for i in range(1, len(sounds)):
-            player.play(sounds[i], interrupt=False)
+    @staticmethod
+    def play(item: Icon | Tone, *, interrupt: bool = True) -> None:
+        """Plays a sound file or tone."""
+
+        sound.get_player().play(item, interrupt=interrupt)
 
     def init_sound(self) -> None:
         """Initializes sound if enabled."""

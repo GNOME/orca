@@ -504,7 +504,6 @@ class PresentationManager:
         generate_speech: bool = True,
         generate_braille: bool = True,
         offset: int | None = None,
-        generate_sound: bool = False,
         prior_obj: Atspi.Accessible | None = None,
         reason: PresentationReason | None = None,
     ) -> None:
@@ -513,6 +512,7 @@ class PresentationManager:
         if obj is None:
             return
 
+        beep_percent = None
         if reason == PresentationReason.PROGRESS_BAR_UPDATE:
             percent = AXValue.get_value_as_percent(obj)
             is_same_app = (
@@ -541,42 +541,35 @@ class PresentationManager:
                         is_same_window=is_same_window,
                     )
                 )
-            if generate_sound:
-                generate_sound = sound_presenter.get_presenter().should_present_progress_bar_update(
-                    obj,
-                    percent,
-                    is_same_app=is_same_app,
-                    is_same_window=is_same_window,
-                )
+            if sound_presenter.get_presenter().should_present_progress_bar_update(
+                obj,
+                percent,
+                is_same_app=is_same_app,
+                is_same_window=is_same_window,
+            ):
+                beep_percent = percent
 
-        if not (generate_speech or generate_braille or generate_sound):
-            return
+        if generate_speech or generate_braille:
+            with self.stable_tree_scope_for(obj):
+                if generate_speech:
+                    speech_presenter.get_presenter().present_generated_speech(
+                        script,
+                        obj,
+                        prior_obj=prior_obj,
+                        reason=reason,
+                    )
 
-        with self.stable_tree_scope_for(obj):
-            if generate_speech:
-                speech_presenter.get_presenter().present_generated_speech(
-                    script,
-                    obj,
-                    prior_obj=prior_obj,
-                    reason=reason,
-                )
+                if generate_braille:
+                    braille_presenter.get_presenter().present_generated_braille(
+                        script,
+                        obj,
+                        offset=offset,
+                        prior_obj=prior_obj,
+                        reason=reason,
+                    )
 
-            if generate_braille:
-                braille_presenter.get_presenter().present_generated_braille(
-                    script,
-                    obj,
-                    offset=offset,
-                    prior_obj=prior_obj,
-                    reason=reason,
-                )
-
-            if generate_sound:
-                sound_presenter.get_presenter().present_generated_sound(
-                    script,
-                    obj,
-                    prior_obj=prior_obj,
-                    reason=reason,
-                )
+        if beep_percent is not None:
+            sound_presenter.get_presenter().beep_progress_bar_update(beep_percent)
 
     @staticmethod
     def stable_tree_scope_for(

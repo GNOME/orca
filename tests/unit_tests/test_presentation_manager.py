@@ -162,7 +162,7 @@ class TestPresentationManager:
         return essential_modules
 
     def test_present_object_uses_one_stable_tree_scope(self, test_context: OrcaTestContext) -> None:
-        """Test generated speech, braille, and sound share one stable-tree cache scope."""
+        """Test generated speech and braille share one stable-tree cache scope."""
 
         essential_modules = self._setup_dependencies(test_context)
         from orca import ax_cache_manager
@@ -188,24 +188,21 @@ class TestPresentationManager:
         obj = test_context.Mock()
         speech = essential_modules["orca.speech_presenter"].get_presenter()
         braille = essential_modules["orca.braille_presenter"].get_presenter()
-        sound = essential_modules["orca.sound_presenter"].get_presenter()
         speech.present_generated_speech.side_effect = lambda *args, **kwargs: events.append(
             "speech"
         )
         braille.present_generated_braille.side_effect = lambda *args, **kwargs: events.append(
             "braille"
         )
-        sound.present_generated_sound.side_effect = lambda *args, **kwargs: events.append("sound")
 
         get_manager().present_object(
             script,
             obj,
-            generate_sound=True,
             offset=3,
             reason=PresentationReason.FOCUS_CHANGE,
         )
 
-        assert events == ["enter", "speech", "braille", "sound", "exit"]
+        assert events == ["enter", "speech", "braille", "exit"]
         ax_cache_manager.stable_tree_scope.assert_called_once_with()
         speech.present_generated_speech.assert_called_once_with(
             script,
@@ -220,12 +217,34 @@ class TestPresentationManager:
             prior_obj=None,
             reason=PresentationReason.FOCUS_CHANGE,
         )
-        sound.present_generated_sound.assert_called_once_with(
-            script,
-            obj,
-            prior_obj=None,
-            reason=PresentationReason.FOCUS_CHANGE,
+
+    @pytest.mark.parametrize("percent", [None, 0, 100])
+    def test_progress_beeps_without_speech_or_braille(
+        self, test_context: OrcaTestContext, percent: int | None
+    ) -> None:
+        """With only beeps enabled, Orca signals progress when the percentage is known."""
+
+        modules = self._setup_dependencies(test_context)
+        from orca.ax_utilities import AXUtilities
+        from orca.ax_value import AXValue
+        from orca.enums import PresentationReason
+        from orca.presentation_manager import get_manager
+
+        test_context.patch_object(AXValue, "get_value_as_percent", return_value=percent)
+        test_context.patch_object(AXUtilities, "get_application", return_value=None)
+        presenter = modules["orca.sound_presenter"].get_presenter()
+        presenter.should_present_progress_bar_update.return_value = True
+        get_manager().present_object(
+            test_context.Mock(),
+            test_context.Mock(),
+            generate_speech=False,
+            generate_braille=False,
+            reason=PresentationReason.PROGRESS_BAR_UPDATE,
         )
+        if percent is None:
+            presenter.beep_progress_bar_update.assert_not_called()
+        else:
+            presenter.beep_progress_bar_update.assert_called_once_with(percent)
 
     def test_interrupt_presentation(self, test_context: OrcaTestContext) -> None:
         """Test interrupt_presentation interrupts speech and braille."""

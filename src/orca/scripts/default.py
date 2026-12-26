@@ -1219,7 +1219,6 @@ class Script(script.Script):
         presentation_manager.get_manager().present_object(
             self,
             event.source,
-            generate_sound=True,
             reason=(
                 PresentationReason.PROGRESS_BAR_UPDATE
                 if is_progress_bar

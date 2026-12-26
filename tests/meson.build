@@ -78,6 +78,7 @@ unit_tests = [
   'unit_tests/test_say_all_presenter.py',
   'unit_tests/test_script_manager.py',
   'unit_tests/test_sleep_mode_manager.py',
+  'unit_tests/test_sound.py',
   'unit_tests/test_speech_generator.py',
   'unit_tests/test_speech_manager.py',
   'unit_tests/test_speech_presenter.py',

@@ -202,7 +202,6 @@ lib_sources = [
   'sleep_mode_manager_preferences_grid.py',
   'sleep_mode_manager_settings.py',
   'sound.py',
-  'sound_generator.py',
   'sound_presenter.py',
   'sound_presenter_preferences_grid.py',
   'sound_presenter_settings.py',

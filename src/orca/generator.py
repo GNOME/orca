@@ -64,7 +64,6 @@ class GeneratorMode(Enum):
 
     SPEECH = "speech"
     BRAILLE = "braille"
-    SOUND = "sound"
 
 
 class _GeneratorCache:
@@ -1066,12 +1065,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     def _generate_state_checked(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.CHECK_BOX_INDICATORS_BRAILLE
-        elif self._mode is GeneratorMode.SPEECH:
-            indicators = object_properties.CHECK_BOX_INDICATORS_SPEECH
-        elif self._mode is GeneratorMode.SOUND:
-            indicators = object_properties.CHECK_BOX_INDICATORS_SOUND
         else:
-            return []
+            indicators = object_properties.CHECK_BOX_INDICATORS_SPEECH
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set):
@@ -1095,12 +1090,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     ) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.SWITCH_INDICATORS_BRAILLE
-        elif self._mode is GeneratorMode.SPEECH:
-            indicators = object_properties.SWITCH_INDICATORS_SPEECH
-        elif self._mode is GeneratorMode.SOUND:
-            indicators = object_properties.SWITCH_INDICATORS_SOUND
         else:
-            return []
+            indicators = object_properties.SWITCH_INDICATORS_SPEECH
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set) or AXUtilities.is_pressed(obj, state_set):
@@ -1123,12 +1114,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     def _generate_state_expanded(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.EXPANSION_INDICATORS_BRAILLE
-        elif self._mode is GeneratorMode.SPEECH:
-            indicators = object_properties.EXPANSION_INDICATORS_SPEECH
-        elif self._mode is GeneratorMode.SOUND:
-            indicators = object_properties.EXPANSION_INDICATORS_SOUND
         else:
-            return []
+            indicators = object_properties.EXPANSION_INDICATORS_SPEECH
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_collapsed(obj, state_set):
@@ -1155,12 +1142,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.INVALID_INDICATORS_BRAILLE
-        elif self._mode is GeneratorMode.SPEECH:
-            indicators = object_properties.INVALID_INDICATORS_SPEECH
-        elif self._mode is GeneratorMode.SOUND:
-            indicators = object_properties.INVALID_INDICATORS_SOUND
         else:
-            return []
+            indicators = object_properties.INVALID_INDICATORS_SPEECH
 
         result = []
         if error == "spelling":
@@ -1189,20 +1172,14 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if self._mode is GeneratorMode.SPEECH:
             return [object_properties.STATE_MULTISELECT_SPEECH]
-        if self._mode is GeneratorMode.SOUND:
-            return [object_properties.STATE_MULTISELECT_SOUND]
         return []
 
     @log_generator_output
     def _generate_state_pressed(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.TOGGLE_BUTTON_INDICATORS_BRAILLE
-        elif self._mode is GeneratorMode.SPEECH:
-            indicators = object_properties.TOGGLE_BUTTON_INDICATORS_SPEECH
-        elif self._mode is GeneratorMode.SOUND:
-            indicators = object_properties.TOGGLE_BUTTON_INDICATORS_SOUND
         else:
-            return []
+            indicators = object_properties.TOGGLE_BUTTON_INDICATORS_SPEECH
 
         state_set = AXObject.get_state_set(obj)
         if AXUtilities.is_checked(obj, state_set) or AXUtilities.is_pressed(obj, state_set):
@@ -1216,12 +1193,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if self._mode is GeneratorMode.BRAILLE:
             return [object_properties.STATE_READ_ONLY_BRAILLE]
-        if self._mode is GeneratorMode.SPEECH:
-            return [object_properties.STATE_READ_ONLY_SPEECH]
-        if self._mode is GeneratorMode.SOUND:
-            return [object_properties.STATE_READ_ONLY_SOUND]
-
-        return []
+        return [object_properties.STATE_READ_ONLY_SPEECH]
 
     @log_generator_output
     def _generate_state_required(self, obj: Atspi.Accessible) -> list[str] | list[_TextItem]:
@@ -1233,12 +1205,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if self._mode is GeneratorMode.BRAILLE:
             return [object_properties.STATE_REQUIRED_BRAILLE]
-        if self._mode is GeneratorMode.SPEECH:
-            return [object_properties.STATE_REQUIRED_SPEECH]
-        if self._mode is GeneratorMode.SOUND:
-            return [object_properties.STATE_REQUIRED_SOUND]
-
-        return []
+        return [object_properties.STATE_REQUIRED_SPEECH]
 
     @log_generator_output
     def _generate_state_selected_for_radio_button(
@@ -1246,12 +1213,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     ) -> list[str] | list[_TextItem]:
         if self._mode is GeneratorMode.BRAILLE:
             indicators = object_properties.RADIO_BUTTON_INDICATORS_BRAILLE
-        elif self._mode is GeneratorMode.SPEECH:
-            indicators = object_properties.RADIO_BUTTON_INDICATORS_SPEECH
-        elif self._mode is GeneratorMode.SOUND:
-            indicators = object_properties.RADIO_BUTTON_INDICATORS_SOUND
         else:
-            return []
+            indicators = object_properties.RADIO_BUTTON_INDICATORS_SPEECH
 
         if AXUtilities.is_checked(obj):
             return [indicators[1]]
@@ -1267,12 +1230,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if self._mode is GeneratorMode.BRAILLE:
             return [object_properties.STATE_INSENSITIVE_BRAILLE]
-        if self._mode is GeneratorMode.SPEECH:
-            return [object_properties.STATE_INSENSITIVE_SPEECH]
-        if self._mode is GeneratorMode.SOUND:
-            return [object_properties.STATE_INSENSITIVE_SOUND]
-
-        return []
+        return [object_properties.STATE_INSENSITIVE_SPEECH]
 
     @log_generator_output
     def _generate_state_unselected(self, obj: Atspi.Accessible) -> Sequence[_Item]:
