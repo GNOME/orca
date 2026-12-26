@@ -100,17 +100,17 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
         return wrapper
 
-    def get_localized_role_name(
+    def _get_presentable_role(
         self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
-    ) -> str:
+    ) -> str | presentables.Role:
         if not self._script.utilities.in_document_content(obj):
-            return super().get_localized_role_name(obj, role=role)
+            return super()._get_presentable_role(obj, role=role)
 
         role_description = AXObject.get_role_description(obj, is_braille=True)
         if role_description:
             return role_description
 
-        return super().get_localized_role_name(obj, role=role)
+        return super()._get_presentable_role(obj, role=role)
 
     @log_generator_output
     def _generate_accessible_role(self, obj: Atspi.Accessible) -> list[str]:

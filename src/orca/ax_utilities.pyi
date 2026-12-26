@@ -35,6 +35,7 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
+from . import presentables
 from .ax_text import AXTextAttribute
 from .ax_utilities_hypertext import CaretPolicy, MathTextProvider
 from .ax_utilities_text import LastCaretSet
@@ -393,6 +394,10 @@ class AXUtilities:
     def get_widget_roles() -> frozenset[Atspi.Role]: ...
     @staticmethod
     def get_localized_role_name(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> str: ...
+    @staticmethod
+    def get_presentable_role(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None
+    ) -> str | presentables.Role: ...
     @staticmethod
     def has_live_region_role(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool: ...
     @staticmethod

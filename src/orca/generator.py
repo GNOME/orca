@@ -556,10 +556,17 @@ class Generator(Generic[_Item, _Context, _TextItem]):
     ) -> str:
         """Returns a string representing the localized rolename of obj."""
 
+        return presentables.render(self._get_presentable_role(obj, role=role))
+
+    def _get_presentable_role(
+        self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
+    ) -> str | presentables.Role:
+        """Returns the role to present for obj in the current context."""
+
         resolved = role if role is not None else self._get_resolved_role(obj)
         if not isinstance(resolved, Atspi.Role):
             resolved = None
-        return AXUtilities.get_localized_role_name(obj, resolved)
+        return AXUtilities.get_presentable_role(obj, resolved)
 
     def get_state_indicator(
         self, obj: Atspi.Accessible

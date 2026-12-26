@@ -618,27 +618,35 @@ class AXUtilitiesRole:
     def get_localized_role_name(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> str:
         """Returns a string representing the localized role name of obj."""
 
+        return presentables.render(AXUtilitiesRole.get_presentable_role(obj, role))
+
+    @staticmethod
+    def get_presentable_role(
+        obj: Atspi.Accessible, role: Atspi.Role | None = None
+    ) -> str | presentables.Role:
+        """Returns the role to present, falling back to the object's own role name."""
+
         if role is None:
             role = AXObject.get_role(obj)
 
         if AXObject.supports_value(obj):
             name = AXUtilitiesRole._get_value_role_name(obj, role)
             if name:
-                return presentables.render(name)
+                return name
 
         name = AXUtilitiesRole._get_misc_role_name(obj, role)
         if name:
-            return presentables.render(name)
+            return name
 
         if AXUtilitiesRole.is_dpub(obj):
             name = AXUtilitiesRole._get_dpub_role_name(obj, role)
             if name:
-                return presentables.render(name)
+                return name
 
         if AXUtilitiesRole.is_landmark(obj, role):
             name = AXUtilitiesRole._get_landmark_role_name(obj, role)
             if name:
-                return presentables.render(name)
+                return name
             if AXUtilitiesRole.is_landmark_form(obj, role):
                 role = Atspi.Role.FORM
         elif AXUtilitiesRole.is_comment(obj, role):
@@ -647,7 +655,7 @@ class AXUtilitiesRole:
         if not isinstance(role, Atspi.Role):
             return AXObject.get_role_name(obj, localized=True)
 
-        return Atspi.role_get_localized_name(role)
+        return presentables.Role.for_atspi(role, Atspi.role_get_localized_name(role))
 
     @staticmethod
     def has_live_region_role(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:

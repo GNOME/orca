@@ -269,18 +269,20 @@ class BrailleGenerator(_Base):
         self._context = original_context
         return result, focused_region
 
-    def get_localized_role_name(
+    def _get_presentable_role(
         self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
-    ) -> str:
+    ) -> str | presentables.Role:
         if self._context is not None and not self._context.full_rolenames:
-            resolved = role if role is not None else self._get_resolved_role(obj)
-            if resolved == Atspi.Role.SECTION and AXUtilities.is_dpub(obj):
-                return super().get_localized_role_name(obj, role=resolved)
-            rv = short_role_names.get(resolved)
-            if rv:
-                return rv
+            if role is None:
+                role = self._get_resolved_role(obj)
+            if role == Atspi.Role.SECTION and AXUtilities.is_dpub(obj):
+                return super()._get_presentable_role(obj, role=role)
+            if isinstance(role, Atspi.Role):
+                name = short_role_names.get(role)
+                if name:
+                    return presentables.Role.for_atspi(role, name)
 
-        return super().get_localized_role_name(obj, role=role)
+        return super()._get_presentable_role(obj, role=role)
 
     def _as_string(self, content: str | Space | Sequence[str | Space], delimiter: str = " ") -> str:
         combined = ""

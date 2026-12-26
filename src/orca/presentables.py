@@ -22,11 +22,14 @@
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+
+    from gi.repository import Atspi
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +66,13 @@ class ObjectProperty(Presentable):
 @dataclass(frozen=True, slots=True)
 class Role(ObjectProperty):
     """The role we present for an object."""
+
+    @staticmethod
+    @functools.cache
+    def for_atspi(role: Atspi.Role, name: str) -> Role:
+        """Shares an ID between the full and abbreviated names of an AT-SPI role."""
+
+        return Role(f"role-{role.value_nick}", name)
 
 
 @dataclass(frozen=True, slots=True)

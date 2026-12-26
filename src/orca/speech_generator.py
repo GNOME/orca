@@ -212,15 +212,15 @@ class SpeechGenerator(_Base):
             return text
         return ""
 
-    def get_localized_role_name(
+    def _get_presentable_role(
         self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
-    ) -> str:
+    ) -> str | presentables.Role:
         if AXUtilities.is_editable_combo_box_descendant(obj, inclusive=True):
-            return presentables.render(object_properties.ROLE_EDITABLE_COMBO_BOX)
+            return object_properties.ROLE_EDITABLE_COMBO_BOX
 
         resolved_role = self._get_resolved_role(obj)
         if AXUtilities.is_link(obj, resolved_role) and AXUtilities.is_visited(obj):
-            return presentables.render(object_properties.ROLE_VISITED_LINK)
+            return object_properties.ROLE_VISITED_LINK
 
         if role is None:
             role = resolved_role
@@ -231,10 +231,10 @@ class SpeechGenerator(_Base):
             and AXUtilities.is_multi_line(obj)
         ):
             if role == Atspi.Role.ENTRY:
-                return presentables.render(object_properties.ROLE_MULTI_LINE_ENTRY)
-            return presentables.render(object_properties.ROLE_MULTI_LINE_TEXT)
+                return object_properties.ROLE_MULTI_LINE_ENTRY
+            return object_properties.ROLE_MULTI_LINE_TEXT
 
-        return super().get_localized_role_name(obj, role=role)
+        return super()._get_presentable_role(obj, role=role)
 
     def get_role_name(self, obj: Atspi.Accessible) -> str:
         """Returns the generated rolename of obj as a string."""

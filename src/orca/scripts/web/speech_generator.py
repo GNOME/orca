@@ -515,17 +515,17 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
-    def get_localized_role_name(
+    def _get_presentable_role(
         self, obj: Atspi.Accessible, *, role: Atspi.Role | str | None = None
-    ) -> str:
+    ) -> str | presentables.Role:
         if not self._script.utilities.in_document_content(obj):
-            return super().get_localized_role_name(obj, role=role)
+            return super()._get_presentable_role(obj, role=role)
 
         role_description = AXObject.get_role_description(obj)
         if role_description:
             return role_description
 
-        return super().get_localized_role_name(obj, role=role)
+        return super()._get_presentable_role(obj, role=role)
 
     @log_generator_output
     def _generate_real_active_descendant_displayed_text(

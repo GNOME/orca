@@ -83,6 +83,22 @@ def test_tab_navigation(gtk_buttons: NativeAppSession, reverse: bool) -> None:
 
 
 @pytest.mark.native_app
+def test_abbreviated_role_names(gtk_buttons: NativeAppSession) -> None:
+    """Tab and Shift+Tab present abbreviated roles in braille and full roles in speech."""
+
+    session = gtk_buttons
+    _prepare(session)
+    session.orca.set("BraillePresenter", "RolenameStyle", "brief")
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        _assert_presentation(session, "Bold toggle button not pressed", "& y Bold tglbtn")
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        _assert_presentation(session, "Save button", "Save btn")
+    finally:
+        session.orca.set("BraillePresenter", "RolenameStyle", "verbose")
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize(
     "key", (keyboard.KEYSYM_SPACE, keyboard.KEYSYM_RETURN), ids=("space", "enter")
 )
