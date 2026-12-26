@@ -131,7 +131,7 @@ class ActionPresenter(Extension):
         obj = manager.get_active_mode_and_object_of_interest()[1] or manager.get_locus_of_focus()
         if obj is None:
             full = messages.LOCATION_NOT_FOUND_FULL
-            brief = messages.LOCATION_NOT_FOUND_BRIEF
+            brief = messages.NOT_FOUND
             presentation_manager.get_manager().present_message(full, brief)
             return True
 

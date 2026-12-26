@@ -186,6 +186,27 @@ def test_action_key_echo(xterm: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+def test_missing_location_messages(xterm: NativeAppSession) -> None:
+    """Orca reports a missing location with independent speech and braille detail."""
+
+    xterm.orca.set("TypingEchoPresenter", "KeyEchoEnabled", False)
+    xterm.orca.set("SpeechPresenter", "MessagesAreDetailed", False)
+    keyboard.press_chord([keyboard.KEYSYM_INSERT, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_A)
+    spoken, brailled = helpers.capture(xterm)
+    assert spoken == ["Not found"]
+    assert [line.full for line in brailled] == ["Could not find current location."]
+
+    xterm.orca.set("SpeechPresenter", "MessagesAreDetailed", True)
+    xterm.orca.set("BraillePresenter", "FlashMessagesAreDetailed", False)
+    key, modifiers = xterm.orca.available_keybindings()[0]
+    with xterm.orca.bound_command("presentSizeAndPositionHandler", key, modifiers):
+        xterm.orca.press_bound_key(key)
+        spoken, brailled = helpers.capture(xterm)
+        assert spoken == ["Could not find current location."]
+        assert [line.full for line in brailled] == ["Not found"]
+
+
+@pytest.mark.native_app
 def test_shifted_action_and_navigation_keys(xterm: NativeAppSession) -> None:
     """Orca echoes Shift+Page Up and Shift+Left according to their respective settings."""
 

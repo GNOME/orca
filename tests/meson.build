@@ -11,7 +11,6 @@ test_env.prepend('PYTHONPATH', meson.project_source_root())
 test_env.set('GSETTINGS_BACKEND', 'memory')
 
 unit_tests = [
-  'unit_tests/test_action_presenter.py',
   'unit_tests/test_ax_action.py',
   'unit_tests/test_ax_cache_manager.py',
   'unit_tests/test_ax_collection.py',

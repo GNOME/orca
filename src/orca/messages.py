@@ -440,14 +440,6 @@ CHAT_SEPARATE_HISTORIES_OFF = _("Do not provide chat room specific message histo
 # translated is presented when the value of the setting is toggled.
 CHAT_SEPARATE_HISTORIES_ON = _("Provide chat room specific message histories.")
 
-# Translators: This is presented when the user has navigated to the top of the
-# chat message history.
-CHAT_LIST_TOP = C_("chat", "Top")
-
-# Translators: This is presented when the user has navigated to the bottom of the
-# chat message history.
-CHAT_LIST_BOTTOM = C_("chat", "Bottom")
-
 # Translators: This is presented when the user tries to navigate the chat message
 # history but there are no messages.
 CHAT_NO_MESSAGES = _("No chat messages")
@@ -1282,6 +1274,14 @@ LINK_WITH_PROTOCOL = _("%s link")
 # along with the visited state of that link.
 LINK_WITH_PROTOCOL_VISITED = _("visited %s link")
 
+# Translators: Orca presents this brief message when the user reaches the
+# bottom of a list of messages, such as a chat history or notifications.
+LIST_BOTTOM = _("Bottom")
+
+# Translators: Orca presents this brief message when the user reaches the
+# top of a list of messages, such as a chat history or notifications.
+LIST_TOP = _("Top")
+
 # Translators: A live region is an area of a web page that is periodically
 # updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
 # The "politeness" level is an indication of when the user wishes to be notified
@@ -1356,26 +1356,9 @@ LIVE_REGIONS_SUPPORT_DISABLED = _("Live region support is disabled")
 # Translators: A live region is an area of a web page that is periodically
 # updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
 # Orca has several features to facilitate accessing live regions. This message
-# is presented when the user is at the beginning of the list of stored messages.
-LIVE_REGIONS_LIST_TOP = C_("live region", "Top")
-
-# Translators: A live region is an area of a web page that is periodically
-# updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
-# Orca has several features to facilitate accessing live regions. This message
-# is presented when the user is at the end of the list of stored messages.
-LIVE_REGIONS_LIST_BOTTOM = C_("live region", "Bottom")
-
-# Translators: A live region is an area of a web page that is periodically
-# updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
-# Orca has several features to facilitate accessing live regions. This message
 # is presented when the user tries to navigate through live region messages,
 # but there are no messages to navigate.
 LIVE_REGIONS_NO_MESSAGES = _("No live region messages")
-
-# Translators: Orca has a command that allows the user to move the mouse pointer
-# to the current object. This is a brief message which will be presented if for
-# some reason Orca cannot identify/find the current location.
-LOCATION_NOT_FOUND_BRIEF = C_("location", "Not found")
 
 # Translators: Orca has a command that allows the user to move the mouse pointer
 # to the current object. This is a detailed message which will be presented if
@@ -1725,17 +1708,14 @@ NOT_ON_A_LINK = _("Not on a link.")
 # message to indicate that the focus was not updated.
 NOT_FOCUSED = _("Not focused.")
 
+# Translators: This is a brief message which Orca presents when the user gives
+# a command to navigate to something or find something and the desired target
+# cannot be found.
+NOT_FOUND = _("Not found")
+
 # Translators: This message alerts the user to the fact that what will be
 # presented next came from a notification.
 NOTIFICATION = _("Notification")
-
-# Translators: This is a brief message presented to the user when the bottom of
-# the list of notifications is reached.
-NOTIFICATION_LIST_BOTTOM = C_("notification", "Bottom")
-
-# Translators: This is a brief message presented to the user when the top of the
-# list of notifications is reached.
-NOTIFICATION_LIST_TOP = C_("notification", "Top")
 
 # Translators: This message is presented to the user when the notifications list
 # is empty.
@@ -2062,11 +2042,6 @@ START_ORCA = _("Screen reader on.")
 STOP_ORCA = _("Screen reader off.")
 
 # Translators: Orca has a command to present the contents of the status bar.
-# This is a brief message which will be presented if Orca cannot find the
-# status bar (e.g. because there isn't one).
-STATUS_BAR_NOT_FOUND_BRIEF = C_("status bar", "Not found")
-
-# Translators: Orca has a command to present the contents of the status bar.
 # This is a detailed message which will be presented if Orca cannot find the
 # status bar (e.g. because there isn't one).
 STATUS_BAR_NOT_FOUND_FULL = _("Status bar not found")
@@ -2096,14 +2071,6 @@ STRUCTURAL_NAVIGATION_KEYS_DOCUMENT = _("Document mode")
 # is presented when the user enables the structural navigation feature for
 # navigating within the GUI of the current application.
 STRUCTURAL_NAVIGATION_KEYS_GUI = _("GUI mode")
-
-# Translators: Orca has a command that allows the user to move to the next
-# structural navigation object. In Orca, "structural navigation" refers to
-# quickly moving through a container by jumping amongst objects of a given
-# type, such as from link to link, or from heading to heading, or from form
-# field to form field. This is a brief message which will be presented to the
-# user if the desired structural navigation object could not be found.
-STRUCTURAL_NAVIGATION_NOT_FOUND = C_("structural navigation", "Not found")
 
 # Translators: Orca has a command that allows the user to move to the next
 # structural navigation object. In Orca, "structural navigation" refers to

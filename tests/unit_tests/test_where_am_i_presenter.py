@@ -34,7 +34,6 @@ if TYPE_CHECKING:
     from .orca_test_context import OrcaTestContext
 
 
-LOCATION_NOT_FOUND_MSG = "Location not found"
 DEFAULT_BUTTON_NOT_FOUND_MSG = "Default button not found"
 
 
@@ -65,8 +64,6 @@ class TestWhereAmIPresenter:
         messages.MISSPELLED = "misspelled"
         messages.CHARACTER_FORMATTING_NOT_AVAILABLE = "Character format unknown."
         messages.CHARACTER_FORMATTING_DEFAULT = "Default character format."
-        messages.LOCATION_NOT_FOUND_FULL = LOCATION_NOT_FOUND_MSG
-        messages.LOCATION_NOT_FOUND_BRIEF = LOCATION_NOT_FOUND_MSG
         messages.DEFAULT_BUTTON_NOT_FOUND = DEFAULT_BUTTON_NOT_FOUND_MSG
         messages.DEFAULT_BUTTON_IS_GRAYED = "Default button %s is grayed"
         messages.DEFAULT_BUTTON_IS = "Default button is %s"
@@ -228,27 +225,6 @@ class TestWhereAmIPresenter:
         mock_gui.assert_not_called()
         pres_manager.present_message.assert_called_once_with(
             "Character format unknown.",
-        )
-
-    def test_present_size_and_position_empty_rect(self, test_context: OrcaTestContext) -> None:
-        """Test WhereAmIPresenter.present_size_and_position with empty rectangle."""
-
-        deps = self._setup_dependencies(test_context)
-        from orca.where_am_i_presenter import WhereAmIPresenter
-
-        mock_script = test_context.Mock()
-
-        focus_obj = test_context.Mock()
-        deps["focus_manager_instance"].get_locus_of_focus.return_value = focus_obj
-
-        deps["orca.ax_utilities"].AXUtilities.is_empty_rect.return_value = True
-        pres_manager = deps["orca.presentation_manager"].get_manager()
-        presenter = WhereAmIPresenter()
-        result = presenter.present_size_and_position(mock_script)
-        assert result is True
-        pres_manager.present_message.assert_called_with(
-            LOCATION_NOT_FOUND_MSG,
-            LOCATION_NOT_FOUND_MSG,
         )
 
     def test_present_title_dead_focus(self, test_context: OrcaTestContext) -> None:

@@ -109,6 +109,53 @@ def test_push_button_activation(gtk_buttons: NativeAppSession, key: int) -> None
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    "key,expected",
+    [(keyboard.KEYSYM_ESCAPE, "Save button"), (keyboard.KEYSYM_RETURN, "Saved button")],
+    ids=("cancel", "activate"),
+)
+def test_button_actions_list(gtk_buttons: NativeAppSession, key: int, expected: str) -> None:
+    """Orca lists Click and presents Save after Escape or Saved after Enter."""
+
+    session = gtk_buttons
+    _prepare(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_A, [keyboard.KEYSYM_SHIFT_L])
+    helpers.focus_window("Actions")
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken[-2:] == ["List with 1 item", "Click"]
+    assert brailled[-1] == helpers.BrailleLine(1, "Click", "Click", "\x00" * 5)
+
+    keyboard.tap_key(key)
+    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    _assert_presentation(session, expected, expected)
+
+    helpers.focus_window("OrcaButtons")
+    session.reader.drain()
+    helpers.tab_and_swallow_presentation(session)
+
+
+@pytest.mark.native_app
+def test_actions_list_on_application(gtk_buttons: NativeAppSession) -> None:
+    """After navigating up from Save, Orca reports no actions on the application."""
+
+    session = gtk_buttons
+    _prepare(session)
+    session.orca.press_orca_key(keyboard.KEYSYM_UP, [keyboard.KEYSYM_CONTROL_L])
+    _assert_presentation(session, "frame", "frame")
+    session.orca.press_orca_key(keyboard.KEYSYM_UP, [keyboard.KEYSYM_CONTROL_L])
+    _assert_presentation(session, "OrcaButtons application grayed", "OrcaButtons application")
+
+    session.orca.press_orca_key(keyboard.KEYSYM_A, [keyboard.KEYSYM_SHIFT_L])
+    message = "No actions found on: OrcaButtons"
+    assert helpers.capture(session) == (
+        [message],
+        [helpers.BrailleLine(0, message, message, "\x00" * len(message))],
+    )
+    helpers.tab_and_swallow_presentation(session)
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize("tabs", (1, 2, 3), ids=("toggle", "check", "switch"))
 def test_button_state_changes(gtk_buttons: NativeAppSession, tabs: int) -> None:
     """Tests both state transitions, Where Am I, and the active state after refocusing."""

@@ -527,7 +527,7 @@ class LiveRegionPresenter(Extension):
 
         oldest_index = -len(self._msg_cache)
         if self._current_index == oldest_index:
-            presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_LIST_TOP)
+            presentation_manager.get_manager().present_message(messages.LIST_TOP)
             message = self._msg_cache[oldest_index]
             presentation_manager.get_manager().present_message(message)
             return True
@@ -568,7 +568,7 @@ class LiveRegionPresenter(Extension):
 
         oldest_index = -len(self._msg_cache)
         if self._current_index == -1:
-            presentation_manager.get_manager().present_message(messages.LIVE_REGIONS_LIST_BOTTOM)
+            presentation_manager.get_manager().present_message(messages.LIST_BOTTOM)
             message = self._msg_cache[-1]
             presentation_manager.get_manager().present_message(message)
             return True

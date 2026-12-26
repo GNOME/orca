@@ -569,7 +569,7 @@ class MousePresenter(Extension):
         if focus is None:
             if notify_user:
                 full = messages.LOCATION_NOT_FOUND_FULL
-                brief = messages.LOCATION_NOT_FOUND_BRIEF
+                brief = messages.NOT_FOUND
                 presentation_manager.get_manager().present_message(full, brief)
             return False
 
@@ -582,7 +582,7 @@ class MousePresenter(Extension):
 
         if notify_user:
             full = messages.LOCATION_NOT_FOUND_FULL
-            brief = messages.LOCATION_NOT_FOUND_BRIEF
+            brief = messages.NOT_FOUND
             presentation_manager.get_manager().present_message(full, brief)
         return False
 
@@ -606,7 +606,7 @@ class MousePresenter(Extension):
         if focus is None:
             if notify_user:
                 full = messages.LOCATION_NOT_FOUND_FULL
-                brief = messages.LOCATION_NOT_FOUND_BRIEF
+                brief = messages.NOT_FOUND
                 presentation_manager.get_manager().present_message(full, brief)
             return False
 
@@ -622,7 +622,7 @@ class MousePresenter(Extension):
 
         if notify_user:
             full = messages.LOCATION_NOT_FOUND_FULL
-            brief = messages.LOCATION_NOT_FOUND_BRIEF
+            brief = messages.NOT_FOUND
             presentation_manager.get_manager().present_message(full, brief)
         return False
 
@@ -647,7 +647,7 @@ class MousePresenter(Extension):
         if focus is None:
             if notify_user:
                 full = messages.LOCATION_NOT_FOUND_FULL
-                brief = messages.LOCATION_NOT_FOUND_BRIEF
+                brief = messages.NOT_FOUND
                 presentation_manager.get_manager().present_message(full, brief)
             return False
 
@@ -662,7 +662,7 @@ class MousePresenter(Extension):
 
         if notify_user:
             full = messages.LOCATION_NOT_FOUND_FULL
-            brief = messages.LOCATION_NOT_FOUND_BRIEF
+            brief = messages.NOT_FOUND
             presentation_manager.get_manager().present_message(full, brief)
         return False
 

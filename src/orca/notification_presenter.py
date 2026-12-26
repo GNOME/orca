@@ -170,7 +170,7 @@ class NotificationPresenter(Extension):
 
         # This is the first (oldest) message in the list.
         if self._current_index == 0:
-            presentation_manager.get_manager().present_message(messages.NOTIFICATION_LIST_TOP)
+            presentation_manager.get_manager().present_message(messages.LIST_TOP)
             message, timestamp = self._notifications[self._current_index]
         else:
             try:
@@ -180,7 +180,7 @@ class NotificationPresenter(Extension):
             except IndexError:
                 msg = "NOTIFICATION PRESENTER: Handling IndexError exception."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                presentation_manager.get_manager().present_message(messages.NOTIFICATION_LIST_TOP)
+                presentation_manager.get_manager().present_message(messages.LIST_TOP)
                 message, timestamp = self._notifications[self._current_index]
 
         string = f"{message} {self._timestamp_to_string(timestamp)}"
@@ -218,7 +218,7 @@ class NotificationPresenter(Extension):
 
         # This is the last (newest) message in the list.
         if self._current_index == -1:
-            presentation_manager.get_manager().present_message(messages.NOTIFICATION_LIST_BOTTOM)
+            presentation_manager.get_manager().present_message(messages.LIST_BOTTOM)
             message, timestamp = self._notifications[self._current_index]
         else:
             try:
@@ -228,9 +228,7 @@ class NotificationPresenter(Extension):
             except IndexError:
                 msg = "NOTIFICATION PRESENTER: Handling IndexError exception."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                presentation_manager.get_manager().present_message(
-                    messages.NOTIFICATION_LIST_BOTTOM,
-                )
+                presentation_manager.get_manager().present_message(messages.LIST_BOTTOM)
                 message, timestamp = self._notifications[self._current_index]
 
         string = f"{message} {self._timestamp_to_string(timestamp)}"

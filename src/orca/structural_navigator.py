@@ -788,7 +788,7 @@ class StructuralNavigator(Extension):
         self,
         script: default.Script,
         obj: Atspi.Accessible | None = None,
-        not_found_message: str = messages.STRUCTURAL_NAVIGATION_NOT_FOUND,
+        not_found_message: str = messages.NOT_FOUND,
         *,
         offset: int | None = None,
         notify_user: bool = True,
@@ -797,7 +797,7 @@ class StructuralNavigator(Extension):
             if notify_user:
                 presentation_manager.get_manager().present_message(
                     not_found_message,
-                    messages.STRUCTURAL_NAVIGATION_NOT_FOUND,
+                    messages.NOT_FOUND,
                 )
             return
 

@@ -257,7 +257,7 @@ class WhereAmIPresenter(Extension):
         rect = AXComponent.get_rect(obj)
         if AXUtilities.is_empty_rect(rect):
             full = messages.LOCATION_NOT_FOUND_FULL
-            brief = messages.LOCATION_NOT_FOUND_BRIEF
+            brief = messages.NOT_FOUND
             presentation_manager.get_manager().present_message(full, brief)
             return True
 
@@ -408,7 +408,7 @@ class WhereAmIPresenter(Extension):
                 script.present_object(statusbar)
             else:
                 full = messages.STATUS_BAR_NOT_FOUND_FULL
-                brief = messages.STATUS_BAR_NOT_FOUND_BRIEF
+                brief = messages.NOT_FOUND
                 presentation_manager.get_manager().present_message(full, brief)
 
             infobar = AXUtilities.get_info_bar(frame)

@@ -524,7 +524,7 @@ class ChatPresenter(Extension):
 
         if current_index == oldest_index:
             if notify_user:
-                presentation_manager.get_manager().present_message(messages.CHAT_LIST_TOP)
+                presentation_manager.get_manager().present_message(messages.LIST_TOP)
             self.present_message_at_index(script, oldest_index)
             return True
 
@@ -572,7 +572,7 @@ class ChatPresenter(Extension):
 
         if current_index == -1:
             if notify_user:
-                presentation_manager.get_manager().present_message(messages.CHAT_LIST_BOTTOM)
+                presentation_manager.get_manager().present_message(messages.LIST_BOTTOM)
             self.present_message_at_index(script, -1)
             return True
 

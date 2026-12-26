@@ -298,8 +298,8 @@ class TestChat:
 
         messages_mock = essential_modules["orca.messages"]
         messages_mock.CHAT_NO_MESSAGES = "No chat messages"
-        messages_mock.CHAT_LIST_TOP = "Top"
-        messages_mock.CHAT_LIST_BOTTOM = "Bottom"
+        messages_mock.LIST_TOP = "Top"
+        messages_mock.LIST_BOTTOM = "Bottom"
         messages_mock.CHAT_ROOM_NAME_PREFIX_ON = "Room name prefix on"
         messages_mock.CHAT_ROOM_NAME_PREFIX_OFF = "Room name prefix off"
         messages_mock.CHAT_BUDDY_TYPING_ON = "Buddy typing on"
@@ -376,8 +376,8 @@ class TestChatPresenter:
         messages_mock.CHAT_SEPARATE_HISTORIES_ON = "Separate histories on"
         messages_mock.CHAT_SEPARATE_HISTORIES_OFF = "Separate histories off"
         messages_mock.CHAT_NO_MESSAGES = "No messages"
-        messages_mock.CHAT_LIST_TOP = "Top of chat"
-        messages_mock.CHAT_LIST_BOTTOM = "Bottom of chat"
+        messages_mock.LIST_TOP = "Top"
+        messages_mock.LIST_BOTTOM = "Bottom"
         messages_mock.CHAT_MESSAGE_FROM_ROOM = "Message from %s"
 
         input_event_mock = essential_modules["orca.input_event"]
@@ -626,7 +626,7 @@ class TestChatPresenter:
         presenter.present_previous_message(mock_script, None)
 
         pres_manager.present_message.assert_called_with(
-            essential_modules["orca.messages"].CHAT_LIST_TOP,
+            essential_modules["orca.messages"].LIST_TOP,
         )
 
     def test_navigation_bottom_boundary(self, test_context: OrcaTestContext) -> None:
@@ -652,7 +652,7 @@ class TestChatPresenter:
         presenter.present_next_message(mock_script, None)
 
         pres_manager.present_message.assert_called_with(
-            essential_modules["orca.messages"].CHAT_LIST_BOTTOM,
+            essential_modules["orca.messages"].LIST_BOTTOM,
         )
 
     def _setup_verbosity_test(
