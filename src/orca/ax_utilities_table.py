@@ -46,6 +46,8 @@ if TYPE_CHECKING:
 
     import gi
 
+    from .presentables import MessageText
+
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
@@ -703,7 +705,9 @@ class AXUtilitiesTable:
                 yield cell
 
     @staticmethod
-    def get_table_selection_change_messages(table: Atspi.Accessible) -> tuple[list[str], bool]:
+    def get_table_selection_change_messages(
+        table: Atspi.Accessible,
+    ) -> tuple[list[MessageText], bool]:
         """Returns selection change messages and whether they apply to the entire table."""
 
         columns = set(AXTable.get_selected_columns(table))
@@ -731,7 +735,7 @@ class AXUtilitiesTable:
     @staticmethod
     def _get_selection_change_messages(
         table: Atspi.Accessible, previous: set[int], current: set[int], *, is_row: bool
-    ) -> list[str]:
+    ) -> list[MessageText]:
         """Returns messages for newly unselected and selected rows or columns."""
 
         if previous == current:
@@ -747,7 +751,7 @@ class AXUtilitiesTable:
             unselected = messages.TABLE_COLUMN_UNSELECTED, messages.TABLE_COLUMN_RANGE_UNSELECTED
             selected = messages.TABLE_COLUMN_SELECTED, messages.TABLE_COLUMN_RANGE_SELECTED
 
-        result = []
+        result: list[MessageText] = []
         for indices, (single, multiple) in (
             (previous - current, unselected),
             (current - previous, selected),

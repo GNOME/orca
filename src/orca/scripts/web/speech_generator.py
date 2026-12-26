@@ -54,6 +54,7 @@ from orca.ax_text import AXText
 from orca.ax_utilities import AXUtilities
 from orca.enums import ActivePresentationMode, PresentationReason, VoiceType
 from orca.generator_context import ContentItem, ContentPosition
+from orca.presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -205,15 +206,15 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         attrs = AXObject.get_attributes_dict(obj)
         popup_type = attrs.get("haspopup", "false").lower()
         if popup_type == "dialog":
-            result = [messages.HAS_POPUP_DIALOG]
+            result = [render(messages.HAS_POPUP_DIALOG)]
         elif popup_type == "grid":
-            result = [messages.HAS_POPUP_GRID]
+            result = [render(messages.HAS_POPUP_GRID)]
         elif popup_type == "listbox":
-            result = [messages.HAS_POPUP_LISTBOX]
+            result = [render(messages.HAS_POPUP_LISTBOX)]
         elif popup_type in ("menu", "true"):
-            result = [messages.HAS_POPUP_MENU]
+            result = [render(messages.HAS_POPUP_MENU)]
         elif popup_type == "tree":
-            result = [messages.HAS_POPUP_TREE]
+            result = [render(messages.HAS_POPUP_TREE)]
 
         if result:
             result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
@@ -500,11 +501,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return []
 
         if AXUtilities.is_description_list(obj):
-            result: list[SpeechItem] = [messages.description_list_term_count(set_size)]
+            result: list[SpeechItem] = [render(messages.DESCRIPTION_LIST_TERM_COUNT, set_size)]
         elif role == "ROLE_FEED":
-            result = [messages.feed_article_count(set_size)]
+            result = [render(messages.FEED_ARTICLE_COUNT, set_size)]
         else:
-            result = [messages.list_item_count(set_size)]
+            result = [render(messages.LIST_ITEM_COUNT, set_size)]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
@@ -631,7 +632,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
         elif self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
-                result.append(messages.IMAGE_MAP_LINK)
+                result.append(render(messages.IMAGE_MAP_LINK))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             else:
                 if self._script.utilities.has_useless_canvas_descendant(obj):
@@ -732,10 +733,10 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
 
             row, col = AXTable.get_cell_coordinates(obj)
             if AXUtilities.cell_row_changed(obj):
-                result.append(messages.TABLE_ROW % (row + 1))
+                result.append(render(messages.TABLE_ROW, row + 1))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
             if AXUtilities.cell_column_changed(obj):
-                result.append(messages.TABLE_COLUMN % (col + 1))
+                result.append(render(messages.TABLE_COLUMN, col + 1))
                 result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
 
         return result
@@ -938,7 +939,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if self._is_say_all() or not self._context.speak_blank_lines or self._is_ancestor():
                 string = ""
             else:
-                string = messages.BLANK
+                string = render(messages.BLANK)
             # TODO - Why not [[string, *self.voice(speech_generator.DEFAULT)]] ?
             result = [string, *self.voice(speech_generator.DEFAULT)]
 

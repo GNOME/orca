@@ -46,6 +46,8 @@ from .help_metadata import PreferencePanelDoc
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from .presentables import MessageText
+
     ControlValue = bool | int | float | str
 
 
@@ -316,7 +318,7 @@ class PreferencesGridBase(Gtk.Grid):
         if self._focus_sidebar_callback:
             self._focus_sidebar_callback()
 
-    def _present_message(self, message: str) -> None:
+    def _present_message(self, message: MessageText) -> None:
         """Presents message in speech and braille."""
 
         dbus_service.get_remote_controller().present_message_internal(message)

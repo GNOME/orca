@@ -373,8 +373,9 @@ class DocumentPresenter(Extension):
                 AXObject.grab_focus(obj)
 
         if notify_user:
-            msg = messages.MODE_FOCUS if use_focus_mode else messages.MODE_BROWSE
-            presentation_manager.get_manager().present_message(msg)
+            presentation_manager.get_manager().present_message(
+                messages.MODE_FOCUS if use_focus_mode else messages.MODE_BROWSE
+            )
 
         state = self._get_state_for_app(script.app)
         state.in_focus_mode = use_focus_mode

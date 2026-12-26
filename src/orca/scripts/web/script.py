@@ -841,10 +841,11 @@ class Script(default.Script):
             if event.detail1:
                 presentation_manager.get_manager().present_message(messages.PAGE_LOADING_START)
             elif AXObject.get_name(event.source):
-                if not mgr.use_verbose_speech():
-                    text = AXObject.get_name(event.source)
-                else:
-                    text = messages.PAGE_LOADING_END_NAMED % AXObject.get_name(event.source)
+                text = (
+                    messages.PAGE_LOADING_END_NAMED % AXObject.get_name(event.source)
+                    if mgr.use_verbose_speech()
+                    else AXObject.get_name(event.source)
+                )
                 presentation_manager.get_manager().present_message(text)
             else:
                 presentation_manager.get_manager().present_message(messages.PAGE_LOADING_END)

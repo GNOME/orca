@@ -44,6 +44,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from typing import TypeVar
 
+    from .presentables import MessageText
+
     _T = TypeVar("_T")
 
 
@@ -91,7 +93,7 @@ class RemoteControllerBridge:
             result += f" (rev {orca_platform.revision})"
         return result
 
-    def present_message(self, message: str) -> None:
+    def present_message(self, message: MessageText) -> None:
         """Presents message in speech and braille."""
 
         presentation_manager.get_manager().present_message(message)

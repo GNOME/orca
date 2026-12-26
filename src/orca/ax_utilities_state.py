@@ -31,6 +31,7 @@ from gi.repository import Atspi
 
 from . import debug, messages
 from .ax_object import AXObject
+from .presentables import render
 
 
 class AXUtilitiesState:
@@ -45,8 +46,8 @@ class AXUtilitiesState:
 
         result = AXObject.get_dynamic_attribute(obj, "current")
         if not result:
-            status = ""
-        elif result == "date":
+            return ""
+        if result == "date":
             status = messages.CURRENT_DATE
         elif result == "time":
             status = messages.CURRENT_TIME
@@ -58,7 +59,7 @@ class AXUtilitiesState:
             status = messages.CURRENT_STEP
         else:
             status = messages.CURRENT_ITEM
-        return status
+        return render(status)
 
     @staticmethod
     def has_no_state(obj: Atspi.Accessible, state_set: Atspi.StateSet | None = None) -> bool:

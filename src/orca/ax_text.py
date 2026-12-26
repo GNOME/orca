@@ -49,6 +49,7 @@ from . import (
 from .ax_object import AXObject
 from .ax_utilities_role import AXUtilitiesRole
 from .ax_utilities_state import AXUtilitiesState
+from .presentables import render
 
 _TEXT_ATTRIBUTE_ALIASES: dict[str, str] = {
     "font-style": "style",
@@ -203,19 +204,20 @@ class AXTextAttribute(enum.Enum):
             if new_value and (
                 new_value == "bold" or (new_value.isdigit() and int(new_value) > 400)
             ):
-                return messages.BOLD
-            return messages.TEXT_ATTRIBUTE_OFF % messages.BOLD
+                return render(messages.BOLD)
+            return render(messages.TEXT_ATTRIBUTE_OFF, render(messages.BOLD))
 
         if self == AXTextAttribute.STYLE:
             if new_value in ("italic", "oblique"):
                 return self.get_localized_value(new_value, use_color_names=use_color_names)
-            return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_value(
-                "italic", use_color_names=use_color_names
+            return render(
+                messages.TEXT_ATTRIBUTE_OFF,
+                self.get_localized_value("italic", use_color_names=use_color_names),
             )
 
         if self in (AXTextAttribute.UNDERLINE, AXTextAttribute.STRIKETHROUGH):
             if self.value_is_default(new_value):
-                return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_name()
+                return render(messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name())
             if new_value in ("single", "solid", "true"):
                 return self.get_localized_name()
             localized = self.get_localized_value(new_value, use_color_names=use_color_names)
@@ -223,19 +225,19 @@ class AXTextAttribute(enum.Enum):
 
         if self == AXTextAttribute.MARK:
             if self.value_is_default(new_value):
-                return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_name()
+                return render(messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name())
             return self.get_localized_name()
 
         if self == AXTextAttribute.INVALID:
             if new_value == "spelling":
-                return messages.MISSPELLED
+                return render(messages.MISSPELLED)
             if new_value == "grammar":
                 return object_properties.STATE_INVALID_GRAMMAR_SPEECH
             return ""
 
         if self in (AXTextAttribute.TEXT_POSITION, AXTextAttribute.VERTICAL_ALIGN):
             if self.value_is_default(new_value):
-                return messages.TEXT_ATTRIBUTE_OFF % self.get_localized_name()
+                return render(messages.TEXT_ATTRIBUTE_OFF, self.get_localized_name())
             localized = self.get_localized_value(new_value, use_color_names=use_color_names)
             # TODO - JD: LO reports percentages instead of "super"/"sub".
             if localized == new_value and new_value and new_value.endswith("%"):

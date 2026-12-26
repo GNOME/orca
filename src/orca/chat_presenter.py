@@ -45,6 +45,7 @@ from .ax_utilities import AXUtilities
 from .chat_presenter_preferences_grid import ChatPreferencesGrid
 from .chat_presenter_settings import ChatMessageVerbosity, ChatSettings
 from .extension import Extension
+from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -394,7 +395,7 @@ class ChatPresenter(Extension):
 
         text = ""
         if room_name and self.get_speak_room_name():
-            text = messages.CHAT_MESSAGE_FROM_ROOM % room_name
+            text = render(messages.CHAT_MESSAGE_FROM_ROOM, room_name)
 
         if not self.get_speak_room_name_last():
             text = f"{text} {message}"

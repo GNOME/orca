@@ -39,6 +39,7 @@ from .ax_text import AXTextAttribute
 from .ax_utilities_hypertext import CaretPolicy, MathTextProvider
 from .ax_utilities_text import LastCaretSet
 from .enums import CaretSetReason, TextUnit
+from .presentables import MessageText
 
 class AXUtilities:
     # From ax_utilities.py
@@ -1625,7 +1626,9 @@ class AXUtilities:
         table: Atspi.Accessible,
     ) -> Generator[Atspi.Accessible]: ...
     @staticmethod
-    def get_table_selection_change_messages(table: Atspi.Accessible) -> tuple[list[str], bool]: ...
+    def get_table_selection_change_messages(
+        table: Atspi.Accessible,
+    ) -> tuple[list[MessageText], bool]: ...
     @staticmethod
     def get_selected_cell_coordinates_range(
         obj: Atspi.Accessible,

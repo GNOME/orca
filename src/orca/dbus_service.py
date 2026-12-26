@@ -48,6 +48,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 from . import debug
+from .presentables import MessageText
 
 _Method = Callable[..., object]
 _Getter = Callable[[], object]
@@ -788,7 +789,7 @@ class RemoteControllerHandler(Protocol):
     def get_version(self) -> str:
         """Returns Orca's version and revision if available."""
 
-    def present_message(self, message: str) -> None:
+    def present_message(self, message: MessageText) -> None:
         """Presents message in speech and braille."""
 
     def speak_message(self, message: str) -> None:
@@ -1000,7 +1001,7 @@ class OrcaRemoteController:  # pylint: disable=too-many-public-methods
 
         return self._handler.get_version()
 
-    def present_message_internal(self, message: str) -> bool:
+    def present_message_internal(self, message: MessageText) -> bool:
         """Presents a message via speech and/or braille without a D-Bus round-trip."""
 
         if self._handler is None:

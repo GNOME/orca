@@ -60,6 +60,7 @@ if TYPE_CHECKING:
     from gi.repository import Atspi
 
     from .command import Command
+    from .presentables import MessageText
     from .scripts import default
 
 
@@ -91,7 +92,7 @@ class WhereAmIPresenter(Extension):
         char = AXText.get_character_at_offset(obj, offset)[0]
         return attrs, char
 
-    def _localize_text_attribute(self, key: str, value: str | None) -> str:
+    def _localize_text_attribute(self, key: str, value: str | None) -> MessageText:
         """Returns a localized description of the text attribute for Orca+F readout."""
 
         if value is None:
@@ -261,9 +262,10 @@ class WhereAmIPresenter(Extension):
             presentation_manager.get_manager().present_message(full, brief)
             return True
 
-        full = messages.SIZE_AND_POSITION_FULL % (rect.width, rect.height, rect.x, rect.y)
-        brief = messages.SIZE_AND_POSITION_BRIEF % (rect.width, rect.height, rect.x, rect.y)
-        presentation_manager.get_manager().present_message(full, brief)
+        values = (rect.width, rect.height, rect.x, rect.y)
+        presentation_manager.get_manager().present_message(
+            messages.SIZE_AND_POSITION_FULL % values, messages.SIZE_AND_POSITION_BRIEF % values
+        )
         return True
 
     @dbus_service.command
@@ -373,9 +375,9 @@ class WhereAmIPresenter(Extension):
 
         text = AXUtilities.get_cell_formula(cell)
         if not text:
-            text = AXText.get_all_text(cell) or AXText.get_all_text(focus) or messages.EMPTY
+            text = AXText.get_all_text(cell) or AXText.get_all_text(focus)
         if notify_user:
-            presentation_manager.get_manager().present_message(text)
+            presentation_manager.get_manager().present_message(text or messages.EMPTY)
 
         return True
 
@@ -518,7 +520,7 @@ class WhereAmIPresenter(Extension):
         if child_count < 0:
             child_count = AXUtilities.selectable_child_count(container)
         presentation_manager.get_manager().present_message(
-            messages.selected_items_count(selected_count, child_count),
+            messages.SELECTED_ITEMS_COUNT % (selected_count, child_count)
         )
         if not selected_count:
             return True

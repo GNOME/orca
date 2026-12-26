@@ -299,7 +299,7 @@ def _approve_extension(extensions_dir: str, filename: str) -> int:
     loader = extension_loader.get_loader()
     file_hash = loader.approve_extension_file(filepath)
     if not file_hash or not _approval_saved(os.path.basename(filepath), file_hash):
-        print(messages.EXTENSION_APPROVAL_SAVE_FAILED % filename)
+        print(str(messages.EXTENSION_APPROVAL_SAVE_FAILED) % filename)
         return 1
     print(messages.CLI_EXTENSION_APPROVED % filename)
 
@@ -319,7 +319,7 @@ def _revoke_extension(filename: str) -> int:
         return 1
 
     if not loader.revoke_extension(filename) or not _approval_saved(filename, None):
-        print(messages.EXTENSION_APPROVAL_SAVE_FAILED % filename)
+        print(str(messages.EXTENSION_APPROVAL_SAVE_FAILED) % filename)
         return 1
     print(messages.CLI_EXTENSION_REVOKED % filename)
     return 0

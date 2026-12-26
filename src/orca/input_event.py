@@ -56,6 +56,7 @@ from . import (
     script_manager,
 )
 from .ax_utilities import AXUtilities
+from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -645,9 +646,9 @@ class KeyboardEvent(InputEvent):
             return ""
 
         if not locked:
-            return messages.LOCKING_KEY_STATE_OFF
+            return render(messages.LOCKING_KEY_STATE_OFF)
 
-        return messages.LOCKING_KEY_STATE_ON
+        return render(messages.LOCKING_KEY_STATE_ON)
 
     def get_key_name(self) -> str:
         """Returns the string to be used for presenting the key."""

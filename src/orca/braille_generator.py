@@ -50,6 +50,7 @@ from .braille_rolenames import short_role_names
 from .enums import PresentationReason
 from .generator import GeneratorMode
 from .generator_context import BrailleGeneratorContext, ContentItem, ContentPosition
+from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -337,7 +338,7 @@ class BrailleGenerator(_Base):
         result = []
         alert_and_dialog_count = len(AXUtilities.get_unfocused_alerts_and_dialogs(obj))
         if alert_and_dialog_count > 0:
-            result.append(messages.dialog_count_braille(alert_and_dialog_count))
+            result.append(render(messages.DIALOG_COUNT_BRAILLE, alert_and_dialog_count))
 
         return result
 

@@ -53,6 +53,12 @@ def _unlocalized_strings(source: str) -> list[tuple[int, str]]:
             count = _TRANSLATION_ARGUMENTS.get(node.func.id, 0)
             # Exclude literal strings already marked for translation.
             excluded.update(arg for arg in node.args[:count] if isinstance(arg, ast.Constant))
+        elif isinstance(node, ast.Call) and ast.unparse(node.func) == "presentables.Message":
+            # Exclude the message ID and parameter names. Check the default text as usual.
+            if node.args and isinstance(node.args[0], ast.Constant):
+                excluded.add(node.args[0])
+            if len(node.args) > 2 and isinstance(node.args[2], ast.Tuple):
+                excluded.update(arg for arg in node.args[2].elts if isinstance(arg, ast.Constant))
 
     findings = []
     for node in nodes:
@@ -92,6 +98,7 @@ def test_user_facing_strings_are_localized(module: str) -> None:
         'LABEL = _("Hello %s") % name',
         'LABEL = _("Hello {name}").format(name=name)',
         'LABEL = {"internal-key": _("Label")}',
+        'LABEL = presentables.Message("page-number", _("Page %d"), ("page",))',
         (
             '"""Module documentation."""\ndef label():\n    """Function documentation."""\n'
             '    return " " + _("Label") + ""'
@@ -112,6 +119,8 @@ def test_translation_check_accepts_localized_text(source: str) -> None:
         'LABEL = ("Untranslated "\n "continued")',
         'def label():\n    return "Untranslated"',
         'LABEL = {"internal-key": "Untranslated"}',
+        'LABEL = presentables.Message("page-number", "Page %d", ("page",))',
+        'LABEL = other.Message("Untranslated", _("Label"))',
         'LABEL = _("Translated") + " untranslated"',
         'LABEL = f"{used:.1f} of {total:.1f} GB used."',
         'LABEL = _(f"{used:.1f} of {total:.1f} GB used.")',

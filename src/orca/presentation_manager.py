@@ -51,6 +51,7 @@ from .ax_object import AXObject
 from .ax_utilities import AXUtilities
 from .ax_value import AXValue
 from .enums import PresentationReason, VoiceType
+from .presentables import MessageText, render
 
 if TYPE_CHECKING:
     import gi
@@ -198,7 +199,9 @@ class PresentationManager:
     _announced_command: _Command | None = None
     _last_announcement_time: float = 0.0
 
-    def present_announcement(self, announcement: str, brief: str | None = None) -> None:
+    def present_announcement(
+        self, announcement: MessageText, brief: MessageText | None = None
+    ) -> None:
         """Presents an announcement without letting a subsequent focus change cut it off."""
 
         self._last_announcement_time = time.monotonic()
@@ -289,8 +292,8 @@ class PresentationManager:
     # pylint: disable-next=too-many-arguments, too-many-positional-arguments
     def present_message(
         self,
-        full: str,
-        brief: str | None = None,
+        full: MessageText,
+        brief: MessageText | None = None,
         voice_type: str = VoiceType.SYSTEM,
     ) -> None:
         """Convenience method to speak a message and 'flash' it in braille."""
@@ -302,15 +305,17 @@ class PresentationManager:
             brief = full
 
         speech_pres = speech_presenter.get_presenter()
-        message = full if speech_pres.get_messages_are_detailed() else brief
-        if message:
-            self.speak_message(message, voice_type)
+        spoken = full if speech_pres.get_messages_are_detailed() else brief
+        text = render(spoken)
+        if text:
+            self.speak_message(text, voice_type)
 
         braille_pres = braille_presenter.get_presenter()
         if not (braille_pres.use_braille() and braille_pres.get_flash_messages_are_enabled()):
             return
 
         message = full if braille_pres.get_flash_messages_are_detailed() else brief
+        message = text if message is spoken else render(message)
         if not message:
             return
 
@@ -323,7 +328,7 @@ class PresentationManager:
         braille_pres.present_message(message)
 
     @staticmethod
-    def display_message(message: str, *, persistent: bool = False) -> None:
+    def display_message(message: MessageText, *, persistent: bool = False) -> None:
         """Displays a plain message in braille, or clears it if message is empty."""
 
         presenter = braille_presenter.get_presenter()
@@ -332,7 +337,7 @@ class PresentationManager:
             return
 
         presenter.present_message(
-            message,
+            render(message),
             restore_previous=not persistent,
             flash_time=-1 if persistent else None,
         )
@@ -400,11 +405,11 @@ class PresentationManager:
         return True
 
     @staticmethod
-    def present_braille_message(message: str, *, restore_previous: bool = True) -> None:
+    def present_braille_message(message: MessageText, *, restore_previous: bool = True) -> None:
         """Displays a single line in braille."""
 
         braille_presenter.get_presenter().present_message(
-            message,
+            render(message),
             restore_previous=restore_previous,
         )
 
@@ -486,13 +491,15 @@ class PresentationManager:
 
     def speak_message(
         self,
-        text: str,
+        text: MessageText,
         voice_type: str = VoiceType.SYSTEM,
     ) -> None:
         """Speaks a single string."""
 
         if not speech_manager.get_manager().get_speech_is_enabled_and_not_muted():
             return
+        if not isinstance(text, str):
+            text = render(text)
         speech_presenter.get_presenter().speak_message(text, voice_type)
 
     # pylint: disable-next=too-many-arguments

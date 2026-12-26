@@ -66,6 +66,7 @@ from .ax_utilities import AXUtilities
 from .enums import PresentationReason, VoiceType
 from .extension import Extension, SpeechOutput, SpeechOutputResult
 from .generator_context import ContentPosition, SpeechGeneratorContext
+from .presentables import render
 from .speech_manager_settings import SpeechManagerSettings
 from .speech_presenter_preferences_grid import SpeechPreferencesGrid
 from .speech_presenter_settings import ProgressBarVerbosity, SpeechPreference, SpeechSettings
@@ -1392,13 +1393,10 @@ class SpeechPresenter(Extension):
         speak_row = getter()
         setter(not speak_row)
 
-        if not speak_row:
-            msg = messages.TABLE_MODE_ROW
-        else:
-            msg = messages.TABLE_MODE_CELL
-
         if notify_user:
-            presentation_manager.get_manager().present_message(msg)
+            presentation_manager.get_manager().present_message(
+                messages.TABLE_MODE_CELL if speak_row else messages.TABLE_MODE_ROW
+            )
         return True
 
     @dbus_service.command
@@ -1563,7 +1561,7 @@ class SpeechPresenter(Extension):
         msg = ""
         if AXUtilities.attributes_indicate_spelling_error(attributes):
             # TODO - JD: We're using the message here to preserve existing behavior.
-            msg = messages.MISSPELLED
+            msg = render(messages.MISSPELLED)
         elif AXUtilities.attributes_indicate_grammar_error(attributes):
             msg = object_properties.STATE_INVALID_GRAMMAR_SPEECH
 
@@ -2536,12 +2534,12 @@ class SpeechPresenter(Extension):
             line_string = AXText.get_line_at_offset(obj, max(0, offset))[0]
             if not line_string or line_string == "\n":
                 if self.get_speak_blank_lines():
-                    self.speak_message(messages.BLANK)
+                    self.speak_message(render(messages.BLANK))
                 return
 
         if character in ["\n", "\r\n"]:
             if self.get_speak_blank_lines():
-                self.speak_message(messages.BLANK)
+                self.speak_message(render(messages.BLANK))
             return
 
         run = self.present_text_attribute_state(obj, offset, character)

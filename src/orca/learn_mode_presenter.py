@@ -229,13 +229,15 @@ class LearnModePresenter(Extension):
             sorted(commands_by_group.items(), key=lambda item: group_sort_key(item[0]))
         )
         items = sum(len(commands) for commands in commands_by_group.values())
-        title = messages.shortcuts_found_orca(items)
         if not commands_by_group:
-            presentation_manager.get_manager().present_message(title)
+            presentation_manager.get_manager().present_message(
+                messages.SHORTCUTS_FOUND_ORCA % items
+            )
             return True
 
         self.quit(script, event)
         column_headers = [guilabels.KB_HEADER_FUNCTION, guilabels.KB_HEADER_KEY_BINDING]
+        title = messages.shortcuts_found_orca(items)
         self._gui = CommandListGUI(script, title, column_headers, commands_by_group)
         self._gui.show_gui()
         return True

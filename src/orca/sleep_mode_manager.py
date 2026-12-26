@@ -199,10 +199,11 @@ class SleepModeManager(Extension):
             return True
 
         if notify_user:
-            if script.app is None:
-                msg = messages.SLEEP_MODE_ENABLED_FOR_UNKNOWN_APP
-            else:
-                msg = messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(script.app)
+            msg = (
+                messages.SLEEP_MODE_ENABLED_FOR_UNKNOWN_APP
+                if script.app is None
+                else messages.SLEEP_MODE_ENABLED_FOR % AXObject.get_name(script.app)
+            )
             manager = presentation_manager.get_manager()
             manager.speak_message(msg)
 

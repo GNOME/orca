@@ -683,10 +683,11 @@ class Script(script.Script):
         if not EventUtilities.is_presentable_invalid_entry_change(event):
             return True
 
-        if event.detail1:
-            msg = self.get_speech_generator().get_error_message(event.source)
-        else:
-            msg = messages.INVALID_ENTRY_FIXED
+        msg = (
+            self.get_speech_generator().get_error_message(event.source)
+            if event.detail1
+            else messages.INVALID_ENTRY_FIXED
+        )
         presentation_manager.get_manager().speak_message(msg)
         self.update_braille(event.source)
         return True

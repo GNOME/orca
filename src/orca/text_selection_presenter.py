@@ -44,6 +44,8 @@ if TYPE_CHECKING:
 
     import gi
 
+    from .presentables import Message
+
     gi.require_version("Atspi", "2.0")
     from gi.repository import Atspi
 
@@ -55,7 +57,7 @@ if TYPE_CHECKING:
         tuple[Atspi.Accessible, int],
         bool,
         bool,
-        str,
+        Message,
     ]
 
 
@@ -126,7 +128,7 @@ class TextSelectionPresenter:
         new_string: str,
         new_start: int,
         new_end: int,
-    ) -> tuple[list[tuple[int, int, str]], bool]:
+    ) -> tuple[list[tuple[int, int, Message]], bool]:
         """Returns the changes and whether a preceding child change was presented."""
 
         old_chars = set(range(old_start, old_end))
@@ -174,7 +176,7 @@ class TextSelectionPresenter:
         self,
         script: default.Script,
         obj: Atspi.Accessible,
-        changes: list[tuple[int, int, str]],
+        changes: list[tuple[int, int, Message]],
         *,
         speak_message: bool,
         preceding_child_change_presented: bool,
@@ -225,13 +227,13 @@ class TextSelectionPresenter:
                     continue
 
             if len(string) > 5000 and speak_message:
-                if message == messages.TEXT_SELECTED:
+                if message is messages.TEXT_SELECTED:
                     presentation_manager.get_manager().speak_message(
-                        messages.selected_character_count(len(string)),
+                        messages.SELECTED_CHARACTER_COUNT % len(string),
                     )
                 else:
                     presentation_manager.get_manager().speak_message(
-                        messages.unselected_character_count(len(string)),
+                        messages.UNSELECTED_CHARACTER_COUNT % len(string),
                     )
                 message_presented = True
             else:
@@ -476,13 +478,13 @@ class TextSelectionPresenter:
 
         self._present_pending_page_change(selection_obj)
         if len(string) > 5000 and speak_message:
-            if message == messages.TEXT_SELECTED:
+            if message is messages.TEXT_SELECTED:
                 presentation_manager.get_manager().speak_message(
-                    messages.selected_character_count(len(string)),
+                    messages.SELECTED_CHARACTER_COUNT % len(string),
                 )
             else:
                 presentation_manager.get_manager().speak_message(
-                    messages.unselected_character_count(len(string)),
+                    messages.UNSELECTED_CHARACTER_COUNT % len(string),
                 )
             return True
 

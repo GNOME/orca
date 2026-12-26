@@ -682,8 +682,7 @@ class SpellCheckPresenter:
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
 
-        msg = messages.MISSPELLED_WORD % word
-        presentation_manager.get_manager().speak_message(msg)
+        presentation_manager.get_manager().speak_message(messages.MISSPELLED_WORD % word)
         if detailed or self.get_spell_error():
             presentation_manager.get_manager().spell_item(word)
 

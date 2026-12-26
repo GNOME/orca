@@ -37,6 +37,7 @@ from orca import braille, braille_generator, debug, focus_manager, messages, obj
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 from orca.generator_context import ContentItem, ContentPosition
+from orca.presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -132,7 +133,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         role = self._get_resolved_role(obj)
         if obj == self._context.focus and self._script.utilities.is_link(obj):
             if AXUtilities.is_image(AXObject.get_parent(obj)):
-                result.append(messages.IMAGE_MAP_LINK)
+                result.append(render(messages.IMAGE_MAP_LINK))
 
         elif role not in do_not_display and (
             role != Atspi.Role.SECTION or AXUtilities.is_dpub(obj)

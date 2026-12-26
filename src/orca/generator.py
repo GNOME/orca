@@ -43,6 +43,7 @@ from .ax_utilities import AXUtilities
 from .ax_value import AXValue
 from .enums import ActivePresentationMode, PresentationReason
 from .generator_context import ContentItem, ContentPosition, GeneratorContext
+from .presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Sequence
@@ -1050,7 +1051,7 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         if count in (-1, 1):
             return []
 
-        return [f"({messages.value_count_for_term(count)})"]
+        return [f"({render(messages.VALUE_COUNT_FOR_TERM, count)})"]
 
     ##################################### STATE #####################################
 

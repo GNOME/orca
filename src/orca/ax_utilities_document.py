@@ -38,6 +38,7 @@ from .ax_utilities_role import AXUtilitiesRole
 from .ax_utilities_state import AXUtilitiesState
 from .ax_utilities_table import AXUtilitiesTable
 from .ax_utilities_text import AXUtilitiesText
+from .presentables import render
 
 
 class AXUtilitiesDocument:
@@ -310,4 +311,4 @@ class AXUtilitiesDocument:
         if not result:
             return ""
 
-        return messages.PAGE_SUMMARY_PREFIX % ", ".join(result)
+        return render(messages.PAGE_SUMMARY_PREFIX, ", ".join(result))

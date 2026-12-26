@@ -28,6 +28,7 @@ from orca.ax_object import AXObject
 from orca.ax_text import AXText
 from orca.ax_utilities import AXUtilities
 from orca.enums import PresentationReason
+from orca.presentables import render
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -102,7 +103,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if AXObject.supports_text(obj):
             text = AXText.get_line_at_offset(obj)[0]
             if not text:
-                result: list[SpeechItem] = [messages.BLANK]
+                result: list[SpeechItem] = [render(messages.BLANK)]
                 result.extend(self.voice(string=text, obj=obj))
                 return result
 
@@ -120,9 +121,9 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             return super()._generate_state_pressed(obj)
 
         if AXUtilities.is_checked(obj):
-            result: list[SpeechItem] = [messages.ON]
+            result: list[SpeechItem] = [render(messages.ON)]
         else:
-            result = [messages.OFF]
+            result = [render(messages.OFF)]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
@@ -136,7 +137,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not too_long_count:
             return []
 
-        result: list[SpeechItem] = [messages.characters_too_long(too_long_count)]
+        result: list[SpeechItem] = [render(messages.CHARACTERS_TOO_LONG, too_long_count)]
         result.extend(self.voice(speech_generator.SYSTEM, obj=obj))
         return result
 
@@ -178,7 +179,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             result.extend(too_long)
 
         if result == speech_generator.PAUSE:
-            result = [messages.BLANK]
+            result = [render(messages.BLANK)]
             result.extend(self.voice(speech_generator.DEFAULT, obj=obj))
 
         return result

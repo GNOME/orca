@@ -77,6 +77,7 @@ if TYPE_CHECKING:
     from .dbus_service import UInt32
     from .gsettings_registry import SettingType
     from .input_event import InputEvent
+    from .presentables import MessageText
     from .scripts import default
 
 
@@ -440,7 +441,6 @@ class StructuralNavigator(Extension):
 
         self._last_input_event = None
         previous_mode = self.get_mode(script)
-        msg = ""
         mode = None
         if previous_mode == StructuralNavigationMode.OFF:
             mode = StructuralNavigationMode.DOCUMENT
@@ -788,7 +788,7 @@ class StructuralNavigator(Extension):
         self,
         script: default.Script,
         obj: Atspi.Accessible | None = None,
-        not_found_message: str = messages.NOT_FOUND,
+        not_found_message: MessageText | None = None,
         *,
         offset: int | None = None,
         notify_user: bool = True,
@@ -796,7 +796,7 @@ class StructuralNavigator(Extension):
         if obj is None:
             if notify_user:
                 presentation_manager.get_manager().present_message(
-                    not_found_message,
+                    messages.NOT_FOUND if not_found_message is None else not_found_message,
                     messages.NOT_FOUND,
                 )
             return

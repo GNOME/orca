@@ -64,6 +64,7 @@ if TYPE_CHECKING:
 
     from .command import KeyboardCommand
     from .command_manager import CommandManager
+    from .presentables import MessageText
     from .scripts import default
 
 
@@ -523,7 +524,7 @@ class KeybindingsPreferencesGrid(preferences_grid_base.PreferencesGridBase):
                 if self._captured_key[0] and not self._is_removal_request():
                     key_name, modifiers, click_count = self._captured_key
                     handler_name = command.get_name()
-                    error = ""
+                    error: MessageText = ""
                     if not self._manager.is_binding_allowed(command, modifiers):
                         error = messages.KB_ORCA_MODIFIER_NOT_ALLOWED
                     elif description_dup := self._find_duplicate_binding(
