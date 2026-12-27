@@ -167,8 +167,11 @@ def _start_xvfb(
     """Starts Xvfb and returns the display number it picked."""
 
     read_fd, write_fd = os.pipe()
+    # On a slow machine, a key press can last long enough to start repeating.
     argv = [
         "Xvfb",
+        "-ardelay",
+        "1500",
         "-displayfd",
         str(write_fd),
         "-screen",
