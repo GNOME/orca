@@ -375,7 +375,7 @@ class Utilities(script_utilities.Utilities):
         return self._caret_policy
 
     def get_caret_root_key(self, root: Atspi.Accessible) -> int:
-        """Uses the document parent so a replacement document can recover the position."""
+        """Uses the document parent so documents which replace one another share one position."""
 
         return hash(AXObject.get_parent(root))
 

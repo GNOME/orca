@@ -281,7 +281,8 @@ class FocusManager:
         if root is not None:
             key = script.utilities.get_caret_root_key(root)
             saved = (positions.prior if prior else positions.documents).get(key)
-            if saved is not None:
+            # Web pages which replace one another in the same tab share a key.
+            if saved is not None and saved.root == root:
                 return saved
         latest = positions.latest
         if not prior and latest is not None and (root is None or latest.root == root):
@@ -330,9 +331,6 @@ class FocusManager:
                     return CaretPosition(root, None, -1)
                 obj, offset = AXUtilities.find_reading_position(root, policy, utilities.is_document)
                 position = self.set_caret_position(script, obj, offset, root=root)
-            elif position.root != root:
-                # A replacement document can share the previous document's cache key.
-                position = self.set_caret_position(script, position.obj, position.offset, root=root)
 
         if position is not None:
             tokens = [
@@ -403,7 +401,9 @@ class FocusManager:
             position = CaretPosition(root, obj, offset)
         if key is not None:
             previous = positions.documents.get(key)
-            if previous is None and (latest is None or latest.root != root):
+            if previous is not None and previous.root != root:
+                previous = position
+            elif previous is None and (latest is None or latest.root != root):
                 if script.utilities.is_document(root):
                     self.prune_caret_positions(script)
                     previous = position

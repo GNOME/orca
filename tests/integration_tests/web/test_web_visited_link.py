@@ -81,3 +81,26 @@ def test_tab_through_visited_and_unvisited_links(web_visited_link: BrowserSessio
         ["index", "link"],
         [helpers.BrailleLine(1, "index", "index", _LINK)],
     )
+
+
+@pytest.mark.native_app
+def test_back(web_visited_link: BrowserSession) -> None:
+    """Tests going back to the previous page."""
+
+    session = web_visited_link
+    helpers.reset_web_state(session)
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_K)
+        helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, _brailled = helpers.capture(session, wait_async=True, quiescence=1.0)
+    assert "Orca Web Visited Link ready" in spoken
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_LEFT)
+    helpers.capture(session, wait_async=True, quiescence=1.0)
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    line = "This is the final line."
+    assert helpers.capture(session) == (
+        [line],
+        [helpers.BrailleLine(1, line, line, "\x00" * len(line))],
+    )
