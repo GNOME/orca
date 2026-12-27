@@ -126,8 +126,10 @@ class Script(default.Script):
 
         # gnome-shell fails to implement the selection interface but fires state-changed
         # selected in the switcher and similar containers.
-        if AXUtilities.is_selected(event.source):
-            focus_manager.get_manager().set_locus_of_focus(event, event.source)
+        states = AXObject.get_state_set(event.source)
+        if AXUtilities.is_selected(event.source, states):
+            if AXUtilities.is_showing(event.source, states):
+                focus_manager.get_manager().set_locus_of_focus(event, event.source)
             return True
 
         return super()._on_selected_changed(event)
