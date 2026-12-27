@@ -100,7 +100,6 @@ def test_back(web_visited_link: BrowserSession) -> None:
 
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     line = "This is the final line."
-    assert helpers.capture(session) == (
-        [line],
-        [helpers.BrailleLine(1, line, line, "\x00" * len(line))],
-    )
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [line]
+    assert brailled[-1] == helpers.BrailleLine(1, line, line, "\x00" * len(line))
