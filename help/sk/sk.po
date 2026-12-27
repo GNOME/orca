@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-04-11 13:19+0000\n"
+"POT-Creation-Date: 2026-12-26 10:42+0000\n"
 "PO-Revision-Date: 2026-04-29 23:49+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2949,8 +2949,8 @@ msgid ""
 "commands by following the steps below."
 msgstr ""
 "Orca má mnoho príkazov, z ktorých niektoré sú priradené ku klávesovej "
-"skratke a iné nie. Príkazy <app>Orca</app> môžete priraďovať, meniť "
-"a rušiť ich priradenie pomocou nasledujúcich krokov."
+"skratke a iné nie. Príkazy <app>Orca</app> môžete priraďovať, meniť a rušiť "
+"ich priradenie pomocou nasledujúcich krokov."
 
 #. (itstool) path: steps/title
 #: C/howto_key_bindings.page:21
@@ -3364,18 +3364,7 @@ msgid ""
 "dialog box. By binding this command, as described in the <link "
 "xref=\"howto_key_bindings\">Introduction to Key Bindings</link>, you can "
 "enable and disable Mouse Review on an as-needed basis."
-msgstr ""
-"Keďže zapnutie prehliadania myši spôsobí, že <app>Orca</app> bude počúvať a "
-"následne spracúvať všetky zmeny pozície ukazovateľa myši, je táto funkcia "
-"predvolene vypnutá. Ak ju chcete mať vždy zapnutú, začiarknite políčko "
-"<gui>Hovoriť objekt pod kurzorom</gui> na <link "
-"xref=\"preferences_general\">stránke Všeobecné v dialógovom okne predvolieb "
-"<app>Orca</app></link>. Okrem toho nájdete nepriradený príkaz s názvom "
-"<gui>Prepnúť režim prehliadania myši</gui> na <link "
-"xref=\"preferences_key_bindings\">stránke Klávesové skratky</link> toho "
-"istého dialógového okna. Priradením tohto príkazu, ako je opísané v časti "
-"<link xref=\"howto_key_bindings\">Úvod do klávesových skratiek</link>, "
-"môžete prehliadanie myši podľa potreby zapínať a vypínať."
+msgstr "Keďže zapnutie prehliadania myši spôsobí, že <app>Orca</app> bude počúvať a následne spracúvať všetky zmeny pozície ukazovateľa myši, je táto funkcia predvolene vypnutá. Ak ju chcete mať vždy zapnutú, začiarknite políčko <gui>Pomenovať objekt pod kurzorom myši</gui> na <link xref=\"preferences_general\">stránke Všeobecné v dialógovom okne predvolieb <app>Orca</app></link>. Okrem toho nájdete nepriradený príkaz s názvom <gui>Prepnúť prezeranie myšou</gui> na <link xref=\"preferences_key_bindings\">stránke Klávesové skratky</link> toho istého dialógového okna. Priradením tohto príkazu, ako je opísané v časti <link xref=\"howto_key_bindings\">Úvod do klávesových skratiek</link>, môžete prehliadanie myši podľa potreby zapínať a vypínať."
 
 #. (itstool) path: note/title
 #: C/howto_mouse_review.page:40
@@ -3389,12 +3378,7 @@ msgid ""
 "still toggle it on and off by binding and using the <gui>Toggle mouse review "
 "mode</gui> command. It is not necessary to enable it in order to toggle it "
 "because settings and keybindings are independent of one another."
-msgstr ""
-"Všimnite si, že môžete zvoliť, či bude prehliadanie myši vždy zapnuté alebo "
-"nie, a stále ho môžete zapínať a vypínať priradením a použitím príkazu "
-"<gui>Prepnúť režim prehliadania myši</gui>. Nie je potrebné ho zapínať, aby "
-"ste ho mohli prepínať, pretože nastavenia a klávesové skratky sú navzájom "
-"nezávislé."
+msgstr "Všimnite si, že môžete zvoliť, či bude prehliadanie myši vždy zapnuté alebo nie, a stále ho môžete zapínať a vypínať priradením a použitím príkazu <gui>Prepnúť prezeranie myšou</gui>. Nie je potrebné ho zapínať, aby ste ho mohli prepínať, pretože nastavenia a klávesové skratky sú navzájom nezávislé."
 
 #. (itstool) path: info/title
 #: C/howto_notifications.page:4
@@ -3561,10 +3545,7 @@ msgstr "Aktivácia Hľadania v Orca"
 msgid ""
 "To open the Orca <gui>Find</gui> dialog, use the following command based on "
 "your chosen <link xref=\"howto_keyboard_layout\">keyboard layout</link>:"
-msgstr ""
-"Na otvorenie dialógového okna <gui>Hľadať</gui> v Orca použite nasledujúci "
-"príkaz podľa zvoleného <link xref=\"howto_keyboard_layout\">rozloženia "
-"klávesnice</link>:"
+msgstr "Na otvorenie dialógového okna <gui>Nájsť</gui> v Orca použite nasledujúci príkaz podľa zvoleného <link xref=\"howto_keyboard_layout\">rozloženia klávesnice</link>:"
 
 #. (itstool) path: note/p
 #: C/howto_orca_find.page:38
@@ -3628,7 +3609,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/howto_orca_find.page:76
 msgid "Default value of <gui>Match entire word only</gui>: not checked"
-msgstr "Predvolená hodnota <gui>Iba celé slová</gui>: nezačiarknuté"
+msgstr "Predvolená hodnota <gui>Porovnávať len celé slová</gui>: nezačiarknuté"
 
 #. (itstool) path: item/p
 #: C/howto_orca_find.page:81
@@ -3657,7 +3638,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/howto_orca_find.page:95
 msgid "Default value of <gui>Wrap around</gui>: checked"
-msgstr "Predvolená hodnota <gui>Pokračovať od začiatku</gui>: začiarknuté"
+msgstr "Predvolená hodnota <gui>Pokračovať dookola</gui>: začiarknuté"
 
 #. (itstool) path: page/p
 #: C/howto_orca_find.page:100
@@ -5098,10 +5079,10 @@ msgid ""
 "checked, <app>Orca</app> will use all of the cells on the display so that "
 "more text can be shown at once."
 msgstr ""
-"Ak je začiarknuté <gui>Povoliť zalamovanie slov</gui>, <app>Orca</app> upraví "
-"text tak, aby sa na braillskom zobrazovači zobrazovali iba celé slová. Ak "
-"nie je začiarknuté, <app>Orca</app> použije všetky bunky na zobrazovači, aby "
-"sa naraz zobrazilo viac textu."
+"Ak je začiarknuté <gui>Povoliť zalamovanie slov</gui>, <app>Orca</app> "
+"upraví text tak, aby sa na braillskom zobrazovači zobrazovali iba celé "
+"slová. Ak nie je začiarknuté, <app>Orca</app> použije všetky bunky na "
+"zobrazovači, aby sa naraz zobrazilo viac textu."
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:50
@@ -5215,7 +5196,7 @@ msgstr ""
 #. (itstool) path: section/p
 #: C/preferences_braille.page:112
 msgid "Default value: <gui>Dots 7 and 8</gui>"
-msgstr "Predvolená hodnota: <gui>Bodky 7 a 8</gui>"
+msgstr "Predvolená hodnota: <gui>Body 7 a 8</gui>"
 
 #. (itstool) path: note/title
 #: C/preferences_braille.page:116
@@ -5229,11 +5210,7 @@ msgid ""
 "this feature and choosing which attributes are of interest is done on the "
 "<link xref=\"preferences_text_attributes\"> <gui>Text Attributes</gui> page</"
 "link> of the preferences dialog."
-msgstr ""
-"Voliteľne môžete mať atribúty textu označené aj v braillovom písme. "
-"Povolenie tejto funkcie a výber atribútov, ktoré vás zaujímajú, sa vykonáva "
-"na stránke <link xref=\"preferences_text_attributes\"> <gui>Atribúty textu</"
-"gui></link> dialógového okna predvolieb."
+msgstr "Voliteľne môžete mať atribúty textu označené aj v braillovom písme. Povolenie tejto funkcie a výber atribútov, ktoré vás zaujímajú, sa vykonáva na stránke <link xref=\"preferences_text_attributes\"> <gui>Textové atribúty</gui></link> dialógového okna predvolieb."
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:126
@@ -5267,7 +5244,8 @@ msgid ""
 msgstr ""
 "Ak je začiarknuté <gui>Povoliť blikajúce správy</gui>, <app>Orca</app> vám "
 "bude zobrazovať správy v braillovom písme. Ak uprednostňujete, aby sa správy "
-"<app>Orca</app> iba oznamovali, mali by ste zrušiť začiarknutie tohto políčka."
+"<app>Orca</app> iba oznamovali, mali by ste zrušiť začiarknutie tohto "
+"políčka."
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:141 C/preferences_braille.page:154
@@ -5408,9 +5386,9 @@ msgid ""
 "information identifying that your buddy is typing, <app>Orca</app> will "
 "announce changes in typing status."
 msgstr ""
-"Ak je toto políčko začiarknuté a ak má <app>Orca</app> dostatok informácií na "
-"identifikáciu, že váš kontakt píše, <app>Orca</app> bude oznamovať zmeny v "
-"stave písania."
+"Ak je toto políčko začiarknuté a ak má <app>Orca</app> dostatok informácií "
+"na identifikáciu, že váš kontakt píše, <app>Orca</app> bude oznamovať zmeny "
+"v stave písania."
 
 #. (itstool) path: section/title
 #: C/preferences_chat.page:47
@@ -5671,11 +5649,11 @@ msgid ""
 "announcements are made can be configured independently through the following "
 "checkboxes:"
 msgstr ""
-"<app>Orca</app> môže voliteľne poskytovať viac informácií o čítanom "
-"obsahu dokumentu, napríklad oznamovať, keď vstupujete alebo opúšťate "
-"citáciu, zoznam, tabuľku alebo iný kontajner. Či sa tieto oznámenia robia "
-"alebo nie, je možné konfigurovať nezávisle prostredníctvom nasledujúcich "
-"začiarkavacích políčok:"
+"<app>Orca</app> môže voliteľne poskytovať viac informácií o čítanom obsahu "
+"dokumentu, napríklad oznamovať, keď vstupujete alebo opúšťate citáciu, "
+"zoznam, tabuľku alebo iný kontajner. Či sa tieto oznámenia robia alebo nie, "
+"je možné konfigurovať nezávisle prostredníctvom nasledujúcich začiarkavacích "
+"políčok:"
 
 #. (itstool) path: item/p
 #: C/preferences_general.page:133
@@ -5740,10 +5718,7 @@ msgid ""
 "The <gui>Say All By</gui> combo box allows you to specify whether <app>Orca</"
 "app> speaks a sentence at a time or a line at a time when doing a \"Say "
 "All\" of a document."
-msgstr ""
-"Rozbaľovací zoznam <gui>Prečítať všetko po</gui> vám umožňuje určiť, či "
-"<app>Orca</app> bude pri vykonávaní „Prečítať všetko“ dokumentu čítať po "
-"vetách alebo po riadkoch."
+msgstr "Rozbaľovací zoznam <gui>Plynulé čítanie po</gui> vám umožňuje určiť, či <app>Orca</app> bude pri vykonávaní „Prečítať všetko“ dokumentu čítať po vetách alebo po riadkoch."
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:165
@@ -5824,7 +5799,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_general.page:222
 msgid "Braille updates"
-msgstr "Aktualizácie v braillovom písme"
+msgstr "Zobrazovať priebeh v Braillovom písme"
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:223
@@ -5832,15 +5807,12 @@ msgid ""
 "If the <gui>Braille updates</gui> checkbox is checked <app>Orca</app> will "
 "periodically display the status of progress bars on your refreshable braille "
 "display."
-msgstr ""
-"Ak je začiarknuté políčko <gui>Aktualizácie v braillovom písme</gui>, "
-"<app>Orca</app> bude pravidelne zobrazovať stav ukazovateľov priebehu na "
-"vašom obnoviteľnom braillskom zobrazovači."
+msgstr "Ak je začiarknuté políčko <gui>Zobrazovať priebeh v Braillovom písme</gui>, <app>Orca</app> bude pravidelne zobrazovať stav ukazovateľov priebehu na vašom obnoviteľnom braillskom zobrazovači."
 
 #. (itstool) path: section/title
 #: C/preferences_general.page:233
 msgid "Beep updates"
-msgstr "Zvukové signály aktualizácií"
+msgstr "Oznamovať priebeh pípaním"
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:234
@@ -5848,10 +5820,7 @@ msgid ""
 "If the <gui>Beep updates</gui> checkbox is checked <app>Orca</app> will "
 "periodically emit beeps which increase in pitch as the value of the progress "
 "bar increases."
-msgstr ""
-"Ak je začiarknuté políčko <gui>Zvukové signály aktualizácií</gui>, <app>Orca</"
-"app> bude pravidelne vydávať pípanie, ktoré sa zvyšuje v tóne, ako sa "
-"zvyšuje hodnota ukazovateľa priebehu."
+msgstr "Ak je začiarknuté políčko <gui>Oznamovať priebeh pípaním</gui>, <app>Orca</app> bude pravidelne vydávať pípanie, ktoré sa zvyšuje v tóne, ako sa zvyšuje hodnota ukazovateľa priebehu."
 
 #. (itstool) path: section/title
 #: C/preferences_general.page:244
@@ -6230,8 +6199,8 @@ msgid ""
 "This option controls whether or not <key>Space</key> should be spoken when "
 "pressed."
 msgstr ""
-"Táto možnosť riadi, či sa má <key>Medzerník</key> pri stlačení čítať "
-"alebo nie."
+"Táto možnosť riadi, či sa má <key>Medzerník</key> pri stlačení čítať alebo "
+"nie."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:72
@@ -6276,8 +6245,8 @@ msgid ""
 msgstr ""
 "Táto možnosť riadi, či sa majú <key>BackSpace</key>, <key>Delete</key>, "
 "<key>Return</key>, <key>Esc</key>, <key>Tab</key>, <key>Page Up</key>, "
-"<key>Page Down</key>, <key>Home</key> a <key>End</key> pri stlačení "
-"čítať alebo nie."
+"<key>Page Down</key>, <key>Home</key> a <key>End</key> pri stlačení čítať "
+"alebo nie."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:104
@@ -6293,10 +6262,9 @@ msgid ""
 "is being held down, for instance when flat review is being used."
 msgstr ""
 "Táto možnosť riadi, či sa majú <key>Vľavo</key>, <key>Vpravo</key>, "
-"<key>Hore</key> a <key>Dole</key> pri stlačení čítať alebo nie. Táto "
-"možnosť sa tiež vzťahuje na akúkoľvek kombináciu klávesov, pri ktorej je "
-"stlačený <key>Modifikátor Orca</key>, napríklad pri použití plochého "
-"prehliadania."
+"<key>Hore</key> a <key>Dole</key> pri stlačení čítať alebo nie. Táto možnosť "
+"sa tiež vzťahuje na akúkoľvek kombináciu klávesov, pri ktorej je stlačený "
+"<key>Modifikátor Orca</key>, napríklad pri použití plochého prehliadania."
 
 #. (itstool) path: section/title
 #: C/preferences_key_echo.page:117
@@ -6494,9 +6462,7 @@ msgstr ""
 msgid ""
 "Move to the <gui>Replacement String</gui> column and press <key>Return </"
 "key> to begin editing."
-msgstr ""
-"Presuňte sa do stĺpca <gui>Náhradný reťazec</gui> a stlačením <key>Return</"
-"key> začnite úpravy."
+msgstr "Presuňte sa do stĺpca <gui>Nahradzujúci reťazec</gui> a stlačením <key>Return</key> začnite úpravy."
 
 #. (itstool) path: item/p
 #: C/preferences_pronunciation.page:56
@@ -6504,8 +6470,8 @@ msgid ""
 "Type the text that you would like to have spoken instead and press <key> "
 "Return</key> to finish editing the replacement string."
 msgstr ""
-"Zadajte text, ktorý chcete namiesto toho prečítať a stlačením <key> "
-"Return</key> dokončite úpravy náhradného reťazca."
+"Zadajte text, ktorý chcete namiesto toho prečítať a stlačením <key> Return</"
+"key> dokončite úpravy náhradného reťazca."
 
 #. (itstool) path: steps/title
 #: C/preferences_pronunciation.page:63
@@ -6585,12 +6551,7 @@ msgid ""
 "and you arrow into a word that is misspelled, <app>Orca</app> will announce "
 "that the word is misspelled. When the level is set to brief, this "
 "announcement will not be made."
-msgstr ""
-"Nastavenie <gui>Ukecanosť</gui> určuje množstvo informácií, ktoré sa budú "
-"oznamovať v rôznych situáciách. Napríklad, ak je nastavené na podrobnú, a vy "
-"prejdete šípkami na slovo, ktoré je napísané nesprávne, <app>Orca</app> "
-"oznámi, že slovo je preklep. Keď je úroveň nastavená na stručnú, toto "
-"oznámenie sa neurobí."
+msgstr "Nastavenie <gui>Výrečnosť</gui> určuje množstvo informácií, ktoré sa budú oznamovať v rôznych situáciách. Napríklad, ak je nastavené na podrobnú, a vy prejdete šípkami na slovo, ktoré je napísané nesprávne, <app>Orca</app> oznámi, že slovo je preklep. Keď je úroveň nastavená na stručnú, toto oznámenie sa neurobí."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:44
@@ -6665,8 +6626,8 @@ msgid ""
 "\", \"?\"."
 msgstr ""
 "Výber úrovne interpunkcie <gui>Väčšina</gui> spôsobí, že sa prečítajú všetky "
-"predtým spomenuté symboly. Okrem toho <app>Orca</app> prečíta všetky "
-"ostatné známe interpunkčné symboly <em>okrem</em> „!“, „'\", „,“, „.“, „?“."
+"predtým spomenuté symboly. Okrem toho <app>Orca</app> prečíta všetky ostatné "
+"známe interpunkčné symboly <em>okrem</em> „!“, „'\", „,“, „.“, „?“."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:83
@@ -6736,8 +6697,8 @@ msgid ""
 "will say \"blank\" each time you arrow to a blank line. If it is unchecked, "
 "<app>Orca</app> will say nothing when you move to a blank line."
 msgstr ""
-"Ak je začiarknuté políčko <gui>Čítať prázdne riadky</gui>, <app>Orca</"
-"app> povie „prázdny“ vždy, keď prejdete šípkami na prázdny riadok. Ak nie je "
+"Ak je začiarknuté políčko <gui>Čítať prázdne riadky</gui>, <app>Orca</app> "
+"povie „prázdny“ vždy, keď prejdete šípkami na prázdny riadok. Ak nie je "
 "začiarknuté, <app>Orca</app> pri prechode na prázdny riadok nepovie nič."
 
 #. (itstool) path: section/title
@@ -6754,8 +6715,8 @@ msgid ""
 "announce this information."
 msgstr ""
 "Pri práci s kódom alebo úprave iných dokumentov je často žiaduce byť si "
-"vedomý zarovnania a odsadenia. Začiarknutie políčka <gui>Čítať odsadenie "
-"a zarovnanie</gui> spôsobí, že <app>Orca</app> túto informáciu oznámi."
+"vedomý zarovnania a odsadenia. Začiarknutie políčka <gui>Čítať odsadenie a "
+"zarovnanie</gui> spôsobí, že <app>Orca</app> túto informáciu oznámi."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:140
@@ -6772,10 +6733,10 @@ msgid ""
 "appear, <app>Orca</app> will speak \"misspelled.\""
 msgstr ""
 "Indikátor preklepu je červená zvlnená čiara, ktorá sa zobrazuje pod slovami "
-"s preklepom v upraviteľných textových poliach. Ak je začiarknuté "
-"<gui>Čítať indikátor preklepu</gui>, keď navigujete do slova s týmto "
-"indikátorom alebo nesprávne zadáte slovo, čo spôsobí zobrazenie tohto "
-"indikátora, <app>Orca</app> prečíta „preklep“."
+"s preklepom v upraviteľných textových poliach. Ak je začiarknuté <gui>Čítať "
+"indikátor preklepu</gui>, keď navigujete do slova s týmto indikátorom alebo "
+"nesprávne zadáte slovo, čo spôsobí zobrazenie tohto indikátora, <app>Orca</"
+"app> prečíta „preklep“."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:153
@@ -6806,8 +6767,8 @@ msgid ""
 "app> to announce the position of the focused item in menus, lists, and trees "
 "(e.g. \"9 of 16\")."
 msgstr ""
-"Začiarknutie políčka <gui>Čítať pozíciu podriadeného prvku</gui> spôsobí, "
-"že <app>Orca</app> oznámi pozíciu zameranej položky v ponukách, zoznamoch a "
+"Začiarknutie políčka <gui>Čítať pozíciu podriadeného prvku</gui> spôsobí, že "
+"<app>Orca</app> oznámi pozíciu zameranej položky v ponukách, zoznamoch a "
 "stromoch (napr. „9 z 16“)."
 
 #. (itstool) path: section/title
@@ -6822,9 +6783,9 @@ msgid ""
 "amongst objects in an interface, <app>Orca</app> will provide additional "
 "information, such as how to interact with the currently-focused object."
 msgstr ""
-"Ak je začiarknuté políčko <gui>Čítať výukové správy</gui>, keď sa "
-"pohybujete medzi objektmi v rozhraní, <app>Orca</app> poskytne ďalšie "
-"informácie, napríklad ako interagovať s aktuálne zameraným objektom."
+"Ak je začiarknuté políčko <gui>Čítať výukové správy</gui>, keď sa pohybujete "
+"medzi objektmi v rozhraní, <app>Orca</app> poskytne ďalšie informácie, "
+"napríklad ako interagovať s aktuálne zameraným objektom."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:188
@@ -6857,10 +6818,10 @@ msgid ""
 "\" you should uncheck this checkbox."
 msgstr ""
 "Ak je začiarknuté <gui>Systémové správy sú podrobné</gui>, <app>Orca</app> "
-"vám bude čítať podrobné správy. Napríklad, ak použijete príkaz "
-"<app>Orca</app> na zmenu ozveny, <app>Orca</app> môže prečítať „Ozvena "
-"nastavená na slovo.“ Ak by ste uprednostnili kratšie správy, napríklad "
-"jednoducho „slovo“, mali by ste zrušiť začiarknutie tohto políčka."
+"vám bude čítať podrobné správy. Napríklad, ak použijete príkaz <app>Orca</"
+"app> na zmenu ozveny, <app>Orca</app> môže prečítať „Ozvena nastavená na "
+"slovo.“ Ak by ste uprednostnili kratšie správy, napríklad jednoducho "
+"„slovo“, mali by ste zrušiť začiarknutie tohto políčka."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:213
@@ -6874,11 +6835,7 @@ msgid ""
 "describe colors, looking for the closest approximate. For instance, RGB 0, "
 "27, 51 would be spoken as \"midnight blue.\" If you would prefer to hear the "
 "exact RGB value, you should uncheck this checkbox."
-msgstr ""
-"Ak je začiarknuté <gui>Čítať farby ako názvy</gui>, <app>Orca</app> bude "
-"popisovať farby a hľadať najbližší približný názov. Napríklad RGB 0, 27, 51 "
-"by bolo prečítané ako „polnočná modrá“. Ak by ste radšej počuli presnú "
-"hodnotu RGB, mali by ste zrušiť začiarknutie tohto políčka."
+msgstr "Ak je začiarknuté <gui>Čítať názvy farieb</gui>, <app>Orca</app> bude popisovať farby a hľadať najbližší približný názov. Napríklad RGB 0, 27, 51 by bolo prečítané ako „polnočná modrá“. Ak by ste radšej počuli presnú hodnotu RGB, mali by ste zrušiť začiarknutie tohto políčka."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:225
@@ -6894,13 +6851,7 @@ msgid ""
 "during Say All. See <link "
 "xref=\"preferences_general#say_all_announce_context\">Announce Contextual "
 "Information in Say All</link> for more information."
-msgstr ""
-"Ak je začiarknuté <gui>Oznamovať citácie počas navigácie</gui>, <app>Orca</"
-"app> vám oznámi, keď vstúpite do citácie alebo z nej vystúpite. "
-"Upozorňujeme, že toto nastavenie je nezávislé od toho, či sa toto oznámenie "
-"robí počas Prečítať všetko. Viac informácií nájdete v časti <link "
-"xref=\"preferences_general#say_all_announce_context\">Oznamovať kontextové "
-"informácie v Prečítať všetko</link>."
+msgstr "Ak je začiarknuté <gui>Oznamovať bloky citácií počas navigácie</gui>, <app>Orca</app> vám oznámi, keď vstúpite do citácie alebo z nej vystúpite. Upozorňujeme, že toto nastavenie je nezávislé od toho, či sa toto oznámenie robí počas Prečítať všetko. Viac informácií nájdete v časti <link xref=\"preferences_general#say_all_announce_context\">Oznamovať kontextové informácie v Prečítať všetko</link>."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:239
@@ -6918,17 +6869,7 @@ msgid ""
 "independent of whether or not this announcement is made during Say All. See "
 "<link xref=\"preferences_general#say_all_announce_context\">Announce "
 "Contextual Information in Say All</link> for more information."
-msgstr ""
-"Ak je začiarknuté <gui>Oznamovať formuláre počas navigácie</gui>, <app>Orca</"
-"app> vám oznámi, keď vstúpite do formulára alebo z neho vystúpite. "
-"Upozorňujeme, že toto nastavenie je špecifické pre formuláre, ktoré nie sú "
-"orientačnými bodmi ARIA. Zobrazenie orientačných bodov ARIA môžete "
-"konfigurovať prostredníctvom začiarkavacieho políčka <gui>Oznamovať "
-"orientačné body počas navigácie</gui>. Okrem toho si všimnite, že toto "
-"nastavenie je nezávislé od toho, či sa toto oznámenie robí počas Prečítať "
-"všetko. Viac informácií nájdete v časti <link "
-"xref=\"preferences_general#say_all_announce_context\">Oznamovať kontextové "
-"informácie v Prečítať všetko</link>."
+msgstr "Ak je začiarknuté <gui>Oznamovať formuláre počas navigácie</gui>, <app>Orca</app> vám oznámi, keď vstúpite do formulára alebo z neho vystúpite. Upozorňujeme, že toto nastavenie je špecifické pre formuláre, ktoré nie sú orientačnými bodmi ARIA. Zobrazenie orientačných bodov ARIA môžete konfigurovať prostredníctvom začiarkavacieho políčka <gui>Oznamovať oblasti stránky počas navigácie</gui>. Okrem toho si všimnite, že toto nastavenie je nezávislé od toho, či sa toto oznámenie robí počas Prečítať všetko. Viac informácií nájdete v časti <link xref=\"preferences_general#say_all_announce_context\">Oznamovať kontextové informácie v Prečítať všetko</link>."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:256
@@ -6944,13 +6885,7 @@ msgid ""
 "during Say All. See <link "
 "xref=\"preferences_general#say_all_announce_context\">Announce Contextual "
 "Information in Say All</link> for more information."
-msgstr ""
-"Ak je začiarknuté <gui>Oznamovať orientačné body počas navigácie</gui>, "
-"<app>Orca</app> vám oznámi, keď vstúpite do orientačného bodu ARIA alebo z "
-"neho vystúpite. Upozorňujeme, že toto nastavenie je nezávislé od toho, či sa "
-"toto oznámenie robí počas Prečítať všetko. Viac informácií nájdete v časti "
-"<link xref=\"preferences_general#say_all_announce_context\">Oznamovať "
-"kontextové informácie v Prečítať všetko</link>."
+msgstr "Ak je začiarknuté <gui>Oznamovať oblasti stránky počas navigácie</gui>, <app>Orca</app> vám oznámi, keď vstúpite do orientačného bodu ARIA alebo z neho vystúpite. Upozorňujeme, že toto nastavenie je nezávislé od toho, či sa toto oznámenie robí počas Prečítať všetko. Viac informácií nájdete v časti <link xref=\"preferences_general#say_all_announce_context\">Oznamovať kontextové informácie v Prečítať všetko</link>."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:270
@@ -7030,11 +6965,7 @@ msgid ""
 "down in application tables such as the list of messages in your Inbox, "
 "<app>Orca</app> will speak the entire row. If you would prefer to hear only "
 "the cell with focus, you should uncheck this checkbox."
-msgstr ""
-"Ak je začiarknuté <gui>Čítať celý riadok v tabuľkách rozhrania</gui>, keď "
-"prechádzate hore a dole v tabuľkách aplikácií, ako je zoznam správ v "
-"priečinku Doručená pošta, <app>Orca</app> prečíta celý riadok. Ak by ste "
-"radšej počuli iba bunku s fokusom, mali by ste zrušiť začiarknutie tohto políčka."
+msgstr "Ak je začiarknuté <gui>Čítať celý riadok pri navigácii v tabuľkách grafického rozhrania</gui>, keď prechádzate hore a dole v tabuľkách aplikácií, ako je zoznam správ v priečinku Doručená pošta, <app>Orca</app> prečíta celý riadok. Ak by ste radšej počuli iba bunku s fokusom, mali by ste zrušiť začiarknutie tohto políčka."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:324
@@ -7048,11 +6979,7 @@ msgid ""
 "and down in tables such as those found in <app>Writer</app> and web "
 "documents, <app>Orca</app> will speak the entire row. If you would prefer to "
 "hear only the cell with focus, you should uncheck this checkbox."
-msgstr ""
-"Ak je začiarknuté <gui>Čítať celý riadok v tabuľkách dokumentov</gui>, "
-"keď prechádzate hore a dole v tabuľkách, ako sú tie v <app>Writer</app> a "
-"webových dokumentoch, <app>Orca</app> prečíta celý riadok. Ak by ste "
-"radšej počuli iba bunku s fokusom, mali by ste zrušiť začiarknutie tohto políčka."
+msgstr "Ak je začiarknuté <gui>Čítať celý riadok pri navigácii v tabuľkách v dokumente</gui>, keď prechádzate hore a dole v tabuľkách, ako sú tie v <app>Writer</app> a webových dokumentoch, <app>Orca</app> prečíta celý riadok. Ak by ste radšej počuli iba bunku s fokusom, mali by ste zrušiť začiarknutie tohto políčka."
 
 #. (itstool) path: section/title
 #: C/preferences_speech.page:336
@@ -7066,11 +6993,7 @@ msgid ""
 "down in spreadsheets, <app>Orca</app> will speak the entire row. If you "
 "would prefer to hear only the cell with focus, you should uncheck this "
 "checkbox."
-msgstr ""
-"Ak je začiarknuté <gui>Čítať celý riadok v tabuľkových procesoroch</gui>, "
-"keď prechádzate hore a dole v tabuľkových procesoroch, <app>Orca</app> "
-"prečíta celý riadok. Ak by ste radšej počuli iba bunku s fokusom, mali by "
-"ste zrušiť začiarknutie tohto políčka."
+msgstr "Ak je začiarknuté <gui>Čítať celý riadok pri navigácii v hárkoch</gui>, keď prechádzate hore a dole v tabuľkových procesoroch, <app>Orca</app> prečíta celý riadok. Ak by ste radšej počuli iba bunku s fokusom, mali by ste zrušiť začiarknutie tohto políčka."
 
 #. (itstool) path: info/title
 #: C/preferences_spellcheck.page:4
@@ -7224,8 +7147,8 @@ msgid ""
 "If this checkbox is checked, <app>Orca</app> will announce how many rows and/"
 "or columns a cell spans when it spans more than one."
 msgstr ""
-"Ak je toto políčko začiarknuté, <app>Orca</app> oznámi, koľko riadkov a/alebo "
-"stĺpcov bunka zaberá, keď zaberá viac ako jeden."
+"Ak je toto políčko začiarknuté, <app>Orca</app> oznámi, koľko riadkov a/"
+"alebo stĺpcov bunka zaberá, keď zaberá viac ako jeden."
 
 #. (itstool) path: section/title
 #: C/preferences_table_navigation.page:49
@@ -7238,8 +7161,8 @@ msgid ""
 "If this checkbox is checked, <app>Orca</app> will announce changes in the "
 "header if the headers for the current cell can be determined."
 msgstr ""
-"Ak je toto políčko začiarknuté, <app>Orca</app> oznámi zmeny v záhlaví, ak sa "
-"dajú určiť záhlavia pre aktuálnu bunku."
+"Ak je toto políčko začiarknuté, <app>Orca</app> oznámi zmeny v záhlaví, ak "
+"sa dajú určiť záhlavia pre aktuálnu bunku."
 
 #. (itstool) path: section/title
 #: C/preferences_table_navigation.page:59
@@ -7288,12 +7211,7 @@ msgid ""
 "customize which text attributes <app>Orca</app> will present in speech, "
 "along with the order in which they should be presented, and which ones "
 "<app>Orca</app> will indicate in braille."
-msgstr ""
-"Pojem „atribúty textu“ sa vzťahuje na všetky fonty, štýly, zarovnania a iné "
-"formátovania spojené s daným znakom alebo sériou znakov. Stránka "
-"<gui>Atribúty textu</gui> v <app>Orca</app> vám umožňuje prispôsobiť, ktoré "
-"atribúty textu <app>Orca</app> prečíta, spolu s poradím, v akom sa "
-"majú čítať a ktoré z nich <app>Orca</app> označí v braillovom písme."
+msgstr "Pojem „atribúty textu“ sa vzťahuje na všetky fonty, štýly, zarovnania a iné formátovania spojené s daným znakom alebo sériou znakov. Stránka <gui>Textové atribúty</gui> v <app>Orca</app> vám umožňuje prispôsobiť, ktoré atribúty textu <app>Orca</app> prečíta, spolu s poradím, v akom sa majú čítať a ktoré z nich <app>Orca</app> označí v braillovom písme."
 
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:30
@@ -7322,8 +7240,8 @@ msgid ""
 "speak this attribute when you press <keyseq><key>Orca Modifier</key><key>F</"
 "key></keyseq>."
 msgstr ""
-"<gui>Čítať</gui>: Začiarknite toto políčko, ak chcete, aby <app>Orca</"
-"app> prečítala tento atribút po stlačení <keyseq><key>Modifikátor Orca</"
+"<gui>Čítať</gui>: Začiarknite toto políčko, ak chcete, aby <app>Orca</app> "
+"prečítala tento atribút po stlačení <keyseq><key>Modifikátor Orca</"
 "key><key>F</key></keyseq>."
 
 #. (itstool) path: item/p
@@ -7331,10 +7249,7 @@ msgstr ""
 msgid ""
 "<gui>Mark in braille</gui>: Check this checkbox if you would like <app>Orca</"
 "app> to \"underline\" this attribute on your braille display."
-msgstr ""
-"<gui>Označiť v braillovom písme</gui>: Začiarknite toto políčko, ak chcete, "
-"aby <app>Orca</app> „podčiarkla“ tento atribút na vašom braillskom "
-"zobrazovači."
+msgstr "<gui>Označiť v Braillovom písme</gui>: Začiarknite toto políčko, ak chcete, aby <app>Orca</app> „podčiarkla“ tento atribút na vašom braillskom zobrazovači."
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:57
@@ -7357,8 +7272,8 @@ msgid ""
 msgstr ""
 "Napríklad, predvolene má textový atribút „podčiarknutie“ hodnotu „none“. To "
 "spôsobí, že <app>Orca</app> vás informuje o podčiarknutom texte, pokiaľ je "
-"text skutočne podčiarknutý. Ak chcete, aby sa tento atribút čítal vždy "
-"bez ohľadu na to, či je text podčiarknutý alebo nie, stĺpec <gui>Zobraziť, "
+"text skutočne podčiarknutý. Ak chcete, aby sa tento atribút čítal vždy bez "
+"ohľadu na to, či je text podčiarknutý alebo nie, stĺpec <gui>Zobraziť, "
 "pokiaľ nie</gui> by mal byť pre podčiarknutie prázdny. Okrem toho by ste sa "
 "mali uistiť, že stĺpec <gui>Čítať</gui> pre podčiarknutie je začiarknutý."
 
@@ -7390,19 +7305,14 @@ msgid ""
 "enabled attributes are placed at the top of the table in the order in which "
 "they will be spoken. There are four buttons which can be used to rearrange "
 "the order of presentation."
-msgstr ""
-"Keď prvýkrát zobrazíte stránku <gui>Atribúty textu</gui>, všetky vaše "
-"povolené atribúty sú umiestnené na začiatku tabuľky v poradí, v akom budú "
-"čítané. Na zmenu poradia zobrazenia sú k dispozícii štyri tlačidlá."
+msgstr "Keď prvýkrát zobrazíte stránku <gui>Textové atribúty</gui>, všetky vaše povolené atribúty sú umiestnené na začiatku tabuľky v poradí, v akom budú čítané. Na zmenu poradia zobrazenia sú k dispozícii štyri tlačidlá."
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:92
 msgid ""
 "<gui>Move to top</gui> (<keyseq><key>Alt</key><key>T</key></keyseq>): moves "
 "the selected attribute to the top of the list."
-msgstr ""
-"<gui>Presunúť na začiatok</gui> (<keyseq><key>Alt</key><key>T</key></"
-"keyseq>): presunie vybraný atribút na začiatok zoznamu."
+msgstr "<gui>Presunúť na začiatok</gui> (<keyseq><key>Alt</key><key>T</key></keyseq>): presunie vybraný atribút na začiatok zoznamu."
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:98
@@ -7427,9 +7337,7 @@ msgstr ""
 msgid ""
 "<gui>Move to bottom</gui> (<keyseq><key>Alt</key><key>B</key></keyseq>): "
 "moves the selected attribute to the bottom of the list."
-msgstr ""
-"<gui>Presunúť na koniec</gui> (<keyseq><key>Alt</key><key>B</key></keyseq>): "
-"presunie vybraný atribút na koniec zoznamu."
+msgstr "<gui>Presunúť na koniec</gui> (<keyseq><key>Alt</key><key>B</key></keyseq>): presunie vybraný atribút na koniec zoznamu."
 
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:118
@@ -7443,10 +7351,7 @@ msgid ""
 "Beneath the push buttons is the <gui>Braille Indicator</gui> group of radio "
 "buttons. Here you can select the cell or cells to be used to indicate text "
 "which has at least one of the specified attributes."
-msgstr ""
-"Pod tlačidlami sa nachádza skupina prepínačov <gui>Indikátor braillovho "
-"písma</gui>. Tu môžete vybrať bunku alebo bunky, ktoré sa použijú na "
-"označenie textu, ktorý má aspoň jeden zo zadaných atribútov."
+msgstr "Pod tlačidlami sa nachádza skupina prepínačov <gui>Indikátor v Braillovom písme</gui>. Tu môžete vybrať bunku alebo bunky, ktoré sa použijú na označenie textu, ktorý má aspoň jeden zo zadaných atribútov."
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:126
@@ -7459,19 +7364,19 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:129
 msgid "<gui>Dot 7</gui>: Underline text attributes with only Dot 7"
-msgstr "<gui>Bodka 7</gui>: Podčiarknuť atribúty textu iba bodkou 7"
+msgstr "<gui>Bod 7</gui>: Podčiarknuť atribúty textu iba bodkou 7"
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:132
 msgid "<gui>Dot 8</gui>: Underline text attributes with only Dot 8"
-msgstr "<gui>Bodka 8</gui>: Podčiarknuť atribúty textu iba bodkou 8"
+msgstr "<gui>Bod 8</gui>: Podčiarknuť atribúty textu iba bodkou 8"
 
 #. (itstool) path: item/p
 #: C/preferences_text_attributes.page:135
 msgid ""
 "<gui>Dots 7 and 8</gui>: Underline text attributes with both Dots 7 and Dots "
 "8"
-msgstr "<gui>Bodky 7 a 8</gui>: Podčiarknuť atribúty textu bodkami 7 aj 8"
+msgstr "<gui>Body 7 a 8</gui>: Podčiarknuť atribúty textu bodkami 7 aj 8"
 
 #. (itstool) path: info/title
 #: C/preferences_voice.page:5
@@ -7576,9 +7481,9 @@ msgid ""
 msgstr ""
 "Tento rozbaľovací zoznam vám umožňuje vybrať, ktorá „osoba“ alebo „rečník“ "
 "sa má používať s vybraným hlasom. Napríklad môžete chcieť, aby predvolene "
-"hovoril David, ale hypertextové odkazy čítala Alice. Upozorňujeme, že "
-"to, čo nájdete v rozbaľovacom zozname <gui>Osoba</gui>, bude závisieť od "
-"toho, ktoré syntetizátory reči máte nainštalované."
+"hovoril David, ale hypertextové odkazy čítala Alice. Upozorňujeme, že to, čo "
+"nájdete v rozbaľovacom zozname <gui>Osoba</gui>, bude závisieť od toho, "
+"ktoré syntetizátory reči máte nainštalované."
 
 #. (itstool) path: section/title
 #: C/preferences_voice.page:63
@@ -7685,10 +7590,7 @@ msgid ""
 "Checking the <gui>Speak numbers as digits</gui> checkbox will cause "
 "<app>Orca</app> to break a number like \"123\" into separate digits (\"1,\" "
 "\"2,\" and \"3\") prior to passing it along to the speech synthesizer."
-msgstr ""
-"Začiarknutie políčka <gui>Čítať čísla ako číslice</gui> spôsobí, že "
-"<app>Orca</app> rozdelí číslo ako „123“ na jednotlivé číslice („1“, „2“ a "
-"„3“) pred jeho odoslaním do syntetizátora reči."
+msgstr "Začiarknutie políčka <gui>Čítať čísla po čísliciach</gui> spôsobí, že <app>Orca</app> rozdelí číslo ako „123“ na jednotlivé číslice („1“, „2“ a „3“) pred jeho odoslaním do syntetizátora reči."
 
 #. (itstool) path: info/title
 #: C/preferences_web.page:5
@@ -7744,8 +7646,8 @@ msgid ""
 "is on, <app>Orca</app> takes control of the caret as you arrow around within "
 "a page; when it is off, the browser's native caret navigation is active."
 msgstr ""
-"Toto začiarkavacie políčko prepína navigáciu kurzora <app>Orca</app> zapnúť a "
-"vypnúť. Keď je zapnutá, <app>Orca</app> preberá kontrolu nad kurzorom, keď "
+"Toto začiarkavacie políčko prepína navigáciu kurzora <app>Orca</app> zapnúť "
+"a vypnúť. Keď je zapnutá, <app>Orca</app> preberá kontrolu nad kurzorom, keď "
 "sa pohybujete šípkami na stránke; keď je vypnutá, je aktívna natívna "
 "navigácia kurzora prehliadača."
 
@@ -7963,10 +7865,7 @@ msgid ""
 "The <gui>Find Options</gui> group of controls make it possible for you to "
 "customize how <app>Orca</app> presents the results of a search conducted "
 "using the application's built-in search functionality."
-msgstr ""
-"Skupina ovládacích prvkov <gui>Možnosti hľadania</gui> vám umožňuje "
-"prispôsobiť spôsob, akým <app>Orca</app> zobrazuje výsledky vyhľadávania "
-"vykonaného pomocou vstavanej funkcie vyhľadávania aplikácie."
+msgstr "Skupina ovládacích prvkov <gui>Možnosti vyhľadávania</gui> vám umožňuje prispôsobiť spôsob, akým <app>Orca</app> zobrazuje výsledky vyhľadávania vykonaného pomocou vstavanej funkcie vyhľadávania aplikácie."
 
 #. (itstool) path: section/title
 #: C/preferences_web.page:188
