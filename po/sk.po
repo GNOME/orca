@@ -6791,7 +6791,7 @@ msgstr "Kategórie"
 #. "underlining" with braille dots 7-8 a word that is bold.
 #: src/orca/guilabels.py:787
 msgid "Mark in braille"
-msgstr "V brail. písme"
+msgstr "Označiť v Braillovom písme"
 
 #. Translators: This is a table column header. The "Speak" column consists of a
 #. single widget. If the widget is enabled, Orca will speak the associated
@@ -8346,7 +8346,7 @@ msgstr "Okno"
 #. bar increases.
 #: src/orca/guilabels.py:1837
 msgid "Bee_p updates"
-msgstr "_Pípať aktualizácie"
+msgstr "_Oznamovať priebeh pípaním"
 
 # GtkLabel
 #. Translators: This is a label for the setting which controls how Orca will
@@ -8483,7 +8483,7 @@ msgstr "Profil načítaný po štarte:"
 #. periodically display the current percentage in braille.
 #: src/orca/guilabels.py:1930
 msgid "_Braille updates"
-msgstr "Zo_braziť aktualizácie v brailly"
+msgstr "Zo_brazovať priebeh v Braillovom písme"
 
 # GtkButton
 #. This button will load the selected settings profile in the application.
@@ -9339,7 +9339,7 @@ msgstr "Presunúť vyššie"
 #. given order.
 #: src/orca/guilabels.py:2536
 msgid "Move to bottom"
-msgstr "Presunúť na spodok"
+msgstr "Presunúť na koniec"
 
 #. Translators:  This label is on a button on the Text Attributes pane of the
 #. Orca Preferences dialog. On that pane there is a long list of possible text
@@ -9349,7 +9349,7 @@ msgstr "Presunúť na spodok"
 #. order.
 #: src/orca/guilabels.py:2544
 msgid "Move to top"
-msgstr "Presunúť na vrch"
+msgstr "Presunúť na začiatok"
 
 # GtkLabel
 #. Translators: This is a label for a group of widgets associated with how Orca
