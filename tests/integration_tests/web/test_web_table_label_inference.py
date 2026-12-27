@@ -118,3 +118,25 @@ def test_table_header_labels_on_tab(web_table_label_inference: BrowserSession) -
         spoken, brailled = helpers.capture(session)
         assert spoken == expected_speech
         assert brailled[-1] == expected_braille
+
+
+@pytest.mark.native_app
+def test_labels_beside_controls_on_tab(web_table_label_inference: BrowserSession) -> None:
+    """Tests Tab to entries whose labels are in the cells beside or below them."""
+
+    session = web_table_label_inference
+    helpers.reset_web_state(session)
+    for _ in range(4):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        helpers.capture(session)
+
+    table = ["leaving table.", "table with 4 rows 2 columns", "row 1", "column 2"]
+    for expected, full in (
+        ([*table, "Size", "entry", "Big", "selected"], "Size Big $l"),
+        (["row 2", "column 1", "Color", "entry", "Red", "selected"], "Color Red $l"),
+        (["row 3", "Wood", "entry", "Oak", "selected"], "Wood Oak $l"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full

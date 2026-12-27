@@ -141,3 +141,25 @@ def test_structural_navigation_focus_mode_setting_uses_the_role(
     keyboard.tap_key(keyboard.KEYSYM_E)
     assert helpers.speech(session) == ["e", "Focus mode", "Frame entry", "entry"]
     assert session.orca.get("DocumentPresenter", "InFocusMode")
+
+
+@pytest.mark.native_app
+def test_page_moves_focus_to_iframe(web_iframes: BrowserSession) -> None:
+    """Tests a button which moves focus to an entry in an iframe."""
+
+    session = web_iframes
+    helpers.reset_web_state(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_B)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["B", "Wrapping to bottom.", "Edit frame entry", "button"]
+    assert brailled[-1].full == "Edit frame entry button"
+
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Frame entry", "entry", "Focus mode"]
+    assert brailled[-1].full == "Focus mode"
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Edit frame entry", "button", "Browse mode"]
+    assert brailled[-1].full == "Browse mode"

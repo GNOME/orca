@@ -64,7 +64,12 @@ _LISTS: list[_ItemList] = [
         "list_annotations",
         "Annotations",
         "Annotation",
-        [["nine", "content deletion"], ["ten", "content insertion"]],
+        [
+            ["nine", "content deletion"],
+            ["ten", "content insertion"],
+            ["Monday", "content deletion"],
+            ["Tuesday", "content insertion"],
+        ],
     ),
     (keyboard.KEYSYM_Q, "Blockquotes", "Blockquote", [["Bring a coat."]]),
     _BUTTONS,
@@ -83,7 +88,7 @@ _LISTS: list[_ItemList] = [
     (keyboard.KEYSYM_4, "Headings at Level 4", "Heading", [["Costs"]]),
     (keyboard.KEYSYM_5, "Headings at Level 5", "Heading", [["Choices"]]),
     (keyboard.KEYSYM_6, "Headings at Level 6", "Heading", [["More"]]),
-    ("list_iframes", "Internal Frames", "Internal Frame", [["Weather"]]),
+    ("list_iframes", "Internal Frames", "Internal Frame", [["Weather"], ["Forecast"]]),
     _IMAGES,
     _LANDMARKS,
     (
@@ -99,6 +104,7 @@ _LISTS: list[_ItemList] = [
             ["Prices", "table"],
             ["Choices", "heading"],
             ["More", "heading"],
+            ["", "table"],
         ],
     ),
     (
@@ -118,7 +124,7 @@ _LISTS: list[_ItemList] = [
         keyboard.KEYSYM_T,
         "Tables",
         "Caption",
-        [["Prices", "table with 2 rows 2 columns"]],
+        [["Prices", "table with 2 rows 2 columns"], ["", "table with 2 rows 1 column"]],
     ),
     (keyboard.KEYSYM_U, "Unvisited Links", "Link", [["Map", "https://example.com/"]]),
     (keyboard.KEYSYM_V, "Visited Links", "Link", [["Home", _PAGE]]),
@@ -131,7 +137,7 @@ def _check_row(session: BrowserSession, header: str, row: list[str], *context: s
     if _PAGE in row:
         spoken = [re.sub(r"file://\S*/", "file:///", word) for word in spoken]
         text = re.sub(r"file://\S*/", "file:///", text)
-    assert spoken == [*context, *row]
+    assert spoken == [*context, *filter(None, row)]
     assert text == f" {header} column header {' '.join(row)}"
 
 
@@ -255,3 +261,23 @@ def test_activate_button_in_list(web_item_lists: BrowserSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Saved."]
     assert brailled[-1].full == "Saved."
+
+
+@pytest.mark.native_app
+def test_suggested_edit(web_item_lists: BrowserSession) -> None:
+    """Tests a suggestion to replace some text."""
+
+    session = web_item_lists
+    helpers.reset_web_state(session)
+    helpers.move_to_top(session)
+    keyboard.tap_key(keyboard.KEYSYM_3)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [
+        *("Meet on ", "suggestion", "deletion start", "Monday", "deletion end"),
+        *("insertion start", "Tuesday", "insertion end", "suggestion end", "."),
+    ]
+    assert brailled[-1].full == "Meet on Monday content deletion Tuesday content insertion."

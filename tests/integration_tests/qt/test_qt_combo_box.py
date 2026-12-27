@@ -75,3 +75,19 @@ def test_selection_change_while_editing(qt_combo_box: NativeAppSession) -> None:
         assert spoken == [value]
         text = f"{value} $l"
         assert brailled[-1] == helpers.BrailleLine(len(value) + 1, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
+def test_home_and_end(qt_combo_box: NativeAppSession) -> None:
+    """Tests Home and End in a collapsed combo box."""
+
+    session = qt_combo_box
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session)
+    for key, value in ((keyboard.KEYSYM_END, "Blue"), (keyboard.KEYSYM_HOME, "Red")):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [value]
+        full = f"OrcaComboBox application OrcaComboBox frame Color {value} combo box down"
+        assert (brailled[-1].full, brailled[-1].cursor_cell) == (full, 7)

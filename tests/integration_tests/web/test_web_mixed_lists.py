@@ -184,6 +184,7 @@ def test_list_lists(web_mixed_lists: BrowserSession) -> None:
     helpers.reset_web_state(session)
     keyboard.press_chord([keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_L)
     helpers.focus_window("Lists: 3 items found")
+    session.reader.wait_for_speech("List with 3 items", consume=False)
     rows = [helpers.capture(session)]
     for _ in range(2):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)

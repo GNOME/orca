@@ -150,3 +150,21 @@ def test_column_reorder_announced(web_sortable_table: BrowserSession) -> None:
             ),
         ],
     )
+
+
+@pytest.mark.native_app
+def test_sort_tables_from_outside(web_sortable_table: BrowserSession) -> None:
+    """Tests that sorting a table is not presented when focus is outside of it."""
+
+    session = web_sortable_table
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    for name in ("Sort regions", "Sort names"):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_B)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["B", name, "button"]
+        assert brailled[-1].full == f"{name} button"
+        keyboard.tap_key(keyboard.KEYSYM_RETURN)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == []
+        assert {line.full for line in brailled} <= {f"{name} button"}

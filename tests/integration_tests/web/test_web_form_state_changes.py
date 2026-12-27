@@ -57,6 +57,36 @@ def test_tab_to_text_fields(web_form_fields: BrowserSession, verbosity: str, rol
 
 
 @pytest.mark.native_app
+def test_only_displayed_text(web_form_fields: BrowserSession) -> None:
+    """Tests Tab through form controls when only displayed text is spoken."""
+
+    session = web_form_fields
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    for key, expected, full in (
+        (keyboard.KEYSYM_TAB, ["Name Jane Doe"], "Focus mode"),
+        (keyboard.KEYSYM_TAB, ["Bio First line of bio. "], "Bio First line of bio.  $l"),
+        (keyboard.KEYSYM_TAB, ["Search foo bar baz"], "Search foo bar baz $l"),
+        (keyboard.KEYSYM_TAB, ["Fruit Apple"], "Fruit Apple combo box"),
+        (keyboard.KEYSYM_TAB, ["Preferred contact Email"], "Preferred contact Email combo box"),
+        (keyboard.KEYSYM_TAB, ["Subscribe"], "Browse mode"),
+        (keyboard.KEYSYM_TAB, ["All topics"], "<-> All topics check box"),
+        (keyboard.KEYSYM_TAB, ["News"], "<x> News check box"),
+        (keyboard.KEYSYM_TAB, ["Events"], "< > Events check box"),
+        (keyboard.KEYSYM_TAB, ["Red color"], "Pick a color & y Red color radio button"),
+        (keyboard.KEYSYM_TAB, ["Aisle"], "Seat & y Aisle radio button"),
+        (keyboard.KEYSYM_TAB, ["Quantity 3"], "Focus mode"),
+        (keyboard.KEYSYM_TAB, ["Submit"], "Browse mode"),
+        (keyboard.KEYSYM_TAB, ["Mute"], "& y Mute toggle button"),
+        (keyboard.KEYSYM_TAB, ["Wi-Fi"], "& y Wi-Fi switch"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == expected
+        assert brailled[-1].full == full
+
+
+@pytest.mark.native_app
 @helpers.xfail_firefox_native_select()
 def test_tab_navigation_and_state_changes(web_form_fields: BrowserSession) -> None:
     """Tests Tab landings (incl. focus-mode entry/exit) and state changes per form control."""

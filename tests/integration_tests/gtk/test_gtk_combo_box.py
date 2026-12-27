@@ -89,3 +89,42 @@ def test_flat_review_label(gtk_combo_box: NativeAppSession) -> None:
         spoken, brailled = helpers.capture(session)
         assert spoken == [speech]
         assert brailled[-1] == helpers.BrailleLine(cursor, full, visible, "\x00" * len(full))
+
+
+@pytest.mark.native_app
+def test_home_and_end(gtk_combo_box: NativeAppSession) -> None:
+    """Tests Home and End in a collapsed combo box."""
+
+    session = gtk_combo_box
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session)
+    for key, value in ((keyboard.KEYSYM_END, "Blue"), (keyboard.KEYSYM_HOME, "Red")):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [value]
+        full = f"OrcaComboBox application Combo boxes frame Color {value} combo box"
+        assert (brailled[-1].full, brailled[-1].cursor_cell) == (full, 7)
+
+
+@pytest.mark.native_app
+def test_escape(gtk_combo_box: NativeAppSession) -> None:
+    """Tests closing a combo box without choosing another item."""
+
+    session = gtk_combo_box
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session)
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_DOWN)
+    helpers.capture(session)
+
+    red = "OrcaComboBox application Combo boxes frame Color Red combo box"
+    for key, expected, full, cursor in (
+        (keyboard.KEYSYM_DOWN, "Green", f"{red} Green", 1),
+        (keyboard.KEYSYM_ESCAPE, "Color combo box Red", red, 7),
+        (keyboard.KEYSYM_KP_ENTER, "Color combo box Red", red, 7),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [expected]
+        assert (brailled[-1].full, brailled[-1].cursor_cell) == (full, cursor)

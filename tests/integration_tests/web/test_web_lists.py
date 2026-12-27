@@ -33,20 +33,41 @@ if TYPE_CHECKING:
     from tests.integration_tests.orca_fixtures import BrowserSession
 
 
+_Line = tuple[list[str], str]
+
+
 # Firefox exposes a space after Produce before the nested list; Chromium omits it.
-def _top_to_bottom(session: BrowserSession) -> tuple[list[str], ...]:
+def _top_to_bottom(session: BrowserSession) -> tuple[_Line, ...]:
     produce = helpers.expected_for_browser(session, "• Produce", firefox="• Produce ")
     return (
-        ["List with 3 items", "• Apple"],
-        ["• Bread"],
-        ["• Cheese"],
-        ["leaving list.", "List with 3 items", "1. Wash"],
-        ["2. Rinse"],
-        ["3. Dry"],
-        ["leaving list.", "List with 2 items", produce],
-        ["List with 2 items Nesting level 1", "◦ Carrot"],
-        ["◦ Onion"],
-        ["leaving list.", "List with 2 items", "• Dairy"],
+        (["List with 3 items", "• Apple"], "• Apple"),
+        (["• Bread"], "• Bread"),
+        (["• Cheese"], "• Cheese"),
+        (["leaving list.", "List with 3 items", "1. Wash"], "1. Wash"),
+        (["2. Rinse"], "2. Rinse"),
+        (["3. Dry"], "3. Dry"),
+        (["leaving list.", "List with 2 items", produce], produce),
+        (["List with 2 items Nesting level 1", "◦ Carrot"], "◦ Carrot"),
+        (["◦ Onion"], "◦ Onion"),
+        (["leaving list.", "List with 2 items", "• Dairy"], "• Dairy"),
+        (
+            [
+                "leaving list.",
+                "Description list with 1 term",
+                "Tea",
+                "description term",
+                "(2 values)",
+            ],
+            "Tea (2 values)",
+        ),
+        (["A drink", "description value"], "A drink description value"),
+        (["A meal", "description value"], "A meal description value"),
+        (["leaving list.", "List with 2 items", "5. Fifth"], "5. Fifth"),
+        (["6. Sixth"], "6. Sixth"),
+        (["leaving list.", "List with 1 item", "a. First letter"], "a. First letter"),
+        (["leaving list.", "List with 1 item", "Plain item"], "Plain item"),
+        (["leaving list.", "Pets", "List with 2 items", "Dog"], "Dog"),
+        (["Cat"], "Cat"),
     )
 
 
@@ -57,9 +78,11 @@ def test_caret_navigation_top_to_bottom(web_lists: BrowserSession) -> None:
     session = web_lists
     helpers.reset_web_state(session)
 
-    for expected in _top_to_bottom(session):
+    for expected, full in _top_to_bottom(session):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        assert helpers.capture(session)[0] == expected
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
 
 
 @pytest.mark.native_app
@@ -69,24 +92,38 @@ def test_caret_navigation_top_to_bottom_layout_off(web_lists: BrowserSession) ->
     session = web_lists
     helpers.reset_web_state(session)
     session.orca.set("CaretNavigator", "LayoutMode", False)
-    for expected in _top_to_bottom(session):
+    for expected, full in _top_to_bottom(session):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
-        assert helpers.capture(session)[0] == expected
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
 
 
-def _bottom_to_top(session: BrowserSession) -> tuple[list[str], ...]:
+def _bottom_to_top(session: BrowserSession) -> tuple[_Line, ...]:
     produce = helpers.expected_for_browser(session, "• Produce", firefox="• Produce ")
     return (
-        ["List with 2 items Nesting level 1", "◦ Onion"],
-        ["◦ Carrot"],
-        ["leaving list.", produce],
-        ["leaving list.", "List with 3 items", "3. Dry"],
-        ["2. Rinse"],
-        ["1. Wash"],
-        ["leaving list.", "List with 3 items", "• Cheese"],
-        ["• Bread"],
-        ["• Apple"],
-        ["leaving list.", "Grocery lists", "heading 1"],
+        (["Dog"], "Dog"),
+        (["leaving list.", "List with 1 item", "Plain item"], "Plain item"),
+        (["leaving list.", "List with 1 item", "a. First letter"], "a. First letter"),
+        (["leaving list.", "List with 2 items", "6. Sixth"], "6. Sixth"),
+        (["5. Fifth"], "5. Fifth"),
+        (
+            ["leaving list.", "Description list with 1 term", "A meal", "description value"],
+            "A meal description value",
+        ),
+        (["A drink", "description value"], "A drink description value"),
+        (["Tea", "description term", "(2 values)"], "Tea (2 values)"),
+        (["leaving list.", "List with 2 items", "• Dairy"], "• Dairy"),
+        (["List with 2 items Nesting level 1", "◦ Onion"], "◦ Onion"),
+        (["◦ Carrot"], "◦ Carrot"),
+        (["leaving list.", produce], produce),
+        (["leaving list.", "List with 3 items", "3. Dry"], "3. Dry"),
+        (["2. Rinse"], "2. Rinse"),
+        (["1. Wash"], "1. Wash"),
+        (["leaving list.", "List with 3 items", "• Cheese"], "• Cheese"),
+        (["• Bread"], "• Bread"),
+        (["• Apple"], "• Apple"),
+        (["leaving list.", "Grocery lists", "heading 1"], "Grocery lists h1"),
     )
 
 
@@ -98,9 +135,11 @@ def test_caret_navigation_bottom_to_top(web_lists: BrowserSession) -> None:
     helpers.reset_web_state(session)
     helpers.move_to_bottom(session)
 
-    for expected in _bottom_to_top(session):
+    for expected, full in _bottom_to_top(session):
         keyboard.tap_key(keyboard.KEYSYM_UP)
-        assert helpers.capture(session)[0] == expected
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
 
 
 @pytest.mark.native_app
@@ -111,9 +150,11 @@ def test_caret_navigation_bottom_to_top_layout_off(web_lists: BrowserSession) ->
     helpers.reset_web_state(session)
     session.orca.set("CaretNavigator", "LayoutMode", False)
     helpers.move_to_bottom(session)
-    for expected in _bottom_to_top(session):
+    for expected, full in _bottom_to_top(session):
         keyboard.tap_key(keyboard.KEYSYM_UP)
-        assert helpers.capture(session)[0] == expected
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
 
 
 @pytest.mark.native_app
@@ -148,6 +189,22 @@ def test_structural_navigation_by_list(web_lists: BrowserSession) -> None:
         [helpers.BrailleLine(1, "◦ Carrot", "◦ Carrot", "\x00" * 8)],
     )
 
+    for expected, full in (
+        (
+            ["Description list with 1 term", "Tea", "description term", "(2 values)"],
+            "Tea (2 values)",
+        ),
+        (["List with 2 items", "5. Fifth"], "5. Fifth"),
+        (["List with 1 item", "a. First letter"], "a. First letter"),
+        (["List with 1 item", "Plain item"], "Plain item"),
+        (["Pets", "List with 2 items", "Dog"], "Dog"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_L)
+        assert helpers.capture(session) == (
+            ["l", "leaving list.", *expected],
+            [helpers.BrailleLine(1, full, full, "\x00" * len(full))],
+        )
+
     keyboard.tap_key(keyboard.KEYSYM_L)
     assert helpers.capture(session) == (
         ["l", "Wrapping to top.", "leaving list.", "List with 3 items", "• Apple"],
@@ -163,14 +220,31 @@ def test_structural_navigation_by_list(web_lists: BrowserSession) -> None:
             "L",
             "Wrapping to bottom.",
             "leaving list.",
-            "List with 2 items Nesting level 1",
-            "◦ Carrot",
+            "Pets",
+            "List with 2 items",
+            "Dog",
         ],
         [
             helpers.BrailleLine(0, "Wrapping to bottom.", "Wrapping to bottom.", "\x00" * 19),
-            helpers.BrailleLine(1, "◦ Carrot", "◦ Carrot", "\x00" * 8),
+            helpers.BrailleLine(1, "Dog", "Dog", "\x00" * 3),
         ],
     )
+
+    for expected, full in (
+        (["List with 1 item", "Plain item"], "Plain item"),
+        (["List with 1 item", "a. First letter"], "a. First letter"),
+        (["List with 2 items", "5. Fifth"], "5. Fifth"),
+        (
+            ["Description list with 1 term", "Tea", "description term", "(2 values)"],
+            "Tea (2 values)",
+        ),
+        (["List with 2 items Nesting level 1", "◦ Carrot"], "◦ Carrot"),
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_L)
+        assert helpers.capture(session) == (
+            ["L", "leaving list.", *expected],
+            [helpers.BrailleLine(1, full, full, "\x00" * len(full))],
+        )
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_L)
     assert helpers.capture(session) == (
@@ -259,6 +333,30 @@ def test_structural_navigation_by_list_item(web_lists: BrowserSession) -> None:
         [helpers.BrailleLine(1, "• Dairy", "• Dairy", "\x00" * 7)],
     )
 
+    for expected, full in (
+        (
+            [
+                "leaving list.",
+                "Description list with 1 term",
+                "Tea",
+                "description term",
+                "(2 values)",
+            ],
+            "Tea (2 values)",
+        ),
+        (["leaving list.", "List with 2 items", "5. Fifth"], "5. Fifth"),
+        (["6. Sixth"], "6. Sixth"),
+        (["leaving list.", "List with 1 item", "a. First letter"], "a. First letter"),
+        (["leaving list.", "List with 1 item", "Plain item"], "Plain item"),
+        (["leaving list.", "Pets", "List with 2 items", "Dog"], "Dog"),
+        (["Cat"], "Cat"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_I)
+        assert helpers.capture(session) == (
+            ["i", *expected],
+            [helpers.BrailleLine(1, full, full, "\x00" * len(full))],
+        )
+
     keyboard.tap_key(keyboard.KEYSYM_I)
     assert helpers.capture(session) == (
         ["i", "Wrapping to top.", "leaving list.", "List with 3 items", "• Apple"],
@@ -272,12 +370,36 @@ def test_structural_navigation_by_list_item(web_lists: BrowserSession) -> None:
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_I)
     assert helpers.capture(session) == (
-        ["I", "Wrapping to bottom.", "List with 2 items", "• Dairy"],
+        ["I", "Wrapping to bottom.", "Pets", "List with 2 items", "Cat"],
         [
             helpers.BrailleLine(0, "Wrapping to bottom.", "Wrapping to bottom.", "\x00" * 19),
-            helpers.BrailleLine(1, "• Dairy", "• Dairy", "\x00" * 7),
+            helpers.BrailleLine(1, "Cat", "Cat", "\x00" * 3),
         ],
     )
+
+    for expected, full in (
+        (["Dog"], "Dog"),
+        (["leaving list.", "List with 1 item", "Plain item"], "Plain item"),
+        (["leaving list.", "List with 1 item", "a. First letter"], "a. First letter"),
+        (["leaving list.", "List with 2 items", "6. Sixth"], "6. Sixth"),
+        (["5. Fifth"], "5. Fifth"),
+        (
+            [
+                "leaving list.",
+                "Description list with 1 term",
+                "Tea",
+                "description term",
+                "(2 values)",
+            ],
+            "Tea (2 values)",
+        ),
+        (["leaving list.", "List with 2 items", "• Dairy"], "• Dairy"),
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_I)
+        assert helpers.capture(session) == (
+            ["I", *expected],
+            [helpers.BrailleLine(1, full, full, "\x00" * len(full))],
+        )
 
     keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_I)
     assert helpers.capture(session) == (
@@ -333,4 +455,85 @@ def test_say_all_lists(web_lists: BrowserSession) -> None:
         "leaving list.",
         "List with 2 items",
         "• Dairy",
+        "leaving list.",
+        "Description list with 1 term",
+        "Tea",
+        "description term",
+        "(2 values)",
+        "A drink",
+        "description value",
+        "A meal",
+        "description value",
+        "leaving list.",
+        "List with 2 items",
+        "5. Fifth",
+        "6. Sixth",
+        "leaving list.",
+        "List with 1 item",
+        "a. First letter",
+        "leaving list.",
+        "List with 1 item",
+        "Plain item",
+        "leaving list.",
+        "Pets",
+        "List with 2 items",
+        "Dog",
+        "Cat",
     ]
+
+
+@pytest.mark.native_app
+def test_brief_speech(web_lists: BrowserSession) -> None:
+    """Tests line navigation through lists when speech is brief."""
+
+    session = web_lists
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "VerbosityLevel", "brief")
+    for expected, full in (
+        (["list", "• Apple"], "• Apple"),
+        (["• Bread"], "• Bread"),
+        (["• Cheese"], "• Cheese"),
+        (["leaving list.", "list", "1. Wash"], "1. Wash"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
+
+    helpers.move_to_bottom(session)
+    for expected, full in (
+        (["Dog"], "Dog"),
+        (["leaving list.", "list", "Plain item"], "Plain item"),
+        (["leaving list.", "list", "a. First letter"], "a. First letter"),
+        (["leaving list.", "list", "6. Sixth"], "6. Sixth"),
+        (["5. Fifth"], "5. Fifth"),
+        (
+            ["leaving list.", "description list", "A meal", "description value"],
+            "A meal description value",
+        ),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_UP)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
+
+
+@pytest.mark.native_app
+def test_only_displayed_text(web_lists: BrowserSession) -> None:
+    """Tests line navigation through lists when only displayed text is spoken."""
+
+    session = web_lists
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    for expected, full in (
+        (["• Apple"], "• Apple"),
+        (["• Bread"], "• Bread"),
+        (["• Cheese"], "• Cheese"),
+        (["1. Wash"], "1. Wash"),
+        (["2. Rinse"], "2. Rinse"),
+        (["3. Dry"], "3. Dry"),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full

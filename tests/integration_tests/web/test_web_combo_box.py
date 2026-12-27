@@ -78,3 +78,23 @@ def test_selection_change_while_editing(web_combo_box: BrowserSession) -> None:
         assert spoken == [value]
         text = f"City {value} $l"
         assert brailled[-1] == helpers.BrailleLine(len(value) + 6, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
+def test_arrow_home_and_end(web_combo_box: BrowserSession) -> None:
+    """Tests the arrow keys, Home, and End in a collapsed combo box with a disabled option."""
+
+    session = web_combo_box
+    _focus_entry(session)
+    for _ in range(2):
+        helpers.tab_and_swallow_presentation(session)
+    for key, value in (
+        (keyboard.KEYSYM_DOWN, "Parrot"),
+        (keyboard.KEYSYM_END, "Snake"),
+        (keyboard.KEYSYM_UP, "Parrot"),
+        (keyboard.KEYSYM_HOME, "Cat"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [value]
+        assert (brailled[-1].full, brailled[-1].cursor_cell) == (f"Pet {value} combo box", 5)

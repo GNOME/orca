@@ -50,3 +50,24 @@ def test_label_inference_on_tab(web_label_inference: BrowserSession) -> None:
     assert _focus_next(session) == ["Blue", "not selected radio button"]
     assert _focus_next(session) == ["Quantity", "entry", "Focus mode"]
     assert _focus_next(session) == ["Password:", "password text"]
+
+
+@pytest.mark.native_app
+def test_line_navigation(web_label_inference: BrowserSession) -> None:
+    """Tests moving by line through controls without labels."""
+
+    session = web_label_inference
+    helpers.reset_web_state(session)
+    lines = [
+        (["Full name: ", "entry"], "Full name:  $l"),
+        (["Remember me", "check box not checked"], "< > Remember me check box"),
+        (["Blue", "not selected radio button"], "& y Blue radio button"),
+        (["Quantity", "entry"], "Quantity $l"),
+        (["Password: ", "password text"], "Password:  $l"),
+    ]
+    for key, expected in ((keyboard.KEYSYM_DOWN, lines), (keyboard.KEYSYM_UP, lines[-2::-1])):
+        for spoken_line, braille_line in expected:
+            keyboard.tap_key(key)
+            spoken, brailled = helpers.capture(session)
+            assert spoken == spoken_line
+            assert brailled[-1].full == braille_line

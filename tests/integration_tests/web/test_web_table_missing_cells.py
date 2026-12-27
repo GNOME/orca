@@ -148,3 +148,31 @@ def test_aria_table_positions(web_missing_cells: BrowserSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Item Tea", "column 3 of 9 row 22 of 50"]
     assert brailled == [helpers.BrailleLine(1, "Tea", "Tea", "\x00" * 3)]
+
+
+@pytest.mark.native_app
+def test_skip_blank_cells(web_missing_cells: BrowserSession) -> None:
+    """Tests skipping blank cells in all directions."""
+
+    session = web_missing_cells
+    helpers.reset_web_state(session)
+    session.orca.set("TableNavigator", "SkipBlankCells", True)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_T)
+        helpers.capture(session)
+
+    for key, expected, full in (
+        (keyboard.KEYSYM_DOWN, ["Monday", "Row 2, column 1."], "Monday"),
+        (keyboard.KEYSYM_RIGHT, ["Movie", "Row 2, column 4."], "Movie"),
+        (keyboard.KEYSYM_LEFT, ["Monday", "Row 2, column 1."], "Monday"),
+        (keyboard.KEYSYM_DOWN, ["Friday", "Row 4, column 1."], "Friday"),
+        (keyboard.KEYSYM_UP, ["Monday", "Row 2, column 1."], "Monday"),
+        (keyboard.KEYSYM_DOWN, ["Friday", "Row 4, column 1."], "Friday"),
+        (keyboard.KEYSYM_RIGHT, ["Lunch", "Row 4, column 3."], "Lunch"),
+        (keyboard.KEYSYM_UP, ["Add", "button", "Row 3, column 3."], "Add button"),
+        (keyboard.KEYSYM_UP, ["Noon", "Row 1, column 3."], "Noon"),
+    ):
+        _table_nav(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full

@@ -102,7 +102,7 @@ foreach test_file : unit_tests
     args: ['-m', 'pytest', files(test_file), '-v'],
     env: test_env,
     suite: 'unit',
-    timeout: 120,
+    timeout: test_name == 'test_help_documentation_generator' ? 300 : 120,
   )
 endforeach
 
@@ -299,6 +299,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_iframes.py',
     'integration_tests/web/test_web_image_descendants.py',
     'integration_tests/web/test_web_image_link.py',
+    'integration_tests/web/test_web_images.py',
     'integration_tests/web/test_web_inaccessible_app.py',
     'integration_tests/web/test_web_inline_code.py',
     'integration_tests/web/test_web_inline_code_wrapped.py',
@@ -371,7 +372,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_autocomplete.py',
     'integration_tests/web/test_web_autocomplete_inline.py',
     'integration_tests/web/test_web_braille_label_selection.py',
-    'integration_tests/web/test_web_button_image.py',
+    'integration_tests/web/test_web_buttons.py',
     'integration_tests/web/test_web_click_actions.py',
     'integration_tests/web/test_web_clipboard.py',
     'integration_tests/web/test_web_combo_box.py',

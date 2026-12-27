@@ -256,3 +256,15 @@ def test_reload_page_in_sticky_browse_mode(web_headings: BrowserSession) -> None
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Appendix", "heading 1"]
     assert brailled[-1].full == "Appendix h1"
+
+
+@pytest.mark.native_app
+def test_next_heading_stops_say_all(web_headings: BrowserSession) -> None:
+    """Tests moving to the next heading during Say All."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.set("SayAllPresenter", "StructuralNavigationEnabled", False)
+    spoken, brailled = helpers.navigate_during_say_all(session, "Intro.", keyboard.KEYSYM_H)
+    assert spoken == ["h", "Section One", "heading 2"]
+    assert brailled[-1].full == "Section One h2"

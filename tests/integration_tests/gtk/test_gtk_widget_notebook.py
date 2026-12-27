@@ -278,6 +278,34 @@ def test_tab_navigation_announces_each_widget_role(
 
 
 @pytest.mark.native_app
+def test_only_displayed_text(gtk_widget_notebook: NativeAppSession) -> None:
+    """Tests moving through widgets when only displayed text is spoken."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    website = "Website" if gtk.is_gtk4() else "Website button"
+    small = ["Widgets Page 1", "Small"] if gtk.is_gtk4() else ["Small"]
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    try:
+        for key, expected, visible in (
+            (keyboard.KEYSYM_TAB, ["Bold"], "& y Bold toggle button"),
+            (keyboard.KEYSYM_TAB, ["Enabled"], "< > Enabled check box"),
+            (keyboard.KEYSYM_TAB, ["Quantity", "75"], "Quantity 75 $l"),
+            (keyboard.KEYSYM_TAB, ["Color Red"], "Color Red combo box"),
+            (keyboard.KEYSYM_TAB, ["City", "Madrid"], "City Madrid $l"),
+            (keyboard.KEYSYM_TAB, ["Website"], website),
+            (keyboard.KEYSYM_TAB, small, "&=y Small radio button"),
+            (keyboard.KEYSYM_TAB, ["Level 3"], "Level 3 horizontal slider"),
+        ):
+            keyboard.tap_key(key)
+            spoken, brailled = helpers.capture(session)
+            assert spoken == expected
+            assert brailled[-1].visible == visible
+    finally:
+        session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", False)
+
+
+@pytest.mark.native_app
 @pytest.mark.xfail(
     gtk.is_gtk4()
     and not version_helpers.version_at_least(version_helpers.gtk_version("4.0"), 4, 23, 4),

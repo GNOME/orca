@@ -189,3 +189,34 @@ def test_cycle_capitalization_style(gtk_text_view: NativeAppSession) -> None:
     styles = ("spell", "icon", "none", "spell")
     messages = tuple(f"Capitalization style set to {style}." for style in styles)
     _check_cycle(session, "cycleCapitalizationStyleHandler", messages)
+
+
+@pytest.mark.native_app
+def test_toggle_speech(gtk_text_view: NativeAppSession) -> None:
+    """Tests turning speech off and on."""
+
+    session = gtk_text_view
+    helpers.move_to_top(session)
+    try:
+        session.orca.press_orca_key(keyboard.KEYSYM_S)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Speech disabled."]
+        assert brailled[-1].full == "Speech disabled."
+
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == []
+        assert brailled[-1].full == "Line two has additional words to make it long enough that  $l"
+
+        session.orca.press_orca_key(keyboard.KEYSYM_S)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Speech enabled."]
+        assert brailled[-1].full == "Speech enabled."
+
+        session.orca.set("SpeechManager", "SpeechIsEnabled", False)
+        session.orca.press_orca_key(keyboard.KEYSYM_S)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Speech enabled."]
+        assert brailled[-1].full == "Speech enabled."
+    finally:
+        session.orca.set("SpeechManager", "SpeechIsEnabled", True)
