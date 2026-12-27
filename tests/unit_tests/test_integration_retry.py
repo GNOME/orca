@@ -145,9 +145,16 @@ def test_example():
     )
 
 
-@pytest.mark.parametrize("second", ["assert False", "pytest.skip('unavailable')"])
-def test_retry_must_pass(tmp_path: Path, second: str) -> None:
-    """A second failure or skip cannot turn the first failure into a pass."""
+@pytest.mark.parametrize(
+    ("second", "outcome", "status"),
+    [
+        ("assert False", "FAILED", 1),
+        ("pytest.skip('unavailable')", "FAILED", 1),
+        ("pytest.xfail('known bug')", "XFAILED", 0),
+    ],
+)
+def test_retry_outcome(tmp_path: Path, second: str, outcome: str, status: int) -> None:
+    """Only a pass or an expected failure on the retry can recover the first failure."""
 
     result = _run(
         tmp_path,
@@ -164,9 +171,9 @@ def test_example():
     assert False
 """,
     )
-    assert result.returncode == 1, result.stdout + result.stderr
+    assert result.returncode == status, result.stdout + result.stderr
     assert (tmp_path / "test_example.attempts").read_text() == "called\ncalled\n"
-    assert "FAILED ON RETRY" in result.stdout
+    assert (tmp_path / "logs/test_example.summary").read_text().startswith(f"{outcome} ON RETRY: ")
 
 
 @pytest.mark.parametrize(

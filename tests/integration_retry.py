@@ -20,6 +20,7 @@ class _Outcome(TypedDict, total=False):
 
     failed: list[str]
     passed: list[str]
+    xfailed: list[str]
     skipped: list[str]
     blocked: bool
     root: str
@@ -32,6 +33,7 @@ class AttemptReport:
         self.path = path
         self.failed: list[str] = []
         self.passed: list[str] = []
+        self.xfailed: list[str] = []
         self.skipped: list[str] = []
         self.retryable: set[str] = set()
         self.blocked = False
@@ -61,6 +63,8 @@ class AttemptReport:
                 self.blocked = True
         elif report.when == "call" and report.passed:
             self.passed.append(report.nodeid)
+        elif report.when == "call" and hasattr(report, "wasxfail"):
+            self.xfailed.append(report.nodeid)
 
     def pytest_sessionfinish(self, session: pytest.Session) -> None:
         """Writes the outcome even when pytest reports a nonzero exit status."""
@@ -70,6 +74,7 @@ class AttemptReport:
                 {
                     "failed": self.failed,
                     "passed": self.passed,
+                    "xfailed": self.xfailed,
                     "skipped": self.skipped,
                     "blocked": self.blocked,
                     "root": str(session.config.rootpath),
@@ -149,16 +154,14 @@ def _run(test_file: str, directory: Path, pytest_args: list[str]) -> int:
             first["root"],
             env=retry_env,
         )
-        passed = (
-            set(second.get("passed", [])) if code in (0, 1) and not second.get("blocked") else set()
-        )
-        lines = [
-            f"{'PASSED ON RETRY' if node in passed else 'FAILED ON RETRY'}: {node}"
-            for node in failed
-        ]
+        outcomes = {}
+        if code in (0, 1) and not second.get("blocked"):
+            outcomes = dict.fromkeys(second.get("xfailed", []), "XFAILED")
+            outcomes |= dict.fromkeys(second.get("passed", []), "PASSED")
+        lines = [f"{outcomes.get(node, 'FAILED')} ON RETRY: {node}" for node in failed]
         if second.get("blocked") or code not in (0, 1):
             lines.append("Retry encountered an error; the test file remains failed.")
-        recovered = code == 0 and set(failed) <= passed
+        recovered = code == 0 and set(failed) <= outcomes.keys()
         if not recovered and debug_dir.is_dir():
             shutil.make_archive(str(directory / f"{name}.orca-debug"), "gztar", debug_dir)
             lines.append(f"Orca retry debug logs: {debug_archive}")
