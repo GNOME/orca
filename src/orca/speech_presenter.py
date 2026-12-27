@@ -2034,7 +2034,7 @@ class SpeechPresenter(Extension):
             "SPEECH OUTPUT HOOK: object:",
             obj,
             "text:",
-            text,
+            debug.output_text(text),
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
 
@@ -2053,7 +2053,7 @@ class SpeechPresenter(Extension):
                     "SPEECH OUTPUT HOOK: Extension",
                     handler.module_name,
                     "replaced text:",
-                    result.text,
+                    debug.output_text(result.text),
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, True)
                 text = result.text
@@ -2271,7 +2271,7 @@ class SpeechPresenter(Extension):
         event_string = event.get_key_name()
         locking_state_string = event.get_locking_state_string()
         event_string = f"{event_string} {locking_state_string}".strip()
-        tokens = ["SPEECH OUTPUT: '", event_string, "'", acss]
+        tokens = ["SPEECH OUTPUT: '", debug.output_text(event_string), "'", acss]
         debug.print_tokens(debug.LEVEL_INFO, tokens, True)
         text, consumed = self._process_speech_output(event_string)
 

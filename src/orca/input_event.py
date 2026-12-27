@@ -460,6 +460,9 @@ class KeyboardEvent(InputEvent):
         if not AXUtilities.is_password_text(self._obj):
             return False
 
+        if self.id in (Gdk.KEY_Shift_L, Gdk.KEY_Shift_R):
+            return True
+
         if not self.is_printable_key() and not self.is_space():
             return False
 
@@ -733,7 +736,12 @@ class KeyboardEvent(InputEvent):
                 command_manager.get_manager().handle_numlock_toggled(numlock_on)
 
         if self._script:
-            presentation_manager.get_manager().present_keyboard_event(self)
+            manager = presentation_manager.get_manager()
+            if should_obscure and debug.debugLevel <= debug.LEVEL_INFO:
+                with debug.obscure_output():
+                    manager.present_keyboard_event(self)
+            else:
+                manager.present_keyboard_event(self)
 
         if self.is_pressed_key() and self._handler:
             # Execute commands before processing queued accessibility events.

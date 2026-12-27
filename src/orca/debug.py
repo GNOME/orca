@@ -20,13 +20,14 @@
 """Handles writing debugging messages to the debug file or stderr."""
 
 import contextlib
+import contextvars
 import inspect
 import os
 import re
 import sys
 import threading
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import datetime, timezone
 from typing import Any, TextIO
 
@@ -75,6 +76,26 @@ def token_as_string(token: Any) -> str:
     """Returns token as a human-consumable string."""
 
     return _token_formatter.get_formatter()(token)
+
+
+_obscure_output = contextvars.ContextVar("obscure_output", default=False)
+
+
+@contextlib.contextmanager
+def obscure_output() -> Iterator[None]:
+    """Temporarily mask text passed to output_text()."""
+
+    token = _obscure_output.set(True)
+    try:
+        yield
+    finally:
+        _obscure_output.reset(token)
+
+
+def output_text(text: str) -> str:
+    """Returns the text to include in debug output."""
+
+    return "(obscured)" if _obscure_output.get() else text
 
 
 def print_exception(level: int) -> None:

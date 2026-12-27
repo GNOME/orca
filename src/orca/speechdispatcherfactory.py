@@ -338,7 +338,7 @@ class SpeechServer(speechserver.SpeechServer):
         ssml = SSML.markup_text(text, SSMLCapabilities.MARK)
 
         self._apply_acss(acss)
-        self._debug_sd_values(f"Speaking '{ssml}' ")
+        self._debug_sd_values(f"Speaking '{debug.output_text(ssml)}' ")
         if self._client is not None:
             self._send_command(self._client.speak, ssml, **kwargs)
 
@@ -438,13 +438,13 @@ class SpeechServer(speechserver.SpeechServer):
                 self._apply_acss(acss)
                 self._speak(text, acss)
                 return
-            tokens = ["SPEECH DISPATCHER: Speaking '", text, "' as char"]
+            tokens = ["SPEECH DISPATCHER: Speaking '", debug.output_text(text), "' as char"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self._apply_acss(acss)
             if self._client is not None:
                 self._send_command(self._client.char, text)
         else:
-            tokens = ["SPEECH DISPATCHER: Speaking '", text, "' as string"]
+            tokens = ["SPEECH DISPATCHER: Speaking '", debug.output_text(text), "' as string"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self._speak(text, acss)
 
@@ -502,13 +502,17 @@ class SpeechServer(speechserver.SpeechServer):
         # Example: The user presses '.' and then presses BackSpace and expects the output to
         # be the same.
         if len(event_string) == 1:
-            tokens = ["SPEECH DISPATCHER: Speaking '", event_string, "' as char"]
+            tokens = ["SPEECH DISPATCHER: Speaking '", debug.output_text(event_string), "' as char"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self._apply_acss(acss)
             if self._client is not None:
                 self._send_command(self._client.char, event_string)
         else:
-            tokens = ["SPEECH DISPATCHER: Speaking '", event_string, "' as string"]
+            tokens = [
+                "SPEECH DISPATCHER: Speaking '",
+                debug.output_text(event_string),
+                "' as string",
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, True)
             self.speak(event_string, acss=acss)
 
