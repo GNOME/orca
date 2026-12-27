@@ -1010,18 +1010,25 @@ class Context:
     def _label_is_redundant(label: Atspi.Accessible, targets: set[Atspi.Accessible]) -> bool:
         """Returns True if a visible target's name repeats the label."""
 
-        name = AXObject.get_name(label)
-        if name:
-            return any(AXObject.get_name(target) == name for target in targets)
-
-        length = AXText.get_character_count(label)
-        if not length:
+        label_name = AXObject.get_name(label)
+        length = None if label_name else AXText.get_character_count(label)
+        if length == 0:
             return False
 
         for target in targets:
             name = AXObject.get_name(target)
-            if len(name) == length and AXText.get_all_text(label, length) == name:
+            if not name:
+                continue
+            if name == label_name:
                 return True
+            if len(name) == length:
+                if AXText.get_all_text(label, length) == name:
+                    return True
+            elif AXObject.get_parent(target) == label:
+                # The label's name can include the entry's value. Its text has a placeholder.
+                text = AXText.get_all_text(label, length)
+                if text.replace("\ufffc", "").strip() == name:
+                    return True
         return False
 
     def _get_showing_zones(
