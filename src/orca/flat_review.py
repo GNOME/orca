@@ -1050,21 +1050,32 @@ class Context:
 
         zones.sort(key=lambda zone: zone.get_rect().y)
         line_clusters: list[list[Zone]] = []
-        current_cluster = [zones[0]]
-        for zone in zones[1:]:
-            if zone.on_same_line(current_cluster[-1]):
+        by_center: dict[float, list[Zone]] = {}
+        current_cluster: list[Zone] = []
+        for zone in zones:
+            if current_cluster and zone.on_same_line(current_cluster[-1]):
                 current_cluster.append(zone)
-            else:
-                current_cluster.sort(key=lambda z: z.get_rect().x)
-                line_clusters.append(current_cluster)
-                current_cluster = [zone]
+                continue
 
-        if current_cluster:
-            current_cluster.sort(key=lambda z: z.get_rect().x)
+            # A label in another column can start between two controls centered on the same row.
+            rect = zone.get_rect()
+            center = rect.y + rect.height / 2
+            aligned = by_center.get(center)
+            if aligned and aligned is not current_cluster:
+                other = aligned[-1].get_rect()
+                separate = rect.x >= other.x + other.width or other.x >= rect.x + rect.width
+                if separate and zone.on_same_line(aligned[-1]):
+                    current_cluster = aligned
+                    current_cluster.append(zone)
+                    continue
+
+            current_cluster = [zone]
             line_clusters.append(current_cluster)
+            by_center[center] = current_cluster
 
         lines: list[Line] = []
         for line_index, zones_in_line in enumerate(line_clusters):
+            zones_in_line.sort(key=lambda z: z.get_rect().x)
             line = Line(line_index, zones_in_line)
             lines.append(line)
             for zone in zones_in_line:

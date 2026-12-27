@@ -366,15 +366,18 @@ def test_extension_spoken_roles(extensions: NativeAppSession) -> None:
         _check(session, [speech], braille)
 
     for key, expected in (
-        (keyboard.KEYSYM_KP_UP, ["on toggle Revoke"]),
+        (keyboard.KEYSYM_KP_UP, ["on toggle Info Settings Delete Revoke"]),
         (keyboard.KEYSYM_KP_BEGIN, ["on"]),
         (keyboard.KEYSYM_KP_RIGHT, []),
+        (keyboard.KEYSYM_KP_RIGHT, ["Info"]),
+        (keyboard.KEYSYM_KP_RIGHT, ["Settings"]),
+        (keyboard.KEYSYM_KP_RIGHT, ["Delete"]),
         (keyboard.KEYSYM_KP_RIGHT, ["Revoke"]),
     ):
         keyboard.tap_key(key)
         spoken, brailled = helpers.capture(session)
         assert spoken == expected
-        assert brailled[-1].full == "&=y switch Revoke $l"
+        assert brailled[-1].full == "&=y switch Info Settings Delete Revoke $l"
     helpers.toggle_flat_review(session)
 
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
