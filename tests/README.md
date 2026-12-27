@@ -71,8 +71,8 @@ Orca's tests are grouped into the following named suites:
     * "gtk4-terminal": the same terminal tests using VTE for GTK4
     * "konsole-terminal": for terminal applications using Konsole
     * "web": all web tests (both Chromium and Firefox)
-    * "web-content": reading and navigating web content, e.g. text, links, lists, and tables
-    * "web-interactive": using web content, e.g. forms, editing, widgets, and live regions
+    * "web-content": reading web pages (e.g. caret and structural navigation, Say All, flat review)
+    * "web-interactive": interacting with web pages (e.g. forms, editing, menus, dialogs, live regions)
     * "chromium": for web content using Chrome (beta preferred) or Chromium
     * "gecko": for web content using Firefox (Nightly preferred)
 
@@ -200,9 +200,13 @@ with it.
 ### 3. Register New Files with Meson
 
 Add each new test file to the appropriate group in `orca_integration_tests`
-in `tests/meson.build`. Files in the `web-content` and `web-interactive` groups
-run in both Chromium and Firefox. Files in the `gtk` and `terminal` groups run in both GTK3 and GTK4.
-Files in the `qt` group run in both Qt5 and Qt6.
+in `tests/meson.build`, keeping the group in alphabetical order.
+
+* `web-content` and `web-interactive`: each file runs in both Chromium and
+  Firefox. Add tests for reading a page to `web-content`, even if the page has
+  controls. Add tests for interacting with a page to `web-interactive`.
+* `gtk` and `terminal`: each file runs in both GTK3 and GTK4.
+* `qt`: each file runs in both Qt5 and Qt6.
 
 Adding tests to an already registered file requires no Meson changes.
 
