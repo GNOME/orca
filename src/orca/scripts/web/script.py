@@ -486,6 +486,12 @@ class Script(default.Script):
             last_caret_set := AXUtilities.get_last_caret_set()
         ) is not None and last_caret_set.reason == CaretSetReason.BRAILLE_PANNING:
             handled_reason = "braille panning"
+        elif (
+            not focus_mode
+            and (obj == document or not AXUtilities.is_focusable(obj))
+            and "\ufffc" in AXText.get_all_text(obj)
+        ):
+            handled_reason = "embedded objects"
 
         if not handled_reason:
             tokens = ["WEB: updating braille for unhandled navigation type", obj]

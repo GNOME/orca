@@ -88,3 +88,26 @@ def test_activate_same_page_link_to_second_paragraph(web_long_line: BrowserSessi
         [_SECOND_LINE],
         [helpers.BrailleLine(cursor_cell, _SECOND_LINE, _SECOND_LINE, "\x00" * len(_SECOND_LINE))],
     )
+
+
+@pytest.mark.native_app
+def test_activate_same_page_link_to_paragraph_with_link(web_long_line: BrowserSession) -> None:
+    """Tests activating a same-page link whose target id is a paragraph with a link."""
+
+    session = web_long_line
+    _reset_to_top(session)
+
+    for _ in range(3):
+        _next_link(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    assert helpers.capture(session, wait_async=True) == (
+        ["See ", "another page", "link", " too."],
+        [
+            helpers.BrailleLine(
+                1,
+                "See another page too.",
+                "See another page too.",
+                "\x00" * 4 + "\xc0" * 12 + "\x00" * 5,
+            )
+        ],
+    )

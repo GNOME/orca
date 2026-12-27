@@ -93,11 +93,6 @@ def test_routing_key_on_button(web_routing_keys: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.xfail(
-    reason="The text of the link is shown as spaces after the routing key sets the caret.",
-    raises=AssertionError,
-    strict=True,
-)
 def test_routing_key_on_text(web_routing_keys: BrowserSession) -> None:
     """Tests the routing key on text."""
 

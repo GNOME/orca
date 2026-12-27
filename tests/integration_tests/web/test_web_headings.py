@@ -209,6 +209,26 @@ def test_find_in_page(web_headings: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_reload_page_without_say_all(web_headings: BrowserSession) -> None:
+    """Tests reloading the page when Say All on page load is off."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
+    session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+    assert spoken == ["Orca Web Headings ready", "document web", "Doc Title", "heading 1"]
+    assert brailled[-1].full == "Doc Title h1"
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Intro."]
+    assert brailled[-1].full == "Intro."
+
+
+@pytest.mark.native_app
 def test_reload_page_in_sticky_browse_mode(web_headings: BrowserSession) -> None:
     """Tests reloading the page in sticky browse mode."""
 
