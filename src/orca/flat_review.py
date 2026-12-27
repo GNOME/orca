@@ -1006,6 +1006,24 @@ class Context:
 
         return None
 
+    @staticmethod
+    def _label_is_redundant(label: Atspi.Accessible, targets: set[Atspi.Accessible]) -> bool:
+        """Returns True if a visible target's name repeats the label."""
+
+        name = AXObject.get_name(label)
+        if name:
+            return any(AXObject.get_name(target) == name for target in targets)
+
+        length = AXText.get_character_count(label)
+        if not length:
+            return False
+
+        for target in targets:
+            name = AXObject.get_name(target)
+            if len(name) == length and AXText.get_all_text(label, length) == name:
+                return True
+        return False
+
     def _get_showing_zones(
         self,
         root: Atspi.Accessible,
@@ -1028,7 +1046,8 @@ class Context:
         all_zones: list[Zone] = []
         obj_set = set(objs)
         for o in objs:
-            if obj_set.intersection(AXUtilities.get_is_label_for(o)):
+            targets = obj_set.intersection(AXUtilities.get_is_label_for(o))
+            if targets and self._label_is_redundant(o, targets):
                 continue
 
             zones = self._get_zones_from_object(o, boundingbox)

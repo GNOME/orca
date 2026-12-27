@@ -70,3 +70,22 @@ def test_selection_change_while_editing(gtk_combo_box: NativeAppSession) -> None
         assert spoken == [value]
         text = f"{value} $l"
         assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
+def test_flat_review_label(gtk_combo_box: NativeAppSession) -> None:
+    """Flat review presents the country label and selected country together."""
+
+    session = gtk_combo_box
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+    helpers.capture(session)
+    full = "Country Italy $l"
+    for key, speech, cursor, visible in (
+        (keyboard.KEYSYM_KP_UP, "Country Italy", 1, "Italy $l"),
+        (keyboard.KEYSYM_KP_LEFT, "Country", 7, full),
+        (keyboard.KEYSYM_KP_RIGHT, "Italy", 1, "Italy $l"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [speech]
+        assert brailled[-1] == helpers.BrailleLine(cursor, full, visible, "\x00" * len(full))

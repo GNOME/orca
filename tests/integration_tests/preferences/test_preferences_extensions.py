@@ -478,6 +478,13 @@ def test_extension_settings(extensions: NativeAppSession) -> None:
     session.reader.wait_for_speech("Settings button")
     session.reader.drain()
     _open_settings(session, enabled=False)
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_UP)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["Show details off switch"]
+    assert brailled[-1].full == "Show details & y switch $l"
+    helpers.toggle_flat_review(session)
+
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     _check(session, ["on"], "&=y Show details switch", prefix=_DIALOG)
     keyboard.tap_key(keyboard.KEYSYM_TAB)

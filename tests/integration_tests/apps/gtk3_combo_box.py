@@ -32,7 +32,7 @@ APP_TITLE = "OrcaComboBox"
 
 
 def main() -> None:
-    """Shows two combo boxes whose selections can change without moving focus."""
+    """Shows combo boxes with accessible names and a separate label."""
 
     GLib.set_prgname(APP_TITLE)
     window = Gtk.Window(title="Combo boxes")
@@ -53,6 +53,17 @@ def main() -> None:
     city.set_active(0)
     for widget in (start, color, city, Gtk.Button(label="After")):
         box.pack_start(widget, False, False, 0)
+
+    country = Gtk.ComboBoxText()
+    for value in ("Italy", "France"):
+        country.append_text(value)
+    country.set_active(0)
+    label = Gtk.Label(label="Country")
+    label.set_mnemonic_widget(country)
+    row = Gtk.Box(spacing=8)
+    row.pack_start(label, False, False, 0)
+    row.pack_start(country, False, False, 0)
+    box.pack_start(row, False, False, 0)
     window.add(box)
 
     def on_key(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
