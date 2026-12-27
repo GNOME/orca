@@ -835,9 +835,8 @@ class BrailleGenerator(_Base):
         """Generates braille for the description-term role."""
 
         result = self._generate_text_object(obj)
-        result += [
-            braille.Region(" " + self._as_string(self._generate_term_value_count(obj))),
-        ]
+        if value_count := self._generate_term_value_count(obj):
+            result.append(braille.Region(" " + self._as_string(value_count)))
         return result
 
     def _generate_description_value(self, obj: Atspi.Accessible) -> list[braille.Region]:

@@ -87,7 +87,7 @@ def test_caret_navigation(web_mixed_lists: BrowserSession, layout_mode: bool) ->
         (["\u2022 bla"], "\u2022 bla"),
         (["qux"], "qux"),
         (["leaving list.", "No list items", "heading 2"], "No list items h2"),
-        ([*_itemless_list_entry(), "Term", "description term"], "Term "),
+        ([*_itemless_list_entry(), "Term", "description term"], "Term"),
         (["Definition", "description value"], "Definition description value"),
         (["leaving list.", tail], tail),
         (["End"], "End"),
@@ -99,7 +99,7 @@ def test_caret_navigation(web_mixed_lists: BrowserSession, layout_mode: bool) ->
     up = (
         ([tail], tail),
         ([description_list, "Definition", "description value"], "Definition description value"),
-        (["Term", "description term"], "Term "),
+        (["Term", "description term"], "Term"),
         ([*_leaving_description_list(), "No list items", "heading 2"], "No list items h2"),
         ([_mixed_list_count(session), "qux"], "qux"),
         (["\u2022 bla"], "\u2022 bla"),
@@ -111,6 +111,19 @@ def test_caret_navigation(web_mixed_lists: BrowserSession, layout_mode: bool) ->
     for speech, text in up:
         keyboard.tap_key(keyboard.KEYSYM_UP)
         _assert_line(session, speech, text)
+
+
+@pytest.mark.native_app
+def test_term_in_paragraph(web_mixed_lists: BrowserSession) -> None:
+    """Tests a term which is not in a description list."""
+
+    session = web_mixed_lists
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    _assert_line(session, ["A ", "sepal", " is a leaf."], "A sepal is a leaf.")
 
 
 @pytest.mark.native_app
@@ -140,7 +153,7 @@ def test_structural_navigation(web_mixed_lists: BrowserSession) -> None:
             "Term",
             "description term",
         ],
-        "Term ",
+        "Term",
     )
     keyboard.tap_key(keyboard.KEYSYM_L)
     _assert_line(

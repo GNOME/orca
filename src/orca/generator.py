@@ -1058,6 +1058,8 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         count = len(self._get_values_for_term(obj))
         if count in (-1, 1):
             return []
+        if AXUtilities.find_ancestor(obj, AXUtilities.is_description_list) is None:
+            return []
 
         text = self._render(messages.VALUE_COUNT_FOR_TERM, count)
         return [f"({text})"] if text else []
