@@ -1626,14 +1626,17 @@ class SpeechGenerator(_Base):
         result: list[str | ACSS] = []
         link_uri_info = urllib.parse.urlparse(link_uri)
         doc_uri_info = urllib.parse.urlparse(doc_uri)
-        if link_uri_info[1] == doc_uri_info[1]:
-            if link_uri_info[2] == doc_uri_info[2]:
+        if not link_uri_info.netloc and link_uri_info.scheme != doc_uri_info.scheme:
+            return []
+
+        if link_uri_info.netloc == doc_uri_info.netloc:
+            if link_uri_info.path == doc_uri_info.path:
                 result.append(self._render(messages.LINK_SAME_PAGE))
             else:
                 result.append(self._render(messages.LINK_SAME_SITE))
         else:
-            link_domain = link_uri_info[1].split(".")
-            doc_domain = doc_uri_info[1].split(".")
+            link_domain = link_uri_info.netloc.split(".")
+            doc_domain = doc_uri_info.netloc.split(".")
             if (
                 len(link_domain) > 1
                 and len(doc_domain) > 1

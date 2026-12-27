@@ -111,3 +111,24 @@ def test_activate_same_page_link_to_paragraph_with_link(web_long_line: BrowserSe
             )
         ],
     )
+
+
+@pytest.mark.native_app
+def test_where_am_i_on_links(web_long_line: BrowserSession) -> None:
+    """Tests Where Am I on links to the same page, another site, and an email address."""
+
+    session = web_long_line
+    _reset_to_top(session)
+
+    for name, details in (
+        ("link", ["file link to web_long_line.html", "same page"]),
+        ("middle link", ["file link to web_long_line.html", "same page"]),
+        ("Note", ["file link to web_long_line.html", "same page"]),
+        ("another page", ["https link another page", "different site"]),
+        ("Ana", ["mailto link Ana"]),
+    ):
+        _next_link(session)
+        keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+        spoken, brailled = helpers.capture(session)
+        assert spoken[:2] == details
+        assert brailled == [helpers.BrailleLine(1, name, name, "\xc0" * len(name))]
