@@ -357,7 +357,7 @@ class SpeechServer(speechserver.SpeechServer):
             return
 
         self._apply_acss(acss)
-        self._debug_spiel_values(f"Speaking '{utterance.props.text}' ")
+        self._debug_spiel_values(f"Speaking '{debug.output_text(utterance.props.text)}' ")
         if self._speaker is not None:
             self._speaker.speak(utterance)
 
@@ -402,12 +402,12 @@ class SpeechServer(speechserver.SpeechServer):
         locking_state_string = event.get_locking_state_string()
         event_string = f"{event_string} {locking_state_string}".strip()
         if len(event_string) == 1:
-            tokens = ["SPIEL: Speaking '", event_string, "' as key"]
+            tokens = ["SPIEL: Speaking '", debug.output_text(event_string), "' as key"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._apply_acss(acss)
             self.speak_character(event_string, acss)
         else:
-            tokens = ["SPIEL: Speaking '", event_string, "' as string"]
+            tokens = ["SPIEL: Speaking '", debug.output_text(event_string), "' as string"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.speak(event_string, acss=acss)
 
@@ -419,12 +419,12 @@ class SpeechServer(speechserver.SpeechServer):
             acss = ACSS(self._default_voice)
 
         if len(text) == 1:
-            tokens = ["SPIEL: Speaking '", text, "' as char"]
+            tokens = ["SPIEL: Speaking '", debug.output_text(text), "' as char"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self._apply_acss(acss)
             self.speak_character(text, acss)
         else:
-            tokens = ["SPIEL: Speaking '", text, "' as string"]
+            tokens = ["SPIEL: Speaking '", debug.output_text(text), "' as string"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             utterance = self._create_utterance(text, acss)
             self._speak_utterance(utterance, acss)
