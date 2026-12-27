@@ -223,3 +223,21 @@ def test_arrow_navigation_through_toolbar_controls(web_toolbar: BrowserSession) 
     assert brailled[-1] == helpers.BrailleLine(
         1, "<x> Night Mode check box", "<x> Night Mode check box", "\x00" * 24
     )
+
+
+@pytest.mark.native_app
+def test_button_shortcuts(web_toolbar: BrowserSession) -> None:
+    """Tests buttons which have keyboard shortcuts."""
+
+    session = web_toolbar
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_B)
+    spoken, brailled = helpers.capture(session)
+    assert spoken[-3:] == ["Move up", "button", "Control+Shift+ArrowUp"]
+    assert brailled[-1].full == "Move up button (Control+Shift+ArrowUp)"
+
+    keyboard.tap_key(keyboard.KEYSYM_B)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["b", "Zoom out", "button", "Control+-"]
+    assert brailled[-1].full == "Zoom out button (Control+-)"

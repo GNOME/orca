@@ -108,6 +108,8 @@ class AXUtilitiesAction:
         if not sequence:
             return ""
 
+        label = sequence
+
         # We get all sorts of variations in the keybinding string. Try to normalize it.
         if len(sequence) > 1 and not sequence.startswith("<") and "," not in sequence:
             tokens = sequence.split("+")
@@ -120,12 +122,12 @@ class AXUtilitiesAction:
         except GLib.GError as error:
             tokens = ["AXUtilitiesAction: Exception in _get_label_for_key_sequence:", error]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            sequence = sequence.replace("<", "").replace(">", " ").strip()
+            label = sequence.replace("<", "").replace(">", " ").strip()
         else:
-            if result and not result.endswith("+"):
-                sequence = result
+            if result and (key or not result.endswith("+")):
+                label = result
 
-        return keynames.localize_key_sequence(sequence)
+        return keynames.localize_key_sequence(label)
 
     @staticmethod
     def get_accelerator(obj: Atspi.Accessible) -> str:

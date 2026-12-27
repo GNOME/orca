@@ -591,3 +591,29 @@ def test_reopen_context_menu(caja: FileManagerSession) -> None:
 
     file_manager_helpers.start_at_first_file(caja)
     helpers.check_context_menu_reopening(caja, ["menu"], "menu")
+
+
+@pytest.mark.parametrize("caja", ["list"], indirect=True)
+def test_view_menu(caja: FileManagerSession) -> None:
+    """Tests moving through the View menu."""
+
+    prefix = "caja application Test Files frame menu bar "
+    keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_V)
+    spoken, brailled = helpers.capture(caja, wait_async=True)
+    try:
+        assert spoken[-3:] == ["Reload", "R", "Ctrl+R"]
+        assert brailled[-1].full == f"{prefix}Reload R (Ctrl+R)"
+        items = {}
+        for _ in range(12):
+            keyboard.tap_key(keyboard.KEYSYM_DOWN)
+            spoken, brailled = helpers.capture(caja, wait_async=True)
+            items[spoken[0]] = (spoken[1:], brailled[-1].full.removeprefix(prefix))
+    finally:
+        for _ in range(2):
+            keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+            helpers.capture(caja, wait_async=True)
+    side_pane = "Side Pane check menu item"
+    assert items[f"{side_pane} not checked"] == (["S", "F9"], f"< > {side_pane} S (F9)")
+    location = "Location Bar check menu item"
+    assert items[f"{location} checked"] == (["B"], f"<x> {location} B")
+    assert items["Zoom In"] == (["I", "Ctrl++"], "Zoom In I (Ctrl++)")
