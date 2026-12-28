@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: orca master\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-12-26 17:56+0000\n"
-"PO-Revision-Date: 2026-12-26 16:48+0100\n"
+"PO-Revision-Date: 2026-12-28 07:08+0000\n"
 "Last-Translator: Peter Vágner <pvagner@pvagner.tk>\n"
 "Language-Team: slovenčina <>\n"
 "Language: sk\n"
@@ -3126,9 +3126,7 @@ msgstr "Foneticky vyhláskovať aktuálny znak plošného prezerania"
 #. value.
 #: src/orca/cmdnames.py:306
 msgid "Speak unicode value of the current flat review character"
-msgstr ""
-"Oznámiť číselnú hodnotu aktuálneho znaku plošného prezerania v systéme "
-"unicode"
+msgstr "Oznámiť číselnú hodnotu aktuálneho znaku plošného prezerania v systéme unicode"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3226,7 +3224,7 @@ msgstr "Zobraziť formátovanie znaku"
 #. so they can pan left and right over this line.
 #: src/orca/cmdnames.py:385
 msgid "Pan the braille display to the left"
-msgstr "Posunúť brailový riadok doľava"
+msgstr "Posunúť braillovský displej doľava"
 
 #. Translators: a refreshable braille display is an external hardware device that
 #. presents braille characters to the user. There are a limited number of cells
@@ -3235,7 +3233,7 @@ msgstr "Posunúť brailový riadok doľava"
 #. so they can pan left and right over this line.
 #: src/orca/cmdnames.py:392
 msgid "Pan the braille display to the right"
-msgstr "Posunúť brailový riadok vpravo"
+msgstr "Posunúť braillovský displej doprava"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3344,7 +3342,7 @@ msgstr "Prepnúť umlčanie hlasového výstupu"
 #. display.
 #: src/orca/cmdnames.py:469
 msgid "Toggle the on-screen braille display on and off"
-msgstr "Prepnúť zobrazenie braillovho písma na obrazovke"
+msgstr "Prepnúť zobrazenie Braillovho písma na obrazovke"
 
 #. Translators: The on-screen speech display is a graphical window that displays a
 #. scrolling log of all text spoken by the screen reader. It is primarily used by
@@ -3858,9 +3856,7 @@ msgstr "Rozbaliť aktuálne kombinované pole"
 #. the user the ability to toggle which application is controlling the caret.
 #: src/orca/cmdnames.py:831
 msgid "Switch between native and screen-reader caret navigation"
-msgstr ""
-"Prepnúť medzi natívnym režimom navigácie kurzora a navigáciou čítačky "
-"obrazovky"
+msgstr "Prepnúť medzi navigáciou kurzorom v aplikácii a navigáciou kurzorom pomocou čítačky obrazovky"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -4278,8 +4274,7 @@ msgstr "Prejsť do nasledujúcej oblasti s automaticky obnovovaným obsahom"
 #. ticker. https://w3c.github.io/aria/#dfn-live-region
 #: src/orca/cmdnames.py:1109
 msgid "Go to the last live region which made an announcement"
-msgstr ""
-"Prejsť do naposledy oznámenej oblasti s automaticky obnovovaným obsahom"
+msgstr "Prejsť do naposledy oznámenej oblasti s automaticky obnovovaným obsahom"
 
 #. Translators: this is for navigating among math expressions in a document.
 #: src/orca/cmdnames.py:1112
@@ -4588,7 +4583,7 @@ msgstr "Presunúť o bunku nižšie"
 #: src/orca/cmdnames.py:1300
 msgctxt "mathcat"
 msgid "Increase navigation granularity"
-msgstr "Zvýšiť granularitu navigácie"
+msgstr "Zvýšiť úroveň členenia pri navigácii"
 
 #. Translators: Orca has a modal math navigation mode powered by MathCAT
 #. (https://daisy.github.io/MathCAT). This command cycles the navigation
@@ -4596,7 +4591,7 @@ msgstr "Zvýšiť granularitu navigácie"
 #: src/orca/cmdnames.py:1305
 msgctxt "mathcat"
 msgid "Decrease navigation granularity"
-msgstr "Znížiť granularitu navigácie"
+msgstr "Znížiť úroveň členenia pri navigácii"
 
 #. Translators: Orca has a modal math navigation mode powered by MathCAT
 #. (https://daisy.github.io/MathCAT). This command toggles whether navigation
@@ -5929,23 +5924,14 @@ msgstr "Automatický režim zameriavania"
 #. Please translate "Automatic focus mode" consistently with the AUTOMATIC_FOCUS_MODE
 #. string above.
 #: src/orca/guilabels.py:126
-msgid ""
-"Automatic focus mode causes Orca to switch to focus mode when you navigate "
-"into a form field or other interactive widget."
-msgstr ""
-"Automatický režim zameriavania spôsobí, že Orca prepne do režimu "
-"zameriavania, keď prejdete do poľa formulára alebo iného interaktívneho "
-"prvku."
+msgid "Automatic focus mode causes Orca to switch to focus mode when you navigate into a form field or other interactive widget."
+msgstr "Automatický režim zameriavania spôsobí, že Orca prepne do režimu zameriavania, keď prejdete do poľa formulára alebo iného interaktívneho prvku."
 
 #. Translators: This is an informational message on the Native Navigation
 #. preferences page explaining what native navigation means.
 #: src/orca/guilabels.py:133
-msgid ""
-"Native navigation refers to keyboard commands handled by the application, "
-"such as Tab, Page Up, Page Down, and Enter."
-msgstr ""
-"Natívna navigácia označuje klávesové príkazy spracovávané aplikáciou, ako sú "
-"Tab, Page Up, Page Down a Enter."
+msgid "Native navigation refers to keyboard commands handled by the application, such as Tab, Page Up, Page Down, and Enter."
+msgstr "Natívna navigácia označuje klávesové príkazy spracovávané aplikáciou, ako sú Tab, Page Up, Page Down a Enter."
 
 #. Translators: This setting controls whether Orca automatically enables sticky
 #. focus mode for web applications (such as Facebook Messenger) and Electron apps
@@ -5960,13 +5946,8 @@ msgstr "Automatický vynútený režim zameriavania pre webové aplikácie"
 #. Translators: This explains what the "Automatic sticky focus mode for web
 #. applications" setting does.
 #: src/orca/guilabels.py:148
-msgid ""
-"Automatic sticky focus mode causes Orca to detect web applications and "
-"Electron apps and stay in focus mode until toggled off by command."
-msgstr ""
-"Automatický vynútený režim zameriavania spôsobí, že Orca deteguje webové "
-"aplikácie a aplikácie Electron a zostane v režime zameriavania, kým ho "
-"nevypnete príkazom."
+msgid "Automatic sticky focus mode causes Orca to detect web applications and Electron apps and stay in focus mode until toggled off by command."
+msgstr "Automatický vynútený režim zameriavania spôsobí, že Orca deteguje webové aplikácie a aplikácie Electron a zostane v režime zameriavania, kým ho nevypnete príkazom."
 
 #. Translators: A single braille cell on a refreshable braille display consists
 #. of 8 dots. Dot 7 is the dot in the bottom left corner. If the user selects
@@ -6230,14 +6211,8 @@ msgstr "Režim rozloženia"
 #. terminology consistent with that of `CONTENT_LAYOUT_MODE = _("Layout mode")`
 #. above.
 #: src/orca/guilabels.py:335
-msgid ""
-"If layout mode is enabled, Orca will present the full line as it appears on "
-"the screen. Otherwise, Orca will treat each object as if it were on a "
-"separate line."
-msgstr ""
-"Ak je povolený režim rozloženia, Orca zobrazí celý riadok tak, ako sa "
-"zobrazuje na obrazovke. Inak bude Orca považovať každý objekt, akoby bol na "
-"samostatnom riadku."
+msgid "If layout mode is enabled, Orca will present the full line as it appears on the screen. Otherwise, Orca will treat each object as if it were on a separate line."
+msgstr "Ak je povolený režim rozloženia, Orca zobrazí celý riadok tak, ako sa zobrazuje na obrazovke. Inak bude Orca považovať každý objekt, akoby bol na samostatnom riadku."
 
 # MČ: Neviem, či píšem správne, ale ide o syntézu reči, tak by som skôr povedal „syntezátor“, ale možno sa mýlim. I keď podľa slovníka by mali byť tie pojmy zameniteľné, ale „syntetizáror“ je podľa mňa nástroj na hranie hudby.
 # PM: syntetizátor je podľa mňa nástroj na syntézu niečoho
@@ -6264,12 +6239,8 @@ msgstr "Slovník výslovnosti"
 #. Translators: This is an informational message on the Pronunciation Dictionary
 #. preferences page explaining what the dictionary does.
 #: src/orca/guilabels.py:357
-msgid ""
-"Customize how words are spoken by adding words and replacement text to the "
-"pronunciation dictionary."
-msgstr ""
-"Prispôsobte si výslovnosť slov pridaním slov a náhradného textu do slovníka "
-"výslovnosti."
+msgid "Customize how words are spoken by adding words and replacement text to the pronunciation dictionary."
+msgstr "Prispôsobte si výslovnosť slov pridaním slov a náhradného textu do slovníka výslovnosti."
 
 #. Translators: This is a label for a column header in Orca's pronunciation
 #. dictionary. The pronunciation dictionary allows the user to correct words
@@ -6553,19 +6524,12 @@ msgstr "Matematická navigácia"
 #. Translators: This is an informational message on the Caret Navigation
 #. preferences page explaining what caret navigation does.
 #: src/orca/guilabels.py:561
-msgid ""
-"When enabled, Orca handles the arrow keys, Home, and End to move through "
-"content by character, word, or line."
-msgstr ""
-"Ak je povolené, Orca používa klávesy so šípkami, Home a End na pohyb obsahom "
-"po znakoch, slovách alebo riadkoch."
+msgid "When enabled, Orca handles the arrow keys, Home, and End to move through content by character, word, or line."
+msgstr "Ak je povolené, Orca používa klávesy so šípkami, Home a End na pohyb obsahom po znakoch, slovách alebo riadkoch."
 
 #: src/orca/guilabels.py:569
-msgid ""
-"If 'Text selection' is enabled, Orca will also attempt to control text "
-"selection."
-msgstr ""
-"Ak je zapnutá možnosť „Výber textu“, Orca sa pokúsi ovládať aj výber textu."
+msgid "If 'Text selection' is enabled, Orca will also attempt to control text selection."
+msgstr "Ak je zapnutá možnosť „Výber textu“, Orca sa pokúsi ovládať aj výber textu."
 
 #. Translators: This string is a label for the group of Orca commands which
 #. are related to chat applications such as instant messaging.
@@ -6605,16 +6569,8 @@ msgstr "Režim spánku"
 #. explaining what sleep mode does. When translating "Commands", please use
 #. terminology consistent with that of `COMMANDS = _("Commands")` above.
 #: src/orca/guilabels.py:602
-msgid ""
-"Sleep mode causes Orca to behave as if it were not running for a given "
-"application. The default keybinding to toggle sleep mode on or off is "
-"Shift+Alt+Ctrl+Q. This can be changed in Commands. An application must be "
-"running to add it to the sleep mode applications list."
-msgstr ""
-"Režim spánku spôsobí, že sa Orca správa, akoby nebola spustená pre danú "
-"aplikáciu. Predvolená klávesová skratka na zapnutie alebo vypnutie režimu "
-"spánku je Shift+Alt+Ctrl+Q. Toto sa dá zmeniť v Príkazoch. Aplikácia musí "
-"byť spustená, aby ste ju mohli pridať do zoznamu aplikácií režimu spánku."
+msgid "Sleep mode causes Orca to behave as if it were not running for a given application. The default keybinding to toggle sleep mode on or off is Shift+Alt+Ctrl+Q. This can be changed in Commands. An application must be running to add it to the sleep mode applications list."
+msgstr "Režim spánku spôsobí, že sa Orca správa, akoby nebola spustená pre danú aplikáciu. Predvolená klávesová skratka na zapnutie alebo vypnutie režimu spánku je Shift+Alt+Ctrl+Q. Toto sa dá zmeniť v Príkazoch. Aplikácia musí byť spustená, aby ste ju mohli pridať do zoznamu aplikácií režimu spánku."
 
 # Translators: This label appears above a list of applications on the Sleep Mode
 # preferences page. The user can select which applications should automatically
@@ -6665,14 +6621,8 @@ msgstr "Štrukturálna navigácia"
 #. Translators: This is an informational message on the Structural Navigation
 #. preferences page explaining what structural navigation does.
 #: src/orca/guilabels.py:635
-msgid ""
-"When enabled, alphanumeric keys can be used to quickly jump between "
-"elements. For example, H moves to the next heading, K to the next link. Add "
-"Shift to move backwards."
-msgstr ""
-"Ak je povolené, alfanumerické klávesy sa môžu použiť na rýchly preskok medzi "
-"prvkami. Napríklad H preskočí na ďalší nadpis, K na ďalší odkaz. Pridaním "
-"Shift sa pohybujete späť."
+msgid "When enabled, alphanumeric keys can be used to quickly jump between elements. For example, H moves to the next heading, K to the next link. Add Shift to move backwards."
+msgstr "Ak je povolené, alfanumerické klávesy sa môžu použiť na rýchly preskok medzi prvkami. Napríklad H preskočí na ďalší nadpis, K na ďalší odkaz. Pridaním Shift sa pohybujete späť."
 
 #. Translators: This is a label for a switch that controls whether structural
 #. navigation wraps around when reaching the top or bottom of a document.
@@ -6694,13 +6644,8 @@ msgstr "Dĺžka veľkého objektu"
 #. See also cmdnames.py's `LARGE_OBJECT_NEXT = _("Go to next large object")`
 #. and `LARGE_OBJECT_PREVIOUS = _("Go to previous large object")`.
 #: src/orca/guilabels.py:656
-msgid ""
-"Large object length defines the minimum number of characters an element must "
-"have to be included when using the large object navigation shortcuts."
-msgstr ""
-"Dĺžka veľkého objektu definuje minimálny počet znakov, ktoré musí prvok mať, "
-"aby bol zahrnutý pri používaní klávesových skratiek pre navigáciu veľkými "
-"objektmi."
+msgid "Large object length defines the minimum number of characters an element must have to be included when using the large object navigation shortcuts."
+msgstr "Dĺžka veľkého objektu definuje minimálny počet znakov, ktoré musí prvok mať, aby bol zahrnutý pri používaní klávesových skratiek pre navigáciu veľkými objektmi."
 
 #. Translators: This is a label for a switch that controls whether images
 #. without accessible names or descriptions are skipped during image
@@ -7019,23 +6964,15 @@ msgstr "Odstrániť používateľský profil"
 #. is about to remove a user profile, an action that cannot be undone.
 #: src/orca/guilabels.py:879
 #, python-format
-msgid ""
-"You are about to remove profile %s. All unsaved settings and settings saved "
-"in this profile will be lost. Do you want to continue and remove this "
-"profile and all related settings?"
-msgstr ""
-"Chystáte sa odstrániť profil %s. Prídete o všetky neuložené nastavenia a "
-"nastavenia uložené v tomto profile. Chcete pokračovať a odstrániť tento "
-"profil a zodpovedajúce nastavenia?"
+msgid "You are about to remove profile %s. All unsaved settings and settings saved in this profile will be lost. Do you want to continue and remove this profile and all related settings?"
+msgstr "Chystáte sa odstrániť profil %s. Prídete o všetky neuložené nastavenia a nastavenia uložené v tomto profile. Chcete pokračovať a odstrániť tento profil a zodpovedajúce nastavenia?"
 
 #. Translators: A profile is a named collection of Orca settings. The following
 #. message is the text of an alert shown when the user selects another profile
 #. in Preferences without saving changes to the current profile. The user can
 #. cancel the switch to keep editing or continue and lose those changes.
 #: src/orca/guilabels.py:890
-msgid ""
-"Switching profiles will discard your unsaved changes. Do you want to "
-"continue?"
+msgid "Switching profiles will discard your unsaved changes. Do you want to continue?"
 msgstr "Pri prepnutí profilu sa neuložené zmeny zahodia. Chcete pokračovať?"
 
 #. Translators: This is a message in a dialog shown when the user tries to create
@@ -7043,14 +6980,11 @@ msgstr "Pri prepnutí profilu sa neuložené zmeny zahodia. Chcete pokračovať?
 #. Creating a new profile copies the saved settings, not the unsaved changes.
 #: src/orca/guilabels.py:897
 msgid ""
-"You have unsaved changes. Creating a new profile will copy your current "
-"saved settings, not your unsaved changes. Your unsaved changes will be "
-"lost.\n"
+"You have unsaved changes. Creating a new profile will copy your current saved settings, not your unsaved changes. Your unsaved changes will be lost.\n"
 "\n"
 "Do you want to continue?"
 msgstr ""
-"Máte neuložené zmeny. Vytvorenie nového profilu skopíruje vaše aktuálne "
-"uložené nastavenia, nie neuložené zmeny. Vaše neuložené zmeny sa stratia.\n"
+"Máte neuložené zmeny. Vytvorenie nového profilu skopíruje vaše aktuálne uložené nastavenia, nie neuložené zmeny. Vaše neuložené zmeny sa stratia.\n"
 "\n"
 "Chcete pokračovať?"
 
@@ -7661,12 +7595,8 @@ msgstr "Zvýraznenie preklepov"
 #. reader can identify the components of an application's spell checker (e.g., the
 #. misspelled word, suggestions list, etc.).
 #: src/orca/guilabels.py:1314
-msgid ""
-"These settings apply when the screen reader can identify the elements of the "
-"application's spell check dialog."
-msgstr ""
-"Tieto nastavenia sa uplatňujú, keď čítačka obrazovky dokáže identifikovať "
-"prvky dialógového okna kontroly pravopisu aplikácie."
+msgid "These settings apply when the screen reader can identify the elements of the application's spell check dialog."
+msgstr "Tieto nastavenia sa uplatňujú, keď čítačka obrazovky dokáže identifikovať prvky dialógového okna kontroly pravopisu aplikácie."
 
 #. Translators: This is a label for a widget associated with an Orca setting.
 #. When this option is enabled, Orca will spell out the current error in addition
@@ -7797,7 +7727,7 @@ msgstr "Nastavenia displeja"
 #. turns braille support on or off.
 #: src/orca/guilabels.py:1410
 msgid "Braille support"
-msgstr "Podpora braillovho písma"
+msgstr "Podpora Braillovho písma"
 
 # GtkCheckButton
 #. Translators: If this option is enabled, Orca will adjust the text shown on
@@ -7814,7 +7744,7 @@ msgstr "Zalamovanie slov"
 #. display are restored. This widget allows the user to toggle this feature.
 #: src/orca/guilabels.py:1422
 msgid "Flash messages"
-msgstr "Blikajúce správy"
+msgstr "Dočasné správy"
 
 # GtkLabel
 #. Translators: Braille flash messages are similar in nature to notifications or
@@ -7826,7 +7756,7 @@ msgstr "Blikajúce správy"
 #. display are restored.
 #: src/orca/guilabels.py:1431
 msgid "Flash Message Settings"
-msgstr "Nastavenia blikajúcich správ"
+msgstr "Nastavenia dočasných správ"
 
 # GtkLabel
 #. Translators: This label is for a frame containing braille indicator settings.
@@ -7899,7 +7829,7 @@ msgstr "S_právy sú trvalé"
 #. can configure how Orca presents flash messages on a refreshable braille display.
 #: src/orca/guilabels.py:1480
 msgid "Flash Messages"
-msgstr "Blikajúce správy"
+msgstr "Dočasné správy"
 
 # GtkCheckButton
 #. Translators: This is the label for a setting for whether or not Orca should
@@ -7998,12 +7928,8 @@ msgstr "Používateľské rozšírenia"
 #. directories placed in the user's Orca data directory. "Approve" refers to the
 #. user explicitly allowing Orca to load and run that code.
 #: src/orca/guilabels.py:1545
-msgid ""
-"User extensions are Python files or packages in ~/.local/share/orca/"
-"extensions. Only approve extensions that you trust."
-msgstr ""
-"Používateľské rozšírenia sú súbory alebo balíky Python v ~/.local/share/orca/"
-"extensions. Schvaľujte iba rozšírenia, ktorým dôverujete."
+msgid "User extensions are Python files or packages in ~/.local/share/orca/extensions. Only approve extensions that you trust."
+msgstr "Používateľské rozšírenia sú súbory alebo balíky Python v ~/.local/share/orca/extensions. Schvaľujte iba rozšírenia, ktorým dôverujete."
 
 #. Translators: This message is shown in the User Extensions preferences page
 #. when Orca does not find any user extension files or packages in
@@ -8060,12 +7986,8 @@ msgstr "Odstrániť používateľské rozšírenie?"
 #: src/orca/guilabels.py:1582
 #, python-format
 msgctxt "user extensions"
-msgid ""
-"The following extension will be permanently deleted from your user "
-"extensions folder: %s. Do you want to continue?"
-msgstr ""
-"Nasledujúce rozšírenie bude natrvalo odstránené z vášho priečinka s "
-"používateľskými rozšíreniami: %s. Chcete pokračovať?"
+msgid "The following extension will be permanently deleted from your user extensions folder: %s. Do you want to continue?"
+msgstr "Nasledujúce rozšírenie bude natrvalo odstránené z vášho priečinka s používateľskými rozšíreniami: %s. Chcete pokračovať?"
 
 #. Translators: This message is presented when Orca fails to delete a user
 #. extension file or package directory from ~/.local/share/orca/extensions. The
@@ -8519,29 +8441,16 @@ msgstr "Aktuálny profil"
 #. earlier in this file.
 #: src/orca/guilabels.py:1889
 #, python-format
-msgid ""
-"Profiles are collections of settings. The \"%s\" profile is loaded at "
-"startup. To edit an existing profile, select it below and then adjust "
-"settings on the other pages. To rename or delete the selected profile, use "
-"the Tab key to navigate to its associated buttons."
-msgstr ""
-"Profily sú kolekcie nastavení. Profil „%s“ sa načíta pri štarte. Ak chcete "
-"upraviť existujúci profil, vyberte ho nižšie a potom upravte nastavenia na "
-"ostatných stránkach. Ak chcete premenovať alebo vymazať vybraný profil, "
-"použite kláves Tab na navigáciu k prislúchajúcim tlačidlám."
+msgid "Profiles are collections of settings. The \"%s\" profile is loaded at startup. To edit an existing profile, select it below and then adjust settings on the other pages. To rename or delete the selected profile, use the Tab key to navigate to its associated buttons."
+msgstr "Profily sú kolekcie nastavení. Profil „%s“ sa načíta pri štarte. Ak chcete upraviť existujúci profil, vyberte ho nižšie a potom upravte nastavenia na ostatných stránkach. Ak chcete premenovať alebo vymazať vybraný profil, použite kláves Tab na navigáciu k prislúchajúcim tlačidlám."
 
 #. Translators: A profile is a named collection of Orca settings. The following
 #. message appears at the top of the Profiles page in Orca's preferences
 #. for a particular application. Users can select an existing profile here,
 #. but must open Orca's global preferences to create, rename, or remove one.
 #: src/orca/guilabels.py:1902
-msgid ""
-"Select the profile in which to save settings for this application. To "
-"create, rename, or remove profiles, use Orca's global preferences."
-msgstr ""
-"Vyberte profil, do ktorého sa uložia nastavenia tejto aplikácie. Profily "
-"môžete vytvárať, premenovať alebo odstraňovať v globálnych nastaveniach "
-"čítačky Orca."
+msgid "Select the profile in which to save settings for this application. To create, rename, or remove profiles, use Orca's global preferences."
+msgstr "Vyberte profil, do ktorého sa uložia nastavenia tejto aplikácie. Profily môžete vytvárať, premenovať alebo odstraňovať v globálnych nastaveniach čítačky Orca."
 
 #. Translators: This is a label in the Preferences dialog box. It applies to
 #. several options related to which progress bars Orca should speak and how
@@ -8573,12 +8482,8 @@ msgstr "Plynulé čítanie po"
 #. explaining what Say All does. Please translate this message consistent with the
 #. strings in `GENERAL_SAY_ALL = _("Say All")` and SAY_ALL_BY = _("Say All By")`
 #: src/orca/guilabels.py:1928
-msgid ""
-"Say All reads from the current location to the end of the document, pausing "
-"after each sentence or line based on the \"Say All By\" value."
-msgstr ""
-"Plynulé čítanie číta od aktuálnej pozície do konca dokumentu, pričom robí "
-"pauzy po kažtej vete alebo riadku podľa nastavenia „Plynulé čítanie po“."
+msgid "Say All reads from the current location to the end of the document, pausing after each sentence or line based on the \"Say All By\" value."
+msgstr "Plynulé čítanie číta od aktuálnej pozície do konca dokumentu, pričom robí pauzy po kažtej vete alebo riadku podľa nastavenia „Plynulé čítanie po“."
 
 #. Translators: This is an informational message on the Say All preferences page
 #. explaining the options found under the section with the following label:
@@ -8586,25 +8491,15 @@ msgstr ""
 #. Please translate "structural navigation" using terminology consistent with
 #. `KB_GROUP_STRUCTURAL_NAVIGATION = _("Structural navigation")`
 #: src/orca/guilabels.py:1938
-msgid ""
-"If enabled, you can use the arrow keys and/or structural navigation commands "
-"to move within the document while Say All is active."
-msgstr ""
-"Ak je povolené, môžete počas aktívneho plynulého čítania používať klávesy so "
-"šípkami a/alebo príkazy štrukturálnej navigácie na pohyb v dokumente."
+msgid "If enabled, you can use the arrow keys and/or structural navigation commands to move within the document while Say All is active."
+msgstr "Ak je povolené, môžete počas aktívneho plynulého čítania používať klávesy so šípkami a/alebo príkazy štrukturálnej navigácie na pohyb v dokumente."
 
 #. Translators: This is an informational message on the Say All preferences page.
 #. It explains that the settings under Change Announcements and Container
 #. Announcements control which additional details are spoken during Say All.
 #: src/orca/guilabels.py:1946
-msgid ""
-"The announcement settings determine which document changes, text formatting "
-"changes, and container boundaries will be announced as Say All moves through "
-"the document."
-msgstr ""
-"Nastavenia oznamovania určujú, ktoré zmeny v dokumente, zmeny formátovania "
-"textu a hranice kontajnerov budú oznamované počas plynulého čítania "
-"dokumentu."
+msgid "The announcement settings determine which document changes, text formatting changes, and container boundaries will be announced as Say All moves through the document."
+msgstr "Nastavenia oznamovania určujú, ktoré zmeny v dokumente, zmeny formátovania textu a hranice kontajnerov budú oznamované počas plynulého čítania dokumentu."
 
 # GtkCheckButton
 #: src/orca/guilabels.py:1951
@@ -9002,26 +8897,14 @@ msgstr "Veľkosť písma"
 #. Translators: This is an informational message displayed at the top of the on-screen
 #. speech display preferences page, briefly explaining the feature and how to toggle it.
 #: src/orca/guilabels.py:2232
-msgid ""
-"The on-screen speech display is a window that shows what the screen reader "
-"is speaking. The default keybinding to show or hide it is Orca+Shift+d. This "
-"can be changed in Commands."
-msgstr ""
-"Zobrazenie reči na obrazovke je okno, ktoré zobrazuje čo čítačka obrazovky "
-"hovorí. Predvolená klávesová skratka na jeho zobrazenie alebo skrytie je "
-"Orca+Shift+d. Toto sa dá zmeniť v Príkazoch."
+msgid "The on-screen speech display is a window that shows what the screen reader is speaking. The default keybinding to show or hide it is Orca+Shift+d. This can be changed in Commands."
+msgstr "Zobrazenie reči na obrazovke je okno, ktoré zobrazuje čo čítačka obrazovky hovorí. Predvolená klávesová skratka na jeho zobrazenie alebo skrytie je Orca+Shift+d. Toto sa dá zmeniť v Príkazoch."
 
 #. Translators: This is an informational message displayed at the top of the on-screen
 #. braille display preferences page, briefly explaining the feature and how to toggle it.
 #: src/orca/guilabels.py:2240
-msgid ""
-"The on-screen braille display is a window intended for developers that shows "
-"what would be presented on a braille display. To show or hide it, assign a "
-"keybinding in Commands."
-msgstr ""
-"Zobrazenie braillovho písma na obrazovke je okno určené pre vývojárov, ktoré "
-"zobrazuje čo by sa zobrazilo na braillovskom displeji. Na jeho zobrazenie "
-"alebo skrytie priraďte klávesovú skratku v Príkazoch."
+msgid "The on-screen braille display is a window intended for developers that shows what would be presented on a braille display. To show or hide it, assign a keybinding in Commands."
+msgstr "Zobrazenie Braillovho písma na obrazovke je okno určené pre vývojárov, ktoré zobrazuje čo by sa zobrazilo na braillovskom displeji. Na jeho zobrazenie alebo skrytie priraďte klávesovú skratku v Príkazoch."
 
 # tab label
 #. Translators: This is the label of the Braille page in the Orca Preferences dialog.
@@ -9077,12 +8960,8 @@ msgstr "Odozva"
 #. the difference between key echo (speaking the key pressed) and typing echo (speaking
 #. what was inserted as a result of typing).
 #: src/orca/guilabels.py:2285
-msgid ""
-"Key echo speaks the key you pressed. Typing echo speaks what was inserted "
-"into the document as a result of your typing."
-msgstr ""
-"Odozva klávesov hovorí kláves, ktorý ste stlačili. Odozva písania hovorí to, "
-"čo bolo vložené do dokumentu v dôsledku vášho písania."
+msgid "Key echo speaks the key you pressed. Typing echo speaks what was inserted into the document as a result of your typing."
+msgstr "Odozva klávesov hovorí kláves, ktorý ste stlačili. Odozva písania hovorí to, čo bolo vložené do dokumentu v dôsledku vášho písania."
 
 # tab label
 #. Translators: This is the label of the General page in the Orca Preferences
@@ -9299,7 +9178,7 @@ msgstr "Čas a dátum"
 #. Translators: This is the label of the Speech page in the Orca Preferences dialog.
 #: src/orca/guilabels.py:2435
 msgid "Speech"
-msgstr "Rozprávanie"
+msgstr "Reč"
 
 # tab label
 #. Translators: This is the label of the Text Attributes page in the Orca Preferences
@@ -9313,12 +9192,8 @@ msgstr "Textové atribúty"
 #. (such as bold, italic, underline) should be announced via speech and/or braille,
 #. and that the order of the attributes controls the order in which they are presented.
 #: src/orca/guilabels.py:2446
-msgid ""
-"Configure which text attributes are spoken and/or marked in braille, and the "
-"order in which they are presented."
-msgstr ""
-"Nakonfigurujte, ktoré textové atribúty sa hovoria a/alebo označujú v "
-"braillovom písme a poradie v akom sa prezentujú."
+msgid "Configure which text attributes are spoken and/or marked in braille, and the order in which they are presented."
+msgstr "Nakonfigurujte, ktoré textové atribúty sa hovoria a/alebo označujú v Braillovom písme a poradie v akom sa prezentujú."
 
 # tab label
 #. Translators: This is the label of the Voice page in the Orca Preferences
@@ -9369,16 +9244,8 @@ msgstr "Nová sada hlasov"
 #. `VOICE_SET_GLOBAL = C_("VoiceSet", "Global")`
 #: src/orca/guilabels.py:2482
 #, python-format
-msgid ""
-"Voice sets are collections of voice types (such as default, uppercase, "
-"hyperlink, and system). The \"%s\" voice set contains the voice types for "
-"the current profile. Additional voice sets can be created for specific "
-"languages."
-msgstr ""
-"Sady hlasov sú kolekcie typov hlasov (ako napríklad predvolený, veľké "
-"písmená, hypertextový odkaz a systém). Sada hlasov „%s“ obsahuje typy hlasov "
-"pre aktuálny profil. Ďalšie sady hlasov je možné vytvoriť pre konkrétne "
-"jazyky."
+msgid "Voice sets are collections of voice types (such as default, uppercase, hyperlink, and system). The \"%s\" voice set contains the voice types for the current profile. Additional voice sets can be created for specific languages."
+msgstr "Sady hlasov sú kolekcie typov hlasov (ako napríklad predvolený, veľké písmená, hypertextový odkaz a systém). Sada hlasov „%s“ obsahuje typy hlasov pre aktuálny profil. Ďalšie sady hlasov je možné vytvoriť pre konkrétne jazyky."
 
 #. Translators: This is an informational message shown at the top of the Voice
 #. Sets page. A voice set is a named collection of voice settings, such as
@@ -9387,9 +9254,7 @@ msgstr ""
 #. string above: `COMMANDS = _("Commands")`
 #: src/orca/guilabels.py:2495
 msgid "You can assign keybindings to any configured voice set in Commands."
-msgstr ""
-"V časti Príkazy môžete každej nastavenej sade hlasov priradiť klávesové "
-"skratky."
+msgstr "V časti Príkazy môžete každej nastavenej sade hlasov priradiť klávesové skratky."
 
 # GtkLabel
 #. Translators: This is the label of the Voice Types page in the Orca
@@ -10272,11 +10137,8 @@ msgstr "Profil sa nepodarilo načítať: %s"
 #. Translators: This message is presented to the user who attempts to launch Orca
 #. from some other environment than the graphical desktop.
 #: src/orca/messages.py:274
-msgid ""
-"Cannot start the screen reader because it cannot connect to the Desktop."
-msgstr ""
-"Nie je možné spustiť čítačku obrazovky, pretože sa nepodarilo pripojiť k "
-"pracovnej ploche."
+msgid "Cannot start the screen reader because it cannot connect to the Desktop."
+msgstr "Nie je možné spustiť čítačku obrazovky, pretože sa nepodarilo pripojiť k pracovnej ploche."
 
 #. Translators: This message is presented to the user when he/she tries to launch
 #. Orca, but Orca is already running.
@@ -10417,8 +10279,7 @@ msgstr "Nepodarilo sa uložiť stav schválenia rozšírenia „%s“."
 #: src/orca/messages.py:376
 #, python-format
 msgid "Warning: %s is currently disabled and will not load until enabled."
-msgstr ""
-"Upozornenie: %s je momentálne zakázané a nenačíta sa, kým nebude povolené."
+msgstr "Upozornenie: %s je momentálne zakázané a nenačíta sa, kým nebude povolené."
 
 #. Translators: This is the description of command line option '-s, --setup'
 #. that will place the user in Orca's GUI preferences window.
@@ -10430,8 +10291,7 @@ msgstr "Zobraziť okno nastavení"
 #. from the command line and the help text is displayed.
 #: src/orca/messages.py:385
 msgid "Report bugs on https://gitlab.gnome.org/GNOME/orca/-/issues."
-msgstr ""
-"Chyby môžete hlásiť na stránke https://gitlab.gnome.org/GNOME/orca/-/issues."
+msgstr "Chyby môžete hlásiť na stránke https://gitlab.gnome.org/GNOME/orca/-/issues."
 
 #. Translators: Orca has a command to present the contents of the clipboard without
 #. the user having to switch to a clipboard manager. This message is spoken by Orca
@@ -10994,9 +10854,7 @@ msgstr "Zadaná skratka je už priradená %s"
 #. one which leaves sleep mode, must work while the Orca modifier is not available.
 #: src/orca/messages.py:881
 msgid "This command cannot be bound to a key using the Orca modifier"
-msgstr ""
-"Tomuto príkazu nemožno priradiť klávesovú skratku s modifikačným klávesom "
-"čítačky Orca"
+msgstr "Tomuto príkazu nemožno priradiť klávesovú skratku s modifikačným klávesom čítačky Orca"
 
 #. Translators: This is a spoken and/or brailled message letting the user know
 #. that Orca has recorded a new key combination (e.g. Alt+Ctrl+g) as a result of
@@ -11282,15 +11140,8 @@ msgstr "Režim učenia. Stlačte kláves escape na ukončenie."
 #. have a handler. This message is what is spoken to the user when entering Learn
 #. Mode.
 #: src/orca/messages.py:1142
-msgid ""
-"Entering learn mode.  Press any key to hear its function.  To view the "
-"screen reader's documentation, press F1. To get a list of the screen "
-"reader's shortcuts, press F2. To exit learn mode, press the escape key."
-msgstr ""
-"Vstup do režimu učenia.  Po stlačení ktoréhokoľvek klávesu bude oznámená "
-"jeho funkcia.  Pomocník čítačky obrazovky zobrazíte stlačením F1. Stlačením "
-"klávesu F2 získate zoznam predvolených klávesových skratiek čítačky "
-"obrazovky. Režim učenia ukončíte stlačením klávesu Escape."
+msgid "Entering learn mode.  Press any key to hear its function.  To view the screen reader's documentation, press F1. To get a list of the screen reader's shortcuts, press F2. To exit learn mode, press the escape key."
+msgstr "Vstup do režimu učenia.  Po stlačení ktoréhokoľvek klávesu bude oznámená jeho funkcia.  Pomocník čítačky obrazovky zobrazíte stlačením F1. Stlačením klávesu F2 získate zoznam predvolených klávesových skratiek čítačky obrazovky. Režim učenia ukončíte stlačením klávesu Escape."
 
 #. Translators: This message is presented when a user is navigating within
 #. an article and then navigates out of it.
@@ -14574,18 +14425,8 @@ msgstr "gramatika"
 #. "Additions in German, Danish and Norwegian" and "Variants".
 #.
 #: src/orca/phonnames.py:47
-msgid ""
-"a : alpha, b : bravo, c : charlie, d : delta, e : echo, f : foxtrot, g : "
-"golf, h : hotel, i : india, j : juliet, k : kilo, l : lima, m : mike, n : "
-"november, o : oscar, p : papa, q : quebec, r : romeo, s : sierra, t : tango, "
-"u : uniform, v : victor, w : whiskey, x : xray, y : yankee, z : zulu"
-msgstr ""
-"a : adam, b : božena, c : cyril, č : čadca, d : dávid, ď : ďumbier, e : "
-"emil, f : františek, g : gustáv, h : helena, i : ivan, j : jozef, k : karol, "
-"l : ladislav, ľ : ľubochňa, m : mária, n : norbert, ň : nitra, o : oto, p : "
-"peter, q : quido, r : rudolf, ř : řehoř, s : svätopluk, š : šimon, t : "
-"tomáš, ť : teplá, u : urban, v : václav, w : dvojitéVé, x : xaver, y : "
-"ypsilon, z : zuzana, ž : žofia"
+msgid "a : alpha, b : bravo, c : charlie, d : delta, e : echo, f : foxtrot, g : golf, h : hotel, i : india, j : juliet, k : kilo, l : lima, m : mike, n : november, o : oscar, p : papa, q : quebec, r : romeo, s : sierra, t : tango, u : uniform, v : victor, w : whiskey, x : xray, y : yankee, z : zulu"
+msgstr "a : adam, b : božena, c : cyril, č : čadca, d : dávid, ď : ďumbier, e : emil, f : františek, g : gustáv, h : helena, i : ivan, j : jozef, k : karol, l : ladislav, ľ : ľubochňa, m : mária, n : norbert, ň : nitra, o : oto, p : peter, q : quido, r : rudolf, ř : řehoř, s : svätopluk, š : šimon, t : tomáš, ť : teplá, u : urban, v : václav, w : dvojitéVé, x : xaver, y : ypsilon, z : zuzana, ž : žofia"
 
 #. Translators: this attribute specifies the background color of the text.
 #. The value is an RGB value of the format "u,u,u".
@@ -15345,65 +15186,3 @@ msgstr "plné"
 msgctxt "textattr"
 msgid "spelling"
 msgstr "pravopis"
-
-#~ msgctxt "live region"
-#~ msgid "Top"
-#~ msgstr "Začiatok"
-
-#~ msgctxt "live region"
-#~ msgid "Bottom"
-#~ msgstr "Koniec"
-
-#~ msgctxt "notification"
-#~ msgid "Bottom"
-#~ msgstr "Spodok"
-
-#~ msgctxt "notification"
-#~ msgid "Top"
-#~ msgstr "Vrch"
-
-#~ msgctxt "status bar"
-#~ msgid "Not found"
-#~ msgstr "Nenájdený"
-
-#~ msgctxt "structural navigation"
-#~ msgid "Not found"
-#~ msgstr "Nenájdené"
-
-#~ msgid "Turn contracted braille on and off"
-#~ msgstr "Prepnúť skratkopis brailového písma"
-
-#, python-format
-#~ msgid ""
-#~ "Profile %s already exists.\n"
-#~ "Continue updating the existing profile with these new changes?"
-#~ msgstr ""
-#~ "Profil s názvom %s už existuje.\n"
-#~ "Aktualizovať tento existujúci profil s novými nastaveniami?"
-
-#~ msgid "Save Profile As"
-#~ msgstr "Uložiť profil ako"
-
-# GtkCheckButton
-#~ msgid "Contracted Braille"
-#~ msgstr "Skratkové Braillovo písmo"
-
-#, python-format
-#~ msgid "math table with %d row"
-#~ msgid_plural "math table with %d rows"
-#~ msgstr[0] "matematická tabuľka má %d riadkov"
-#~ msgstr[1] "matematická tabuľka má %d riadok"
-#~ msgstr[2] "matematická tabuľka má %d riadky"
-
-#, python-format
-#~ msgid "nested math table with %d row"
-#~ msgid_plural "nested math table with %d rows"
-#~ msgstr[0] "vnorená matematická tabuľka má %d riadkov"
-#~ msgstr[1] "vnorená matematická tabuľka má %d riadok"
-#~ msgstr[2] "vnorená matematická tabuľka má %d riadky"
-
-#~ msgid "toggle"
-#~ msgstr "prepnúť"
-
-#~ msgid "has long description"
-#~ msgstr "obsahuje dlhý popis"
