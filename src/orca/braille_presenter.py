@@ -276,22 +276,22 @@ class BraillePresenter(Extension):
 
         if event is None:
             return True
-        caret_context = braille.get_caret_context(event)
-        if caret_context.offset < 0:
+        routing_position = braille.get_routing_position(event)
+        if routing_position.offset < 0:
             return True
 
         presentation_manager.get_manager().interrupt_presentation()
         if script is not None:
             script.utilities.set_caret_offset(
-                caret_context.accessible,
-                caret_context.offset,
+                routing_position.accessible,
+                routing_position.offset,
                 reason=CaretSetReason.BRAILLE_CUT,
             )
         else:
-            AXUtilities.clear_all_selected_text(caret_context.accessible)
+            AXUtilities.clear_all_selected_text(routing_position.accessible)
             AXUtilities.set_caret_offset_with_reason(
-                caret_context.accessible,
-                caret_context.offset,
+                routing_position.accessible,
+                routing_position.offset,
                 CaretSetReason.BRAILLE_CUT,
             )
         return True
@@ -305,30 +305,30 @@ class BraillePresenter(Extension):
 
         if event is None:
             return True
-        caret_context = braille.get_caret_context(event)
-        if caret_context.offset < 0:
+        routing_position = braille.get_routing_position(event)
+        if routing_position.offset < 0:
             return True
 
         presentation_manager.get_manager().interrupt_presentation()
-        ranges = AXText.get_selected_ranges(caret_context.accessible)
+        ranges = AXText.get_selected_ranges(routing_position.accessible)
         if ranges:
             start_offset, end_offset = ranges[0][0], ranges[-1][1]
         else:
-            caret_offset = AXText.get_caret_offset(caret_context.accessible)
-            if caret_offset < 0 or caret_offset == caret_context.offset:
+            caret_offset = AXText.get_caret_offset(routing_position.accessible)
+            if caret_offset < 0 or caret_offset == routing_position.offset:
                 return True
-            start_offset = min(caret_context.offset, caret_offset)
-            end_offset = max(caret_context.offset, caret_offset)
+            start_offset = min(routing_position.offset, caret_offset)
+            end_offset = max(routing_position.offset, caret_offset)
 
-        if not AXUtilities.set_selected_text(caret_context.accessible, start_offset, end_offset):
+        if not AXUtilities.set_selected_text(routing_position.accessible, start_offset, end_offset):
             return True
 
-        text = AXUtilities.get_selected_text(caret_context.accessible)[0]
+        text = AXUtilities.get_selected_text(routing_position.accessible)[0]
         if text:
             clipboard_manager.get_manager().set_text(text)
-        if not braille.try_reposition_cursor(caret_context.accessible, selection_changed=True):
+        if not braille.try_reposition_cursor(routing_position.accessible, selection_changed=True):
             if script is not None:
-                script.update_braille(caret_context.accessible)
+                script.update_braille(routing_position.accessible)
         return True
 
     @dbus_service.command

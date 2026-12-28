@@ -162,23 +162,6 @@ class TestBrailleLineRanges:
         assert braille_region is region
         assert offset_in_region == 1
 
-    def test_get_caret_context_non_text(self, test_context: OrcaTestContext) -> None:
-        """Return no caret context for non-text regions."""
-
-        self._setup_dependencies(test_context)
-        from orca import braille
-
-        braille._clear()
-        region = braille.Region("abc", 0)
-        braille._set_lines([braille.Line(region)])
-
-        event = test_context.Mock()
-        event.event = {"argument": 0}
-        context = braille.get_caret_context(event)
-        obj, offset = context
-        assert obj is None
-        assert offset == -1
-
     def test_focus_invalidation_updates_focus_offset(self, test_context: OrcaTestContext) -> None:
         """Ensure cache invalidation updates focus offsets when focus changes."""
 

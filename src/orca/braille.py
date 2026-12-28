@@ -285,22 +285,11 @@ class _RegionAtCell:
 
 
 @dataclass(frozen=True)
-class _CaretContext:
+class _RoutingPosition:
     """Accessible and caret offset resolved from a braille routing event."""
 
     accessible: Atspi.Accessible | None
     offset: int
-
-    def __iter__(self) -> Iterator[Atspi.Accessible | int | None]:
-        yield self.accessible
-        yield self.offset
-
-    def __getitem__(self, index: int) -> Atspi.Accessible | int | None:
-        if index == 0:
-            return self.accessible
-        if index == 1:
-            return self.offset
-        raise IndexError(index)
 
 
 @dataclass(frozen=True)
@@ -1987,7 +1976,7 @@ def get_region_at_cell(cell: int) -> _RegionAtCell:
     return _RegionAtCell(None, -1)
 
 
-def get_caret_context(event: BrailleEvent) -> _CaretContext:
+def get_routing_position(event: BrailleEvent) -> _RoutingPosition:
     """Return accessible and caret offset for a routing key event."""
 
     offset = event.event["argument"]
@@ -1999,7 +1988,7 @@ def get_caret_context(event: BrailleEvent) -> _CaretContext:
         accessible = None
         caret_offset = -1
 
-    return _CaretContext(accessible, caret_offset)
+    return _RoutingPosition(accessible, caret_offset)
 
 
 def _clear() -> None:

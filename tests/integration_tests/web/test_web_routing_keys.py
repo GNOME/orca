@@ -140,3 +140,17 @@ def test_routing_key_in_entry_when_native_navigation_does_not_trigger_focus_mode
     assert _press_routing_key(session, 9) == ([], _line(9, _ENTRY_LINE))
     assert not session.orca.get("DocumentPresenter", "InFocusMode")
     assert _type(session, "x") == (["x", "No more check boxes."], _line(0, "No more check boxes."))
+
+
+@pytest.mark.native_app
+def test_selection_keys_on_button(web_routing_keys: BrowserSession) -> None:
+    """Braille selection keys on a button leave the reading position unchanged."""
+
+    session = web_routing_keys
+    _move_down(session, 2)
+    for command in ("CUTBEGIN", "CUTLINE"):
+        session.orca.press_braille_key(command, 7)
+        assert helpers.capture(session) == ([], [])
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    assert helpers.capture(session) == (["h"], [_line(2, "Then Save button your work.")])
