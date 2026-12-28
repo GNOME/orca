@@ -684,40 +684,40 @@ class TestFocusManager:
         document = test_context.Mock(spec=Atspi.Accessible)
         first = test_context.Mock(spec=Atspi.Accessible)
         second = test_context.Mock(spec=Atspi.Accessible)
-        reader.utilities.get_caret_root_key.side_effect = hash
+        reader.utilities.get_reading_position_key.side_effect = hash
         reader.utilities.is_document.return_value = True
-        manager.set_caret_position(reader, first, 42, root=document, update_cursor_history=True)
+        manager.set_reading_position(reader, first, 42, root=document, update_cursor_history=True)
         manager.set_last_cursor_position(second, 123, root=second)
-        manager.set_caret_position(editor, second, 123)
+        manager.set_reading_position(editor, second, 123)
 
-        assert manager.get_caret_position(reader, document) == (document, first, 42)
-        assert manager.get_caret_position(reader, second) is None
-        assert manager.get_caret_position(editor) == (None, second, 123)
+        assert manager.get_reading_position(reader, document) == (document, first, 42)
+        assert manager.get_reading_position(reader, second) is None
+        assert manager.get_reading_position(editor) == (None, second, 123)
         assert manager.get_last_cursor_position() == (second, 123)
         assert manager.get_penultimate_cursor_position() == (first, 42)
-        manager.clear_caret_positions(editor.app)
-        assert manager.get_caret_position(editor) is None
-        assert manager.get_caret_position(reader, document) == (document, first, 42)
+        manager.clear_reading_positions(editor.app)
+        assert manager.get_reading_position(editor) is None
+        assert manager.get_reading_position(reader, document) == (document, first, 42)
 
-        manager.set_caret_position(reader, second, 8, root=second)
-        manager.set_caret_position(reader, second, 9)
+        manager.set_reading_position(reader, second, 8, root=second)
+        manager.set_reading_position(reader, second, 9)
         reader.utilities.is_top_level_document.return_value = True
-        assert manager.resolve_caret_position(reader, second) == (second, second, 9)
-        assert manager.get_caret_position(reader, second, prior=True) == (second, second, 8)
-        assert manager.get_caret_position(reader, document) == (document, first, 42)
+        assert manager.resolve_reading_position(reader, second) == (second, second, 9)
+        assert manager.get_reading_position(reader, second, prior=True) == (second, second, 8)
+        assert manager.get_reading_position(reader, document) == (document, first, 42)
         reader.utilities.get_document_for_object.return_value = document
-        manager.set_caret_position(reader, first, 43)
-        assert manager.get_caret_position(reader, document) == (document, first, 43)
-        manager.set_caret_position(reader, second, 10, root=second)
+        manager.set_reading_position(reader, first, 43)
+        assert manager.get_reading_position(reader, document) == (document, first, 43)
+        manager.set_reading_position(reader, second, 10, root=second)
         manager.set_locus_of_focus(None, first, notify_script=False)
-        assert manager.get_caret_position_for_focus(reader) == (document, first, 43)
+        assert manager.get_reading_position_for_focus(reader) == (document, first, 43)
         test_context.patch_object(AXObject, "is_valid", side_effect=lambda obj: obj != first)
-        manager.prune_caret_positions(reader, clear_prior=True, preserve_key=hash(document))
-        assert manager.get_caret_position(reader, document) == (document, first, 43)
-        assert manager.get_caret_position(reader, document, prior=True) is None
-        manager.clear_caret_position(reader, document)
-        assert manager.get_caret_position(reader, document) is None
-        assert manager.get_caret_position(reader, second) == (second, second, 10)
+        manager.prune_reading_positions(reader, clear_prior=True, preserve_key=hash(document))
+        assert manager.get_reading_position(reader, document) == (document, first, 43)
+        assert manager.get_reading_position(reader, document, prior=True) is None
+        manager.clear_reading_position(reader, document)
+        assert manager.get_reading_position(reader, document) is None
+        assert manager.get_reading_position(reader, second) == (second, second, 10)
 
     def test_reset_active_mode_with_focus(self, test_context: OrcaTestContext) -> None:
         """Test reset_active_mode sets FOCUS_TRACKING and emits signal when focus exists."""

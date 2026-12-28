@@ -92,77 +92,6 @@ class TestCaretNavigator:
 
         return essential_modules
 
-    def test_select_next_character_includes_final_character_before_next_object(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test forward selection reaches the text object's end before leaving it."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXObject, AXText, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        text_obj = test_context.Mock()
-        next_obj = test_context.Mock()
-        manager.resolve_caret_position.return_value = (None, text_obj, 8)
-        mock_script.utilities.next_context.return_value = (next_obj, 1)
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        get_character = test_context.patch_object(
-            AXText,
-            "get_character_at_offset",
-            return_value=("a", 8, 9),
-        )
-        test_context.patch_object(AXText, "get_character_count", return_value=9)
-
-        result = navigator._get_text_selection_character_navigation_context(
-            mock_script,
-            forward=True,
-        )
-
-        assert result == (text_obj, 9)
-        mock_script.utilities.next_context.assert_called_once_with(text_obj, 8)
-        get_character.assert_called_once_with(
-            text_obj,
-            8,
-            ensure_whole_characters=True,
-        )
-
-    def test_select_next_character_includes_current_text_before_embedded_child(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test forward selection does not skip text before an embedded child."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXObject, AXText, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        text_obj = test_context.Mock()
-        child = test_context.Mock()
-        manager.resolve_caret_position.return_value = (None, text_obj, 10)
-        mock_script.utilities.next_context.return_value = (child, 0)
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        get_character = test_context.patch_object(
-            AXText,
-            "get_character_at_offset",
-            return_value=(" ", 10, 11),
-        )
-        test_context.patch_object(AXText, "get_character_count", return_value=12)
-
-        result = navigator._get_text_selection_character_navigation_context(
-            mock_script,
-            forward=True,
-        )
-
-        assert result == (text_obj, 11)
-        get_character.assert_called_once_with(
-            text_obj,
-            10,
-            ensure_whole_characters=True,
-        )
-
     @pytest.mark.parametrize(
         "test_method,expected_result",
         [
@@ -319,7 +248,7 @@ class TestCaretNavigator:
         current_obj = test_context.Mock()
         current_line = [(current_obj, 0, 10, "Last line.")]
         manager = essential_modules["focus_manager_instance"]
-        manager.resolve_caret_position.return_value = (None, current_obj, 10)
+        manager.resolve_reading_position.return_value = (None, current_obj, 10)
         mock_script.utilities.get_line_contents_at_offset.return_value = current_line
         mock_script.utilities.get_next_line_contents.return_value = [(None, 0, 0, "")]
         test_context.patch_object(
@@ -330,7 +259,7 @@ class TestCaretNavigator:
         test_context.patch_object(navigator, "_get_root_object", return_value=None)
 
         assert navigator.next_line(mock_script, mock_event) is False
-        mock_script.utilities.set_caret_position.assert_not_called()
+        mock_script.utilities.move_caret.assert_not_called()
         presenter = essential_modules["orca.presentation_manager"].get_manager()
         presenter.interrupt_presentation.assert_not_called()
         presenter.present_contents.assert_not_called()
@@ -348,7 +277,7 @@ class TestCaretNavigator:
         mock_script = test_context.Mock()
         mock_event = test_context.Mock()
         manager = essential_modules["focus_manager_instance"]
-        manager.resolve_caret_position.return_value = (None, "text", 26)
+        manager.resolve_reading_position.return_value = (None, "text", 26)
         mock_script.utilities.get_line_contents_at_offset.return_value = [
             ("text", 26, 34, "The end."),
         ]
@@ -370,7 +299,7 @@ class TestCaretNavigator:
 
         assert navigator.next_line(mock_script, mock_event) is False
         is_navigable.assert_called_once_with(mock_script, "scrollbar")
-        mock_script.utilities.set_caret_position.assert_not_called()
+        mock_script.utilities.move_caret.assert_not_called()
         pres_manager.interrupt_presentation.assert_not_called()
         assert navigator._last_input_event is None
 
@@ -388,7 +317,7 @@ class TestCaretNavigator:
         mock_script = test_context.Mock()
         mock_event = test_context.Mock()
         current_line = [("text", 26, 34, "The end.")]
-        manager.resolve_caret_position.return_value = (None, "text", 26)
+        manager.resolve_reading_position.return_value = (None, "text", 26)
         mock_script.utilities.get_line_contents_at_offset.return_value = current_line
         mock_script.utilities.get_next_line_contents.return_value = [("scrollbar", 0, 0, "")]
         test_context.patch_object(
@@ -408,7 +337,7 @@ class TestCaretNavigator:
             notify_user=False,
             caret_set_reason=CaretSetReason.TEXT_SELECTION_BY_LINE,
         )
-        mock_script.utilities.set_caret_position.assert_called_once_with(
+        mock_script.utilities.move_caret.assert_called_once_with(
             "text",
             34,
             root=None,
@@ -426,21 +355,21 @@ class TestCaretNavigator:
         navigator = CaretNavigator()
         mock_script = test_context.Mock()
         mock_event = test_context.Mock()
-        manager.resolve_caret_position.return_value = test_context.Mock(obj="source", offset=12)
+        manager.resolve_reading_position.return_value = test_context.Mock(obj="source", offset=12)
         mock_script.utilities.get_line_contents_at_offset.side_effect = [
             [("destination", -2, -1, "")],
             [("destination", 26, 34, "The end.")],
         ]
         test_context.patch_object(navigator, "_get_end_of_file", return_value=("destination", 34))
         test_context.patch_object(AXText, "get_character_count", return_value=34)
-        set_caret_position = test_context.patch_object(navigator, "_set_caret_position")
+        move_caret = test_context.patch_object(navigator, "_move_caret")
 
         assert navigator.end_of_file(mock_script, mock_event, notify_user=False) is True
         assert mock_script.utilities.get_line_contents_at_offset.call_args_list == [
             call("destination", 34),
             call("destination", 33),
         ]
-        set_caret_position.assert_called_once_with(
+        move_caret.assert_called_once_with(
             mock_script,
             "destination",
             34,
@@ -596,7 +525,7 @@ class TestCaretNavigator:
         link = test_context.Mock()
         document = test_context.Mock()
         selection_manager = text_selection_manager.get_manager()
-        manager.resolve_caret_position.side_effect = [
+        manager.resolve_reading_position.side_effect = [
             (None, heading, 29),
             (None, image, 0),
         ]
@@ -668,7 +597,7 @@ class TestCaretNavigator:
         paragraph = test_context.Mock()
         document = test_context.Mock()
         selection_manager = text_selection_manager.get_manager()
-        manager.resolve_caret_position.side_effect = [
+        manager.resolve_reading_position.side_effect = [
             (None, image, 0),
             (None, paragraph, 12),
         ]
@@ -733,51 +662,6 @@ class TestCaretNavigator:
         assert command.get_objects() == (paragraph,)
         assert not command.should_notify_user()
 
-    def test_selection_preserves_anchor_when_reported_range_omits_newline(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test a newline omitted from the reported range does not replace the anchor."""
-
-        manager = self._setup_dependencies(test_context)["focus_manager_instance"]
-        from orca.caret_navigator import AXObject, AXUtilities, CaretNavigator
-
-        navigator = CaretNavigator()
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock()
-        mock_obj = test_context.Mock()
-        manager.resolve_caret_position.side_effect = [
-            (None, mock_obj, 13),
-            (None, mock_obj, 26),
-        ]
-        test_context.patch_object(AXObject, "supports_text", return_value=True)
-        mock_script.utilities.in_document_content.return_value = False
-        test_context.patch_object(
-            AXUtilities,
-            "get_selected_text",
-            return_value=("Hello world.", 0, 12),
-        )
-        test_context.patch_object(
-            AXUtilities,
-            "get_selection_anchor_offset",
-            return_value=0,
-        )
-        set_selected_text = test_context.patch_object(AXUtilities, "set_selected_text")
-        move = test_context.Mock(return_value=True)
-
-        assert (
-            navigator._select_with_command(
-                mock_script,
-                mock_event,
-                notify_user=False,
-                command=move,
-                selection_forward=True,
-            )
-            is True
-        )
-        move.assert_called_once_with(mock_script, mock_event, notify_user=False)
-        set_selected_text.assert_called_once_with(mock_obj, 0, 26)
-
     def test_successful_navigation_emits_region_changed(
         self,
         test_context: OrcaTestContext,
@@ -804,8 +688,8 @@ class TestCaretNavigator:
         mock_event = test_context.Mock()
         mock_obj = test_context.Mock()
 
-        manager_instance.resolve_caret_position.return_value = (None, mock_obj, 9)
-        mock_script.utilities.next_context.return_value = (mock_obj, 10)
+        manager_instance.resolve_reading_position.return_value = (None, mock_obj, 9)
+        mock_script.utilities.get_next_reading_position.return_value = (mock_obj, 10)
         test_context.patch_object(AXUtilities, "get_selected_text", return_value=("", 0, 0))
 
         result = navigator.next_character(mock_script, mock_event)

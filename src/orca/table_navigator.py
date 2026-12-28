@@ -669,7 +669,7 @@ class TableNavigator(Extension):
         focus_mgr.emit_region_changed(obj, mode=ActivePresentationMode.TABLE_NAVIGATOR)
 
         if AXObject.supports_text(obj) and not AXUtilities.is_gui_cell(cell):
-            script.utilities.set_caret_position(obj, 0, reason=CaretSetReason.TABLE_NAVIGATION)
+            script.utilities.move_caret(obj, 0, reason=CaretSetReason.TABLE_NAVIGATION)
 
         if not notify_user:
             msg = "TABLE NAVIGATOR: _present_cell called with notify_user=False"

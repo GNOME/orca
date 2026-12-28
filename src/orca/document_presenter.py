@@ -350,7 +350,7 @@ class DocumentPresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        obj = focus_manager.get_manager().resolve_caret_position(script, document).obj
+        obj = focus_manager.get_manager().resolve_reading_position(script, document).obj
 
         if in_focus_mode and not use_focus_mode:
             parent = AXObject.get_parent(obj)
@@ -362,7 +362,7 @@ class DocumentPresenter(Extension):
             if target is not None:
                 root = document or script.utilities.get_top_level_document_for_object(obj)
                 if root is not None:
-                    focus_manager.get_manager().set_caret_position(script, target, -1, root=root)
+                    focus_manager.get_manager().set_reading_position(script, target, -1, root=root)
 
         if not in_focus_mode and use_focus_mode:
             if (
@@ -609,7 +609,7 @@ class DocumentPresenter(Extension):
             return True
 
         use_focus = not self.in_focus_mode(script.app)
-        obj = focus_manager.get_manager().resolve_caret_position(script, document).obj
+        obj = focus_manager.get_manager().resolve_reading_position(script, document).obj
         if event is not None and use_focus:
             AXObject.grab_focus(obj)
 
@@ -1099,8 +1099,8 @@ class DocumentPresenter(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         offset = max(offset, start)
-        prior_position = focus_manager.get_manager().resolve_caret_position(script, document)
-        focus_manager.get_manager().set_caret_position(script, obj, offset, root=document)
+        prior_position = focus_manager.get_manager().resolve_reading_position(script, document)
+        focus_manager.get_manager().set_reading_position(script, obj, offset, root=document)
 
         end = AXUtilities.get_selection_end_offset(obj)
         if end - start < self.get_find_results_minimum_length():

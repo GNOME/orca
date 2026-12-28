@@ -235,7 +235,7 @@ class BrailleGenerator(_Base):
         result = []
         last_region = None
         focused_region = None
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
         original_context = self._context
         for i, content in enumerate(contents):
             acc, start, end, string = content

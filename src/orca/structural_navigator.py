@@ -772,7 +772,7 @@ class StructuralNavigator(Extension):
         manager.emit_region_changed(obj, offset, mode=ActivePresentationMode.STRUCTURAL_NAVIGATOR)
         contents = script.utilities.get_line_contents_at_offset(obj, offset or 0)
         if contents and contents[0] and AXObject.supports_text(contents[0][0]):
-            script.utilities.set_caret_position(
+            script.utilities.move_caret(
                 contents[0][0], contents[0][1], reason=CaretSetReason.STRUCTURAL_NAVIGATION
             )
         if not notify_user:
@@ -824,7 +824,7 @@ class StructuralNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             manager.set_locus_of_focus(None, obj, notify_script=False)
             if AXObject.supports_text(obj):
-                script.utilities.set_caret_position(
+                script.utilities.move_caret(
                     obj, offset, reason=CaretSetReason.STRUCTURAL_NAVIGATION
                 )
             return
@@ -861,7 +861,7 @@ class StructuralNavigator(Extension):
                 presentation_manager.get_manager().present_message(dialog_title)
             return
 
-        current_object = focus_manager.get_manager().resolve_caret_position(script).obj
+        current_object = focus_manager.get_manager().resolve_reading_position(script).obj
         index = 0
         for i, row in enumerate(rows):
             if row[0] == current_object:
@@ -2541,7 +2541,7 @@ class StructuralNavigator(Extension):
                 presentation_manager.get_manager().present_message(messages.CONTAINER_NOT_IN_A)
             return
 
-        obj, offset = script.utilities.next_context(container, -1)
+        obj, offset = script.utilities.get_next_reading_position(container, -1)
         self._present_line(script, obj, offset, notify_user=notify_user)
 
     @dbus_service.command
@@ -2557,8 +2557,8 @@ class StructuralNavigator(Extension):
 
         # Unlike going to the start of the container, when we move to the next edge
         # we pass beyond it on purpose. This makes us consistent with NVDA.
-        obj, offset = script.utilities.last_context(container)
-        next_object, next_offset = script.utilities.next_context(obj, offset)
+        obj, offset = script.utilities.get_last_reading_position(container)
+        next_object, next_offset = script.utilities.get_next_reading_position(obj, offset)
         if next_object is None:
             next_object, next_offset = obj, offset
 

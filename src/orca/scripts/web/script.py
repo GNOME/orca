@@ -108,7 +108,7 @@ class Script(default.Script):
         self._default_caret_navigation_enabled: bool = True
 
         self._loading_content = False
-        self._last_mouse_button_context = None, -1
+        self._last_mouse_button_position = None, -1
 
     def deactivate(self) -> None:
         """Called when this script is deactivated."""
@@ -116,7 +116,7 @@ class Script(default.Script):
         self._cancel_selection_braille_update()
         self._loading_content = False
         document_presenter.get_presenter().reset_find_announcement_state()
-        self._last_mouse_button_context = None, -1
+        self._last_mouse_button_position = None, -1
         self.utilities.clear_cached_objects()
         super().deactivate()
 
@@ -282,7 +282,7 @@ class Script(default.Script):
 
         if AXUtilities.is_status_bar(obj) or AXUtilities.is_alert(obj):
             if not is_where_am_i and not document_presenter.get_presenter().in_focus_mode(self.app):
-                self.utilities.set_caret_position(obj, 0, reason=CaretSetReason.OBJECT_PRESENTATION)
+                self.utilities.move_caret(obj, 0, reason=CaretSetReason.OBJECT_PRESENTATION)
             super().present_object(
                 obj,
                 offset=offset,
@@ -307,7 +307,7 @@ class Script(default.Script):
 
         if prior_obj is None and prior_reason:
             document = self.utilities.active_document()
-            position = focus_manager.get_manager().get_caret_position(self, document, prior=True)
+            position = focus_manager.get_manager().get_reading_position(self, document, prior=True)
             prior_obj = position.obj if position else None
             tokens = [
                 "WEB: Using prior position for presentation:",
@@ -319,12 +319,14 @@ class Script(default.Script):
             ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if prior_obj is None:
-                _root, prior_obj, prior_offset = focus_manager.get_manager().resolve_caret_position(
-                    self,
-                    document,
-                    search_if_needed=False,
+                _root, prior_obj, prior_offset = (
+                    focus_manager.get_manager().resolve_reading_position(
+                        self,
+                        document,
+                        search_if_needed=False,
+                    )
                 )
-                tokens = ["WEB: Using:", prior_obj, prior_offset, "as prior context."]
+                tokens = ["WEB: Using:", prior_obj, prior_offset, "as the prior reading position."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         document = self.utilities.get_document_for_object(obj)
@@ -337,7 +339,7 @@ class Script(default.Script):
         # Editors like VSCode use the entry role for the code editor.
         if AXUtilities.is_entry(obj):
             if not is_where_am_i and not document_presenter.get_presenter().in_focus_mode(self.app):
-                self.utilities.set_caret_position(obj, 0, reason=CaretSetReason.OBJECT_PRESENTATION)
+                self.utilities.move_caret(obj, 0, reason=CaretSetReason.OBJECT_PRESENTATION)
             super().present_object(
                 obj,
                 offset=offset,
@@ -364,7 +366,7 @@ class Script(default.Script):
             and contents[0]
             and not document_presenter.get_presenter().in_focus_mode(self.app)
         ):
-            self.utilities.set_caret_position(
+            self.utilities.move_caret(
                 contents[0][0], contents[0][1], reason=CaretSetReason.OBJECT_PRESENTATION
             )
             if text_selection_manager.get_manager().has_known_selection(contents[0][0]):
@@ -503,7 +505,9 @@ class Script(default.Script):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if offset is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self, document)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(
+                self, document
+            )
         if offset > 0 and is_content_editable and self.utilities.treat_as_text_object(obj):
             offset = min(offset, AXText.get_character_count(obj))
 
@@ -529,7 +533,7 @@ class Script(default.Script):
             return False
 
         obj, start, _end, _string = contents[0]
-        self.utilities.set_caret_position(obj, start, reason=CaretSetReason.BRAILLE_PANNING)
+        self.utilities.move_caret(obj, start, reason=CaretSetReason.BRAILLE_PANNING)
         self.update_braille(obj, offset=start)
         presenter = braille_presenter.get_presenter()
         if direction == BraillePanDirection.LEFT:
@@ -599,23 +603,23 @@ class Script(default.Script):
                 self.utilities.is_document(new_focus)
                 and old_focus == focus_manager.get_manager().get_active_window()
             ):
-                _root, context_obj, context_offset = (
-                    focus_manager.get_manager().resolve_caret_position(self, document)
+                _root, position_obj, position_offset = (
+                    focus_manager.get_manager().resolve_reading_position(self, document)
                 )
-                if context_obj and AXObject.is_valid(context_obj):
-                    new_focus, caret_offset = context_obj, context_offset
+                if position_obj and AXObject.is_valid(position_obj):
+                    new_focus, caret_offset = position_obj, position_offset
 
             if AXUtilities.is_unknown_or_redundant(new_focus):
                 msg = "WEB: Event source has bogus role. Likely browser bug."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                new_focus, _offset = self.utilities.first_context(new_focus, 0)
+                new_focus, _offset = self.utilities.get_first_reading_position(new_focus, 0)
 
             if self.utilities.treat_as_text_object(new_focus):
                 text_offset = AXText.get_caret_offset(new_focus)
                 if 0 <= text_offset <= AXText.get_character_count(new_focus):
                     caret_offset = text_offset
 
-            focus_manager.get_manager().set_caret_position(
+            focus_manager.get_manager().set_reading_position(
                 self, new_focus, caret_offset, root=document
             )
         self.update_braille(new_focus, offset=supplied_offset)
@@ -805,13 +809,13 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(
             self, active_document
         )
         if not AXObject.is_valid(obj):
             self.utilities.clear_content_cache()
             if active_document is not None:
-                focus_manager.get_manager().clear_caret_position(self, active_document)
+                focus_manager.get_manager().clear_reading_position(self, active_document)
 
         should_present = True
         mgr = speech_presenter.get_presenter()
@@ -880,7 +884,7 @@ class Script(default.Script):
             if summary:
                 presentation_manager.get_manager().present_message(summary)
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self)
         if not AXUtilities.is_busy(event.source):
             document_presenter.get_presenter().update_mode_if_needed(self, focus, obj)
 
@@ -902,13 +906,13 @@ class Script(default.Script):
             return True
 
         if offset > 0:
-            tokens = ["WEB: Setting locus of focus to context obj", obj, ". No SayAll"]
+            tokens = ["WEB: Setting locus of focus to", obj, ". No SayAll"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().set_locus_of_focus(event, obj)
             return True
 
         if not AXUtilities.is_focused(focus_manager.get_manager().get_locus_of_focus()):
-            tokens = ["WEB: Setting locus of focus to context obj", obj, "(no notification)"]
+            tokens = ["WEB: Setting locus of focus to", obj, "(no notification)"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().set_locus_of_focus(event, obj, notify_script=False)
 
@@ -991,10 +995,10 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(
             self, document, search_if_needed=False
         )
-        tokens = ["WEB: Context: ", obj, ", ", offset]
+        tokens = ["WEB: Reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         # TODO - JD: Make this a TextEventReason.
@@ -1026,16 +1030,16 @@ class Script(default.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-            if (source, event.detail1) == self._last_mouse_button_context:
-                msg = "WEB: Event is for last mouse button context."
+            if (source, event.detail1) == self._last_mouse_button_position:
+                msg = "WEB: Event is for the last mouse button position."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-            self._last_mouse_button_context = source, event.detail1
+            self._last_mouse_button_position = source, event.detail1
 
             msg = "WEB: Event handled: Last command was mouse button"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            focus_manager.get_manager().set_caret_position(
+            focus_manager.get_manager().set_reading_position(
                 self, source, event.detail1, root=document
             )
             notify = not AXUtilities.is_entry_descendant(obj, inclusive=True)
@@ -1069,7 +1073,7 @@ class Script(default.Script):
                 and (obj, offset) != (source, event.detail1)
                 and document_presenter.get_presenter().in_focus_mode(self.app)
             ):
-                focus_manager.get_manager().set_caret_position(
+                focus_manager.get_manager().set_reading_position(
                     self, source, event.detail1, root=document, update_cursor_history=True
                 )
             else:
@@ -1105,7 +1109,7 @@ class Script(default.Script):
         if in_focus_mode:
             obj, offset = source, event.detail1
         else:
-            obj, offset = self.utilities.first_context(source, event.detail1)
+            obj, offset = self.utilities.get_first_reading_position(source, event.detail1)
 
         if reason == TextEventReason.NAVIGATION_BY_PAGE:
             msg = "WEB: Caret moved due to scrolling."
@@ -1137,9 +1141,16 @@ class Script(default.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 handled = True
 
-        tokens = ["WEB: Setting context and focus to: ", obj, ", ", offset, ", notify:", notify]
+        tokens = [
+            "WEB: Setting reading position and focus to: ",
+            obj,
+            ", ",
+            offset,
+            ", notify:",
+            notify,
+        ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
+        focus_manager.get_manager().set_reading_position(self, obj, offset, root=document)
         focus_manager.get_manager().set_locus_of_focus(
             event, obj, notify_script=notify, force=force
         )
@@ -1223,7 +1234,7 @@ class Script(default.Script):
                 tokens = ["WEB: Setting locus of focus and reading position to", focused]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 focus_manager.get_manager().set_locus_of_focus(event, focused, notify_script=notify)
-                focus_manager.get_manager().set_caret_position(self, focused, 0, root=document)
+                focus_manager.get_manager().set_reading_position(self, focused, 0, root=document)
             return True
 
         return False
@@ -1466,19 +1477,23 @@ class Script(default.Script):
                 focus_manager.get_manager().set_locus_of_focus(event, source)
             return True
 
-        position = focus_manager.get_manager().resolve_caret_position(self, document)
+        position = focus_manager.get_manager().resolve_reading_position(self, document)
         _root, obj, offset = position
         tokens = ["WEB: Reading position is", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         valid = AXObject.is_valid(obj)
         if not valid or prev_document != document:
-            tokens = ["WEB: Clearing context - obj", obj, "is not valid or document changed"]
+            tokens = [
+                "WEB: Clearing reading position - object",
+                obj,
+                "is not valid or document changed",
+            ]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.utilities.clear_content_cache()
             # Presenting the replacement needs the reading position from before the focus change.
             if not last_was_navigation or AXUtilities.is_document(source):
-                focus_manager.get_manager().clear_caret_position(self, document)
+                focus_manager.get_manager().clear_reading_position(self, document)
 
             obj, offset = AXUtilities.find_reading_position(
                 source, self.utilities.get_caret_policy(), self.utilities.is_document
@@ -1498,10 +1513,10 @@ class Script(default.Script):
                 return True
 
             if obj:
-                tokens = ["WEB: Updating focus and context to", obj, ", ", offset]
+                tokens = ["WEB: Updating focus and reading position to", obj, ", ", offset]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 focus_manager.get_manager().set_locus_of_focus(event, obj)
-                focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
+                focus_manager.get_manager().set_reading_position(self, obj, offset, root=document)
             else:
                 msg = "WEB: Search for reading position failed"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -1517,7 +1532,7 @@ class Script(default.Script):
             return False
 
         if not obj:
-            msg = "WEB: Unable to get valid context object"
+            msg = "WEB: Unable to find a valid reading position"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
@@ -1525,15 +1540,15 @@ class Script(default.Script):
             msg = "WEB: Event handled: Focus changed due to scrolling"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             focus_manager.get_manager().set_locus_of_focus(event, obj)
-            focus_manager.get_manager().set_caret_position(self, obj, offset, root=document)
+            focus_manager.get_manager().set_reading_position(self, obj, offset, root=document)
             return True
 
         if AXUtilities.is_anchor(obj):
-            cause = "Context is anchor"
+            cause = "Reading position is on an anchor"
         elif not (self.utilities.is_link(obj) and not AXUtilities.is_focused(obj)):
-            cause = "Context is not a non-focused link"
+            cause = "Reading position is on a focused link or a non-link"
         elif self.utilities.is_child_of_current_fragment(obj):
-            cause = "Context is child of current fragment"
+            cause = "Reading position is in the current fragment"
         elif document == source and AXUtilities.get_document_uri_fragment(source):
             cause = "Document URI is fragment"
         else:
@@ -1662,10 +1677,10 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        obj = focus_manager.get_manager().resolve_caret_position(self).obj
+        obj = focus_manager.get_manager().resolve_reading_position(self).obj
         ancestor = AXUtilities.get_common_ancestor(obj, event.source)
         if ancestor and self.utilities.is_text_block_element(ancestor):
-            msg = "WEB: Ignoring: Common ancestor of context and event source is text block"
+            msg = "WEB: Ignoring: Reading position and event source share a text block"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
@@ -1744,7 +1759,7 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        obj = focus_manager.get_manager().resolve_caret_position(self).obj
+        obj = focus_manager.get_manager().resolve_reading_position(self).obj
         if (
             obj
             and obj != event.source
@@ -1760,12 +1775,12 @@ class Script(default.Script):
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
 
-            obj = focus_manager.get_manager().resolve_caret_position(self).obj
+            obj = focus_manager.get_manager().resolve_reading_position(self).obj
             if obj:
                 focus_manager.get_manager().set_locus_of_focus(event, obj, notify_script=False)
 
         if not AXObject.is_valid(obj):
-            msg = "WEB: Unable to get valid context object"
+            msg = "WEB: Unable to find a valid reading position"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         if not AXUtilities.is_editable(
@@ -1949,5 +1964,5 @@ class Script(default.Script):
 
         msg = "WEB: Clearing command state"
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        self._last_mouse_button_context = None, -1
+        self._last_mouse_button_position = None, -1
         return False

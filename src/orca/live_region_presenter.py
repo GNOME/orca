@@ -494,7 +494,7 @@ class LiveRegionPresenter(Extension):
             return False
 
         obj = self._last_presented_message.get_object()
-        script.utilities.set_caret_position(obj, 0, reason=CaretSetReason.LIVE_REGION_NAVIGATION)
+        script.utilities.move_caret(obj, 0, reason=CaretSetReason.LIVE_REGION_NAVIGATION)
         presentation_manager.get_manager().present_contents(
             script.utilities.get_object_contents_at_offset(obj, 0),
         )

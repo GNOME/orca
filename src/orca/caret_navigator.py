@@ -399,14 +399,14 @@ class CaretNavigator(Extension):
             string = messages.CARET_CONTROL_APP
             script.utilities.clear_content_cache()
             manager = focus_manager.get_manager()
-            if not script.utilities.should_clear_caret_position_by_document():
-                manager.clear_caret_position(script)
+            if not script.utilities.should_clear_reading_position_by_document():
+                manager.clear_reading_position(script)
                 # Reading with Orca's caret doesn't move the terminal's cursor.
                 focus = manager.get_locus_of_focus()
                 if AXUtilities.is_terminal(focus):
                     manager.set_last_cursor_position(focus, AXText.get_caret_offset(focus))
             elif (document := script.utilities.active_document()) is not None:
-                manager.clear_caret_position(script, document)
+                manager.clear_reading_position(script, document)
 
         if notify_user:
             presentation_manager.get_manager().present_message(string)
@@ -455,7 +455,9 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Extends a text selection by executing command."""
 
-        _root, caret_obj, caret_offset = focus_manager.get_manager().resolve_caret_position(script)
+        _root, caret_obj, caret_offset = focus_manager.get_manager().resolve_reading_position(
+            script
+        )
         obj, offset = AXUtilities.get_text_selection_endpoint_for_reading_position(
             caret_obj,
             caret_offset,
@@ -471,8 +473,8 @@ class CaretNavigator(Extension):
         if not command(script, event, notify_user=False):
             return False
 
-        _root, new_caret_obj, new_caret_offset = focus_manager.get_manager().resolve_caret_position(
-            script
+        _root, new_caret_obj, new_caret_offset = (
+            focus_manager.get_manager().resolve_reading_position(script)
         )
         new_obj, new_offset = AXUtilities.get_text_selection_endpoint_for_reading_position(
             new_caret_obj,
@@ -506,7 +508,7 @@ class CaretNavigator(Extension):
         root = script.utilities.active_document()
         if root is None:
             if obj is None:
-                obj = focus_manager.get_manager().resolve_caret_position(script).obj
+                obj = focus_manager.get_manager().resolve_reading_position(script).obj
             if AXObject.supports_text(obj):
                 root = obj
 
@@ -514,7 +516,7 @@ class CaretNavigator(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return root
 
-    def _set_caret_position(
+    def _move_caret(
         self,
         script: default.Script,
         obj: Atspi.Accessible,
@@ -538,7 +540,7 @@ class CaretNavigator(Extension):
                 obj,
             )
 
-        script.utilities.set_caret_position(
+        script.utilities.move_caret(
             obj,
             offset,
             root=root,
@@ -569,16 +571,16 @@ class CaretNavigator(Extension):
 
         return AXUtilities.is_ancestor(obj, root, inclusive=True)
 
-    def _line_contains_context(
+    def _line_contains_position(
         self,
         line: list[tuple[Atspi.Accessible, int, int, str]],
-        context: tuple[Atspi.Accessible, int],
+        position: tuple[Atspi.Accessible, int],
     ) -> bool:
-        """Returns True if line contains the (obj, offset) context."""
+        """Returns True if line contains the given position."""
 
         for entry in line:
             line_obj, start, end = entry[0], entry[1], entry[2]
-            if line_obj == context[0] and start <= context[1] <= end:
+            if line_obj == position[0] and start <= position[1] <= end:
                 return True
 
         return False
@@ -590,15 +592,17 @@ class CaretNavigator(Extension):
 
         frame = AXUtilities.get_embedded_document_frame_for_object(obj) if obj is not None else None
         root = frame if frame is not None else self._get_root_object(script, obj)
-        obj, offset = script.utilities.first_context(root, 0)
+        obj, offset = script.utilities.get_first_reading_position(root, 0)
         if obj is None:
             return None, -1
 
         while obj:
-            prev_obj, prev_offset = script.utilities.previous_context(obj, offset, restrict_to=root)
+            prev_obj, prev_offset = script.utilities.get_previous_reading_position(
+                obj, offset, restrict_to=root
+            )
             if prev_obj is None or (prev_obj, prev_offset) == (obj, offset):
                 break
-            # The web context walkers ignore restrict_to, so enforce the frame boundary here.
+            # Web navigation ignores restrict_to, so enforce the frame boundary here.
             if frame is not None and not AXUtilities.is_ancestor(prev_obj, frame, inclusive=True):
                 break
             obj, offset = prev_obj, prev_offset
@@ -640,7 +644,9 @@ class CaretNavigator(Extension):
 
         offset = max(0, AXText.get_character_count(obj) - 1)
         while obj:
-            next_obj, next_offset = script.utilities.next_context(obj, offset, restrict_to=root)
+            next_obj, next_offset = script.utilities.get_next_reading_position(
+                obj, offset, restrict_to=root
+            )
             if next_obj is None or (next_obj, next_offset) == (obj, offset):
                 break
             if not AXUtilities.is_ancestor(next_obj, root, inclusive=True):
@@ -671,17 +677,17 @@ class CaretNavigator(Extension):
             endpoint_is_start=not forward,
         )
 
-    def _get_text_selection_character_navigation_context(
+    def _get_character_selection_target(
         self,
         script: default.Script,
         *,
         forward: bool,
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the context for moving a text-selection endpoint by character."""
+        """Returns the position one character beyond the selection endpoint."""
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         if forward:
-            next_obj, next_offset = script.utilities.next_context(obj, offset)
+            next_obj, next_offset = script.utilities.get_next_reading_position(obj, offset)
             if next_obj == obj:
                 return next_obj, next_offset
 
@@ -719,7 +725,7 @@ class CaretNavigator(Extension):
                     debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                     return next_obj, end
             return next_obj, next_offset
-        return script.utilities.previous_context(obj, offset)
+        return script.utilities.get_previous_reading_position(obj, offset)
 
     def _move_text_selection_endpoint_by_character(
         self,
@@ -731,7 +737,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves the active text-selection endpoint one character."""
 
-        obj, offset = self._get_text_selection_character_navigation_context(script, forward=forward)
+        obj, offset = self._get_character_selection_target(script, forward=forward)
         if not self._is_navigable_object(script, obj):
             return False
 
@@ -743,7 +749,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             offset,
@@ -773,14 +779,14 @@ class CaretNavigator(Extension):
         """Moves to the next character."""
 
         selection_root = self._get_root_object(script)
-        context = self._get_selection_boundary(
+        position = self._get_selection_boundary(
             selection_root,
             forward=True,
         )
-        if context is None:
-            obj, offset = script.utilities.next_context()
+        if position is None:
+            obj, offset = script.utilities.get_next_reading_position()
         else:
-            obj, offset = context
+            obj, offset = position
         if not self._is_navigable_object(script, obj):
             return False
         if selection_root is None:
@@ -794,7 +800,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             offset,
@@ -825,14 +831,14 @@ class CaretNavigator(Extension):
         """Moves to the previous character."""
 
         selection_root = self._get_root_object(script)
-        context = self._get_selection_boundary(
+        position = self._get_selection_boundary(
             selection_root,
             forward=False,
         )
-        if context is None:
-            obj, offset = script.utilities.previous_context()
+        if position is None:
+            obj, offset = script.utilities.get_previous_reading_position()
         else:
-            obj, offset = context
+            obj, offset = position
         if not self._is_navigable_object(script, obj):
             return False
         if selection_root is None:
@@ -846,7 +852,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             offset,
@@ -902,11 +908,13 @@ class CaretNavigator(Extension):
                 forward=True,
             )
         if selection_boundary is not None:
-            obj, offset = script.utilities.next_context(
+            obj, offset = script.utilities.get_next_reading_position(
                 *selection_boundary, skip_space=True, include_current=True
             )
         else:
-            obj, offset = script.utilities.next_context(skip_space=True, include_current=True)
+            obj, offset = script.utilities.get_next_reading_position(
+                skip_space=True, include_current=True
+            )
         if obj is None:
             return False
 
@@ -934,7 +942,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             end,
@@ -991,9 +999,11 @@ class CaretNavigator(Extension):
                 forward=False,
             )
         if selection_boundary is not None:
-            obj, offset = script.utilities.previous_context(*selection_boundary, skip_space=True)
+            obj, offset = script.utilities.get_previous_reading_position(
+                *selection_boundary, skip_space=True
+            )
         else:
-            obj, offset = script.utilities.previous_context(skip_space=True)
+            obj, offset = script.utilities.get_previous_reading_position(skip_space=True)
         if obj is None:
             return False
 
@@ -1009,7 +1019,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             start,
@@ -1066,7 +1076,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         if obj is None:
             return False
 
@@ -1102,7 +1112,7 @@ class CaretNavigator(Extension):
                 if selection_boundary is not None
                 else line
             )
-            if self._line_contains_context(boundary_line, (last_obj, last_offset)):
+            if self._line_contains_position(boundary_line, (last_obj, last_offset)):
                 msg = "CARET NAVIGATOR: At end of document; cannot move to next line."
                 debug.print_message(debug.LEVEL_INFO, msg)
                 contents = boundary_line
@@ -1129,7 +1139,7 @@ class CaretNavigator(Extension):
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
 
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             offset,
@@ -1186,7 +1196,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         if obj is None:
             return False
 
@@ -1228,7 +1238,7 @@ class CaretNavigator(Extension):
                 if selection_boundary is not None
                 else line
             )
-            if self._line_contains_context(boundary_line, (first_obj, first_offset)):
+            if self._line_contains_position(boundary_line, (first_obj, first_offset)):
                 msg = "CARET NAVIGATOR: At start of document; cannot move to previous line."
                 debug.print_message(debug.LEVEL_INFO, msg)
                 contents = boundary_line
@@ -1242,7 +1252,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             start,
@@ -1291,7 +1301,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the start of the line."""
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         line = script.utilities.get_line_contents_at_offset(obj, offset)
         if not (line and line[0]):
             return False
@@ -1299,7 +1309,7 @@ class CaretNavigator(Extension):
         self._last_input_event = event
         obj, start, end, _string = line[0]
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             start,
@@ -1347,7 +1357,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the end of the line."""
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         line = script.utilities.get_line_contents_at_offset(obj, offset)
         if not (line and line[0]):
             return False
@@ -1358,7 +1368,7 @@ class CaretNavigator(Extension):
 
         self._last_input_event = event
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             end,
@@ -1406,7 +1416,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the start of the file."""
 
-        prior_obj = focus_manager.get_manager().resolve_caret_position(script).obj
+        prior_obj = focus_manager.get_manager().resolve_reading_position(script).obj
         obj, start = self._get_start_of_file(script, prior_obj)
         if obj is None:
             return False
@@ -1418,7 +1428,7 @@ class CaretNavigator(Extension):
         self._last_input_event = event
         obj, start, end, _string = contents[0]
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             start,
@@ -1468,7 +1478,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the end of the file."""
 
-        prior_obj = focus_manager.get_manager().resolve_caret_position(script).obj
+        prior_obj = focus_manager.get_manager().resolve_reading_position(script).obj
         target_obj, target_offset = self._get_end_of_file(script, prior_obj)
         if target_obj is None:
             return False
@@ -1493,7 +1503,7 @@ class CaretNavigator(Extension):
         if obj == target_obj and target_offset == target_character_count:
             caret_offset = target_offset
         presentation_manager.get_manager().interrupt_presentation()
-        self._set_caret_position(
+        self._move_caret(
             script,
             obj,
             caret_offset,

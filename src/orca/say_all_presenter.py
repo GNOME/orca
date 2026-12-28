@@ -268,7 +268,7 @@ class SayAllPresenter(Extension):
             return True, "is punctuation only"
         return False, ""
 
-    def _get_next_context(
+    def _get_next_reading_position(
         self,
         obj: Atspi.Accessible,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
@@ -282,10 +282,10 @@ class SayAllPresenter(Extension):
 
         last_obj, last_offset = contents[-1][0], contents[-1][2]
         # Include the next unit's first character, but preserve end-of-object offsets
-        # so next_context() can cross PDF page boundaries.
+        # so get_next_reading_position() can cross PDF page boundaries.
         if last_offset < AXText.get_character_count(last_obj):
             last_offset = max(0, last_offset - 1)
-        return self._script.utilities.next_context(
+        return self._script.utilities.get_next_reading_position(
             last_obj,
             last_offset,
             skip_space=True,
@@ -467,7 +467,7 @@ class SayAllPresenter(Extension):
         say_all_by_sentence = self.get_style() == "sentence"
 
         if offset is None:
-            offset = focus_manager.get_manager().resolve_caret_position(self._script).offset
+            offset = focus_manager.get_manager().resolve_reading_position(self._script).offset
 
         restrict_to = AXUtilities.get_embedded_document_frame_for_object(obj)
         if restrict_to is None and (AXUtilities.is_text(obj) or AXUtilities.is_terminal(obj)):
@@ -476,7 +476,7 @@ class SayAllPresenter(Extension):
         prev_obj, prev_offset = None, None
         while obj:
             if obj == prev_obj and offset == prev_offset:
-                obj, offset = self._script.utilities.next_context(obj, offset)
+                obj, offset = self._script.utilities.get_next_reading_position(obj, offset)
                 tokens = [
                     "SAY ALL PRESENTER: Stuck at",
                     prev_obj,
@@ -514,7 +514,7 @@ class SayAllPresenter(Extension):
             filtered = self._script.utilities.filter_contents_for_presentation(contents)
             self._contents = filtered
 
-            next_obj, next_offset = self._get_next_context(obj, contents, restrict_to)
+            next_obj, next_offset = self._get_next_reading_position(obj, contents, restrict_to)
 
             if self.get_only_speak_displayed_text():
                 if (result := self._build_displayed_text_context(filtered)) is not None:
@@ -551,7 +551,9 @@ class SayAllPresenter(Extension):
         focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
         assert self._script is not None, "Script must be set before calling _rewind."
 
-        prev_obj, prev_offset = self._script.utilities.previous_context(obj, start, skip_space=True)
+        prev_obj, prev_offset = self._script.utilities.get_previous_reading_position(
+            obj, start, skip_space=True
+        )
         self.say_all(self._script, obj=prev_obj, offset=prev_offset)
         return True
 
@@ -580,7 +582,9 @@ class SayAllPresenter(Extension):
         focus_manager.get_manager().set_locus_of_focus(None, obj, notify_script=False)
         assert self._script is not None, "Script must be set before calling _fast_forward."
 
-        next_obj, next_offset = self._script.utilities.next_context(obj, end, skip_space=True)
+        next_obj, next_offset = self._script.utilities.get_next_reading_position(
+            obj, end, skip_space=True
+        )
         self.say_all(self._script, obj=next_obj, offset=next_offset)
         return True
 
@@ -647,7 +651,7 @@ class SayAllPresenter(Extension):
             None,
             mode=mode,
         )
-        focus_mgr.set_caret_position(self._script, context.obj, context.current_offset)
+        focus_mgr.set_reading_position(self._script, context.obj, context.current_offset)
 
     @gsettings_registry.get_registry().gsetting(
         key=SayAllSettings.KEY_ANNOUNCE_ARTICLE,

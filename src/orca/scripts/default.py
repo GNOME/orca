@@ -587,7 +587,7 @@ class Script(script.Script):
         offset = AXText.get_caret_offset(source)
 
         # Preserve the previous position if the focus event already saved this one.
-        manager.set_caret_position(
+        manager.set_reading_position(
             self,
             source,
             offset,
@@ -1030,7 +1030,7 @@ class Script(script.Script):
             self.update_braille(event.source, offset)
             self.say_line(event.source, presentation_offset)
             EventUtilities.save_terminal_line_navigation_repaint_line(event)
-            focus_manager.get_manager().set_caret_position(
+            focus_manager.get_manager().set_reading_position(
                 self, event.source, offset, update_cursor_history=True
             )
             return True

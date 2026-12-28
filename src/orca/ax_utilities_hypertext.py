@@ -591,25 +591,25 @@ class AXUtilitiesHypertext:
         return basename
 
     @staticmethod
-    def find_next_context(
+    def find_next_reading_position(
         obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the next caret position in document order from obj at offset."""
+        """Returns the next reading position in document order from obj at offset."""
 
-        rv = AXUtilitiesHypertext._find_context(obj, offset, policy, previous=False)
-        tokens = ["AXUtilitiesHypertext: Next context for", obj, offset, ":", rv[0], rv[1]]
+        rv = AXUtilitiesHypertext._find_adjacent_position(obj, offset, policy, previous=False)
+        tokens = ["AXUtilitiesHypertext: Next reading position for", obj, offset, ":", rv[0], rv[1]]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     @staticmethod
-    def find_previous_context(
+    def find_previous_reading_position(
         obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the previous caret position in document order from obj at offset."""
+        """Returns the previous reading position in document order from obj at offset."""
 
-        rv = AXUtilitiesHypertext._find_context(obj, offset, policy, previous=True)
+        rv = AXUtilitiesHypertext._find_adjacent_position(obj, offset, policy, previous=True)
         tokens = [
-            "AXUtilitiesHypertext: Previous context for",
+            "AXUtilitiesHypertext: Previous reading position for",
             obj,
             offset,
             ":",
@@ -631,12 +631,12 @@ class AXUtilitiesHypertext:
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         container = obj
-        context_obj, context_offset = None, -1
+        caret_obj, caret_offset = None, -1
         while obj:
             offset = AXText.get_caret_offset(obj)
             if offset < 0:
                 break
-            context_obj, context_offset = obj, offset
+            caret_obj, caret_offset = obj, offset
             if AXUtilitiesRole.is_math(obj):
                 break
             child = AXUtilitiesHypertext.find_child_at_offset(obj, offset)
@@ -644,9 +644,9 @@ class AXUtilitiesHypertext:
                 break
             obj = child
 
-        if context_obj:
-            return AXUtilitiesHypertext.find_next_context(
-                context_obj, max(-1, context_offset - 1), policy
+        if caret_obj:
+            return AXUtilitiesHypertext.find_next_reading_position(
+                caret_obj, max(-1, caret_offset - 1), policy
             )
 
         if is_document(container):
@@ -655,28 +655,30 @@ class AXUtilitiesHypertext:
         return None, -1
 
     @staticmethod
-    def _find_context(
+    def _find_adjacent_position(
         obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the next or previous caret position in document order from obj at offset."""
+        """Returns the next or previous reading position in document order from obj at offset."""
 
         if not obj or not policy.in_document_content(obj):
             return None, -1
 
-        within = AXUtilitiesHypertext._context_within_object(obj, offset, policy, previous=previous)
+        within = AXUtilitiesHypertext._position_within_object(
+            obj, offset, policy, previous=previous
+        )
         if within is not None:
             return within
 
         if policy.is_boundary(obj):
             return None, -1
 
-        return AXUtilitiesHypertext._context_in_ancestors(obj, policy, previous=previous)
+        return AXUtilitiesHypertext._position_in_ancestors(obj, policy, previous=previous)
 
     @staticmethod
-    def _context_within_object(
+    def _position_within_object(
         obj: Atspi.Accessible, offset: int, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int] | None:
-        """Returns a caret position contained in obj, or None to walk up the tree instead."""
+        """Returns a reading position contained in obj, or None to walk up the tree instead."""
 
         if not policy.can_contain_reading_position(obj):
             return None
@@ -684,7 +686,7 @@ class AXUtilitiesHypertext:
         all_text = AXText.get_all_text(obj) if policy.treat_as_text_object(obj) else ""
         if all_text:
             for i in AXUtilitiesHypertext._scan_indices(offset, len(all_text), previous=previous):
-                stop = AXUtilitiesHypertext._context_at_offset(
+                stop = AXUtilitiesHypertext._position_at_offset(
                     obj, i, all_text, policy, previous=previous
                 )
                 if stop is not None:
@@ -692,7 +694,7 @@ class AXUtilitiesHypertext:
             return None
 
         if (count := AXObject.get_child_count(obj)) and not policy.treat_as_whole(obj, offset):
-            return AXUtilitiesHypertext._find_context(
+            return AXUtilitiesHypertext._find_adjacent_position(
                 AXObject.get_child(obj, count - 1 if previous else 0, count),
                 -1,
                 policy,
@@ -713,7 +715,7 @@ class AXUtilitiesHypertext:
         return range(offset + 1, length)
 
     @staticmethod
-    def _context_at_offset(
+    def _position_at_offset(
         obj: Atspi.Accessible, offset: int, text: str, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int] | None:
         """Returns the caret stop at the given offset within obj, or None to keep scanning."""
@@ -730,13 +732,13 @@ class AXUtilitiesHypertext:
             return None
         if policy.treat_as_whole(child, -1):
             return child, 0
-        return AXUtilitiesHypertext._find_context(child, -1, policy, previous=previous)
+        return AXUtilitiesHypertext._find_adjacent_position(child, -1, policy, previous=previous)
 
     @staticmethod
-    def _context_in_ancestors(
+    def _position_in_ancestors(
         obj: Atspi.Accessible, policy: CaretPolicy, *, previous: bool
     ) -> tuple[Atspi.Accessible | None, int]:
-        """Returns the next/previous caret position found by walking up from obj."""
+        """Returns the next or previous reading position found by walking up from obj."""
 
         while obj and (parent := AXObject.get_parent(obj)):
             if not AXObject.is_valid(parent):
@@ -749,7 +751,7 @@ class AXUtilitiesHypertext:
                 start = AXHypertext.get_link_start_offset(obj)
                 end = AXHypertext.get_link_end_offset(obj)
                 if start + 1 == end and 0 <= start < end <= AXText.get_character_count(parent):
-                    return AXUtilitiesHypertext._find_context(
+                    return AXUtilitiesHypertext._find_adjacent_position(
                         parent, start, policy, previous=previous
                     )
 
@@ -757,7 +759,9 @@ class AXUtilitiesHypertext:
                 AXObject.get_previous_sibling(obj) if previous else AXObject.get_next_sibling(obj)
             )
             if sibling:
-                return AXUtilitiesHypertext._find_context(sibling, -1, policy, previous=previous)
+                return AXUtilitiesHypertext._find_adjacent_position(
+                    sibling, -1, policy, previous=previous
+                )
             obj = parent
 
         return None, -1

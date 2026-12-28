@@ -374,12 +374,12 @@ class Utilities(script_utilities.Utilities):
 
         return self._caret_policy
 
-    def get_caret_root_key(self, root: Atspi.Accessible) -> int:
-        """Uses the document parent so documents which replace one another share one position."""
+    def get_reading_position_key(self, root: Atspi.Accessible) -> int:
+        """Uses the parent to keep one slot per tab when the document changes."""
 
         return hash(AXObject.get_parent(root))
 
-    def should_clear_caret_position_by_document(self) -> bool:
+    def should_clear_reading_position_by_document(self) -> bool:
         """Returns True if handing caret control back clears only the active document's position."""
 
         return True
@@ -405,9 +405,9 @@ class Utilities(script_utilities.Utilities):
         self.clear_content_cache()
         preserve_key = None
         if preserve_position:
-            preserve_key = self.get_caret_root_key(document)
+            preserve_key = self.get_reading_position_key(document)
         elif document is not None:
-            focus_manager.get_manager().clear_caret_position(self._script, document)
+            focus_manager.get_manager().clear_reading_position(self._script, document)
         self.clear_cached_objects(preserve_key=preserve_key)
 
     def clear_cached_objects(self, *, preserve_key: int | None = None) -> None:
@@ -418,7 +418,7 @@ class Utilities(script_utilities.Utilities):
         debug.print_message(debug.LEVEL_INFO, "WEB: cleaning up cached objects", timestamp=True)
         self._cache.clear_object_decisions("web clear cached objects")
         self._cache.clear_reading_position_eligibility("web clear cached objects")
-        focus_manager.get_manager().prune_caret_positions(
+        focus_manager.get_manager().prune_reading_positions(
             self._script, clear_prior=True, preserve_key=preserve_key
         )
 
@@ -513,7 +513,7 @@ class Utilities(script_utilities.Utilities):
 
         return AXUtilities.is_focusable(obj, state_set)
 
-    def set_caret_position(
+    def move_caret(
         self,
         obj: Atspi.Accessible,
         offset: int,
@@ -530,12 +530,12 @@ class Utilities(script_utilities.Utilities):
             )
         grab_focus = not avoid_expansion and self.grab_focus_when_setting_caret(obj, state_set)
 
-        obj, offset = self.first_context(obj, offset)
+        obj, offset = self.get_first_reading_position(obj, offset)
         manager = focus_manager.get_manager()
         if root is None or not self.is_document(root):
             root = self.active_document()
         if root is not None:
-            manager.set_caret_position(self._script, obj, offset, root=root)
+            manager.set_reading_position(self._script, obj, offset, root=root)
 
         old_focus = manager.get_locus_of_focus()
         if not reason.is_text_selection() and (old_focus != obj or avoid_expansion):
@@ -617,10 +617,10 @@ class Utilities(script_utilities.Utilities):
 
         # TODO - JD: Audit callers and see if this can be merged into the default logic.
 
-        self.set_caret_position(obj, offset, reason=reason)
+        self.move_caret(obj, offset, reason=reason)
         self._script.update_braille(obj, offset)
 
-    def next_context(
+    def get_next_reading_position(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
@@ -632,32 +632,34 @@ class Utilities(script_utilities.Utilities):
         """Returns the next reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         if include_current and offset >= 0 and self.treat_as_text_object(obj):
             text = AXText.get_all_text(obj)
             if offset < len(text) and not (skip_space and text[offset].isspace()):
                 offset -= 1
 
-        next_obj, next_offset = AXUtilities.find_next_context(obj, offset, self._caret_policy)
+        next_obj, next_offset = AXUtilities.find_next_reading_position(
+            obj, offset, self._caret_policy
+        )
         if skip_space:
             seen = {(next_obj, next_offset)}
             while (
                 self.treat_as_text_object(next_obj)
                 and AXText.get_character_at_offset(next_obj, next_offset)[0].isspace()
             ):
-                next_obj, next_offset = AXUtilities.find_next_context(
+                next_obj, next_offset = AXUtilities.find_next_reading_position(
                     next_obj, next_offset, self._caret_policy
                 )
                 if (next_obj, next_offset) in seen:
-                    msg = "WEB: Cycle detected in next_context skip_space. Breaking."
+                    msg = "WEB: Cycle detected in get_next_reading_position skip_space. Breaking."
                     debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     break
                 seen.add((next_obj, next_offset))
 
         return next_obj, next_offset
 
-    def previous_context(
+    def get_previous_reading_position(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
@@ -668,27 +670,31 @@ class Utilities(script_utilities.Utilities):
         """Returns the previous reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
-        prev_obj, prev_offset = AXUtilities.find_previous_context(obj, offset, self._caret_policy)
+        prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
+            obj, offset, self._caret_policy
+        )
         if skip_space:
             seen = {(prev_obj, prev_offset)}
             while (
                 self.treat_as_text_object(prev_obj)
                 and AXText.get_character_at_offset(prev_obj, prev_offset)[0].isspace()
             ):
-                prev_obj, prev_offset = AXUtilities.find_previous_context(
+                prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
                     prev_obj, prev_offset, self._caret_policy
                 )
                 if (prev_obj, prev_offset) in seen:
-                    msg = "WEB: Cycle detected in previous_context skip_space. Breaking."
+                    msg = (
+                        "WEB: Cycle detected in get_previous_reading_position skip_space. Breaking."
+                    )
                     debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     break
                 seen.add((prev_obj, prev_offset))
 
         return prev_obj, prev_offset
 
-    def last_context(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
+    def get_last_reading_position(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
         """Returns the last reading position in root."""
 
         offset = 0
@@ -700,7 +706,7 @@ class Utilities(script_utilities.Utilities):
 
         obj = root
         while obj:
-            last_obj, last_offset = self.next_context(obj, offset)
+            last_obj, last_offset = self.get_next_reading_position(obj, offset)
             if not (last_obj and _is_in_root(last_obj)):
                 break
             obj, offset = last_obj, last_offset
@@ -1295,7 +1301,7 @@ class Utilities(script_utilities.Utilities):
                 if AXHypertext.get_character_offset_in_parent(first_obj) == 0:
                     break
 
-            prev_object, prev_offset = AXUtilities.find_previous_context(
+            prev_object, prev_offset = AXUtilities.find_previous_reading_position(
                 first_obj, first_start, self._caret_policy
             )
             on_left = self._get_contents_for_obj(prev_object, prev_offset, granularity)
@@ -1314,7 +1320,7 @@ class Utilities(script_utilities.Utilities):
         # Check for things in the same sentence after this object.
         while not _treat_as_sentence_end(objects[-1]):
             last_obj, _last_start, last_end, _last_string = objects[-1]
-            next_obj, next_offset = AXUtilities.find_next_context(
+            next_obj, next_offset = AXUtilities.find_next_reading_position(
                 last_obj, last_end - 1, self._caret_policy
             )
             on_right = self._get_contents_for_obj(next_obj, next_offset, granularity)
@@ -1437,7 +1443,7 @@ class Utilities(script_utilities.Utilities):
 
         # Check for things in the same word to the left of this object.
         first_obj, first_start, _first_end, first_string = objects[0]
-        prev_obj, prev_offset = AXUtilities.find_previous_context(
+        prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
             first_obj, first_start, self._caret_policy
         )
         while prev_obj and first_string and prev_obj != first_obj:
@@ -1452,14 +1458,14 @@ class Utilities(script_utilities.Utilities):
 
             objects[0:0] = on_left
             first_obj, first_start, _first_end, first_string = objects[0]
-            prev_obj, prev_offset = AXUtilities.find_previous_context(
+            prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
                 first_obj, first_start, self._caret_policy
             )
 
         # Check for things in the same word to the right of this object.
         last_obj, _last_start, last_end, last_string = objects[-1]
         while last_obj and last_string and not last_string[-1].isspace():
-            next_obj, next_offset = AXUtilities.find_next_context(
+            next_obj, next_offset = AXUtilities.find_next_reading_position(
                 last_obj, last_end - 1, self._caret_policy
             )
             if next_obj == last_obj:
@@ -1562,7 +1568,7 @@ class Utilities(script_utilities.Utilities):
             return []
 
         last_obj, _last_start, last_end, _last_string = objects[-1]
-        next_obj, next_offset = AXUtilities.find_next_context(
+        next_obj, next_offset = AXUtilities.find_next_reading_position(
             last_obj, last_end - 1, self._caret_policy
         )
         while next_obj:
@@ -1573,7 +1579,7 @@ class Utilities(script_utilities.Utilities):
 
             objects.extend(on_right)
             last_obj, last_end = objects[-1][0], objects[-1][2]
-            next_obj, next_offset = AXUtilities.find_next_context(
+            next_obj, next_offset = AXUtilities.find_next_reading_position(
                 last_obj, last_end - 1, self._caret_policy
             )
 
@@ -1880,14 +1886,14 @@ class Utilities(script_utilities.Utilities):
 
         last_obj, last_start, last_end, _last_string = objects[-1]
         if AXUtilities.is_math(last_obj):
-            last_obj, last_end = self.last_context(last_obj)
+            last_obj, last_end = self.get_last_reading_position(last_obj)
             last_end += 1
 
         document = self.get_document_for_object(obj)
-        prev_obj, prev_offset = AXUtilities.find_previous_context(
+        prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
             first_obj, first_start, self._caret_policy
         )
-        next_obj, next_offset = AXUtilities.find_next_context(
+        next_obj, next_offset = AXUtilities.find_next_reading_position(
             last_obj, max(last_end - 1, last_start), self._caret_policy
         )
 
@@ -1901,7 +1907,7 @@ class Utilities(script_utilities.Utilities):
             objects[0:0] = on_left
             seen.update(on_left)
             first_obj, first_start = objects[0][0], objects[0][1]
-            prev_obj, prev_offset = AXUtilities.find_previous_context(
+            prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
                 first_obj, first_start, self._caret_policy
             )
 
@@ -1916,10 +1922,10 @@ class Utilities(script_utilities.Utilities):
             seen.update(on_right)
             last_obj, last_start, last_end = objects[-1][0], objects[-1][1], objects[-1][2]
             if AXUtilities.is_math(last_obj):
-                last_obj, last_end = self.last_context(last_obj)
+                last_obj, last_end = self.get_last_reading_position(last_obj)
                 last_end += 1
 
-            next_obj, next_offset = AXUtilities.find_next_context(
+            next_obj, next_offset = AXUtilities.find_next_reading_position(
                 last_obj, max(last_end - 1, last_start), self._caret_policy
             )
 
@@ -1955,18 +1961,18 @@ class Utilities(script_utilities.Utilities):
         """Returns a list of (obj, start, end, string) tuples for the previous line."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
-        tokens = ["WEB: Current context is: ", obj, ", ", offset]
+        tokens = ["WEB: Current reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXObject.is_valid(obj):
-            tokens = ["WEB: Current context obj", obj, "is not valid. Clearing cache."]
+            tokens = ["WEB: Object at the reading position", obj, "is not valid. Clearing cache."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.clear_cached_objects()
 
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
-            tokens = ["WEB: Now Current context is: ", obj, ", ", offset]
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            tokens = ["WEB: Reading position after clearing cache: ", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line = self.get_line_contents_at_offset(
@@ -1976,16 +1982,20 @@ class Utilities(script_utilities.Utilities):
             return []
 
         first_obj, first_offset = line[0][0], line[0][1]
-        tokens = ["WEB: First context on line is: ", first_obj, ", ", first_offset]
+        tokens = ["WEB: First reading position on line: ", first_obj, ", ", first_offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         skip_space = not speech_presenter.get_presenter().get_speak_blank_lines()
-        obj, offset = self.previous_context(first_obj, first_offset, skip_space=skip_space)
+        obj, offset = self.get_previous_reading_position(
+            first_obj, first_offset, skip_space=skip_space
+        )
         if not obj and first_obj:
             self.clear_cached_objects()
-            obj, offset = self.previous_context(first_obj, first_offset, skip_space=skip_space)
+            obj, offset = self.get_previous_reading_position(
+                first_obj, first_offset, skip_space=skip_space
+            )
 
-        tokens = ["WEB: Previous context is: ", obj, ", ", offset]
+        tokens = ["WEB: Previous reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         contents = self.get_line_contents_at_offset(
@@ -1997,7 +2007,7 @@ class Utilities(script_utilities.Utilities):
             return []
 
         if line == contents:
-            obj, offset = self.previous_context(obj, offset, skip_space=True)
+            obj, offset = self.get_previous_reading_position(obj, offset, skip_space=True)
             tokens = ["WEB: Got same line. Trying again with ", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             contents = self.get_line_contents_at_offset(
@@ -2009,7 +2019,7 @@ class Utilities(script_utilities.Utilities):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             if start >= 0:
                 parent = AXObject.get_parent(obj)
-                obj, offset = self.previous_context(parent, start, skip_space=True)
+                obj, offset = self.get_previous_reading_position(parent, start, skip_space=True)
                 tokens = ["WEB: Trying again with", obj, ", ", offset]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 contents = self.get_line_contents_at_offset(
@@ -2044,18 +2054,18 @@ class Utilities(script_utilities.Utilities):
         """Returns a list of (obj, start, end, string) tuples for the next line."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
-        tokens = ["WEB: Current context is: ", obj, ", ", offset]
+        tokens = ["WEB: Current reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if not AXObject.is_valid(obj):
-            tokens = ["WEB: Current context obj", obj, "is not valid. Clearing cache."]
+            tokens = ["WEB: Object at the reading position", obj, "is not valid. Clearing cache."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             self.clear_cached_objects()
 
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
-            tokens = ["WEB: Now Current context is: ", obj, ", ", offset]
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            tokens = ["WEB: Reading position after clearing cache: ", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line = self.get_line_contents_at_offset(
@@ -2067,25 +2077,27 @@ class Utilities(script_utilities.Utilities):
         last_obj, last_offset = line[-1][0], line[-1][2] - 1
         math = AXUtilities.find_ancestor_inclusive(last_obj, AXUtilities.is_math)
         if math:
-            last_obj, last_offset = self.last_context(math)
+            last_obj, last_offset = self.get_last_reading_position(math)
 
-        tokens = ["WEB: Last context on line is: ", last_obj, ", ", last_offset]
+        tokens = ["WEB: Last reading position on line: ", last_obj, ", ", last_offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         skip_space = not speech_presenter.get_presenter().get_speak_blank_lines()
-        obj, offset = self.next_context(last_obj, last_offset, skip_space=skip_space)
+        obj, offset = self.get_next_reading_position(last_obj, last_offset, skip_space=skip_space)
         if not obj and last_obj:
             self.clear_cached_objects()
-            obj, offset = self.next_context(last_obj, last_offset, skip_space=skip_space)
+            obj, offset = self.get_next_reading_position(
+                last_obj, last_offset, skip_space=skip_space
+            )
 
-        tokens = ["WEB: Next context is: ", obj, ", ", offset]
+        tokens = ["WEB: Next reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         contents = self.get_line_contents_at_offset(
             obj, offset, layout_mode=layout_mode, use_cache=use_cache
         )
         if line == contents:
-            obj, offset = self.next_context(obj, offset, skip_space=True)
+            obj, offset = self.get_next_reading_position(obj, offset, skip_space=True)
             tokens = ["WEB: Got same line. Trying again with ", obj, ", ", offset]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             contents = self.get_line_contents_at_offset(
@@ -2096,7 +2108,7 @@ class Utilities(script_utilities.Utilities):
             end = AXHypertext.get_link_end_offset(obj)
             if end >= 0:
                 parent = AXObject.get_parent(obj)
-                obj, offset = self.next_context(parent, end, skip_space=True)
+                obj, offset = self.get_next_reading_position(parent, end, skip_space=True)
                 tokens = ["WEB: Trying again with", obj, ", ", offset]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 contents = self.get_line_contents_at_offset(
@@ -3029,12 +3041,12 @@ class Utilities(script_utilities.Utilities):
             if event.detail1 >= child_count:
                 msg = "WEB: Last child removed. Getting new location from end of parent."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                obj, offset = self.previous_context(event.source, -1)
+                obj, offset = self.get_previous_reading_position(event.source, -1)
             elif 0 <= event.detail1 - 1 < child_count:
                 child = AXObject.get_child(event.source, event.detail1 - 1, child_count)
                 tokens = ["WEB: Getting new location from end of previous child", child, "."]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                obj, offset = self.previous_context(child, -1)
+                obj, offset = self.get_previous_reading_position(child, -1)
             else:
                 prev_obj = self.find_previous_object(event.source)
                 tokens = [
@@ -3043,13 +3055,13 @@ class Utilities(script_utilities.Utilities):
                     ".",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                obj, offset = self.previous_context(prev_obj, -1)
+                obj, offset = self.get_previous_reading_position(prev_obj, -1)
 
         elif input_event_manager.get_manager().last_event_was_down():
             if event.detail1 == 0:
                 msg = "WEB: First child removed. Getting new location from start of parent."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                obj, offset = self.next_context(event.source, -1)
+                obj, offset = self.get_next_reading_position(event.source, -1)
             elif 0 < event.detail1 < child_count:
                 child = AXObject.get_child(event.source, event.detail1, child_count)
                 tokens = [
@@ -3059,7 +3071,7 @@ class Utilities(script_utilities.Utilities):
                     ".",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                obj, offset = self.next_context(child, -1)
+                obj, offset = self.get_next_reading_position(child, -1)
             else:
                 next_obj = self.find_next_object(event.source)
                 tokens = [
@@ -3068,7 +3080,7 @@ class Utilities(script_utilities.Utilities):
                     ".",
                 ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                obj, offset = self.next_context(next_obj, -1)
+                obj, offset = self.get_next_reading_position(next_obj, -1)
 
         else:
             notify = False
@@ -3097,22 +3109,26 @@ class Utilities(script_utilities.Utilities):
             else:
                 manager.set_locus_of_focus(event, obj, notify_script=notify)
                 if root is not None:
-                    manager.set_caret_position(self._script, obj, offset, root=root)
+                    manager.set_reading_position(self._script, obj, offset, root=root)
             return True
 
-        tokens = ["WEB: Unable to find context for child removed from", event.source]
+        tokens = ["WEB: Unable to recover reading position after child removed from", event.source]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return False
 
-    def first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
+    def get_first_reading_position(
+        self, obj: Atspi.Accessible, offset: int
+    ) -> tuple[Atspi.Accessible, int]:
         """Returns the first reading position at or after obj and offset."""
 
-        self._cache.clear_reading_position_eligibility("web first context")
-        rv = self._first_context(obj, offset)
-        self._cache.clear_reading_position_eligibility("web first context")
+        self._cache.clear_reading_position_eligibility("web first reading position")
+        rv = self._get_first_reading_position(obj, offset)
+        self._cache.clear_reading_position_eligibility("web first reading position")
         return rv
 
-    def _first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
+    def _get_first_reading_position(
+        self, obj: Atspi.Accessible, offset: int
+    ) -> tuple[Atspi.Accessible, int]:
         """Returns the first reading position at or after obj, offset."""
 
         tokens = ["WEB: Looking for first reading position for", obj, ", ", offset]
@@ -3127,12 +3143,12 @@ class Utilities(script_utilities.Utilities):
             first_child = AXObject.get_child(obj, 0, child_count)
             tokens = ["WEB: Will look in child", first_child, "for first reading position"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return self._first_context(first_child, 0)
+            return self._get_first_reading_position(first_child, 0)
 
         treat_as_text = self.treat_as_text_object(obj)
         length = AXText.get_character_count(obj) if treat_as_text else None
         if length is not None and offset >= length:
-            return self._first_context_at_text_end(obj, offset, length)
+            return self._get_first_reading_position_at_text_end(obj, offset, length)
 
         offset = max(0, offset)
         valid = (
@@ -3148,13 +3164,13 @@ class Utilities(script_utilities.Utilities):
             return obj, offset
 
         if treat_as_text and self._element_lines_are_single_chars(obj):
-            msg = "WEB: EOC in single-char-lines element. Returning context unchanged."
+            msg = "WEB: EOC in single-char-lines element. Returning position unchanged."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return obj, offset
 
-        return self._first_context_in_child(obj, offset)
+        return self._get_first_reading_position_in_child(obj, offset)
 
-    def _first_context_at_text_end(
+    def _get_first_reading_position_at_text_end(
         self, obj: Atspi.Accessible, offset: int, length: int
     ) -> tuple[Atspi.Accessible, int]:
         """Returns the first reading position when offset is at or past the end of obj's text."""
@@ -3163,7 +3179,7 @@ class Utilities(script_utilities.Utilities):
             self.is_content_editable_with_embedded_objects(obj)
             and input_event_manager.get_manager().last_event_was_character_navigation()
         ):
-            next_obj, next_offset = self.next_context(obj, length)
+            next_obj, next_offset = self.get_next_reading_position(obj, length)
             if not next_obj:
                 tokens = ["WEB: No next object found at end of contenteditable", obj]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -3180,7 +3196,7 @@ class Utilities(script_utilities.Utilities):
                 tokens = [
                     "WEB: First reading position at end of contenteditable",
                     obj,
-                    "is next context",
+                    "is the next reading position",
                     next_obj,
                     ", ",
                     next_offset,
@@ -3201,31 +3217,39 @@ class Utilities(script_utilities.Utilities):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return obj, length
 
-    def _first_context_in_child(
+    def _get_first_reading_position_in_child(
         self, obj: Atspi.Accessible, offset: int
     ) -> tuple[Atspi.Accessible, int]:
         """Returns the first reading position found by descending into the child at offset."""
 
         child = AXUtilities.find_child_at_offset(obj, offset)
         if not child:
-            msg = "WEB: Child at offset is null. Returning context unchanged."
+            msg = "WEB: Child at offset is null. Returning position unchanged."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return obj, offset
 
         if self.is_document(obj):
             while self._is_useless_empty_element(child):
-                tokens = ["WEB: Child", child, "of", obj, "at offset", offset, "cannot be context."]
+                tokens = [
+                    "WEB: Child",
+                    child,
+                    "of",
+                    obj,
+                    "at offset",
+                    offset,
+                    "cannot contain the reading position.",
+                ]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
                 offset += 1
                 child = AXUtilities.find_child_at_offset(obj, offset)
 
         if self._is_empty_anchor(child):
-            next_obj, next_offset = self.next_context(obj, offset)
+            next_obj, next_offset = self.get_next_reading_position(obj, offset)
             if next_obj:
                 tokens = [
                     "WEB: First reading position at end of empty anchor",
                     obj,
-                    "is next context",
+                    "is the next reading position",
                     next_obj,
                     ", ",
                     next_offset,
@@ -3254,4 +3278,4 @@ class Utilities(script_utilities.Utilities):
             offset,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return self._first_context(child, 0)
+        return self._get_first_reading_position(child, 0)

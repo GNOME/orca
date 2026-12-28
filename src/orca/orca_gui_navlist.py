@@ -146,7 +146,7 @@ class OrcaNavListGUI:
         obj, offset = self._get_selected_accessible_and_offset()
         self._gui.destroy()
         if self._script is not None:
-            self._script.utilities.set_caret_position(
+            self._script.utilities.move_caret(
                 obj, offset, self._document, reason=CaretSetReason.RESULT_NAVIGATION
             )
 
@@ -158,9 +158,7 @@ class OrcaNavListGUI:
             return
 
         if self._script is not None:
-            self._script.utilities.set_caret_position(
-                obj, offset, reason=CaretSetReason.RESULT_NAVIGATION
-            )
+            self._script.utilities.move_caret(obj, offset, reason=CaretSetReason.RESULT_NAVIGATION)
         if not AXEventSynthesizer.try_all_clickable_actions(obj):
             tokens = ["INFO: Attempting a synthesized click on", obj]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)

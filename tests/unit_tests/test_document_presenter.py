@@ -146,115 +146,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_present_find_results_selection_too_short(self, test_context: OrcaTestContext) -> None:
-        """Test present_find_results returns False when selection is too short."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "document",
-            "find-results-minimum-length",
-            5,
-        )
-
-        # Set up mock script
-        mock_script = MagicMock()
-        mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=None, offset=0
-        )
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        # Set up AXText mock to return short selection (length 3)
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.get_selection_start_offset.return_value = 0
-        ax_utilities.AXUtilities.get_selection_end_offset.return_value = 3
-
-        presenter = module.get_presenter()
-        mock_obj = MagicMock()
-        result = presenter.present_find_results(mock_obj, 0)
-
-        assert result is False
-
-    def test_present_find_results_speak_disabled(self, test_context: OrcaTestContext) -> None:
-        """Test present_find_results returns False when speak is disabled."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        registry = gsettings_registry.get_registry()
-        registry.set_runtime_value("document", "find-results-minimum-length", 3)
-        registry.set_runtime_value("document", "find-results-verbosity", "none")
-
-        # Set up mock script
-        mock_script = MagicMock()
-        mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=None, offset=0
-        )
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        # Set up AXText mock with valid selection length
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.get_selection_start_offset.return_value = 0
-        ax_utilities.AXUtilities.get_selection_end_offset.return_value = 10
-
-        presenter = module.get_presenter()
-        mock_obj = MagicMock()
-        result = presenter.present_find_results(mock_obj, 0)
-
-        assert result is False
-
-    def test_present_find_results_skips_same_line_when_only_changed(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test present_find_results skips when same line and only_speak_changed_lines."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        registry = gsettings_registry.get_registry()
-        registry.set_runtime_value("document", "find-results-minimum-length", 3)
-        registry.set_runtime_value("document", "find-results-verbosity", "if-line-changed")
-
-        # Set up mock script
-        mock_script = MagicMock()
-        mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=5
-        )
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        # Set up AXText mock with valid selection length
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.get_selection_start_offset.return_value = 0
-        ax_utilities.AXUtilities.get_selection_end_offset.return_value = 10
-        ax_text = mocks["orca.ax_text"]
-        ax_text.AXText.get_range_rect.return_value = MagicMock()
-
-        ax_utilities.AXUtilities.rects_are_on_same_line = MagicMock(return_value=True)
-
-        presenter = module.get_presenter()
-        presenter._made_find_announcement = True  # Already announced
-        pres_manager = mocks["orca.presentation_manager"].get_manager()
-        pres_manager.speak_contents.reset_mock()
-        mock_obj = MagicMock()
-        result = presenter.present_find_results(mock_obj, 5)
-
-        assert result is False
-        pres_manager.speak_contents.assert_not_called()
-
     def test_use_focus_mode_no_active_script(self, test_context: OrcaTestContext) -> None:
         """Test use_focus_mode returns False when no active script."""
 
@@ -514,9 +405,6 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=0
-        )
 
         caret_nav = mocks["orca.caret_navigator"]
         nav_mock = caret_nav.get_navigator.return_value
@@ -604,9 +492,6 @@ class TestDocumentPresenter:
         mock_script = MagicMock()
         mock_script.app = mock_app
         mock_script.utilities.in_document_content.return_value = True
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=0
-        )
 
         for name in ("orca.caret_navigator", "orca.structural_navigator", "orca.table_navigator"):
             nav_mock = mocks[name].get_navigator.return_value

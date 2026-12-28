@@ -751,7 +751,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         document = self._script.utilities.get_top_level_document_for_object(obj)
         if not AXObject.is_valid(document):
             document = self._script.utilities.active_document()
-        position = focus_manager.get_manager().get_caret_position(
+        position = focus_manager.get_manager().get_reading_position(
             self._script, document, prior=True
         )
         return position.obj if position else None

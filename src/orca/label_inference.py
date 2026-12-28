@@ -472,7 +472,7 @@ class LabelInference:
         if index > 0:
             return None, []
 
-        prev_obj, prev_offset = self._script.utilities.previous_context(
+        prev_obj, prev_offset = self._script.utilities.get_previous_reading_position(
             this_line[0][0],
             this_line[0][1],
             skip_space=True,
@@ -517,7 +517,7 @@ class LabelInference:
         if index > 0:
             return None, []
 
-        next_obj, next_offset = self._script.utilities.next_context(
+        next_obj, next_offset = self._script.utilities.get_next_reading_position(
             this_line[-1][0],
             this_line[-1][2] - 1,
             skip_space=True,

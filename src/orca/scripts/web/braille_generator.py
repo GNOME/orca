@@ -346,7 +346,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             contents, infer_labels=True
         )
 
-        _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
         index = self._script.utilities.find_object_in_contents(obj, offset, contents)
 
         last_region: braille.Region | None = None

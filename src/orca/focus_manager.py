@@ -49,7 +49,7 @@ if TYPE_CHECKING:
     from .script import Script
 
 
-class CaretPosition(NamedTuple):
+class ReadingPosition(NamedTuple):
     """The reading root, when known, and an offset within an accessible object."""
 
     root: Atspi.Accessible | None
@@ -58,10 +58,10 @@ class CaretPosition(NamedTuple):
 
 
 @dataclass
-class _ScriptCaretPositions:
-    latest: CaretPosition | None = None
-    documents: dict[int, CaretPosition] = field(default_factory=dict)
-    prior: dict[int, CaretPosition] = field(default_factory=dict)
+class _ScriptReadingPositions:
+    latest: ReadingPosition | None = None
+    documents: dict[int, ReadingPosition] = field(default_factory=dict)
+    prior: dict[int, ReadingPosition] = field(default_factory=dict)
 
 
 class FocusManager:
@@ -73,12 +73,12 @@ class FocusManager:
         self._object_of_interest: Atspi.Accessible | None = None
         self._object_to_restore: Atspi.Accessible | None = None
         self._active_mode: ActivePresentationMode | None = None
-        self._caret_positions: dict[Script, _ScriptCaretPositions] = {}
-        self._last_cursor_position = CaretPosition(None, None, -1)
+        self._reading_positions: dict[Script, _ScriptReadingPositions] = {}
+        self._last_cursor_position = ReadingPosition(None, None, -1)
         self._penultimate_cursor_position = self._last_cursor_position
         self._preferences_window: Atspi.Accessible | None = None
         self._preferences_window_pending: bool = False
-        self._position_before_menu: CaretPosition | None = None
+        self._position_before_menu: ReadingPosition | None = None
         self._old_focus_was_dead: bool = False
         self._region_changed_listeners: list[
             Callable[[Atspi.Accessible, ActivePresentationMode], None]
@@ -270,16 +270,16 @@ class FocusManager:
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return self._active_mode, self._object_of_interest
 
-    def get_caret_position(
+    def get_reading_position(
         self, script: Script, root: Atspi.Accessible | None = None, *, prior: bool = False
-    ) -> CaretPosition | None:
+    ) -> ReadingPosition | None:
         """Returns the current or previous reading position in root."""
 
-        positions = self._caret_positions.get(script)
+        positions = self._reading_positions.get(script)
         if positions is None:
             return None
         if root is not None:
-            key = script.utilities.get_caret_root_key(root)
+            key = script.utilities.get_reading_position_key(root)
             saved = (positions.prior if prior else positions.documents).get(key)
             # Web pages which replace one another in the same tab share a key.
             if saved is not None and saved.root == root:
@@ -289,10 +289,10 @@ class FocusManager:
             return latest
         return None
 
-    def get_caret_position_for_focus(self, script: Script) -> CaretPosition | None:
+    def get_reading_position_for_focus(self, script: Script) -> ReadingPosition | None:
         """Returns the saved position if focus is on its object or its document."""
 
-        positions = self._caret_positions.get(script)
+        positions = self._reading_positions.get(script)
         if positions is None:
             return None
         focus = self._focus
@@ -304,14 +304,14 @@ class FocusManager:
         if positions.documents and focus is not None:
             document = script.utilities.get_document_for_object(focus)
             if document is not None:
-                saved = self.get_caret_position(script, document)
+                saved = self.get_reading_position(script, document)
                 if saved is not None and focus in (saved.obj, document):
                     positions.latest = saved
         return positions.latest
 
-    def resolve_caret_position(
+    def resolve_reading_position(
         self, script: Script, root: Atspi.Accessible | None = None, *, search_if_needed: bool = True
-    ) -> CaretPosition:
+    ) -> ReadingPosition:
         """Resolves the reading position using the saved position, document caret, or focus."""
 
         utilities = script.utilities
@@ -321,16 +321,16 @@ class FocusManager:
 
         position = None
         if root is not None:
-            position = self.get_caret_position(script, root)
+            position = self.get_reading_position(script, root)
         elif policy is None:
-            position = self.get_caret_position_for_focus(script)
+            position = self.get_reading_position_for_focus(script)
 
         if policy is not None and root is not None:
             if position is None or not utilities.is_top_level_document(root):
                 if not search_if_needed:
-                    return CaretPosition(root, None, -1)
+                    return ReadingPosition(root, None, -1)
                 obj, offset = AXUtilities.find_reading_position(root, policy, utilities.is_document)
-                position = self.set_caret_position(script, obj, offset, root=root)
+                position = self.set_reading_position(script, obj, offset, root=root)
 
         if position is not None:
             tokens = [
@@ -344,21 +344,21 @@ class FocusManager:
             return position
 
         if (root is not None or policy is not None) and not search_if_needed:
-            return CaretPosition(root, None, -1)
+            return ReadingPosition(root, None, -1)
         obj = self.get_locus_of_focus()
         if root is not None and not AXUtilities.is_ancestor(obj, root, inclusive=True):
-            return CaretPosition(root, None, -1)
+            return ReadingPosition(root, None, -1)
         offset = (
             AXText.get_caret_offset(obj) if policy is None or AXObject.supports_text(obj) else 0
         )
         tokens = ["FOCUS MANAGER: Returning focus and caret offset", obj, offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return CaretPosition(root, obj, offset)
+        return ReadingPosition(root, obj, offset)
 
-    def clear_caret_position(self, script: Script, root: Atspi.Accessible | None = None) -> None:
+    def clear_reading_position(self, script: Script, root: Atspi.Accessible | None = None) -> None:
         """Clears the position in root, or the latest position if no root was supplied."""
 
-        positions = self._caret_positions.get(script)
+        positions = self._reading_positions.get(script)
         if positions is None:
             return
         latest = positions.latest
@@ -366,13 +366,13 @@ class FocusManager:
             root = latest.root
         removed = None
         if root is not None:
-            key = script.utilities.get_caret_root_key(root)
+            key = script.utilities.get_reading_position_key(root)
             removed = positions.documents.pop(key, None)
             positions.prior.pop(key, None)
         if latest is removed or (latest is not None and latest.root == root):
             positions.latest = None
 
-    def set_caret_position(
+    def set_reading_position(
         self,
         script: Script,
         obj: Atspi.Accessible | None,
@@ -380,12 +380,12 @@ class FocusManager:
         *,
         root: Atspi.Accessible | None = None,
         update_cursor_history: bool = False,
-    ) -> CaretPosition:
+    ) -> ReadingPosition:
         """Saves and returns the reading position, optionally recording it in cursor history."""
 
-        positions = self._caret_positions.get(script)
+        positions = self._reading_positions.get(script)
         if positions is None:
-            positions = self._caret_positions[script] = _ScriptCaretPositions()
+            positions = self._reading_positions[script] = _ScriptReadingPositions()
 
         latest = positions.latest
         if root is None:
@@ -393,19 +393,19 @@ class FocusManager:
                 root = latest.root
             elif obj is not None and positions.documents:
                 root = script.utilities.get_document_for_object(obj)
-        key = script.utilities.get_caret_root_key(root) if root is not None else None
+        key = script.utilities.get_reading_position_key(root) if root is not None else None
         if update_cursor_history:
             self.set_last_cursor_position(obj, offset, root=root)
         position = self._last_cursor_position
         if position.obj != obj or position.offset != offset or position.root != root:
-            position = CaretPosition(root, obj, offset)
+            position = ReadingPosition(root, obj, offset)
         if key is not None:
             previous = positions.documents.get(key)
             if previous is not None and previous.root != root:
                 previous = position
             elif previous is None and (latest is None or latest.root != root):
                 if script.utilities.is_document(root):
-                    self.prune_caret_positions(script)
+                    self.prune_reading_positions(script)
                     previous = position
             if previous is not None:
                 positions.prior[key] = previous
@@ -413,12 +413,12 @@ class FocusManager:
         positions.latest = position
         return position
 
-    def prune_caret_positions(
+    def prune_reading_positions(
         self, script: Script, *, clear_prior: bool = False, preserve_key: int | None = None
     ) -> None:
         """Drops invalid reading positions and optionally clears the script's position history."""
 
-        positions = self._caret_positions.get(script)
+        positions = self._reading_positions.get(script)
         if positions is None:
             return
         if clear_prior:
@@ -430,14 +430,14 @@ class FocusManager:
                 if positions.latest is position:
                     positions.latest = None
 
-    def clear_caret_positions(self, app: Atspi.Accessible | None = None) -> None:
+    def clear_reading_positions(self, app: Atspi.Accessible | None = None) -> None:
         """Releases reading positions for a reclaimed application or for all scripts."""
 
         if app is None:
-            self._caret_positions.clear()
+            self._reading_positions.clear()
             return
-        for script in [script for script in self._caret_positions if script.app == app]:
-            del self._caret_positions[script]
+        for script in [script for script in self._reading_positions if script.app == app]:
+            del self._reading_positions[script]
 
     def get_penultimate_cursor_position(self) -> tuple[Atspi.Accessible | None, int]:
         """Returns the penultimate cursor position as a tuple of (object, offset)."""
@@ -463,7 +463,7 @@ class FocusManager:
         tokens = ["FOCUS MANAGER: Setting last cursor position to", obj, offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         self._penultimate_cursor_position = self._last_cursor_position
-        self._last_cursor_position = CaretPosition(root, obj, offset)
+        self._last_cursor_position = ReadingPosition(root, obj, offset)
 
     def get_locus_of_focus(self) -> Atspi.Accessible | None:
         """Returns the current locus of focus (i.e. the object with visual focus)."""
@@ -501,7 +501,7 @@ class FocusManager:
         if self._focus == event.source:
             return
 
-        position = self.get_caret_position(script)
+        position = self.get_reading_position(script)
         if position is not None and position.obj != self._focus:
             position = None
         self.set_locus_of_focus(event, event.source)
@@ -542,7 +542,7 @@ class FocusManager:
         caret_offset: int | None = None,
         root: Atspi.Accessible | None = None,
     ) -> None:
-        """Sets the locus of focus (i.e., the object with visual focus)."""
+        """Sets the locus of focus, saving a supplied reading position before notification."""
 
         tokens = ["FOCUS MANAGER: Request to set locus of focus to", obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
@@ -588,7 +588,7 @@ class FocusManager:
                 return
 
         if caret_offset is not None and script is not None:
-            self.set_caret_position(script, obj, caret_offset, root=root)
+            self.set_reading_position(script, obj, caret_offset, root=root)
             if not force and obj == self._focus:
                 return
 

@@ -491,12 +491,12 @@ class Utilities:
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         return ""
 
-    def get_caret_root_key(self, root: Atspi.Accessible) -> int:
+    def get_reading_position_key(self, root: Atspi.Accessible) -> int:
         """Returns the key for remembering the reading position in root."""
 
         return hash(root)
 
-    def should_clear_caret_position_by_document(self) -> bool:
+    def should_clear_reading_position_by_document(self) -> bool:
         """Returns True if handing caret control back clears only the active document's position."""
 
         return False
@@ -509,7 +509,7 @@ class Utilities:
 
         return self._caret_policy
 
-    def set_caret_position(
+    def move_caret(
         self,
         obj: Atspi.Accessible,
         offset: int,
@@ -526,7 +526,9 @@ class Utilities:
 
         self.set_caret_offset(obj, offset, reason=reason)
 
-        manager.set_caret_position(self._script, obj, offset, root=root, update_cursor_history=True)
+        manager.set_reading_position(
+            self._script, obj, offset, root=root, update_cursor_history=True
+        )
 
         scroll_to = max(0, min(offset, AXText.get_character_count(obj) - 1))
         ax_event_synthesizer.get_synthesizer().scroll_into_view(obj, scroll_to)
@@ -642,7 +644,7 @@ class Utilities:
         """Returns a list of (obj, start, end, string) tuples for the previous line."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         if offset == -1:
             offset = AXText.get_caret_offset(obj)
@@ -653,10 +655,10 @@ class Utilities:
 
         _this_line, this_start, _this_end = AXText.get_line_at_offset(obj, offset)
         if not this_start:
-            prev_obj, prev_offset = self.previous_context(obj, 0)
+            prev_obj, prev_offset = self.get_previous_reading_position(obj, 0)
             return self.get_line_contents_at_offset(prev_obj, prev_offset)
 
-        prev_obj, prev_offset = self.previous_context(obj, this_start)
+        prev_obj, prev_offset = self.get_previous_reading_position(obj, this_start)
         if prev_obj is not None:
             return self.get_line_contents_at_offset(prev_obj, prev_offset)
 
@@ -686,7 +688,7 @@ class Utilities:
         """Returns a list of (obj, start, end, string) tuples for the next line."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         if offset == -1:
             offset = AXText.get_caret_offset(obj)
@@ -702,10 +704,10 @@ class Utilities:
                 if not last_char or last_char in "\r\n":
                     return self.get_line_contents_at_offset(obj, this_end)
 
-            next_obj, next_offset = self.next_context(obj, this_end)
+            next_obj, next_offset = self.get_next_reading_position(obj, this_end)
             return self.get_line_contents_at_offset(next_obj, next_offset)
 
-        next_obj, next_offset = self.next_context(obj, max(this_end, offset))
+        next_obj, next_offset = self.get_next_reading_position(obj, max(this_end, offset))
         if next_obj is not None:
             return self.get_line_contents_at_offset(next_obj, next_offset)
 
@@ -735,7 +737,7 @@ class Utilities:
         text, start, end = AXText.get_sentence_at_offset(obj, offset)
         return [(obj, start, end, text)]
 
-    def previous_context(
+    def get_previous_reading_position(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
@@ -746,7 +748,7 @@ class Utilities:
         """Returns the previous reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         prev_offset = offset - 1
         if skip_space:
@@ -763,13 +765,13 @@ class Utilities:
             length = AXText.get_character_count(prev_obj)
             if prev_obj != obj and not length and not skip_space:
                 return prev_obj, 0
-            return self.previous_context(
+            return self.get_previous_reading_position(
                 prev_obj, length, skip_space=skip_space, restrict_to=restrict_to
             )
 
         return None, -1
 
-    def next_context(
+    def get_next_reading_position(
         self,
         obj: Atspi.Accessible | None = None,
         offset: int = -1,
@@ -781,7 +783,7 @@ class Utilities:
         """Returns the next reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_caret_position(self._script)
+            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         next_offset = offset if include_current else offset + 1
         character_count = AXText.get_character_count(obj)
@@ -798,11 +800,15 @@ class Utilities:
         if next_obj := self.find_next_object(obj, restrict_to):
             if next_obj != obj and not skip_space and not AXText.get_character_count(next_obj):
                 return next_obj, 0
-            return self.next_context(next_obj, -1, skip_space=skip_space, restrict_to=restrict_to)
+            return self.get_next_reading_position(
+                next_obj, -1, skip_space=skip_space, restrict_to=restrict_to
+            )
 
         return None, -1
 
-    def first_context(self, obj: Atspi.Accessible, offset: int) -> tuple[Atspi.Accessible, int]:
+    def get_first_reading_position(
+        self, obj: Atspi.Accessible, offset: int
+    ) -> tuple[Atspi.Accessible, int]:
         """Returns the first reading position at or after obj and offset."""
 
         if AXObject.supports_text(obj):
@@ -824,7 +830,7 @@ class Utilities:
 
         return contents
 
-    def last_context(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
+    def get_last_reading_position(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
         """Returns the last reading position in root."""
 
         offset = max(0, AXText.get_character_count(root) - 1)

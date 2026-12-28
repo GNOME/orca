@@ -1713,7 +1713,7 @@ class BraillePresenter(Extension):
 
         offset = None
         if mode in self._CARET_MODES:
-            _root, caret_obj, caret_offset = manager.resolve_caret_position(
+            _root, caret_obj, caret_offset = manager.resolve_reading_position(
                 script, search_if_needed=False
             )
             if caret_obj is not None:

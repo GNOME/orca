@@ -319,9 +319,9 @@ class TestSayAllPresenter:
         focus_manager_mock.get_manager.return_value = focus_instance
 
         if direction == "rewind":
-            mock_script.utilities.previous_context.return_value = ("prev_obj", 8)
+            mock_script.utilities.get_previous_reading_position.return_value = ("prev_obj", 8)
         else:
-            mock_script.utilities.next_context.return_value = ("next_obj", 35)
+            mock_script.utilities.get_next_reading_position.return_value = ("next_obj", 35)
 
         presenter.say_all = test_context.Mock(return_value=True)
         navigation_method = getattr(presenter, f"_{direction}")
@@ -335,9 +335,9 @@ class TestSayAllPresenter:
         if expected_result:
             focus_instance.set_locus_of_focus.assert_called()
             if direction == "rewind":
-                mock_script.utilities.previous_context.assert_called()
+                mock_script.utilities.get_previous_reading_position.assert_called()
             else:
-                mock_script.utilities.next_context.assert_called()
+                mock_script.utilities.get_next_reading_position.assert_called()
             presenter.say_all.assert_called_once()
 
     def test_say_all_initialization_clears_state(self, test_context: OrcaTestContext) -> None:
@@ -553,7 +553,7 @@ class TestSayAllPresenter:
             "SAY ALL PRESENTER: Stopped Say All.",
         )
         focus_instance.emit_region_changed.assert_not_called()
-        focus_instance.set_caret_position.assert_not_called()
+        focus_instance.set_reading_position.assert_not_called()
 
     @pytest.mark.parametrize(
         "caret_navigation, structural_navigation",

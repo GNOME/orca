@@ -88,6 +88,51 @@ def test_selection_by_character(web_structural_navigation: BrowserSession) -> No
 
 @version_helpers.requires_browser_version("chromium", 153)
 @pytest.mark.native_app
+def test_select_last_character_of_heading(web_structural_navigation: BrowserSession) -> None:
+    """Character selection includes the last letter before entering the next paragraph."""
+
+    session = web_structural_navigation
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    helpers.capture(session)
+
+    assert caret_selection_helpers.select(session, caret_selection_helpers.NEXT_CHARACTER) == (
+        ["n", "selected"],
+        helpers.BrailleLine(22, _HEADING, _HEADING, "\x00" * 20 + "\xc0" + "\x00" * 3),
+    )
+    assert caret_selection_helpers.select(session, caret_selection_helpers.NEXT_CHARACTER) == (
+        ["I", "selected"],
+        helpers.BrailleLine(2, _PARAGRAPH, _PARAGRAPH, "\xc0" + "\x00" * 15),
+    )
+    assert helpers.say_selection(session) == ["Selected text is:  n I"]
+
+
+@version_helpers.requires_browser_version("chromium", 153)
+@pytest.mark.native_app
+def test_select_space_before_image(web_structural_navigation: BrowserSession) -> None:
+    """Selecting the space before an image leaves the image unselected."""
+
+    session = web_structural_navigation
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_G)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    helpers.capture(session)
+
+    text = "spaced Green square image apart"
+    mask = "\x00" * 6 + "\xc0" + "\x00" * 24
+    assert caret_selection_helpers.select(session, caret_selection_helpers.NEXT_CHARACTER) == (
+        [" ", "selected"],
+        helpers.BrailleLine(1, text, "Green square image apart", mask),
+    )
+    assert helpers.say_selection(session) == ["Selected text is:   "]
+
+
+@version_helpers.requires_browser_version("chromium", 153)
+@pytest.mark.native_app
 def test_selection_by_word(web_structural_navigation: BrowserSession) -> None:
     """Tests selection by word."""
 

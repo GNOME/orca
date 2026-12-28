@@ -316,11 +316,11 @@ class AXUtilities:
         offset2: int,
     ) -> int: ...
     @staticmethod
-    def find_next_context(
+    def find_next_reading_position(
         obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
     ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod
-    def find_previous_context(
+    def find_previous_reading_position(
         obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
     ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod

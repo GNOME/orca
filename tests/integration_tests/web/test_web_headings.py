@@ -190,8 +190,12 @@ def test_find_in_page(web_headings: BrowserSession) -> None:
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
     try:
         helpers.capture(session, quiescence=0.1, wait_async=True)
-        keyboard.type_text("Int")
+        keyboard.type_text("In")
         helpers.capture(session, quiescence=0.5, wait_async=True)
+        keyboard.type_text("t")
+        spoken, brailled = helpers.capture(session, quiescence=0.6)
+        assert spoken == ["t"]
+        assert brailled[-1].full.endswith(" Int $l")
         keyboard.type_text("r")
         count = helpers.expected_for_browser(session, "Result 1 of 1", firefox="1 of 1 match")
         spoken, brailled = helpers.capture(session, quiescence=0.6)
@@ -206,6 +210,57 @@ def test_find_in_page(web_headings: BrowserSession) -> None:
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Add", "button"]
     assert brailled[-1].full == "Add button"
+
+
+@pytest.mark.native_app
+def test_find_without_speaking_results(web_headings: BrowserSession) -> None:
+    """Typing a search term echoes the key without reading the matching line."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "SpeakFindResults", False)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
+    try:
+        helpers.capture(session, quiescence=0.1, wait_async=True)
+        keyboard.type_text("Bod")
+        helpers.capture(session, quiescence=0.5, wait_async=True)
+        keyboard.type_text("y")
+        spoken, brailled = helpers.capture(session, quiescence=0.6)
+        assert spoken == ["y"]
+        assert brailled[-1].full.endswith(" Body $l")
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(session, wait_async=True)
+
+
+@pytest.mark.native_app
+def test_find_only_speaks_changed_lines(web_headings: BrowserSession) -> None:
+    """Finding the second T in Doc Title leaves the heading in braille without repeating it."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "FindResultsMinimumLength", 1)
+    session.orca.set("DocumentPresenter", "OnlySpeakChangedLines", True)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
+    try:
+        helpers.capture(session, quiescence=0.1, wait_async=True)
+        keyboard.type_text("t")
+        spoken, brailled = helpers.capture(session, quiescence=0.6)
+        assert spoken[:2] == ["t", "Doc Title"]
+        assert "Doc Title h1" in [line.full for line in brailled]
+
+        keyboard.tap_key(keyboard.KEYSYM_RETURN)
+        spoken, brailled = helpers.capture(session, quiescence=0.6)
+        assert spoken == []
+        assert brailled[-1].full == "Doc Title h1"
+
+        keyboard.tap_key(keyboard.KEYSYM_RETURN)
+        spoken, brailled = helpers.capture(session, quiescence=0.6)
+        assert spoken[0] == "Intro."
+        assert "Intro." in [line.full for line in brailled]
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(session, wait_async=True)
 
 
 @pytest.mark.native_app
