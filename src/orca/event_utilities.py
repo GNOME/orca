@@ -1575,11 +1575,16 @@ class EventUtilities:
                 if (
                     not AXUtilitiesState.is_expanded(parent, parent_states)
                     and AXUtilitiesState.is_showing_and_visible(parent, parent_states)
-                    and (parent == focus or AXUtilitiesState.is_focused(parent, parent_states))
+                    and (
+                        parent == focus
+                        or AXUtilitiesState.is_focused(parent, parent_states)
+                        or event.source == AXObject.get_parent(focus)
+                    )
                 ):
                     msg = "EVENT UTILITIES: Selection changed in a focused, collapsed combo box."
                     debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                     return True
+                return False
 
             # This is a sad workaround for GTK2 menu items with submenus losing their showing state
             # when submenu children become selected.

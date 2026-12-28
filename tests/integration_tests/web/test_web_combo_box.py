@@ -45,6 +45,21 @@ def _focus_entry(session: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_browse_after_reload(web_combo_box: BrowserSession) -> None:
+    """H reads the heading after reloading a page with a collapsed combo box."""
+
+    session = web_combo_box
+    helpers.reset_web_state(session)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+    keyboard.tap_key(keyboard.KEYSYM_H)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["h", "Wrapping to top.", "Combo boxes", "heading 1"]
+    text = "Combo boxes h1"
+    assert brailled[-1] == helpers.BrailleLine(1, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
 def test_unfocused_selection_change(web_combo_box: BrowserSession) -> None:
     """Keeps Fruit's change silent while the City entry has focus."""
 
