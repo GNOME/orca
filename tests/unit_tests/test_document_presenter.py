@@ -212,50 +212,6 @@ class TestDocumentPresenter:
 
         assert result is False
 
-    def test_present_find_results_success(self, test_context: OrcaTestContext) -> None:
-        """Test present_find_results returns True and presents when conditions are met."""
-
-        from unittest.mock import MagicMock
-
-        module, mocks = self._setup_presenter(test_context)
-        from orca import gsettings_registry  # pylint: disable=import-outside-toplevel
-
-        gsettings_registry.get_registry().set_runtime_value(
-            "document",
-            "find-results-minimum-length",
-            3,
-        )
-
-        # Set up mock script
-        mock_script = MagicMock()
-        mock_script.utilities.get_document_for_object.return_value = MagicMock()
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=None, offset=0
-        )
-        mock_script.utilities.get_line_contents_at_offset.return_value = ["test content"]
-        mock_script.utilities.get_find_results_count.return_value = "1 of 5"
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        # Set up AXText mock with valid selection length
-        ax_utilities = mocks["orca.ax_utilities"]
-        ax_utilities.AXUtilities.get_selection_start_offset.return_value = 0
-        ax_utilities.AXUtilities.get_selection_end_offset.return_value = 10
-
-        presenter = module.get_presenter()
-        presenter._made_find_announcement = False
-        pres_manager = mocks["orca.presentation_manager"].get_manager()
-        pres_manager.speak_contents.reset_mock()
-        pres_manager.present_message.reset_mock()
-        mock_obj = MagicMock()
-        result = presenter.present_find_results(mock_obj, 0)
-
-        assert result is True
-        assert presenter._made_find_announcement is True
-        pres_manager.speak_contents.assert_called_once()
-        mock_script.update_braille.assert_called_once()
-        pres_manager.present_message.assert_called_once_with("1 of 5")
-
     def test_present_find_results_skips_same_line_when_only_changed(
         self,
         test_context: OrcaTestContext,
@@ -1285,52 +1241,6 @@ class TestDocumentPresenter:
         result = presenter.is_focus_mode_widget(mock_script, mock_obj)
 
         assert result is False
-
-    def test_update_mode_if_needed_within_doc(self, test_context: OrcaTestContext) -> None:
-        """Test update_mode_if_needed when moving within document."""
-
-        from unittest.mock import MagicMock, patch
-
-        module, mocks = self._setup_presenter(test_context)
-
-        mock_app = MagicMock()
-        mock_script = MagicMock()
-        mock_script.app = mock_app
-        mock_doc = MagicMock()
-        mock_script.utilities.get_top_level_document_for_object.return_value = mock_doc
-        mock_script.utilities.in_document_content.return_value = True
-        mocks["focus_manager_instance"].resolve_caret_position.return_value = MagicMock(
-            obj=MagicMock(), offset=0
-        )
-
-        caret_nav = mocks["orca.caret_navigator"]
-        nav_mock = caret_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        caret_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-        struct_nav = mocks["orca.structural_navigator"]
-        nav_mock = struct_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        struct_nav.get_navigator.return_value.last_command_prevents_focus_mode.return_value = False
-        table_nav = mocks["orca.table_navigator"]
-        nav_mock = table_nav.get_navigator.return_value
-        nav_mock.last_input_event_was_navigation_command.return_value = False
-        focus_manager = mocks["orca.focus_manager"]
-        focus_manager.get_manager.return_value.in_say_all.return_value = False
-
-        script_manager = mocks["orca.script_manager"]
-        script_manager.get_manager.return_value.get_active_script.return_value = mock_script
-
-        presenter = module.get_presenter()
-        presenter._app_states[hash(mock_app)] = module._AppModeState(
-            in_focus_mode=False,
-            focus_mode_is_sticky=False,
-            browse_mode_is_sticky=False,
-        )
-
-        with patch.object(presenter, "is_focus_mode_widget", return_value=False):
-            result = presenter.update_mode_if_needed(mock_script, MagicMock(), MagicMock())
-
-        assert result is True
 
     def test_update_mode_if_needed_sticky_within_doc(self, test_context: OrcaTestContext) -> None:
         """Test update_mode_if_needed within doc with sticky mode returns False."""

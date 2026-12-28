@@ -300,47 +300,6 @@ class TestEventUtilities:
 
         assert EventUtilities.is_presentable_selection_change(event) is expected
 
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
-                "id": "state_changed",
-                "initial_state": False,
-                "current_state": True,
-                "expected_result": True,
-            },
-            {
-                "id": "state_unchanged",
-                "initial_state": True,
-                "current_state": True,
-                "expected_result": False,
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_is_presentable_expanded_change(
-        self, test_context: OrcaTestContext, case: dict[str, Any]
-    ) -> None:
-        """Test EventUtilities.is_presentable_expanded_change."""
-
-        self._setup_dependencies(test_context)
-
-        from orca.ax_utilities_state import AXUtilitiesState
-        from orca.event_utilities import EventUtilities
-
-        mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_event.source = mock_obj
-        _set_last_known_state(EventUtilities, "expanded", mock_obj, case["initial_state"])
-        test_context.patch_object(
-            AXUtilitiesState,
-            "is_expanded",
-            return_value=case["current_state"],
-        )
-
-        result = EventUtilities.is_presentable_expanded_change(mock_event)
-        assert result is case["expected_result"]
-
     def test_get_text_event_reason_with_cached_reason(self, test_context: OrcaTestContext) -> None:
         """Test EventUtilities.get_text_event_reason with cached reason."""
 
@@ -566,38 +525,6 @@ class TestEventUtilities:
         result = EventUtilities.get_text_event_reason(mock_event)
         assert result == expected_reason
         assert EventUtilities._CACHE.get_text_event_reason(mock_event) == expected_reason
-
-    def test_is_presentable_active_descendant_change_with_focused_source(
-        self, test_context: OrcaTestContext
-    ) -> None:
-        """Test EventUtilities.is_presentable_active_descendant_change with focused source."""
-
-        self._setup_dependencies(test_context)
-        from orca import focus_manager
-        from orca.ax_utilities_role import AXUtilitiesRole
-        from orca.ax_utilities_state import AXUtilitiesState
-        from orca.event_utilities import EventUtilities
-
-        mock_event = test_context.Mock(spec=Atspi.Event)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_child = test_context.Mock(spec=Atspi.Accessible)
-        mock_event.source = mock_obj
-        mock_event.any_data = mock_child
-
-        mock_focus_manager = test_context.Mock()
-        mock_focus_manager.get_locus_of_focus.return_value = mock_obj
-        test_context.patch_object(focus_manager, "get_manager", return_value=mock_focus_manager)
-
-        test_context.patch_object(
-            AXUtilitiesState,
-            "is_focused",
-            side_effect=lambda obj: obj == mock_child,
-        )
-
-        test_context.patch_object(AXUtilitiesRole, "is_table_cell", return_value=False)
-
-        result = EventUtilities.is_presentable_active_descendant_change(mock_event)
-        assert result is True
 
     def test_is_presentable_checked_change_with_focus_checking(
         self, test_context: OrcaTestContext

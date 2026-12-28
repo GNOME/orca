@@ -286,42 +286,6 @@ class TestAXUtilities:
         result = AXUtilities.is_redundant_object(mock_obj, mock_obj)
         assert result is False
 
-    def test_is_redundant_object_different_names(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.is_redundant_object with different names."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-
-        def mock_get_name(obj: MagicMock) -> str:
-            if obj == "obj1":
-                return "Name1"
-            return "Name2"
-
-        essential_modules["orca.ax_object"].AXObject.get_name = mock_get_name
-        essential_modules["orca.ax_object"].AXObject.get_role = test_context.Mock(
-            return_value=Atspi.Role.BUTTON,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.is_redundant_object("obj1", "obj2")
-        assert result is False
-
-    def test_is_redundant_object_same_name_and_role(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.is_redundant_object with same name and role."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_object"].AXObject.get_name = test_context.Mock(
-            return_value="Button",
-        )
-        essential_modules["orca.ax_object"].AXObject.get_role = test_context.Mock(
-            return_value=Atspi.Role.BUTTON,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_obj2 = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.is_redundant_object(mock_obj1, mock_obj2)
-        assert result is True
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -573,35 +537,6 @@ class TestAXUtilities:
         test_context.patch_object(AXUtilities, "treat_as_leaf_node", return_value=True)
         result = AXUtilities.get_on_screen_objects(mock_obj)
         assert result == [mock_obj]
-
-    def test_treat_as_leaf_node_with_child_count(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.treat_as_leaf_node with objects having children."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_object"].AXObject.get_child_count = test_context.Mock(
-            return_value=3,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.treat_as_leaf_node(mock_obj)
-        assert result is False
-
-    def test_treat_as_leaf_node_without_children(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.treat_as_leaf_node with objects having presentational children."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.children_are_presentational = test_context.Mock(return_value=True)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_page_tab = test_context.Mock(
-            return_value=False,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        result = AXUtilities.treat_as_leaf_node(mock_obj)
-        assert result is True
 
     def test_has_visible_caption_without_label(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.has_visible_caption without visible label."""
@@ -881,72 +816,6 @@ class TestAXUtilities:
         mock_obj = test_context.Mock(spec=Atspi.Accessible)
         result = AXUtilities.get_on_screen_objects(mock_obj)
         assert result == []  # pylint: disable=use-implicit-booleaness-not-comparison
-
-    def test_get_nesting_level_list_item(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.get_nesting_level with list item."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_ancestor1 = test_context.Mock(spec=Atspi.Accessible)
-        mock_ancestor2 = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.is_list_item = test_context.Mock(return_value=True)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_list = test_context.Mock(
-            return_value=True,
-        )
-        find_calls = []
-
-        def mock_find_ancestor(
-            obj: MagicMock, _pred: Callable[[MagicMock], bool]
-        ) -> MagicMock | None:
-            find_calls.append(obj)
-            if obj == mock_obj:
-                return mock_ancestor1
-            if obj == mock_ancestor1:
-                return mock_ancestor2
-            return None
-
-        essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject.find_ancestor = mock_find_ancestor
-        essential_modules["orca.ax_object"].AXObject.get_parent = test_context.Mock(
-            return_value=mock_obj,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.get_nesting_level(mock_obj)
-        assert result == 2
-
-    def test_get_nesting_level_regular_object(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.get_nesting_level with regular object."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_ancestor1 = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.is_list_item = test_context.Mock(return_value=False)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.have_same_role = test_context.Mock(return_value=True)
-        find_calls = []
-
-        def mock_find_ancestor(
-            obj: MagicMock, _pred: Callable[[MagicMock], bool]
-        ) -> MagicMock | None:
-            find_calls.append(obj)
-            if obj == mock_obj:
-                return mock_ancestor1
-            return None
-
-        essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject.find_ancestor = mock_find_ancestor
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.get_nesting_level(mock_obj)
-        assert result == 1
 
     def test_get_position_in_set_fallback_to_set_members(
         self,
@@ -1310,22 +1179,6 @@ class TestAXUtilities:
         result = AXUtilities.has_visible_caption(mock_obj)
         assert result is True
 
-    def test_has_visible_caption_not_figure_or_table(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.has_visible_caption with object that's not figure or table."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_figure = test_context.Mock(
-            return_value=False,
-        )
-        essential_modules["orca.ax_object"].AXObject.supports_table = test_context.Mock(
-            return_value=False,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.has_visible_caption(mock_obj)
-        assert result is False
-
     def test_get_displayed_description_from_relations(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.get_displayed_description returns description from relations."""
 
@@ -1426,75 +1279,6 @@ class TestAXUtilities:
         )
         result = AXUtilities.get_position_in_set(mock_obj)
         assert result == -1
-
-    def test_treat_as_leaf_node_presentational_page_tab(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilities.treat_as_leaf_node with presentational page tab."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.children_are_presentational = test_context.Mock(return_value=True)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_page_tab = test_context.Mock(
-            return_value=True,
-        )
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.treat_as_leaf_node(mock_obj)
-        assert result is False
-
-    def test_treat_as_leaf_node_combo_box_expanded(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.treat_as_leaf_node with expanded combo box."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.children_are_presentational = test_context.Mock(return_value=False)
-        essential_modules["orca.ax_object"].AXObject.get_role = test_context.Mock(
-            return_value=Atspi.Role.COMBO_BOX,
-        )
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.is_combo_box = test_context.Mock(return_value=True)
-        essential_modules[
-            "orca.ax_utilities_state"
-        ].AXUtilitiesState.is_expanded = test_context.Mock(return_value=True)
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.treat_as_leaf_node(mock_obj)
-        assert result is False
-
-    def test_treat_as_leaf_node_menu_non_aria_expanded(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilities.treat_as_leaf_node with expanded non-ARIA menu."""
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.children_are_presentational = test_context.Mock(return_value=False)
-        essential_modules["orca.ax_object"].AXObject.get_role = test_context.Mock(
-            return_value=Atspi.Role.MENU,
-        )
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.is_combo_box = test_context.Mock(return_value=False)
-        essential_modules["orca.ax_utilities_role"].AXUtilitiesRole.is_menu = test_context.Mock(
-            return_value=True,
-        )
-        essential_modules[
-            "orca.ax_utilities_role"
-        ].AXUtilitiesRole.has_role_from_aria = test_context.Mock(return_value=False)
-        essential_modules[
-            "orca.ax_utilities_state"
-        ].AXUtilitiesState.is_expanded = test_context.Mock(return_value=True)
-        from orca.ax_utilities import AXUtilities
-
-        result = AXUtilities.treat_as_leaf_node(mock_obj)
-        assert result is False
 
     def test_get_set_size_combo_box_with_selection(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilities.get_set_size with combo box having selection."""

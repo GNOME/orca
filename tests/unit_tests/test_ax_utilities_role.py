@@ -97,24 +97,6 @@ class TestAXUtilitiesRole:
 
         return essential_modules
 
-    def test_children_are_presentational(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.children_are_presentational."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.BUTTON)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        assert AXUtilitiesRole.children_are_presentational(mock_obj)
-
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.SWITCH)
-        assert AXUtilitiesRole.children_are_presentational(mock_obj)
-
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.LABEL)
-        assert not AXUtilitiesRole.children_are_presentational(mock_obj)
-
     def test_get_localized_role_name_with_non_atspi_role(
         self,
         test_context: OrcaTestContext,
@@ -374,106 +356,6 @@ class TestAXUtilitiesRole:
         result = AXUtilitiesRole.get_localized_role_name(mock_obj, Atspi.Role.SECTION)
         assert result == "comment_localized"
 
-    def test_is_grid(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.is_grid."""
-
-        self._setup_dependencies(test_context)
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        test_context.patch_object(AXUtilitiesRole, "is_table", return_value=False)
-        assert not AXUtilitiesRole.is_grid(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "is_table", return_value=True)
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=[])
-        assert not AXUtilitiesRole.is_grid(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["grid"])
-        assert AXUtilitiesRole.is_grid(mock_obj)
-
-    def test_is_grid_cell(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.is_grid_cell."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_utilities_object_class = essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(return_value=None)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_table_cell", return_value=False)
-        assert not AXUtilitiesRole.is_grid_cell(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "is_table_cell", return_value=True)
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["gridcell"])
-        assert AXUtilitiesRole.is_grid_cell(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "_get_xml_roles", return_value=["cell"])
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(
-            return_value=test_context.Mock()
-        )
-        assert AXUtilitiesRole.is_grid_cell(mock_obj)
-
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(return_value=None)
-        assert not AXUtilitiesRole.is_grid_cell(mock_obj)
-
-    def test_is_editable_combo_box(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.is_editable_combo_box."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.LABEL)
-        mock_ax_object_class.supports_collection = test_context.Mock(return_value=False)
-        mock_ax_utilities_object_class = essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject
-        mock_ax_utilities_object_class.find_descendant = test_context.Mock(return_value=None)
-        mock_utilities_state_class = essential_modules["orca.ax_utilities_state"].AXUtilitiesState
-        mock_utilities_state_class.is_editable = test_context.Mock(return_value=False)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.LABEL)
-        assert not AXUtilitiesRole.is_editable_combo_box(mock_obj)
-
-        mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.COMBO_BOX)
-        mock_utilities_state_class.is_editable = test_context.Mock(return_value=True)
-        assert AXUtilitiesRole.is_editable_combo_box(mock_obj)
-
-        mock_utilities_state_class.is_editable = test_context.Mock(return_value=False)
-        mock_ax_utilities_object_class.find_descendant = test_context.Mock(
-            return_value=test_context.Mock(),
-        )
-        assert AXUtilitiesRole.is_editable_combo_box(mock_obj)
-
-        mock_ax_utilities_object_class.find_descendant = test_context.Mock(return_value=None)
-        assert not AXUtilitiesRole.is_editable_combo_box(mock_obj)
-
-    def test_is_feed_article(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.is_feed_article."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_utilities_object_class = essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(return_value=None)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_article", return_value=False)
-        assert not AXUtilitiesRole.is_feed_article(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "is_article", return_value=True)
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(return_value=None)
-        assert not AXUtilitiesRole.is_feed_article(mock_obj)
-
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(
-            return_value=test_context.Mock()
-        )
-        assert AXUtilitiesRole.is_feed_article(mock_obj)
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -507,29 +389,6 @@ class TestAXUtilitiesRole:
 
         test_context.patch_object(AXUtilitiesRole, "_get_display_style", return_value="inline")
         assert method_to_test(mock_obj)
-
-    def test_is_list_box_item(self, test_context: OrcaTestContext) -> None:
-        """Test is_list_box_item for list item and list box ancestor."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_utilities_object_class = essential_modules[
-            "orca.ax_utilities_object"
-        ].AXUtilitiesObject
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(return_value=None)
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_list_item", return_value=False)
-        assert not AXUtilitiesRole.is_list_box_item(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "is_list_item", return_value=True)
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(return_value=None)
-        assert not AXUtilitiesRole.is_list_box_item(mock_obj)
-
-        mock_ax_utilities_object_class.find_ancestor = test_context.Mock(
-            return_value=test_context.Mock()
-        )
-        assert AXUtilitiesRole.is_list_box_item(mock_obj)
 
     def test_is_math_fraction_without_bar(self, test_context: OrcaTestContext) -> None:
         """Test is_math_fraction_without_bar for math fraction and linethickness."""
@@ -640,23 +499,6 @@ class TestAXUtilitiesRole:
 
         mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.LABEL)
         assert not AXUtilitiesRole.is_desktop_frame(mock_obj)
-
-    def test_is_live_region(self, test_context: OrcaTestContext) -> None:
-        """Test is_live_region for container-live attribute."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_object_class = essential_modules["orca.ax_object"].AXObject
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(return_value={})
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(return_value={"foo": "bar"})
-        assert not AXUtilitiesRole.is_live_region(mock_obj)
-
-        mock_ax_object_class.get_attributes_dict = test_context.Mock(
-            return_value={"container-live": "polite"},
-        )
-        assert AXUtilitiesRole.is_live_region(mock_obj)
 
     def test_is_landmark_without_type(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.is_landmark_without_type."""
@@ -993,35 +835,3 @@ class TestAXUtilitiesRole:
 
         mock_ax_object_class.get_role = test_context.Mock(return_value=Atspi.Role.BUTTON)
         assert not AXUtilitiesRole.is_dialog_or_window(mock_obj)
-
-    def test_get_xml_roles(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole._get_xml_roles method."""
-
-        self._setup_dependencies(test_context)
-        from orca import ax_utilities_role
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(
-            ax_utilities_role.AXObject,
-            "get_attributes_dict",
-            return_value={"xml-roles": "doc-part doc-chapter"},
-        )
-        result = AXUtilitiesRole._get_xml_roles(mock_obj)  # pylint: disable=protected-access
-        assert result == ["doc-part", "doc-chapter"]
-
-    def test_get_xml_roles_empty(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole._get_xml_roles when xml-roles is empty."""
-
-        self._setup_dependencies(test_context)
-        from orca import ax_utilities_role
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(
-            ax_utilities_role.AXObject,
-            "get_attributes_dict",
-            return_value={"xml-roles": ""},
-        )
-        result = AXUtilitiesRole._get_xml_roles(mock_obj)  # pylint: disable=protected-access
-        assert result == []

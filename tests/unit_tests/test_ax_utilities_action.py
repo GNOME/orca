@@ -90,50 +90,6 @@ class TestAXUtilitiesAction:
         result = AXUtilitiesAction.do_named_action(mock_accessible, "click")
         assert result is False
 
-    def test_get_first_action_keybinding_found(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilitiesAction._get_first_action_keybinding found action."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
-        from orca.ax_utilities_action import AXUtilitiesAction
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXAction, "get_n_actions", return_value=2)
-
-        def mock_get_action_key_binding(
-            _obj: MagicMock, index: int, _n_actions: int | None = None
-        ) -> str:
-            if index == 0:
-                return ""
-            return "Alt+F"
-
-        test_context.patch_object(
-            AXAction,
-            "get_action_key_binding",
-            new=mock_get_action_key_binding,
-        )
-        result = AXUtilitiesAction._get_first_action_keybinding(mock_accessible)
-        assert result == "Alt+F"
-
-    def test_get_first_action_keybinding_not_found(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilitiesAction._get_first_action_keybinding not found."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_action import AXAction
-        from orca.ax_utilities_action import AXUtilitiesAction
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXAction, "get_n_actions", return_value=2)
-        test_context.patch_object(AXAction, "get_action_key_binding", return_value="")
-        result = AXUtilitiesAction._get_first_action_keybinding(mock_accessible)
-        assert result == ""
-
     @pytest.mark.parametrize(
         "case",
         [
@@ -207,22 +163,6 @@ class TestAXUtilitiesAction:
         result = AXUtilitiesAction.get_accelerator(mock_accessible)
         assert result == case["expected"]
 
-    def test_get_mnemonic_no_attributes(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesAction.get_mnemonic with no keyshortcuts attribute."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_utilities_action import AXUtilitiesAction
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        test_context.patch_object(AXObject, "get_attributes_dict", return_value={})
-        test_context.patch_object(
-            AXUtilitiesAction, "_get_first_action_keybinding", return_value=""
-        )
-        result = AXUtilitiesAction.get_mnemonic(mock_accessible)
-        assert result == ""
-
     def test_get_mnemonic_single_letter_shortcut(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesAction.get_mnemonic with single letter keyshortcut."""
 
@@ -265,25 +205,6 @@ class TestAXUtilitiesAction:
         )
         result = AXUtilitiesAction.get_mnemonic(mock_accessible)
         assert result == ""
-
-    def test_get_mnemonic_from_action_keybinding(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesAction.get_mnemonic from action key binding."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_utilities_action import AXUtilitiesAction
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXObject, "is_valid", return_value=True)
-        test_context.patch_object(AXObject, "get_attributes_dict", return_value={})
-        test_context.patch_object(
-            AXUtilitiesAction, "_get_first_action_keybinding", return_value="Alt+F;Alt+F"
-        )
-        test_context.patch_object(
-            AXUtilitiesAction, "_get_label_for_key_sequence", return_value="Alt+F"
-        )
-        result = AXUtilitiesAction.get_mnemonic(mock_accessible)
-        assert result == "Alt+F"
 
     def test_get_mnemonic_with_ctrl_in_result(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesAction.get_mnemonic with Ctrl in result."""

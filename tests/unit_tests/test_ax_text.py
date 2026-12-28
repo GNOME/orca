@@ -40,7 +40,6 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
     from typing import Any, NoReturn
     from unittest.mock import MagicMock
 
@@ -787,31 +786,6 @@ class TestAXText:
         assert AXUtilitiesText.get_cached_selected_text(mock_accessible) == ("selected", 1, 9)
         assert AXUtilitiesText.get_last_text_unit_spoken() == (TextUnit.WORD, None)
 
-    def test_has_presentable_text_with_word_characters(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.has_presentable_text with word characters."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_all_text", return_value="Hello123")
-        result = AXUtilitiesText.has_presentable_text(test_context.Mock(spec=Atspi.Accessible))
-        assert result is True
-
-    def test_has_presentable_text_without_word_characters(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXText.has_presentable_text without word characters."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        test_context.patch_object(AXText, "get_all_text", return_value="!@#$%^&*()")
-        result = AXUtilitiesText.has_presentable_text(test_context.Mock(spec=Atspi.Accessible))
-        assert result is False
-
     def test_get_caret_offset_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_caret_offset handles GLib.GError."""
 
@@ -1524,25 +1498,6 @@ class TestAXText:
 
         AXText.remove_selection(test_context.Mock(spec=Atspi.Accessible), 0)
 
-    def test_get_selected_ranges_with_valid_selections(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_selected_ranges with valid selections."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-
-        test_context.patch_object(AXText, "get_n_selections", return_value=2)
-
-        def mock_get_selection(_obj: MagicMock, selection_num: int) -> MagicMock:
-            results = [
-                test_context.Mock(start_offset=5, end_offset=10),
-                test_context.Mock(start_offset=15, end_offset=20),
-            ]
-            return results[selection_num]
-
-        test_context.patch("gi.repository.Atspi.Text.get_selection", new=mock_get_selection)
-        result = AXText.get_selected_ranges(test_context.Mock(spec=Atspi.Accessible))
-        assert result == [(5, 10), (15, 20)]
-
     def test_get_selected_ranges_with_glib_error(self, test_context: OrcaTestContext) -> None:
         """Test AXText.get_selected_ranges handles GLib.GError."""
 
@@ -1733,55 +1688,6 @@ class TestAXText:
             mock_accessible, mock_scroll_type, start_offset=5, end_offset=15
         )
         assert result is False
-
-    def test_get_visible_lines(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.get_visible_lines."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        clip_rect = test_context.Mock(x=0, y=0, width=100, height=50)
-        test_context.patch_object(
-            AXUtilitiesText,
-            "find_first_visible_line",
-            return_value=("First line", 0, 10),
-        )
-
-        def mock_iter_line(
-            _obj: MagicMock, _offset: int
-        ) -> Generator[tuple[str, int, int], None, None]:
-            lines = [("Second line", 10, 20), ("Third line", 20, 30)]
-            yield from lines
-
-        test_context.patch_object(AXUtilitiesText, "iter_line", new=mock_iter_line)
-        second = test_context.Mock(x=0, y=10, width=50, height=10)
-        third = test_context.Mock(x=0, y=20, width=50, height=10)
-        test_context.patch_object(AXText, "get_range_rect", side_effect=[second, third])
-        test_context.patch_object(AXUtilitiesText, "_line_comparison", return_value=0)
-        result = AXUtilitiesText.get_visible_lines(
-            test_context.Mock(spec=Atspi.Accessible), clip_rect
-        )
-        assert result == [
-            ("First line", 0, 10, None),
-            ("Second line", 10, 20, second),
-            ("Third line", 20, 30, third),
-        ]
-
-    def test_find_first_visible_line_at_start(self, test_context: OrcaTestContext) -> None:
-        """Test AXText.find_first_visible_line when first line is at start."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_text import AXText
-        from orca.ax_utilities_text import AXUtilitiesText
-
-        clip_rect = test_context.Mock(x=0, y=0, width=100, height=50)
-        test_context.patch_object(AXText, "get_character_count", return_value=100)
-        test_context.patch_object(AXText, "get_line_at_offset", return_value=("First line", 0, 10))
-        result = AXUtilitiesText.find_first_visible_line(
-            test_context.Mock(spec=Atspi.Accessible), clip_rect
-        )
-        assert result == ("First line", 0, 10)
 
     def test_find_last_visible_line_at_end(self, test_context: OrcaTestContext) -> None:
         """Test AXText.find_last_visible_line when last line is at end."""

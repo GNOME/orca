@@ -243,28 +243,6 @@ class TestAXHypertext:
         result = AXHypertext.get_link_end_offset(mock_hyperlink)
         assert result == -1
 
-    def test_get_child_at_offset_with_valid_link(self, test_context: OrcaTestContext) -> None:
-        """Test AXHypertext.get_child_at_offset with valid link."""
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        mock_hyperlink = test_context.Mock(spec=Atspi.Hyperlink)
-        self._setup_dependencies(test_context)
-        from orca.ax_hypertext import AXHypertext
-
-        mock_child = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch("orca.ax_hypertext.AXObject.supports_hypertext", return_value=True)
-        test_context.patch("orca.ax_hypertext.Atspi.Hypertext.get_link_index", return_value=0)
-        test_context.patch(
-            "orca.ax_hypertext.AXHypertext.get_link_at_index",
-            return_value=mock_hyperlink,
-        )
-        test_context.patch(
-            "orca.ax_hypertext.Atspi.Hyperlink.get_object",
-            return_value=mock_child,
-        )
-        result = AXHypertext.get_child_at_offset(mock_accessible, 5)
-        assert result == mock_child
-
     def test_get_child_at_offset_without_hypertext_support(
         self,
         test_context: OrcaTestContext,

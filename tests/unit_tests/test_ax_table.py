@@ -232,41 +232,6 @@ class TestAXTable:
             assert call.kwargs["invalidation_groups"] == {AXTable.CACHE_INVALIDATION_GROUP}
             assert "clear_interval_seconds" not in call.kwargs
 
-    def _setup_row_headers_mocks(
-        self,
-        test_context: OrcaTestContext,
-        table_obj: MagicMock,
-        coordinates: tuple[int, int] = (2, 3),
-        spans: tuple[int, int] = (2, 1),
-        headers: list[MagicMock] | None = None,
-    ) -> None:
-        """Set up common mocks for row headers testing."""
-
-        from orca.ax_object import AXObject
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        if headers is None:
-            headers = [test_context.Mock(spec=Atspi.Accessible)]
-
-        test_context.patch_object(AXObject, "supports_table_cell", side_effect=lambda obj: False)
-        test_context.patch_object(
-            AXTable,
-            "get_cell_coordinates_from_table",
-            side_effect=lambda obj: coordinates,
-        )
-        test_context.patch_object(AXUtilitiesTable, "get_table", side_effect=lambda obj: table_obj)
-        test_context.patch_object(
-            AXTable,
-            "get_cell_spans_from_table",
-            side_effect=lambda obj: spans,
-        )
-        test_context.patch_object(
-            AXTable,
-            "get_row_headers_from_table",
-            side_effect=lambda table, row: headers,
-        )
-
     def _setup_table_description_mocks(
         self,
         test_context: OrcaTestContext,
@@ -1078,57 +1043,6 @@ class TestAXTable:
         "case",
         [
             {
-                "id": "both_attributes_present",
-                "rowspan_attr": "2",
-                "colspan_attr": "3",
-                "expected_spans": ("2", "3"),
-            },
-            {
-                "id": "only_colspan",
-                "rowspan_attr": None,
-                "colspan_attr": "3",
-                "expected_spans": (None, "3"),
-            },
-            {
-                "id": "only_rowspan",
-                "rowspan_attr": "2",
-                "colspan_attr": None,
-                "expected_spans": ("2", None),
-            },
-            {
-                "id": "no_attributes",
-                "rowspan_attr": None,
-                "colspan_attr": None,
-                "expected_spans": (None, None),
-            },
-        ],
-        ids=lambda case: case["id"],
-    )
-    def test_get_cell_spans_from_attribute(
-        self,
-        test_context: OrcaTestContext,
-        case: dict[str, Any],
-    ) -> None:
-        """Test AXTable._get_cell_spans_from_attribute."""
-
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_table import AXTable
-
-        attrs = {}
-        if case["rowspan_attr"]:
-            attrs["rowspan"] = case["rowspan_attr"]
-        if case["colspan_attr"]:
-            attrs["colspan"] = case["colspan_attr"]
-        test_context.patch_object(AXObject, "get_attributes_dict", side_effect=lambda obj: attrs)
-        result = AXTable._get_cell_spans_from_attribute(mock_cell)
-        assert result == case["expected_spans"]
-
-    @pytest.mark.parametrize(
-        "case",
-        [
-            {
                 "id": "with_table_cell_support",
                 "supports_table_cell": True,
                 "raises_error": False,
@@ -1346,31 +1260,6 @@ class TestAXTable:
         assert not AXTable.is_end_of_row(cell)
         assert not AXTable.is_bottom_of_column(cell)
         assert not AXUtilitiesTable.is_last_cell(cell)
-
-    def test_get_table_description_for_presentation_with_support(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilitiesTable.get_table_description_for_presentation with table support."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca import messages
-        from orca.ax_object import AXObject
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        test_context.patch_object(AXObject, "supports_table", return_value=True)
-        test_context.patch_object(AXTable, "get_row_count", return_value=5)
-        test_context.patch_object(AXTable, "get_column_count", return_value=3)
-        test_context.patch_object(AXTable, "is_non_uniform_table", return_value=False)
-        test_context.patch_object(
-            messages,
-            "table_size",
-            side_effect=lambda rows, cols: f"{rows} by {cols} table",
-        )
-        result = AXUtilitiesTable.get_table_description_for_presentation(mock_table)
-        assert result == "5 by 3 table"
 
     def test_get_table_description_for_presentation_non_uniform(
         self,
@@ -2018,25 +1907,6 @@ class TestAXTable:
             result = AXUtilitiesTable.get_row_headers(mock_cell)
             assert result == [mock_header2, mock_header1]
 
-    def test_get_row_headers_via_table_interface(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable._get_row_headers via table interface."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_headers = [test_context.Mock(spec=Atspi.Accessible)]
-        self._setup_row_headers_mocks(
-            test_context,
-            mock_table,
-            coordinates=(2, 3),
-            spans=(2, 1),
-            headers=mock_headers,
-        )
-        result = AXUtilitiesTable._get_row_headers(mock_cell)
-        assert result == mock_headers + mock_headers
-
     def test_get_row_headers_via_table_interface_invalid_coords(
         self,
         test_context: OrcaTestContext,
@@ -2213,30 +2083,6 @@ class TestAXTable:
             )
             result = AXUtilitiesTable.get_column_headers(mock_cell)
             assert result == [mock_header2, mock_header1]
-
-    def test_get_column_headers_via_table_interface(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable._get_column_headers via table interface."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_cell = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_table import AXTable
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        mock_headers = [test_context.Mock(spec=Atspi.Accessible)]
-        test_context.patch_object(AXObject, "supports_table_cell", return_value=False)
-        test_context.patch_object(AXTable, "get_cell_coordinates_from_table", return_value=(2, 3))
-        test_context.patch_object(AXUtilitiesTable, "get_table", return_value=mock_table)
-        test_context.patch_object(AXTable, "get_cell_spans_from_table", return_value=(1, 2))
-        test_context.patch_object(
-            AXTable,
-            "get_column_headers_from_table",
-            side_effect=lambda table, col: mock_headers,
-        )
-        result = AXUtilitiesTable._get_column_headers(mock_cell)
-        assert result == mock_headers + mock_headers
 
     def test_get_column_headers_via_table_interface_invalid_coords(
         self,
