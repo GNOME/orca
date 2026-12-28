@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orca gnome-51\n"
 "POT-Creation-Date: 2026-12-26 10:42+0000\n"
-"PO-Revision-Date: 2026-12-28 21:00+0200\n"
+"PO-Revision-Date: 2026-12-28 23:30+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <lata-l10n@googlegroups.com>\n"
 "Language: lv\n"
@@ -207,7 +207,7 @@ msgstr "Komandas <app>Orca</app> vadīšanai"
 #. (itstool) path: section/p
 #: C/commands_controlling_orca.page:21
 msgid "The following commands can be used to get into <app>Orca</app>'s Preferences dialogs, toggle <app>Orca</app> on and off, and bypass <app>Orca</app> commands to avoid shortcut conflicts within the application being accessed."
-msgstr "Šīs komandas var izmantot, lai iegūtu piekļuvi <app>Orca</app> iestatījumu dialoglodziņiem, pārslēgtu <app>Orca</app> ieslēgšanu un izslēgšanu un apietu <app>Orca</app> komandas, lai izvairītos no saīsņu konfliktiem lietotnē, ar kuru strādājat."
+msgstr "Šīs komandas var izmantot, lai iegūtu piekļuvi <app>Orca</app> iestatījumu dialoglodziņiem, pārslēgtu <app>Orca</app> ieslēgšanu un izslēgšanu un apietu <app>Orca</app> komandas, lai izvairītos no saīšņu konfliktiem lietotnē, ar kuru strādājat."
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:29
@@ -2288,7 +2288,7 @@ msgstr "Nospiediet <key>Esc</key>, lai izietu no mācīšanās režīma."
 #. (itstool) path: steps/title
 #: C/howto_learn_modes.page:43
 msgid "Getting a List of Shortcuts"
-msgstr "Saīsņu saraksta iegūšana"
+msgstr "Saīšņu saraksta iegūšana"
 
 #. (itstool) path: item/p
 #: C/howto_learn_modes.page:51
@@ -4020,7 +4020,7 @@ msgstr "Taustiņu sasaistes"
 #. (itstool) path: info/desc
 #: C/preferences_key_bindings.page:8
 msgid "Configuring <app>Orca</app>'s keyboard shortcuts"
-msgstr "<app>Orca</app> saīsņu konfigurēšana"
+msgstr "<app>Orca</app> saīšņu konfigurēšana"
 
 #. (itstool) path: page/title
 #: C/preferences_key_bindings.page:19
