@@ -6,12 +6,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: orca master\n"
+"Project-Id-Version: orca main\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-12-26 17:56+0000\n"
-"PO-Revision-Date: 2026-12-28 07:08+0000\n"
-"Last-Translator: Peter Vágner <pvagner@pvagner.tk>\n"
-"Language-Team: slovenčina <>\n"
+"PO-Revision-Date: 2026-12-28 07:30+0000\n"
+"Last-Translator: Peter Mráz <etkinator@gmail.com>\n"
+"Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2954,7 +2954,7 @@ msgstr "Prejsť na koniec textu plošného prezerania"
 #. the user to explore this text by the {previous,next} {line,word,character}.
 #: src/orca/cmdnames.py:166
 msgid "Move flat review to the beginning of the previous line"
-msgstr "Prejsť na začiatok predchádzajúceho riadku plošného prezerania"
+msgstr "Prejsť na začiatok predchádzajúceho riadka plošného prezerania"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -2994,7 +2994,7 @@ msgstr "Foneticky vyhláskovať aktuálny riadok plošného prezerania"
 #. the user to explore this text by the {previous,next} {line,word,character}.
 #: src/orca/cmdnames.py:198
 msgid "Move flat review to the beginning of the next line"
-msgstr "Prejsť na začiatok nasledujúceho riadku plošného prezerania"
+msgstr "Prejsť na začiatok nasledujúceho riadka plošného prezerania"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3115,7 +3115,7 @@ msgstr "Oznámiť aktuálny znak plošného prezerania"
 #. saying "Alpha" for "a", "Bravo" for "b" and so on.
 #: src/orca/cmdnames.py:297
 msgid "Phonetically speak the current flat review character"
-msgstr "Foneticky vyhláskovať aktuálny znak plošného prezerania"
+msgstr "Foneticky vysloviť aktuálny znak pri plošnom prezeraní"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3126,7 +3126,7 @@ msgstr "Foneticky vyhláskovať aktuálny znak plošného prezerania"
 #. value.
 #: src/orca/cmdnames.py:306
 msgid "Speak unicode value of the current flat review character"
-msgstr "Oznámiť číselnú hodnotu aktuálneho znaku plošného prezerania v systéme unicode"
+msgstr "Oznámiť hodnotu aktuálneho znaku v kódovaní Unicode pri plošnom prezeraní"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3147,7 +3147,7 @@ msgstr "Prejsť na nasledujúci znak plošného prezerania"
 #. This command will move to and present the end of the line.
 #: src/orca/cmdnames.py:323
 msgid "Move flat review to the end of the line"
-msgstr "Prejsť na koniec riadku plošného prezerania"
+msgstr "Prejsť na koniec riadka plošného prezerania"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3168,7 +3168,7 @@ msgstr "Prejsť do ľavého dolného rohu plošného prezerania"
 #. clipboard.
 #: src/orca/cmdnames.py:340
 msgid "Copy the contents under flat review to the clipboard"
-msgstr "Kopírovať obsah plošného prezerania do schránky"
+msgstr "Skopírovať obsah z plošného prezerania do schránky"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3179,7 +3179,7 @@ msgstr "Kopírovať obsah plošného prezerania do schránky"
 #. the existing contents of the clipboard.
 #: src/orca/cmdnames.py:349
 msgid "Append the contents under flat review to the clipboard"
-msgstr "Pripojiť obsah plošného prezerania za obsah v schránke"
+msgstr "Pridať obsah z plošného prezerania k obsahu schránky"
 
 #. Translators: the 'flat review' feature of Orca allows the blind user to
 #. explore the text in a window in a 2D fashion.  That is, Orca treats all
@@ -3199,7 +3199,7 @@ msgstr "Zobraziť obsah plošného prezerania"
 #. to be presented to them.
 #: src/orca/cmdnames.py:366
 msgid "Toggle whether to read just the current table cell or the whole row"
-msgstr "Prepnúť čítanie buniek alebo celých riadkov pri navigácii v tabuľkách"
+msgstr "Prepnúť medzi čítaním aktuálnej bunky tabuľky a celého riadka"
 
 # PM: nie som si istý dúfam že som dobre pochopil komentár autorov
 #. Translators: This is a command description. The command presents formatting
@@ -3260,7 +3260,7 @@ msgstr "Zapnúť alebo vypnúť preklad do Braillovho písma"
 #. the machine they are interested in a particular character on the display.
 #: src/orca/cmdnames.py:413
 msgid "Process a cursor routing key"
-msgstr "Spracovať smerové tlačidlo"
+msgstr "Spracovať kláves na presun kurzora"
 
 #. Translators: this is used to indicate the start point of a text selection.
 #: src/orca/cmdnames.py:416
@@ -3297,37 +3297,37 @@ msgstr "Zvýšiť tempo reči"
 #. speech synthesis engine will generate speech.
 #: src/orca/cmdnames.py:438
 msgid "Decrease the speech pitch"
-msgstr "Znížiť výšku reči"
+msgstr "Znížiť výšku hlasu"
 
 #. Translators: the speech pitch is how high or low in pitch/frequency the
 #. speech synthesis engine will generate speech.
 #: src/orca/cmdnames.py:442
 msgid "Increase the speech pitch"
-msgstr "Zvýšiť výšku reči"
+msgstr "Zvýšiť výšku hlasu"
 
 #. Translators: the speech volume is how high or low in gain/volume the
 #. speech synthesis engine will generate speech.
 #: src/orca/cmdnames.py:446
 msgid "Increase the speech volume"
-msgstr "Zosilniť hlasitosť reči"
+msgstr "Zvýšiť hlasitosť reči"
 
 #. Translators: the speech volume is how high or low in gain/volume the
 #. speech synthesis engine will generate speech.
 #: src/orca/cmdnames.py:450
 msgid "Decrease the speech volume"
-msgstr "Zoslabiť hlasitosť reči"
+msgstr "Znížiť hlasitosť reči"
 
 #. Translators: the speech inflection is the pitch range used by the
 #. speech synthesis engine. More inflection means more variation in pitch.
 #: src/orca/cmdnames.py:454
 msgid "Increase the speech inflection"
-msgstr "Zvýšiť rečovú intonáciu"
+msgstr "Zväčšiť rozsah intonácie"
 
 #. Translators: the speech inflection is the pitch range used by the
 #. speech synthesis engine. Less inflection means a more monotone voice.
 #: src/orca/cmdnames.py:458
 msgid "Decrease the speech inflection"
-msgstr "Znížiť rečovú intonáciu"
+msgstr "Zmenšiť rozsah intonácie"
 
 #. Translators: Orca allows the user to turn speech synthesis on or off.
 #. We call it 'silencing'.
@@ -3416,7 +3416,7 @@ msgstr "Prepnúť oznamovanie odsadenia"
 #. toggling between the two options.
 #: src/orca/cmdnames.py:524
 msgid "Change spoken number style"
-msgstr "Prepnúť spôsob vyslovovania čísiel"
+msgstr "Prepnúť spôsob vyslovovania čísel"
 
 # PM: nie som si istý dúfam že som dobre pochopil komentár autorov
 #. Translators: Orca has a command to present the current clipboard contents to
@@ -3437,7 +3437,7 @@ msgstr "Prepnúť úroveň čítania interpunkcie"
 #. is the description of the command.
 #: src/orca/cmdnames.py:538
 msgid "Cycle to the next speech synthesizer"
-msgstr "Prepnúť hlasový výstup"
+msgstr "Prepnúť na ďalší syntetizátor reči"
 
 #. Translators: Orca can hold several "voice sets": collections of voices, such as
 #. one set per language. This command switches the voice Orca speaks with to the
@@ -3573,7 +3573,7 @@ msgstr "Oznámiť veľkosť a umiestnenie aktuálneho objektu"
 #. expected in the editor.
 #: src/orca/cmdnames.py:638
 msgid "Toggle all Orca command keys"
-msgstr "Prepnúť klávesové príkazy Orca"
+msgstr "Zapnúť alebo vypnúť klávesové príkazy čítačky Orca"
 
 #. Translators: Orca has a command to review previous chat room messages in
 #. speech and braille. This string to be translated is associated with the
@@ -3757,12 +3757,12 @@ msgstr "Prejsť na predchádzajúce slovo"
 #. Translators: this is a command related to navigating within a document.
 #: src/orca/cmdnames.py:770
 msgid "Go to next line"
-msgstr "Prejsť do nasledujúceho riadku"
+msgstr "Prejsť do nasledujúceho riadka"
 
 #. Translators: this is a command related to navigating within a document.
 #: src/orca/cmdnames.py:773
 msgid "Go to previous line"
-msgstr "Prejsť do predchádzajúceho riadku"
+msgstr "Prejsť do predchádzajúceho riadka"
 
 #. Translators: this is a command related to navigating within a document.
 #: src/orca/cmdnames.py:776
@@ -3777,12 +3777,12 @@ msgstr "Prejsť na koniec súboru"
 #. Translators: this is a command related to navigating within a document.
 #: src/orca/cmdnames.py:782
 msgid "Go to the beginning of the line"
-msgstr "Prejsť na začiatok riadku"
+msgstr "Prejsť na začiatok riadka"
 
 #. Translators: this is a command related to navigating within a document.
 #: src/orca/cmdnames.py:785
 msgid "Go to the end of the line"
-msgstr "Prejsť na koniec riadku"
+msgstr "Prejsť na koniec riadka"
 
 #. Translators: this is a command for extending a text selection.
 #: src/orca/cmdnames.py:788
@@ -3867,7 +3867,7 @@ msgstr "Prepnúť medzi navigáciou kurzorom v aplikácii a navigáciou kurzorom
 #. to cycle through the different "politeness" levels.
 #: src/orca/cmdnames.py:840
 msgid "Advance live region politeness setting"
-msgstr "Prepnúť úroveň oznamovania automaticky obnovovaného obsahu"
+msgstr "Prepnúť úroveň oznamovania dynamickej oblasti"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -3878,7 +3878,7 @@ msgstr "Prepnúť úroveň oznamovania automaticky obnovovaného obsahu"
 #. to turn off live regions by default.
 #: src/orca/cmdnames.py:849
 msgid "Set default live region politeness level to off"
-msgstr "Vypnúť oznamovanie automaticky obnovovaného obsahu"
+msgstr "Vypnúť oznamovanie zmien v dynamických oblastiach"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -3905,14 +3905,14 @@ msgstr "Oznámiť nasledujúcu správu z dynamickej oblasti"
 #. enabled.
 #: src/orca/cmdnames.py:870
 msgid "Monitor live regions"
-msgstr "Sledovať automaticky obnovovaný obsah"
+msgstr "Sledovať dynamické oblasti"
 
 #. Translators: Orca allows you to dynamically define which row of a spreadsheet
 #. or table should be treated as containing column headers. This string refers to
 #. the command to set the row.
 #: src/orca/cmdnames.py:875
 msgid "Set the row to use as dynamic column headers"
-msgstr "Nastaviť riadok ako dynamické hlavičky stĺpca tabuľky"
+msgstr "Nastaviť aktuálny riadok ako zdroj dynamických hlavičiek stĺpcov"
 
 #. Translators: Orca allows you to dynamically define which row of a spreadsheet
 #. or table should be treated as containing column headers. This string refers to
@@ -3920,14 +3920,14 @@ msgstr "Nastaviť riadok ako dynamické hlavičky stĺpca tabuľky"
 #. column headers.
 #: src/orca/cmdnames.py:881
 msgid "Clear the dynamic column headers"
-msgstr "Vymazať dynamicky priradené hlavičky stĺpca tabuľky"
+msgstr "Vymazať dynamické hlavičky stĺpcov"
 
 #. Translators: Orca allows you to dynamically define which column of a
 #. spreadsheet or table should be treated as containing row headers. This
 #. string refers to the command to set the column.
 #: src/orca/cmdnames.py:886
 msgid "Set the column to use as dynamic row headers"
-msgstr "Nastaviť stĺpec ako dynamické hlavičky riadku tabuľky"
+msgstr "Nastaviť aktuálny stĺpec ako zdroj dynamických hlavičiek riadkov"
 
 #. Translators: Orca allows you to dynamically define which column of a
 #. spreadsheet or table should be treated as containing column headers. This
@@ -3935,7 +3935,7 @@ msgstr "Nastaviť stĺpec ako dynamické hlavičky riadku tabuľky"
 #. as if it contained row headers.
 #: src/orca/cmdnames.py:892
 msgid "Clear the dynamic row headers"
-msgstr "Vymazať dynamicky priradené hlavičky riadku tabuľky"
+msgstr "Vymazať dynamické hlavičky riadkov"
 
 #. Translators: This string refers to an Orca command. The command causes Orca
 #. to present the formula for the current table cell.
@@ -4057,14 +4057,14 @@ msgstr "Prejsť na nasledujúce kombinované pole"
 #. lists, and blockquotes.
 #: src/orca/cmdnames.py:972
 msgid "Go to start of container"
-msgstr "Prejsť na začiatok kontajneru"
+msgstr "Prejsť na začiatok kontajnera"
 
 #. Translators: This string describes a document navigation command which moves
 #. to the end of the current container. Examples of containers include tables,
 #. lists, and blockquotes.
 #: src/orca/cmdnames.py:977
 msgid "Go to end of container"
-msgstr "Prejsť na koniec kontajneru"
+msgstr "Prejsť na koniec kontajnera"
 
 #. Translators: this is for navigating among combo boxes in a document.
 #: src/orca/cmdnames.py:980
@@ -4141,17 +4141,17 @@ msgstr "Zobraziť zoznam nadpisov úrovne %d"
 #. Translators: this is for navigating among iframes in a document.
 #: src/orca/cmdnames.py:1022
 msgid "Go to previous internal frame"
-msgstr "Prejsť do predchádzajúceho vnoreného rámika"
+msgstr "Prejsť do predchádzajúceho vnoreného rámca"
 
 #. Translators: this is for navigating among iframes in a document.
 #: src/orca/cmdnames.py:1025
 msgid "Go to next internal frame"
-msgstr "Prejsť do nasledujúceho vnoreného rámika"
+msgstr "Prejsť do nasledujúceho vnoreného rámca"
 
 #. Translators: this is for navigating among images in a document.
 #: src/orca/cmdnames.py:1028
 msgid "Display a list of internal frames"
-msgstr "Zobraziť zoznam vnorených rámikov"
+msgstr "Zobraziť zoznam vnorených rámcov"
 
 #. Translators: this is for navigating among images in a document.
 #: src/orca/cmdnames.py:1031
@@ -4260,21 +4260,21 @@ msgstr "Zobraziť zoznam položiek zoznamu"
 #. ticker. https://w3c.github.io/aria/#dfn-live-region
 #: src/orca/cmdnames.py:1099
 msgid "Go to previous live region"
-msgstr "Prejsť do predchádzajúcej oblasti s automaticky obnovovaným obsahom"
+msgstr "Prejsť na predchádzajúcu dynamickú oblasť"
 
 #. Translators: this is for navigating among live regions in a document. A live
 #. region is an area of a web page that is periodically updated, e.g. a stock
 #. ticker. https://w3c.github.io/aria/#dfn-live-region
 #: src/orca/cmdnames.py:1104
 msgid "Go to next live region"
-msgstr "Prejsť do nasledujúcej oblasti s automaticky obnovovaným obsahom"
+msgstr "Prejsť na nasledujúcu dynamickú oblasť"
 
 #. Translators: this is for navigating among live regions in a document. A live
 #. region is an area of a web page that is periodically updated, e.g. a stock
 #. ticker. https://w3c.github.io/aria/#dfn-live-region
 #: src/orca/cmdnames.py:1109
 msgid "Go to the last live region which made an announcement"
-msgstr "Prejsť do naposledy oznámenej oblasti s automaticky obnovovaným obsahom"
+msgstr "Prejsť na poslednú dynamickú oblasť, z ktorej zaznelo oznámenie"
 
 #. Translators: this is for navigating among math expressions in a document.
 #: src/orca/cmdnames.py:1112
@@ -4295,38 +4295,38 @@ msgstr "Zobraziť zoznam matematických výrazov"
 #. as a hierarchy.
 #: src/orca/cmdnames.py:1122
 msgid "Go to the parent of the object with navigator focus."
-msgstr "Prejsť na nadradený navigačný objekt."
+msgstr "Prejsť na nadradený objekt"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy.
 #: src/orca/cmdnames.py:1126
 msgid "Go to the first child of the object with navigator focus."
-msgstr "Prejsť na prvý podradený navigačný objekt."
+msgstr "Prejsť na prvý podradený objekt"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy.
 #: src/orca/cmdnames.py:1130
 msgid "Go to the next sibling of the object with navigator focus."
-msgstr "Prejsť na nasledujúci navigačný objekt."
+msgstr "Prejsť na nasledujúci objekt na rovnakej úrovni"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy.
 #: src/orca/cmdnames.py:1134
 msgid "Go to the previous sibling of the object with navigator focus."
-msgstr "Prejsť na predchádzajúci navigačný objekt."
+msgstr "Prejsť na predchádzajúci objekt na rovnakej úrovni"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. Users are also able to synthesize a click on the objects.
 #: src/orca/cmdnames.py:1138
 msgid "Click on the object with navigator focus."
-msgstr "Kliknúť na aktuálny navigačný objekt."
+msgstr "Kliknúť na objekt zameraný navigátorom"
 
 #. Translators: the object navigator allows users to explore UI objects presented
 #. as a hierarchy. This hierarchy can be simplified, and the simplification can be
 #. toggled on and off.
 #: src/orca/cmdnames.py:1143
 msgid "Toggle simplified object navigation."
-msgstr "Prepnúť zjednodušenú objektovú navigáciu."
+msgstr "Prepnúť zjednodušenú navigáciu po objektoch"
 
 # PV: Nie som si istý či odsek alebo odstavec. Libreoffice používa odsek, Firefox a Thunderbird odsek
 #. Translators: this is for navigating among paragraphs in a document.
@@ -4419,12 +4419,12 @@ msgstr "Prejsť o bunku vyššie"
 #. Translators: this is for navigating among table cells in a document.
 #: src/orca/cmdnames.py:1199
 msgid "Go to the beginning of the row"
-msgstr "Prejsť na začiatok riadku tabuľky"
+msgstr "Prejsť na začiatok riadka tabuľky"
 
 #. Translators: this is for navigating among table cells in a document.
 #: src/orca/cmdnames.py:1202
 msgid "Go to the end of the row"
-msgstr "Prejsť na koniec riadku tabuľky"
+msgstr "Prejsť na koniec riadka tabuľky"
 
 #. Translators: this is for navigating among table cells in a document.
 #: src/orca/cmdnames.py:1205
@@ -4519,7 +4519,7 @@ msgstr "Presunúť na koniec"
 #: src/orca/cmdnames.py:1260
 msgctxt "mathcat"
 msgid "Move to line start"
-msgstr "Presunúť na začiatok riadku"
+msgstr "Presunúť na začiatok riadka"
 
 #. Translators: Orca has a modal math navigation mode powered by MathCAT
 #. (https://daisy.github.io/MathCAT). This command moves to the end of
@@ -4527,7 +4527,7 @@ msgstr "Presunúť na začiatok riadku"
 #: src/orca/cmdnames.py:1265
 msgctxt "mathcat"
 msgid "Move to line end"
-msgstr "Presunúť na koniec riadku"
+msgstr "Presunúť na koniec riadka"
 
 #. Translators: Orca has a modal math navigation mode powered by MathCAT
 #. (https://daisy.github.io/MathCAT). This command moves to the top of the
@@ -4736,7 +4736,7 @@ msgstr "Kopírovať do schránky"
 #. command to manually toggle layout mode on/off.
 #: src/orca/cmdnames.py:1399
 msgid "Toggle layout mode"
-msgstr "Prepnúť vzhľad ako na obrazovke v režime prehliadania"
+msgstr "Prepnúť režim rozloženia"
 
 #. Translators: Orca has a number of commands that override the default
 #. behavior within an application. For instance, on a web page, "h" moves
@@ -6346,7 +6346,7 @@ msgstr "Začať od:"
 #. than from the top of the window.
 #: src/orca/guilabels.py:436
 msgid "C_urrent location"
-msgstr "_Aktuálnej pozícii"
+msgstr "_Aktuálnej pozície"
 
 #. Translators: Orca has a "find" feature which allows the user to search the
 #. active application for on screen text and widgets. This label is associated
@@ -6406,7 +6406,7 @@ msgstr "Porovnávať len celé slová"
 #. speaks the line that contains the results from an application's Find toolbar.
 #: src/orca/guilabels.py:480
 msgid "Minimum length of matched text:"
-msgstr "Minimálna dĺžka zhodujúca sa s textom:"
+msgstr "Minimálna dĺžka zhodného textu:"
 
 #. Translators: This is the label of a panel containing options for what Orca
 #. presents when the user is in the Find toolbar of an application, e.g. Firefox.
@@ -6597,7 +6597,7 @@ msgstr "Myš"
 #. are related to object navigation.
 #: src/orca/guilabels.py:620
 msgid "Object navigation"
-msgstr "Objektová navigácia"
+msgstr "Navigácia po objektoch"
 
 #. Translators: This string is a label for a group of Orca commands which are
 #. related to presenting information about the system, such as date, time,
@@ -6752,7 +6752,7 @@ msgstr "Čítať zmeny na mieste prezerania"
 #. when that content changes.
 #: src/orca/guilabels.py:736
 msgid "Display changes at review location"
-msgstr "Zobraziť zmeny na mieste kontroly"
+msgstr "Zobrazovať zmeny na mieste prezerania"
 
 #. Translators: This is a label for the setting which determines if Orca will
 #. restrict flat review to the current object rather than the whole window.
@@ -7024,7 +7024,7 @@ msgstr "Úroveň interpunkcie"
 #: src/orca/guilabels.py:924
 msgctxt "punctuation level"
 msgid "None"
-msgstr "Nič"
+msgstr "Žiadna"
 
 #. Translators: If this setting is chosen, common punctuation symbols (like
 #. comma, period, question mark) will not be spoken as a user reads a document,
@@ -7032,7 +7032,7 @@ msgstr "Nič"
 #: src/orca/guilabels.py:929
 msgctxt "punctuation level"
 msgid "Some"
-msgstr "Niečo"
+msgstr "Čiastočná"
 
 #. Translators: If this setting is chosen, the majority of punctuation symbols
 #. will be spoken as a user reads a document.
@@ -7046,7 +7046,7 @@ msgstr "Väčšina"
 #: src/orca/guilabels.py:937
 msgctxt "punctuation level"
 msgid "All"
-msgstr "Všetko"
+msgstr "Všetka"
 
 # Hovoriť všetko po:
 #. Translators: If this setting is chosen and the user is reading over an entire
@@ -7067,7 +7067,7 @@ msgstr "Vetách"
 #. forwarding during Say All (e.g., using arrow keys or structural navigation).
 #: src/orca/guilabels.py:950
 msgid "Rewind and Fast Forward By"
-msgstr "Previnúť a rýchlo dopredu pomocou"
+msgstr "Presun dozadu a dopredu pomocou"
 
 #. Translators: Orca has a Say All feature which speaks the entire document.
 #. Normally, pressing any key will interrupt Say All presentation. However, if
@@ -7076,7 +7076,7 @@ msgstr "Previnúť a rýchlo dopredu pomocou"
 #. something of no interest.
 #: src/orca/guilabels.py:957
 msgid "Up and down arrow"
-msgstr "Šípky hore a dolu"
+msgstr "Šípky nahor a nadol"
 
 #. Translators: Orca has a command that presents a list of structural navigation
 #. objects in a dialog box so that users can navigate more quickly than they
@@ -7524,7 +7524,7 @@ msgstr "_Prečítať súhrn hneď po načítaní stránky"
 #. spoken as separate chunks rather than run together.
 #: src/orca/guilabels.py:1258
 msgid "Insert pauses to break up speech"
-msgstr "Vkladať pauzy na rozdelenie reči"
+msgstr "Vkladať prestávky medzi časti reči"
 
 #. Translators: This string will appear in the list of available voices for the
 #. current speech engine. "%s" will be replaced by the name of the current speech
@@ -7677,7 +7677,7 @@ msgstr "Oznamovať _súradnice bunky"
 #. a particular table cell spans in a table).
 #: src/orca/guilabels.py:1375
 msgid "Speak _multiple cell spans"
-msgstr "Oznamovať rozloženie cez viaceré bunky"
+msgstr "Oznamovať rozsah zlúčených buniek"
 
 # GtkLabel
 #. Translators: This string is associated with a combo box which allows the user
@@ -7705,14 +7705,14 @@ msgstr "Prekladová _tabuľka:"
 #. displayed.
 #: src/orca/guilabels.py:1398
 msgid "D_uration (secs):"
-msgstr "_Doba zobrazenia (sek):"
+msgstr "_Trvanie (s):"
 
 # GtkCheckButton
 #. Translators: This is the label for a setting which controls whether Orca
 #. displays the braille indicator symbol at the end of each line of text.
 #: src/orca/guilabels.py:1402
 msgid "_End of line symbol"
-msgstr "Symbol _konca riadku"
+msgstr "Symbol _konca riadka"
 
 # Myslí sa displej pre braillove písmo
 # GtkLabel
@@ -7845,7 +7845,7 @@ msgstr "_Skrátené názvy rolí"
 #. on a refreshable braille display.
 #: src/orca/guilabels.py:1491
 msgid "Show context (ancestors)"
-msgstr "Zobraziť kontext (predkov)"
+msgstr "Zobraziť kontext (nadradené objekty)"
 
 # GtkLabel
 #. Translators: This is the label for a setting which controls whether Orca
@@ -8258,7 +8258,7 @@ msgstr "Navigačné klávesy"
 #. be spoken when pressed.
 #: src/orca/guilabels.py:1761
 msgid "Space"
-msgstr "Medzera"
+msgstr "Medzerník"
 
 #. Translators: Orca has a feature to "echo" keys as they are pressed. This is
 #. the label for the setting which controls whether or not action keys such as
@@ -8483,7 +8483,7 @@ msgstr "Plynulé čítanie po"
 #. strings in `GENERAL_SAY_ALL = _("Say All")` and SAY_ALL_BY = _("Say All By")`
 #: src/orca/guilabels.py:1928
 msgid "Say All reads from the current location to the end of the document, pausing after each sentence or line based on the \"Say All By\" value."
-msgstr "Plynulé čítanie číta od aktuálnej pozície do konca dokumentu, pričom robí pauzy po kažtej vete alebo riadku podľa nastavenia „Plynulé čítanie po“."
+msgstr "Pri plynulom čítaní Orca číta od aktuálnej pozície do konca dokumentu. Podľa nastavenia „Plynulé čítanie po“ robí prestávky po jednotlivých vetách alebo riadkoch."
 
 #. Translators: This is an informational message on the Say All preferences page
 #. explaining the options found under the section with the following label:
@@ -8492,7 +8492,7 @@ msgstr "Plynulé čítanie číta od aktuálnej pozície do konca dokumentu, pri
 #. `KB_GROUP_STRUCTURAL_NAVIGATION = _("Structural navigation")`
 #: src/orca/guilabels.py:1938
 msgid "If enabled, you can use the arrow keys and/or structural navigation commands to move within the document while Say All is active."
-msgstr "Ak je povolené, môžete počas aktívneho plynulého čítania používať klávesy so šípkami a/alebo príkazy štrukturálnej navigácie na pohyb v dokumente."
+msgstr "Ak zapnete túto možnosť, počas plynulého čítania sa môžete v dokumente pohybovať šípkami alebo príkazmi štrukturálnej navigácie."
 
 #. Translators: This is an informational message on the Say All preferences page.
 #. It explains that the settings under Change Announcements and Container
@@ -8577,7 +8577,7 @@ msgstr "Insert"
 #. that users can distinguish between the two keys.
 #: src/orca/guilabels.py:1997
 msgid "Keypad Insert"
-msgstr "Insert na numerickej klávesnici"
+msgstr "Insert na číselnej klávesnici"
 
 #. Translators: This refers to the Caps Lock key being used as the Orca modifier.
 #: src/orca/guilabels.py:2000
@@ -8729,7 +8729,7 @@ msgstr "Vypnuté"
 #: src/orca/guilabels.py:2108
 msgctxt "text attribute changes"
 msgid "Editable text only"
-msgstr "Iba upravovateľný text"
+msgstr "Iba upraviteľný text"
 
 #. Translators: This is an option for the text attribute changes setting.
 #. When selected, formatting changes are always announced.
@@ -8870,7 +8870,7 @@ msgstr "Počet buniek"
 #. braille monitor shows Unicode braille dot patterns instead of text characters.
 #: src/orca/guilabels.py:2207
 msgid "Show braille dot patterns"
-msgstr "Zobraziť vzory braillových bodiek"
+msgstr "Zobraziť bodové vzory Braillovho písma"
 
 #. Translators: This is the label of a color button that controls the text color
 #. in the on-screen braille monitor.
@@ -8961,7 +8961,7 @@ msgstr "Odozva"
 #. what was inserted as a result of typing).
 #: src/orca/guilabels.py:2285
 msgid "Key echo speaks the key you pressed. Typing echo speaks what was inserted into the document as a result of your typing."
-msgstr "Odozva klávesov hovorí kláves, ktorý ste stlačili. Odozva písania hovorí to, čo bolo vložené do dokumentu v dôsledku vášho písania."
+msgstr "Odozva klávesov oznamuje stlačené klávesy. Odozva písania číta text, ktorý ste napísali do dokumentu."
 
 # tab label
 #. Translators: This is the label of the General page in the Orca Preferences
@@ -9921,7 +9921,7 @@ msgstr "Textové atribúty: vypnuté."
 #. editable content.
 #: src/orca/messages.py:78
 msgid "Text attributes: editable text."
-msgstr "Textové atribúty: upravovateľný text."
+msgstr "Textové atribúty: upraviteľný text."
 
 # GtkLabel
 #. Translators: This is presented when the user cycles the text attribute change
@@ -9977,7 +9977,7 @@ msgstr "ikona"
 #. to get into a GUI.
 #: src/orca/messages.py:131
 msgid "Capitalization style set to icon."
-msgstr "Spôsob oznamovania veľkých písmen na ikona."
+msgstr "Označovanie veľkých písmen: zvuková ikona."
 
 #. Translators: Orca uses Speech Dispatcher to present content to users via
 #. text-to-speech. Speech Dispatcher has a feature to control how capital
@@ -10002,7 +10002,7 @@ msgstr "nič"
 #. to get into a GUI.
 #: src/orca/messages.py:157
 msgid "Capitalization style set to none."
-msgstr "Spôsob oznamovania veľkých písmen na nič."
+msgstr "Označovanie veľkých písmen je vypnuté."
 
 #. Translators: Orca uses Speech Dispatcher to present content to users via
 #. text-to-speech. Speech Dispatcher has a feature to control how capital
@@ -10027,7 +10027,7 @@ msgstr "hláskovanie"
 #. to get into a GUI.
 #: src/orca/messages.py:183
 msgid "Capitalization style set to spell."
-msgstr "Spôsob oznamovania veľkých písmen na hláskovanie."
+msgstr "Označovanie veľkých písmen: hláskovanie."
 
 #. Translators: Native application caret navigation does not always work as the
 #. Orca user wants. As such, Orca offers the user the ability to toggle between
@@ -10930,7 +10930,7 @@ msgstr "znaky"
 #. echo and can cycle through the various levels quickly via a command.
 #: src/orca/messages.py:949
 msgid "Echo set to key."
-msgstr "Odozva klávesov na znaky."
+msgstr "Odozva: klávesy."
 
 #. Translators: Orca has an "echo" setting which allows the user to configure
 #. what is spoken in response to a key press. Given a user who typed "Hello
@@ -10961,7 +10961,7 @@ msgstr "Nič"
 #. echo and can cycle through the various levels quickly via a command.
 #: src/orca/messages.py:975
 msgid "Echo set to None."
-msgstr "Odozva klávesov na nič."
+msgstr "Odozva je vypnutá."
 
 #. Translators: Orca has an "echo" setting which allows the user to configure
 #. what is spoken in response to a key press. Given a user who typed "Hello
@@ -10992,7 +10992,7 @@ msgstr "znaky a slová"
 #. echo and can cycle through the various levels quickly via a command.
 #: src/orca/messages.py:1006
 msgid "Echo set to key and word."
-msgstr "Odozva klávesov na znaky a slová."
+msgstr "Odozva: klávesy a slová."
 
 #. Translators: Orca has an "echo" setting which allows the user to configure
 #. what is spoken in response to a key press. Given a user who typed "Hello
@@ -11023,7 +11023,7 @@ msgstr "vety"
 #. echo and can cycle through the various levels quickly via a command.
 #: src/orca/messages.py:1036
 msgid "Echo set to sentence."
-msgstr "Odozva klávesov na vety."
+msgstr "Odozva: vety."
 
 #. Translators: Orca has an "echo" setting which allows the user to configure
 #. what is spoken in response to a key press. Given a user who typed "Hello
@@ -11054,7 +11054,7 @@ msgstr "slová"
 #. echo and can cycle through the various levels quickly via a command.
 #: src/orca/messages.py:1062
 msgid "Echo set to word."
-msgstr "Odozva klávesov na slová."
+msgstr "Odozva: slová."
 
 #. Translators: Orca has an "echo" setting which allows the user to configure
 #. what is spoken in response to a key press. Given a user who typed "Hello
@@ -11085,7 +11085,7 @@ msgstr "slová a vety"
 #. echo and can cycle through the various levels quickly via a command.
 #: src/orca/messages.py:1093
 msgid "Echo set to word and sentence."
-msgstr "Odozva klávesov na slová a vety."
+msgstr "Odozva: slová a vety."
 
 #. Translators: This brief message indicates that indentation will not be
 #. spoken.
@@ -11643,7 +11643,7 @@ msgstr "Všetky dynamické oblasti sú vypnuté"
 #. regions has been restored to their original values.
 #: src/orca/messages.py:1526
 msgid "live regions politeness levels restored"
-msgstr "úroveň správania dynamickej oblasti obnovená"
+msgstr "úrovne oznamovania dynamických oblastí boli obnovené"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -11655,7 +11655,7 @@ msgstr "úroveň správania dynamickej oblasti obnovená"
 #. the current live region.
 #: src/orca/messages.py:1539
 msgid "setting live region to assertive"
-msgstr "nastavenie dynamickej oblasti na dôrazné"
+msgstr "zmeny v dynamickej oblasti sa oznámia okamžite"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -11667,7 +11667,7 @@ msgstr "nastavenie dynamickej oblasti na dôrazné"
 #. the current live region.
 #: src/orca/messages.py:1552
 msgid "setting live region to off"
-msgstr "nastavenie dynamickej oblasti na vypnuté"
+msgstr "oznamovanie zmien v dynamickej oblasti je vypnuté"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -11679,7 +11679,7 @@ msgstr "nastavenie dynamickej oblasti na vypnuté"
 #. the current live region.
 #: src/orca/messages.py:1565
 msgid "setting live region to polite"
-msgstr "nastavenie dynamickej oblasti na slušné"
+msgstr "zmeny v dynamickej oblasti sa oznámia po dohovorení"
 
 #. Translators: A live region is an area of a web page that is periodically
 #. updated, e.g. stock ticker. https://w3c.github.io/aria/#dfn-live-region
@@ -12340,7 +12340,7 @@ msgstr "Ukazovateľ priebehu %d."
 #: src/orca/messages.py:2116
 msgctxt "spoken punctuation"
 msgid "All"
-msgstr "Všetko"
+msgstr "Všetka"
 
 #. Translators: This detailed message will be presented as the user cycles
 #. through the different levels of spoken punctuation. The options are:
@@ -12348,7 +12348,7 @@ msgstr "Všetko"
 #. spoken, or Some will be spoken.
 #: src/orca/messages.py:2125
 msgid "Punctuation level set to all."
-msgstr "Úroveň interpunkcie na všetko."
+msgstr "Úroveň interpunkcie: všetka."
 
 #. Translators: This brief message will be presented as the user cycles
 #. through the different levels of spoken punctuation. The options are:
@@ -12365,7 +12365,7 @@ msgstr "Väčšina"
 #. spoken, or Some will be spoken.
 #: src/orca/messages.py:2143
 msgid "Punctuation level set to most."
-msgstr "Úroveň interpunkcie na väčšina."
+msgstr "Úroveň interpunkcie: väčšina."
 
 #. Translators: This brief message will be presented as the user cycles
 #. through the different levels of spoken punctuation. The options are:
@@ -12374,7 +12374,7 @@ msgstr "Úroveň interpunkcie na väčšina."
 #: src/orca/messages.py:2152
 msgctxt "spoken punctuation"
 msgid "None"
-msgstr "Nič"
+msgstr "Žiadna"
 
 #. Translators: This detailed message will be presented as the user cycles
 #. through the different levels of spoken punctuation. The options are:
@@ -12382,7 +12382,7 @@ msgstr "Nič"
 #. spoken, or Some will be spoken.
 #: src/orca/messages.py:2161
 msgid "Punctuation level set to none."
-msgstr "Úroveň interpunkcie na nič."
+msgstr "Úroveň interpunkcie: žiadna."
 
 #. Translators: This brief message will be presented as the user cycles
 #. through the different levels of spoken punctuation. The options are:
@@ -12391,7 +12391,7 @@ msgstr "Úroveň interpunkcie na nič."
 #: src/orca/messages.py:2170
 msgctxt "spoken punctuation"
 msgid "Some"
-msgstr "Niečo"
+msgstr "Čiastočná"
 
 #. Translators: This detailed message will be presented as the user cycles
 #. through the different levels of spoken punctuation. The options are:
@@ -12399,7 +12399,7 @@ msgstr "Niečo"
 #. spoken, or Some will be spoken.
 #: src/orca/messages.py:2179
 msgid "Punctuation level set to some."
-msgstr "Úroveň interpunkcie na niečo."
+msgstr "Úroveň interpunkcie: čiastočná."
 
 #. Translators: Orca lets users customize screen reader settings for a specific
 #. application. This message is presented when the user asks to open those
@@ -12890,14 +12890,14 @@ msgstr "riadok %(index)d z %(total)d"
 #. the left of the current cell and is already in the first column.
 #: src/orca/messages.py:2627
 msgid "Beginning of row."
-msgstr "Začiatok riadku."
+msgstr "Začiatok riadka."
 
 #. Translators: This is for navigating document content by moving from table cell
 #. to table cell. This is the message presented when the user attempts to move to
 #. the right of the current cell and is already in the last column.
 #: src/orca/messages.py:2632
 msgid "End of row."
-msgstr "Koniec riadku."
+msgstr "Koniec riadka."
 
 #. Translators: This message is presented to the user to confirm that he/she just
 #. deleted a table row.
