@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 
 
 def _focus_entry(session: BrowserSession) -> None:
+    session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
     helpers.capture(session, quiescence=0.5)
     helpers.reset_web_state(session)
