@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: lv\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-12-26 17:56+0000\n"
-"PO-Revision-Date: 2026-12-28 17:30+0200\n"
+"PO-Revision-Date: 2026-12-28 21:00+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <translation-team-lv@googlegroups.com>\n"
 "Language: lv\n"
@@ -9169,7 +9169,7 @@ msgstr "Biežums (sek):"
 #. which key(s) should be used as the Orca modifier.
 #: src/orca/guilabels.py:1989
 msgid "Screen Reader Modifier Keys"
-msgstr "Ekrāna lasītāja modifikatora taustiņi"
+msgstr "Ekrāna lasītāja modificētājtaustiņi"
 
 #. Translators: This refers to the Insert key being used as the Orca modifier.
 #: src/orca/guilabels.py:1992
