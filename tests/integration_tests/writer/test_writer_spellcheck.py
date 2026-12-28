@@ -122,3 +122,28 @@ def test_where_am_i_in_spelling_dialog(writer: NativeAppSession, enabled: bool) 
         assert brailled[-1] == line
     finally:
         _close_spelling(writer)
+
+
+def test_line_with_misspelled_word(writer: NativeAppSession) -> None:
+    """Tests moving to a line with a misspelled word."""
+
+    writer.orca.set("BraillePresenter", "DisplayAncestors", False)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    try:
+        for indicator, only_displayed, expected in (
+            (True, False, ["First ", "misspelled", "appple line."]),
+            (True, True, [_SENTENCE]),
+            (False, False, [_SENTENCE]),
+        ):
+            writer.orca.set("SpeechPresenter", "SpeakMisspelledIndicator", indicator)
+            writer.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", only_displayed)
+            keyboard.tap_key(keyboard.KEYSYM_DOWN)
+            helpers.capture(writer, wait_async=True)
+            keyboard.tap_key(keyboard.KEYSYM_UP)
+            spoken, brailled = helpers.capture(writer, wait_async=True)
+            assert spoken == expected
+            assert brailled[-1].full == f"{_SENTENCE} $l"
+    finally:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_Z)
+        helpers.capture(writer, wait_async=True)

@@ -525,6 +525,7 @@ def test_only_displayed_text(web_lists: BrowserSession) -> None:
     session = web_lists
     helpers.reset_web_state(session)
     session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    produce = helpers.expected_for_browser(session, "• Produce", firefox="• Produce ")
     for expected, full in (
         (["• Apple"], "• Apple"),
         (["• Bread"], "• Bread"),
@@ -532,6 +533,11 @@ def test_only_displayed_text(web_lists: BrowserSession) -> None:
         (["1. Wash"], "1. Wash"),
         (["2. Rinse"], "2. Rinse"),
         (["3. Dry"], "3. Dry"),
+        ([produce], produce),
+        (["◦ Carrot"], "◦ Carrot"),
+        (["◦ Onion"], "◦ Onion"),
+        (["• Dairy"], "• Dairy"),
+        (["Tea"], "Tea (2 values)"),
     ):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
         spoken, brailled = helpers.capture(session)

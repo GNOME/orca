@@ -546,3 +546,27 @@ def test_word_navigation_right_to_left(web_text_attributes: BrowserSession) -> N
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT, quick=True)
         result.append(helpers.speech(session))
     assert result == expected
+
+
+@pytest.mark.native_app
+def test_only_displayed_text(web_text_attributes: BrowserSession) -> None:
+    """Tests line navigation when only displayed text is spoken."""
+
+    session = web_text_attributes
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "SpeakTextAttributeChanges", "always")
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    formatted = "Normal heavy then slanted then lined then normal."
+    for expected, full in (
+        (["A ", "removed", " word."], "A removed content deletion word."),
+        (["An ", "added", " word."], "An added content insertion word."),
+        (["A ", "marked", " word."], _marked_braille(session).full),
+        (["A ", "lower", " word."], "A lower subscript word."),
+        (["A ", "higher", " word."], "A higher superscript word."),
+        (["A ", "linked", " word."], "A linked word."),
+        ([formatted], formatted),
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full

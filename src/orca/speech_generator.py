@@ -159,7 +159,7 @@ class SpeechGenerator(_Base):
     def _should_announce_attribute_changes(self, obj: Atspi.Accessible) -> bool:
         """Returns True if text attribute changes should be announced for obj."""
 
-        if self._context is None:
+        if self._context is None or self._only_speak_displayed_text():
             return False
         mode = text_attribute_manager.TextAttributeChangeMode(
             self._context.text_attribute_change_mode,
@@ -909,6 +909,9 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_term_value_count(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        if self._only_speak_displayed_text():
+            return []
+
         result = super()._generate_term_value_count(obj)
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))
@@ -2128,6 +2131,9 @@ class SpeechGenerator(_Base):
 
     @log_generator_output
     def _generate_table_sort_order(self, obj: Atspi.Accessible) -> list[SpeechItem]:
+        if self._only_speak_displayed_text():
+            return []
+
         result = super()._generate_table_sort_order(obj)
         if result:
             result.extend(self.voice(SYSTEM, obj=obj))

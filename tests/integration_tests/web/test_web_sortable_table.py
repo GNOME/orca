@@ -168,3 +168,25 @@ def test_sort_tables_from_outside(web_sortable_table: BrowserSession) -> None:
         spoken, brailled = helpers.capture(session, wait_async=True)
         assert spoken == []
         assert {line.full for line in brailled} <= {f"{name} button"}
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize("only_displayed", [False, True], ids=["all", "only-displayed-text"])
+def test_line_navigation_to_sorted_header(
+    web_sortable_table: BrowserSession, only_displayed: bool
+) -> None:
+    """Tests line navigation to a sorted header."""
+
+    session = web_sortable_table
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "AnnounceCellCoordinates", False)
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", only_displayed)
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_T)
+        helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == (
+        ["Sales", "10", "20"] if only_displayed else ["Sales", "sorted ascending", "10", "20"]
+    )
+    assert brailled[-1].full == "Sales sorted ascending 10 20"
