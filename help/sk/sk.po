@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orca main\n"
 "POT-Creation-Date: 2026-12-26 21:07+0000\n"
-"PO-Revision-Date: 2026-12-28 07:08+0000\n"
+"PO-Revision-Date: 2026-12-28 07:30+0000\n"
 "Last-Translator: Peter Mráz <etkinator@gmail.com>\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
@@ -194,7 +194,7 @@ msgstr "Nastavenia displeja"
 #. (itstool) path: page/p
 #: C/features_braille_display_settings.page:26
 msgid "Contracted braille uses abbreviations for words and groups of letters, allowing more text to fit on the display. Orca uses <link href=\"https://liblouis.io/\">liblouis</link> translation tables to determine the symbols and contractions for your language."
-msgstr "Skratkopis v Braillovom písme používa skratky slov a skupín písmen, takže sa na displej zmestí viac textu. Symboly a skratky pre váš jazyk určuje Orca pomocou prekladových tabuliek knižnice <link href=\"https://liblouis.io/\">liblouis</link>."
+msgstr "V skrátenom Braillovom písme sa slová a skupiny písmen zapisujú skratkami, takže sa na displej zmestí viac textu. Symboly a skratky pre váš jazyk určuje Orca pomocou prekladových tabuliek knižnice <link href=\"https://liblouis.io/\">liblouis</link>."
 
 #. (itstool) path: page/p
 #: C/features_braille_display_settings.page:31
@@ -274,7 +274,7 @@ msgstr "<em style=\"strong\">Dostupné nastavenia</em>"
 #. (itstool) path: item/p
 #: C/features_braille_display_settings.page:47
 msgid "<gui>End of line symbol</gui>: Distinguishes the end of a line of text from the edge of the braille display. Default: on."
-msgstr "<gui>Symbol konca riadku</gui> – odlišuje koniec riadka textu od okraja braillovského displeja. Predvolene zapnuté."
+msgstr "<gui>Symbol konca riadka</gui> – odlišuje koniec riadka textu od okraja braillovského displeja. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_braille_display_settings.page:53
@@ -412,7 +412,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>B
 #. (itstool) path: item/p
 #: C/features_braille_flash_messages.page:39
 msgid "<gui>Flash messages</gui>: Controls whether Orca shows messages and command feedback in braille. Default: on."
-msgstr "<gui>Dočasné správy</gui> – určuje, či Orca zobrazuje v Braillovom písme správy a odozvu na príkazy. Predvolene zapnuté."
+msgstr "<gui>Dočasné správy</gui> – určujú, či Orca zobrazuje v Braillovom písme správy a odozvu na príkazy. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_braille_flash_messages.page:45
@@ -427,7 +427,7 @@ msgstr "<gui>Správy sú trvalé</gui> – správa zostane na displeji, kým ju 
 #. (itstool) path: item/p
 #: C/features_braille_flash_messages.page:59
 msgid "<gui>Duration (secs):</gui> Sets how long temporary braille messages are displayed when they are not persistent. This setting is ignored when messages are persistent. Default: 5 seconds. Range: 1 to 100."
-msgstr "<gui>Doba zobrazenia (sek):</gui> Určuje, ako dlho sa majú dočasné správy zobrazovať v Braillovom písme. Pri trvalom zobrazení správ sa toto nastavenie ignoruje. Predvolená hodnota je 5 sekúnd, rozsah je od 1 do 100 sekúnd."
+msgstr "<gui>Trvanie (s):</gui> Určuje, ako dlho sa majú dočasné správy zobrazovať v Braillovom písme. Pri trvalom zobrazení správ sa toto nastavenie ignoruje. Predvolená hodnota je 5 sekúnd, rozsah je od 1 do 100 sekúnd."
 
 #. (itstool) path: info/title
 #: C/features_braille_guide.page:6
@@ -476,7 +476,7 @@ msgstr "<gui>Počet buniek</gui> – určuje počet buniek na braillovskom displ
 #. (itstool) path: item/p
 #: C/features_braille_on_screen_display.page:43
 msgid "<gui>Show braille dot patterns</gui>: Controls whether the on-screen braille display shows Unicode braille dot patterns instead of text characters. Default: off."
-msgstr "<gui>Zobraziť vzory braillových bodiek</gui> – určuje, či sa na braillovskom displeji na obrazovke majú namiesto textových znakov zobrazovať bodové vzory Braillovho písma v kódovaní Unicode. Predvolene vypnuté."
+msgstr "<gui>Zobraziť bodové vzory Braillovho písma</gui> – určuje, či sa na braillovskom displeji na obrazovke majú namiesto textových znakov zobrazovať bodové vzory Braillovho písma v kódovaní Unicode. Predvolene vypnuté."
 
 #. (itstool) path: item/p
 #: C/features_braille_on_screen_display.page:49
@@ -486,7 +486,7 @@ msgstr "<gui>Farba textu</gui> – umožňuje vybrať farbu textu na braillovsko
 #. (itstool) path: item/p
 #: C/features_braille_on_screen_display.page:55
 msgid "<gui>Background color</gui>: Selects the background color for the on-screen braille display. Default: #ffffff."
-msgstr "<gui>farba pozadia</gui> – umožňuje vybrať farbu pozadia braillovského displeja na obrazovke. Predvolená farba je #ffffff."
+msgstr "<gui>Farba pozadia</gui> – umožňuje vybrať farbu pozadia braillovského displeja na obrazovke. Predvolená farba je #ffffff."
 
 #. (itstool) path: item/p
 #: C/features_braille_on_screen_display.page:70
@@ -512,7 +512,7 @@ msgstr "Výstup v Braillovom písme"
 #. (itstool) path: page/p
 #: C/features_braille_output.page:22
 msgid "Braille displays communicate with Orca through BRLTTY, a service that connects braille displays to applications. Depending on your display and system setup, you may need to configure your display in BRLTTY. You may also need to start BRLTTY before running Orca if your system does not start it automatically. Orca does not start BRLTTY itself."
-msgstr "Braillovské displeje komunikujú s čítačkou Orca prostredníctvom služby BRLTTY, ktorá ich prepája s aplikáciami. V závislosti od displeja a nastavenia systému možno budete musieť displej nastaviť v službe BRLTTY. Ak ju systém nespúšťa automaticky, možno ju budete musieť spustiť ešte pred spustením čítačky Orca. Samotná Orca službu BRLTTY nespúšťa."
+msgstr "Braillovské displeje komunikujú s čítačkou Orca prostredníctvom služby BRLTTY, ktorá ich prepája s aplikáciami. V závislosti od typu displeja a nastavenia systému môže byť potrebné nastaviť displej v službe BRLTTY. Ak sa služba nespúšťa automaticky, možno ju budete musieť spustiť ešte pred čítačkou Orca. Samotná Orca službu BRLTTY nespúšťa."
 
 #. (itstool) path: page/p
 #: C/features_braille_output.page:28
@@ -607,7 +607,7 @@ msgstr "Braillovský displej: Poloha kurzora (Cursor Position)"
 #. (itstool) path: item/p
 #: C/features_braille_output.page:155
 msgid "<gui>Process a cursor routing key</gui>"
-msgstr "<gui>Spracovať smerové tlačidlo</gui>"
+msgstr "<gui>Spracovať kláves na presun kurzora</gui>"
 
 #. (itstool) path: item/p
 #: C/features_braille_output.page:160
@@ -677,7 +677,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>B
 #. (itstool) path: item/p
 #: C/features_braille_progress_bars.page:37
 msgid "<gui>Braille updates</gui>: Controls whether Orca periodically shows progress-bar updates. Default: off."
-msgstr "<gui>Zobrazovať priebeh v Braillovom písme</gui>: Určuje, či má Orca pravidelne zobrazovať stav ukazovateľa priebehu v Braillovom písme. Predvolene vypnuté."
+msgstr "<gui>Zobrazovať priebeh v Braillovom písme</gui>: Určuje, či má Orca pravidelne zobrazovať stav indikátora priebehu v Braillovom písme. Predvolene vypnuté."
 
 #. (itstool) path: item/p
 #: C/features_braille_progress_bars.page:43
@@ -754,7 +754,7 @@ msgstr "<gui>Prezentácia objektu je podrobná</gui> – určuje, či Orca zobra
 #. (itstool) path: item/p
 #: C/features_braille_verbosity.page:41
 msgid "<gui>Show context (ancestors)</gui>: Controls whether Orca shows contextual information about the current object, such as the panel it is inside. Default: on."
-msgstr "<gui>Zobraziť kontext (predkov)</gui> – určuje, či Orca zobrazuje kontext aktuálneho objektu, napríklad panel, na ktorom sa objekt nachádza. Predvolene zapnuté."
+msgstr "<gui>Zobraziť kontext (nadradené objekty)</gui> – určuje, či Orca zobrazuje kontext aktuálneho objektu, napríklad panel, na ktorom sa objekt nachádza. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_braille_verbosity.page:47
@@ -795,7 +795,7 @@ msgstr "Režim obchádzania použite, keď aplikácia potrebuje kombináciu klá
 #. (itstool) path: page/p
 #: C/features_bypass_mode.page:31
 msgid "To stop Orca from presenting an application at all, use \"<link xref=\"features_sleep_mode\">Sleep mode</link>\"."
-msgstr "Ak chcete, aby Orca prestala aplikáciu úplne oznamovať, použite „<link xref=\"features_sleep_mode\">Režim spánku</link>“."
+msgstr "Ak chcete, aby Orca v danej aplikácii prestala oznamovať všetky udalosti, použite „<link xref=\"features_sleep_mode\">Režim spánku</link>“."
 
 #. (itstool) path: section/p
 #: C/features_bypass_mode.page:37
@@ -805,7 +805,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>P
 #. (itstool) path: item/p
 #: C/features_bypass_mode.page:43
 msgid "<gui>Toggle all Orca command keys</gui>: <keyseq> <key>Alt</key> <key>Backspace</key> </keyseq>"
-msgstr "<gui>Prepnúť klávesové príkazy Orca</gui>: <keyseq> <key>Alt</key> <key>Backspace</key> </keyseq>"
+msgstr "<gui>Zapnúť alebo vypnúť klávesové príkazy čítačky Orca</gui>: <keyseq> <key>Alt</key> <key>Backspace</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_bypass_mode.page:49
@@ -1063,7 +1063,7 @@ msgstr "Zhromažďovanie údajov na ladenie"
 #. (itstool) path: section/p
 #: C/features_debugging.page:125
 msgid "Debug logs contain detailed information about your actions and interactions with applications while logging is enabled, including application content. Review logs for private information before sharing them."
-msgstr "Záznamy ladenia obsahujú podrobnosti o vašich úkonoch a práci s aplikáciami počas zaznamenávania vrátane obsahu aplikácií. Pred zdieľaním skontrolujte, či neobsahujú súkromné údaje."
+msgstr "Záznamy ladenia obsahujú podrobnosti o vašej práci s aplikáciami vrátane ich obsahu. Pred zdieľaním skontrolujte, či neobsahujú súkromné údaje."
 
 #. (itstool) path: section/p
 #: C/features_debugging.page:130
@@ -1139,7 +1139,7 @@ msgstr "Orca má aj vlastný modifikačný kláves, ktorý funguje podobne ako <
 #. (itstool) path: page/p
 #: C/features_keyboard_layout.page:33
 msgid "In the command lists, press twice or press three times means to press the shortcut that many times quickly. The settings below configure your layout and modifier keys."
-msgstr "Ak sa v zozname príkazov uvádza dvojité alebo trojité stlačenie, stlačte skratku rýchlo za sebou príslušný počet ráz. Nasledujúce nastavenia určujú rozloženie a modifikačné klávesy."
+msgstr "Ak sa v zozname príkazov uvádza dvojité alebo trojité stlačenie, stlačte príslušnú kombináciu klávesov dvakrát alebo trikrát rýchlo za sebou. Nasledujúcimi nastaveniami určíte rozloženie klávesnice a modifikačné klávesy."
 
 #. (itstool) path: section/p
 #: C/features_keyboard_layout.page:39
@@ -1194,12 +1194,12 @@ msgstr "<gui>Insert</gui>"
 #. (itstool) path: item/p
 #: C/features_keyboard_layout.page:101
 msgid "<gui>Keypad Insert</gui>"
-msgstr "<gui>Insert na numerickej klávesnici</gui>"
+msgstr "<gui>Insert na číselnej klávesnici</gui>"
 
 #. (itstool) path: item/p
 #: C/features_keyboard_layout.page:106
 msgid "<gui>Caps Lock</gui>"
-msgstr "<gui>caps lock</gui>"
+msgstr "<gui>Caps Lock</gui>"
 
 #. (itstool) path: section/p
 #: C/features_keyboard_layout.page:116
@@ -1316,7 +1316,7 @@ msgstr "<gui>Stredný (predvolené)</gui> – číta primerané množstvo podrob
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:74
 msgid "<gui>Verbose</gui>: Speaks the most detail."
-msgstr "<gui>Podrobná</gui> – číta najviac podrobností."
+msgstr "<gui>Podrobný</gui> – číta najviac podrobností."
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:81
@@ -1356,7 +1356,7 @@ msgstr "<gui>Zvýraznenie braillovskej navigácie:</gui> Vyberte, ako má Orca o
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:125
 msgid "<gui>None (default)</gui>: Does not mark the current math position."
-msgstr "<gui>žiadne (predvolené)</gui> – neoznačí aktuálnu polohu vo výraze."
+msgstr "<gui>Žiadne (predvolené)</gui> – neoznačí aktuálnu polohu vo výraze."
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:130
@@ -1496,7 +1496,7 @@ msgstr "Prejde na poslednú časť výrazu."
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:277
 msgid "<gui>Move to line start</gui>: <keyseq> <key>Ctrl</key> <key>Home</key> </keyseq>"
-msgstr "<gui>Presunúť na začiatok riadku</gui>: <keyseq> <key>Ctrl</key> <key>Home</key> </keyseq>"
+msgstr "<gui>Presunúť na začiatok riadka</gui>: <keyseq> <key>Ctrl</key> <key>Home</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:283
@@ -1506,7 +1506,7 @@ msgstr "Prejde na začiatok aktuálneho riadka výrazu, napríklad čitateľa al
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:289
 msgid "<gui>Move to line end</gui>: <keyseq> <key>Ctrl</key> <key>End</key> </keyseq>"
-msgstr "<gui>Presunúť na koniec riadku</gui>: <keyseq> <key>Ctrl</key> <key>End</key> </keyseq>"
+msgstr "<gui>Presunúť na koniec riadka</gui>: <keyseq> <key>Ctrl</key> <key>End</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:295
@@ -1606,212 +1606,212 @@ msgstr "Postupne prepína režimy Rozšírený, Jednoduchý, Znak a znova Rozš�
 #. (itstool) path: section/title
 #: C/features_math_navigation.page:402
 msgid "Place markers"
-msgstr "Značky polohy"
+msgstr "Záložky"
 
 #. (itstool) path: section/p
 #: C/features_math_navigation.page:403
 msgid "A place marker records a position within a mathematical expression so you can return to it later."
-msgstr "Značka polohy zaznamenáva miesto v matematickom výraze, aby ste sa naň mohli neskôr vrátiť."
+msgstr "Záložka označuje miesto v matematickom výraze, aby ste sa naň mohli neskôr vrátiť."
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:409
 msgid "<gui>Go to place marker</gui>: Returns to place marker 0. <keyseq> <key>0</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 0. <keyseq> <key>0</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 0. <keyseq> <key>0</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:416
 msgid "<gui>Go to place marker</gui>: Returns to place marker 1. <keyseq> <key>1</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 1. <keyseq> <key>1</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 1. <keyseq> <key>1</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:423
 msgid "<gui>Go to place marker</gui>: Returns to place marker 2. <keyseq> <key>2</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 2. <keyseq> <key>2</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 2. <keyseq> <key>2</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:430
 msgid "<gui>Go to place marker</gui>: Returns to place marker 3. <keyseq> <key>3</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 3. <keyseq> <key>3</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 3. <keyseq> <key>3</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:437
 msgid "<gui>Go to place marker</gui>: Returns to place marker 4. <keyseq> <key>4</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 4. <keyseq> <key>4</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 4. <keyseq> <key>4</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:444
 msgid "<gui>Go to place marker</gui>: Returns to place marker 5. <keyseq> <key>5</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 5. <keyseq> <key>5</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 5. <keyseq> <key>5</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:451
 msgid "<gui>Go to place marker</gui>: Returns to place marker 6. <keyseq> <key>6</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 6. <keyseq> <key>6</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 6. <keyseq> <key>6</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:458
 msgid "<gui>Go to place marker</gui>: Returns to place marker 7. <keyseq> <key>7</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 7. <keyseq> <key>7</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 7. <keyseq> <key>7</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:465
 msgid "<gui>Go to place marker</gui>: Returns to place marker 8. <keyseq> <key>8</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 8. <keyseq> <key>8</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 8. <keyseq> <key>8</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:472
 msgid "<gui>Go to place marker</gui>: Returns to place marker 9. <keyseq> <key>9</key> </keyseq>"
-msgstr "<gui>Prejsť na záložku</gui> – vráti sa na značku polohy 9. <keyseq> <key>9</key> </keyseq>"
+msgstr "<gui>Prejsť na záložku</gui> – vráti sa na záložku 9. <keyseq> <key>9</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:479
 msgid "<gui>Set place marker</gui>: Sets place marker 0 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>0</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 0 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>0</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 0 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>0</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:488
 msgid "<gui>Set place marker</gui>: Sets place marker 1 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>1</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 1 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>1</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 1 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>1</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:497
 msgid "<gui>Set place marker</gui>: Sets place marker 2 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>2</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 2 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>2</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 2 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>2</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:506
 msgid "<gui>Set place marker</gui>: Sets place marker 3 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>3</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 3 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>3</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 3 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>3</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:515
 msgid "<gui>Set place marker</gui>: Sets place marker 4 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>4</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 4 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>4</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 4 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>4</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:524
 msgid "<gui>Set place marker</gui>: Sets place marker 5 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>5</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 5 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>5</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 5 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>5</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:533
 msgid "<gui>Set place marker</gui>: Sets place marker 6 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>6</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 6 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>6</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 6 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>6</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:542
 msgid "<gui>Set place marker</gui>: Sets place marker 7 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>7</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 7 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>7</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 7 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>7</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:551
 msgid "<gui>Set place marker</gui>: Sets place marker 8 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>8</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 8 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>8</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 8 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>8</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:560
 msgid "<gui>Set place marker</gui>: Sets place marker 9 at the current part of the expression. <keyseq> <key>Ctrl</key> <key>9</key> </keyseq>"
-msgstr "<gui>Nastaviť záložku</gui> – nastaví značku polohy 9 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>9</key> </keyseq>"
+msgstr "<gui>Nastaviť záložku</gui> – nastaví záložku 9 v aktuálnej časti výrazu. <keyseq> <key>Ctrl</key> <key>9</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:569
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 0. <keyseq> <key>Shift</key> <key>0</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 0. <keyseq> <key>Shift</key> <key>0</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 0. <keyseq> <key>Shift</key> <key>0</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:578
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 1. <keyseq> <key>Shift</key> <key>1</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 1. <keyseq> <key>Shift</key> <key>1</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 1. <keyseq> <key>Shift</key> <key>1</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:587
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 2. <keyseq> <key>Shift</key> <key>2</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 2. <keyseq> <key>Shift</key> <key>2</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 2. <keyseq> <key>Shift</key> <key>2</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:596
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 3. <keyseq> <key>Shift</key> <key>3</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 3. <keyseq> <key>Shift</key> <key>3</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 3. <keyseq> <key>Shift</key> <key>3</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:605
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 4. <keyseq> <key>Shift</key> <key>4</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 4. <keyseq> <key>Shift</key> <key>4</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 4. <keyseq> <key>Shift</key> <key>4</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:614
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 5. <keyseq> <key>Shift</key> <key>5</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 5. <keyseq> <key>Shift</key> <key>5</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 5. <keyseq> <key>Shift</key> <key>5</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:623
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 6. <keyseq> <key>Shift</key> <key>6</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 6. <keyseq> <key>Shift</key> <key>6</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 6. <keyseq> <key>Shift</key> <key>6</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:632
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 7. <keyseq> <key>Shift</key> <key>7</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 7. <keyseq> <key>Shift</key> <key>7</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 7. <keyseq> <key>Shift</key> <key>7</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:641
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 8. <keyseq> <key>Shift</key> <key>8</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 8. <keyseq> <key>Shift</key> <key>8</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 8. <keyseq> <key>Shift</key> <key>8</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:650
 msgid "<gui>Read place marker</gui>: Speaks the part of the expression at place marker 9. <keyseq> <key>Shift</key> <key>9</key> </keyseq>"
-msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na značke polohy 9. <keyseq> <key>Shift</key> <key>9</key> </keyseq>"
+msgstr "<gui>Prečítať záložku</gui> – prečíta časť výrazu na záložke 9. <keyseq> <key>Shift</key> <key>9</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:659
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 0. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>0</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 0. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>0</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 0. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>0</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:669
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 1. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>1</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 1. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>1</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 1. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>1</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:679
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 2. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>2</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 2. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>2</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 2. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>2</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:689
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 3. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>3</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 3. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>3</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 3. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>3</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:699
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 4. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>4</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 4. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>4</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 4. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>4</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:709
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 5. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>5</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 5. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>5</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 5. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>5</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:719
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 6. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>6</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 6. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>6</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 6. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>6</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:729
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 7. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>7</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 7. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>7</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 7. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>7</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:739
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 8. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>8</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 8. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>8</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 8. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>8</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_math_navigation.page:749
 msgid "<gui>Describe place marker</gui>: Describes the structure at place marker 9. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>9</key> </keyseq>"
-msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na značke polohy 9. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>9</key> </keyseq>"
+msgstr "<gui>Opísať záložku</gui> – opíše štruktúru na záložke 9. <keyseq> <key>Ctrl</key> <key>Shift</key> <key>9</key> </keyseq>"
 
 #. (itstool) path: section/title
 #: C/features_math_navigation.page:761
@@ -2023,7 +2023,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>P
 #. (itstool) path: section/p
 #: C/features_profiles.page:35
 msgid "To create a profile, open Orca's global preferences (see \"<link xref=\"preferences_guide#opening-preferences\">Opening preferences</link>\") and choose \"Profiles\"."
-msgstr "Ak chcete vytvoriť profil, otvorte všeobecné predvoľby čítačky Orca (pozri „<link xref=\"preferences_guide#opening-preferences\">Otvorenie predvolieb</link>“) a vyberte „Profily“."
+msgstr "Ak chcete vytvoriť profil, otvorte globálne predvoľby čítačky Orca (pozrite si časť „<link xref=\"preferences_guide#opening-preferences\">Otvorenie predvolieb</link>“) a vyberte „Profily“."
 
 #. (itstool) path: item/p
 #: C/features_profiles.page:42
@@ -2048,7 +2048,7 @@ msgstr "Klávesom <key>F10</key> prejdite na „Možnosti“. Ak chcete zmeny ul
 #. (itstool) path: section/p
 #: C/features_profiles.page:67
 msgid "In application preferences, use \"Current Profile\" to select the profile in which to save settings for that application. You can create, rename, or remove profiles only in global preferences. The default profile cannot be renamed or removed."
-msgstr "V predvoľbách aplikácie vyberte v časti „Aktuálny profil“ profil, do ktorého sa majú uložiť jej nastavenia. Profily môžete vytvárať, premenovať a odstraňovať iba vo všeobecných predvoľbách. Predvolený profil nemožno premenovať ani odstrániť."
+msgstr "V predvoľbách aplikácie vyberte v časti „Aktuálny profil“ profil, do ktorého sa majú uložiť jej nastavenia. Profily môžete vytvárať, premenovať a odstraňovať iba v globálnych predvoľbách. Predvolený profil nemožno premenovať ani odstrániť."
 
 #. (itstool) path: item/p
 #: C/features_profiles.page:77
@@ -2111,7 +2111,7 @@ msgstr "Režim prehliadania a režim zameriavania"
 #. (itstool) path: page/p
 #: C/features_reading_documents_browse_mode_and_focus_mode.page:24
 msgid "Browse mode lets Orca provide navigation for reading documents and web content. Focus mode lets the application handle its navigation keys instead. Other Orca commands, including table navigation and commands using the <key>Orca Modifier</key>, remain available."
-msgstr "V režime prehliadania zabezpečuje pohyb pri čítaní dokumentov a webového obsahu Orca. V režime zameriavania spracúva navigačné klávesy samotná aplikácia. Ostatné príkazy čítačky Orca vrátane pohybu v tabuľkách a príkazov s klávesom <key>Modifikátor Orca</key> zostanú dostupné."
+msgstr "V režime prehliadania riadi pohyb v dokumentoch a na webových stránkach Orca. V režime zameriavania spracúva navigačné klávesy samotná aplikácia. Ostatné príkazy čítačky Orca vrátane príkazov na pohyb v tabuľkách a príkazov s klávesom <key>Modifikátor Orca</key> zostanú dostupné."
 
 #. (itstool) path: page/p
 #: C/features_reading_documents_browse_mode_and_focus_mode.page:29
@@ -2225,7 +2225,7 @@ msgstr "<link xref=\"features_reading_documents_caret_navigation#commands-caret-
 #. (itstool) path: item/p
 #: C/features_reading_documents_browse_mode_and_focus_mode.page:164
 msgid "<link xref=\"features_reading_documents_structural_navigation#commands-structural-navigation\">Structural navigation commands</link>: Move among headings, links, interactive controls, tables, landmarks, and other structures."
-msgstr "<link xref=\"features_reading_documents_structural_navigation#commands-structural-navigation\">Príkazy štrukturálnej navigácie</link> – prechádzajte medzi nadpismi, odkazmi, interaktívnymi ovládacími prvkami, tabuľkami, orientačnými bodmi a ďalšími štruktúrami."
+msgstr "<link xref=\"features_reading_documents_structural_navigation#commands-structural-navigation\">Príkazy štrukturálnej navigácie</link> – prechádzajte medzi nadpismi, odkazmi, interaktívnymi ovládacími prvkami, tabuľkami, oblasťami stránky a ďalšími štruktúrami."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_browse_mode_and_focus_mode.page:171
@@ -2284,7 +2284,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>P
 #: C/features_reading_documents_caret_navigation.page:83
 #: C/features_reading_documents_table_navigation.page:75
 msgid "Navigation"
-msgstr "navigácia"
+msgstr "Navigácia"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:86
@@ -2299,7 +2299,7 @@ msgstr "Prepína medzi pohybom kurzorom pomocou čítačky Orca a pohybom pomoco
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:98
 msgid "<gui>Toggle layout mode</gui>: Unbound by default."
-msgstr "<gui>Prepnúť vzhľad ako na obrazovke v režime prehliadania</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Prepnúť režim rozloženia</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:103
@@ -2309,7 +2309,7 @@ msgstr "<gui>Prejsť na nasledujúci znak</gui>: <keyseq> <key>Šípka doprava</
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:110
 msgid "<gui>Go to next line</gui>: <keyseq> <key>Down Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť do nasledujúceho riadku</gui>: <keyseq> <key>Šípka nadol</key> </keyseq>"
+msgstr "<gui>Prejsť do nasledujúceho riadka</gui>: <keyseq> <key>Šípka nadol</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:117
@@ -2324,7 +2324,7 @@ msgstr "<gui>Prejsť na predchádzajúci znak</gui>: <keyseq> <key>Šípka doľa
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:132
 msgid "<gui>Go to previous line</gui>: <keyseq> <key>Up Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť do predchádzajúceho riadku</gui>: <keyseq> <key>Šípka nahor</key> </keyseq>"
+msgstr "<gui>Prejsť do predchádzajúceho riadka</gui>: <keyseq> <key>Šípka nahor</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:139
@@ -2334,7 +2334,7 @@ msgstr "<gui>Prejsť na predchádzajúce slovo</gui>: <keyseq> <key>Ctrl</key> <
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:147
 msgid "<gui>Go to the beginning of the line</gui>: <keyseq> <key>Home</key> </keyseq>"
-msgstr "<gui>Prejsť na začiatok riadku</gui>: <keyseq> <key>Home</key> </keyseq>"
+msgstr "<gui>Prejsť na začiatok riadka</gui>: <keyseq> <key>Home</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:154
@@ -2349,7 +2349,7 @@ msgstr "<gui>Prejsť na koniec súboru</gui>: <keyseq> <key>Ctrl</key> <key>End<
 #. (itstool) path: item/p
 #: C/features_reading_documents_caret_navigation.page:170
 msgid "<gui>Go to the end of the line</gui>: <keyseq> <key>End</key> </keyseq>"
-msgstr "<gui>Prejsť na koniec riadku</gui>: <keyseq> <key>End</key> </keyseq>"
+msgstr "<gui>Prejsť na koniec riadka</gui>: <keyseq> <key>End</key> </keyseq>"
 
 #. (itstool) path: section/title
 #: C/features_reading_documents_caret_navigation.page:179
@@ -2449,17 +2449,17 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>P
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:41
 msgid "<gui>Go to previous live region</gui>: <keyseq> <key>Shift</key> <key>D</key> </keyseq>"
-msgstr "<gui>Prejsť do predchádzajúcej oblasti s automaticky obnovovaným obsahom</gui>: <keyseq> <key>Shift</key> <key>D</key> </keyseq>"
+msgstr "<gui>Prejsť na predchádzajúcu dynamickú oblasť</gui>: <keyseq> <key>Shift</key> <key>D</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:49
 msgid "<gui>Go to next live region</gui>: <keyseq> <key>D</key> </keyseq>"
-msgstr "<gui>Prejsť do nasledujúcej oblasti s automaticky obnovovaným obsahom</gui>: <keyseq> <key>D</key> </keyseq>"
+msgstr "<gui>Prejsť na nasledujúcu dynamickú oblasť</gui>: <keyseq> <key>D</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:56
 msgid "<gui>Go to the last live region which made an announcement</gui>: <keyseq> <key>Y</key> </keyseq>"
-msgstr "<gui>Prejsť do naposledy oznámenej oblasti s automaticky obnovovaným obsahom</gui>: <keyseq> <key>Y</key> </keyseq>"
+msgstr "<gui>Prejsť na poslednú dynamickú oblasť, z ktorej zaznelo oznámenie</gui>: <keyseq> <key>Y</key> </keyseq>"
 
 #. (itstool) path: section/title
 #: C/features_reading_documents_live_regions.page:64
@@ -2474,7 +2474,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>P
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:72
 msgid "<gui>Monitor live regions</gui>: <keyseq> <key>Orca Modifier</key> <key>Backslash</key> </keyseq>"
-msgstr "<gui>Sledovať automaticky obnovovaný obsah</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Opačná lomka</key> </keyseq>"
+msgstr "<gui>Sledovať dynamické oblasti</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Spätná lomka</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:78
@@ -2484,7 +2484,7 @@ msgstr "Zapne alebo vypne podporu dynamických oblastí. Keď je zapnutá, Orca 
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:84
 msgid "<gui>Advance live region politeness setting</gui>: Unbound by default."
-msgstr "<gui>Prepnúť úroveň oznamovania automaticky obnovovaného obsahu</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Prepnúť úroveň oznamovania dynamickej oblasti</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:87
@@ -2494,7 +2494,7 @@ msgstr "Postupne prepína úroveň naliehavosti aktuálnej dynamickej oblasti me
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:93
 msgid "<gui>Set default live region politeness level to off</gui>: Unbound by default."
-msgstr "<gui>Vypnúť oznamovanie automaticky obnovovaného obsahu</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Vypnúť oznamovanie zmien v dynamických oblastiach</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_live_regions.page:96
@@ -2520,12 +2520,12 @@ msgstr "Natívna navigácia"
 #. (itstool) path: info/desc
 #: C/features_reading_documents_native_navigation.page:7
 msgid "Native navigation refers to keyboard input handled by the application rather than Orca."
-msgstr "Pri vlastnej navigácii aplikácie spracúva vstup z klávesnice samotná aplikácia."
+msgstr "Pri natívnej navigácii spracúva stlačenia klávesov samotná aplikácia."
 
 #. (itstool) path: page/p
 #: C/features_reading_documents_native_navigation.page:21
 msgid "Native navigation refers to keyboard input handled by the application rather than Orca. Examples include <key>Tab</key>, <keyseq> <key>Shift</key> <key>Tab</key> </keyseq>, <key>Page Up</key>, <key>Page Down</key>, <key>Enter</key>, and <key>Space</key>."
-msgstr "Pri vlastnej navigácii aplikácie spracúva vstup z klávesnice samotná aplikácia. Príkladmi sú <key>Tab</key>, <keyseq> <key>Shift</key> <key>Tab</key> </keyseq>, <key>Page Up</key>, <key>Page Down</key>, <key>Enter</key> a <key>Medzerník</key>."
+msgstr "Pri natívnej navigácii spracúva stlačenia klávesov samotná aplikácia. Príkladmi sú <key>Tab</key>, <keyseq> <key>Shift</key> <key>Tab</key> </keyseq>, <key>Page Up</key>, <key>Page Down</key>, <key>Enter</key> a <key>Medzerník</key>."
 
 #. (itstool) path: page/p
 #: C/features_reading_documents_native_navigation.page:28
@@ -2535,7 +2535,7 @@ msgstr "Na vyhľadávanie textu v dokumente alebo na webovej stránke použite f
 #. (itstool) path: item/p
 #: C/features_reading_documents_native_navigation.page:47
 msgid "<gui>Find Options</gui>: Controls what Orca speaks while you use an application's Find toolbar."
-msgstr "<gui>Možnosti vyhľadávania</gui>: Určuje, čo má Orca čítať pri používaní panela vyhľadávania v aplikácii."
+msgstr "<gui>Možnosti vyhľadávania</gui> – určujú, čo má Orca čítať pri používaní panela vyhľadávania v aplikácii."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_native_navigation.page:53
@@ -2550,7 +2550,7 @@ msgstr "<gui>Čítať len rozdielne riadky počas vyhľadávania</gui> – urču
 #. (itstool) path: item/p
 #: C/features_reading_documents_native_navigation.page:66
 msgid "<gui>Minimum length of matched text:</gui> Sets the minimum number of matching characters required before Orca speaks the find result. Default: 4. Range: 0 to 20."
-msgstr "<gui>Minimálna dĺžka zhodujúca sa s textom:</gui> Nastavte najmenší počet zhodných znakov, pri ktorom Orca prečíta výsledok. Predvolená hodnota je 4, rozsah je od 0 do 20."
+msgstr "<gui>Minimálna dĺžka zhodného textu:</gui> Nastavte najmenší počet zhodných znakov, pri ktorom Orca prečíta výsledok. Predvolená hodnota je 4, rozsah je od 0 do 20."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_native_navigation.page:75
@@ -2565,7 +2565,7 @@ msgstr "<gui>Automaticky spustiť plynulé čítanie po načítaní stránky</gu
 #. (itstool) path: item/p
 #: C/features_reading_documents_native_navigation.page:88
 msgid "<gui>Present summary of a page when it is first loaded</gui>: Controls whether Orca presents a summary, such as the number of headings, landmarks, and links, when a document or web page first loads. Default: on."
-msgstr "<gui>Prečítať súhrn hneď po načítaní stránky</gui> – určuje, či Orca pri prvom načítaní dokumentu alebo webovej stránky oznámi súhrn, napríklad počet nadpisov, orientačných bodov a odkazov. Predvolene zapnuté."
+msgstr "<gui>Prečítať súhrn hneď po načítaní stránky</gui> – určuje, či Orca pri prvom načítaní dokumentu alebo webovej stránky oznámi súhrn, napríklad počet nadpisov, oblastí stránky a odkazov. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_native_navigation.page:105
@@ -2586,7 +2586,7 @@ msgstr "Štrukturálna navigácia umožňuje prejsť na nasledujúci alebo predc
 #. (itstool) path: page/p
 #: C/features_reading_documents_structural_navigation.page:22
 msgid "Structural navigation lets you move to the next or previous object of a chosen type, or bring up a list of matching objects. Types include headings, links, buttons and other interactive controls, lists, landmarks, tables, and large text blocks."
-msgstr "Štrukturálna navigácia umožňuje prejsť na nasledujúci alebo predchádzajúci objekt zvoleného typu alebo zobraziť zoznam takýchto objektov. Patria sem nadpisy, odkazy, tlačidlá a ďalšie interaktívne prvky, zoznamy, orientačné body, tabuľky a dlhé bloky textu."
+msgstr "Štrukturálna navigácia umožňuje prejsť na nasledujúci alebo predchádzajúci objekt zvoleného typu alebo zobraziť zoznam takýchto objektov. Patria sem nadpisy, odkazy, tlačidlá a ďalšie interaktívne prvky, zoznamy, oblasti stránky, tabuľky a dlhé bloky textu."
 
 #. (itstool) path: page/p
 #: C/features_reading_documents_structural_navigation.page:27
@@ -2911,24 +2911,24 @@ msgstr "Vnorené rámce"
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:496
 msgid "<gui>Go to previous internal frame</gui>: Unbound by default."
-msgstr "<gui>Prejsť do predchádzajúceho vnoreného rámika</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Prejsť do predchádzajúceho vnoreného rámca</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:499
 #: C/features_reading_documents_structural_navigation.page:507
 #: C/features_reading_documents_structural_navigation.page:515
 msgid "An internal frame is a document embedded within another page."
-msgstr "Vnútorný rámec je dokument vložený do inej stránky."
+msgstr "Vnorený rámec je dokument vložený do inej stránky."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:504
 msgid "<gui>Go to next internal frame</gui>: Unbound by default."
-msgstr "<gui>Prejsť do nasledujúceho vnoreného rámika</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Prejsť do nasledujúceho vnoreného rámca</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:512
 msgid "<gui>Display a list of internal frames</gui>: Unbound by default."
-msgstr "<gui>Zobraziť zoznam vnorených rámikov</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Zobraziť zoznam vnorených rámcov</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: section/title
 #: C/features_reading_documents_structural_navigation.page:522
@@ -3215,17 +3215,17 @@ msgstr "Kontajnery"
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:913
 msgid "<gui>Go to end of container</gui>: <keyseq> <key>Comma</key> </keyseq>"
-msgstr "<gui>Prejsť na koniec kontajneru</gui>: <keyseq> <key>Čiarka</key> </keyseq>"
+msgstr "<gui>Prejsť na koniec kontajnera</gui>: <keyseq> <key>Čiarka</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:920
 msgid "<gui>Go to start of container</gui>: <keyseq> <key>Shift</key> <key>Comma</key> </keyseq>"
-msgstr "<gui>Prejsť na začiatok kontajneru</gui>: <keyseq> <key>Shift</key> <key>Čiarka</key> </keyseq>"
+msgstr "<gui>Prejsť na začiatok kontajnera</gui>: <keyseq> <key>Shift</key> <key>Čiarka</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_structural_navigation.page:937
 msgid "<link xref=\"features_reading_documents_live_regions\">Live regions</link>: Includes the structural navigation commands for live regions."
-msgstr "<link xref=\"features_reading_documents_live_regions\">Dynamické oblasti</link> – obsahuje aj príkazy štrukturálnej navigácie pre dynamické oblasti."
+msgstr "<link xref=\"features_reading_documents_live_regions\">Dynamické oblasti</link> – v tejto časti nájdete aj príkazy štrukturálnej navigácie pre dynamické oblasti."
 
 #. (itstool) path: info/title
 #: C/features_reading_documents_table_navigation.page:6
@@ -3253,7 +3253,7 @@ msgstr "Pohyb v tabuľkách funguje v dokumentoch aj v tabuľkách aplikácií. 
 #. (itstool) path: page/p
 #: C/features_reading_documents_table_navigation.page:31
 msgid "After each move, Orca presents the cell. It can also present the cell's row and column and whether it spans more than one. See the table settings for speech in \"<link xref=\"features_speech_and_voices_tables\">Tables</link>\"."
-msgstr "Po každom presune Orca oznámi obsah bunky. Môže oznámiť aj jej riadok a stĺpec a to, či bunka zaberá viacero riadkov alebo stĺpcov. Pozrite si nastavenia reči v časti „<link xref=\"features_speech_and_voices_tables\">Tabuľky</link>“."
+msgstr "Po každom presune Orca oznámi obsah bunky. Môže oznámiť aj číslo riadka a stĺpca a upozorniť vás, ak bunka zaberá viacero riadkov alebo stĺpcov. Pozrite si nastavenia reči v časti „<link xref=\"features_speech_and_voices_tables\">Tabuľky</link>“."
 
 #. (itstool) path: page/p
 #: C/features_reading_documents_table_navigation.page:36
@@ -3323,12 +3323,12 @@ msgstr "<gui>Prejsť do poslednej bunky v tabuľke</gui>: <keyseq> <key>Alt</key
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:144
 msgid "<gui>Go to the beginning of the row</gui>: <keyseq> <key>Orca Modifier</key> <key>Alt</key> <key>Shift</key> <key>Left Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť na začiatok riadku tabuľky</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Alt</key> <key>Shift</key> <key>Šípka doľava</key> </keyseq>"
+msgstr "<gui>Prejsť na začiatok riadka tabuľky</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Alt</key> <key>Shift</key> <key>Šípka doľava</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:154
 msgid "<gui>Go to the end of the row</gui>: <keyseq> <key>Orca Modifier</key> <key>Alt</key> <key>Shift</key> <key>Right Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť na koniec riadku tabuľky</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Alt</key> <key>Shift</key> <key>Šípka doprava</key> </keyseq>"
+msgstr "<gui>Prejsť na koniec riadka tabuľky</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Alt</key> <key>Shift</key> <key>Šípka doprava</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:164
@@ -3348,7 +3348,7 @@ msgstr "Dynamické hlavičky"
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:189
 msgid "<gui>Set the row to use as dynamic column headers</gui>: <keyseq> <key>Orca Modifier</key> <key>Shift</key> <key>R</key> </keyseq>"
-msgstr "<gui>Nastaviť riadok ako dynamické hlavičky stĺpca tabuľky</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>R</key> </keyseq>"
+msgstr "<gui>Nastaviť aktuálny riadok ako zdroj dynamických hlavičiek stĺpcov</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>R</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:196
@@ -3358,12 +3358,12 @@ msgstr "Označí aktuálny riadok ako hlavičky stĺpcov tabuľky. Najprv prejdi
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:203
 msgid "<gui>Clear the dynamic column headers</gui>: <keyseq> <key>Orca Modifier</key> <key>Shift</key> <key>R</key> </keyseq> (press twice quickly)"
-msgstr "<gui>Vymazať dynamicky priradené hlavičky stĺpca tabuľky</gui> – <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>R</key> </keyseq> (stlačte dvakrát rýchlo za sebou)"
+msgstr "<gui>Vymazať dynamické hlavičky stĺpcov</gui> – <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>R</key> </keyseq> (stlačte dvakrát rýchlo za sebou)"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:212
 msgid "<gui>Set the column to use as dynamic row headers</gui>: <keyseq> <key>Orca Modifier</key> <key>Shift</key> <key>C</key> </keyseq>"
-msgstr "<gui>Nastaviť stĺpec ako dynamické hlavičky riadku tabuľky</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>C</key> </keyseq>"
+msgstr "<gui>Nastaviť aktuálny stĺpec ako zdroj dynamických hlavičiek riadkov</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>C</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:219
@@ -3373,7 +3373,7 @@ msgstr "Označí aktuálny stĺpec ako hlavičky riadkov tabuľky. Najprv prejdi
 #. (itstool) path: item/p
 #: C/features_reading_documents_table_navigation.page:226
 msgid "<gui>Clear the dynamic row headers</gui>: <keyseq> <key>Orca Modifier</key> <key>Shift</key> <key>C</key> </keyseq> (press twice quickly)"
-msgstr "<gui>Vymazať dynamicky priradené hlavičky riadku tabuľky</gui> – <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>C</key> </keyseq> (stlačte dvakrát rýchlo za sebou)"
+msgstr "<gui>Vymazať dynamické hlavičky riadkov</gui> – <keyseq> <key>Modifikátor Orca</key> <key>Shift</key> <key>C</key> </keyseq> (stlačte dvakrát rýchlo za sebou)"
 
 #. (itstool) path: info/title
 #: C/features_reviewing_objects_flat_review.page:6
@@ -3404,7 +3404,7 @@ msgstr "Prezeranie okna začnite príkazmi na pohyb pri plošnom prezeraní. Obs
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_flat_review.page:31
 msgid "The review location and the application's caret are separate. You can configure when review follows focus and caret changes, how changes at the review location are presented, or use commands to move one location to the other. The settings and commands below describe these options."
-msgstr "Poloha pri prezeraní je nezávislá od textového kurzora aplikácie. Môžete určiť, kedy má prezeranie sledovať zameranie a pohyb kurzora a ako sa majú oznamovať zmeny na prezeranom mieste. Príkazmi môžete tiež presunúť jednu polohu na druhú. Tieto možnosti opisujú nasledujúce nastavenia a príkazy."
+msgstr "Poloha pri plošnom prezeraní je nezávislá od textového kurzora aplikácie. Môžete určiť, kedy má prezeranie sledovať zameranie a pohyb kurzora a ako sa majú oznamovať zmeny na prezeranom mieste. Príkazmi môžete tiež presunúť prezeranie na zameraný objekt alebo zameranie na prezerané miesto. Tieto možnosti opisujú nasledujúce nastavenia a príkazy."
 
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_flat_review.page:37
@@ -3444,7 +3444,7 @@ msgstr "<gui>Čítať zmeny na mieste prezerania</gui> – určuje, či Orca pri
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:92
 msgid "<gui>Display changes at review location</gui>: Controls whether Orca refreshes braille when content changes at the flat review location while you are using flat review. This is independent of focus and caret tracking and of spoken updates. For example, you can stay on a changing terminal line and have Orca update braille without speaking each change. Default: on."
-msgstr "<gui>Zobraziť zmeny na mieste kontroly</gui> – určuje, či Orca pri zmene obsahu na mieste plošného prezerania obnoví zobrazenie v Braillovom písme. Nastavenie nezávisí od sledovania zamerania a kurzora ani od hlasového oznamovania zmien. Môžete napríklad zostať na meniacom sa riadku terminálu a sledovať zmeny v Braillovom písme bez čítania každej zmeny nahlas. Predvolene zapnuté."
+msgstr "<gui>Zobrazovať zmeny na mieste prezerania</gui> – určuje, či Orca pri zmene obsahu na mieste plošného prezerania obnoví zobrazenie v Braillovom písme. Nastavenie nezávisí od sledovania zamerania a kurzora ani od hlasového oznamovania zmien. Môžete napríklad zostať na meniacom sa riadku terminálu a sledovať zmeny v Braillovom písme bez čítania každej zmeny nahlas. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:101
@@ -3469,7 +3469,7 @@ msgstr "<gui>Prepnúť režim plošného prezerania</gui> – vypnutím a opäto
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:124
 msgid "Desktop: <keyseq> <key>Keypad Subtract</key> </keyseq>"
-msgstr "Stolný počítač: <keyseq> <key>− na číselnej klávesnici</key> </keyseq>"
+msgstr "Stolný počítač: <keyseq> <key>Mínus na číselnej klávesnici</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:131
@@ -3544,7 +3544,7 @@ msgstr "Riadky"
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:236
 msgid "<gui>Move flat review to the beginning of the previous line</gui>"
-msgstr "<gui>Prejsť na začiatok predchádzajúceho riadku plošného prezerania</gui>"
+msgstr "<gui>Prejsť na začiatok predchádzajúceho riadka plošného prezerania</gui>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:241
@@ -3574,7 +3574,7 @@ msgstr "Notebook: <keyseq> <key>Modifikátor Orca</key> <key>I</key> </keyseq>"
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:280
 msgid "<gui>Move flat review to the beginning of the next line</gui>"
-msgstr "<gui>Prejsť na začiatok nasledujúceho riadku plošného prezerania</gui>"
+msgstr "<gui>Prejsť na začiatok nasledujúceho riadka plošného prezerania</gui>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:285
@@ -3619,7 +3619,7 @@ msgstr "Notebook – <keyseq> <key>Modifikátor Orca</key> <key>I</key> </keyseq
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:346
 msgid "<gui>Move flat review to the end of the line</gui>"
-msgstr "<gui>Prejsť na koniec riadku plošného prezerania</gui>"
+msgstr "<gui>Prejsť na koniec riadka plošného prezerania</gui>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:351
@@ -3804,7 +3804,7 @@ msgstr "Notebook: <keyseq> <key>Modifikátor Orca</key> <key>Bodka</key> </keyse
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:614
 msgid "<gui>Phonetically speak the current flat review character</gui>"
-msgstr "<gui>Foneticky vyhláskovať aktuálny znak plošného prezerania</gui>"
+msgstr "<gui>Foneticky vysloviť aktuálny znak pri plošnom prezeraní</gui>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:619
@@ -3819,7 +3819,7 @@ msgstr "Notebook – <keyseq> <key>Modifikátor Orca</key> <key>Čiarka</key> </
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:636
 msgid "<gui>Speak unicode value of the current flat review character</gui>"
-msgstr "<gui>Oznámiť číselnú hodnotu aktuálneho znaku plošného prezerania v systéme unicode</gui>"
+msgstr "<gui>Oznámiť hodnotu aktuálneho znaku v kódovaní Unicode pri plošnom prezeraní</gui>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:641
@@ -3859,12 +3859,12 @@ msgstr "<gui>Zobraziť obsah plošného prezerania</gui> – otvorí celý preze
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:693
 msgid "<gui>Copy the contents under flat review to the clipboard</gui>: Copies the last text presented by flat review to the clipboard. Works while flat review is active and does not require text selection in the application. See \"<link xref=\"features_clipboard\">Clipboard</link>\" for the requirements for reliable clipboard access on Wayland. Unbound by default."
-msgstr "<gui>Kopírovať obsah plošného prezerania do schránky</gui> – skopíruje do schránky posledný text oznámený pri plošnom prezeraní. Funguje počas plošného prezerania bez nutnosti vybrať text v aplikácii. Podmienky spoľahlivého prístupu k schránke v prostredí Wayland nájdete v časti „<link xref=\"features_clipboard\">Schránka</link>“. Predvolene bez priradenej skratky."
+msgstr "<gui>Skopírovať obsah z plošného prezerania do schránky</gui> – skopíruje do schránky posledný text oznámený pri plošnom prezeraní. Funguje počas plošného prezerania bez nutnosti vybrať text v aplikácii. Podmienky spoľahlivého prístupu k schránke v prostredí Wayland nájdete v časti „<link xref=\"features_clipboard\">Schránka</link>“. Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:702
 msgid "<gui>Append the contents under flat review to the clipboard</gui>: Adds the last text presented by flat review to the clipboard's existing text. Works while flat review is active and does not require text selection in the application. See \"<link xref=\"features_clipboard\">Clipboard</link>\" for the requirements for reliable clipboard access on Wayland. Unbound by default."
-msgstr "<gui>Pripojiť obsah plošného prezerania za obsah v schránke</gui> – pridá posledný text oznámený pri plošnom prezeraní k textu v schránke. Funguje počas plošného prezerania bez nutnosti vybrať text v aplikácii. Podmienky spoľahlivého prístupu k schránke v prostredí Wayland nájdete v časti „<link xref=\"features_clipboard\">Schránka</link>“. Predvolene bez priradenej skratky."
+msgstr "<gui>Pridať obsah z plošného prezerania k obsahu schránky</gui> – pridá posledný text oznámený pri plošnom prezeraní k textu v schránke. Funguje počas plošného prezerania bez nutnosti vybrať text v aplikácii. Podmienky spoľahlivého prístupu k schránke v prostredí Wayland nájdete v časti „<link xref=\"features_clipboard\">Schránka</link>“. Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:711
@@ -3874,7 +3874,7 @@ msgstr "<gui>Prečítať obsah celého okna pomocou plošného prezerania</gui>"
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:716
 msgid "Desktop: <keyseq> <key>Keypad Add</key> </keyseq> (press twice quickly)"
-msgstr "Stolný počítač – <keyseq> <key>+ na číselnej klávesnici</key> </keyseq> (stlačte dvakrát rýchlo za sebou)"
+msgstr "Stolný počítač – <keyseq> <key>Plus na číselnej klávesnici</key> </keyseq> (stlačte dvakrát rýchlo za sebou)"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_flat_review.page:723
@@ -3940,7 +3940,7 @@ msgstr "<gui>Uvádzať bublinové popisy</gui> – určuje, či Orca oznamuje bu
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:54
 msgid "<gui>Speak object under mouse</gui>: Controls whether Orca speaks the object under the mouse pointer as the pointer moves. Default: off."
-msgstr "<gui>Pomenovať objekt pod kurzorom myši</gui> – určuje, či Orca pri pohybe myšou číta objekt pod ukazovateľom. Predvolene vypnuté."
+msgstr "<gui>Pomenovať objekt pod kurzorom myši</gui> – určuje, či Orca pri pohybe myšou pomenuje objekt pod ukazovateľom. Predvolene vypnuté."
 
 #. (itstool) path: section/p
 #: C/features_reviewing_objects_mouse_review.page:63
@@ -3955,7 +3955,7 @@ msgstr "<gui>Kliknúť ľavým tlačidlom myši na aktuálnu položku</gui>"
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:74
 msgid "Desktop: <keyseq> <key>Keypad Divide</key> </keyseq>"
-msgstr "Stolný počítač: <keyseq> <key>/ na číselnej klávesnici</key> </keyseq>"
+msgstr "Stolný počítač: <keyseq> <key>Delenie na číselnej klávesnici</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:81
@@ -3976,7 +3976,7 @@ msgstr "<gui>Kliknúť pravým tlačidlom myši na aktuálnu položku</gui>"
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:103
 msgid "Desktop: <keyseq> <key>Keypad Multiply</key> </keyseq>"
-msgstr "Stolný počítač: <keyseq> <key>* na číselnej klávesnici</key> </keyseq>"
+msgstr "Stolný počítač: <keyseq> <key>Násobenie na číselnej klávesnici</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:110
@@ -3991,7 +3991,7 @@ msgstr "<gui>Premiestniť kurzor myši na aktuálnu položku</gui>"
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:132
 msgid "Desktop: <keyseq> <key>Orca Modifier</key> <key>Keypad Divide</key> </keyseq>"
-msgstr "Stolný počítač: <keyseq> <key>Modifikátor Orca</key> <key>/ na číselnej klávesnici</key> </keyseq>"
+msgstr "Stolný počítač: <keyseq> <key>Modifikátor Orca</key> <key>Delenie na číselnej klávesnici</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_mouse_review.page:140
@@ -4017,7 +4017,7 @@ msgstr "Zapne alebo vypne prezeranie myšou pre aktuálnu reláciu bez ohľadu n
 #: C/features_reviewing_objects_object_navigation.page:6
 msgctxt "link"
 msgid "Object navigation"
-msgstr "Objektová navigácia"
+msgstr "Navigácia po objektoch"
 
 #. (itstool) path: info/desc
 #: C/features_reviewing_objects_object_navigation.page:7
@@ -4027,7 +4027,7 @@ msgstr "Navigácia po objektoch umožňuje prechádzať hierarchiou prístupnýc
 #. (itstool) path: page/title
 #: C/features_reviewing_objects_object_navigation.page:21
 msgid "Object navigation"
-msgstr "Objektová navigácia"
+msgstr "Navigácia po objektoch"
 
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_object_navigation.page:22
@@ -4037,7 +4037,7 @@ msgstr "Navigácia po objektoch umožňuje prechádzať hierarchiou prístupnýc
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_object_navigation.page:26
 msgid "Applications provide objects in a hierarchy: a parent contains child objects, and children with the same parent are siblings. For example, a toolbar can contain several buttons. Object navigation uses a separate navigator focus; the commands below explore and interact with the object at that location."
-msgstr "Aplikácie usporadúvajú objekty do hierarchie. Nadradený objekt obsahuje podradené objekty a objekty s rovnakým rodičom sú súrodenci. Napríklad panel nástrojov môže obsahovať viacero tlačidiel. Navigácia po objektoch má vlastné zameranie. Nasledujúcimi príkazmi môžete skúmať a ovládať takto zameraný objekt."
+msgstr "Aplikácie usporadúvajú objekty do hierarchie. Nadradený objekt obsahuje podradené objekty. Napríklad tlačidlá na tom istom paneli nástrojov sú na rovnakej úrovni a majú spoločný nadradený objekt – panel nástrojov. Navigácia po objektoch má vlastné zameranie. Nasledujúcimi príkazmi môžete skúmať a ovládať objekt zameraný navigátorom."
 
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_object_navigation.page:32
@@ -4047,12 +4047,12 @@ msgstr "Navigácia po objektoch sa začína na objekte, ktorý Orca práve oznam
 #. (itstool) path: section/p
 #: C/features_reviewing_objects_object_navigation.page:40
 msgid "<em style=\"strong\">Preferences location:</em> <gui>Commands</gui> category, <gui>Commands</gui> section, <gui>Object navigation</gui> group."
-msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>Príkazy</gui>, časť <gui>Príkazy</gui>, skupina <gui>Objektová navigácia</gui>."
+msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>Príkazy</gui>, časť <gui>Príkazy</gui>, skupina <gui>Navigácia po objektoch</gui>."
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:47
 msgid "<gui>Click on the object with navigator focus.</gui>: <keyseq> <key>Orca Modifier</key> <key>Ctrl</key> <key>Enter</key> </keyseq>"
-msgstr "<gui>Kliknúť na aktuálny navigačný objekt.</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Enter</key> </keyseq>"
+msgstr "<gui>Kliknúť na objekt zameraný navigátorom</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Enter</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:54
@@ -4062,27 +4062,27 @@ msgstr "Vykoná akciu na objekte zameranom navigátorom. Orca najprv vyskúša v
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:63
 msgid "<gui>Go to the first child of the object with navigator focus.</gui>: <keyseq> <key>Orca Modifier</key> <key>Ctrl</key> <key>Down Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť na prvý podradený navigačný objekt.</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka nadol</key> </keyseq>"
+msgstr "<gui>Prejsť na prvý podradený objekt</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka nadol</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:72
 msgid "<gui>Go to the next sibling of the object with navigator focus.</gui>: <keyseq> <key>Orca Modifier</key> <key>Ctrl</key> <key>Right Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť na nasledujúci navigačný objekt.</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka doprava</key> </keyseq>"
+msgstr "<gui>Prejsť na nasledujúci objekt na rovnakej úrovni</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka doprava</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:81
 msgid "<gui>Go to the parent of the object with navigator focus.</gui>: <keyseq> <key>Orca Modifier</key> <key>Ctrl</key> <key>Up Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť na nadradený navigačný objekt.</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka nahor</key> </keyseq>"
+msgstr "<gui>Prejsť na nadradený objekt</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka nahor</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:90
 msgid "<gui>Go to the previous sibling of the object with navigator focus.</gui>: <keyseq> <key>Orca Modifier</key> <key>Ctrl</key> <key>Left Arrow</key> </keyseq>"
-msgstr "<gui>Prejsť na predchádzajúci navigačný objekt.</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka doľava</key> </keyseq>"
+msgstr "<gui>Prejsť na predchádzajúci objekt na rovnakej úrovni</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>Šípka doľava</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:99
 msgid "<gui>Toggle simplified object navigation.</gui>: <keyseq> <key>Orca Modifier</key> <key>Ctrl</key> <key>S</key> </keyseq>"
-msgstr "<gui>Prepnúť zjednodušenú objektovú navigáciu.</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>S</key> </keyseq>"
+msgstr "<gui>Prepnúť zjednodušenú navigáciu po objektoch</gui>: <keyseq> <key>Modifikátor Orca</key> <key>Ctrl</key> <key>S</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_object_navigation.page:106
@@ -4098,7 +4098,7 @@ msgstr "Vyhľadávanie v čítačke Orca"
 #. (itstool) path: info/desc
 #: C/features_reviewing_objects_orca_find.page:7
 msgid "Orca Find searches visible contents in the active window."
-msgstr "Vyhľadávanie v čítačke Orca prehľadáva viditeľný obsah aktívneho okna."
+msgstr "Pomocou čítačky Orca môžete vyhľadávať vo viditeľnom obsahu aktívneho okna."
 
 #. (itstool) path: page/title
 #: C/features_reviewing_objects_orca_find.page:20
@@ -4108,12 +4108,12 @@ msgstr "Vyhľadávanie v čítačke Orca"
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_orca_find.page:21
 msgid "Orca Find searches visible contents in the active window. When there is a match, Orca activates flat review and moves the review location to the matching item or text."
-msgstr "Vyhľadávanie v čítačke Orca prehľadáva viditeľný obsah aktívneho okna. Pri nájdení zhody Orca zapne plošné prezeranie a presunie sa na nájdenú položku alebo text."
+msgstr "Pomocou čítačky Orca môžete vyhľadávať vo viditeľnom obsahu aktívneho okna. Keď Orca nájde zhodu, zapne plošné prezeranie a presunie sa na nájdenú položku alebo text."
 
 #. (itstool) path: page/p
 #: C/features_reviewing_objects_orca_find.page:25
 msgid "Finding a match does not move application focus or reposition the caret. To search document content beyond the visible portion, use the application's search feature. See \"<link xref=\"features_reading_documents_native_navigation\">Native navigation</link>\" for application search and Orca's presentation of its results."
-msgstr "Nájdenie zhody nezmení zameranie aplikácie ani polohu kurzora. Ak chcete prehľadávať aj neviditeľné časti dokumentu, použite vyhľadávanie v aplikácii. Vyhľadávanie v aplikácii a oznamovanie výsledkov čítačkou Orca opisuje časť „<link xref=\"features_reading_documents_native_navigation\">Vlastná navigácia aplikácie</link>“."
+msgstr "Nájdenie zhody nezmení zameranie aplikácie ani polohu kurzora. Ak chcete prehľadávať aj neviditeľné časti dokumentu, použite vyhľadávanie v aplikácii. Vyhľadávanie v aplikácii a oznamovanie výsledkov čítačkou Orca opisuje časť „<link xref=\"features_reading_documents_native_navigation\">Natívna navigácia</link>“."
 
 #. (itstool) path: section/p
 #: C/features_reviewing_objects_orca_find.page:33
@@ -4138,7 +4138,7 @@ msgstr "Notebook: <keyseq> <key>Modifikátor Orca</key> <key>Ľavá hranatá zá
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_orca_find.page:59
 msgid "Opens a dialog where you can enter text to search for, start from the current location or the top of the window, match case, match whole words, search backward, and wrap around. Search text is interpreted as a regular expression; characters such as a period or an asterisk have special meanings. Use a backslash before a special character to match it literally."
-msgstr "Otvorí dialógové okno, v ktorom môžete zadať hľadaný text a vybrať, či začnete na aktuálnom mieste alebo na začiatku okna. Môžete rozlišovať veľkosť písmen, hľadať celé slová, vyhľadávať spätne a pokračovať od opačného konca. Hľadaný text sa spracuje ako regulárny výraz. Znaky ako bodka a hviezdička majú osobitný význam. Ak chcete hľadať priamo takýto znak, napíšte predň opačnú lomku."
+msgstr "Otvorí dialógové okno, v ktorom môžete zadať hľadaný text a vybrať, či začnete na aktuálnom mieste alebo na začiatku okna. Môžete rozlišovať veľkosť písmen, hľadať celé slová, vyhľadávať spätne a pokračovať od opačného konca. Hľadaný text sa spracuje ako regulárny výraz. Znaky ako bodka a hviezdička majú osobitný význam. Ak chcete hľadať priamo takýto znak, napíšte predň spätnú lomku."
 
 #. (itstool) path: item/p
 #: C/features_reviewing_objects_orca_find.page:68
@@ -4224,7 +4224,7 @@ msgstr "<gui>Plynulé čítanie po</gui> – plynulé čítanie pokračuje od ak
 #. (itstool) path: item/p
 #: C/features_say_all.page:51
 msgid "<gui>Sentence (default)</gui>: Reads a sentence at a time."
-msgstr "<gui>vety (predvolené)</gui> – číta po vetách."
+msgstr "<gui>Vetách (predvolené)</gui> – číta po vetách."
 
 #. (itstool) path: item/p
 #: C/features_say_all.page:56
@@ -4239,12 +4239,12 @@ msgstr "<gui>Čítať iba zobrazený text</gui> – číta text bez doplnkových
 #. (itstool) path: item/p
 #: C/features_say_all.page:69
 msgid "<gui>Rewind and Fast Forward By</gui>: Controls which commands can move within the document while Say All is active."
-msgstr "<gui>Previnúť a rýchlo dopredu pomocou</gui> – určuje, ktorými príkazmi sa môžete pohybovať v dokumente počas plynulého čítania."
+msgstr "<gui>Presun dozadu a dopredu pomocou</gui> – určuje, ktorými príkazmi sa môžete pohybovať v dokumente počas plynulého čítania."
 
 #. (itstool) path: item/p
 #: C/features_say_all.page:75
 msgid "<gui>Up and down arrow</gui>: Controls whether Up Arrow and Down Arrow rewind and fast-forward during Say All instead of interrupting it. Default: off."
-msgstr "<gui>Šípky hore a dolu</gui> – určuje, či šípky nahor a nadol počas plynulého čítania posunú čítanie dozadu a dopredu namiesto jeho prerušenia. Predvolene vypnuté."
+msgstr "<gui>Šípky nahor a nadol</gui> – určuje, či šípky nahor a nadol počas plynulého čítania posunú čítanie dozadu a dopredu namiesto jeho prerušenia. Predvolene vypnuté."
 
 #. (itstool) path: item/p
 #: C/features_say_all.page:81
@@ -4346,7 +4346,7 @@ msgstr "<gui>Prečítať celý dokument</gui>"
 #. (itstool) path: item/p
 #: C/features_say_all.page:185
 msgid "Desktop: <keyseq> <key>Keypad Add</key> </keyseq>"
-msgstr "Stolný počítač: <keyseq> <key>+ na číselnej klávesnici</key> </keyseq>"
+msgstr "Stolný počítač: <keyseq> <key>Plus na číselnej klávesnici</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_say_all.page:192
@@ -4523,7 +4523,7 @@ msgstr "Orca nedokáže rozlíšiť, či ste sa vrátili do tej istej neznámej 
 #. (itstool) path: section/p
 #: C/features_sleep_mode.page:54
 msgid "<em style=\"strong\">Preferences location:</em> <gui>Sleep mode</gui> category (global only)."
-msgstr "<em style=\"strong\">Umiestnenie v predvoľbách</em> – kategória <gui>Režim spánku</gui> (iba vo všeobecných predvoľbách)."
+msgstr "<em style=\"strong\">Umiestnenie v predvoľbách</em> – kategória <gui>Režim spánku</gui> (iba v globálnych predvoľbách)."
 
 #. (itstool) path: item/p
 #: C/features_sleep_mode.page:63
@@ -4599,7 +4599,7 @@ msgstr "<em style=\"strong\">Umiestnenie v predvoľbách:</em> kategória <gui>Z
 #. (itstool) path: item/p
 #: C/features_sound.page:60
 msgid "<gui>Beep updates</gui>: Controls whether Orca periodically beeps for progress-bar updates. Default: off."
-msgstr "<gui>Oznamovať priebeh pípaním</gui>: Určuje, či má Orca pravidelne oznamovať stav ukazovateľa priebehu pípaním. Predvolene vypnuté."
+msgstr "<gui>Oznamovať priebeh pípaním</gui>: Určuje, či má Orca pravidelne oznamovať stav indikátora priebehu pípaním. Predvolene vypnuté."
 
 #. (itstool) path: item/p
 #: C/features_sound.page:66
@@ -4632,7 +4632,7 @@ msgstr "Oznamovanie kontajnerov"
 #. (itstool) path: page/p
 #: C/features_speech_and_voices_container_announcements.page:26
 msgid "Say All has separate announcement settings for continuous reading."
-msgstr "Plynulé čítanie má vlastné nastavenia oznamovania počas súvislého čítania."
+msgstr "Oznamovanie počas plynulého čítania môžete nastaviť samostatne."
 
 #. (itstool) path: section/p
 #: C/features_speech_and_voices_container_announcements.page:31
@@ -4702,12 +4702,12 @@ msgstr "<gui>Úroveň interpunkcie</gui> – vyberte, koľko interpunkčných zn
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:67
 msgid "<gui>None</gui>: Requests that punctuation symbols not be spoken."
-msgstr "<gui>žiadne</gui> – požaduje čítanie bez interpunkčných znamienok."
+msgstr "<gui>Žiadna</gui> – požaduje čítanie bez interpunkčných znamienok."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:72
 msgid "<gui>Some</gui>: Requests that some punctuation symbols be spoken. The speech system determines which symbols are included."
-msgstr "<gui>Niečo</gui> – požaduje čítanie niektorých interpunkčných znamienok. Konkrétne znamienka určuje rečový systém."
+msgstr "<gui>Čiastočná</gui> – požaduje čítanie niektorých interpunkčných znamienok. Konkrétne znamienka určuje rečový systém."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:78
@@ -4717,7 +4717,7 @@ msgstr "<gui>Väčšina (predvolené)</gui> – požaduje čítanie väčšiny i
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:84
 msgid "<gui>All</gui>: Requests that all punctuation symbols be spoken."
-msgstr "<gui>Všetko</gui> – požaduje čítanie všetkých interpunkčných znamienok."
+msgstr "<gui>Všetka</gui> – požaduje čítanie všetkých interpunkčných znamienok."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:91
@@ -4732,12 +4732,12 @@ msgstr "<gui>Iba hlas</gui> – použije nastavený hlas pre veľké písmená b
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:104
 msgid "<gui>Icon</gui>: Uses the configured uppercase voice and plays a tone before speaking an uppercase letter."
-msgstr "<gui>ikona</gui> – použije nastavený hlas pre veľké písmená a pred vyslovením veľkého písmena prehrá tón."
+msgstr "<gui>Ikona</gui> – použije nastavený hlas pre veľké písmená a pred vyslovením veľkého písmena prehrá tón."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:110
 msgid "<gui>Spell</gui>: Uses the configured uppercase voice and says capital before speaking an uppercase letter."
-msgstr "<gui>hláskovanie</gui> – použije nastavený hlas pre veľké písmená a pred vyslovením veľkého písmena povie „veľké“."
+msgstr "<gui>Hláskovať</gui> – použije nastavený hlas pre veľké písmená a pred vyslovením veľkého písmena povie „veľké“."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:118
@@ -4752,7 +4752,7 @@ msgstr "<gui>Čítať názvy farieb</gui>: Určuje, či má Orca namiesto hodnô
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:131
 msgid "<gui>Insert pauses to break up speech</gui>: Controls whether Orca inserts brief pauses between parts of a spoken presentation, such as name, role, state, mnemonic, and tutorial message. Default: on."
-msgstr "<gui>Vkladať pauzy na rozdelenie reči</gui> – určuje, či Orca vkladá krátke prestávky medzi jednotlivé časti hlasového oznámenia, napríklad názov, rolu, stav, prístupový kláves a pokyn na použitie. Predvolene zapnuté."
+msgstr "<gui>Vkladať prestávky medzi časti reči</gui> – určuje, či Orca vkladá krátke prestávky medzi jednotlivé časti hlasového oznámenia, napríklad názov, rolu, stav, prístupový kláves a pokyn na použitie. Predvolene zapnuté."
 
 #. (itstool) path: section/p
 #: C/features_speech_and_voices_global_voice_settings.page:143
@@ -4784,7 +4784,7 @@ msgstr "<gui>Prepnúť úroveň čítania interpunkcie</gui>: Predvolene bez pri
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:162
 msgid "<gui>Change spoken number style</gui>: Unbound by default."
-msgstr "<gui>Prepnúť spôsob vyslovovania čísiel</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Prepnúť spôsob vyslovovania čísel</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: section/title
 #: C/features_speech_and_voices_global_voice_settings.page:169
@@ -4794,7 +4794,7 @@ msgstr "Syntetizátor"
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:172
 msgid "<gui>Cycle to the next speech synthesizer</gui>: Unbound by default."
-msgstr "<gui>Prepnúť hlasový výstup</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Prepnúť na ďalší syntetizátor reči</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_global_voice_settings.page:186
@@ -4856,7 +4856,7 @@ msgstr "<gui>Prepínanie jazykov</gui> – určuje, kedy Orca prepína hlasy pod
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_language_switching.page:49
 msgid "<gui>Document content</gui>: Controls automatic language switching for document content. For example, Orca can use a French voice for a passage marked as French in an English document. Default: on."
-msgstr "<gui>Obsah dokumentu</gui> – riadi automatické prepínanie jazykov v dokumentoch. Napríklad v anglickom dokumente môže Orca prečítať úryvok označený ako francúzsky francúzskym hlasom. Predvolene zapnuté."
+msgstr "<gui>Obsah dokumentu</gui> – riadi automatické prepínanie jazykov v dokumentoch. Ak je napríklad v anglickom dokumente úryvok označený ako text vo francúzštine, Orca ho môže prečítať francúzskym hlasom. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_language_switching.page:56
@@ -4929,7 +4929,7 @@ msgstr "<gui>Farba textu</gui> – nastavuje farbu textu v okne hlasového výst
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_on_screen_display.page:54
 msgid "<gui>Background color</gui>: Sets the background color in the on-screen speech display. Default: #000000."
-msgstr "<gui>farba pozadia</gui> – nastavuje farbu pozadia v okne hlasového výstupu. Predvolená farba je #000000."
+msgstr "<gui>Farba pozadia</gui> – nastavuje farbu pozadia v okne hlasového výstupu. Predvolená farba je #000000."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_on_screen_display.page:70
@@ -5055,7 +5055,7 @@ msgstr "<gui>Upraviť</gui> – otvorí dialógové okno na úpravu vybranej pol
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_pronunciation_dictionary.page:62
 msgid "<gui>Delete</gui>: Removes the selected pronunciation entry."
-msgstr "<gui>delete</gui> – odstráni vybranú položku slovníka výslovnosti."
+msgstr "<gui>Odstrániť</gui> – odstráni vybranú položku slovníka výslovnosti."
 
 #. (itstool) path: section/title
 #: C/features_speech_and_voices_pronunciation_dictionary.page:71
@@ -5131,7 +5131,7 @@ msgstr "<gui>Oznamovať súradnice bunky</gui> – určuje, či Orca číta súr
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_tables.page:90
 msgid "<gui>Speak multiple cell spans</gui>: Controls whether Orca speaks how many rows and columns a cell spans. Default: on."
-msgstr "<gui>Oznamovať rozloženie cez viaceré bunky</gui> – určuje, či Orca oznamuje, koľko riadkov a stĺpcov bunka zaberá. Predvolene zapnuté."
+msgstr "<gui>Oznamovať rozsah zlúčených buniek</gui> – určuje, či Orca oznamuje, koľko riadkov a stĺpcov bunka zaberá. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_tables.page:96
@@ -5141,7 +5141,7 @@ msgstr "<gui>Vždy hovoriť rozsah výberu buniek v hárku</gui> – určuje, č
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_tables.page:114
 msgid "<gui>Toggle whether to read just the current table cell or the whole row</gui>: <keyseq> <key>Orca Modifier</key> <key>F11</key> </keyseq>"
-msgstr "<gui>Prepnúť čítanie buniek alebo celých riadkov pri navigácii v tabuľkách</gui>: <keyseq> <key>Modifikátor Orca</key> <key>F11</key> </keyseq>"
+msgstr "<gui>Prepnúť medzi čítaním aktuálnej bunky tabuľky a celého riadka</gui>: <keyseq> <key>Modifikátor Orca</key> <key>F11</key> </keyseq>"
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_tables.page:131
@@ -5360,32 +5360,32 @@ msgstr "<gui>Zvýšiť tempo reči</gui>: Predvolene bez priradenej skratky."
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_voice_sets.page:144
 msgid "<gui>Decrease the speech pitch</gui>: Unbound by default."
-msgstr "<gui>Znížiť výšku reči</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Znížiť výšku hlasu</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_voice_sets.page:149
 msgid "<gui>Increase the speech pitch</gui>: Unbound by default."
-msgstr "<gui>Zvýšiť výšku reči</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Zvýšiť výšku hlasu</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_voice_sets.page:154
 msgid "<gui>Decrease the speech inflection</gui>: Unbound by default."
-msgstr "<gui>Znížiť rečovú intonáciu</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Zmenšiť rozsah intonácie</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_voice_sets.page:159
 msgid "<gui>Increase the speech inflection</gui>: Unbound by default."
-msgstr "<gui>Zvýšiť rečovú intonáciu</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Zväčšiť rozsah intonácie</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_voice_sets.page:164
 msgid "<gui>Decrease the speech volume</gui>: Unbound by default."
-msgstr "<gui>Zoslabiť hlasitosť reči</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Znížiť hlasitosť reči</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: item/p
 #: C/features_speech_and_voices_voice_sets.page:169
 msgid "<gui>Increase the speech volume</gui>: Unbound by default."
-msgstr "<gui>Zosilniť hlasitosť reči</gui>: Predvolene bez priradenej skratky."
+msgstr "<gui>Zvýšiť hlasitosť reči</gui>: Predvolene bez priradenej skratky."
 
 #. (itstool) path: info/title
 #: C/features_spell_check.page:6
@@ -5563,7 +5563,7 @@ msgstr "<gui>Textové atribúty</gui> – v zozname textových atribútov môže
 #. (itstool) path: item/p
 #: C/features_text_attributes.page:61
 msgid "<gui>None</gui>: Does not present the attribute."
-msgstr "<gui>žiadne</gui> – vynechá atribút."
+msgstr "<gui>Nič</gui> – vynechá atribút."
 
 #. (itstool) path: item/p
 #: C/features_text_attributes.page:66
@@ -5659,12 +5659,12 @@ msgstr "<gui>Zmeny textových atribútov</gui> – riadi automatické oznamovani
 #. (itstool) path: item/p
 #: C/features_text_attributes.page:207
 msgid "<gui>Off (default)</gui>: Does not announce formatting changes."
-msgstr "<gui>vypnutý (predvolené)</gui> – neoznamuje zmeny formátovania."
+msgstr "<gui>Vypnuté (predvolené)</gui> – neoznamuje zmeny formátovania."
 
 #. (itstool) path: item/p
 #: C/features_text_attributes.page:212
 msgid "<gui>Editable text only</gui>: Announces formatting changes only in editable text."
-msgstr "<gui>Iba upravovateľný text</gui> – oznamuje zmeny formátovania len v upraviteľnom texte."
+msgstr "<gui>Iba upraviteľný text</gui> – oznamuje zmeny formátovania len v upraviteľnom texte."
 
 #. (itstool) path: item/p
 #: C/features_text_attributes.page:218
@@ -5745,7 +5745,7 @@ msgstr "<gui>Interpunkčné klávesy</gui> – určuje, či Orca oznamuje kláve
 #. (itstool) path: item/p
 #: C/features_typing_echo.page:72
 msgid "<gui>Space</gui>: Controls whether Orca speaks Space when it is pressed. Default: on."
-msgstr "<gui>medzera</gui> – určuje, či Orca oznamuje stlačenie medzerníka. Predvolene zapnuté."
+msgstr "<gui>Medzerník</gui> – určuje, či Orca oznamuje stlačenie medzerníka. Predvolene zapnuté."
 
 #. (itstool) path: item/p
 #: C/features_typing_echo.page:78
@@ -5785,12 +5785,12 @@ msgstr "<gui>Znak</gui> – oznamuje text, ktorý pri písaní vložíte do upra
 #. (itstool) path: item/p
 #: C/features_typing_echo.page:127
 msgid "<gui>Word</gui>: Announces completed words. Enable it alongside character echo to have both individual characters and completed words spoken. Default: off."
-msgstr "<gui>slovo</gui> – oznamuje dokončené slová. Ak chcete počuť jednotlivé znaky aj celé slová, zapnite zároveň odozvu znakov. Predvolene vypnuté."
+msgstr "<gui>Slovo</gui> – oznamuje dokončené slová. Ak chcete počuť jednotlivé znaky aj celé slová, zapnite zároveň odozvu znakov. Predvolene vypnuté."
 
 #. (itstool) path: item/p
 #: C/features_typing_echo.page:133
 msgid "<gui>Sentence</gui>: Announces completed sentences. Enable it alongside character echo to have both individual characters and completed sentences spoken. Default: off."
-msgstr "<gui>vety</gui> – oznamuje dokončené vety. Ak chcete počuť jednotlivé znaky aj celé vety, zapnite zároveň odozvu znakov. Predvolene vypnuté."
+msgstr "<gui>Veta</gui> – oznamuje dokončené vety. Ak chcete počuť jednotlivé znaky aj celé vety, zapnite zároveň odozvu znakov. Predvolene vypnuté."
 
 #. (itstool) path: section/p
 #: C/features_typing_echo.page:145
@@ -5805,7 +5805,7 @@ msgstr "<gui>Prepnúť odozvu klávesnice</gui>: Predvolene bez priradenej skrat
 #. (itstool) path: item/p
 #: C/features_typing_echo.page:154
 msgid "Switches among key echo, word echo, sentence echo, key and word echo, word and sentence echo, and off."
-msgstr "Postupne prepína odozvu klávesov, slov, viet, klávesov a slov, slov a viet a vypnutú odozvu."
+msgstr "Postupne prepína medzi týmito možnosťami odozvy: klávesy, slová, vety, klávesy a slová, slová a vety, vypnutá odozva."
 
 #. (itstool) path: info/title
 #: C/features_user_extensions.page:6
@@ -5846,7 +5846,7 @@ msgstr "Nastavenia rozšírení"
 #. (itstool) path: section/p
 #: C/features_user_extensions.page:44
 msgid "<em style=\"strong\">Preferences location:</em> <gui>User Extensions</gui> category (global only)."
-msgstr "<em style=\"strong\">Umiestnenie v predvoľbách</em> – kategória <gui>Používateľské rozšírenia</gui> (iba vo všeobecných predvoľbách)."
+msgstr "<em style=\"strong\">Umiestnenie v predvoľbách</em> – kategória <gui>Používateľské rozšírenia</gui> (iba v globálnych predvoľbách)."
 
 #. (itstool) path: item/p
 #: C/features_user_extensions.page:53
@@ -5871,7 +5871,7 @@ msgstr "<gui>Odvolať</gui> – odvolá schválenie a zabráni načítaniu rozš
 #. (itstool) path: item/p
 #: C/features_user_extensions.page:79
 msgid "<gui>Delete</gui>: Removes the extension file or package after confirmation."
-msgstr "<gui>delete</gui> – po potvrdení odstráni súbor alebo balík rozšírenia."
+msgstr "<gui>Odstrániť</gui> – po potvrdení odstráni súbor alebo balík rozšírenia."
 
 #. (itstool) path: item/p
 #: C/features_user_extensions.page:84
@@ -5881,7 +5881,7 @@ msgstr "<gui>Informácie</gui> – zobrazí informácie o rozšírení vrátane 
 #. (itstool) path: item/p
 #: C/features_user_extensions.page:90
 msgid "<gui>Settings</gui>: Opens preferences provided by the extension. In Orca's standard extension settings dialog, choosing \"OK\" stages your changes. Apply or save the main Preferences window to save them."
-msgstr "<gui>Nastavenia</gui> – otvorí predvoľby poskytované rozšírením. V štandardnom dialógovom okne nastavení rozšírenia v čítačke Orca tlačidlo „OK“ pripraví zmeny na uloženie. Ak ich chcete uložiť, v hlavnom okne predvolieb ich použite alebo uložte."
+msgstr "<gui>Nastavenia</gui> – otvorí predvoľby rozšírenia. V štandardnom dialógovom okne nastavení rozšírenia tlačidlom „OK“ pripravíte zmeny na uloženie. Potom v hlavnom okne predvolieb čítačky Orca vyberte „Použiť“ alebo „Uložiť“."
 
 #. (itstool) path: section/title
 #: C/features_user_extensions.page:102
@@ -6278,7 +6278,7 @@ msgstr "Príkazy označené ako nepriradené nemajú predvolenú skratku. Inform
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:33
 msgid "<link xref=\"introduction\">Starting and stopping Orca</link>"
-msgstr "<link xref=\"introduction\">Spustenie a ukončenie čítačky Orca</link>"
+msgstr "<link xref=\"introduction\">Spustenie a zastavenie čítačky Orca</link>"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:40 C/keyboard_commands.page:75
@@ -6454,7 +6454,7 @@ msgstr "Enter na číselnej klávesnici"
 #: C/keyboard_commands.page:147 C/keyboard_commands.page:170
 #: C/keyboard_commands.page:1652
 msgid "Enter"
-msgstr "enter"
+msgstr "Enter"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:154
@@ -6589,7 +6589,7 @@ msgstr "Oznámiť vzorec aktuálnej bunky"
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:316 C/keyboard_commands.page:324
 msgid "Equals"
-msgstr "Znamienko rovnosti"
+msgstr "Znak rovnosti"
 
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:333
@@ -6606,7 +6606,7 @@ msgstr "Zobraziť okno nastavení"
 #: C/keyboard_commands.page:4966 C/keyboard_commands.page:5010
 #: C/keyboard_commands.page:5025 C/keyboard_commands.page:5073
 msgid "Space"
-msgstr "medzera"
+msgstr "Medzerník"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:369
@@ -6693,12 +6693,12 @@ msgstr "Prepnúť úroveň čítania interpunkcie"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:532
 msgid "Change spoken number style"
-msgstr "Prepnúť spôsob vyslovovania čísiel"
+msgstr "Prepnúť spôsob vyslovovania čísel"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:544
 msgid "Cycle to the next speech synthesizer"
-msgstr "Prepnúť hlasový výstup"
+msgstr "Prepnúť na ďalší syntetizátor reči"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:556
@@ -6713,32 +6713,32 @@ msgstr "Zvýšiť tempo reči"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:580
 msgid "Decrease the speech pitch"
-msgstr "Znížiť výšku reči"
+msgstr "Znížiť výšku hlasu"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:592
 msgid "Increase the speech pitch"
-msgstr "Zvýšiť výšku reči"
+msgstr "Zvýšiť výšku hlasu"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:604
 msgid "Decrease the speech inflection"
-msgstr "Znížiť rečovú intonáciu"
+msgstr "Zmenšiť rozsah intonácie"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:616
 msgid "Increase the speech inflection"
-msgstr "Zvýšiť rečovú intonáciu"
+msgstr "Zväčšiť rozsah intonácie"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:628
 msgid "Decrease the speech volume"
-msgstr "Zoslabiť hlasitosť reči"
+msgstr "Znížiť hlasitosť reči"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:640
 msgid "Increase the speech volume"
-msgstr "Zosilniť hlasitosť reči"
+msgstr "Zvýšiť hlasitosť reči"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:652
@@ -6863,7 +6863,7 @@ msgstr "Presunúť zameranie na umiestnenie plošného prezerania"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:992
 msgid "Move flat review to the beginning of the previous line"
-msgstr "Presunúť sa pri plošnom prezeraní na začiatok predchádzajúceho riadka"
+msgstr "Prejsť na začiatok predchádzajúceho riadka plošného prezerania"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1014
@@ -6879,7 +6879,7 @@ msgstr "8 na číselnej klávesnici"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1036
 msgid "Move flat review to the beginning of the next line"
-msgstr "Presunúť sa pri plošnom prezeraní na začiatok nasledujúceho riadka"
+msgstr "Prejsť na začiatok nasledujúceho riadka plošného prezerania"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1058
@@ -6902,7 +6902,7 @@ msgstr "(stlačte trikrát rýchlo za sebou)"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1106
 msgid "Move flat review to the end of the line"
-msgstr "Prejsť na koniec riadku plošného prezerania"
+msgstr "Prejsť na koniec riadka plošného prezerania"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:1114 C/keyboard_commands.page:1299
@@ -6912,7 +6912,7 @@ msgstr "1 na číselnej klávesnici"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1130
 msgid "Move flat review to the word above the current word"
-msgstr "Presunúť sa pri plošnom prezeraní na slovo nad aktuálnym slovom"
+msgstr "Prejsť na slovo zobrazené nad aktuálnym slovom plošného prezerania"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:1138 C/keyboard_commands.page:1185
@@ -6922,7 +6922,7 @@ msgstr "4 na číselnej klávesnici"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1154
 msgid "Move flat review to the word below the current word"
-msgstr "Presunúť sa pri plošnom prezeraní na slovo pod aktuálnym slovom"
+msgstr "Prejsť na slovo zobrazené pod aktuálnym slovom plošného prezerania"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:1162 C/keyboard_commands.page:1229
@@ -6958,7 +6958,7 @@ msgstr "Vyhláskovať aktuálnu položku alebo slovo plošného prezerania"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1268
 msgid "Phonetically spell the current flat review item or word"
-msgstr "Foneticky vyhláskovať aktuálnu položku alebo slovo pri plošnom prezeraní"
+msgstr "Foneticky vyhláskovať aktuálnu položku alebo slovo plošného prezerania"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1292
@@ -7006,7 +7006,7 @@ msgstr "Foneticky vysloviť aktuálny znak pri plošnom prezeraní"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1382
 msgid "Speak unicode value of the current flat review character"
-msgstr "Prečítať hodnotu aktuálneho znaku v kódovaní Unicode pri plošnom prezeraní"
+msgstr "Oznámiť hodnotu aktuálneho znaku v kódovaní Unicode pri plošnom prezeraní"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1406
@@ -7092,12 +7092,12 @@ msgstr "<link xref=\"features_reviewing_objects_object_navigation\">Navigácia p
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1643
 msgid "Click on the object with navigator focus."
-msgstr "Kliknúť na objekt, na ktorý je zameraný navigátor."
+msgstr "Kliknúť na objekt zameraný navigátorom"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1659
 msgid "Go to the first child of the object with navigator focus."
-msgstr "Prejsť na prvý podradený objekt, ktorý patrí objektu zameranému navigátorom."
+msgstr "Prejsť na prvý podradený objekt"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:1668 C/keyboard_commands.page:2150
@@ -7111,7 +7111,7 @@ msgstr "Šípka nadol"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1675
 msgid "Go to the next sibling of the object with navigator focus."
-msgstr "Prejsť na nasledujúci objekt na rovnakej úrovni ako objekt zameraný navigátorom."
+msgstr "Prejsť na nasledujúci objekt na rovnakej úrovni"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:1684 C/keyboard_commands.page:2136
@@ -7126,12 +7126,12 @@ msgstr "Šípka doprava"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1691
 msgid "Go to the parent of the object with navigator focus."
-msgstr "Prejsť z objektu zameraného navigátorom na jeho nadradený objekt."
+msgstr "Prejsť na nadradený objekt"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1707
 msgid "Go to the previous sibling of the object with navigator focus."
-msgstr "Prejsť na predchádzajúci objekt na rovnakej úrovni ako objekt zameraný navigátorom."
+msgstr "Prejsť na predchádzajúci objekt na rovnakej úrovni"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:1716 C/keyboard_commands.page:2179
@@ -7146,7 +7146,7 @@ msgstr "Šípka doľava"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1723
 msgid "Toggle simplified object navigation."
-msgstr "Prepnúť zjednodušenú navigáciu po objektoch."
+msgstr "Prepnúť zjednodušenú navigáciu po objektoch"
 
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:1741
@@ -7206,7 +7206,7 @@ msgstr "Prečítať celý dokument"
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:1945
 msgid "<link xref=\"features_text_attributes\">Text attributes</link>"
-msgstr "<link xref=\"features_text_attributes\">Atribúty textu</link>"
+msgstr "<link xref=\"features_text_attributes\">Textové atribúty</link>"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:1966
@@ -7261,7 +7261,7 @@ msgstr "F12"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2117
 msgid "Toggle layout mode"
-msgstr "Prepnúť vzhľad ako na obrazovke v režime prehliadania"
+msgstr "Prepnúť režim rozloženia"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2129
@@ -7271,7 +7271,7 @@ msgstr "Prejsť na nasledujúci znak"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2143
 msgid "Go to next line"
-msgstr "Prejsť do nasledujúceho riadku"
+msgstr "Prejsť do nasledujúceho riadka"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2157
@@ -7286,7 +7286,7 @@ msgstr "Prejsť na predchádzajúci znak"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2186
 msgid "Go to previous line"
-msgstr "Prejsť do predchádzajúceho riadku"
+msgstr "Prejsť do predchádzajúceho riadka"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2200
@@ -7296,7 +7296,7 @@ msgstr "Prejsť na predchádzajúce slovo"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2215
 msgid "Go to the beginning of the line"
-msgstr "Prejsť na začiatok riadku"
+msgstr "Prejsť na začiatok riadka"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:2222 C/keyboard_commands.page:2237
@@ -7304,7 +7304,7 @@ msgstr "Prejsť na začiatok riadku"
 #: C/keyboard_commands.page:3868 C/keyboard_commands.page:4173
 #: C/keyboard_commands.page:4202 C/keyboard_commands.page:4232
 msgid "Home"
-msgstr "home"
+msgstr "Home"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2229
@@ -7322,12 +7322,12 @@ msgstr "Prejsť na koniec súboru"
 #: C/keyboard_commands.page:3884 C/keyboard_commands.page:4187
 #: C/keyboard_commands.page:4217 C/keyboard_commands.page:4247
 msgid "End"
-msgstr "end"
+msgstr "End"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2259
 msgid "Go to the end of the line"
-msgstr "Prejsť na koniec riadku"
+msgstr "Prejsť na koniec riadka"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:2273
@@ -7625,17 +7625,17 @@ msgstr "Zobraziť zoznam prvkov formulára"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3086
 msgid "Go to previous internal frame"
-msgstr "Prejsť do predchádzajúceho vnoreného rámika"
+msgstr "Prejsť do predchádzajúceho vnoreného rámca"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3098
 msgid "Go to next internal frame"
-msgstr "Prejsť do nasledujúceho vnoreného rámika"
+msgstr "Prejsť do nasledujúceho vnoreného rámca"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3110
 msgid "Display a list of internal frames"
-msgstr "Zobraziť zoznam vnorených rámikov"
+msgstr "Zobraziť zoznam vnorených rámcov"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3122
@@ -7845,12 +7845,12 @@ msgstr "Prejsť na nasledujúci oddeľovač"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3727
 msgid "Go to end of container"
-msgstr "Prejsť na koniec kontajneru"
+msgstr "Prejsť na koniec kontajnera"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3741
 msgid "Go to start of container"
-msgstr "Prejsť na začiatok kontajneru"
+msgstr "Prejsť na začiatok kontajnera"
 
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:3758
@@ -7895,12 +7895,12 @@ msgstr "Prejsť do poslednej bunky v tabuľke"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3891
 msgid "Go to the beginning of the row"
-msgstr "Prejsť na začiatok riadku tabuľky"
+msgstr "Prejsť na začiatok riadka tabuľky"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3908
 msgid "Go to the end of the row"
-msgstr "Prejsť na koniec riadku tabuľky"
+msgstr "Prejsť na koniec riadka tabuľky"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3925
@@ -7915,27 +7915,27 @@ msgstr "Prejsť na spodok stĺpca tabuľky"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3959
 msgid "Set the row to use as dynamic column headers"
-msgstr "Nastaviť riadok ako dynamické hlavičky stĺpca tabuľky"
+msgstr "Nastaviť aktuálny riadok ako zdroj dynamických hlavičiek stĺpcov"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3975
 msgid "Clear the dynamic column headers"
-msgstr "Vymazať dynamicky priradené hlavičky stĺpca tabuľky"
+msgstr "Vymazať dynamické hlavičky stĺpcov"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:3992
 msgid "Set the column to use as dynamic row headers"
-msgstr "Nastaviť stĺpec ako dynamické hlavičky riadku tabuľky"
+msgstr "Nastaviť aktuálny stĺpec ako zdroj dynamických hlavičiek riadkov"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4008
 msgid "Clear the dynamic row headers"
-msgstr "Vymazať dynamicky priradené hlavičky riadku tabuľky"
+msgstr "Vymazať dynamické hlavičky riadkov"
 
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:4027
 msgid "<link xref=\"features_math_navigation\">Math navigation</link>"
-msgstr "<link xref=\"features_math_navigation\">Navigácia v matematických výrazoch</link>"
+msgstr "<link xref=\"features_math_navigation\">Matematická navigácia</link>"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4048
@@ -7950,7 +7950,7 @@ msgstr "Ukončiť režim matematickej navigácie"
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:4071
 msgid "Escape"
-msgstr "escape"
+msgstr "Escape"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4078
@@ -7995,12 +7995,12 @@ msgstr "Presunúť na koniec"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4194
 msgid "Move to line start"
-msgstr "Presunúť na začiatok riadku"
+msgstr "Presunúť na začiatok riadka"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4209
 msgid "Move to line end"
-msgstr "Presunúť na koniec riadku"
+msgstr "Presunúť na koniec riadka"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4224
@@ -8040,7 +8040,7 @@ msgstr "Vrátiť sa na poslednú pozíciu"
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:4321 C/keyboard_commands.page:5279
 msgid "Backspace"
-msgstr "backspace"
+msgstr "Backspace"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:4328
@@ -8151,12 +8151,12 @@ msgstr "<link xref=\"features_reading_documents_live_regions\">Dynamické oblast
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5139
 msgid "Go to previous live region"
-msgstr "Prejsť do predchádzajúcej oblasti s automaticky obnovovaným obsahom"
+msgstr "Prejsť na predchádzajúcu dynamickú oblasť"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5154
 msgid "Go to next live region"
-msgstr "Prejsť do nasledujúcej oblasti s automaticky obnovovaným obsahom"
+msgstr "Prejsť na nasledujúcu dynamickú oblasť"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5168
@@ -8166,7 +8166,7 @@ msgstr "Prejsť na poslednú dynamickú oblasť, z ktorej zaznelo oznámenie"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5182
 msgid "Monitor live regions"
-msgstr "Sledovať automaticky obnovovaný obsah"
+msgstr "Sledovať dynamické oblasti"
 
 #. (itstool) path: keyseq/key
 #: C/keyboard_commands.page:5190
@@ -8176,12 +8176,12 @@ msgstr "Spätná lomka"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5197
 msgid "Advance live region politeness setting"
-msgstr "Prepnúť úroveň oznamovania automaticky obnovovaného obsahu"
+msgstr "Prepnúť úroveň oznamovania dynamickej oblasti"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5209
 msgid "Set default live region politeness level to off"
-msgstr "Vypnúť oznamovanie automaticky obnovovaného obsahu"
+msgstr "Vypnúť oznamovanie zmien v dynamických oblastiach"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5221
@@ -8201,7 +8201,7 @@ msgstr "<link xref=\"features_bypass_mode\">Režim obchádzania</link>"
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5271
 msgid "Toggle all Orca command keys"
-msgstr "Prepnúť klávesové príkazy Orca"
+msgstr "Zapnúť alebo vypnúť klávesové príkazy čítačky Orca"
 
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:5288
@@ -8216,7 +8216,7 @@ msgstr "Prepnúť režim spánku pre aktuálnu aplikáciu"
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:5328
 msgid "<link xref=\"features_chat\">Chat</link>"
-msgstr "<link xref=\"features_chat\">Rozhovor</link>"
+msgstr "<link xref=\"features_chat\">Chat</link>"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5349
@@ -8281,7 +8281,7 @@ msgstr "Zobraziť zoznam oznámení"
 #. (itstool) path: section/title
 #: C/keyboard_commands.page:5517
 msgid "<link xref=\"features_system_information\">System information</link>"
-msgstr "<link xref=\"features_system_information\">Informácie o systéme</link>"
+msgstr "<link xref=\"features_system_information\">Systémové informácie</link>"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5538
@@ -8316,7 +8316,7 @@ msgstr "<link xref=\"features_debugging\">Riešenie problémov a získanie pomoc
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5631
 msgid "Clear the AT-SPI cache for the current application"
-msgstr "Vymazať vyrovnávaciu pamäť AT-SPI pre aktuálnu aplikáciu"
+msgstr "Vyčistiť vyrovnávaciu pamäť AT-SPI pre aktuálnu aplikáciu"
 
 #. (itstool) path: th/p
 #: C/keyboard_commands.page:5643
