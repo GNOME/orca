@@ -13,7 +13,7 @@ msgstr ""
 "Project-Id-Version: lv\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/orca/issues\n"
 "POT-Creation-Date: 2026-12-26 17:56+0000\n"
-"PO-Revision-Date: 2026-12-28 21:00+0200\n"
+"PO-Revision-Date: 2026-12-28 23:30+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <translation-team-lv@googlegroups.com>\n"
 "Language: lv\n"
@@ -11924,7 +11924,7 @@ msgstr "Mācīšanās režīms. Nospiediet atsoļa taustiņu (Esc), lai izietu."
 #. Mode.
 #: src/orca/messages.py:1142
 msgid "Entering learn mode.  Press any key to hear its function.  To view the screen reader's documentation, press F1. To get a list of the screen reader's shortcuts, press F2. To exit learn mode, press the escape key."
-msgstr "Ieiet mācīšanās režīmā. Nospiediet jebkuru taustiņu, lai uzzinātu tā funkciju. Lai skatītu ekrāna lasītāja dokumentāciju, nospiediet F1. Lai saņemtu ekrāna lasītāja saīsņu sarakstu, nospiediet F2. Lai izietu no mācīšanās režīma, nospiediet atsoļa taustiņu (Esc)."
+msgstr "Ieiet mācīšanās režīmā. Nospiediet jebkuru taustiņu, lai uzzinātu tā funkciju. Lai skatītu ekrāna lasītāja dokumentāciju, nospiediet F1. Lai saņemtu ekrāna lasītāja saīšņu sarakstu, nospiediet F2. Lai izietu no mācīšanās režīma, nospiediet atsoļa taustiņu (Esc)."
 
 #. Translators: This message is presented when a user is navigating within
 #. an article and then navigates out of it.
