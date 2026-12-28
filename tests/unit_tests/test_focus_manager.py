@@ -719,6 +719,28 @@ class TestFocusManager:
         assert manager.get_reading_position(reader, document) is None
         assert manager.get_reading_position(reader, second) == (second, second, 10)
 
+    def test_clear_position_after_document_replacement(self, test_context: OrcaTestContext) -> None:
+        """Clearing the previous page preserves both positions in the replacement page."""
+
+        self._setup_dependencies(test_context)
+        from orca.focus_manager import FocusManager
+
+        manager = FocusManager()
+        script = test_context.Mock()
+        script.utilities.get_reading_position_key.return_value = 1
+        script.utilities.is_document.return_value = True
+        old_page = test_context.Mock(spec=Atspi.Accessible)
+        new_page = test_context.Mock(spec=Atspi.Accessible)
+        text = test_context.Mock(spec=Atspi.Accessible)
+        manager.set_reading_position(script, old_page, 0, root=old_page)
+        manager.set_reading_position(script, text, 2, root=new_page)
+        manager.set_reading_position(script, text, 5, root=new_page)
+        manager.clear_reading_position(script, old_page)
+
+        assert manager.get_reading_position(script, new_page) == (new_page, text, 5)
+        assert manager.get_reading_position(script, new_page, prior=True) == (new_page, text, 2)
+        assert manager.get_reading_position(script) == (new_page, text, 5)
+
     def test_reset_active_mode_with_focus(self, test_context: OrcaTestContext) -> None:
         """Test reset_active_mode sets FOCUS_TRACKING and emits signal when focus exists."""
 

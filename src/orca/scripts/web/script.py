@@ -995,12 +995,6 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(
-            self, document, search_if_needed=False
-        )
-        tokens = ["WEB: Reading position: ", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-
         # TODO - JD: Make this a TextEventReason.
         if caret_navigator.get_navigator().last_input_event_was_navigation_command():
             msg = "WEB: Event ignored: Last command was caret nav"
@@ -1025,7 +1019,9 @@ class Script(default.Script):
             return True
 
         if reason == TextEventReason.MOUSE_PRIMARY_BUTTON:
-            if (source, event.detail1) == (obj, offset):
+            position = focus_manager.get_manager().get_reading_position(self, document)
+            obj = position.obj if position else None
+            if position and source == obj and event.detail1 == position.offset:
                 msg = "WEB: Event is for the current reading position."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return True
@@ -1039,12 +1035,14 @@ class Script(default.Script):
 
             msg = "WEB: Event handled: Last command was mouse button"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            focus_manager.get_manager().set_reading_position(
-                self, source, event.detail1, root=document
-            )
             notify = not AXUtilities.is_entry_descendant(obj, inclusive=True)
             focus_manager.get_manager().set_locus_of_focus(
-                event, source, notify_script=notify, force=True
+                event,
+                source,
+                notify_script=notify,
+                force=True,
+                caret_offset=event.detail1,
+                root=document,
             )
             return True
 
@@ -1065,13 +1063,15 @@ class Script(default.Script):
 
         focus = focus_manager.get_manager().get_locus_of_focus()
         if reason in self._EDITING_REASONS:
-            tokens = ["WEB: Event handled: Updating position due to", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            debug.print_tokens(
+                debug.LEVEL_INFO, ["WEB: Updating reading position due to", reason], timestamp=True
+            )
             if (
                 source == focus
                 and event.detail1 >= 0
-                and (obj, offset) != (source, event.detail1)
                 and document_presenter.get_presenter().in_focus_mode(self.app)
+                and focus_manager.get_manager().get_reading_position(self, document)
+                != (document, source, event.detail1)
             ):
                 focus_manager.get_manager().set_reading_position(
                     self, source, event.detail1, root=document, update_cursor_history=True
@@ -1130,8 +1130,9 @@ class Script(default.Script):
             TextEventReason.NAVIGATION_BY_CHARACTER,
             TextEventReason.NAVIGATION_BY_WORD,
         ):
-            tokens = ["WEB: Caret moved due to", reason]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            debug.print_tokens(
+                debug.LEVEL_INFO, ["WEB: Caret moved due to", reason], timestamp=True
+            )
             if (
                 in_focus_mode
                 and not AXUtilities.is_editable(source)
@@ -1150,9 +1151,8 @@ class Script(default.Script):
             notify,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        focus_manager.get_manager().set_reading_position(self, obj, offset, root=document)
         focus_manager.get_manager().set_locus_of_focus(
-            event, obj, notify_script=notify, force=force
+            event, obj, notify_script=notify, force=force, caret_offset=offset, root=document
         )
         # Moving focus saves the caret position, so the default script will
         # ignore this event even if it is the only one clearing a selection.
@@ -1233,8 +1233,9 @@ class Script(default.Script):
                 notify = not self.utilities.treat_as_text_object(focused)
                 tokens = ["WEB: Setting locus of focus and reading position to", focused]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                focus_manager.get_manager().set_locus_of_focus(event, focused, notify_script=notify)
-                focus_manager.get_manager().set_reading_position(self, focused, 0, root=document)
+                focus_manager.get_manager().set_locus_of_focus(
+                    event, focused, notify_script=notify, caret_offset=0, root=document
+                )
             return True
 
         return False
@@ -1477,13 +1478,17 @@ class Script(default.Script):
                 focus_manager.get_manager().set_locus_of_focus(event, source)
             return True
 
-        position = focus_manager.get_manager().resolve_reading_position(self, document)
+        manager = focus_manager.get_manager()
+        position = manager.resolve_reading_position(
+            self, document, search_if_needed=prev_document == document
+        )
         _root, obj, offset = position
         tokens = ["WEB: Reading position is", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         valid = AXObject.is_valid(obj)
-        if not valid or prev_document != document:
+        recover_position = not valid or prev_document != document
+        if recover_position:
             tokens = [
                 "WEB: Clearing reading position - object",
                 obj,
@@ -1493,7 +1498,7 @@ class Script(default.Script):
             self.utilities.clear_content_cache()
             # Presenting the replacement needs the reading position from before the focus change.
             if not last_was_navigation or AXUtilities.is_document(source):
-                focus_manager.get_manager().clear_reading_position(self, document)
+                manager.clear_reading_position(self, document)
 
             obj, offset = AXUtilities.find_reading_position(
                 source, self.utilities.get_caret_policy(), self.utilities.is_document
@@ -1507,7 +1512,7 @@ class Script(default.Script):
                 and focus is not None
                 and self.utilities.in_find_container(focus)
             ):
-                focus_manager.get_manager().set_locus_of_focus(
+                manager.set_locus_of_focus(
                     event, position.obj, caret_offset=position.offset, root=document
                 )
                 return True
@@ -1515,8 +1520,7 @@ class Script(default.Script):
             if obj:
                 tokens = ["WEB: Updating focus and reading position to", obj, ", ", offset]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                focus_manager.get_manager().set_locus_of_focus(event, obj)
-                focus_manager.get_manager().set_reading_position(self, obj, offset, root=document)
+                manager.set_locus_of_focus(event, obj, caret_offset=offset, root=document)
             else:
                 msg = "WEB: Search for reading position failed"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
@@ -1537,13 +1541,8 @@ class Script(default.Script):
             return False
 
         if input_event_manager.get_manager().last_event_was_page_navigation():
-            msg = "WEB: Event handled: Focus changed due to scrolling"
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            focus_manager.get_manager().set_locus_of_focus(event, obj)
-            focus_manager.get_manager().set_reading_position(self, obj, offset, root=document)
-            return True
-
-        if AXUtilities.is_anchor(obj):
+            cause = "Focus changed due to scrolling"
+        elif AXUtilities.is_anchor(obj):
             cause = "Reading position is on an anchor"
         elif not (self.utilities.is_link(obj) and not AXUtilities.is_focused(obj)):
             cause = "Reading position is on a focused link or a non-link"
@@ -1554,9 +1553,10 @@ class Script(default.Script):
         else:
             return False
 
-        tokens = ["WEB: Event handled: Setting locusOfFocus to", obj, "(", cause, ")"]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        focus_manager.get_manager().set_locus_of_focus(event, obj)
+        if not recover_position:
+            tokens = ["WEB: Setting locus of focus to", obj, "(", cause, ")"]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            manager.set_locus_of_focus(event, obj, caret_offset=offset, root=document)
         return True
 
     def _on_mouse_button(self, event: Atspi.Event) -> bool:

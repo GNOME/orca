@@ -350,9 +350,8 @@ class DocumentPresenter(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        obj = focus_manager.get_manager().resolve_reading_position(script, document).obj
-
         if in_focus_mode and not use_focus_mode:
+            obj = focus_manager.get_manager().resolve_reading_position(script, document).obj
             parent = AXObject.get_parent(obj)
             target = None
             if AXUtilities.is_list_box(parent):
@@ -370,6 +369,7 @@ class DocumentPresenter(Extension):
                 or structural_navigator.get_navigator().last_input_event_was_navigation_command()
                 or table_navigator.get_navigator().last_input_event_was_navigation_command()
             ):
+                obj = focus_manager.get_manager().resolve_reading_position(script, document).obj
                 AXObject.grab_focus(obj)
 
         if notify_user:

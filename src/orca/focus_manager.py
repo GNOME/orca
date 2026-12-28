@@ -364,12 +364,13 @@ class FocusManager:
         latest = positions.latest
         if root is None and latest is not None:
             root = latest.root
-        removed = None
         if root is not None:
             key = script.utilities.get_reading_position_key(root)
-            removed = positions.documents.pop(key, None)
-            positions.prior.pop(key, None)
-        if latest is removed or (latest is not None and latest.root == root):
+            saved = positions.documents.get(key)
+            if saved is not None and saved.root == root:
+                del positions.documents[key]
+                positions.prior.pop(key, None)
+        if latest is not None and latest.root == root:
             positions.latest = None
 
     def set_reading_position(
@@ -552,7 +553,11 @@ class FocusManager:
         # to handle bugs like https://gitlab.gnome.org/GNOME/nautilus/-/issues/3253.
         recursive = AXUtilities.is_table_cell(obj)
         AXObject.clear_cache(obj, recursive=recursive, reason="Setting locus of focus.")
-        if not force and obj == self._focus and caret_offset is None:
+        if not force and obj == self._focus:
+            if caret_offset is not None and AXObject.is_valid(obj):
+                script = script_manager.get_manager().get_active_script()
+                if script is not None:
+                    self.set_reading_position(script, obj, caret_offset, root=root)
             msg = "FOCUS MANAGER: Setting locus of focus to existing locus of focus"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
@@ -589,8 +594,6 @@ class FocusManager:
 
         if caret_offset is not None and script is not None:
             self.set_reading_position(script, obj, caret_offset, root=root)
-            if not force and obj == self._focus:
-                return
 
         tokens = [
             "FOCUS MANAGER: Changing locus of focus from",

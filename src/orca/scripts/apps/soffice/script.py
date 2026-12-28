@@ -149,8 +149,6 @@ class Script(default.Script):
                 if string:
                     presentation_manager.get_manager().speak_accessible_text(new_focus, string)
                     self.update_braille(new_focus)
-                    offset = AXText.get_caret_offset(new_focus)
-                    focus_manager.get_manager().set_last_cursor_position(new_focus, offset)
                     return True
 
         return super().locus_of_focus_changed(
