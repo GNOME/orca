@@ -315,7 +315,7 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         elif self._script.utilities.treat_as_div(obj, offset=self._get_start_offset(obj)):
             role = Atspi.Role.SECTION
 
-        if AXUtilities.is_menu_item(obj):
+        if AXUtilities.is_menu_item(obj) and not AXUtilities.is_focused(obj):
             combo_box = AXUtilities.find_ancestor_by_role(obj, AXUtilities.is_combo_box)
             if combo_box and not AXUtilities.is_expanded(combo_box):
                 obj = combo_box
