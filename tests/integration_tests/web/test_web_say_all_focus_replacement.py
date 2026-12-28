@@ -40,10 +40,10 @@ def test_say_all_continues_past_replaced_control(
     """Tests Say All through a button which is replaced by a toolbar when it receives focus."""
 
     session = web_say_all_focus_replacement
+    helpers.reset_web_state(session)
     session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
-    session.reader.drain(quiescence_timeout=0.5, overall_timeout=3.0)
-    helpers.reset_web_state(session)
+    helpers.capture(session, wait_async=True, quiescence=0.5, overall=3.0)
 
     keyboard.tap_key(ord("h"))
     helpers.capture(session)
