@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Orca Web Buttons ready</title>
+<script>
+function changeName(button, names) {
+  button.textContent = names[(names.indexOf(button.textContent) + 1) % names.length];
+}
+</script>
 </head>
 <body>
 <h1>Buttons</h1>
@@ -14,7 +19,7 @@
 <p id="info">One two three four five six seven</p>
 <p><button type="button" aria-details="info">Help</button></p>
 <p id="hours">Open every day</p>
-<p><button type="button" aria-details="hours">Show all of the opening hours</button></p>
+<p><button type="button" aria-details="hours" onclick="changeName(this, ['Show all of the opening hours', 'Hide all of the opening hours'])">Show all of the opening hours</button></p>
 <p>After buttons</p>
 <button><svg role="img" aria-label="Search" width="16" height="16"><rect width="16" height="16"></rect></svg></button>
 </body>

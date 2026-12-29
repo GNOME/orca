@@ -54,8 +54,8 @@ def test_focus_replaces_element(web_focus_mutations: BrowserSession) -> None:
 
 @pytest.mark.native_app
 @helpers.skip_firefox_caret_tab()
-def test_similar_relabel_is_suppressed(web_focus_mutations: BrowserSession) -> None:
-    """Tests that relabeling the focused button to a near-identical name is not spoken."""
+def test_similar_relabel(web_focus_mutations: BrowserSession) -> None:
+    """Tests relabeling the focused button to a similar name."""
 
     session = web_focus_mutations
     helpers.reset_web_state(session)
@@ -69,15 +69,10 @@ def test_similar_relabel_is_suppressed(web_focus_mutations: BrowserSession) -> N
         [helpers.BrailleLine(1, "Save button", "Save button", "\x00" * 11)],
     )
 
-    # "Save" -> "Saved" exceeds the name-similarity threshold, so we suppress speech.
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
     spoken, brailled = helpers.capture(session, wait_async=True)
-    assert spoken == []
-    assert brailled[-1:] == helpers.expected_for_browser(
-        session,
-        [],
-        firefox=[helpers.BrailleLine(1, "Saved button", "Saved button", "\x00" * 12)],
-    )
+    assert spoken == ["Saved"]
+    assert brailled[-1] == helpers.BrailleLine(1, "Saved button", "Saved button", "\x00" * 12)
 
 
 @pytest.mark.native_app

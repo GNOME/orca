@@ -96,6 +96,22 @@ def test_only_displayed_text(web_buttons: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_name_change(web_buttons: BrowserSession) -> None:
+    """Tests a button whose name changes when it is pressed."""
+
+    session = web_buttons
+    helpers.reset_web_state(session)
+    for _ in range(9):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        helpers.capture(session)
+    for name in ("Hide all of the opening hours", "Show all of the opening hours"):
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [name]
+        assert brailled[-1].full == f"{name} button"
+
+
+@pytest.mark.native_app
 def test_next_and_previous_button(web_buttons: BrowserSession) -> None:
     """Tests moving to the next and previous button."""
 

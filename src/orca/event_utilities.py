@@ -1425,6 +1425,14 @@ class EventUtilities:
         ):
             msg = "EVENT UTILITIES: The list item may have been reused after deletion."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+        elif (
+            event.source == focus_manager.get_manager().get_locus_of_focus()
+            and AXUtilitiesRole.is_widget(event.source, role)
+            and AXUtilitiesState.is_focused(event.source)
+            and re.sub(r"[\W\d_]", "", old_name or "") != re.sub(r"[\W\d_]", "", new_name)
+        ):
+            msg = "EVENT UTILITIES: The words in the name of the focused widget changed."
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif EventUtilities._strings_are_redundant(old_name, new_name):
             tokens = [
                 "EVENT UTILITIES: The new name ('",
