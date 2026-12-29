@@ -525,15 +525,16 @@ class Script(default.Script):
         if not self.utilities.in_document_content():
             return super().handle_braille_pan_at_edge(direction)
 
+        root, obj, offset = focus_manager.get_manager().resolve_reading_position(self)
         if direction == BraillePanDirection.LEFT:
-            contents = self.utilities.get_previous_line_contents()
+            contents = self.utilities.get_previous_line_contents(obj, offset)
         else:
-            contents = self.utilities.get_next_line_contents()
+            contents = self.utilities.get_next_line_contents(obj, offset)
         if not contents:
             return False
 
         obj, start, _end, _string = contents[0]
-        self.utilities.move_caret(obj, start, reason=CaretSetReason.BRAILLE_PANNING)
+        self.utilities.move_caret(obj, start, root=root, reason=CaretSetReason.BRAILLE_PANNING)
         self.update_braille(obj, offset=start)
         presenter = braille_presenter.get_presenter()
         if direction == BraillePanDirection.LEFT:

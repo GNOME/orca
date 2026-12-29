@@ -455,9 +455,7 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Extends a text selection by executing command."""
 
-        _root, caret_obj, caret_offset = focus_manager.get_manager().resolve_reading_position(
-            script
-        )
+        root, caret_obj, caret_offset = focus_manager.get_manager().resolve_reading_position(script)
         obj, offset = AXUtilities.get_text_selection_endpoint_for_reading_position(
             caret_obj,
             caret_offset,
@@ -468,7 +466,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        selection_container = self._get_root_object(script, obj)
+        selection_container = self._get_root_object(script, obj, document=root)
         # We'll present the selection change in response to the event that results.
         if not command(script, event, notify_user=False):
             return False
@@ -502,9 +500,13 @@ class CaretNavigator(Extension):
         self,
         script: default.Script,
         obj: Atspi.Accessible | None = None,
+        *,
+        document: Atspi.Accessible | None = None,
     ) -> Atspi.Accessible | None:
-        """Returns the object which should be treated as the root/container for navigation."""
+        """Returns the active document or the text object used for navigation."""
 
+        if document is not None and script.utilities.get_caret_policy() is not None:
+            return document
         root = script.utilities.active_document()
         if root is None:
             if obj is None:
@@ -677,6 +679,35 @@ class CaretNavigator(Extension):
             endpoint_is_start=not forward,
         )
 
+    def _get_navigation_start(
+        self, script: default.Script, *, forward: bool, selecting: bool = False
+    ) -> tuple[focus_manager.ReadingPosition, bool]:
+        """Returns the starting position and whether it is a selection boundary."""
+
+        manager = focus_manager.get_manager()
+        if selecting:
+            return manager.resolve_reading_position(script), False
+
+        root = script.utilities.active_document()
+        position = None
+        if root is None:
+            position = manager.resolve_reading_position(script)
+            if AXObject.supports_text(position.obj):
+                root = position.obj
+
+        boundary = self._get_selection_boundary(root, forward=forward)
+        if boundary is not None:
+            return focus_manager.ReadingPosition(root, *boundary), True
+
+        if position is None:
+            # Native caret navigation follows focus, even in a document.
+            document = root if script.utilities.get_caret_policy() is not None else None
+            position = manager.resolve_reading_position(script, document)
+        saved_root, obj, offset = position
+        if root != saved_root:
+            position = focus_manager.ReadingPosition(root, obj, offset)
+        return position, False
+
     def _get_character_selection_target(
         self,
         script: default.Script,
@@ -778,16 +809,11 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the next character."""
 
-        selection_root = self._get_root_object(script)
-        position = self._get_selection_boundary(
-            selection_root,
-            forward=True,
-        )
-        if position is None:
-            obj, offset = script.utilities.get_next_reading_position()
-        else:
-            obj, offset = position
-        if not self._is_navigable_object(script, obj):
+        position, at_boundary = self._get_navigation_start(script, forward=True)
+        selection_root, obj, offset = position
+        if not at_boundary:
+            obj, offset = script.utilities.get_next_reading_position(obj, offset)
+        if not self._is_navigable_object(script, obj, selection_root):
             return False
         if selection_root is None:
             selection_root = obj
@@ -830,16 +856,11 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the previous character."""
 
-        selection_root = self._get_root_object(script)
-        position = self._get_selection_boundary(
-            selection_root,
-            forward=False,
-        )
-        if position is None:
-            obj, offset = script.utilities.get_previous_reading_position()
-        else:
-            obj, offset = position
-        if not self._is_navigable_object(script, obj):
+        position, at_boundary = self._get_navigation_start(script, forward=False)
+        selection_root, obj, offset = position
+        if not at_boundary:
+            obj, offset = script.utilities.get_previous_reading_position(obj, offset)
+        if not self._is_navigable_object(script, obj, selection_root):
             return False
         if selection_root is None:
             selection_root = obj
@@ -899,22 +920,13 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the next word."""
 
-        selection_root = None
-        selection_boundary = None
-        if not caret_set_reason.is_text_selection():
-            selection_root = self._get_root_object(script)
-            selection_boundary = self._get_selection_boundary(
-                selection_root,
-                forward=True,
-            )
-        if selection_boundary is not None:
-            obj, offset = script.utilities.get_next_reading_position(
-                *selection_boundary, skip_space=True, include_current=True
-            )
-        else:
-            obj, offset = script.utilities.get_next_reading_position(
-                skip_space=True, include_current=True
-            )
+        position, _at_boundary = self._get_navigation_start(
+            script, forward=True, selecting=caret_set_reason.is_text_selection()
+        )
+        selection_root, obj, offset = position
+        obj, offset = script.utilities.get_next_reading_position(
+            obj, offset, skip_space=True, include_current=True
+        )
         if obj is None:
             return False
 
@@ -932,7 +944,7 @@ class CaretNavigator(Extension):
             contents = contents[:-1]
 
         obj, start, end, string = contents[-1]
-        if not self._is_navigable_object(script, obj):
+        if not self._is_navigable_object(script, obj, selection_root):
             return False
         if selection_root is None:
             selection_root = obj
@@ -990,20 +1002,11 @@ class CaretNavigator(Extension):
     ) -> bool:
         """Moves to the previous word."""
 
-        selection_root = None
-        selection_boundary = None
-        if not caret_set_reason.is_text_selection():
-            selection_root = self._get_root_object(script)
-            selection_boundary = self._get_selection_boundary(
-                selection_root,
-                forward=False,
-            )
-        if selection_boundary is not None:
-            obj, offset = script.utilities.get_previous_reading_position(
-                *selection_boundary, skip_space=True
-            )
-        else:
-            obj, offset = script.utilities.get_previous_reading_position(skip_space=True)
+        position, _at_boundary = self._get_navigation_start(
+            script, forward=False, selecting=caret_set_reason.is_text_selection()
+        )
+        selection_root, obj, offset = position
+        obj, offset = script.utilities.get_previous_reading_position(obj, offset, skip_space=True)
         if obj is None:
             return False
 
@@ -1012,7 +1015,7 @@ class CaretNavigator(Extension):
             return False
 
         obj, start, end, _string = contents[0]
-        if not self._is_navigable_object(script, obj):
+        if not self._is_navigable_object(script, obj, selection_root):
             return False
         if selection_root is None:
             selection_root = obj
@@ -1076,7 +1079,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
+        root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         if obj is None:
             return False
 
@@ -1092,7 +1095,7 @@ class CaretNavigator(Extension):
         selection_boundary = None
         selection_root = None
         if not caret_set_reason.is_text_selection():
-            selection_root = self._get_root_object(script, obj)
+            selection_root = self._get_root_object(script, obj, document=root)
             selection_boundary = self._get_selection_boundary(
                 selection_root,
                 forward=True,
@@ -1196,7 +1199,7 @@ class CaretNavigator(Extension):
             debug.print_message(debug.LEVEL_INFO, msg)
             return True
 
-        _root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
+        root, obj, offset = focus_manager.get_manager().resolve_reading_position(script)
         if obj is None:
             return False
 
@@ -1222,7 +1225,7 @@ class CaretNavigator(Extension):
         selection_boundary = None
         selection_root = None
         if not caret_set_reason.is_text_selection():
-            selection_root = self._get_root_object(script, obj)
+            selection_root = self._get_root_object(script, obj, document=root)
             selection_boundary = self._get_selection_boundary(
                 selection_root,
                 forward=False,

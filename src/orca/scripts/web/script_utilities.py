@@ -613,17 +613,15 @@ class Utilities(script_utilities.Utilities):
     def set_caret_offset(
         self, obj: Atspi.Accessible, offset: int, *, reason: CaretSetReason
     ) -> None:
-        """Sets the caret offset via AtspiText."""
-
-        # TODO - JD: Audit callers and see if this can be merged into the default logic.
+        """Moves to a web reading position and refreshes braille for routing or Say All."""
 
         self.move_caret(obj, offset, reason=reason)
         self._script.update_braille(obj, offset)
 
     def get_next_reading_position(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
@@ -632,7 +630,7 @@ class Utilities(script_utilities.Utilities):
         """Returns the next reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            return None, -1
 
         if include_current and offset >= 0 and self.treat_as_text_object(obj):
             text = AXText.get_all_text(obj)
@@ -661,8 +659,8 @@ class Utilities(script_utilities.Utilities):
 
     def get_previous_reading_position(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
@@ -670,7 +668,7 @@ class Utilities(script_utilities.Utilities):
         """Returns the previous reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            return None, -1
 
         prev_obj, prev_offset = AXUtilities.find_previous_reading_position(
             obj, offset, self._caret_policy
@@ -1937,8 +1935,8 @@ class Utilities(script_utilities.Utilities):
 
     def get_previous_line_contents(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
@@ -1952,16 +1950,13 @@ class Utilities(script_utilities.Utilities):
 
     def _get_previous_line_contents(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the previous line."""
-
-        if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         tokens = ["WEB: Current reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -2030,8 +2025,8 @@ class Utilities(script_utilities.Utilities):
 
     def get_next_line_contents(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
@@ -2045,16 +2040,13 @@ class Utilities(script_utilities.Utilities):
 
     def _get_next_line_contents(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         layout_mode: bool | None = None,
         use_cache: bool = True,
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Returns a list of (obj, start, end, string) tuples for the next line."""
-
-        if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
 
         tokens = ["WEB: Current reading position: ", obj, ", ", offset]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)

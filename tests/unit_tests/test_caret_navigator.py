@@ -36,8 +36,6 @@ from unittest.mock import call
 
 import pytest
 
-from orca.enums import ActivePresentationMode
-
 if TYPE_CHECKING:
     from .orca_test_context import OrcaTestContext
 
@@ -661,41 +659,3 @@ class TestCaretNavigator:
         assert command is not None
         assert command.get_objects() == (paragraph,)
         assert not command.should_notify_user()
-
-    def test_successful_navigation_emits_region_changed(
-        self,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test successful caret navigation emits region_changed with CARET_NAVIGATOR mode."""
-
-        essential_modules = self._setup_dependencies(test_context)
-        from orca.caret_navigator import AXUtilities, CaretNavigator
-
-        ax_object_mock = essential_modules["orca.ax_object"]
-        ax_object_mock.AXObject.supports_text.side_effect = lambda obj: obj is not None
-        ax_object_mock.AXObject.is_valid.side_effect = lambda obj: obj is not None
-        ax_object_mock.AXObject.is_ancestor.side_effect = lambda obj, root, same: (
-            obj is not None and root is not None
-        )
-
-        focus_manager_mock = essential_modules["orca.focus_manager"]
-        manager_instance = test_context.Mock()
-        focus_manager_mock.get_manager.return_value = manager_instance
-
-        navigator = CaretNavigator()
-        get_root = test_context.patch_object(navigator, "_get_root_object", return_value=None)
-        mock_script = test_context.Mock()
-        mock_event = test_context.Mock()
-        mock_obj = test_context.Mock()
-
-        manager_instance.resolve_reading_position.return_value = (None, mock_obj, 9)
-        mock_script.utilities.get_next_reading_position.return_value = (mock_obj, 10)
-        test_context.patch_object(AXUtilities, "get_selected_text", return_value=("", 0, 0))
-
-        result = navigator.next_character(mock_script, mock_event)
-
-        assert result is True
-        get_root.assert_called_once_with(mock_script)
-        manager_instance.emit_region_changed.assert_called()
-        call_kwargs = manager_instance.emit_region_changed.call_args
-        assert call_kwargs.kwargs.get("mode") == ActivePresentationMode.CARET_NAVIGATOR

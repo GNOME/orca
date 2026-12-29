@@ -271,3 +271,22 @@ def test_extension_location(controller: NativeAppSession) -> None:
     helpers.toggle_flat_review(session)
     _check_presented(session, keyboard.KEYSYM_4, "flat-review 0 0")
     helpers.toggle_flat_review(session)
+
+
+@pytest.mark.native_app
+def test_extension_caret_navigation(controller: NativeAppSession) -> None:
+    """The extension reports the new position after Right Arrow."""
+
+    session = controller
+    session.orca.press_orca_key(keyboard.KEYSYM_F12)
+    helpers.capture(session)
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        assert helpers.capture(session) == (
+            ["i"],
+            [_BRAILLE, helpers.BrailleLine(2, _TEXT, _TEXT[:32], "\x00" * len(_TEXT))],
+        )
+        _check_presented(session, keyboard.KEYSYM_4, "caret-navigator 11 11")
+    finally:
+        session.orca.press_orca_key(keyboard.KEYSYM_F12)
+        helpers.capture(session)

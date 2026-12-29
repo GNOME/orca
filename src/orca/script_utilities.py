@@ -635,8 +635,8 @@ class Utilities:
 
     def get_previous_line_contents(
         self,
-        obj: Atspi.Accessible | None = None,  # pylint: disable=unused-argument
-        offset: int = -1,  # pylint: disable=unused-argument
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         layout_mode: bool | None = None,  # pylint: disable=unused-argument
         use_cache: bool = True,  # pylint: disable=unused-argument
@@ -644,7 +644,7 @@ class Utilities:
         """Returns a list of (obj, start, end, string) tuples for the previous line."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            return []
 
         if offset == -1:
             offset = AXText.get_caret_offset(obj)
@@ -679,8 +679,8 @@ class Utilities:
 
     def get_next_line_contents(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         layout_mode: bool | None = None,  # pylint: disable=unused-argument
         use_cache: bool = True,  # pylint: disable=unused-argument
@@ -688,7 +688,7 @@ class Utilities:
         """Returns a list of (obj, start, end, string) tuples for the next line."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            return []
 
         if offset == -1:
             offset = AXText.get_caret_offset(obj)
@@ -739,8 +739,8 @@ class Utilities:
 
     def get_previous_reading_position(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,
@@ -748,7 +748,7 @@ class Utilities:
         """Returns the previous reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            return None, -1
 
         prev_offset = offset - 1
         if skip_space:
@@ -773,8 +773,8 @@ class Utilities:
 
     def get_next_reading_position(
         self,
-        obj: Atspi.Accessible | None = None,
-        offset: int = -1,
+        obj: Atspi.Accessible | None,
+        offset: int,
         *,
         skip_space: bool = False,
         restrict_to: Atspi.Accessible | None = None,
@@ -783,7 +783,7 @@ class Utilities:
         """Returns the next reading position given obj and offset."""
 
         if obj is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(self._script)
+            return None, -1
 
         next_offset = offset if include_current else offset + 1
         character_count = AXText.get_character_count(obj)
