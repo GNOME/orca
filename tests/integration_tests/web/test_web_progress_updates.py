@@ -86,3 +86,9 @@ def test_progress_updates(web_progress_updates: BrowserSession) -> None:
             helpers.capture(session)
         keyboard.tap_key(keyboard.KEYSYM_SPACE)
         assert helpers.capture(session, wait_async=True) == (speech, [_line(text)])
+
+    session.orca.set("SpeechPresenter", "ProgressBarSpeechInterval", 100)
+    session.orca.set("BraillePresenter", "ProgressBarBrailleInterval", 100)
+    for expected in (([], []), (["100 percent."], [_line("100% progress bar")])):
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        assert helpers.capture(session, wait_async=True) == expected

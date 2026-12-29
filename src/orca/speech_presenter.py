@@ -1008,7 +1008,7 @@ class SpeechPresenter(Extension):
         if not self.get_speak_progress_bar_updates():
             return False
 
-        last_time, last_value = self._progress_bar_cache.get(id(obj), (None, None))
+        last_time, last_value = self._progress_bar_cache.get(hash(obj), (None, None))
         if percent == last_value:
             return False
 
@@ -1029,7 +1029,7 @@ class SpeechPresenter(Extension):
             present = True
 
         if present:
-            self._progress_bar_cache[id(obj)] = (now, percent)
+            self._progress_bar_cache[hash(obj)] = (now, percent)
 
         return present
 
