@@ -343,6 +343,16 @@ def _calc_for_file(
     yield from _run_libreoffice(tmp_path_factory.mktemp("calc"), "calc", request.param)
 
 
+_HIDE_LIBREOFFICE_SIDEBAR = (
+    '<oor:items xmlns:oor="http://openoffice.org/2001/registry"'
+    ' xmlns:xs="http://www.w3.org/2001/XMLSchema">'
+    '<item oor:path="/org.openoffice.Office.Views/Windows/'
+    "org.openoffice.Office.Views:WindowType['s{}/10336']/UserData\">"
+    '<prop oor:name="Data" oor:op="fuse" oor:type="xs:string"><value>V2,H,0</value></prop>'
+    "</item></oor:items>"
+)
+
+
 def _run_libreoffice(
     tmp_path: Path, component: str, name: str | None, *, read_only: bool = False
 ) -> Iterator[NativeAppSession]:
@@ -363,6 +373,9 @@ def _run_libreoffice(
         document = tmp_path / "Example.rtf"
         document.write_text(r"{\rtf1\ansi First line\par Second line\par Third line}")
     profile = "-env:UserInstallation=" + (tmp_path / "profile").as_uri()
+    settings = tmp_path / "profile" / "user" / "registrymodifications.xcu"
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(_HIDE_LIBREOFFICE_SIDEBAR.format(component), encoding="utf-8")
     # The launcher handles the restart required to initialize a new profile.
     subprocess.run(
         [launcher, profile, "--headless", "--terminate_after_init"],

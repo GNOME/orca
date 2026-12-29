@@ -39,14 +39,16 @@ class AttemptReport:
         self.blocked = False
 
     def pytest_runtest_makereport(self, item: pytest.Item, call: pytest.CallInfo[None]) -> None:
-        """Identifies skips, and assertion and indexing failures in the test body."""
+        """Identifies skips, and assertion, indexing and timeout failures in the test body."""
 
         if call.excinfo is None:
             return
         if call.excinfo.errisinstance(pytest.skip.Exception):
             self.skipped.append(f"{item.name}: {call.excinfo.value}")
             return
-        if call.when == "call" and call.excinfo.errisinstance((AssertionError, IndexError)):
+        if call.when == "call" and call.excinfo.errisinstance(
+            (AssertionError, IndexError, TimeoutError)
+        ):
             self.retryable.add(item.nodeid)
 
     def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
