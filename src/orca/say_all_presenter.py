@@ -158,12 +158,21 @@ class SayAllPresenter(Extension):
         self._script = script
         if interrupt:
             presentation_manager.get_manager().interrupt_presentation()
-        obj = obj or focus_manager.get_manager().get_locus_of_focus()
+        manager = focus_manager.get_manager()
+        if obj is None:
+            obj = manager.get_locus_of_focus()
+            if obj is not None and offset is None:
+                position = manager.resolve_reading_position(script)
+                if obj in (position.root, position.obj):
+                    obj, offset = position.obj, position.offset
+
         if not obj or AXObject.is_dead(obj):
             presentation_manager.get_manager().present_message(messages.LOCATION_NOT_FOUND_FULL)
             return True
 
-        focus_manager.get_manager().emit_region_changed(obj, mode=ActivePresentationMode.SAY_ALL)
+        if offset is None:
+            offset = AXText.get_caret_offset(obj)
+        manager.emit_region_changed(obj, mode=ActivePresentationMode.SAY_ALL)
         speech_presenter.get_presenter().say_all(
             self._iter_say_all_contexts(obj, offset),
             self._progress_callback,
@@ -457,7 +466,7 @@ class SayAllPresenter(Extension):
     def _iter_say_all_contexts(
         self,
         obj: Atspi.Accessible,
-        offset: int | None = None,
+        offset: int,
     ) -> Generator[tuple[speechserver.SayAllContext, ACSS], None, None]:
         """A generator used by Say All."""
 
@@ -465,9 +474,6 @@ class SayAllPresenter(Extension):
 
         self._prior_obj = obj
         say_all_by_sentence = self.get_style() == "sentence"
-
-        if offset is None:
-            offset = focus_manager.get_manager().resolve_reading_position(self._script).offset
 
         restrict_to = AXUtilities.get_embedded_document_frame_for_object(obj)
         if restrict_to is None and (AXUtilities.is_text(obj) or AXUtilities.is_terminal(obj)):
@@ -640,6 +646,7 @@ class SayAllPresenter(Extension):
 
         focus_mgr = focus_manager.get_manager()
         focus_mgr.set_locus_of_focus(None, context.obj, notify_script=False)
+        focus_mgr.set_reading_position(self._script, context.obj, context.current_offset)
         mode = (
             ActivePresentationMode.SAY_ALL
             if self._say_all_is_running
@@ -651,7 +658,6 @@ class SayAllPresenter(Extension):
             None,
             mode=mode,
         )
-        focus_mgr.set_reading_position(self._script, context.obj, context.current_offset)
 
     @gsettings_registry.get_registry().gsetting(
         key=SayAllSettings.KEY_ANNOUNCE_ARTICLE,

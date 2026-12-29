@@ -929,7 +929,7 @@ class Script(default.Script):
         elif speech_manager.get_manager().get_speech_is_enabled_and_not_muted():
             msg = "WEB: Doing SayAll"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            say_all_presenter.get_presenter().say_all(self, None, interrupt=False)
+            say_all_presenter.get_presenter().say_all(self, obj=obj, offset=offset, interrupt=False)
         else:
             msg = "WEB: Not doing SayAll due to speech being disabled or muted"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
