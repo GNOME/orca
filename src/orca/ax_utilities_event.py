@@ -1476,19 +1476,26 @@ class AXUtilitiesEvent:
             parent = AXObject.get_parent(event.source)
             if AXUtilitiesRole.is_combo_box(parent):
                 parent_states = AXObject.get_state_set(parent)
-                if (
-                    not AXUtilitiesState.is_expanded(parent, parent_states)
-                    and AXUtilitiesState.is_showing_and_visible(parent, parent_states)
-                    and (
-                        parent == focus
-                        or AXUtilitiesState.is_focused(parent, parent_states)
-                        or event.source == AXObject.get_parent(focus)
-                    )
+                if not AXUtilitiesState.is_showing_and_visible(parent, parent_states):
+                    return False
+                if not (
+                    parent == focus
+                    or AXUtilitiesState.is_focused(parent, parent_states)
+                    or event.source == AXObject.get_parent(focus)
                 ):
-                    msg = "AXUtilitiesEvent: Selection changed in a focused, collapsed combo box."
-                    debug.print_message(debug.LEVEL_INFO, msg, True)
-                    return True
-                return False
+                    return False
+
+                if AXUtilitiesState.is_expanded(parent, parent_states):
+                    AXObject.clear_cache(parent, reason="Menu hidden but combo box still expanded.")
+                    parent_states = AXObject.get_state_set(parent)
+                    if AXUtilitiesState.is_expanded(parent, parent_states):
+                        return False
+                    if not AXUtilitiesState.is_showing_and_visible(parent, parent_states):
+                        return False
+
+                msg = "AXUtilitiesEvent: Selection changed in a focused, collapsed combo box."
+                debug.print_message(debug.LEVEL_INFO, msg, True)
+                return True
 
             # This is a sad workaround for GTK2 menu items with submenus losing their showing state
             # when submenu children become selected.

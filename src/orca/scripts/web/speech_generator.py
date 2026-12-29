@@ -681,8 +681,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
             if self._get_content_position(obj).index + 1 < self._get_content_position(obj).total:
                 return []
 
-        if not self._is_where_am_i():
-            if self._get_prior_obj() == obj:
+        if not self._is_where_am_i() and self._get_prior_obj() == obj:
+            if (
+                self._get_reason() != PresentationReason.STATE_CHANGE
+                or not AXUtilities.is_combo_box(obj)
+            ):
                 return []
 
         return super()._generate_position_in_list(obj)

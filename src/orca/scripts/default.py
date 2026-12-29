@@ -714,7 +714,13 @@ class Script(script.Script):
             return True
 
         if child is not None:
-            if AXUtilities.is_page_tab(child) and not AXUtilities.is_focused(child):
+            if (
+                AXUtilities.is_menu(event.source)
+                and AXUtilities.is_combo_box(focus)
+                and AXObject.get_parent(event.source) == focus
+            ):
+                self.present_object(focus, reason=PresentationReason.STATE_CHANGE)
+            elif AXUtilities.is_page_tab(child) and not AXUtilities.is_focused(child):
                 self.present_object(child, generate_braille=False)
             elif (
                 input_event_manager.get_manager().last_event_was_space()

@@ -94,3 +94,38 @@ def test_selection_change_while_editing(web_combo_box: BrowserSession) -> None:
         assert spoken == [value]
         text = f"City {value} $l"
         assert brailled[-1] == helpers.BrailleLine(len(value) + 6, text, text, "\x00" * len(text))
+
+
+@pytest.mark.native_app
+def test_arrow_after_escape(web_combo_box: BrowserSession) -> None:
+    """Presents the selected pet when arrowing after Escape and reopening the menu."""
+
+    session = web_combo_box
+    _focus_entry(session)
+    for _ in range(2):
+        helpers.tab_and_swallow_presentation(session)
+
+    firefox = session.browser == "firefox"
+    for current, key, new in (
+        ("Cat", keyboard.KEYSYM_DOWN, "Parrot"),
+        ("Parrot", keyboard.KEYSYM_UP, "Cat"),
+    ):
+        keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        if firefox:
+            assert spoken in ([current, "expanded", current], ["expanded", current])
+        else:
+            assert spoken == [current]
+        assert brailled[-1] == helpers.BrailleLine(1, current, current, "\x00" * len(current))
+
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["Pet", "combo box", current, "opens popup" if firefox else "opens menu"]
+        text = f"Pet {current} combo box"
+        assert brailled[-1] == helpers.BrailleLine(5, text, text, "\x00" * len(text))
+
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [new]
+        text = f"Pet {new} combo box"
+        assert brailled[-1] == helpers.BrailleLine(5, text, text, "\x00" * len(text))
