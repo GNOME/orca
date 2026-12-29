@@ -87,6 +87,22 @@ def test_only_displayed_text(web_form_fields: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_state_changes_with_only_displayed_text(web_form_fields: BrowserSession) -> None:
+    """Tests checking and unchecking a check box when only displayed text is spoken."""
+
+    session = web_form_fields
+    helpers.reset_web_state(session)
+    session.orca.set("SpeechPresenter", "OnlySpeakDisplayedText", True)
+    for _ in range(6):
+        helpers.tab_and_swallow_presentation(session)
+    for full in ("<x> Subscribe check box", "< > Subscribe check box"):
+        keyboard.tap_key(keyboard.KEYSYM_SPACE)
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == []
+        assert brailled[-1].full == full
+
+
+@pytest.mark.native_app
 @helpers.xfail_firefox_native_select()
 def test_tab_navigation_and_state_changes(web_form_fields: BrowserSession) -> None:
     """Tests Tab landings (incl. focus-mode entry/exit) and state changes per form control."""

@@ -940,7 +940,12 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 result.append(span)
 
         if not result:
-            if self._is_say_all() or not self._context.speak_blank_lines or self._is_ancestor():
+            if (
+                self._is_say_all()
+                or not self._context.speak_blank_lines
+                or self._is_ancestor()
+                or self._get_reason().is_state_change()
+            ):
                 string = ""
             else:
                 string = self._render(messages.BLANK)
