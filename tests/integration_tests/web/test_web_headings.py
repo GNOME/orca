@@ -182,6 +182,40 @@ def test_list_headings_at_level(web_headings: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize(
+    ("command", "message"),
+    [
+        ("EnableStickyFocusMode", "Focus mode is sticky."),
+        ("EnableStickyBrowseMode", "Browse mode is sticky."),
+    ],
+    ids=["focus", "browse"],
+)
+def test_close_find_bar_in_sticky_mode(
+    web_headings: BrowserSession, command: str, message: str
+) -> None:
+    """Tests closing the browser's find bar in a sticky mode."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.call("DocumentPresenter", command, True)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [message]
+    assert brailled[-1].full == message
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
+    helpers.capture(session, wait_async=True, quiescence=0.5)
+    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    heading = ["Doc Title", "heading 1"]
+    assert spoken == [*heading, message]
+    assert brailled[-1].full == message
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == heading
+    assert brailled[-1].full == "Doc Title h1"
+
+
+@pytest.mark.native_app
 def test_find_in_page(web_headings: BrowserSession) -> None:
     """Tests finding text in the page."""
 

@@ -50,40 +50,6 @@ def test_sticky_focus_mode(web_widget_boundaries: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
-@pytest.mark.parametrize(
-    ("command", "message"),
-    [
-        ("EnableStickyFocusMode", "Focus mode is sticky."),
-        ("EnableStickyBrowseMode", "Browse mode is sticky."),
-    ],
-    ids=["focus", "browse"],
-)
-def test_close_find_bar_in_sticky_mode(
-    web_widget_boundaries: BrowserSession, command: str, message: str
-) -> None:
-    """Tests closing the browser's find bar in a sticky mode."""
-
-    session = web_widget_boundaries
-    helpers.reset_web_state(session)
-    session.orca.call("DocumentPresenter", command, True)
-    spoken, brailled = helpers.capture(session)
-    assert spoken == [message]
-    assert brailled[-1].full == message
-
-    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_F)
-    helpers.capture(session, wait_async=True, quiescence=0.5)
-    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
-    spoken, brailled = helpers.capture(session, wait_async=True)
-    heading = ["Widget boundaries", "heading 1"]
-    assert spoken == [*heading, message]
-    assert brailled[-1].full == message
-    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
-    spoken, brailled = helpers.capture(session)
-    assert spoken == heading
-    assert brailled[-1].full == "Widget boundaries h1"
-
-
-@pytest.mark.native_app
 def test_switch_windows_in_sticky_browse_mode(
     web_widget_boundaries: BrowserSession, tmp_path: Path
 ) -> None:

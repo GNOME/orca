@@ -612,7 +612,7 @@ def check_context_menu_reopening(
     text: str,
     *,
     shift_f10: bool = False,
-    wait_async: bool = False,
+    return_message: str | None = None,
 ) -> tuple[list[str], list[BrailleLine]]:
     """Checks both menu announcements and returns the presentation after the last Escape."""
 
@@ -633,7 +633,9 @@ def check_context_menu_reopening(
             assert brailled and brailled[-1] == BrailleLine(1, text, text, "\x00" * len(text))
         finally:
             keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
-            closed = capture(session, quiescence=0.3, wait_async=wait_async)
+        if return_message:
+            session.reader.wait_for_speech(return_message, consume=False)
+        closed = capture(session, quiescence=0.3)
     return closed
 
 

@@ -120,7 +120,7 @@ def test_reopen_context_menu_on_heading(web_context_menu: BrowserSession) -> Non
     helpers.reset_web_state(session)
     speech = helpers.expected_for_browser(session, ["menu", "opens menu"], firefox=["menu"])
     spoken, brailled = helpers.check_context_menu_reopening(
-        session, speech, "menu", shift_f10=True, wait_async=True
+        session, speech, "menu", shift_f10=True, return_message="Browse mode"
     )
     heading = ["Menu Button", "heading 1", "Browse mode"]
     assert spoken == helpers.expected_for_browser(
@@ -162,7 +162,7 @@ def test_reopen_context_menu_on_link_or_entry(
 
     menu = helpers.expected_for_browser(session, ["menu", "opens menu"], firefox=["menu"])
     spoken, brailled = helpers.check_context_menu_reopening(
-        session, menu, "menu", shift_f10=True, wait_async=True
+        session, menu, "menu", shift_f10=True, return_message=content[-1]
     )
     assert spoken == helpers.expected_for_browser(
         session, ["Orca Web Menu Button ready frame", *content], firefox=content
