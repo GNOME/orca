@@ -43,6 +43,7 @@ def test_caret_navigation_top_to_bottom(web_dialogs: BrowserSession) -> None:
 
     for expected in (
         ["Open dialog", "button"],
+        ["Open colors", "button"],
         ["Trigger alert", "button"],
     ):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
@@ -58,6 +59,7 @@ def test_caret_navigation_top_to_bottom_layout_off(web_dialogs: BrowserSession) 
     session.orca.set("CaretNavigator", "LayoutMode", False)
     for expected in (
         ["Open dialog", "button"],
+        ["Open colors", "button"],
         ["Trigger alert", "button"],
     ):
         keyboard.tap_key(keyboard.KEYSYM_DOWN)
@@ -66,6 +68,7 @@ def test_caret_navigation_top_to_bottom_layout_off(web_dialogs: BrowserSession) 
 
 _BOTTOM_TO_TOP = (
     ["Trigger alert", "button"],
+    ["Open colors", "button"],
     ["Open dialog", "button"],
     ["Dialogs", "heading 1"],
 )
@@ -98,32 +101,33 @@ def test_caret_navigation_bottom_to_top_layout_off(web_dialogs: BrowserSession) 
 
 
 @pytest.mark.native_app
-def test_dialog_appearance(web_dialogs: BrowserSession) -> None:
-    """Tests that opening a modal dialog announces it and its default button."""
+@pytest.mark.parametrize(
+    "tab_count, name, text, button",
+    [
+        (1, "Confirm deletion", "Delete this item?", "OK"),
+        (2, "Colors", "Choose one.", "Blue"),
+    ],
+    ids=["label", "heading"],
+)
+def test_dialog_appearance(
+    web_dialogs: BrowserSession, tab_count: int, name: str, text: str, button: str
+) -> None:
+    """Tests opening dialogs which are named by a label and by a heading."""
 
     session = web_dialogs
     helpers.reset_web_state(session)
+    for _ in range(tab_count):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        helpers.capture(session)
 
-    keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == ["Open dialog", "button"]
-
-    # Opening the modal announces its content and lands on the autofocused default button.
     keyboard.tap_key(keyboard.KEYSYM_SPACE)
-    # Firefox retains a space between the embedded buttons when we expand
-    # the dialog text and exclude the buttons; Chromium has no such space.
-    assert helpers.speech(session) == [
-        helpers.expected_for_browser(session, "Delete this item?", firefox="Delete this item? "),
-        "OK",
-        "button",
-    ]
-
-    keyboard.tap_key(keyboard.KEYSYM_TAB)
-    assert helpers.speech(session) == ["Cancel", "button"]
-
-    # Close the modal so the rest of the page is reachable again.
-    keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
-    session.reader.drain(quiescence_timeout=0.3, overall_timeout=2.0)
-    session.reader.reset()
+    try:
+        spoken, brailled = helpers.capture(session, wait_async=True)
+        assert spoken == [name, f"dialog {text}", button, "button"]
+        assert brailled[-1].full == f"{button} button"
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(session, wait_async=True)
 
 
 @pytest.mark.native_app
@@ -141,6 +145,9 @@ def test_alert_announcement(web_dialogs: BrowserSession) -> None:
     helpers.reset_web_state(session)
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     assert helpers.speech(session) == ["Open dialog", "button"]
+
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    assert helpers.speech(session) == ["Open colors", "button"]
 
     keyboard.tap_key(keyboard.KEYSYM_TAB)
     assert helpers.speech(session) == ["Trigger alert", "button"]

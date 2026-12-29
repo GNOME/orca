@@ -3083,15 +3083,17 @@ class SpeechGenerator(_Base):
     def _generate_dialog(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the dialog role."""
 
-        result = self._generate_default_prefix(obj)
-        if self._get_prior_obj() != obj:
-            result = self._generate_text_expanding_embedded_objects(obj)
-            if result:
-                return result
-
+        result: list[SpeechItem] = []
+        if self._get_prior_obj() == obj:
+            result += self._generate_default_prefix(obj)
         result += self._generate_accessible_label_and_name(obj)
         result += self._generate_accessible_role(obj)
-        result += self._generate_accessible_static_text(obj)
+        text = self._generate_text_expanding_embedded_objects(obj)
+        if text and isinstance(text[0], str):
+            # Don't repeat the name if the text starts with it.
+            result.append(text[0].removeprefix(AXObject.get_name(obj)).strip())
+        else:
+            result += self._generate_accessible_static_text(obj)
         result += self._generate_default_suffix(obj, include_description=False)
         return result
 

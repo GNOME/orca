@@ -23,6 +23,14 @@ function raiseAlert() {
   <button type="button" onclick="document.getElementById('dlg').close()">Cancel</button>
 </dialog>
 
+<p><button type="button" onclick="document.getElementById('colors').showModal()">Open colors</button></p>
+
+<dialog id="colors" aria-labelledby="colors-heading">
+  <h2 id="colors-heading">Colors</h2>
+  <p>Choose one.</p>
+  <button type="button" autofocus>Blue</button>
+</dialog>
+
 <p><button type="button" onclick="raiseAlert()">Trigger alert</button></p>
 <div id="alertbox" role="alert"></div>
 </body>
