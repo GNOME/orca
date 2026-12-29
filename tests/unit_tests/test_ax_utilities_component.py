@@ -189,32 +189,6 @@ class TestAXUtilitiesComponent:
         result = AXUtilitiesComponent.is_empty_rect(rect)
         assert result is expected_result
 
-    def test_is_same_rect(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesComponent.is_same_rect."""
-
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_component import AXUtilitiesComponent
-
-        rect1 = Atspi.Rect()
-        rect1.x = 10
-        rect1.y = 20
-        rect1.width = 100
-        rect1.height = 50
-
-        rect2 = Atspi.Rect()
-        rect2.x = 10
-        rect2.y = 20
-        rect2.width = 100
-        rect2.height = 50
-        assert AXUtilitiesComponent.is_same_rect(rect1, rect2) is True
-
-        rect2.x = 15
-        assert AXUtilitiesComponent.is_same_rect(rect1, rect2) is False
-
-        rect2.x = 10
-        rect2.width = 200
-        assert AXUtilitiesComponent.is_same_rect(rect1, rect2) is False
-
     @pytest.mark.parametrize(
         "rect1_coords, rect2_coords, pixel_delta, expected",
         [

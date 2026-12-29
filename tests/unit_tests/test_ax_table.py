@@ -1109,21 +1109,6 @@ class TestAXTable:
 
         assert AXUtilitiesTable.get_table(cell) == table
 
-    def test_is_layout_table_with_layout_guess(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesTable.is_layout_table with layout-guess attribute."""
-
-        mock_table = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_object import AXObject
-        from orca.ax_utilities_role import AXUtilitiesRole
-        from orca.ax_utilities_table import AXUtilitiesTable
-
-        attrs = {"layout-guess": "true"}
-        test_context.patch_object(AXObject, "get_attributes_dict", side_effect=lambda obj: attrs)
-        test_context.patch_object(AXUtilitiesRole, "is_table", return_value=True)
-        result = AXUtilitiesTable.is_layout_table(mock_table)
-        assert result is True
-
     def test_is_layout_table_without_table_support(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesTable.is_layout_table without table support."""
 

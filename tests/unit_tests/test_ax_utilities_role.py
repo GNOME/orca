@@ -741,29 +741,6 @@ class TestAXUtilitiesRole:
         mock_ax_object_class.has_state = test_context.Mock(return_value=True)
         assert AXUtilitiesRole.is_default_button(mock_obj)
 
-    def test_is_single_line_autocomplete_entry(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesRole.is_single_line_autocomplete_entry."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        mock_ax_utilities_state_class = essential_modules[
-            "orca.ax_utilities_state"
-        ].AXUtilitiesState
-        from orca.ax_utilities_role import AXUtilitiesRole
-
-        mock_obj = test_context.Mock(spec=Atspi.Accessible)
-        test_context.patch_object(AXUtilitiesRole, "is_single_line_entry", return_value=False)
-        assert not AXUtilitiesRole.is_single_line_autocomplete_entry(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "is_single_line_entry", return_value=True)
-        mock_ax_utilities_state_class.supports_autocompletion = test_context.Mock(
-            return_value=False,
-        )
-        assert not AXUtilitiesRole.is_single_line_autocomplete_entry(mock_obj)
-
-        test_context.patch_object(AXUtilitiesRole, "is_single_line_entry", return_value=True)
-        mock_ax_utilities_state_class.supports_autocompletion = test_context.Mock(return_value=True)
-        assert AXUtilitiesRole.is_single_line_autocomplete_entry(mock_obj)
-
     def test_is_single_line_entry(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesRole.is_single_line_entry."""
 

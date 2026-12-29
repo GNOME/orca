@@ -92,3 +92,20 @@ def test_progress_updates(web_progress_updates: BrowserSession) -> None:
     for expected in (([], []), (["100 percent."], [_line("100% progress bar")])):
         keyboard.tap_key(keyboard.KEYSYM_SPACE)
         assert helpers.capture(session, wait_async=True) == expected
+
+
+@pytest.mark.native_app
+def test_name_change_of_item_with_progress_bar(web_progress_updates: BrowserSession) -> None:
+    """Tests name changes of a list item which contains a progress bar."""
+
+    session = web_progress_updates
+    helpers.reset_web_state(session)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        spoken, brailled = helpers.capture(session)
+    assert spoken == ["List with 1 item", "\u2022 Report ", "10 percent."]
+    assert brailled[-1].full == "Report"
+
+    for _ in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_F8)
+        assert helpers.capture(session, wait_async=True) == ([], [])

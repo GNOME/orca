@@ -228,6 +228,7 @@ orca_integration_tests = {
     'integration_tests/gtk/test_gtk_typing_echo.py',
     'integration_tests/gtk/test_gtk_voice_sets.py',
     'integration_tests/gtk/test_gtk_widget_notebook.py',
+    'integration_tests/gtk/test_gtk_window_title.py',
     'integration_tests/gtk/test_gtk_word_counts.py',
   ],
   'qt': [
@@ -365,6 +366,7 @@ orca_integration_tests = {
   'web-interactive': [
     'integration_tests/web/test_web_accordion.py',
     'integration_tests/web/test_web_actions_list.py',
+    'integration_tests/web/test_web_address_bar.py',
     'integration_tests/web/test_web_alert.py',
     'integration_tests/web/test_web_app_nested_documents.py',
     'integration_tests/web/test_web_aria_application.py',

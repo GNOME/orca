@@ -176,11 +176,22 @@ def _build_messages_page() -> Gtk.Box:
               <relation name="error-message">error</relation>
             </accessibility>
           </object>
+          <object class="GtkLabel" id="range">
+            <property name="label">Any number above 1024</property>
+          </object>
+          <object class="GtkEntry" id="port">
+            <accessibility>
+              <property name="label">Port</property>
+              <relation name="described-by">range</relation>
+            </accessibility>
+          </object>
         </interface>""",
         -1,
     )
     box.append(builder.get_object("count"))
     box.append(builder.get_object("error"))
+    box.append(builder.get_object("port"))
+    box.append(builder.get_object("range"))
 
     return box
 

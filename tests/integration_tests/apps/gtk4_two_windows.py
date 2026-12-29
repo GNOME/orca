@@ -61,6 +61,13 @@ def main() -> int:
     buffer.place_cursor(buffer.get_start_iter())
     first_window.set_child(text_view)
 
+    dialog = Gtk.Dialog(title="Find")
+    dialog.set_decorated(False)
+    dialog_entry = Gtk.Entry()
+    dialog_entry.set_text("Orange")
+    dialog_entry.update_property([Gtk.AccessibleProperty.LABEL], ["Find"])
+    dialog.get_content_area().append(dialog_entry)
+
     def on_key(
         _controller: Gtk.EventControllerKey, keyval: int, _keycode: int, _state: Gdk.ModifierType
     ) -> bool:
@@ -72,9 +79,19 @@ def main() -> int:
             first_window.present()
             text_view.grab_focus()
             return True
+        if keyval == Gdk.KEY_F4:
+            dialog.present()
+            return True
+        if keyval == Gdk.KEY_F5:
+            second_window.set_title("Draft: Second window entry")
+            return True
+        if keyval == Gdk.KEY_F6:
+            is_draft = second_window.get_title() == "Draft: Second window entry"
+            second_window.set_title("Draft: Second window" if is_draft else "Sent")
+            return True
         return False
 
-    for window in (first_window, second_window):
+    for window in (first_window, second_window, dialog):
         controller = Gtk.EventControllerKey()
         controller.connect("key-pressed", on_key)
         window.add_controller(controller)

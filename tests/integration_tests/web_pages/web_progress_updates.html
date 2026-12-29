@@ -11,7 +11,13 @@
 <progress id="download" max="100" value="0"></progress>
 <button onclick="advance('second')">Download another report</button>
 <progress id="second" max="100" value="0"></progress>
+<ul>
+<li tabindex="0" aria-label="Report" onkeydown="rename(event, this)">Report <progress max="100" value="10"></progress></li>
+</ul>
 <script>
+function rename(event, item) {
+  if (event.key === "F8") item.ariaLabel = item.ariaLabel === "Copying" ? "Finished" : "Copying";
+}
 function advance(id) {
   const bar = document.getElementById(id);
   bar.value = bar.value === 100 ? 25 : bar.value + 25;

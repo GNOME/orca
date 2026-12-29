@@ -59,6 +59,13 @@ def main() -> int:
     buffer.place_cursor(buffer.get_start_iter())
     first_window.add(text_view)
 
+    dialog = Gtk.Dialog(title="Find")
+    dialog.set_decorated(False)
+    dialog_entry = Gtk.Entry()
+    dialog_entry.set_text("Orange")
+    dialog_entry.get_accessible().set_name("Find")
+    dialog.get_content_area().add(dialog_entry)
+
     def on_key(_widget: Gtk.Widget, event: Gdk.EventKey) -> bool:
         if event.keyval == Gdk.KEY_F2:
             second_window.show_all()
@@ -70,10 +77,22 @@ def main() -> int:
             first_window.present()
             text_view.grab_focus()
             return True
+        if event.keyval == Gdk.KEY_F4:
+            dialog.show_all()
+            dialog.present()
+            return True
+        if event.keyval == Gdk.KEY_F5:
+            second_window.set_title("Draft: Second window entry")
+            return True
+        if event.keyval == Gdk.KEY_F6:
+            is_draft = second_window.get_title() == "Draft: Second window entry"
+            second_window.set_title("Draft: Second window" if is_draft else "Sent")
+            return True
         return False
 
     first_window.connect("key-press-event", on_key)
     second_window.connect("key-press-event", on_key)
+    dialog.connect("key-press-event", on_key)
     first_window.connect("destroy", Gtk.main_quit)
     first_window.connect("map", lambda _widget: text_view.grab_focus())
 

@@ -27,8 +27,9 @@ import sys
 
 import gi
 
+gi.require_version("Atk", "1.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gio, GLib, Gtk
+from gi.repository import Atk, Gio, GLib, Gtk
 
 APP_TITLE = "OrcaWidgetNotebook"
 
@@ -154,6 +155,15 @@ def _build_messages_page() -> Gtk.Box:
     options.get_accessible().set_description("Review before saving")
     options.add(Gtk.CheckButton(label="Agree"))
     box.pack_start(options, False, False, 0)
+
+    port_entry = Gtk.Entry()
+    port_entry.get_accessible().set_name("Port")
+    port_hint = Gtk.Label(label="Any number above 1024")
+    port_entry.get_accessible().add_relationship(
+        Atk.RelationType.DESCRIBED_BY, port_hint.get_accessible()
+    )
+    box.pack_start(port_entry, False, False, 0)
+    box.pack_start(port_hint, False, False, 0)
 
     return box
 

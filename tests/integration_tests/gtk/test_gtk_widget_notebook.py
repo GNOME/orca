@@ -893,6 +893,29 @@ def test_description_technique_presents_static_text(
 
 
 @pytest.mark.native_app
+def test_description_from_a_label(gtk_widget_notebook: NativeAppSession) -> None:
+    """Tests an entry which is described by a label."""
+
+    session = gtk_widget_notebook
+    _prepare(session)
+    if gtk.is_gtk4():
+        keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_TAB)
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        helpers.capture(session)
+        _tab_to(session, 3)
+    else:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_PAGE_DOWN)
+        helpers.capture(session)
+        _tab_to(session, 1)
+    spoken, brailled = _press(session, keyboard.KEYSYM_TAB)
+    assert spoken == helpers.expected_for_gtk(
+        ["Port text", "Any number above 1024"],
+        gtk4=["Port text", "Any number above 1024", "opens popup"],
+    )
+    assert brailled[-1].full == "Port  $l Any number above 1024"
+
+
+@pytest.mark.native_app
 @pytest.mark.skipif(
     not gtk.is_gtk4(), reason="The invalid field uses GTK4 accessibility properties"
 )
