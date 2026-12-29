@@ -224,6 +224,15 @@ class AXUtilities:
     @staticmethod
     def active_descendant(obj: Atspi.Accessible) -> Atspi.Accessible | None: ...
     @staticmethod
+    def find_text_position(
+        obj: Atspi.Accessible,
+        offset: int,
+        *,
+        previous: bool,
+        skip_space: bool,
+        restrict_to: Atspi.Accessible | None,
+    ) -> tuple[Atspi.Accessible | None, int]: ...
+    @staticmethod
     def find_previous_object(
         obj: Atspi.Accessible,
         restrict_to: Atspi.Accessible | None = None,
@@ -317,11 +326,20 @@ class AXUtilities:
     ) -> int: ...
     @staticmethod
     def find_next_reading_position(
-        obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
+        obj: Atspi.Accessible | None,
+        offset: int,
+        policy: CaretPolicy,
+        *,
+        skip_space: bool = False,
+        include_current: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod
     def find_previous_reading_position(
-        obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
+        obj: Atspi.Accessible | None,
+        offset: int,
+        policy: CaretPolicy,
+        *,
+        skip_space: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod
     def find_reading_position(

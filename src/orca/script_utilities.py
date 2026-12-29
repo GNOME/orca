@@ -750,26 +750,18 @@ class Utilities:
         if obj is None:
             return None, -1
 
-        prev_offset = offset - 1
-        if skip_space:
-            while prev_offset >= 0:
-                char = AXText.get_character_at_offset(obj, prev_offset)[0]
-                if char and not char.isspace():
-                    break
-                prev_offset -= 1
-
-        if prev_offset >= 0:
-            return obj, prev_offset
-
-        if prev_obj := self.find_previous_object(obj, restrict_to):
-            length = AXText.get_character_count(prev_obj)
-            if prev_obj != obj and not length and not skip_space:
-                return prev_obj, 0
-            return self.get_previous_reading_position(
-                prev_obj, length, skip_space=skip_space, restrict_to=restrict_to
+        if self._caret_policy is not None:
+            return AXUtilities.find_previous_reading_position(
+                obj, offset, self._caret_policy, skip_space=skip_space
             )
 
-        return None, -1
+        return AXUtilities.find_text_position(
+            obj,
+            offset - 1,
+            previous=True,
+            skip_space=skip_space,
+            restrict_to=restrict_to,
+        )
 
     def get_next_reading_position(
         self,
@@ -785,26 +777,22 @@ class Utilities:
         if obj is None:
             return None, -1
 
-        next_offset = offset if include_current else offset + 1
-        character_count = AXText.get_character_count(obj)
-        if skip_space:
-            while next_offset <= character_count:
-                char = AXText.get_character_at_offset(obj, next_offset)[0]
-                if char and not char.isspace():
-                    break
-                next_offset += 1
-
-        if next_offset <= character_count:
-            return obj, next_offset
-
-        if next_obj := self.find_next_object(obj, restrict_to):
-            if next_obj != obj and not skip_space and not AXText.get_character_count(next_obj):
-                return next_obj, 0
-            return self.get_next_reading_position(
-                next_obj, -1, skip_space=skip_space, restrict_to=restrict_to
+        if self._caret_policy is not None:
+            return AXUtilities.find_next_reading_position(
+                obj,
+                offset,
+                self._caret_policy,
+                skip_space=skip_space,
+                include_current=include_current,
             )
 
-        return None, -1
+        return AXUtilities.find_text_position(
+            obj,
+            offset if include_current else offset + 1,
+            previous=False,
+            skip_space=skip_space,
+            restrict_to=restrict_to,
+        )
 
     def get_first_reading_position(
         self, obj: Atspi.Accessible, offset: int

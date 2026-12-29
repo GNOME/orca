@@ -1912,6 +1912,56 @@ class AXUtilities:
         return obj
 
     @staticmethod
+    def find_text_position(
+        obj: Atspi.Accessible,
+        offset: int,
+        *,
+        previous: bool,
+        skip_space: bool,
+        restrict_to: Atspi.Accessible | None,
+    ) -> tuple[Atspi.Accessible | None, int]:
+        """Finds a position from offset, following the text flow at object boundaries."""
+
+        seen: set[Atspi.Accessible] | None = None
+        while True:
+            if previous:
+                if not skip_space and offset >= 0:
+                    return obj, offset
+                offsets = range(offset, -1, -1)
+            else:
+                length = AXText.get_character_count(obj)
+                if not skip_space and offset <= length:
+                    return obj, offset
+                offsets = range(offset, length)
+
+            for index in offsets:
+                char = AXText.get_character_at_offset(obj, index)[0]
+                if char and not char.isspace():
+                    return obj, index
+
+            if restrict_to is None:
+                restrict_to = AXUtilitiesObject.find_outermost_ancestor_inclusive(
+                    obj, AXUtilitiesRole.is_document
+                )
+            find_adjacent = (
+                AXUtilities.find_previous_object if previous else AXUtilities.find_next_object
+            )
+            adjacent = find_adjacent(obj, restrict_to)
+            if adjacent is None:
+                return None, -1
+
+            offset = AXText.get_character_count(adjacent) - 1 if previous else 0
+            if not skip_space:
+                return adjacent, max(0, offset)
+
+            if seen is None:
+                seen = {obj}
+            if adjacent in seen:
+                return None, -1
+            seen.add(adjacent)
+            obj = adjacent
+
+    @staticmethod
     def find_previous_object(
         obj: Atspi.Accessible,
         restrict_to: Atspi.Accessible | None = None,

@@ -592,22 +592,40 @@ class AXUtilitiesHypertext:
 
     @staticmethod
     def find_next_reading_position(
-        obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
+        obj: Atspi.Accessible | None,
+        offset: int,
+        policy: CaretPolicy,
+        *,
+        skip_space: bool = False,
+        include_current: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the next reading position in document order from obj at offset."""
 
+        if include_current and obj is not None and offset >= 0 and policy.treat_as_text_object(obj):
+            text = AXText.get_all_text(obj)
+            if offset < len(text) and not (skip_space and text[offset].isspace()):
+                offset -= 1
+
         rv = AXUtilitiesHypertext._find_adjacent_position(obj, offset, policy, previous=False)
+        if skip_space:
+            rv = AXUtilitiesHypertext._skip_whitespace(rv, policy, previous=False)
         tokens = ["AXUtilitiesHypertext: Next reading position for", obj, offset, ":", rv[0], rv[1]]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
 
     @staticmethod
     def find_previous_reading_position(
-        obj: Atspi.Accessible | None, offset: int, policy: CaretPolicy
+        obj: Atspi.Accessible | None,
+        offset: int,
+        policy: CaretPolicy,
+        *,
+        skip_space: bool = False,
     ) -> tuple[Atspi.Accessible | None, int]:
         """Returns the previous reading position in document order from obj at offset."""
 
         rv = AXUtilitiesHypertext._find_adjacent_position(obj, offset, policy, previous=True)
+        if skip_space:
+            rv = AXUtilitiesHypertext._skip_whitespace(rv, policy, previous=True)
         tokens = [
             "AXUtilitiesHypertext: Previous reading position for",
             obj,
@@ -618,6 +636,27 @@ class AXUtilitiesHypertext:
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return rv
+
+    @staticmethod
+    def _skip_whitespace(
+        position: tuple[Atspi.Accessible | None, int], policy: CaretPolicy, *, previous: bool
+    ) -> tuple[Atspi.Accessible | None, int]:
+        """Skips whitespace in document order without skipping embedded controls."""
+
+        seen = {position}
+        while position[0] is not None and policy.treat_as_text_object(position[0]):
+            obj, offset = position
+            if not AXText.get_character_at_offset(obj, offset)[0].isspace():
+                break
+            position = AXUtilitiesHypertext._find_adjacent_position(
+                obj, offset, policy, previous=previous
+            )
+            if position in seen:
+                msg = "AXUtilitiesHypertext: Cycle detected while skipping whitespace."
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+                break
+            seen.add(position)
+        return position
 
     @staticmethod
     def find_reading_position(
