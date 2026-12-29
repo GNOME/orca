@@ -325,6 +325,16 @@ class AXUtilities:
         offset2: int,
     ) -> int: ...
     @staticmethod
+    def find_first_reading_position(
+        obj: Atspi.Accessible,
+        offset: int,
+        policy: CaretPolicy,
+    ) -> tuple[Atspi.Accessible, int]: ...
+    @staticmethod
+    def find_last_reading_position(
+        root: Atspi.Accessible, policy: CaretPolicy
+    ) -> tuple[Atspi.Accessible, int]: ...
+    @staticmethod
     def find_next_reading_position(
         obj: Atspi.Accessible | None,
         offset: int,

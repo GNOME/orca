@@ -45,6 +45,17 @@ ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
 
 @dataclass(frozen=True)
+class FirstPositionPolicy:
+    """Decisions about where to start reading text with embedded objects."""
+
+    get_initial_child: Callable[[Atspi.Accessible, int], Atspi.Accessible | None]
+    get_embedded_child: Callable[[Atspi.Accessible, int], tuple[Atspi.Accessible | None, int]]
+    keep_embedded_object_offset: Callable[[Atspi.Accessible], bool]
+    advance_past_child: Callable[[Atspi.Accessible], bool]
+    at_text_end: Callable[[Atspi.Accessible, int, int], tuple[Atspi.Accessible, int]]
+
+
+@dataclass(frozen=True)
 class CaretPolicy:
     """The per-script decisions the caret-order walker delegates to."""
 
@@ -54,6 +65,7 @@ class CaretPolicy:
     in_document_content: Callable[[Atspi.Accessible], bool]
     is_boundary: Callable[[Atspi.Accessible], bool]
     is_text_block_element: Callable[[Atspi.Accessible], bool]
+    first_position: FirstPositionPolicy
 
 
 class MathTextProvider(Protocol):
@@ -589,6 +601,92 @@ class AXUtilitiesHypertext:
         tokens = ["AXUtilitiesHypertext: Basename for link", obj, "is '", basename, "'"]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return basename
+
+    @staticmethod
+    def find_first_reading_position(
+        obj: Atspi.Accessible,
+        offset: int,
+        policy: CaretPolicy,
+    ) -> tuple[Atspi.Accessible, int]:
+        """Returns the first reading position at or after offset, entering embedded objects."""
+
+        first = policy.first_position
+        seen: set[Atspi.Accessible] | None = None
+        while True:
+            child = first.get_initial_child(obj, offset)
+            if child is None:
+                position = AXUtilitiesHypertext._first_position_before_descending(
+                    obj, offset, policy
+                )
+                if position is not None:
+                    obj, offset = position
+                    break
+
+                child, offset = first.get_embedded_child(obj, max(0, offset))
+                if child is None:
+                    break
+                if first.advance_past_child(child):
+                    next_obj, next_offset = AXUtilitiesHypertext.find_next_reading_position(
+                        obj, offset, policy
+                    )
+                    if next_obj is not None:
+                        obj, offset = next_obj, next_offset
+                        break
+                if not policy.can_contain_reading_position(child):
+                    break
+            if seen is None:
+                seen = {obj}
+            if child in seen:
+                msg = "AXUtilitiesHypertext: Cycle while looking for first reading position."
+                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
+                break
+            seen.add(child)
+            obj, offset = child, 0
+
+        tokens = ["AXUtilitiesHypertext: First reading position is", obj, offset]
+        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        return obj, offset
+
+    @staticmethod
+    def _first_position_before_descending(
+        obj: Atspi.Accessible, offset: int, policy: CaretPolicy
+    ) -> tuple[Atspi.Accessible, int] | None:
+        """Returns a reading position, or None to look for an embedded child."""
+
+        if not policy.treat_as_text_object(obj):
+            return (obj, 0) if policy.can_contain_reading_position(obj) else None
+
+        length = AXText.get_character_count(obj)
+        if offset >= length:
+            return policy.first_position.at_text_end(obj, offset, length)
+
+        offset = max(0, offset)
+        if AXUtilitiesHypertext.is_valid_text_position(obj, offset, length):
+            return obj, offset
+        if policy.first_position.keep_embedded_object_offset(obj):
+            return obj, offset
+        return None
+
+    @staticmethod
+    def find_last_reading_position(
+        root: Atspi.Accessible, policy: CaretPolicy
+    ) -> tuple[Atspi.Accessible, int]:
+        """Returns the last reading position within root."""
+
+        offset = AXText.get_character_count(root) - 1 if policy.treat_as_text_object(root) else 0
+        obj = root
+        while True:
+            next_obj, next_offset = AXUtilitiesHypertext.find_next_reading_position(
+                obj, offset, policy
+            )
+            if next_obj is None:
+                break
+            if next_obj != obj:
+                if AXUtilitiesObject.find_ancestor_inclusive(next_obj, lambda x: x == root) is None:
+                    break
+            obj, offset = next_obj, next_offset
+
+        return obj, offset
 
     @staticmethod
     def find_next_reading_position(

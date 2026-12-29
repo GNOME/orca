@@ -812,6 +812,9 @@ class Utilities:
     def get_last_reading_position(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
         """Returns the last reading position in root."""
 
+        if self._caret_policy is not None:
+            return AXUtilities.find_last_reading_position(root, self._caret_policy)
+
         offset = max(0, AXText.get_character_count(root) - 1)
         return root, offset
 

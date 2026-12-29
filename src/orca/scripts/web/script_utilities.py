@@ -58,7 +58,7 @@ from orca.ax_object import AXObject
 from orca.ax_text import AXText
 from orca.ax_utilities import AXUtilities
 from orca.ax_utilities_debugging import AXUtilitiesDebugging
-from orca.ax_utilities_hypertext import CaretPolicy
+from orca.ax_utilities_hypertext import CaretPolicy, FirstPositionPolicy
 from orca.enums import CaretSetReason
 
 if TYPE_CHECKING:
@@ -367,6 +367,13 @@ class Utilities(script_utilities.Utilities):
             in_document_content=self.in_document_content,
             is_boundary=self.is_top_level_document,
             is_text_block_element=self.is_text_block_element,
+            first_position=FirstPositionPolicy(
+                get_initial_child=self._get_initial_child,
+                get_embedded_child=self._get_embedded_child_for_reading,
+                keep_embedded_object_offset=self._element_lines_are_single_chars,
+                advance_past_child=self._is_empty_anchor,
+                at_text_end=self._get_first_reading_position_at_text_end,
+            ),
         )
 
     def get_caret_policy(self) -> CaretPolicy:
@@ -625,25 +632,6 @@ class Utilities(script_utilities.Utilities):
             match, recursive=False, reason="Ensuring we have correct name for find results."
         )
         return AXObject.get_name(match)
-
-    def get_last_reading_position(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
-        """Returns the last reading position in root."""
-
-        offset = 0
-        if self.treat_as_text_object(root):
-            offset = AXText.get_character_count(root) - 1
-
-        def _is_in_root(o: Atspi.Accessible) -> bool:
-            return o == root or AXUtilities.find_ancestor(o, lambda x: x == root) is not None
-
-        obj = root
-        while obj:
-            last_obj, last_offset = self.get_next_reading_position(obj, offset)
-            if not (last_obj and _is_in_root(last_obj)):
-                break
-            obj, offset = last_obj, last_offset
-
-        return obj, offset
 
     def _get_extents(
         self,
@@ -3045,53 +3033,33 @@ class Utilities(script_utilities.Utilities):
         """Returns the first reading position at or after obj and offset."""
 
         self._cache.clear_reading_position_eligibility("web first reading position")
-        rv = self._get_first_reading_position(obj, offset)
-        self._cache.clear_reading_position_eligibility("web first reading position")
-        return rv
+        try:
+            return AXUtilities.find_first_reading_position(obj, offset, self._caret_policy)
+        finally:
+            self._cache.clear_reading_position_eligibility("web first reading position")
 
-    def _get_first_reading_position(
+    def _get_embedded_child_for_reading(
         self, obj: Atspi.Accessible, offset: int
-    ) -> tuple[Atspi.Accessible, int]:
-        """Returns the first reading position at or after obj, offset."""
+    ) -> tuple[Atspi.Accessible | None, int]:
+        """Returns the embedded child and offset after skipping empty document children."""
 
-        tokens = ["WEB: Looking for first reading position for", obj, ", ", offset]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+        child = AXUtilities.find_child_at_offset(obj, offset)
+        if child is not None and self.is_document(obj):
+            while child is not None and self._is_useless_empty_element(child):
+                offset += 1
+                child = AXUtilities.find_child_at_offset(obj, offset)
+        return child, offset
 
-        role = AXObject.get_role(obj)
+    def _get_initial_child(self, obj: Atspi.Accessible, offset: int) -> Atspi.Accessible | None:
+        """Returns the child to enter before looking for text in obj."""
+
         if (
-            role in self._LOOK_IN_CHILD_ROLES
-            and (child_count := AXObject.get_child_count(obj))
+            AXObject.get_role(obj) in self._LOOK_IN_CHILD_ROLES
+            and (count := AXObject.get_child_count(obj))
             and not self.treat_as_div(obj, offset)
         ):
-            first_child = AXObject.get_child(obj, 0, child_count)
-            tokens = ["WEB: Will look in child", first_child, "for first reading position"]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return self._get_first_reading_position(first_child, 0)
-
-        treat_as_text = self.treat_as_text_object(obj)
-        length = AXText.get_character_count(obj) if treat_as_text else None
-        if length is not None and offset >= length:
-            return self._get_first_reading_position_at_text_end(obj, offset, length)
-
-        offset = max(0, offset)
-        valid = (
-            AXUtilities.is_valid_text_position(obj, offset, length)
-            if length is not None
-            else self._can_contain_reading_position(obj)
-        )
-        if valid:
-            if not treat_as_text:
-                offset = 0
-            tokens = ["WEB: First reading position is", obj, ", ", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return obj, offset
-
-        if treat_as_text and self._element_lines_are_single_chars(obj):
-            msg = "WEB: EOC in single-char-lines element. Returning position unchanged."
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return obj, offset
-
-        return self._get_first_reading_position_in_child(obj, offset)
+            return AXObject.get_child(obj, 0, count)
+        return None
 
     def _get_first_reading_position_at_text_end(
         self, obj: Atspi.Accessible, offset: int, length: int
@@ -3139,66 +3107,3 @@ class Utilities(script_utilities.Utilities):
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         return obj, length
-
-    def _get_first_reading_position_in_child(
-        self, obj: Atspi.Accessible, offset: int
-    ) -> tuple[Atspi.Accessible, int]:
-        """Returns the first reading position found by descending into the child at offset."""
-
-        child = AXUtilities.find_child_at_offset(obj, offset)
-        if not child:
-            msg = "WEB: Child at offset is null. Returning position unchanged."
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            return obj, offset
-
-        if self.is_document(obj):
-            while self._is_useless_empty_element(child):
-                tokens = [
-                    "WEB: Child",
-                    child,
-                    "of",
-                    obj,
-                    "at offset",
-                    offset,
-                    "cannot contain the reading position.",
-                ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                offset += 1
-                child = AXUtilities.find_child_at_offset(obj, offset)
-
-        if self._is_empty_anchor(child):
-            next_obj, next_offset = self.get_next_reading_position(obj, offset)
-            if next_obj:
-                tokens = [
-                    "WEB: First reading position at end of empty anchor",
-                    obj,
-                    "is the next reading position",
-                    next_obj,
-                    ", ",
-                    next_offset,
-                ]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                return next_obj, next_offset
-
-        if not self._can_contain_reading_position(child):
-            tokens = [
-                "WEB: Child",
-                child,
-                "cannot contain a reading position. Returning",
-                obj,
-                ", ",
-                offset,
-            ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            return obj, offset
-
-        tokens = [
-            "WEB: Looking in child",
-            child,
-            "for first reading position for",
-            obj,
-            ", ",
-            offset,
-        ]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return self._get_first_reading_position(child, 0)
