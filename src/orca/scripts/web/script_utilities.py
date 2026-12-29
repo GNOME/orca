@@ -2998,10 +2998,6 @@ class Utilities(script_utilities.Utilities):
 
         else:
             notify = False
-            # The parent may have replaced all its children, as in a VS Code popup.
-            AXObject.clear_cache(
-                event.source, recursive=False, reason="Handling event for removed child."
-            )
             obj, offset = AXUtilities.find_reading_position(
                 event.source, self._caret_policy, self.is_document
             )
