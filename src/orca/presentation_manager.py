@@ -148,38 +148,46 @@ class PresentationManager:
             )
             return False
 
+        old_role = AXObject.get_role(old_focus)
+        new_role = AXObject.get_role(new_focus)
         if (
-            AXUtilities.is_table_cell(old_focus)
-            and AXUtilities.is_text(new_focus)
+            AXUtilities.is_table_cell(old_focus, old_role)
+            and AXUtilities.is_text(new_focus, new_role)
             and AXUtilities.is_editable(new_focus)
         ):
             msg += "suspected editable cell"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
-        if AXUtilities.is_menu_related(new_focus):
+        if AXUtilities.is_menu_related(new_focus, new_role):
             if (
                 AXUtilities.is_expanded(old_focus)
-                and (AXUtilities.is_menu(old_focus) or AXUtilities.is_menu_item(old_focus))
+                and (
+                    AXUtilities.is_menu(old_focus, old_role)
+                    or AXUtilities.is_menu_item(old_focus, old_role)
+                )
                 and AXObject.get_parent(old_focus) != AXObject.get_parent(new_focus)
             ):
                 msg += "suspected newly-expanded menu"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
-        elif AXUtilities.is_check_menu_item(old_focus) or AXUtilities.is_radio_menu_item(old_focus):
+        elif AXUtilities.is_check_menu_item(old_focus, old_role) or AXUtilities.is_radio_menu_item(
+            old_focus, old_role
+        ):
             msg += "suspected menuitem state change"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return False
 
         if AXUtilities.is_ancestor(new_focus, old_focus):
+            is_dialog_or_window = AXUtilities.is_dialog_or_window(old_focus, old_role)
             if old_name := AXObject.get_name(old_focus):
-                if old_name == AXObject.get_name(new_focus):
+                if old_name == AXObject.get_name(new_focus) and not is_dialog_or_window:
                     return True
                 msg += "old locusOfFocus is ancestor of new locusOfFocus, and has a name"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
-            if AXUtilities.is_dialog_or_window(old_focus):
-                if AXUtilities.is_menu(new_focus):
+            if is_dialog_or_window:
+                if AXUtilities.is_menu(new_focus, new_role):
                     return True
                 msg += "old locusOfFocus is ancestor dialog or window of the new locusOfFocus"
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)

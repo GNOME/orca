@@ -48,6 +48,7 @@ def main() -> int:
     second_window.set_decorated(False)
     second_entry = Gtk.Entry()
     second_entry.set_text("Second window entry")
+    second_entry.update_property([Gtk.AccessibleProperty.LABEL], ["Sent"])
     second_window.set_child(second_entry)
 
     first_window = Gtk.Window()

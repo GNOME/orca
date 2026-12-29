@@ -45,7 +45,8 @@ def test_present_window_title(gtk_two_windows: NativeAppSession) -> None:
     )
 
     keyboard.tap_key(keyboard.KEYSYM_F4)
-    _spoken, brailled = helpers.capture(session)
+    spoken, brailled = helpers.capture(session)
+    assert spoken[:2] == ["Find dialog", "Find text"]
     assert brailled[-1].full == "OrcaTwoWindows application Find dialog Find Orange $l"
     session.orca.press_orca_key(keyboard.KEYSYM_KP_ENTER)
     assert helpers.capture(session) == (
@@ -90,6 +91,13 @@ def test_window_title_change(gtk_two_windows: NativeAppSession) -> None:
         ["Sent"],
         [helpers.BrailleLine(0, "Sent", "Sent", "\x00" * 4)],
     )
+
+    keyboard.tap_key(keyboard.KEYSYM_F3)
+    helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_F2)
+    spoken, brailled = helpers.capture(session)
+    assert spoken[:2] == ["Sent", "Sent text"]
+    assert brailled[-1].full == "OrcaTwoWindows application Sent frame Sent Second window entry $l"
 
     keyboard.tap_key(keyboard.KEYSYM_F3)
     helpers.capture(session)
