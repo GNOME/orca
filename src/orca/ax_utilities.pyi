@@ -328,7 +328,7 @@ class AXUtilities:
         obj: Atspi.Accessible,
         policy: CaretPolicy,
         is_document: Callable[[Atspi.Accessible], bool],
-    ) -> tuple[Atspi.Accessible, int]: ...
+    ) -> tuple[Atspi.Accessible | None, int]: ...
     @staticmethod
     def find_child_at_offset(
         obj: Atspi.Accessible, offset: int, *, link_index: int | None = None

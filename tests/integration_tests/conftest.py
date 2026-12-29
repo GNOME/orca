@@ -158,6 +158,7 @@ from .orca_fixtures import (  # noqa: F401
     _web_flat_review,
     _web_flat_review_shrink,
     _web_flex_header,
+    _web_focus_after_removal,
     _web_focus_mutations,
     _web_form_fields,
     _web_form_label,

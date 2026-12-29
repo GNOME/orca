@@ -328,6 +328,14 @@ class EventManager:
             source_hash = hash(event.source)
             latest = self._latest_event.get((event_type, source_hash), -1)
             if latest > counter >= 0:
+                # Removing a sibling doesn't make the removal of the locus of focus obsolete.
+                if (
+                    event_type.startswith("object:children-changed:remove")
+                    and event.any_data is not None
+                    and event.any_data == focus_manager.get_manager().get_locus_of_focus()
+                ):
+                    return False
+
                 tokens = [
                     "EVENT MANAGER:",
                     event,

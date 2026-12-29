@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orca Web Focus After Removal ready</title>
+</head>
+<body>
+<h1>Go.</h1>
+<div role="group" aria-label="Group">
+<p id="preview">Preview.</p>
+<p>Keep</p>
+<input aria-label="Title">
+</div>
+<script>
+document.addEventListener("selectionchange", () => {
+    const preview = document.getElementById("preview");
+    if (!preview || !preview.contains(document.getSelection().anchorNode))
+        return;
+    preview.parentElement.innerHTML = '<p>Keep</p><input aria-label="Title">';
+    const field = document.querySelector("input");
+    field.value = "Hello";
+    field.focus();
+});
+</script>
+</body>
+</html>

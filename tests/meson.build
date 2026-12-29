@@ -389,6 +389,7 @@ orca_integration_tests = {
     'integration_tests/web/test_web_editable_focus.py',
     'integration_tests/web/test_web_editing.py',
     'integration_tests/web/test_web_field_states.py',
+    'integration_tests/web/test_web_focus_after_removal.py',
     'integration_tests/web/test_web_focus_mutations.py',
     'integration_tests/web/test_web_form_fields.py',
     'integration_tests/web/test_web_form_fields_navigation.py',

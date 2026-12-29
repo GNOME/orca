@@ -3076,9 +3076,7 @@ class Utilities(script_utilities.Utilities):
 
         else:
             notify = False
-            # TODO - JD: Can we remove this? Even if it is needed, we now also clear the
-            # cache in _handleEventForRemovedSelectableChild. Also, if it is needed, should
-            # it be recursive?
+            # The parent may have replaced all its children, as in a VS Code popup.
             AXObject.clear_cache(
                 event.source, recursive=False, reason="Handling event for removed child."
             )
@@ -3093,15 +3091,14 @@ class Utilities(script_utilities.Utilities):
                 notify = True
 
         if obj:
-            root = self.get_top_level_document_for_object(event.source)
-            if root is not None and offset >= 0:
+            root = self.get_top_level_document_for_object(event.source) if offset >= 0 else None
+            if root is not None:
                 manager.set_locus_of_focus(
                     event, obj, notify_script=notify, caret_offset=offset, root=root
                 )
             else:
+                # The focus change can determine the caret offset in the newly focused object.
                 manager.set_locus_of_focus(event, obj, notify_script=notify)
-                if root is not None:
-                    manager.set_reading_position(self._script, obj, offset, root=root)
             return True
 
         tokens = ["WEB: Unable to recover reading position after child removed from", event.source]
