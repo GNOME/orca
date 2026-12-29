@@ -365,7 +365,7 @@ class SayAllPresenter(Extension):
             ")",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        self._script.utilities.set_caret_offset(
+        self._script.utilities.move_caret(
             first_obj, first_start, reason=CaretSetReason.SAY_ALL_COMMAND
         )
         ax_event_synthesizer.get_synthesizer().scroll_into_view(
@@ -442,7 +442,7 @@ class SayAllPresenter(Extension):
                 continue
 
             self._prior_obj = content_obj
-            self._script.utilities.set_caret_offset(
+            self._script.utilities.move_caret(
                 content_obj, start, reason=CaretSetReason.SAY_ALL_COMMAND
             )
             ax_event_synthesizer.get_synthesizer().scroll_into_view(content_obj, start, end)

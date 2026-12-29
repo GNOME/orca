@@ -1693,7 +1693,7 @@ class Text(_AccessibleTextRegion):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
         caret_offset = self._get_start_of_whole_character(caret_offset)
-        script.utilities.set_caret_offset(
+        script.utilities.move_caret(
             self._accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )
         if (
@@ -1822,7 +1822,7 @@ class ReviewText(_AccessibleTextRegion):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return
         caret_offset = self._get_start_of_whole_character(self.get_caret_offset(offset))
-        script.utilities.set_caret_offset(
+        script.utilities.move_caret(
             self._accessible, caret_offset, reason=CaretSetReason.BRAILLE_ROUTING
         )
 

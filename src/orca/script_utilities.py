@@ -50,11 +50,10 @@ from .ax_object import AXObject
 from .ax_table import AXTable
 from .ax_text import AXText
 from .ax_utilities import AXUtilities
-from .enums import TextUnit
+from .enums import CaretSetReason, TextUnit
 
 if TYPE_CHECKING:
     from .ax_utilities_hypertext import CaretPolicy
-    from .enums import CaretSetReason
     from .script import Script
 
 
@@ -100,6 +99,11 @@ class Utilities:
         )
     )
 
+    _ROUTING_CUT_AND_SAY_ALL = (
+        CaretSetReason.BRAILLE_CUT,
+        CaretSetReason.BRAILLE_ROUTING,
+        CaretSetReason.SAY_ALL_COMMAND,
+    )
     _caret_policy: CaretPolicy | None = None
     ZERO_WIDTH_NO_BREAK_SPACE = "\ufeff"
 
@@ -517,14 +521,18 @@ class Utilities:
         *,
         reason: CaretSetReason,
     ) -> None:
-        """Sets the locus of focus to obj and sets the caret position to offset."""
+        """Moves the caret, updating focus and scrolling for navigation commands."""
+
+        if reason in self._ROUTING_CUT_AND_SAY_ALL:
+            AXUtilities.set_caret_at_reading_position(obj, offset, reason=reason)
+            return
 
         manager = focus_manager.get_manager()
         manager.set_locus_of_focus(None, obj, notify_script=False)
         if self.grab_focus_when_setting_caret(obj):
             AXObject.grab_focus(obj)
 
-        self.set_caret_offset(obj, offset, reason=reason)
+        AXUtilities.set_caret_at_reading_position(obj, offset, reason=reason)
 
         manager.set_reading_position(
             self._script, obj, offset, root=root, update_cursor_history=True
@@ -532,23 +540,6 @@ class Utilities:
 
         scroll_to = max(0, min(offset, AXText.get_character_count(obj) - 1))
         ax_event_synthesizer.get_synthesizer().scroll_into_view(obj, scroll_to)
-
-    def set_caret_offset(
-        self, obj: Atspi.Accessible, offset: int, *, reason: CaretSetReason
-    ) -> None:
-        """Sets the caret offset via AtspiText."""
-
-        if not AXObject.supports_text(obj):
-            obj, offset = AXUtilities.get_text_selection_endpoint_for_reading_position(
-                obj, offset, after_embedded_object=False
-            )
-        if obj is not None:
-            if not reason.is_text_selection():
-                # We cannot count on implementations clearing the selection for us when we set the
-                # caret offset. Also, we should clear the selected text first.
-                # https://bugs.documentfoundation.org/show_bug.cgi?id=167930
-                AXUtilities.clear_all_selected_text(obj)
-            AXUtilities.set_caret_offset_with_reason(obj, offset, reason)
 
     def split_substring_by_language(
         self,

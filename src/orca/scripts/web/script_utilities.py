@@ -521,6 +521,22 @@ class Utilities(script_utilities.Utilities):
         *,
         reason: CaretSetReason,
     ) -> None:
+        """Moves to a reading position and refreshes braille for routing, cut and Say All."""
+
+        self._move_in_document(obj, offset, root=root, reason=reason)
+        if reason in self._ROUTING_CUT_AND_SAY_ALL:
+            self._script.update_braille(obj, offset)
+
+    def _move_in_document(
+        self,
+        obj: Atspi.Accessible,
+        offset: int,
+        *,
+        root: Atspi.Accessible | None,
+        reason: CaretSetReason,
+    ) -> None:
+        """Updates the reading position, focus and presentation mode."""
+
         state_set = None
         avoid_expansion = False
         if reason == CaretSetReason.SAY_ALL_COMMAND:
@@ -546,7 +562,7 @@ class Utilities(script_utilities.Utilities):
 
         # Setting the caret can also focus the control and expand it.
         if not avoid_expansion:
-            super().set_caret_offset(obj, offset, reason=reason)
+            AXUtilities.set_caret_at_reading_position(obj, offset, reason=reason)
 
         # If we return earlier than here, braille cursor routing fails in sticky focus mode.
         presenter = document_presenter.get_presenter()
@@ -609,14 +625,6 @@ class Utilities(script_utilities.Utilities):
             match, recursive=False, reason="Ensuring we have correct name for find results."
         )
         return AXObject.get_name(match)
-
-    def set_caret_offset(
-        self, obj: Atspi.Accessible, offset: int, *, reason: CaretSetReason
-    ) -> None:
-        """Moves to a web reading position and refreshes braille for routing or Say All."""
-
-        self.move_caret(obj, offset, reason=reason)
-        self._script.update_braille(obj, offset)
 
     def get_last_reading_position(self, root: Atspi.Accessible) -> tuple[Atspi.Accessible, int]:
         """Returns the last reading position in root."""

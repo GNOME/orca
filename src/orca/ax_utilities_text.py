@@ -1061,6 +1061,24 @@ class AXUtilitiesText:
         return AXUtilitiesText.LAST_CARET_SET
 
     @staticmethod
+    def set_caret_at_reading_position(
+        obj: Atspi.Accessible, offset: int, *, reason: CaretSetReason
+    ) -> None:
+        """Maps a reading position to its text offset and sets the native caret."""
+
+        if not AXObject.supports_text(obj):
+            obj, offset = AXUtilitiesText.get_text_selection_endpoint_for_reading_position(
+                obj, offset, after_embedded_object=False
+            )
+        if obj is not None:
+            if not reason.is_text_selection():
+                # We cannot count on implementations clearing the selection for us when we set the
+                # caret offset. Also, we should clear the selected text first.
+                # https://bugs.documentfoundation.org/show_bug.cgi?id=167930
+                AXUtilitiesText.clear_all_selected_text(obj)
+            AXUtilitiesText.set_caret_offset_with_reason(obj, offset, reason)
+
+    @staticmethod
     def set_caret_offset_with_reason(
         obj: Atspi.Accessible, offset: int, reason: CaretSetReason
     ) -> bool:

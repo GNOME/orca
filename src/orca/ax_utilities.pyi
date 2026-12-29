@@ -1836,6 +1836,10 @@ class AXUtilities:
     @staticmethod
     def get_last_caret_set() -> LastCaretSet | None: ...
     @staticmethod
+    def set_caret_at_reading_position(
+        obj: Atspi.Accessible, offset: int, *, reason: CaretSetReason
+    ) -> None: ...
+    @staticmethod
     def set_caret_offset_with_reason(
         obj: Atspi.Accessible, offset: int, reason: CaretSetReason
     ) -> bool: ...

@@ -282,7 +282,7 @@ class BraillePresenter(Extension):
 
         presentation_manager.get_manager().interrupt_presentation()
         if script is not None:
-            script.utilities.set_caret_offset(
+            script.utilities.move_caret(
                 routing_position.accessible,
                 routing_position.offset,
                 reason=CaretSetReason.BRAILLE_CUT,
