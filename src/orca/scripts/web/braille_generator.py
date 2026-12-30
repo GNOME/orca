@@ -259,11 +259,18 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if self._prefer_description_over_name(obj):
             return [AXObject.get_description(obj)]
 
-        if AXObject.get_name(obj) and not AXUtilities.has_valid_name(obj):
+        name = AXObject.get_name(obj)
+        if name and not AXUtilities.has_valid_name(obj):
             return []
 
         result = super()._generate_accessible_name(obj)
         if result and result[0] and not AXUtilities.has_explicit_name(obj):
+            if (
+                name
+                and AXUtilities.is_editable(obj)
+                and AXUtilities.is_text_block(obj, self._get_resolved_role(obj))
+            ):
+                return []
             result[0] = result[0].strip()
         elif not result and AXUtilities.is_check_box(obj):
             grid_cell = AXUtilities.find_ancestor(obj, AXUtilities.is_grid_cell)

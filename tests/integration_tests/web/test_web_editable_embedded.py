@@ -92,6 +92,41 @@ def test_line_navigation_down_and_up(web_editable_embedded: BrowserSession) -> N
 
 
 @pytest.mark.native_app
+def test_line_navigation_to_headings(web_editable_embedded: BrowserSession) -> None:
+    """Tests line navigation to headings with and without braille labels."""
+
+    session = web_editable_embedded
+    helpers.reset_web_state(session)
+    helpers.move_to_bottom(session)
+
+    red_oak = (
+        ["Red", "link", " oak", "heading 2"],
+        [
+            helpers.BrailleLine(
+                1, "Tree Red oak $l h2", "Red oak $l h2", "\x00" * 5 + "\xc0" * 3 + "\x00" * 10
+            )
+        ],
+    )
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    assert helpers.capture(session) == red_oak
+
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    assert helpers.capture(session) == (
+        ["Blue", "heading 2"],
+        [helpers.BrailleLine(7, "Color Blue $l h2", "Color Blue $l h2", "\x00" * 16)],
+    )
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.capture(session) == red_oak
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    assert helpers.capture(session) == (
+        ["Rose", "link", " bush", "heading 2"],
+        [helpers.BrailleLine(1, "Rose bush $l h2", "Rose bush $l h2", "\xc0" * 4 + "\x00" * 11)],
+    )
+
+
+@pytest.mark.native_app
 @helpers.skip_firefox_caret_tab()
 def test_word_navigation_onto_embedded_link(web_editable_embedded: BrowserSession) -> None:
     """Tests word navigation onto an embedded link in a contenteditable."""
@@ -260,8 +295,8 @@ def test_character_navigation_right_to_left(web_editable_embedded: BrowserSessio
     helpers.reset_web_state(session)
     helpers.move_to_bottom(session)
 
-    stream = ".seton fo enil tsaL.woleb knil eht eeS.seton fo enil tsriF"
-    for char in stream:
+    stream = "First line of notes.See the link below.Last line of notes.BlueRed oakRose bush"
+    for char in reversed(stream):
         keyboard.tap_key(keyboard.KEYSYM_LEFT)
         assert helpers.speech(session) == [char]
 
@@ -328,6 +363,11 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
     helpers.move_to_bottom(session)
 
     expected = [
+        ["bush"],
+        ["Rose"],
+        ["oak"],
+        ["Red"],
+        ["Blue"],
         ["."],
         ["notes"],
         ["of "],
@@ -349,6 +389,11 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
         session,
         expected,
         firefox=[
+            ["bush"],
+            ["Rose"],
+            ["oak"],
+            ["Red"],
+            ["Blue"],
             ["notes."],
             ["of "],
             ["line "],
