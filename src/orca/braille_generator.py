@@ -484,12 +484,11 @@ class BrailleGenerator(_Base):
             return result
 
         result = self._generate_default_prefix(obj)
-        content = (
-            self._generate_accessible_label_and_name(obj)
-            + self._generate_text_content(obj)
-            + self._generate_value(obj)
-            + self._generate_accessible_role(obj)
-        )
+        name = self._generate_accessible_label_and_name(obj)
+        text = self._generate_text_content(obj)
+        if text == name:
+            text = []
+        content = name + text + self._generate_value(obj) + self._generate_accessible_role(obj)
         if include_sort_order:
             content += self._generate_table_sort_order(obj)
         content += self._generate_state_required(obj)

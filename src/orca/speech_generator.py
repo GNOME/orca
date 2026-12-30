@@ -2651,7 +2651,11 @@ class SpeechGenerator(_Base):
         return []
 
     def _generate_default_presentation(
-        self, obj: Atspi.Accessible, *, include_sort_order: bool = False
+        self,
+        obj: Atspi.Accessible,
+        *,
+        include_text: bool = False,
+        include_sort_order: bool = False,
     ) -> list[SpeechItem]:
         """Provides a default/role-agnostic presentation of obj."""
 
@@ -2659,7 +2663,11 @@ class SpeechGenerator(_Base):
         if self._is_ancestor() or self._is_minimal():
             return result
 
-        result += self._generate_accessible_label_and_name(obj)
+        content = self._generate_accessible_label_and_name(obj)
+        if include_text and (text := self._generate_text_content(obj)):
+            by_word = input_event_manager.get_manager().last_event_was_word_navigation()
+            content = text if by_word or text == content else content + text
+        result += content
         result += self._generate_accessible_role(obj)
         if include_sort_order:
             result += self._generate_table_sort_order(obj)
@@ -3672,7 +3680,7 @@ class SpeechGenerator(_Base):
     def _generate_log(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the log role."""
 
-        return self._generate_default_presentation(obj)
+        return self._generate_default_presentation(obj, include_text=True)
 
     def _generate_mark(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the mark role."""
@@ -3695,7 +3703,7 @@ class SpeechGenerator(_Base):
     def _generate_marquee(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the marquee role."""
 
-        return self._generate_default_presentation(obj)
+        return self._generate_default_presentation(obj, include_text=True)
 
     def _generate_math(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the math role."""
@@ -4425,7 +4433,7 @@ class SpeechGenerator(_Base):
     def _generate_timer(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the timer role."""
 
-        return self._generate_default_presentation(obj)
+        return self._generate_default_presentation(obj, include_text=True)
 
     def _generate_title_bar(self, obj: Atspi.Accessible) -> list[SpeechItem]:
         """Generates speech for the title-bar role."""
