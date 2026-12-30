@@ -150,6 +150,7 @@ orca_integration_tests = {
   'dolphin': ['integration_tests/file_manager/test_dolphin.py'],
   'nautilus': ['integration_tests/file_manager/test_nautilus.py'],
   'calc': [
+    'integration_tests/calc/test_calc_long_text.py',
     'integration_tests/calc/test_calc_merged_cells.py',
     'integration_tests/calc/test_calc_navigation.py',
     'integration_tests/calc/test_calc_pivot_table.py',

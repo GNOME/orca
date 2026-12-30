@@ -2317,6 +2317,9 @@ class SpeechGenerator(_Base):
                 return []
             text = item.string
             start_offset, end_offset = item.start_offset, item.end_offset
+        elif AXUtilities.is_spreadsheet_cell(obj):
+            text, start_offset = AXText.get_all_text(obj), 0
+            end_offset = len(text)
         else:
             text, start_offset = AXText.get_line_at_offset(obj)[0:2]
             end_offset = start_offset + len(text)
