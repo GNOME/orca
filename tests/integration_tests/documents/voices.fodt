@@ -14,6 +14,9 @@
     <style:style style:name="ItalianParagraph" style:family="paragraph">
       <style:text-properties fo:language="it" fo:country="IT"/>
     </style:style>
+    <style:style style:name="Bold" style:family="text">
+      <style:text-properties fo:font-weight="bold"/>
+    </style:style>
   </office:automatic-styles>
   <office:body><office:text>
     <text:p>Start.</text:p>
@@ -21,5 +24,6 @@
     <text:p><text:a xlink:type="simple" xlink:href="https://example.com/garden">SEEDS</text:a> are on sale.</text:p>
     <text:p>Plant <text:a xlink:type="simple" xlink:href="https://example.com/garden">tulips and<text:line-break/>roses and<text:line-break/>ferns</text:a> now.<text:line-break/>Water them.</text:p>
     <text:p text:style-name="ItalianParagraph">Vedi il <text:a xlink:type="simple" xlink:href="https://example.com/book">libro</text:a></text:p>
+    <text:p text:style-name="ItalianParagraph">Riga <text:span text:style-name="Bold">molto</text:span> italiana.</text:p>
   </office:text></office:body>
 </office:document>

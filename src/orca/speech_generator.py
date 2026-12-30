@@ -393,7 +393,8 @@ class SpeechGenerator(_Base):
             return family
 
         same_language = language == family.get(VoiceFamily.LANG)
-        different_dialect = dialect and dialect != family.get(VoiceFamily.DIALECT, "")
+        family_dialect = family.get(VoiceFamily.DIALECT) or ""
+        different_dialect = dialect and dialect.lower() != family_dialect.lower()
         dialect_code = f"{language}-{dialect}".lower() if dialect else ""
 
         if same_language:
