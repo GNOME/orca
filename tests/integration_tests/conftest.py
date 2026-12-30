@@ -257,6 +257,7 @@ from .orca_fixtures import (  # noqa: F401
     _writer_directory,
     _writer_for_file,
     _writer_read_only,
+    _writer_with_voices,
 )
 
 # pylint: enable=unused-import

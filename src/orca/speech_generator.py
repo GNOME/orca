@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import contextlib
+import itertools
 import re
 import urllib.error
 import urllib.parse
@@ -46,6 +47,7 @@ from . import (
     debug,
     extension_loader,
     generator,
+    gsettings_registry,
     input_event_manager,
     math_presenter,
     messages,
@@ -355,6 +357,8 @@ class SpeechGenerator(_Base):
         language: str,
         dialect: str,
         string: str,
+        *,
+        in_link: bool,
     ) -> dict[str, str | None]:
         """Applies voice overrides and auto-language-switching for default voice key."""
 
@@ -372,7 +376,7 @@ class SpeechGenerator(_Base):
 
         voice_override: ACSS | None = None
         resolved_voice_type = VoiceType.DEFAULT
-        if AXUtilities.is_link_descendant(obj, inclusive=True):
+        if in_link or AXUtilities.is_link_descendant(obj, inclusive=True):
             voice_override = context.voices[VoiceType.HYPERLINK]
             resolved_voice_type = VoiceType.HYPERLINK
         elif isinstance(string, str) and string.isupper() and string.strip().isalpha():
@@ -424,6 +428,7 @@ class SpeechGenerator(_Base):
         string: str | None = None,
         language: str = "",
         dialect: str = "",
+        in_link: bool = False,
     ) -> list[ACSS]:
         """Returns an array containing a voice."""
 
@@ -471,6 +476,7 @@ class SpeechGenerator(_Base):
                 language,
                 dialect,
                 string if string is not None else self._get_content_string(obj) or "",
+                in_link=in_link,
             )
         else:
             voice_type_name = voice_type.get(key or DEFAULT, voice_type[DEFAULT])
@@ -2348,6 +2354,7 @@ class SpeechGenerator(_Base):
             end_offset,
             text,
             announce_formatting=announce_formatting,
+            links=AXUtilities.get_inline_link_ranges(obj, start_offset, end_offset),
         )
 
     def _should_split_text_by_attributes(
@@ -2407,6 +2414,52 @@ class SpeechGenerator(_Base):
             annotations_per_run.append(annotations)
         return annotations_per_run
 
+    def _should_split_links(self, attr_runs: list[tuple[int, int, dict[str, str]]]) -> bool:
+        """Returns True if a link or its role has a voice of its own."""
+
+        # Say All needs one utterance per line to track where it was interrupted.
+        context = self._context
+        if context is None or self._is_say_all():
+            return False
+
+        voice_types = (VoiceType.HYPERLINK, VoiceType.SYSTEM)
+        if any(context.voices[vtype].get("established") for vtype in voice_types):
+            return True
+
+        manager = speech_manager.get_manager()
+        active = manager.get_active_voice_set()
+        if active != gsettings_registry.PRIMARY_VOICE_SET:
+            sets = {active}
+        elif names := context.voice_set_languages:
+            family = context.voices[VoiceType.DEFAULT].get(ACSS.FAMILY, {})
+            sets = {
+                manager.get_voice_set_for_language(
+                    family.get(VoiceFamily.LANG) or "", family.get(VoiceFamily.DIALECT) or "", names
+                )
+            }
+            if context.auto_language_switching_content:
+                for locale in {attrs.get("language", "") for _, _, attrs in attr_runs}:
+                    language, _, dialect = locale.partition("-")
+                    sets.add(manager.get_voice_set_for_language(language, dialect, names))
+            sets.discard("")
+        else:
+            return False
+
+        return any(
+            manager.get_voice_properties(vtype, voice_set=name).get("established")
+            for name in sets
+            for vtype in voice_types
+        )
+
+    @staticmethod
+    def _split_at_links(
+        start_offset: int, end_offset: int, links: list[tuple[int, int]]
+    ) -> list[tuple[int, int]]:
+        """Returns the start and end offsets of the text inside and outside of links."""
+
+        edges = {edge for link in links for edge in link if start_offset < edge < end_offset}
+        return list(itertools.pairwise(sorted({start_offset, end_offset} | edges)))
+
     def _generate_text_with_attribute_changes(
         self,
         obj: Atspi.Accessible,
@@ -2415,12 +2468,17 @@ class SpeechGenerator(_Base):
         text: str,
         *,
         announce_formatting: bool = True,
+        check_attributes: bool = True,
+        links: list[tuple[int, int]],
     ) -> list[SpeechItem]:
         """Generates speech for a text range with inline attribute change annotations."""
 
         presenter = speech_presenter.get_presenter()
         can_reuse_text = start_offset >= 0 and len(text) == end_offset - start_offset
-        if not self._should_split_text_by_attributes(obj, announce_formatting=announce_formatting):
+        check_attributes = check_attributes and self._should_split_text_by_attributes(
+            obj, announce_formatting=announce_formatting
+        )
+        if not links and not check_attributes:
             if not can_reuse_text:
                 text = AXText.get_substring(obj, start_offset, end_offset)
             string = text.replace("\ufffc", "")
@@ -2428,48 +2486,61 @@ class SpeechGenerator(_Base):
                 return []
             voice = self.voice(string=string, obj=obj)
             self.adjust_voice_for_presentation(obj, voice)
-            adjusted = presenter.adjust_for_presentation(obj, string, start_offset)
+            adjusted = presenter.adjust_for_presentation(obj, string)
             return [adjusted, *voice] if adjusted else []
 
-        attr_runs = AXUtilities.get_all_text_attributes(
-            obj, start_offset, end_offset, need_paragraph_attributes=announce_formatting
-        )
+        attr_runs: list[tuple[int, int, dict[str, str]]] = [(start_offset, end_offset, {})]
+        if check_attributes:
+            attr_runs = AXUtilities.get_all_text_attributes(
+                obj, start_offset, end_offset, need_paragraph_attributes=announce_formatting
+            )
         annotations_by_run = self._get_run_annotations(
             obj, attr_runs, announce_formatting=announce_formatting
         )
 
-        strings: list[tuple[list[SpeechItem], str, str, str]] = []
+        strings: list[tuple[list[SpeechItem], str, str, str, bool]] = []
         annotations: list[SpeechItem] = []
+        split_links = bool(links) and self._should_split_links(attr_runs)
         for (run_start, run_end, attrs), run_annotations in zip(
             attr_runs, annotations_by_run, strict=True
         ):
             annotations.extend(run_annotations)
-            if can_reuse_text:
-                string = text[run_start - start_offset : run_end - start_offset]
-            else:
-                string = AXText.get_substring(obj, run_start, run_end)
-            string = string.replace("\ufffc", "")
-            if not string:
-                continue
-
-            adjusted = presenter.adjust_for_presentation(obj, string, run_start)
-            if not adjusted:
-                continue
-
-            # Nothing announced and same language: add to the previous string rather than start a
-            # new utterance, which speech.speak() would otherwise separate with a stray space.
             locale = attrs.get("language", "")
-            if strings and not annotations and strings[-1][-1] == locale:
-                annotations, previous_string, previous_adjusted, _locale = strings.pop()
-                string = previous_string + string
-                adjusted = previous_adjusted + adjusted
-            strings.append((annotations, string, adjusted, locale))
-            annotations = []
+            segments = (
+                self._split_at_links(run_start, run_end, links)
+                if split_links
+                else ((run_start, run_end),)
+            )
+            for start, end in segments:
+                if can_reuse_text:
+                    string = text[start - start_offset : end - start_offset]
+                else:
+                    string = AXText.get_substring(obj, start, end)
+                string = string.replace("\ufffc", "")
+                adjusted = string
+                if links and not split_links:
+                    adjusted = presenter.insert_link_labels(string, start, links)
+                adjusted = presenter.adjust_for_presentation(obj, adjusted)
+                in_link = split_links and any(link[0] <= start < link[1] for link in links)
+                if adjusted:
+                    # Nothing announced and same language: add to the previous string rather than
+                    # start a new utterance, which speech.speak() would otherwise separate with a
+                    # stray space.
+                    if strings and not annotations and strings[-1][3:] == (locale, in_link):
+                        annotations, previous_string, previous_adjusted, *_same = strings.pop()
+                        string = previous_string + string
+                        adjusted = previous_adjusted + adjusted
+                    strings.append((annotations, string, adjusted, locale, in_link))
+                    annotations = []
+                if split_links and any(end == link[1] for link in links):
+                    annotations.extend([self._render(messages.LINK), *self.voice(VoiceType.SYSTEM)])
 
         result: list[SpeechItem] = []
-        for string_annotations, string, adjusted, locale in strings:
+        for string_annotations, string, adjusted, locale, in_link in strings:
             language, _separator, dialect = locale.partition("-")
-            voice = self.voice(string=string, obj=obj, language=language, dialect=dialect)
+            voice = self.voice(
+                string=string, obj=obj, language=language, dialect=dialect, in_link=in_link
+            )
             self.adjust_voice_for_presentation(obj, voice)
             result.extend([*string_annotations, adjusted, *voice])
 
@@ -4480,13 +4551,24 @@ class SpeechGenerator(_Base):
                 continue
 
             announce_formatting = self._should_announce_attribute_changes(obj)
-            if AXUtilities.is_editable(obj) or announce_formatting:
+            check_attributes = announce_formatting or AXUtilities.is_editable(obj)
+            links = AXUtilities.get_inline_link_ranges(obj, start, end)
+            if (
+                links
+                and context.auto_language_switching_content
+                and context.voice_set_languages
+                and not self._is_say_all()
+            ):
+                check_attributes = True
+            if check_attributes or links:
                 utterances = self._generate_text_with_attribute_changes(
                     obj,
                     start,
                     end,
                     text,
                     announce_formatting=announce_formatting,
+                    check_attributes=check_attributes,
+                    links=links,
                 )
                 if utterances:
                     result.append(utterances)
@@ -4495,7 +4577,7 @@ class SpeechGenerator(_Base):
                     continue
 
             voices = self.voice(obj=obj, string=text)
-            text = speech_presenter.get_presenter().adjust_for_presentation(obj, text, start)
+            text = speech_presenter.get_presenter().adjust_for_presentation(obj, text)
             result.append([text, *voices])
             if end >= AXText.get_character_count(obj):
                 result.append(self._generate_accessible_role(obj))
@@ -4580,6 +4662,7 @@ class SpeechGenerator(_Base):
             end_offset,
             line,
             announce_formatting=self._should_announce_attribute_changes(obj),
+            links=AXUtilities.get_inline_link_ranges(obj, start_offset, end_offset),
         )
 
     def generate_phrase(

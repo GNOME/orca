@@ -94,11 +94,6 @@ class TestSpeechPresenter:
         debug_mock.LEVEL_INFO = 800
         debug_mock.LEVEL_WARNING = 900
 
-        ax_hypertext_mock = essential_modules["orca.ax_hypertext"]
-        ax_hypertext_mock.AXHypertext = test_context.Mock()
-        ax_hypertext_mock.AXHypertext.get_all_links_in_range = test_context.Mock(return_value=[])
-        ax_hypertext_mock.AXHypertext.get_link_end_offset = test_context.Mock(return_value=0)
-
         ax_object_mock = essential_modules["orca.ax_object"]
         ax_object_mock.AXObject = test_context.Mock()
 

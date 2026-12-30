@@ -534,27 +534,30 @@ class AXUtilitiesHypertext:
         return AXUtilitiesRole.is_entry(obj)
 
     @staticmethod
-    def get_all_links_in_range(
+    def get_inline_link_ranges(
         obj: Atspi.Accessible,
         start_offset: int,
         end_offset: int,
-    ) -> list[Atspi.Hyperlink]:
-        """Returns all the hyperlinks in obj who started within the specified range."""
+    ) -> list[tuple[int, int]]:
+        """Returns the ranges of inline links. Web links are separate objects."""
 
-        links = []
+        if AXUtilitiesRole.is_web_element(obj):
+            return []
+
+        ranges = []
         for i in range(AXHypertext.get_link_count(obj)):
             link = AXHypertext.get_link_at_index(obj, i)
             if link is None:
                 continue
-            if (
-                start_offset <= AXHypertext.get_link_start_offset(link) < end_offset
-                or start_offset < AXHypertext.get_link_end_offset(link) <= end_offset
-            ):
-                links.append(link)
+            if (link_end := AXHypertext.get_link_end_offset(link)) <= start_offset:
+                continue
+            link_start = AXHypertext.get_link_start_offset(link)
+            if 0 <= link_start < min(link_end, end_offset):
+                ranges.append((link_start, link_end))
 
         tokens = [
             "AXUtilitiesHypertext:",
-            len(links),
+            len(ranges),
             "hyperlinks found in",
             obj,
             "between start:",
@@ -563,7 +566,7 @@ class AXUtilitiesHypertext:
             end_offset,
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        return links
+        return ranges
 
     @staticmethod
     def get_all_links(obj: Atspi.Accessible) -> list[Atspi.Hyperlink]:

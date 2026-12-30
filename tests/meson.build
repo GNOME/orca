@@ -166,6 +166,7 @@ orca_integration_tests = {
     'integration_tests/writer/test_writer_spellcheck.py',
     'integration_tests/writer/test_writer_structural_navigation.py',
     'integration_tests/writer/test_writer_text_attributes.py',
+    'integration_tests/writer/test_writer_voices.py',
     'integration_tests/writer/test_writer_typing_echo.py',
   ],
   'pdf': [

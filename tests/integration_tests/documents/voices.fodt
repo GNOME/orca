@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text"
+    xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+    xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+    xmlns:xlink="http://www.w3.org/1999/xlink"
+    xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0">
+  <office:styles>
+    <style:default-style style:family="paragraph">
+      <style:text-properties fo:language="en" fo:country="US"/>
+    </style:default-style>
+  </office:styles>
+  <office:automatic-styles>
+    <style:style style:name="ItalianParagraph" style:family="paragraph">
+      <style:text-properties fo:language="it" fo:country="IT"/>
+    </style:style>
+  </office:automatic-styles>
+  <office:body><office:text>
+    <text:p>Start.</text:p>
+    <text:p>See the <text:a xlink:type="simple" xlink:href="https://example.com/garden">tool</text:a> and the <text:a xlink:type="simple" xlink:href="https://example.com/garden">shed</text:a>.</text:p>
+    <text:p><text:a xlink:type="simple" xlink:href="https://example.com/garden">SEEDS</text:a> are on sale.</text:p>
+    <text:p>Plant <text:a xlink:type="simple" xlink:href="https://example.com/garden">tulips and<text:line-break/>roses and<text:line-break/>ferns</text:a> now.<text:line-break/>Water them.</text:p>
+    <text:p text:style-name="ItalianParagraph">Vedi il <text:a xlink:type="simple" xlink:href="https://example.com/book">libro</text:a></text:p>
+  </office:text></office:body>
+</office:document>

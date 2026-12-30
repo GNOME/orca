@@ -61,7 +61,6 @@ from . import (
     speechserver,
 )
 from .acss import ACSS
-from .ax_hypertext import AXHypertext
 from .ax_text import AXText, AXTextAttribute
 from .ax_utilities import AXUtilities
 from .enums import PresentationReason, VoiceType
@@ -1450,25 +1449,20 @@ class SpeechPresenter(Extension):
         return " ".join(map(_convert, text.split()))
 
     @staticmethod
-    def _adjust_for_links(obj: Atspi.Accessible, line: str, start_offset: int) -> str:
-        """Adjust line to include the word "link" after any hypertext links."""
-
-        if AXUtilities.is_web_element(obj):
-            return line
+    def insert_link_labels(line: str, start_offset: int, links: list[tuple[int, int]]) -> str:
+        """Adds the word "link" after each link ending in this text."""
 
         end_offset = start_offset + len(line)
-        links = AXUtilities.get_all_links_in_range(obj, start_offset, end_offset)
-        if not links or not (label := presentables.SPEECH.render(messages.LINK)):
+        offsets = [end - start_offset for _, end in links if start_offset < end <= end_offset]
+        if not offsets or not (label := presentables.SPEECH.render(messages.LINK)):
             return line
-        offsets = [AXHypertext.get_link_end_offset(link) for link in links]
-        offsets = sorted([offset - start_offset for offset in offsets], reverse=True)
+
         tokens = list(line)
-        for o in offsets:
-            if 0 <= o <= len(tokens):
-                text = f" {label}"
-                if o < len(tokens) and tokens[o].isalnum():
-                    text += " "
-                tokens[o:o] = text
+        for offset in sorted(offsets, reverse=True):
+            text = f" {label}"
+            if offset < len(tokens) and tokens[offset].isalnum():
+                text += " "
+            tokens[offset:offset] = text
         return "".join(tokens)
 
     def _adjust_for_repeats(self, text: str) -> str:
@@ -1661,7 +1655,9 @@ class SpeechPresenter(Extension):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         if start_offset is not None and obj is not None:
-            text = self._adjust_for_links(obj, text, start_offset)
+            links = AXUtilities.get_inline_link_ranges(obj, start_offset, start_offset + len(text))
+            if links:
+                text = self.insert_link_labels(text, start_offset, links)
 
         if obj is not None:
             text = self.adjust_for_digits(obj, text)

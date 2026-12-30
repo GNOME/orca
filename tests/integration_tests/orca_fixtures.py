@@ -312,6 +312,16 @@ def _writer_for_file(
     )
 
 
+@pytest.fixture(name="writer_with_voices")
+def _writer_with_voices(
+    tmp_path: Path, request: pytest.FixtureRequest, read_only: bool
+) -> Iterator[NativeAppSession]:
+    """Runs Writer under an Orca whose voices are in dconf."""
+
+    with _dconf_environment(tmp_path, request.param, None) as env:
+        yield from _run_libreoffice(tmp_path, "writer", "voices.fodt", read_only=read_only, env=env)
+
+
 @pytest.fixture(name="writer")
 def _writer(writer_for_file: NativeAppSession, read_only: bool) -> NativeAppSession:
     """Starts editable documents in focus mode and read-only documents in browse mode."""
@@ -354,7 +364,12 @@ _HIDE_LIBREOFFICE_SIDEBAR = (
 
 
 def _run_libreoffice(
-    tmp_path: Path, component: str, name: str | None, *, read_only: bool = False
+    tmp_path: Path,
+    component: str,
+    name: str | None,
+    *,
+    read_only: bool = False,
+    env: dict[str, str] | None = None,
 ) -> Iterator[NativeAppSession]:
     """Opens a test document in LibreOffice."""
 
@@ -379,7 +394,7 @@ def _run_libreoffice(
     # The launcher handles the restart required to initialize a new profile.
     subprocess.run(
         [launcher, profile, "--headless", "--terminate_after_init"],
-        env=sandbox.build_sandbox_env(tmp_path),
+        env=env or sandbox.build_sandbox_env(tmp_path),
         check=True,
         timeout=30,
     )
@@ -406,6 +421,7 @@ def _run_libreoffice(
         ],
         ready_predicate=document_showing,
         prepare_window=sandbox.prepare_window,
+        env=env,
     )
 
 

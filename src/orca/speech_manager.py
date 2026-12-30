@@ -54,7 +54,7 @@ from .speech_manager_settings import SpeechManagerSettings
 from .speechserver import CapitalizationStyle, PunctuationStyle
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from typing import TypeVar
 
     from .acss import VoiceProperties
@@ -329,6 +329,17 @@ class SpeechManager(Extension):
                 base[prop] = override[prop]
         return base
 
+    @staticmethod
+    def get_voice_set_for_language(language: str, dialect: str, names: Sequence[str]) -> str:
+        """Returns the voice set matching the dialect or, failing that, the language."""
+
+        if dialect:
+            name = f"{language}-{dialect}".lower()
+            if name in names:
+                return name
+        name = language.lower()
+        return name if name in names else ""
+
     def apply_voice_set(self, voice: ACSS) -> ACSS:
         """Overlays the active voice set, or the set matching the voice's language."""
 
@@ -352,11 +363,8 @@ class SpeechManager(Extension):
             if not lang:
                 return voice
             dialect = family.get(speechserver.VoiceFamily.DIALECT, "")
-            voice_set = f"{lang}-{dialect}".lower() if dialect else lang.lower()
-            voice_set_names = self.get_voice_set_names()
-            if voice_set not in voice_set_names:
-                voice_set = lang.lower()
-            if voice_set not in voice_set_names:
+            voice_set = self.get_voice_set_for_language(lang, dialect, self.get_voice_set_names())
+            if not voice_set:
                 return voice
 
         voice.pop(ACSS.VOICE_TYPE, None)

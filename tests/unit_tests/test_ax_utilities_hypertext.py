@@ -433,64 +433,6 @@ class TestAXUtilitiesHypertext:
         assert result == expected_result
 
     @pytest.mark.parametrize(
-        "start_offset, end_offset, link_ranges, expected_count",
-        [
-            pytest.param(0, 10, [], 0, id="no_links"),
-            pytest.param(0, 10, [(5, 8)], 1, id="link_within_range"),
-            pytest.param(0, 10, [(12, 15)], 0, id="link_outside_range"),
-            pytest.param(0, 10, [(0, 5), (8, 10)], 2, id="multiple_links_in_range"),
-            pytest.param(5, 15, [(0, 6), (10, 20)], 2, id="links_partially_overlapping"),
-            pytest.param(10, 15, [(10, 12)], 1, id="link_start_matches_range_start"),
-        ],
-    )
-    def test_get_all_links_in_range(  # pylint: disable=too-many-arguments, too-many-positional-arguments
-        self,
-        start_offset: int,
-        end_offset: int,
-        link_ranges: list[tuple[int, int]],
-        expected_count: int,
-        test_context: OrcaTestContext,
-    ) -> None:
-        """Test AXUtilitiesHypertext.get_all_links_in_range."""
-
-        mock_accessible = test_context.Mock(spec=Atspi.Accessible)
-        self._setup_dependencies(test_context)
-        from orca.ax_utilities_hypertext import AXUtilitiesHypertext
-
-        mock_links = [test_context.Mock(spec=Atspi.Hyperlink) for _ in link_ranges]
-
-        def get_offset(link: MagicMock, is_start: bool = True) -> int:
-            for i, mock_link in enumerate(mock_links):
-                if link == mock_link:
-                    return link_ranges[i][0 if is_start else 1]
-            return -1
-
-        test_context.patch(
-            "orca.ax_hypertext.AXHypertext.get_link_count",
-            return_value=len(mock_links),
-        )
-
-        def mock_get_link_at_index(_obj: MagicMock, index: int) -> MagicMock | None:
-            return mock_links[index] if index < len(mock_links) else None
-
-        test_context.patch(
-            "orca.ax_hypertext.AXHypertext.get_link_at_index",
-            side_effect=mock_get_link_at_index,
-        )
-        test_context.patch(
-            "orca.ax_hypertext.AXHypertext.get_link_start_offset",
-            side_effect=lambda link: get_offset(link, True),
-        )
-        test_context.patch(
-            "orca.ax_hypertext.AXHypertext.get_link_end_offset",
-            side_effect=lambda link: get_offset(link, False),
-        )
-        result = AXUtilitiesHypertext.get_all_links_in_range(
-            mock_accessible, start_offset, end_offset
-        )
-        assert len(result) == expected_count
-
-    @pytest.mark.parametrize(
         "uri, remove_extension, expected_result",
         [
             pytest.param(
