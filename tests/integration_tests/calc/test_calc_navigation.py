@@ -422,6 +422,26 @@ def test_table_in_dialog(calc: NativeAppSession) -> None:
     assert up == (["Number"], "Number")
 
 
+def test_autofilter_search_field(calc: NativeAppSession) -> None:
+    """Tests the search field in the AutoFilter window."""
+
+    _start(calc)
+    helpers.focus_window("harvest.fods")
+    autofilter_modifiers = [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L]
+    keyboard.press_chord(autofilter_modifiers, keyboard.KEYSYM_L)
+    try:
+        helpers.capture(calc, wait_async=True)
+        assert _move(calc, keyboard.KEYSYM_DOWN, keyboard.KEYSYM_ALT_L) == (
+            ["text", "Search items..."],
+            "Search items...  $l",
+        )
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(calc, wait_async=True)
+        keyboard.press_chord(autofilter_modifiers, keyboard.KEYSYM_L)
+        helpers.capture(calc, wait_async=True)
+
+
 def test_pan_in_cell(calc: NativeAppSession) -> None:
     """Pans left and right in a cell without moving to another one."""
 

@@ -102,6 +102,8 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if AXObject.supports_text(obj):
             text = AXText.get_line_at_offset(obj)[0]
             if not text:
+                if placeholder := self._generate_accessible_placeholder_text(obj):
+                    return placeholder
                 result: list[SpeechItem] = [self._render(messages.BLANK)]
                 result.extend(self.voice(string=text, obj=obj))
                 return result
