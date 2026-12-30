@@ -2495,7 +2495,7 @@ class Utilities(script_utilities.Utilities):
                 obj_extents = AXComponent.get_rect(obj)
                 largest_extents = AXComponent.get_rect(sorted_children[-1])
                 intersection = AXUtilities.get_rect_intersection(obj_extents, largest_extents)
-                rv = intersection == obj_extents
+                rv = AXUtilities.is_same_rect(intersection, obj_extents)
 
         rv = bool(rv)
         self._cache.set_for_object(namespace, obj, rv)

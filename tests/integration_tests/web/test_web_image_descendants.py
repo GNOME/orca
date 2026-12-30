@@ -170,3 +170,21 @@ def test_native_selection_within_svg_text(web_image_descendants: BrowserSession)
             "\xc0" * remaining + "\x00" * (11 - remaining),
         )
     assert helpers.say_selection(session) == ["No selected text."]
+
+
+@pytest.mark.native_app
+def test_stacked_icons(web_image_descendants: BrowserSession) -> None:
+    """Tests a small icon on top of a large one."""
+
+    session = web_image_descendants
+    helpers.reset_web_state(session)
+    for _ in range(4):
+        keyboard.tap_key(keyboard.KEYSYM_H)
+        helpers.capture(session)
+    for line in helpers.expected_for_browser(
+        session, ["image", "After icons."], firefox=["After icons."]
+    ):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == [line]
+        assert brailled[-1].full == line
