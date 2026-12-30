@@ -2438,16 +2438,12 @@ class SpeechGenerator(_Base):
             obj, attr_runs, announce_formatting=announce_formatting
         )
 
-        result: list[SpeechItem] = []
-        # Language/dialect of the utterance still being built, or None to start a new one.
-        open_language_and_dialect: tuple[str, str] | None = None
+        strings: list[tuple[list[SpeechItem], str, str, str]] = []
+        annotations: list[SpeechItem] = []
         for (run_start, run_end, attrs), run_annotations in zip(
             attr_runs, annotations_by_run, strict=True
         ):
-            if run_annotations:
-                result.extend(run_annotations)
-                open_language_and_dialect = None
-
+            annotations.extend(run_annotations)
             if can_reuse_text:
                 string = text[run_start - start_offset : run_end - start_offset]
             else:
@@ -2456,26 +2452,28 @@ class SpeechGenerator(_Base):
             if not string:
                 continue
 
-            language = attrs.get("language", "")
-            dialect = ""
-            if "-" in language:
-                language, dialect = language.split("-", 1)
             adjusted = presenter.adjust_for_presentation(obj, string, run_start)
             if not adjusted:
                 continue
 
-            # Nothing announced and same voice: append to the open run rather than start a new
-            # utterance, which speech.speak() would otherwise separate with a stray space.
-            if open_language_and_dialect == (language, dialect) and isinstance(
-                previous_text := result[-2], str
-            ):
-                result[-2] = previous_text + adjusted
-            else:
-                voice = self.voice(string=string, obj=obj, language=language, dialect=dialect)
-                self.adjust_voice_for_presentation(obj, voice)
-                result.extend([adjusted, *voice])
-                open_language_and_dialect = (language, dialect)
+            # Nothing announced and same language: add to the previous string rather than start a
+            # new utterance, which speech.speak() would otherwise separate with a stray space.
+            locale = attrs.get("language", "")
+            if strings and not annotations and strings[-1][-1] == locale:
+                annotations, previous_string, previous_adjusted, _locale = strings.pop()
+                string = previous_string + string
+                adjusted = previous_adjusted + adjusted
+            strings.append((annotations, string, adjusted, locale))
+            annotations = []
 
+        result: list[SpeechItem] = []
+        for string_annotations, string, adjusted, locale in strings:
+            language, _separator, dialect = locale.partition("-")
+            voice = self.voice(string=string, obj=obj, language=language, dialect=dialect)
+            self.adjust_voice_for_presentation(obj, voice)
+            result.extend([*string_annotations, adjusted, *voice])
+
+        result.extend(annotations)
         return result
 
     @log_generator_output

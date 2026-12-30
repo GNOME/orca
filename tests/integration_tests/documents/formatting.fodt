@@ -32,5 +32,6 @@
     <text:p>Mulch the <text:span text:style-name="BoldItalic">squash</text:span> patch well.</text:p>
     <text:p>See the <text:a xlink:type="simple" xlink:href="https://example.com/seeds">seed list</text:a> and the <text:a xlink:type="simple" xlink:href="https://example.com/tools">tool shed</text:a> notes.</text:p>
     <text:p>Order from the <text:a xlink:type="simple" xlink:href="https://example.com/catalog"><text:span text:style-name="Bold">catalog</text:span></text:a> soon.</text:p>
+    <text:p><text:a xlink:type="simple" xlink:href="https://example.com/seeds">SEEDS</text:a> are on sale.</text:p>
   </office:text></office:body>
 </office:document>

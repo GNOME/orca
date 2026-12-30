@@ -170,6 +170,21 @@ def test_read_only_lines_with_formatting_changes(writer: NativeAppSession) -> No
     )
 
 
+def test_voice_for_line_starting_with_uppercase_link(writer: NativeAppSession) -> None:
+    """Tests the voice for a line which starts with an uppercase link."""
+
+    _start(writer)
+    for _ in range(6):
+        _move(writer, keyboard.KEYSYM_DOWN)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture_records(writer, wait_async=True, quiescence=0.25)
+    assert [(record.text, record.voice_type) for record in spoken] == [
+        ("SEEDS link are on sale.", "default")
+    ]
+    full = "SEEDS are on sale. $l"
+    assert brailled[-1] == helpers.BrailleLine(1, full, full, _mask((5, _BOTH), (16, "\x00")))
+
+
 @pytest.mark.parametrize("read_only", [False, True], ids=["editable", "read-only"], indirect=True)
 @pytest.mark.parametrize("mode", ["off", "editable-only", "always"])
 def test_say_all_with_formatting_changes(
@@ -197,8 +212,12 @@ def test_say_all_with_formatting_changes(
             " patch well.",
         ]
         lines = [*_FORMATTED_LINES[:3], squash, *_FORMATTED_LINK_LINES]
-    assert spoken == ["Garden notes.", *(text for line in lines for text in line)]
-    assert brailled[-1].full == "Order from the catalog soon." + ("" if read_only else " $l")
+    assert spoken == [
+        "Garden notes.",
+        *(text for line in lines for text in line),
+        "SEEDS link are on sale.",
+    ]
+    assert brailled[-1].full == "SEEDS are on sale." + ("" if read_only else " $l")
 
 
 def test_characters_with_formatting_changes(writer: NativeAppSession) -> None:

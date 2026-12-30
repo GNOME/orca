@@ -633,6 +633,20 @@ _gtk_text_view_repeated_symbols = _make_native_app_fixture(
         "End.",
     ),
 )
+_gtk_text_view_uppercase = _make_native_app_fixture(
+    gtk3_text_view,
+    name="gtk_text_view_uppercase",
+    required_font=gtk3_text_view.FONT_FAMILY,
+    lines=(
+        "Start.",
+        "WARNING do not open.",
+        "<b>WARNING</b> do not open.",
+        "<b>W</b>atch your step.",
+        "<b>WARNING</b>",
+        "<b>WARN</b>ING",
+        "End.",
+    ),
+)
 _gtk_announcement = _make_native_app_fixture(gtk3_announcement, scope="function")
 _gtk_buttons = _make_native_app_fixture(gtk3_buttons)
 _gtk_combo_box = _make_native_app_fixture(gtk3_combo_box, scope="function")
@@ -1503,6 +1517,7 @@ _web_page_up_down = _make_web_fixture("web_page_up_down.html", caret_browsing=Tr
 _web_image_descendants = _make_web_fixture("web_image_descendants.html", caret_browsing=True)
 _web_image_link = _make_web_fixture("web_image_link.html")
 _web_images = _make_web_fixture("web_images.html")
+_web_uppercase = _make_web_fixture("web_uppercase.html")
 _web_useless_images = _make_web_fixture("web_useless_images.html")
 _web_offscreen_labels = _make_web_fixture("web_offscreen_labels.html")
 _web_option_removal = _make_web_fixture("web_option_removal.html")

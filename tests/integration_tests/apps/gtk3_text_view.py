@@ -71,7 +71,7 @@ def main() -> int:
     text_view.set_size_request(window_width, window_height)
 
     buffer = text_view.get_buffer()
-    buffer.set_text(content)
+    buffer.insert_markup(buffer.get_start_iter(), content, -1)
     buffer.place_cursor(buffer.get_start_iter())
 
     window.add(text_view)
