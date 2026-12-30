@@ -1073,7 +1073,11 @@ class EventUtilities:
                 msg = "EVENT UTILITIES: The source is not the locus of focus or its descendant."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False
-            if not (AXUtilitiesRole.is_list_item(focus) or AXUtilitiesRole.is_tree_item(focus)):
+            if not (
+                AXUtilitiesRole.is_list_item(focus)
+                or AXUtilitiesRole.is_tree_item(focus)
+                or AXUtilities.is_gtk3_toggle_cell(event.source)
+            ):
                 msg = "EVENT UTILITIES: The source descends from non-interactive-item focus."
                 debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
                 return False

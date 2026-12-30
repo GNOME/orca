@@ -458,6 +458,38 @@ def test_pan_in_cell(calc: NativeAppSession) -> None:
     assert _move(calc, keyboard.KEYSYM_RIGHT) == (["12", "B2"], "12 B2")
 
 
+def test_autofilter_values(calc: NativeAppSession) -> None:
+    """Tests the check boxes for the values in the AutoFilter window."""
+
+    _start(calc)
+    helpers.focus_window("harvest.fods")
+    autofilter_modifiers = [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L]
+    keyboard.press_chord(autofilter_modifiers, keyboard.KEYSYM_L)
+    try:
+        helpers.capture(calc, wait_async=True)
+        keyboard.press_chord([keyboard.KEYSYM_ALT_L], keyboard.KEYSYM_DOWN)
+        helpers.capture(calc, wait_async=True)
+        for _ in range(4):
+            helpers.tab_and_swallow_presentation(calc)
+        for key, spoken, line in (
+            (
+                keyboard.KEYSYM_TAB,
+                ["table with 2 rows 1 column", "check box checked", "Beans"],
+                "<x> check box Beans",
+            ),
+            (keyboard.KEYSYM_DOWN, ["check box checked", "Peas"], "<x> check box Peas"),
+            (keyboard.KEYSYM_SPACE, ["not checked"], "< > check box Peas"),
+            (keyboard.KEYSYM_SPACE, ["checked"], "<x> check box Peas"),
+            (keyboard.KEYSYM_UP, ["check box checked", "Beans"], "<x> check box Beans"),
+        ):
+            assert _move(calc, key) == (spoken, line)
+    finally:
+        keyboard.tap_key(keyboard.KEYSYM_ESCAPE)
+        helpers.capture(calc, wait_async=True)
+        keyboard.press_chord(autofilter_modifiers, keyboard.KEYSYM_L)
+        helpers.capture(calc, wait_async=True)
+
+
 @pytest.mark.parametrize(
     "key, value, cell, back",
     [

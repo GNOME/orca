@@ -1093,6 +1093,17 @@ class Generator(Generic[_Item, _Context, _TextItem]):
         checkable = AXUtilities.is_checkable(obj)
         if checkable or AXUtilities.is_gtk3_toggle_cell(obj):
             result.extend(self.generate(obj, role=Atspi.Role.CHECK_BOX, include_context=False))
+            return result
+
+        if self._mode is GeneratorMode.SPEECH and self._is_minimal():
+            return result
+
+        # GTK3 exposes the check box and text as children of the same cell.
+        if AXObject.get_child_count(obj) > 1 and AXObject.get_toolkit_name(obj) == "gtk":
+            for child in AXObject.iter_children(obj, AXUtilities.is_gtk3_toggle_cell):
+                result.extend(
+                    self.generate(child, role=Atspi.Role.CHECK_BOX, include_context=False)
+                )
 
         return result
 

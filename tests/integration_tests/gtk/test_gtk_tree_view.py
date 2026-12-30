@@ -323,6 +323,42 @@ def test_toggle_cell(gtk_tree_view: NativeAppSession) -> None:
 
 
 @pytest.mark.native_app
+@pytest.mark.parametrize("gtk_tree_view", [("--one-column",)], indirect=True)
+def test_check_box_and_text_in_same_column(gtk_tree_view: NativeAppSession) -> None:
+    """Tests a check box and text in the same column."""
+
+    session = gtk_tree_view
+    _reset_to_first_cell(session)
+    keyboard.tap_key(keyboard.KEYSYM_F5)
+    helpers.capture(session)
+    for key, spoken, text in (
+        (
+            keyboard.KEYSYM_DOWN,
+            ["check box checked", "Grace.", "Admiral", "Boston"],
+            "<x> check box Grace Admiral Boston",
+        ),
+        (
+            keyboard.KEYSYM_DOWN,
+            ["check box not checked", "Alan", "Analyst", "Manchester"],
+            "< > check box Alan Analyst Manchester",
+        ),
+        (keyboard.KEYSYM_SPACE, ["checked"], "<x> check box Alan"),
+        (keyboard.KEYSYM_SPACE, ["not checked"], "< > check box Alan"),
+        (
+            keyboard.KEYSYM_KP_ENTER,
+            ["Name check box not checked", "Alan", "column 1 of 3 row 3 of 3"],
+            "< > check box Alan",
+        ),
+    ):
+        keyboard.tap_key(key)
+        line = f" Name column header {text}"
+        assert helpers.capture(session) == (
+            spoken,
+            [helpers.BrailleLine(1, line, text[:32], "\x00" * len(line))],
+        )
+
+
+@pytest.mark.native_app
 def test_named_toggle_cell(gtk_tree_view: NativeAppSession) -> None:
     """Presents a named checkable cell when moving across a table row."""
 

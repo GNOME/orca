@@ -123,6 +123,16 @@ class BrailleGenerator(_Base):
     ) -> tuple[list[braille.Region], braille.Region | None]:
         """Returns the regions for obj and the region with focus."""
 
+        # Keep the text alongside the check box when the check box changes state.
+        if (
+            context.reason == PresentationReason.CHECKED_STATE_CHANGE
+            and context.focus is not None
+            and obj != context.focus
+            and AXUtilities.is_table_cell(context.focus)
+            and AXObject.get_parent(obj) == context.focus
+        ):
+            obj = context.focus
+
         self._context = context
         return self._generate_braille(obj, role=role, include_context=include_context)
 

@@ -89,7 +89,13 @@ def main() -> int:
         store[path][3] = not store[path][3]
 
     done_renderer.connect("toggled", on_done_toggled)
-    tree_view.append_column(Gtk.TreeViewColumn("Done", done_renderer, active=3))
+    if "--one-column" in sys.argv:
+        name_column = tree_view.get_column(0)
+        name_column.pack_start(done_renderer, False)
+        name_column.add_attribute(done_renderer, "active", 3)
+        name_column.reorder(done_renderer, 0)
+    else:
+        tree_view.append_column(Gtk.TreeViewColumn("Done", done_renderer, active=3))
 
     def show_menu(view: Gtk.TreeView) -> bool:
         menu = Gtk.Menu()
@@ -142,7 +148,8 @@ def main() -> int:
 
         if event.keyval != Gdk.KEY_F5:
             return False
-        tree_view.get_accessible().ref_at(1, 3).set_name("Reviewed")
+        column = 0 if "--one-column" in sys.argv else 3
+        tree_view.get_accessible().ref_at(1, column).set_name("Reviewed")
         return True
 
     window.connect("key-press-event", on_key_press)
