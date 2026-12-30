@@ -1300,7 +1300,7 @@ class AXUtilitiesText:
         )
         if is_gtk3_terminal:
             all_text = AXText.get_all_text(obj)
-            if any(ord(ch) > 127 for ch in all_text):
+            if not all_text.isascii():
                 total_chars = len(all_text)
                 byte_to_char, char_to_byte = AXUtilitiesText._build_text_maps(all_text)
                 if 0 <= start_offset <= total_chars:
