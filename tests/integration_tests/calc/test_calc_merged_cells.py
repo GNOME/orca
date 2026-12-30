@@ -215,7 +215,8 @@ def test_full_row_with_a_merged_cell(calc: NativeAppSession) -> None:
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     helpers.capture(calc, wait_async=True)
     keyboard.tap_key(keyboard.KEYSYM_UP)
-    spoken, lines = helpers.capture(calc, wait_async=True)
+    calc.reader.wait_for_speech("Plot", consume=False)
+    spoken, lines = helpers.capture(calc)
     assert (" ".join(spoken), lines[-1].full) == (
         "Plot A1 Spring B1 Total D1 blank E1",
         "Plot A1 Spring B1 Total D1  E1",
