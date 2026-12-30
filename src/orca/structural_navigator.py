@@ -1290,7 +1290,7 @@ class StructuralNavigator(Extension):
             self._get_all_entries(script),
             guilabels.SN_TITLE_ENTRY,
             [guilabels.SN_HEADER_LABEL, guilabels.SN_HEADER_VALUE],
-            lambda obj: [self._get_item_string(script, obj), AXText.get_all_text(obj)],
+            lambda obj: [self._get_item_string(script, obj), AXUtilities.expand_eocs(obj)],
             notify_user=notify_user,
         )
 
@@ -1341,16 +1341,30 @@ class StructuralNavigator(Extension):
     def list_form_fields(self, script: default.Script, *, notify_user: bool = True) -> None:
         """Displays a list of form fields."""
 
+        def get_row_data(obj: Atspi.Accessible) -> list[str]:
+            role = AXObject.get_role(obj)
+            if AXUtilities.is_combo_box(obj, role):
+                value = AXUtilities.get_combo_box_value(obj)
+            elif (
+                AXUtilities.is_button(obj, role)
+                or AXUtilities.is_check_box(obj, role)
+                or AXUtilities.is_radio_button(obj, role)
+            ):
+                value = ""
+            else:
+                value = AXUtilities.expand_eocs(obj)
+            return [
+                self._get_item_string(script, obj),
+                AXUtilities.get_localized_role_name(obj, role),
+                value,
+            ]
+
         self._present_object_list(
             script,
             self._get_all_form_fields(script),
             guilabels.SN_TITLE_FORM_FIELD,
             [guilabels.SN_HEADER_LABEL, guilabels.SN_HEADER_ROLE, guilabels.SN_HEADER_VALUE],
-            lambda obj: [
-                self._get_item_string(script, obj),
-                AXUtilities.get_localized_role_name(obj),
-                AXText.get_all_text(obj),
-            ],
+            get_row_data,
             notify_user=notify_user,
         )
 

@@ -1628,6 +1628,29 @@ class AXUtilities:
         return result
 
     @staticmethod
+    def get_combo_box_value(obj: Atspi.Accessible) -> str:
+        """Returns the value displayed in the combo box obj."""
+
+        attrs = AXObject.get_dynamic_attributes(obj)
+        if "valuetext" in attrs:
+            return attrs["valuetext"]
+
+        if not AXObject.get_child_count(obj):
+            return AXText.get_all_text(obj)
+
+        children = list(AXObject.iter_children(obj, AXUtilities.is_text_input))
+        if len(children) == 1:
+            return AXText.get_all_text(children[0])
+
+        selected = AXUtilities.selected_children(obj)
+        selected = selected or AXUtilities.selected_children(AXObject.get_child(obj, 0))
+        if len(selected) == 1:
+            return AXObject.get_name(selected[0]) or AXText.get_all_text(selected[0])
+
+        # Qt5 exposes the selected item's text as the name, but lacks Selection support.
+        return AXText.get_all_text(obj) or AXObject.get_name(obj)
+
+    @staticmethod
     def get_displayed_description(obj: Atspi.Accessible) -> str:
         """Returns the displayed description of obj."""
 
