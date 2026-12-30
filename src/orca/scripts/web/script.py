@@ -683,7 +683,7 @@ class Script(default.Script):
             assert event is not None
             tokens = ["WEB: Source", event.source, "is same page fragment. Generating line."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            contents = self.utilities.get_line_contents_at_offset(new_focus, 0)
+            contents = self.utilities.get_line_contents_at_offset(new_focus, caret_offset)
         elif (
             event
             and event.type.startswith("object:children-changed:remove")
@@ -1097,9 +1097,15 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             return True
 
-        if not self.utilities.treat_as_text_object(source) and not AXUtilities.is_editable(
-            source,
-        ):
+        textless = not (
+            self.utilities.treat_as_text_object(source) or AXUtilities.is_editable(source)
+        )
+        is_fragment = (
+            reason != TextEventReason.NAVIGATION_BY_PAGE
+            and not (textless and source == focus)
+            and self.utilities.caret_moved_to_same_page_fragment(event)
+        )
+        if textless and not is_fragment:
             if reason in self._SELECTION_REASONS:
                 text_selection_presenter.get_presenter().present_text_selection_change(self, source)
                 self.update_braille(source)
@@ -1121,10 +1127,14 @@ class Script(default.Script):
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             notify = force = handled = True
 
-        elif self.utilities.caret_moved_to_same_page_fragment(event):
+        elif is_fragment:
             msg = "WEB: Caret moved to fragment."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             notify = force = handled = True
+            if not self.utilities.get_caret_policy().can_contain_reading_position(obj):
+                next_obj, next_offset = self.utilities.get_next_reading_position(obj, offset)
+                if next_obj is not None:
+                    obj, offset = next_obj, next_offset
 
         elif reason == TextEventReason.UNKNOWN and source != focus:
             msg = "WEB: Event ignored: Reason is unknown and source is not the locus of focus"

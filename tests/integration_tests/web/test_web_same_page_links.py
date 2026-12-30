@@ -111,6 +111,61 @@ def test_activate_same_page_link_to_paragraph_with_link(web_long_line: BrowserSe
 
 
 @pytest.mark.native_app
+def test_activate_same_page_link_to_empty_anchor(web_long_line: BrowserSession) -> None:
+    """Tests activating a same-page link whose target is an empty anchor before a heading."""
+
+    session = web_long_line
+    _reset_to_top(session)
+
+    for _ in range(6):
+        _next_link(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Setup steps", "heading 2"]
+    assert brailled == [helpers.BrailleLine(1, "Setup steps h2", "Setup steps h2", "\x00" * 14)]
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["First line of steps."]
+    assert brailled[-1].full == "First line of steps."
+
+
+@pytest.mark.native_app
+def test_activate_same_page_link_to_empty_anchor_in_line(web_long_line: BrowserSession) -> None:
+    """Tests activating a same-page link whose target is an empty anchor in a line of text."""
+
+    session = web_long_line
+    _reset_to_top(session)
+
+    for _ in range(7):
+        _next_link(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Text before. ", "Text after."]
+    assert (brailled[-1].cursor_cell, brailled[-1].visible) == (1, "Text after.")
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["e"]
+    assert (brailled[-1].cursor_cell, brailled[-1].visible) == (2, "Text after.")
+
+
+@pytest.mark.native_app
+def test_activate_same_page_link_to_button(web_long_line: BrowserSession) -> None:
+    """Tests activating a same-page link whose target is a button."""
+
+    session = web_long_line
+    _reset_to_top(session)
+
+    for _ in range(8):
+        _next_link(session)
+    keyboard.tap_key(keyboard.KEYSYM_RETURN)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["Submit", "button"]
+    assert brailled == [helpers.BrailleLine(1, "Submit button", "Submit button", "\x00" * 13)]
+
+
+@pytest.mark.native_app
 def test_where_am_i_on_links(web_long_line: BrowserSession) -> None:
     """Tests Where Am I on links to the same page, another site, and an email address."""
 
