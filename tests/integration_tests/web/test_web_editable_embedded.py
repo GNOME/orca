@@ -127,6 +127,29 @@ def test_line_navigation_to_headings(web_editable_embedded: BrowserSession) -> N
 
 
 @pytest.mark.native_app
+def test_line_navigation_to_inline_elements(web_editable_embedded: BrowserSession) -> None:
+    """Tests line navigation in focus mode to lines which start with an inline element."""
+
+    session = web_editable_embedded
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session, wait_async=True)
+    for _i in range(2):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        helpers.capture(session)
+
+    link = (["Pick", "link", " one."], "Pick one. $l", "\xc0" * 4 + "\x00" * 8)
+    code = (["ls", " works."], "ls $l works. $l", "\x00" * 15)
+    for key, (speech, line, mask) in (
+        (keyboard.KEYSYM_DOWN, link),
+        (keyboard.KEYSYM_DOWN, code),
+        (keyboard.KEYSYM_UP, link),
+    ):
+        keyboard.tap_key(key)
+        assert helpers.capture(session) == (speech, [helpers.BrailleLine(1, line, line, mask)])
+
+
+@pytest.mark.native_app
 @helpers.skip_firefox_caret_tab()
 def test_word_navigation_onto_embedded_link(web_editable_embedded: BrowserSession) -> None:
     """Tests word navigation onto an embedded link in a contenteditable."""
@@ -152,7 +175,11 @@ def test_word_navigation_onto_embedded_link(web_editable_embedded: BrowserSessio
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_RIGHT)
     assert helpers.capture(session) == (
         ["the "],
-        [helpers.BrailleLine(1, "the link", "the link", "\xc0" * 8)],
+        [
+            helpers.BrailleLine(
+                4, "See  $l the link below. $l", "the link below. $l", _LINK_LINE_MASK
+            )
+        ],
     )
 
 
@@ -208,11 +235,28 @@ def test_character_navigation_into_embedded_link(web_editable_embedded: BrowserS
         ],
     )
 
-    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
-    assert helpers.capture(session) == (
-        ["h"],
-        [helpers.BrailleLine(1, "the link", "the link", "\xc0" * 8)],
-    )
+    for key, char, cell in (
+        (keyboard.KEYSYM_RIGHT, "h", 2),
+        (keyboard.KEYSYM_RIGHT, "e", 3),
+        (keyboard.KEYSYM_LEFT, "h", 2),
+        (keyboard.KEYSYM_RIGHT, "e", 3),
+        (keyboard.KEYSYM_RIGHT, " ", 4),
+        (keyboard.KEYSYM_RIGHT, "l", 5),
+        (keyboard.KEYSYM_RIGHT, "i", 6),
+        (keyboard.KEYSYM_RIGHT, "n", 7),
+        (keyboard.KEYSYM_RIGHT, "k", 8),
+        (keyboard.KEYSYM_RIGHT, "blank", 9),
+        (keyboard.KEYSYM_LEFT, "k", 8),
+    ):
+        keyboard.tap_key(key)
+        assert helpers.capture(session) == (
+            [char],
+            [
+                helpers.BrailleLine(
+                    cell, "See  $l the link below. $l", "the link below. $l", _LINK_LINE_MASK
+                )
+            ],
+        )
 
 
 @pytest.mark.native_app
@@ -295,7 +339,10 @@ def test_character_navigation_right_to_left(web_editable_embedded: BrowserSessio
     helpers.reset_web_state(session)
     helpers.move_to_bottom(session)
 
-    stream = "First line of notes.See the link below.Last line of notes.BlueRed oakRose bush"
+    stream = (
+        "First line of notes.See the link below.Last line of notes."
+        "Pick one.ls works.BlueRed oakRose bush"
+    )
     for char in reversed(stream):
         keyboard.tap_key(keyboard.KEYSYM_LEFT)
         assert helpers.speech(session) == [char]
@@ -369,6 +416,12 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
         ["Red"],
         ["Blue"],
         ["."],
+        ["works"],
+        ["ls"],
+        ["."],
+        ["one"],
+        ["Pick"],
+        ["."],
         ["notes"],
         ["of "],
         ["line "],
@@ -394,6 +447,10 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
             ["oak"],
             ["Red"],
             ["Blue"],
+            ["works."],
+            ["ls"],
+            ["one."],
+            ["Pick"],
             ["notes."],
             ["of "],
             ["line "],

@@ -1162,15 +1162,27 @@ class BrailleGenerator(_Base):
         """Generates braille for the link role."""
 
         result = self._generate_default_prefix(obj)
+        item = self._get_content_item(obj)
         string = ""
-        start = self._get_start_offset(obj, 0) or 0
-        if "\ufffc" in AXText.get_substring(obj, start, AXText.get_character_count(obj)):
-            string = self._get_content_string(obj) or ""
+        if item is not None and "\ufffc" in AXText.get_substring(
+            obj, item.start_offset, AXText.get_character_count(obj)
+        ):
+            string = item.string
         if not string:
             string = self._as_string(
                 self._generate_accessible_label_and_name(obj) or self._generate_text_content(obj),
             )
-        result += [braille.Link(obj, string)]
+        cursor_offset = 0
+        if (
+            item is not None
+            and item.caret_offset is not None
+            and item.start_offset < item.caret_offset <= item.end_offset
+            and self._context.in_focus_mode
+            and self._context.focus == obj
+            and item.string == string
+        ):
+            cursor_offset = item.caret_offset - item.start_offset
+        result += [braille.Link(obj, string, cursor_offset)]
         rolename = self._generate_accessible_role(obj)
         if rolename:
             result += [

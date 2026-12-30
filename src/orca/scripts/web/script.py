@@ -438,14 +438,18 @@ class Script(default.Script):
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 
         focus_mode = document_presenter.get_presenter().in_focus_mode(self.app)
-        if (reposition_cursor or focus_mode) and "\ufffc" not in AXText.get_all_text(obj):
-            if reposition_cursor and presenter.try_reposition_cursor(obj):
-                return
-            if focus_mode:
-                tokens = ["WEB: updating braille in focus mode", obj]
-                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                super().update_braille(obj, offset=offset)
-                return
+        simple_text = (reposition_cursor or focus_mode) and "\ufffc" not in AXText.get_all_text(obj)
+        if simple_text and reposition_cursor and presenter.try_reposition_cursor(obj):
+            return
+
+        is_inline_editable = AXUtilities.is_editable(
+            AXObject.get_parent(obj)
+        ) and AXUtilities.is_inline_element(obj)
+        if simple_text and focus_mode and not is_inline_editable:
+            tokens = ["WEB: updating braille in focus mode", obj]
+            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            super().update_braille(obj, offset=offset)
+            return
 
         document = self.utilities.get_top_level_document_for_object(obj)
         if not document:
@@ -463,7 +467,7 @@ class Script(default.Script):
             handled_reason = "structural navigation command"
         elif table_navigator.get_navigator().last_input_event_was_navigation_command():
             handled_reason = "table navigation command"
-        elif is_content_editable:
+        elif is_content_editable or is_inline_editable:
             handled_reason = "content editable"
         elif AXUtilities.is_plain_text(document):
             handled_reason = "plain text document"

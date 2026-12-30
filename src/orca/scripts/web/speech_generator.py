@@ -970,7 +970,14 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if not self._script.utilities.in_document_content(obj):
             return super().generate_line(obj, start_offset, end_offset, line, context)
 
-        if AXUtilities.is_editable(obj) and "\ufffc" not in line:
+        if (
+            AXUtilities.is_editable(obj)
+            and "\ufffc" not in line
+            and not (
+                AXUtilities.is_editable(AXObject.get_parent(obj))
+                and AXUtilities.is_inline_element(obj)
+            )
+        ):
             return super().generate_line(obj, start_offset, end_offset, line, context)
 
         prior_obj = self._get_prior_object_in_document(obj)
