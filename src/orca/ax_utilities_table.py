@@ -437,13 +437,13 @@ class AXUtilitiesTable:
             return False
 
         if prior_cell is None:
+            last_table = AXTable.get_last_cell_table()
             _last_row, last_column = AXTable.get_last_cell_coordinates()
-        elif AXUtilitiesTable.get_table(prior_cell) != AXUtilitiesTable.get_table(cell):
-            return True
         else:
+            last_table = AXUtilitiesTable.get_table(prior_cell)
             last_column = AXTable.get_cell_coordinates(prior_cell, find_cell=True)[1]
 
-        return column != last_column
+        return column != last_column or last_table != AXUtilitiesTable.get_table(cell)
 
     @staticmethod
     def cell_row_changed(
@@ -457,12 +457,12 @@ class AXUtilitiesTable:
             return False
 
         if prior_cell is None:
+            last_table = AXTable.get_last_cell_table()
             last_row, _last_column = AXTable.get_last_cell_coordinates()
-        elif AXUtilitiesTable.get_table(prior_cell) != AXUtilitiesTable.get_table(cell):
-            return True
         else:
+            last_table = AXUtilitiesTable.get_table(prior_cell)
             last_row = AXTable.get_cell_coordinates(prior_cell, find_cell=True)[0]
-        return row != last_row
+        return row != last_row or last_table != AXUtilitiesTable.get_table(cell)
 
     @staticmethod
     def all_cells_are_selected(table: Atspi.Accessible) -> bool:

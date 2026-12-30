@@ -306,6 +306,7 @@ class AXTable:
 
     _last_cell_row: int = -1
     _last_cell_column: int = -1
+    _last_cell_table: Atspi.Accessible | None = None
 
     @staticmethod
     def get_last_cell_coordinates() -> tuple[int, int]:
@@ -317,14 +318,21 @@ class AXTable:
         return row, column
 
     @staticmethod
+    def get_last_cell_table() -> Atspi.Accessible | None:
+        """Returns the table containing the last known cell."""
+
+        return AXTable._last_cell_table
+
+    @staticmethod
     def save_last_cell_coordinates(obj: Atspi.Accessible) -> None:
-        """Saves the cell coordinates for obj for future reference."""
+        """Saves the cell coordinates and table for obj for future reference."""
 
         row, column = AXTable.get_cell_coordinates(obj, find_cell=True)
         tokens = ["AXTable: Setting last cell coordinates to row=", row, ", column=", column]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         AXTable._last_cell_row = row
         AXTable._last_cell_column = column
+        AXTable._last_cell_table = None if row == -1 else AXTable.get_table(obj)
 
     @staticmethod
     def get_caption(table: Atspi.Accessible) -> Atspi.Accessible | None:

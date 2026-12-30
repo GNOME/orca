@@ -66,13 +66,22 @@ def test_table_header_labels_on_tab(web_table_label_inference: BrowserSession) -
 
     forward = (
         (
-            ["leaving table.", "table with 3 rows 2 columns", "entry", "Editable", "selected"],
+            [
+                "leaving table.",
+                "table with 3 rows 2 columns",
+                "row 3",
+                "column 2",
+                "entry",
+                "Editable",
+                "selected",
+            ],
             _EDITABLE,
         ),
         (
             [
                 "leaving table.",
                 "table with 3 rows 1 column",
+                "row 3",
                 "column 1",
                 "entry",
                 "Early",
@@ -80,7 +89,18 @@ def test_table_header_labels_on_tab(web_table_label_inference: BrowserSession) -
             ],
             _EARLY,
         ),
-        (["leaving table.", "table with 4 rows 1 column", "entry", "Late", "selected"], _LATE),
+        (
+            [
+                "leaving table.",
+                "table with 4 rows 1 column",
+                "row 3",
+                "column 1",
+                "entry",
+                "Late",
+                "selected",
+            ],
+            _LATE,
+        ),
     )
     for expected_speech, expected_braille in forward:
         keyboard.tap_key(keyboard.KEYSYM_TAB)
@@ -89,11 +109,23 @@ def test_table_header_labels_on_tab(web_table_label_inference: BrowserSession) -
         assert brailled[-1] == expected_braille
 
     backward = (
-        (["leaving table.", "table with 3 rows 1 column", "entry", "Early", "selected"], _EARLY),
+        (
+            [
+                "leaving table.",
+                "table with 3 rows 1 column",
+                "row 3",
+                "column 1",
+                "entry",
+                "Early",
+                "selected",
+            ],
+            _EARLY,
+        ),
         (
             [
                 "leaving table.",
                 "table with 3 rows 2 columns",
+                "row 3",
                 "column 2",
                 "entry",
                 "Editable",
@@ -105,6 +137,8 @@ def test_table_header_labels_on_tab(web_table_label_inference: BrowserSession) -
             [
                 "leaving table.",
                 "table with 3 rows 2 columns",
+                "row 3",
+                "column 2",
                 "Account",
                 "entry",
                 "Current",

@@ -53,8 +53,8 @@ def test_tab_into_grid_row(
     spoken, brailled = helpers.capture(session)
     table = "Selected row" if selected else "Unselected row"
     cell = "Task column header Read report"
-    content = "Read report Complete" if selected and read_row else cell
-    assert spoken == ["leaving table.", table, "table with 2 rows 2 columns", content]
+    content = ["Read report Complete"] if selected and read_row else [cell, "row 2 column 1"]
+    assert spoken == ["leaving table.", table, "table with 2 rows 2 columns", *content]
     assert brailled[-1] == helpers.BrailleLine(
         1, f" {cell}", "Read report", "\x00" * (len(cell) + 1)
     )
