@@ -87,11 +87,8 @@ class ACSS(VoiceProperties):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, ACSS):
             return False
-        if self.get(ACSS.FAMILY) != other.get(ACSS.FAMILY):
-            return False
-        if self.get(ACSS.RATE) != other.get(ACSS.RATE):
-            return False
-        return self.get(ACSS.AVERAGE_PITCH) == other.get(ACSS.AVERAGE_PITCH)
+        keys = (ACSS.FAMILY, ACSS.RATE, ACSS.AVERAGE_PITCH, ACSS.PITCH_RANGE, ACSS.GAIN)
+        return all(self.get(key) == other.get(key) for key in keys)
 
     def __ne__(self, other: object) -> bool:
         return not self.__eq__(other)
