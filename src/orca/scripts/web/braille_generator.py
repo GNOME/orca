@@ -390,7 +390,10 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
             item_context = replace(
                 original_context,
                 content_item=ContentItem(
-                    start_offset=start, end_offset=end, string=string, caret_offset=offset
+                    start_offset=start,
+                    end_offset=end,
+                    string=string,
+                    caret_offset=offset if i == index and acc == obj else None,
                 ),
                 content_position=ContentPosition(index=i, total=len(contents)),
                 content_subject=acc,

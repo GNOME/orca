@@ -1573,9 +1573,14 @@ class Text(_AccessibleTextRegion):
         string = ""
         self._caret_offset = 0
         self._line_offset = 0
+        expand_on_cursor = True
         if self._accessible:
             if caret_offset is not None:
                 self._caret_offset = caret_offset
+            elif start_offset is not None:
+                # Use the start to find the line without expanding the word there.
+                self._caret_offset = start_offset
+                expand_on_cursor = False
             else:
                 self._caret_offset = AXText.get_caret_offset(self._accessible)
             if start_offset is not None:
@@ -1619,7 +1624,7 @@ class Text(_AccessibleTextRegion):
 
         string = self._label + string
         cursor_offset += len(self._label)
-        super().__init__(string, cursor_offset, expand_on_cursor=True)
+        super().__init__(string, cursor_offset, expand_on_cursor=expand_on_cursor)
 
         if not self._contracted:
             self._string = self._raw_line + self._eol

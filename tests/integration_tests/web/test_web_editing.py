@@ -235,6 +235,40 @@ def test_key_echo_insertion_in_contenteditable(web_editing: BrowserSession) -> N
     assert helpers.speech(session) == ["y"]
 
 
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "contracted,chromium,firefox",
+    [
+        (False, "I said  $l cheez $l there. $l", "I said  $l cheez $l spelling there. $l"),
+        (True, ",i sd  $l *eez $l there. $l", ",i sd  $l *eez $l spell+ there. $l"),
+    ],
+    ids=["uncontracted", "contracted"],
+)
+def test_left_after_misspelled_word(
+    web_editing: BrowserSession, contracted: bool, chromium: str, firefox: str
+) -> None:
+    """Tests Left at the end of a line with a misspelled word."""
+
+    session = web_editing
+    helpers.reset_web_state(session)
+    if contracted:
+        session.orca.set("BraillePresenter", "ContractedBrailleIsEnabled", True)
+        session.orca.set("BraillePresenter", "ContractionTable", "en-us-g2")
+        session.orca.set("BraillePresenter", "ComputerBrailleAtCursorIsEnabled", True)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    helpers.capture(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["."]
+    line = brailled[-1]
+    assert line.full == helpers.expected_for_browser(session, chromium, firefox=firefox)
+    assert line.cursor_cell > 0 and line.visible[line.cursor_cell - 1] == "."
+
+
 def _park_before_blank_middle_line(session: BrowserSession) -> None:
     """Types two non-empty lines around a blank one and parks the caret before the blank line."""
 
