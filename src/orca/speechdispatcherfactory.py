@@ -30,6 +30,7 @@ import gc
 import queue
 import threading
 import time
+import types
 from typing import TYPE_CHECKING
 
 from gi.repository import GLib
@@ -170,6 +171,12 @@ class SpeechServer(speechserver.SpeechServer):
         self._current_voice_properties = {}
         self._set_punctuation(self._current_punctuation_level)
         client.set_data_mode(speechd.DataMode.SSML)
+        use_icon = self._current_capitalization_style == CapitalizationStyle.ICON.value
+        try:
+            client.set_cap_let_recogn("icon" if use_icon else "none")
+        except speechd.SSIPCommandError as error:
+            tokens = ["SPEECH DISPATCHER: set_cap_let_recogn failed:", error]
+            debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
 
     def update_capitalization_style(self, style: str) -> None:
         """Updates the capitalization style used by the speech server."""
@@ -191,8 +198,6 @@ class SpeechServer(speechserver.SpeechServer):
             msg = "SPEECH DISPATCHER: Connection lost. Trying to reconnect."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             self.reset()
-            if self._client is not None:
-                self._client.set_cap_let_recogn(sd_style)
         except Exception as error:
             tokens = ["SPEECH DISPATCHER: set_cap_let_recogn failed:", error]
             debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
@@ -217,12 +222,17 @@ class SpeechServer(speechserver.SpeechServer):
         except speechd.SSIPCommunicationError:
             msg = "SPEECH DISPATCHER: Connection lost. Trying to reconnect."
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            self.reset()
-            if self._client is None:
-                return None
             try:
-                return command(*args, **kwargs)
-            except (AttributeError, speechd.SSIPCommandError) as error:
+                self.reset()
+                if self._client is None or not isinstance(command, types.MethodType):
+                    return None
+                # The bound method still refers to the closed connection.
+                return command.__func__(self._client, *args, **kwargs)
+            except (
+                AttributeError,
+                speechd.SSIPCommandError,
+                speechd.SSIPCommunicationError,
+            ) as error:
                 tokens = ["SPEECH DISPATCHER: Failed to reconnect:", error]
                 debug.print_tokens(debug.LEVEL_WARNING, tokens, timestamp=True)
                 return None
@@ -260,7 +270,7 @@ class SpeechServer(speechserver.SpeechServer):
         lang, dialect = self._get_language_and_dialect(acss_family)
         if lang:
             self._send_command(self._client.set_language, lang)
-            if dialect:
+            if dialect and self._client is not None:
                 # Try to set precise dialect
                 self._send_command(self._client.set_language, lang + "-" + dialect)
 
@@ -514,12 +524,13 @@ class SpeechServer(speechserver.SpeechServer):
                 return
             tokens = ["SPEECH DISPATCHER: Speaking '", character, "' as char"]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+            spell = cap_style == CapitalizationStyle.SPELL
+            if spell and self._client is not None:
+                self._send_command(self._client.set_cap_let_recogn, "spell")
             if self._client is not None:
-                if cap_style == CapitalizationStyle.SPELL:
-                    self._send_command(self._client.set_cap_let_recogn, "spell")
                 self._send_command(self._client.char, character)
-                if cap_style == CapitalizationStyle.SPELL:
-                    self._send_command(self._client.set_cap_let_recogn, "none")
+            if spell and self._client is not None:
+                self._send_command(self._client.set_cap_let_recogn, "none")
             return
 
         self.speak(name, acss)
@@ -843,7 +854,7 @@ class SpeechServer(speechserver.SpeechServer):
 
         if dialect:
             language = f"{language}-{dialect}" if language else dialect
-        if language:
+        if language and self._client is not None:
             try:
                 self._send_command(self._client.set_language, language)
             except speechd.SSIPCommandError as error:

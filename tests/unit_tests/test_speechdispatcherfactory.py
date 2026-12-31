@@ -61,6 +61,7 @@ def _dispatcher(test_context: OrcaTestContext, monkeypatch: pytest.MonkeyPatch) 
     server._voice_families_cache = {}
     server._default_voice_name = "Test default voice"
     server._applied_punctuation_level = None
+    server._current_capitalization_style = "none"
     server._punctuation_mode_map = {
         style: getattr(speechd.PunctuationMode, style.name, speechd.PunctuationMode.SOME)
         for style in PunctuationStyle
@@ -258,3 +259,105 @@ def test_new_connection_reapplies_configured_punctuation(
     monkeypatch.setattr(speechd, "SSIPClient", Mock(return_value=server._client))
     server._init()
     assert requests == [server._punctuation_mode_map[PunctuationStyle.MOST]]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("fail_again", [False, True])
+def test_retry_after_disconnect(
+    dispatcher: _Dispatcher, monkeypatch: pytest.MonkeyPatch, fail_again: bool
+) -> None:
+    """Retry the interrupted utterance once on the new connection."""
+
+    import speechd
+
+    attempts = []
+
+    class Client(Mock):
+        """A speech connection that can disconnect while spelling."""
+
+        def char(self, text: str) -> None:
+            """Record which connection received the character."""
+
+            attempts.append((self, text))
+            if self is original or fail_again:
+                raise speechd.SSIPCommunicationError("Disconnected")
+
+    server, _requests, _queued = dispatcher
+    server._client = original = Client()
+    replacement = Client()
+    monkeypatch.setattr(speechd, "SSIPClient", Mock(return_value=replacement))
+    server.speak("x")
+    assert attempts == [(original, "x"), (replacement, "x")]
+
+
+@pytest.mark.unit
+def test_speak_when_reconnecting_fails(
+    dispatcher: _Dispatcher, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Speaking does not raise an exception when reconnecting fails."""
+
+    import speechd
+
+    from orca.acss import ACSS
+    from orca.speechserver import CapitalizationStyle
+
+    server, _requests, _queued = dispatcher
+    error = speechd.SSIPCommunicationError("Disconnected")
+    monkeypatch.setattr(speechd, "SSIPClient", Mock(side_effect=error))
+
+    server._client = Mock()
+    server._client.set_language.side_effect = error
+    server.speak("hello", ACSS({ACSS.FAMILY: {"name": "", "lang": "en", "dialect": "US"}}))
+    assert server._client is None
+
+    server._client = Mock()
+    server._client.set_cap_let_recogn.side_effect = error
+    server.speak_character("A", cap_style=CapitalizationStyle.SPELL)
+    assert server._client is None
+
+
+@pytest.mark.unit
+def test_capitalization_style_after_reconnecting(
+    dispatcher: _Dispatcher, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The capitalization style is set once on a new connection."""
+
+    import speechd
+
+    server, _requests, _queued = dispatcher
+    server._client = Mock()
+    server._client.set_cap_let_recogn.side_effect = speechd.SSIPCommunicationError("Disconnected")
+    replacement = Mock()
+    monkeypatch.setattr(speechd, "SSIPClient", Mock(return_value=replacement))
+    server.update_capitalization_style("icon")
+    replacement.set_cap_let_recogn.assert_called_once_with("icon")
+
+
+@pytest.mark.unit
+def test_speech_resumes_when_capitalization_style_is_rejected(
+    dispatcher: _Dispatcher, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The interrupted text is spoken even if the new connection rejects the style."""
+
+    import speechd
+
+    class Client(Mock):
+        """A connection which records the text it speaks."""
+
+        def char(self, text: str) -> None:
+            """Speaks text, or fails if this is the original connection."""
+
+            if self is original:
+                raise speechd.SSIPCommunicationError("Disconnected")
+            spoken.append(text)
+
+    spoken: list[str] = []
+    server, _requests, _queued = dispatcher
+    server.update_capitalization_style("icon")
+    server._client = original = Client()
+    replacement = Client()
+    replacement.set_cap_let_recogn.side_effect = speechd.SSIPCommandError(400, "Rejected", "SET")
+    monkeypatch.setattr(speechd, "SSIPClient", Mock(return_value=replacement))
+    server.speak("x")
+    replacement.set_cap_let_recogn.assert_called_once_with("icon")
+    assert spoken == ["x"]
