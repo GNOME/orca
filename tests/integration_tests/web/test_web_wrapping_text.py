@@ -267,3 +267,24 @@ def test_fill_in_the_blank_line_assembly(web_wrapping_text: BrowserSession) -> N
         ["Pick ", "choice", "entry", " now."],
         [helpers.BrailleLine(1, "Pick choice  $l now.", "Pick choice  $l now.", "\x00" * 20)],
     )
+
+
+@pytest.mark.native_app
+def test_first_line_after_reloading(web_wrapping_text: BrowserSession) -> None:
+    """Tests the first line after reloading the page when Say All on page load is off."""
+
+    session = web_wrapping_text
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
+    session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+    title = ["Orca Web Wrapping Text ready", "document web"]
+    assert spoken == [*title, "Site ", "home", "link", " banner."]
+    assert brailled[-1].full == "Site home banner."
+
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["leaving banner.", "main content", "Wrapping text", "heading 1"]
+    assert brailled[-1].full == "Wrapping text h1"

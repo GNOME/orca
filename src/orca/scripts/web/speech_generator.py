@@ -121,6 +121,17 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if self._get_content_position(obj).index > 0:
             return []
 
+        prior_obj = self._get_prior_obj()
+        if prior_obj is None or prior_obj == obj:
+            return []
+
+        utilities = self._script.utilities
+        document = utilities.get_document_for_object(obj)
+        if document is not None and document != utilities.get_document_for_object(prior_obj):
+            top_level = utilities.get_top_level_document_for_object(obj)
+            if top_level != utilities.get_top_level_document_for_object(prior_obj):
+                return []
+
         return super()._generate_old_ancestors(obj)
 
     @log_generator_output

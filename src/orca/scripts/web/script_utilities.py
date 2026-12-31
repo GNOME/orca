@@ -1644,6 +1644,8 @@ class Utilities(script_utilities.Utilities):
             if child:
                 obj = child
                 offset = 0
+        elif self.is_document(obj):
+            obj, offset = AXUtilities.find_first_reading_position(obj, offset, self._caret_policy)
 
         if use_cache:
             cached = self._cache.get_content(self._cache.LINE_CONTENTS)

@@ -87,6 +87,25 @@ def test_caret_navigation_top_to_bottom_layout_off(web_landmarks: BrowserSession
         assert helpers.speech(session) == expected
 
 
+@pytest.mark.native_app
+def test_reload_page_from_landmark(web_landmarks: BrowserSession) -> None:
+    """Tests reloading the page from inside a landmark."""
+
+    session = web_landmarks
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
+    session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
+    keyboard.tap_key(keyboard.KEYSYM_H)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["h", "leaving banner.", "main content", "Main content", "heading 1"]
+    assert brailled[-1].full == "Main content h1"
+
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+    assert spoken == ["Orca Web Landmarks ready", "document web", "Site banner text."]
+    assert brailled[-1].full == "Site banner text."
+
+
 _BOTTOM_TO_TOP = (
     ["leaving information.", "Status updates", "region", "Status text."],
     ["leaving region.", "Related links", "region", "Region text."],
