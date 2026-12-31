@@ -274,17 +274,22 @@ class TableNavigator(Extension):
             return None
 
         row, col = AXTable.get_cell_coordinates(current, prefer_attribute=False)
-        if descending:
-            row += AXTable.get_cell_spans(current, prefer_attribute=False)[0]
-            stop, step = AXTable.get_row_count(table, prefer_attribute=False), 1
-        else:
-            row -= 1
-            stop, step = -1, -1
+        if row < 0 or col < 0:
+            return None
 
-        while row != stop:
-            if (cell := AXTable.get_cell_at(table, row, col)) is not None:
+        if descending:
+            row_span, _ = AXTable.get_cell_spans(current, prefer_attribute=False)
+            if row_span < 1:
+                return None
+
+            row_count = AXTable.get_row_count(table, prefer_attribute=False)
+            rows = range(row + row_span, row_count)
+        else:
+            rows = range(row - 1, -1, -1)
+
+        for candidate in rows:
+            if (cell := AXTable.get_cell_at(table, candidate, col)) is not None:
                 return cell
-            row += step
 
         return None
 

@@ -133,3 +133,39 @@ class TestTableNavigator:
         navigator._previous_reported_row = 2
         navigator._previous_reported_col = 3
         assert navigator._get_cell_coordinates(cell) == ((2, 3) if same_cell else (1, 2))
+
+    @pytest.mark.parametrize(
+        "coordinates, row_span, row_count, descending",
+        [
+            ((0, 0), 1, -1, True),
+            ((1, 0), 3, 3, True),
+            ((1, 0), 0, 3, True),
+            ((1, 0), -1, 3, True),
+            ((-1, 0), 1, 3, False),
+            ((1, -1), 1, 3, False),
+        ],
+    )
+    def test_invalid_vertical_search(
+        self,
+        test_context: OrcaTestContext,
+        coordinates: tuple[int, int],
+        row_span: int,
+        row_count: int,
+        descending: bool,
+    ) -> None:
+        """Stop searching for a cell when the table reports invalid bounds."""
+
+        from orca import table_navigator
+        from orca.ax_table import AXTable
+        from orca.ax_utilities import AXUtilities
+
+        test_context.patch_object(AXUtilities, "get_table", return_value=test_context.Mock())
+        test_context.patch_object(AXTable, "get_cell_coordinates", return_value=coordinates)
+        test_context.patch_object(AXTable, "get_cell_spans", return_value=(row_span, 1))
+        test_context.patch_object(AXTable, "get_row_count", return_value=row_count)
+        test_context.patch_object(
+            AXTable, "get_cell_at", side_effect=AssertionError("Invalid lookup")
+        )
+        navigator = table_navigator.get_navigator()
+        cell = test_context.Mock()
+        assert navigator._vertical_cell_skipping_holes(cell, descending=descending) is None
