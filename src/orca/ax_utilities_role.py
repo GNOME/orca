@@ -73,6 +73,7 @@ class AXUtilitiesRole:
         Atspi.Role.DOCUMENT_TEXT,
         Atspi.Role.DOCUMENT_WEB,
     )
+    _HEADING_AND_CAPTION_ROLES = (Atspi.Role.HEADING, Atspi.Role.CAPTION)
     # Note: We are deliberately leaving out sections because those are often DIVs
     # which are generic and often not large. The primary consumer of this function
     # is structural navigation which uses it for the jump-to-edge functionality.
@@ -1655,6 +1656,14 @@ class AXUtilitiesRole:
         if role is None:
             role = AXObject.get_role(obj)
         return role == Atspi.Role.HEADING
+
+    @staticmethod
+    def is_heading_or_caption(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:
+        """Returns True if obj has the heading or caption role"""
+
+        if role is None:
+            role = AXObject.get_role(obj)
+        return role in AXUtilitiesRole._HEADING_AND_CAPTION_ROLES
 
     @staticmethod
     def is_html_container(obj: Atspi.Accessible, role: Atspi.Role | None = None) -> bool:

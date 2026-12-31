@@ -91,6 +91,54 @@ def test_structural_navigation_by_table(web_tables: BrowserSession, speak_positi
 
 
 @pytest.mark.native_app
+def test_table_with_multi_line_caption(web_tables: BrowserSession) -> None:
+    """Tests structural and line navigation in a table with a multi-line caption."""
+
+    session = web_tables
+    helpers.move_to_top(session)
+
+    _enter_fourth_table(session)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == [
+        "t",
+        "leaving table.",
+        "Student scores. By class.",
+        "table with 4 rows 3 columns",
+        "Pupil",
+        "Score",
+        "Grade",
+    ]
+    assert brailled == [helpers.BrailleLine(1, "Pupil", "Pupil", "\x00" * 5)]
+
+    for key, expected, full in (
+        (keyboard.KEYSYM_UP, ["By class.", "caption"], "By class. caption"),
+        (keyboard.KEYSYM_UP, ["Student scores."], "Student scores.\n caption"),
+        (keyboard.KEYSYM_DOWN, ["By class."], "By class. caption"),
+        (keyboard.KEYSYM_DOWN, ["Pupil", "Score", "Grade"], "Pupil Score Grade"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
+
+
+@pytest.mark.native_app
+def test_say_all_from_second_sentence_of_caption(web_tables: BrowserSession) -> None:
+    """Tests Say All from the second sentence of a caption."""
+
+    session = web_tables
+    helpers.move_to_top(session)
+    _enter_fourth_table(session)
+    keyboard.tap_key(keyboard.KEYSYM_UP)
+    helpers.capture(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_ADD)
+    spoken, brailled = helpers.capture(session, quiescence=0.3)
+    assert spoken[:5] == ["By class.", "caption", "Pupil", "Score", "Grade"]
+    assert brailled[0].full == "Student scores.\nBy class. caption"
+
+
+@pytest.mark.native_app
 def test_table_commands_outside_table(web_tables: BrowserSession) -> None:
     """Orca reports that the user is outside a table for navigation and header commands."""
 
@@ -524,7 +572,8 @@ def test_say_all_over_tables(web_tables: BrowserSession) -> None:
         "0.04",
         "leaving table.",
         "table with 4 rows 3 columns",
-        "Student scores",
+        "Student scores.",
+        "By class.",
         "caption",
         "Pupil",
         "Score",

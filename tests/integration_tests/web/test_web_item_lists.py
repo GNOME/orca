@@ -58,6 +58,16 @@ _HEADINGS: _ItemList = (
 )
 _IMAGES: _ItemList = (keyboard.KEYSYM_G, "Images", "Image", [["Red square"]])
 _LANDMARKS: _ItemList = (keyboard.KEYSYM_M, "Landmarks", "Landmark", [["Main", "navigation"]])
+_TABLES: _ItemList = (
+    keyboard.KEYSYM_T,
+    "Tables",
+    "Caption",
+    [
+        ["Prices in euros", "table with 2 rows 2 columns"],
+        ["Find seats on the Map", "table with 2 rows 1 column"],
+        ["", "table with 2 rows 1 column"],
+    ],
+)
 
 _LISTS: list[_ItemList] = [
     (
@@ -122,9 +132,10 @@ _LISTS: list[_ItemList] = [
             ["List with 2 items", "list"],
             ["Notes", "heading"],
             ["Costs", "heading"],
-            ["Prices", "table"],
+            ["Prices in euros", "table"],
             ["Choices", "heading"],
             ["More", "heading"],
+            ["Find seats on the Map", "table"],
             ["", "table"],
         ],
     ),
@@ -132,7 +143,11 @@ _LISTS: list[_ItemList] = [
         keyboard.KEYSYM_K,
         "Links",
         "Link",
-        [["Home", "visited", _PAGE], ["Map", "unvisited", "https://example.com/"]],
+        [
+            ["Home", "visited", _PAGE],
+            ["seats", "unvisited", "https://example.com/seats"],
+            ["Map", "unvisited", "https://example.com/"],
+        ],
     ),
     (keyboard.KEYSYM_I, "List Items", "List Item", [["• Socks"], ["• Shoes"]]),
     (
@@ -141,13 +156,13 @@ _LISTS: list[_ItemList] = [
         "Radio Button",
         [["Bus", "selected"]],
     ),
+    _TABLES,
     (
-        keyboard.KEYSYM_T,
-        "Tables",
-        "Caption",
-        [["Prices", "table with 2 rows 2 columns"], ["", "table with 2 rows 1 column"]],
+        keyboard.KEYSYM_U,
+        "Unvisited Links",
+        "Link",
+        [["seats", "https://example.com/seats"], ["Map", "https://example.com/"]],
     ),
-    (keyboard.KEYSYM_U, "Unvisited Links", "Link", [["Map", "https://example.com/"]]),
     (keyboard.KEYSYM_V, "Visited Links", "Link", [["Home", _PAGE]]),
 ]
 
@@ -250,8 +265,28 @@ def test_list_math(web_item_lists: BrowserSession) -> None:
         (_HEADINGS, 2, ["Packing", "heading 2"], "Packing h2"),
         (_LANDMARKS, 1, ["navigation", "Main", "Home", "visited link"], "Home"),
         (_IMAGES, 1, ["Red square", "image"], "Red square image"),
+        (
+            _TABLES,
+            1,
+            ["table with 2 rows 2 columns", "Prices\nin euros", "caption"],
+            "Prices\nin euros caption",
+        ),
+        (
+            _TABLES,
+            2,
+            [
+                "table with 2 rows 1 column",
+                "Find ",
+                "seats",
+                "link",
+                " on the ",
+                "Map",
+                "link caption",
+            ],
+            "Find seats on the Map caption",
+        ),
     ],
-    ids=["heading", "landmark", "image"],
+    ids=["heading", "landmark", "image", "table", "link in caption"],
 )
 def test_jump_to_item(
     web_item_lists: BrowserSession, items: _ItemList, row: int, expected: list[str], line: str

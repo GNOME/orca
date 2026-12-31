@@ -636,6 +636,8 @@ class SpeechGenerator(_Base):
             )
             if x_role == role and not is_inline_code:
                 return False
+            if x_role == Atspi.Role.CAPTION:
+                return not self._content_continues_in(x)
             if not (
                 AXUtilities.is_heading(x, x_role)
                 or AXUtilities.is_link(x, x_role)
@@ -724,6 +726,10 @@ class SpeechGenerator(_Base):
 
         if self._is_where_am_i():
             return True
+
+        if self._is_say_all() and AXUtilities.is_caption(obj, role):
+            length = AXText.get_character_count(obj)
+            return self._get_end_offset(obj, length) == length
 
         role_subject = (self._context.role_subject if self._context is not None else None) or obj
         if obj == self._get_prior_obj() == role_subject:

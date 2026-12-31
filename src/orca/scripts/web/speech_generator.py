@@ -90,6 +90,7 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
     )
     _ANCESTOR_SKIP_ROLES = (
         Atspi.Role.PARAGRAPH,
+        Atspi.Role.CAPTION,
         Atspi.Role.HEADING,
         Atspi.Role.LABEL,
         Atspi.Role.LINK,
@@ -385,7 +386,11 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
         if AXUtilities.is_link(obj, role) and self._get_content_string(obj):
             return []
 
-        if AXUtilities.has_visible_caption(obj):
+        if AXUtilities.has_visible_caption(obj) and not (
+            (ancestor_of := self._get_ancestor_of())
+            and AXUtilities.is_table_cell_or_header(ancestor_of)
+            and self._context.active_mode == ActivePresentationMode.STRUCTURAL_NAVIGATOR
+        ):
             return []
 
         if AXUtilities.is_figure(obj, role) and self._get_ancestor_of():

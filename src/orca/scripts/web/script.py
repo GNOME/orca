@@ -675,8 +675,8 @@ class Script(default.Script):
             tokens = ["WEB: New focus", new_focus, "was scrolled to. Generating line."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             contents = self.utilities.get_line_contents_at_offset(new_focus, caret_offset)
-        elif AXUtilities.is_heading(new_focus):
-            tokens = ["WEB: New focus", new_focus, "is heading. Generating object."]
+        elif AXUtilities.is_heading_or_caption(new_focus):
+            tokens = ["WEB: New focus", new_focus, "is heading or caption. Generating object."]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             contents = self.utilities.get_object_contents_at_offset(new_focus, 0)
         elif self.utilities.caret_moved_to_same_page_fragment(event, old_focus):

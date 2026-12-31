@@ -1328,19 +1328,16 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
     @log_generator_output
     def _generate_text_content(self, obj: Atspi.Accessible) -> list[str | _TextItem]:
-        cached = Generator._CACHE.get_value(
-            Generator._CACHE.TEXT, ax_cache_manager.get_object_key(obj), ax_cache_manager.MISSING
-        )
+        # Only cache the full text by object. Each substring has its own offsets.
+        if self._get_content_item(obj) is not None:
+            result = Generator._generate_text_substring(self, obj)
+            if result and result[0]:
+                return result
+
+        key = ax_cache_manager.get_object_key(obj)
+        cached = Generator._CACHE.get_value(Generator._CACHE.TEXT, key, ax_cache_manager.MISSING)
         if cached is not ax_cache_manager.MISSING:
             return cached
-
-        result = Generator._generate_text_substring(self, obj)
-        if result and result[0]:
-            if not AXUtilities.is_editable(obj):
-                Generator._CACHE.set_value(
-                    Generator._CACHE.TEXT, ax_cache_manager.get_object_key(obj), result
-                )
-            return result
 
         text = AXText.get_all_text(obj)
         if not text and AXUtilities.is_table_cell_or_header(obj) and AXUtilities.is_editable(obj):
@@ -1348,15 +1345,11 @@ class Generator(Generic[_Item, _Context, _TextItem]):
 
         if text and "\ufffc" not in text:
             if not AXUtilities.is_editable(obj):
-                Generator._CACHE.set_value(
-                    Generator._CACHE.TEXT, ax_cache_manager.get_object_key(obj), [text]
-                )
+                Generator._CACHE.set_value(Generator._CACHE.TEXT, key, [text])
             return [text]
 
         if not AXUtilities.is_editable(obj):
-            Generator._CACHE.set_value(
-                Generator._CACHE.TEXT, ax_cache_manager.get_object_key(obj), []
-            )
+            Generator._CACHE.set_value(Generator._CACHE.TEXT, key, [])
         return []
 
     @log_generator_output
