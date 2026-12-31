@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests.integration_tests import helpers
+from tests.integration_tests import helpers, version_helpers
 from tests.integration_tests.harness import keyboard
 
 if TYPE_CHECKING:
@@ -297,11 +297,7 @@ def test_find_only_speaks_changed_lines(web_headings: BrowserSession) -> None:
         helpers.capture(session, wait_async=True)
 
 
-@pytest.mark.native_app
-def test_reload_page_without_say_all(web_headings: BrowserSession) -> None:
-    """Tests reloading the page when Say All on page load is off."""
-
-    session = web_headings
+def _reload_without_say_all(session: BrowserSession) -> None:
     helpers.reset_web_state(session)
     session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
     session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
@@ -309,12 +305,52 @@ def test_reload_page_without_say_all(web_headings: BrowserSession) -> None:
     keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
     spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
     assert spoken == ["Orca Web Headings ready", "document web", "Doc Title", "heading 1"]
-    assert brailled[-1].full == "Doc Title h1"
+    assert brailled[-1] == helpers.BrailleLine(1, "Doc Title h1", "Doc Title h1", "\x00" * 12)
 
+
+@pytest.mark.native_app
+def test_reload_page_without_say_all(web_headings: BrowserSession) -> None:
+    """Tests line navigation after reloading the page with Say All off."""
+
+    session = web_headings
+    _reload_without_say_all(session)
     keyboard.tap_key(keyboard.KEYSYM_DOWN)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Intro."]
-    assert brailled[-1].full == "Intro."
+    assert brailled[-1] == helpers.BrailleLine(1, "Intro.", "Intro.", "\x00" * 6)
+
+
+@pytest.mark.native_app
+def test_character_navigation_after_reloading(web_headings: BrowserSession) -> None:
+    """Tests character navigation in the first heading after reloading the page."""
+
+    session = web_headings
+    _reload_without_say_all(session)
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["o"]
+    assert brailled[-1] == helpers.BrailleLine(2, "Doc Title h1", "Doc Title h1", "\x00" * 12)
+
+
+@version_helpers.requires_browser_version("chromium", 153)
+@pytest.mark.native_app
+def test_selection_after_reloading(web_headings: BrowserSession) -> None:
+    """Tests selecting and unselecting the first character after reloading the page."""
+
+    session = web_headings
+    _reload_without_say_all(session)
+    session.orca.set("CaretNavigator", "SelectionEnabled", True)
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["D", "selected"]
+    assert brailled[-1] == helpers.BrailleLine(
+        2, "Doc Title h1", "Doc Title h1", "\xc0" + "\x00" * 11
+    )
+
+    keyboard.press_chord([keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_LEFT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["D", "unselected"]
+    assert brailled[-1] == helpers.BrailleLine(1, "Doc Title h1", "Doc Title h1", "\x00" * 12)
 
 
 @pytest.mark.native_app

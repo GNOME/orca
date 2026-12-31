@@ -197,7 +197,7 @@ class AXObject:
             app = Atspi.Accessible.get_application(obj)
             name = Atspi.Accessible.get_toolkit_name(app) or ""
         except GLib.GError as error:
-            tokens = ["AXObject: Exception calling _get_toolkit_name_on", app, ":", error]
+            tokens = ["AXObject: Exception in get_toolkit_name:", error]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             return ""
 

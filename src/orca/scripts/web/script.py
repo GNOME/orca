@@ -921,16 +921,31 @@ class Script(default.Script):
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
             focus_manager.get_manager().set_locus_of_focus(event, obj, notify_script=False)
 
-        self.update_braille(obj)
-        if AXUtilities.get_document_uri_fragment(event.source):
-            msg = "WEB: Not doing SayAll due to page fragment"
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        elif not document_presenter.get_presenter().get_say_all_on_load():
+        fragment = AXUtilities.get_document_uri_fragment(event.source)
+        if not fragment and not document_presenter.get_presenter().get_say_all_on_load():
             msg = "WEB: Not doing SayAll due to sayAllOnLoad being False"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            presentation_manager.get_manager().speak_contents(
-                self.utilities.get_line_contents_at_offset(obj, offset),
-            )
+            manager = presentation_manager.get_manager()
+            if obj == event.source:
+                first, start = self.utilities.get_first_reading_position(obj, offset)
+                with manager.stable_tree_scope_for(first):
+                    contents = self.utilities.get_line_contents_at_offset(first, start)
+                    # Speech needs the previous position. Braille needs the new one for the cursor.
+                    manager.speak_contents(contents)
+                    if first != obj or start != offset:
+                        focus_manager.get_manager().set_reading_position(
+                            self, first, start, root=obj
+                        )
+                    manager.display_contents(contents)
+            else:
+                self.update_braille(obj)
+                manager.speak_contents(self.utilities.get_line_contents_at_offset(obj, offset))
+            return True
+
+        self.update_braille(obj)
+        if fragment:
+            msg = "WEB: Not doing SayAll due to page fragment"
+            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
         elif speech_manager.get_manager().get_speech_is_enabled_and_not_muted():
             msg = "WEB: Doing SayAll"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
