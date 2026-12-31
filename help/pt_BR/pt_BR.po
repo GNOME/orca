@@ -7,20 +7,21 @@
 # Rafael Fontenelle <rafaelff@gnome.org>, 2013.
 # Leônidas Araújo <leorusvellt@hotmail.com>, 2022.
 # Álvaro Burns <>, 2026.
+# Pedro Lucas <pedrolucas644@gmail.com>, 2026
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: orca master\n"
-"POT-Creation-Date: 2026-02-05 15:56+0000\n"
-"PO-Revision-Date: 2026-02-04 19:07-0300\n"
-"Last-Translator: Álvaro Burns <>\n"
+"POT-Creation-Date: 2026-12-10 17:43+0000\n"
+"PO-Revision-Date: 2026-12-19 01:08-0300\n"
+"Last-Translator: Pedro Lucas <pedrolucas644@gmail.com>, 2026\n"
 "Language-Team: Brazilian Portuguese <https://br.gnome.org/traducao/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Gtranslator 49.0\n"
+"X-Generator: Poedit 3.10\n"
 "X-DL-Team: pt_BR\n"
 "X-DL-Module: orca\n"
 "X-DL-Branch: master\n"
@@ -34,7 +35,8 @@ msgstr ""
 "Alexandre Conte <alente.alemao@gmail.com>, 2013\n"
 "José Vilmar Estácio De Souza <vilmar@informal.com.br>, 2013\n"
 "Enrico Nicoletto <liverig@gmail.com>, 2013\n"
-"Leônidas Araújo <leorusvellt@hotmail.com>, 2022"
+"Leônidas Araújo <leorusvellt@hotmail.com>, 2022\n"
+"Pedro Lucas <pedrolucas644@gmail.com>, 2026"
 
 #. (itstool) path: info/title
 #: C/commands_braille.page:6
@@ -224,15 +226,12 @@ msgstr ""
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:30
-#, fuzzy
-#| msgid "Present the previous notification message: (Unbound)"
 msgid "Present previous chat room message: (Unbound)"
-msgstr "Apresenta a mensagem de notificação anterior: (Sem atalho definido)"
+msgstr ""
+"Apresenta a mensagem de sala de bate-papo anterior: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:35
-#, fuzzy
-#| msgid "Present the next notification message: (Unbound)"
 msgid "Present next chat room message: (Unbound)"
 msgstr "Apresentar a próxima mensagem de notificação: (Sem atalho definido)"
 
@@ -245,26 +244,23 @@ msgstr ""
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:45
-#, fuzzy
-#| msgid "Provide chat room specific message histories"
 msgid "Toggle chat room specific message histories: (unbound)"
-msgstr "Fornece históricos de mensagens específicos para as salas de bate-papo"
+msgstr ""
+"Alterna históricos de mensagens específicos para as salas de bate-papo (Sem "
+"atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_chat.page:50
 msgid "Enable/disable announcement of buddy typing status: (Unbound)"
 msgstr ""
-"Habilita/desabilita o anúncio do status de digitação de amigos: (Sem atalho "
-"definido)"
+"Habilita/desabilita o anúncio do estado de digitação de amigos: (Sem "
+"atalho definido)"
 
 # Usando mesma tradução da UI para "Cycle to the next speaking of punctuation level"
 #. (itstool) path: item/p
 #: C/commands_chat.page:53
-#, fuzzy
-#| msgid "Cycle to the next spoken punctuation level: (Unbound)"
 msgid "Toggle room name presentation: (Unbound)"
-msgstr ""
-"Circula para o próximo nível de fala de pontuação: (Sem atalho definido)"
+msgstr "Alterna apresentação do nome da sala (Sem atalho definido)"
 
 #. (itstool) path: info/title
 #: C/commands_controlling_orca.page:5
@@ -307,16 +303,12 @@ msgstr ""
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:29
-#, fuzzy
-#| msgid ""
-#| "To toggle <app>Orca</app> on and off in GNOME, press <keyseq><key>Super</"
-#| "key><key>Alt</key><key>S</key></keyseq>."
 msgid ""
 "Toggle <app>Orca</app> on and off in supported desktop environments: "
 "<keyseq><key>Super</key><key>Alt</key><key>S</key></keyseq>."
 msgstr ""
-"Para alternar o <app>Orca</app> em ligado e desligado no GNOME, pressione as "
-"teclas <keyseq><key>Super</key><key>Alt</key><key>S</key></keyseq>."
+"Alterna <app>Orca</app> em ligado e desligado em ambientes de trabalho  "
+"suportados: <keyseq><key>Super</key><key>Alt</key><key>S</key></keyseq>."
 
 #. (itstool) path: note/p
 #: C/commands_controlling_orca.page:34
@@ -328,11 +320,11 @@ msgid ""
 "for information on how to bind unbound commands."
 msgstr ""
 "Se você estiver usando o <app>Orca</app> em outro ambiente de desktop no "
-"qual não há comando para ativar e desativá-lo, você pode achar útil o "
-"comando para sair do <app>Orca</app>. Este comando não tem atalho de teclado "
-"definido por padrão. Consulte <link xref=\"howto_key_bindings\">Associações "
-"de teclas</link> para obter informações sobre como vincular comandos a um "
-"atalho de teclado."
+"qual não há comando para ativar e desativar o <app>Orca</app>, você pode "
+"achar útil o comando para sair do <app>Orca</app>. Este comando não tem "
+"atalho de teclado definido por padrão. Consulte <link "
+"xref=\"howto_key_bindings\">Associações de teclas</link> para obter "
+"informações sobre como vincular comandos a um atalho de teclado."
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:44
@@ -340,7 +332,7 @@ msgid ""
 "<link xref=\"preferences\">Orca Preferences</link> dialog: <keyseq><key>Orca "
 "Modifier</key><key>Space</key></keyseq>."
 msgstr ""
-"<link xref=\"preferences\">Preferências do Orca</link> Diálogo: "
+"<link xref=\"preferences\">Preferências do Orca</link> diálogo: "
 "<keyseq><key>Tecla Modificadora do Orca</key><key>barra de espaço</key></"
 "keyseq>."
 
@@ -355,19 +347,17 @@ msgstr ""
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:56
-#, fuzzy
-#| msgid ""
-#| "Cell above: <keyseq><key>Alt</key><key>Shift</key><key>Up</key></keyseq>"
 msgid ""
 "Toggle all Orca command keys: <keyseq><key>Alt&gt;</key><key>BackSpace</"
 "key></keyseq>"
 msgstr ""
-"Célula acima: <keyseq><key>Alt</key><key>Shift</key><key>Cima</key></keyseq>"
+"Alterna todas as teclas de comando do Orca: <keyseq><key>Alt&gt;</key><key> "
+"BackSpace</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:62
 msgid "Toggle keyboard layout: (Unbound)"
-msgstr ""
+msgstr "Alterna leiaute do teclado (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:65 C/commands_speech_settings.page:57
@@ -376,10 +366,8 @@ msgstr "Circular para o próximo nível de eco de tecla: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:68
-#, fuzzy
-#| msgid "Decrease the rate: (Unbound)"
 msgid "Quit the screen reader: (Unbound)"
-msgstr "Diminui a velocidade: (Sem atalho definido)"
+msgstr "Sai do leitor de tela: (Sem atalho definido)"
 
 #. (itstool) path: section/p
 #: C/commands_controlling_orca.page:74
@@ -387,25 +375,23 @@ msgid ""
 "The following commands can be used to control and customize Orca's braille "
 "output."
 msgstr ""
+"Os seguintes comandos podem ser usados para personalizar a saída de braille "
+"do Orca."
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:77
-#, fuzzy
-#| msgid "Pan braille display to the left: Line Left"
 msgid "Pan the braille display to the left: (Unbound)"
-msgstr "Varre a linha Braille para a esquerda: Linha à esquerda"
+msgstr "Varre a linha braille para a esquerda (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:80
-#, fuzzy
-#| msgid "Pan braille display to the right: Line Right"
 msgid "Pan the braille display to the right: (Unbound)"
-msgstr "Varre a linha Braille para a direita: Linha à direita"
+msgstr "Varre a linha braille para a direita (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_controlling_orca.page:83
 msgid "Turn contracted braille on and off: (Unbound)"
-msgstr ""
+msgstr "Ativa e desativa braille contraído: (Sem atalho definido)"
 
 #. (itstool) path: section/title
 #: C/commands_controlling_orca.page:88
@@ -478,7 +464,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_debugging.page:26
 msgid "Capture snapshot for debugging: (Unbound)"
-msgstr ""
+msgstr "Captura instantâneo para depuração: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_debugging.page:29
@@ -487,11 +473,8 @@ msgstr "Alterna para o próximo nível de depuração: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_debugging.page:32
-#, fuzzy
-#| msgid "Cycle to the next capitalization style: (Unbound)"
 msgid "Clear the AT-SPI cache for the current application: (Unbound)"
-msgstr ""
-"Circula para o próximo estilo de letras maiúsculas: (Sem atalho definido)"
+msgstr "Limpa o cache AT-SPI para o aplicativo atual: (Sem atalho definido)"
 
 #. (itstool) path: info/title
 #: C/commands_find.page:6
@@ -542,7 +525,7 @@ msgstr "Desktop: <keyseq><key>NUM Delete</key></keyseq>"
 msgid ""
 "Laptop: <keyseq><key>Orca Modifier</key><key>Left Bracket</key></keyseq>"
 msgstr ""
-"Notebook: <keyseq><key>Tecla Modificadora do Orca</key><key>Fecha colchetes</"
+"Notebook: <keyseq><key>Tecla Modificadora do Orca</key><key>Abre colchetes</"
 "key></keyseq>"
 
 #. (itstool) path: item/p
@@ -562,13 +545,14 @@ msgstr ""
 msgid ""
 "Laptop: <keyseq><key>Orca Modifier</key><key>Right Bracket</key></keyseq>"
 msgstr ""
-"Notebook: <keyseq><key>Tecla modificador do Orca</key><key>Abre colchetes</"
+"Notebook: <keyseq><key>Tecla modificador do Orca</key><key>Fecha colchetes</"
 "key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_find.page:55
 msgid "Move flat review to the previous instance of a string:"
-msgstr "Move o cursor da revisão plana para a ocorrência anterior de um texto:"
+msgstr ""
+"Move o cursor da revisão plana para a ocorrência anterior de um texto:"
 
 #. (itstool) path: item/p
 #: C/commands_find.page:58
@@ -586,7 +570,7 @@ msgid ""
 "key> </keyseq>"
 msgstr ""
 "Notebook: <keyseq> <key>Tecla Modificadora do Orca</key><key>Ctrl</"
-"key><key>Abre colchetes</key> </keyseq>"
+"key><key>Fecha colchetes</key> </keyseq>"
 
 #. (itstool) path: info/title
 #: C/commands_flat_review.page:6
@@ -707,7 +691,7 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:58
 msgid "Phonetically spell current line:"
-msgstr "Soletra fonéticamente a linha atual:"
+msgstr "Soletra foneticamente a linha atual:"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:60
@@ -1070,37 +1054,32 @@ msgstr ""
 #: C/commands_flat_review.page:188
 msgid "Copy the contents under flat review to the clipboard: (Unbound)"
 msgstr ""
-"Copie o conteúdo sob revisão plana para a área de transferência: (Sem atalho "
-"definido)"
+"Copie o conteúdo sob revisão plana para a área de transferência: (Sem "
+"atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:193
 msgid "Append the contents under flat review to the clipboard: (Unbound)"
 msgstr ""
-"Anexar o conteúdo em revisão plana à área de transferência: (Sem atalho "
+"Anexa o conteúdo em revisão plana à área de transferência: (Sem atalho "
 "definido)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:197
-#, fuzzy
-#| msgid "Copy the contents under flat review to the clipboard: (Unbound)"
 msgid "Move flat review to the bottom left: (Unbound)"
 msgstr ""
-"Copie o conteúdo sob revisão plana para a área de transferência: (Sem atalho "
-"definido)"
+"Move revisão plana para a parte inferior esquerda: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:198
 msgid "Show flat review contents: (Unbound)"
-msgstr ""
+msgstr "Mostra conteúdo da revisão plana: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_flat_review.page:199
-#, fuzzy
-#| msgid "Copy the contents under flat review to the clipboard: (Unbound)"
 msgid "Toggle restricting flat review to the current object: (Unbound)"
 msgstr ""
-"Copie o conteúdo sob revisão plana para a área de transferência: (Sem atalho "
+"Alterna a restrição da revisão plana para o objeto atual: (Sem atalho "
 "definido)"
 
 #. (itstool) path: info/title
@@ -1151,7 +1130,7 @@ msgstr "Avança configuração da polidez da região ativa: (Sem atalho definido
 #. (itstool) path: item/p
 #: C/commands_live_regions.page:36
 msgid "Set default politeness level to off: (Unbound)"
-msgstr "Desativa o nível de polidez padrão: (Sem atalho definido)"
+msgstr "Define nível de polidez padrão como desativado: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_live_regions.page:39
@@ -1309,7 +1288,8 @@ msgstr ""
 #. (itstool) path: item/p
 #: C/commands_mouse.page:69
 msgid "Enable/disable mouse review mode: (Unbound)"
-msgstr "Habilita/desabilita o modo de revisão do mouse: (Sem atalho definido)"
+msgstr ""
+"Habilita/desabilita o modo de revisão do mouse: (Sem atalho definido)"
 
 #. (itstool) path: info/title
 #: C/commands.page:5
@@ -1336,7 +1316,7 @@ msgstr "Primeiros Passos"
 #. (itstool) path: section/title
 #: C/commands.page:20
 msgid "Speech and Braille"
-msgstr "Fala e Braille"
+msgstr "Fala e braille"
 
 #. (itstool) path: section/title
 #: C/commands.page:23
@@ -1407,10 +1387,8 @@ msgstr "Alterna para o próximo perfil: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_profiles.page:35
-#, fuzzy
-#| msgid "Cycle to the next profile: (Unbound)"
 msgid "Present the current profile: (Unbound)"
-msgstr "Alterna para o próximo perfil: (Sem atalho definido)"
+msgstr "Arpresenta o perfil atual: (Sem atalho definido)"
 
 #. (itstool) path: info/title
 #: C/commands_reading.page:8
@@ -1536,10 +1514,12 @@ msgid ""
 "to speak the current selection will also perform this function in a text "
 "object."
 msgstr ""
-"O Orca tem um comando específico para obtenção dos atributos do texto na "
-"posição do cursor. Além disso, se você usar os comandos Onde Estou do "
-"<app>Orca</app> dentro de um objeto de texto no qual o texto tenha sido "
-"selecionado, o <app>Orca</app> anunciará o texto selecionado."
+"O <app>Orca</app> tem um comando específico para obtenção dos atributos do "
+"texto na posição do cursor. Além disso, se você usar os comandos Onde Estou "
+"do <app>Orca</app> dentro de um objeto de texto no qual o texto tenha sido "
+"selecionado, o <app>Orca</app> anunciará o texto selecionado. O comando do "
+"<app>Orca</app> de falar a seleção atual também executará essa função em um "
+"objeto de texto."
 
 #. (itstool) path: item/p
 #: C/commands_reading.page:185
@@ -1724,10 +1704,8 @@ msgstr "Comandos para personalizar a saída do <app>Orca</app>"
 
 #. (itstool) path: page/title
 #: C/commands_speech_settings.page:19
-#, fuzzy
-#| msgid "Speech Settings Commands"
 msgid "Speech And Verbosity Settings Commands"
-msgstr "Comandos de configuração de fala"
+msgstr "Comandos de configuração de fala e verbosidade"
 
 #. (itstool) path: page/p
 #: C/commands_speech_settings.page:20
@@ -1766,8 +1744,8 @@ msgid ""
 "Toggle between verbose and brief verbosity levels: <keyseq><key>Orca "
 "Modifier</key><key>V</key></keyseq>"
 msgstr ""
-"Alterne entre os níveis de verbosidade curto e detalhado: <keyseq><key>Tecla "
-"Modificadora do Orca</key><key>V</key></keyseq>"
+"Alterne entre os níveis de verbosidade curto e detalhado: "
+"<keyseq><key>Tecla Modificadora do Orca</key><key>V</key></keyseq>"
 
 #. (itstool) path: item/p
 #: C/commands_speech_settings.page:46
@@ -1825,10 +1803,8 @@ msgstr "Aumenta o volume: (Sem atalho definido)"
 
 #. (itstool) path: item/p
 #: C/commands_speech_settings.page:81
-#, fuzzy
-#| msgid "Cycle to the next key echo level: (Unbound)"
 msgid "Cycle to the next speech synthesizer: (Unbound)"
-msgstr "Circular para o próximo nível de eco de tecla: (Sem atalho definido)"
+msgstr "Circula para o próximo sintetizador de fala: (Sem atalho definido)"
 
 #. (itstool) path: info/title
 #: C/commands_structural_navigation.page:6
@@ -2994,8 +2970,8 @@ msgid ""
 "previous form field."
 msgstr ""
 "Use os <link xref=\"commands_structural_navigation#forms\">comandos de "
-"navegação estrutural para formulários</link> para mover para o campo de "
-"formulário seguinte ou anterior."
+"navegação estrutural para formulários</link> do <app>Orca</app> para mover "
+"para o campo de formulário seguinte ou anterior."
 
 #. (itstool) path: item/p
 #: C/howto_forms.page:79
@@ -3439,14 +3415,14 @@ msgid ""
 "with information to present, <app>Orca</app> will present that object and "
 "its information to you."
 msgstr ""
-"O recurso Revisão por Mouse do <app>Orca</app> faz com que o leitor "
+"O recurso Revisão por Mouse do <app>Orca</app> faz com que o <app>Orca</app> "
 "apresente o objeto sob o ponteiro do mouse. Ao contrário do recurso <link "
-"xref=\"howto_flat_review\">Revisão Plana</link>, a Revisão por Mouse não se "
-"limita à janela ativa; em vez disso, o <app>Orca</app> tentará identificar "
-"qual objeto acessível, se houver, está visualmente sob o ponteiro enquanto "
-"você move o mouse. Se você moveu o ponteiro sobre um objeto acessível com "
-"informações a serem apresentadas, o <app>Orca</app> apresentará esse objeto "
-"e suas informações para você."
+"xref=\"howto_flat_review\">Revisão Plana</link> do <app>Orca</app>, a "
+"Revisão por Mouse não se limita à janela ativa; em vez disso, o <app>Orca</"
+"app> tentará identificar qual objeto acessível, se houver, está visualmente "
+"sob o ponteiro enquanto você move o mouse. Se você moveu o ponteiro sobre um "
+"objeto acessível com informações a serem apresentadas, o <app>Orca</app> "
+"apresentará esse objeto e suas informações para você."
 
 #. (itstool) path: page/p
 #: C/howto_mouse_review.page:26
@@ -3542,9 +3518,10 @@ msgstr ""
 "interromper o que ele está fazendo, essas mensagens tendem a aparecer e "
 "desaparecer com relativa rapidez. Elas também não são focalizáveis. Embora o "
 "<app>Orca</app> apresente-as para você à medida que elas chegam, é muito "
-"fácil interromper o anúncio acidentalmente continuando a digitar ou mudando "
-"o foco. Por esse motivo, o <app>Orca</app> possui três comandos que você "
-"pode usar para acessar as mensagens de notificação exibidas anteriormente:"
+"fácil interromper o anúncio do <app>Orca</app> acidentalmente continuando a "
+"digitar ou mudando o foco. Por esse motivo, o <app>Orca</app> possui três "
+"comandos que você pode usar para acessar as mensagens de notificação "
+"exibidas anteriormente:"
 
 #. (itstool) path: item/p
 #: C/howto_notifications.page:34
@@ -3568,7 +3545,7 @@ msgid ""
 "just received. The last command is the most powerful as it stores your "
 "notification message history."
 msgstr ""
-"Os ddois primeiros comandos são projetados principalmente para um rápido "
+"Os dois primeiros comandos são projetados principalmente para um rápido "
 "acesso a uma mensagem que você recém tenha recebido. O último, é o mais "
 "poderoso uma vez que ele armazena seu histórico de mensagem de notificação."
 
@@ -4271,10 +4248,11 @@ msgid ""
 "xref=\"preferences_speech\"> <gui>Speech</gui> page</link>."
 msgstr ""
 "Você pode definir cada uma das preferências de leitura de tabela do "
-"<app>Orca</app> aplicativo por aplicativo. Como fazer cada um é descrito no "
-"guia nas <link xref=\"preferences\">caixas de diálogo de preferências do "
-"<app>Orca</app></link>. As configurações podem ser encontradas na <link "
-"xref=\"preferences_speech\">página <gui>Fala</gui></link>."
+"<app>Orca</app> em todo o <app>Orca</app> ou aplicativo por aplicativo. Como "
+"fazer cada um é descrito no guia nas <link xref=\"preferences\">caixas de "
+"diálogo de preferências do <app>Orca</app></link>. As configurações podem "
+"ser encontradas na <link xref=\"preferences_speech\">página <gui>Fala</gui></"
+"link>."
 
 #. (itstool) path: section/p
 #: C/howto_tables.page:50
@@ -4491,7 +4469,7 @@ msgstr ""
 "Quando você pressiona <keyseq><key>Tecla Modificadora do Orca</key><key>F</"
 "key> </keyseq>, o <app>Orca</app> falará informação de texto e atributo de "
 "um objeto. Além disto, o <app>Orca</app> indicará, opcionalmente, atributos "
-"de texto \"sublinhando\" em Braille enquanto você navega num documento."
+"de texto \"sublinhando\" em braille enquanto você navega num documento."
 
 #. (itstool) path: section/p
 #: C/howto_text_attributes.page:32
@@ -4544,7 +4522,7 @@ msgstr ""
 "A presença desta linha é normalmente exposta para as tecnologias assistivas "
 "como um atributo de texto. Como resultado, você vai encontrar o atributo "
 "ortografia entre os atributos de texto que você pode escolher. Por padrão, o "
-"atributo ortografia está habilitado para fala e Braille e, portanto, ser "
+"atributo ortografia está habilitado para fala e braille e, portanto, ser "
 "apresentado juntamente com quaisquer outros atributos cuja indicação tiver "
 "sido ativada."
 
@@ -4644,7 +4622,7 @@ msgstr ""
 "link> pressionando a <keyseq><key>Tecla Modificadora do Orca</key><key>Barra "
 "de Espaço</key> </keyseq>. Como alternativa, você pode iniciar o Orca com a "
 "caixa de diálogo de preferências aberta em um terminal: digite <cmd>orca -s</"
-"cmd> e pressione <tecla>Enter</tecla>."
+"cmd> e pressione <key>Enter</key>."
 
 #. (itstool) path: item/p
 #: C/howto_the_orca_modifier.page:62
@@ -5181,12 +5159,12 @@ msgstr "Configurando o suporte à linha braile do <app>Orca</app>"
 #. (itstool) path: page/title
 #: C/preferences_braille.page:18
 msgid "Braille Preferences"
-msgstr "Preferências Braille"
+msgstr "Preferências braille"
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:20
 msgid "Enable Braille Support"
-msgstr "Habilitar Suporte ao Braille"
+msgstr "Habilitar Suporte ao braille"
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:21
@@ -5196,9 +5174,9 @@ msgid ""
 "gracefully and will not communicate with the braille display."
 msgstr ""
 "Esta caixa de seleção informa se o <app>Orca</app> fará uso de um "
-"dispositivo Braille. Se o BrlTTY não estiver em execução, o <app>Orca</app> "
-"recuperar-se-á de forma elegante sem comunicar a falha para o dispositivo "
-"Braille."
+"dispositivo braille. Se o BrlTTY não estiver em execução, o <app>Orca</app> "
+"recuperar-se-á de forma elegante e não se comunicará com a tela "
+"braille."
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:27 C/preferences_braille.page:45
@@ -5226,7 +5204,7 @@ msgid ""
 "order to use braille."
 msgstr ""
 "Se você configurar o BrlTTY posteriormente, você deve reiniciar o <app>Orca</"
-"app> para usar o suporte a Braille."
+"app> para usar o suporte a braille."
 
 #. (itstool) path: section/title
 #: C/preferences_braille.page:38
@@ -5249,7 +5227,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_braille.page:50
 msgid "Enable Contracted Braille"
-msgstr "Habilitar Braille Abreviado"
+msgstr "Habilitar braille abreviado"
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:51
@@ -5260,7 +5238,7 @@ msgid ""
 msgstr ""
 "O suporte do Orca a Braille contraído deve-se ao projeto Liblouis. Visto que "
 "muitas distribuições Linux incluem Liblouis, você provavelmente terá acesso "
-"automático ao suporte ao Braille contraído no <app>Orca</app>."
+"automático ao suporte ao braille contraído no <app>Orca</app>."
 
 #. (itstool) path: section/p
 #: C/preferences_braille.page:56
@@ -5270,9 +5248,9 @@ msgid ""
 "Then choose your desired translation table from the <gui>Contraction Table</"
 "gui> combo box."
 msgstr ""
-"Para habilitar braille abreviado em um sistema onde o liblouis foi "
+"Para habilitar braille contraido em um sistema onde o liblouis foi "
 "instalado, certifique-se de que a caixa de seleção <gui >Habilitar braille "
-"abreviado</gui > esteja marcada. Em seguida, escolha a tabela de tradução "
+"contraído</gui > esteja marcada. Em seguida, escolha a tabela de tradução "
 "desejada na caixa de combinação <gui >Tabela de contração</gui >."
 
 #. (itstool) path: section/title
@@ -5291,7 +5269,7 @@ msgid ""
 msgstr ""
 "Esta caixa de seleção determina de que maneira os nomes de regras são "
 "exibidos e como podem ser utilizados para conservar o estado real no "
-"dispositivo Braille. Por exemplo, se um controle deslizante ganha foco, a "
+"dispositivo braille. Por exemplo, se um controle deslizante ganha foco, a "
 "palavra \"deslizante (ou slider)\" é exibida se os nomes de regras "
 "abreviados não tiverem sido marcados; se, ao contrário, tiverem sido "
 "marcados, \"dslz\", é exibido."
@@ -5324,7 +5302,7 @@ msgid ""
 "is not displayed in brief mode."
 msgstr ""
 "Este grupo de botões de opção determina a quantidade de informação que será "
-"exibida pelo dispositivo Braille em certas situações. Por exemplo, se a "
+"exibida pelo dispositivo braille em certas situações. Por exemplo, se a "
 "opção verbosa está selecionada, informações sobre atalhos de teclado e nomes "
 "de regras são exibidas. Estas informações não são exibidas no modo resumido."
 
@@ -5352,7 +5330,7 @@ msgstr ""
 "<gui>indicador de link</gui> permite-lhe configurar o comportamento do "
 "<app>Orca</app> quando exibe textos selecionados e links. Por padrão, quando "
 "você encontra um deles, o <app>Orca</app> irá sublinhar o texto em sua linha "
-"Braille com os pontos 7 e 8. Se preferir, você pode alterar o indicador para "
+"braille com os pontos 7 e 8. Se preferir, você pode alterar o indicador para "
 "ser apenas o ponto 7, ser apenas o ponto 8, ou não estar presente."
 
 #. (itstool) path: section/p
@@ -5374,7 +5352,7 @@ msgid ""
 "link> of the preferences dialog."
 msgstr ""
 "Opcionalmente, você pode ter os atributos de texto indicados em sua linha "
-"Braille. Habilitando este recurso e escolhendo quais são os atributos que "
+"braille. Habilitando este recurso e escolhendo quais são os atributos que "
 "lhe interessam, o que é feito na <link "
 "xref=\"preferences_text_attributes\">página <gui>atributos de textos</gui></"
 "link> do diálogo de Preferências."
@@ -5655,7 +5633,7 @@ msgstr ""
 "especifique se você estará trabalhando em um Computador de mesa (isto é com "
 "um teclado numérico) ou em um Notebook. A disposição que você escolher irá "
 "determinar tanto a <key>Tecla Modificadora do Orca</key> bem como uma série "
-"de atalhos de teclado para executar comandos."
+"de atalhos de teclado para executar comandos do <app>Orca</app>."
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:33
@@ -5741,7 +5719,7 @@ msgid ""
 msgstr ""
 "As caixas de combinação <gui>Formato de Hora</gui> e <gui>Formato de Data</"
 "gui> permitem que você especifique como o <app>Orca</app> falará e exibirá "
-"em Braille a hora e a data."
+"em braille a hora e a data."
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:87
@@ -5974,7 +5952,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_general.page:222
 msgid "Braille updates"
-msgstr "Atualizações Braille"
+msgstr "Atualizações braille"
 
 #. (itstool) path: section/p
 #: C/preferences_general.page:223
@@ -5983,7 +5961,7 @@ msgid ""
 "periodically display the status of progress bars on your refreshable braille "
 "display."
 msgstr ""
-"Se a caixa de seleção <gui>Atualizações em Braille</gui> estiver marcada, o "
+"Se a caixa de seleção <gui>Atualizações braille</gui> estiver marcada, o "
 "<app>Orca</app> exibirá periodicamente o status das barras de progresso em "
 "sua linha braille atualizável."
 
@@ -6734,7 +6712,7 @@ msgid ""
 msgstr ""
 "A caixa de seleção <gui>Habilitar fala</gui> controla se o <app>Orca</app> "
 "deve ou não fazer uso de um sintetizador de voz. Usuários que usam apenas "
-"Braille provavelmente desejarão desmarcar esta opção."
+"braille provavelmente desejarão desmarcar esta opção."
 
 #. (itstool) path: section/p
 #: C/preferences_speech.page:32
@@ -7298,8 +7276,8 @@ msgstr ""
 "determinado erro, você pode desabilitar essas opções. Quando você precisar "
 "de detalhes adicionais, basta usar o comando <link "
 "xref=\"howto_whereami\">Onde Estou</link> detalhado do <app>Orca</app> para "
-"que o ele apresente o erro atual como se todas essas opções estivessem "
-"habilitadas."
+"que o <app>Orca</app> apresente o erro atual como se todas essas opções "
+"estivessem habilitadas."
 
 #. (itstool) path: section/title
 #: C/preferences_spellcheck.page:36
@@ -7467,7 +7445,7 @@ msgstr ""
 "caracteres. A página de <gui>atributos de texto</gui> do <app>Orca</app> "
 "permite que você personalize quais atributos de texto o <app>Orca</app> "
 "apresentará na fala, juntamente com a ordem na qual eles devem ser "
-"apresentados, e quais o <app>Orca</app> indicará em Braille."
+"apresentados, e quais o <app>Orca</app> indicará em braille."
 
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:30
@@ -7615,7 +7593,7 @@ msgstr ""
 #. (itstool) path: section/title
 #: C/preferences_text_attributes.page:118
 msgid "Options for Configuring Braille \"Underlining\" for Formatting"
-msgstr "Opções para configurar a formatação do \"Sublinhado\" em Braille"
+msgstr "Opções para configurar a formatação do \"Sublinhado\" em braille"
 
 #. (itstool) path: section/p
 #: C/preferences_text_attributes.page:119
@@ -7624,7 +7602,7 @@ msgid ""
 "buttons. Here you can select the cell or cells to be used to indicate text "
 "which has at least one of the specified attributes."
 msgstr ""
-"Abaixo dos botões está o grupo de botões de rádio <gui >Indicador Braille</"
+"Abaixo dos botões está o grupo de botões de rádio <gui >Indicador braille</"
 "gui >. Aqui você pode selecionar a célula ou células a serem usadas para "
 "indicar o texto que possui pelo menos um dos atributos especificados."
 
