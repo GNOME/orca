@@ -600,9 +600,17 @@ class SpeechGenerator(speech_generator.SpeechGenerator):
                 return []
             return self._generate_accessible_role(ancestor)
 
+        role = self._get_resolved_role(obj)
+        if role == Atspi.Role.CAPTION and mgr.last_event_was_line_navigation():
+            prior = self._get_prior_obj()
+            # After the first item, prior_obj refers to another item on this line.
+            if self._context.content_position and self._context.content_position.index:
+                prior = self._get_prior_object_in_document(obj)
+            if prior and AXUtilities.is_ancestor(prior, obj, inclusive=True):
+                return []
+
         result = []
         is_editable = AXUtilities.is_editable(obj)
-        role = self._get_resolved_role(obj)
         if is_editable and not self._script.utilities.is_content_editable_with_embedded_objects(
             obj,
         ):

@@ -123,6 +123,42 @@ def test_table_with_multi_line_caption(web_tables: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_caption_with_heading_and_paragraphs(web_tables: BrowserSession) -> None:
+    """Tests heading and line navigation in a caption with several blocks of text."""
+
+    session = web_tables
+    helpers.move_to_top(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_H)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["h", "table with 2 rows 1 column", "Trips", "heading 2 caption"]
+    assert brailled[-1].full == "Trips h2 caption"
+
+    for key, expected, full in (
+        (keyboard.KEYSYM_DOWN, ["By train."], "By train. caption"),
+        (keyboard.KEYSYM_DOWN, ["By bus."], "By bus. caption"),
+        (
+            keyboard.KEYSYM_DOWN,
+            ["See ", "the map", "link", " below."],
+            "See the map below. caption",
+        ),
+        (keyboard.KEYSYM_DOWN, ["City", "column header"], "City"),
+        (
+            keyboard.KEYSYM_UP,
+            ["See ", "the map", "link", " below.", "caption"],
+            "See the map below. caption",
+        ),
+        (keyboard.KEYSYM_UP, ["By bus."], "By bus. caption"),
+        (keyboard.KEYSYM_UP, ["By train."], "By train. caption"),
+        (keyboard.KEYSYM_UP, ["Trips", "heading 2"], "Trips h2 caption"),
+    ):
+        keyboard.tap_key(key)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected
+        assert brailled[-1].full == full
+
+
+@pytest.mark.native_app
 def test_say_all_from_second_sentence_of_caption(web_tables: BrowserSession) -> None:
     """Tests Say All from the second sentence of a caption."""
 
@@ -455,9 +491,6 @@ def test_heading_where_am_i(web_tables: BrowserSession) -> None:
     session = web_tables
     helpers.move_to_top(session)
 
-    keyboard.tap_key(keyboard.KEYSYM_H)
-    helpers.capture(session)
-
     keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
     spoken, brailled = helpers.capture(session)
     assert spoken == ["Tables", "heading 1"]
@@ -586,6 +619,20 @@ def test_say_all_over_tables(web_tables: BrowserSession) -> None:
         "Vega",
         "70",
         "C",
+        "leaving table.",
+        "table with 2 rows 1 column",
+        "Trips",
+        "heading 2",
+        "By train.",
+        "By bus.",
+        "See ",
+        "the map",
+        "link",
+        " below.",
+        "caption",
+        "City",
+        "column header",
+        "Porto",
         "leaving table.",
         "After the tables.",
     ]

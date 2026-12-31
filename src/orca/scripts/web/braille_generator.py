@@ -129,7 +129,9 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
         level = AXUtilities.get_heading_level(obj)
         if level:
-            return [self._render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
+            result = [self._render(object_properties.ROLE_HEADING_LEVEL_BRAILLE, level)]
+            result.extend(self._generate_containing_role(obj, role))
+            return result
 
         # TODO - JD: Can this logic be moved to the default braille generator?
         do_not_display = list(self._ROLES_NOT_DISPLAYED_IN_CONTENT)
@@ -166,6 +168,12 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
         if position.index + 1 < position.total:
             return []
 
+        if role in (Atspi.Role.HEADING, Atspi.Role.PARAGRAPH, Atspi.Role.SECTION):
+            parent = AXObject.get_parent(obj)
+            if parent and AXUtilities.is_caption(parent):
+                return self._generate_accessible_role(parent)
+            return []
+
         if (
             role not in self._EMBEDDED_CONTENT_ROLES
             and not self._script.utilities.treat_as_text_object(obj)
@@ -189,7 +197,11 @@ class BrailleGenerator(braille_generator.BrailleGenerator):
 
         result = super()._generate_text_object(obj)
         role = self._get_resolved_role(obj)
-        if role == Atspi.Role.STATIC and self._script.utilities.in_document_content(obj):
+        if role in (
+            Atspi.Role.PARAGRAPH,
+            Atspi.Role.SECTION,
+            Atspi.Role.STATIC,
+        ) and self._script.utilities.in_document_content(obj):
             roles = self._generate_containing_role(obj, role)
             if roles:
                 result.append(braille.Region(" " + self._as_string(roles)))
