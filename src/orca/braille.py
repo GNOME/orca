@@ -1426,7 +1426,7 @@ class _AccessibleTextRegion(Region):
             return ""
 
         string_length = len(self._raw_line) - len(self._label) + len(self._zero_width_offsets)
-        line_end_offset = self._line_offset + string_length
+        region_start = self._line_offset + self._start_offset
         region_mask = [INDICATOR_NONE] * string_length
 
         attr_indicator = _STATE.text_attributes_indicator
@@ -1462,8 +1462,9 @@ class _AccessibleTextRegion(Region):
             need_paragraph_attributes = (
                 AXTextAttribute.JUSTIFICATION in enabled or AXTextAttribute.INDENT in enabled
             )
-            offset = self._line_offset
-            while enabled and offset < line_end_offset:
+            offset = region_start
+            region_end = region_start + string_length
+            while enabled and offset < region_end:
                 attributes, start_offset, end_offset = AXText.get_text_attributes_at_offset(
                     self._accessible,
                     offset,
@@ -1486,18 +1487,16 @@ class _AccessibleTextRegion(Region):
                             mask = attr_indicator
                             break
                 if mask != INDICATOR_NONE:
-                    mask_start = max(start_offset - self._line_offset - self._start_offset, 0)
-                    mask_end = min(
-                        end_offset - self._line_offset - self._start_offset, string_length
-                    )
+                    mask_start = max(start_offset - region_start, 0)
+                    mask_end = min(end_offset - region_start, string_length)
                     for i in range(mask_start, mask_end):
                         region_mask[i] |= attr_indicator
 
         if selection_indicator:
             selections = AXText.get_selected_ranges(self._accessible)
             for start_offset, end_offset in selections:
-                mask_start = max(start_offset - self._line_offset - self._start_offset, 0)
-                mask_end = min(end_offset - self._line_offset - self._start_offset, string_length)
+                mask_start = max(start_offset - region_start, 0)
+                mask_end = min(end_offset - region_start, string_length)
                 if mask_start < mask_end:
                     self._has_selection_indicator = True
                 for i in range(mask_start, mask_end):

@@ -240,8 +240,7 @@ def test_underline_attribute_names(
 def test_mask_without_end_of_line_indicator(
     web_attribute_mask: BrowserSession, table: str | None
 ) -> None:
-    """Tests that the routing cell added after text without an EOL indicator keeps later regions'
-    indicators aligned."""
+    """Tests formatting on both sides of a link with the end-of-line indicator off."""
 
     session = web_attribute_mask
     _setup(session, table=table, text_attrs=True)
@@ -250,11 +249,12 @@ def test_mask_without_end_of_line_indicator(
 
     if table is None:
         text = "a knowledge and  people here "
-        mask = "\x00" * 2 + _ATTR * 9 + "\x00" * 6 + _LINK * 6 + "\x00" * 6
+        mask = "\x00" * 2 + _ATTR * 9 + "\x00" * 6 + _LINK * 6 + "\x00" + _ATTR * 4 + "\x00"
     else:
         text = 'a k &  p "h '
-        mask = "\x00" * 2 + _ATTR + "\x00" * 4 + _LINK + "\x00" * 4
-    _, brailled = helpers.capture(session)
+        mask = "\x00" * 2 + _ATTR + "\x00" * 4 + _LINK + "\x00" + _ATTR * 2 + "\x00"
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["a knowledge and ", "people", "link", " here"]
     assert brailled[-1] == helpers.BrailleLine(1, text, text, mask)
 
 
