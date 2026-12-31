@@ -427,6 +427,28 @@ def test_structural_navigation_by_list_item(web_lists: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_where_am_i_in_nested_list(web_lists: BrowserSession) -> None:
+    """Tests Where Am I in a nested list."""
+
+    session = web_lists
+    helpers.reset_web_state(session)
+    for _ in range(8):
+        keyboard.tap_key(keyboard.KEYSYM_I)
+        helpers.capture(session)
+
+    carrot = helpers.BrailleLine(1, "◦ Carrot", "◦ Carrot", "\x00" * 8)
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["◦ Carrot", "list item"]
+    assert brailled == [carrot]
+
+    keyboard.tap_key(keyboard.KEYSYM_KP_ENTER, click_count=2)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["◦ Carrot", "1 of 2"]
+    assert brailled[-1] == carrot
+
+
+@pytest.mark.native_app
 def test_say_all_lists(web_lists: BrowserSession) -> None:
     """Tests the utterances Say All speaks for a page of lists, from the top."""
 

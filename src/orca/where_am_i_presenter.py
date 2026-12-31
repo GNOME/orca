@@ -584,7 +584,7 @@ class WhereAmIPresenter(Extension):
             def pred(x: Atspi.Accessible) -> bool:
                 return AXUtilities.is_table_cell_or_header(x) or AXUtilities.is_list_item(x)
 
-            ancestor = AXUtilities.find_ancestor(acc, pred)
+            ancestor = AXUtilities.find_ancestor_inclusive(acc, pred)
             if ancestor is not None and not AXUtilities.is_layout_only(
                 AXObject.get_parent(ancestor),
             ):
