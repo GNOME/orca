@@ -49,8 +49,10 @@ following:
 ## Writing a User Extension
 
 Orca v51 and later support User Extensions. User Extensions make it possible for you
-to develop features and share them with others. For more information see
-[docs/user-extensions.md](docs/user-extensions.md).
+to develop and maintain features and share them with others. This is a great way to
+add functionality that may not fit within the scope of Orca and/or cannot be accepted
+into Orca, e.g. because it does not work in Wayland. For more information on writing
+User Extensions see [docs/user-extensions.md](docs/user-extensions.md).
 
 ## Submitting Merge Requests
 
@@ -59,12 +61,16 @@ described above. This helps the maintainers better understand your proposed chan
 Merge requests for non-trivial changes that are submitted without an issue may be
 ignored or closed by the maintainers.
 
-Please keep in mind that while Orca is the screen reader of all desktop environments,
+Please keep in mind that while Orca is a screen reader for all desktop environments,
 it is part of the GNOME project. As such, merge requests for new features that do not
-work in Wayland will not be accepted.
+work in Wayland will not be accepted. Consider writing a User Extension instead.
 
-When writing the overview, please follow the guidelines described above regarding
-what NOT to provide when reporting an issue.
+Merge requests to add workarounds for bugs in other applications or toolkits will
+likely not be accepted. Working around such bugs was done in the past, and it made
+Orca more fragile and less performant. Since then, many of these workarounds were
+removed and there are plans to remove those that remain. Adding new workarounds,
+or making changes that prevent the removal of those which still exist, would be a
+step in the wrong direction.
 
 Be prepared to explain your changes yourself. Do not submit changes that you do not
 fully understand. If you cannot be certain that your contribution complies with Orca's
@@ -111,6 +117,9 @@ maintainer review. Please do not mark a merge request as ready for review until 
 have reviewed and tested your changes, completed the applicable checks described above,
 and are prepared to address technical questions about your implementation. A change
 appearing to work as intended does not necessarily mean it is ready for review.
+
+When writing the overview, please follow the guidelines described above regarding
+what NOT to provide when reporting an issue.
 
 Commit messages should be in the following format:
 
