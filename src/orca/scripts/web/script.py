@@ -922,8 +922,12 @@ class Script(default.Script):
             focus_manager.get_manager().set_locus_of_focus(event, obj, notify_script=False)
 
         fragment = AXUtilities.get_document_uri_fragment(event.source)
-        if not fragment and not document_presenter.get_presenter().get_say_all_on_load():
-            msg = "WEB: Not doing SayAll due to sayAllOnLoad being False"
+        should_say_all = (
+            document_presenter.get_presenter().get_say_all_on_load()
+            and speech_manager.get_manager().get_speech_is_enabled_and_not_muted()
+        )
+        if not fragment and not should_say_all:
+            msg = "WEB: Not doing SayAll due to sayAllOnLoad being False or speech being off"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             manager = presentation_manager.get_manager()
             if obj == event.source:
@@ -946,13 +950,10 @@ class Script(default.Script):
         if fragment:
             msg = "WEB: Not doing SayAll due to page fragment"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-        elif speech_manager.get_manager().get_speech_is_enabled_and_not_muted():
+        else:
             msg = "WEB: Doing SayAll"
             debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
             say_all_presenter.get_presenter().say_all(self, obj=obj, offset=offset, interrupt=False)
-        else:
-            msg = "WEB: Not doing SayAll due to speech being disabled or muted"
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
 
         return True
 

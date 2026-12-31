@@ -2437,6 +2437,9 @@ class SpeechPresenter(Extension):
     ) -> None:
         """Speaks the specified contents."""
 
+        if speech_manager.get_manager().get_speech_is_muted():
+            return
+
         tokens = ["SPEECH PRESENTER: Speaking", contents]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True, stack=True)
 

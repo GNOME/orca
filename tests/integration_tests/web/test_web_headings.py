@@ -332,6 +332,30 @@ def test_character_navigation_after_reloading(web_headings: BrowserSession) -> N
     assert brailled[-1] == helpers.BrailleLine(2, "Doc Title h1", "Doc Title h1", "\x00" * 12)
 
 
+@pytest.mark.native_app
+def test_character_navigation_after_reloading_with_speech_muted(
+    web_headings: BrowserSession,
+) -> None:
+    """Tests character navigation in the first heading after reloading with speech muted."""
+
+    session = web_headings
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
+    session.orca.set("SpeechManager", "SpeechIsMuted", True)
+    try:
+        keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+        spoken, brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+        assert spoken == []
+        assert brailled[-1] == helpers.BrailleLine(1, "Doc Title h1", "Doc Title h1", "\x00" * 12)
+    finally:
+        session.orca.set("SpeechManager", "SpeechIsMuted", False)
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    spoken, brailled = helpers.capture(session)
+    assert spoken == ["o"]
+    assert brailled[-1] == helpers.BrailleLine(2, "Doc Title h1", "Doc Title h1", "\x00" * 12)
+
+
 @version_helpers.requires_browser_version("chromium", 153)
 @pytest.mark.native_app
 def test_selection_after_reloading(web_headings: BrowserSession) -> None:

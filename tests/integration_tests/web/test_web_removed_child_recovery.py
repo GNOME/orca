@@ -124,3 +124,58 @@ def test_arrow_up_after_earlier_focus_event(
     spoken, brailled = helpers.capture(session, wait_async=True)
     assert spoken == ["o"]
     assert (brailled[-1].visible, brailled[-1].cursor_cell) == ("Go. h1", 2)
+
+
+@pytest.mark.native_app
+@pytest.mark.parametrize(
+    "steps",
+    [
+        pytest.param(
+            [
+                (
+                    keyboard.KEYSYM_RIGHT,
+                    ["e"],
+                    helpers.BrailleLine(2, "New heading h1", "New heading h1", "\x00" * 14),
+                ),
+            ],
+            id="by_character",
+        ),
+        pytest.param(
+            [
+                (
+                    keyboard.KEYSYM_DOWN,
+                    ["New paragraph."],
+                    helpers.BrailleLine(1, "New paragraph.", "New paragraph.", "\x00" * 14),
+                ),
+                (
+                    keyboard.KEYSYM_UP,
+                    ["New heading", "heading 1"],
+                    helpers.BrailleLine(1, "New heading h1", "New heading h1", "\x00" * 14),
+                ),
+            ],
+            id="by_line",
+        ),
+    ],
+)
+def test_navigation_after_page_content_replaced(
+    web_removed_child_recovery: BrowserSession,
+    steps: list[tuple[int, list[str], helpers.BrailleLine]],
+) -> None:
+    """Tests navigation when the page replaces its content before we move."""
+
+    session = web_removed_child_recovery
+    helpers.reset_web_state(session)
+    session.orca.set("DocumentPresenter", "PageSummaryOnLoad", False)
+    session.orca.set("DocumentPresenter", "SayAllOnLoad", False)
+    keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_R)
+    spoken, _brailled = helpers.capture(session, wait_async=True, quiescence=0.5, overall=5.0)
+    assert spoken == ["Orca Web Removed Child Recovery ready", "document web", "Go.", "heading 1"]
+
+    keyboard.tap_key(keyboard.KEYSYM_F8)
+    helpers.capture(session, wait_async=True)
+
+    for keysym, expected_speech, expected_braille in steps:
+        keyboard.tap_key(keysym)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == expected_speech
+        assert brailled[-1] == expected_braille

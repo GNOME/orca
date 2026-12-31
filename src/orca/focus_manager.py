@@ -331,6 +331,15 @@ class FocusManager:
                     return ReadingPosition(root, None, -1)
                 obj, offset = AXUtilities.find_reading_position(root, policy, utilities.is_document)
                 position = self.set_reading_position(script, obj, offset, root=root)
+            elif self._focus == root and position.obj != root:
+                obj = position.obj
+                AXObject.clear_cache(obj, reason="Checking if position still exists")
+                state_set = AXObject.get_state_set(obj)
+                if not AXObject.is_valid(obj) or AXUtilities.is_defunct(obj, state_set):
+                    if not search_if_needed:
+                        return ReadingPosition(root, None, -1)
+                    obj, offset = utilities.get_first_reading_position(root, 0)
+                    position = self.set_reading_position(script, obj, offset, root=root)
 
         if position is not None:
             tokens = [

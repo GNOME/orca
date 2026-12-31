@@ -27,6 +27,10 @@ function setup() {
   });
 }
 window.addEventListener("load", setup);
+document.addEventListener("keydown", event => {
+  if (event.key === "F8")
+    document.body.innerHTML = "<h1>New heading</h1><p>New paragraph.</p><p>New end.</p>";
+});
 </script>
 </head>
 <body>
