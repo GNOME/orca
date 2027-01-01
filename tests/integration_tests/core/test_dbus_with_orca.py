@@ -1120,6 +1120,15 @@ class TestOrcaDBusIntegration:
         version = dbus_service_proxy.GetVersion()
         assert version is not None
 
+    def test_invalid_say_all_attribute_mode(self, bus: SessionMessageBus) -> None:
+        """Reject an invalid text attribute mode without changing Say All settings."""
+
+        setting = "TextAttributeChangeModeAsString"
+        original = get_property(bus, "SayAllPresenter", setting)
+        with pytest.raises(DBusError):
+            set_property(bus, "SayAllPresenter", setting, to_variant("invalid"))
+        assert get_property(bus, "SayAllPresenter", setting) == original
+
     @pytest.mark.dbus
     def test_error_handling(self, dbus_service_proxy: Any) -> None:
         """Test error handling for invalid D-Bus calls."""

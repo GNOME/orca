@@ -1101,6 +1101,13 @@ class SayAllPresenter(Extension):
     def set_text_attribute_change_mode_as_string(self, value: str) -> bool:
         """Sets when text attribute changes are spoken during Say All."""
 
+        value = value.lower().replace("_", "-")
+        values = gsettings_registry.get_registry().get_enum_values(
+            "org.gnome.Orca.TextAttributeChangeMode"
+        )
+        if not values or value not in values:
+            return False
+
         tokens = ["SAY ALL PRESENTER: Setting text attribute change mode to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
