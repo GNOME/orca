@@ -48,33 +48,6 @@ class Script(default.Script):
 
         return Utilities(self)
 
-    def locus_of_focus_changed(
-        self,
-        event: Atspi.Event | None,
-        old_focus: Atspi.Accessible | None,
-        new_focus: Atspi.Accessible | None,
-        *,
-        caret_offset: int | None = None,
-    ) -> bool:
-        """Handles changes of focus of interest. Returns True if this script did all needed work."""
-
-        # TODO - JD: This workaround no longer works because the window has a name.
-        if (
-            event is not None
-            and event.type == "window:activate"
-            and new_focus is not None
-            and not AXObject.get_name(new_focus)
-        ):
-            queued_event = self._get_queued_event("object:state-changed:focused", detail1=True)
-            if queued_event and queued_event.source != event.source:
-                msg = "GNOME SHELL: Have matching focused event. Not announcing nameless window."
-                debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-                return True
-
-        return super().locus_of_focus_changed(
-            event, old_focus, new_focus, caret_offset=caret_offset
-        )
-
     def _on_focused_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:focused accessibility events."""
 
