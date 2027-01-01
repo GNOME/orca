@@ -199,14 +199,6 @@ class AXUtilitiesComponent:
         return result
 
     @staticmethod
-    def objects_have_same_rect(obj1: Atspi.Accessible, obj2: Atspi.Accessible) -> bool:
-        """Returns True if obj1 and obj2 have the same rect."""
-
-        return AXUtilitiesComponent.is_same_rect(
-            AXComponent.get_rect(obj1), AXComponent.get_rect(obj2)
-        )
-
-    @staticmethod
     def objects_overlap(obj1: Atspi.Accessible, obj2: Atspi.Accessible) -> bool:
         """Returns True if the rects associated with obj1 and obj2 overlap."""
 

@@ -1528,20 +1528,6 @@ class AXUtilitiesText:
         return attributes.get("underline") == "grammar"
 
     @staticmethod
-    def string_has_spelling_error(obj: Atspi.Accessible, offset: int | None = None) -> bool:
-        """Returns True if the text attributes indicate a spelling error."""
-
-        attributes = AXText.get_text_attributes_at_offset(obj, offset)[0]
-        return AXUtilitiesText.attributes_indicate_spelling_error(attributes)
-
-    @staticmethod
-    def string_has_grammar_error(obj: Atspi.Accessible, offset: int | None = None) -> bool:
-        """Returns True if the text attributes indicate a grammar error."""
-
-        attributes = AXText.get_text_attributes_at_offset(obj, offset)[0]
-        return AXUtilitiesText.attributes_indicate_grammar_error(attributes)
-
-    @staticmethod
     def is_eoc(character: str) -> bool:
         """Returns True if character is an embedded object character (\\ufffc)."""
 

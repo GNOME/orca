@@ -1558,11 +1558,6 @@ class AXUtilities:
     @staticmethod
     def object_is_off_screen(obj: Atspi.Accessible, rect: Atspi.Rect | None = None) -> bool: ...
     @staticmethod
-    def objects_have_same_rect(
-        obj1: Atspi.Accessible,
-        obj2: Atspi.Accessible,
-    ) -> bool: ...
-    @staticmethod
     def objects_overlap(obj1: Atspi.Accessible, obj2: Atspi.Accessible) -> bool: ...
     @staticmethod
     def on_same_line(
@@ -1934,16 +1929,6 @@ class AXUtilities:
     def attributes_indicate_spelling_error(attributes: dict[str, str]) -> bool: ...
     @staticmethod
     def attributes_indicate_grammar_error(attributes: dict[str, str]) -> bool: ...
-    @staticmethod
-    def string_has_spelling_error(
-        obj: Atspi.Accessible,
-        offset: int | None = None,
-    ) -> bool: ...
-    @staticmethod
-    def string_has_grammar_error(
-        obj: Atspi.Accessible,
-        offset: int | None = None,
-    ) -> bool: ...
     @staticmethod
     def is_eoc(character: str) -> bool: ...
     @staticmethod

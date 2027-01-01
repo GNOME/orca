@@ -372,37 +372,6 @@ class TestAXUtilitiesComponent:
         result = AXUtilitiesComponent.object_is_off_screen(mock_accessible)
         assert result is expected_result
 
-    def test_objects_have_same_rect(self, test_context: OrcaTestContext) -> None:
-        """Test AXUtilitiesComponent.objects_have_same_rect."""
-
-        essential_modules: dict[str, MagicMock] = self._setup_dependencies(test_context)
-        from orca.ax_utilities_component import AXUtilitiesComponent
-
-        obj1 = test_context.Mock(spec=Atspi.Accessible)
-        obj2 = test_context.Mock(spec=Atspi.Accessible)
-        rect1 = Atspi.Rect()
-        rect1.x = 10
-        rect1.y = 20
-        rect1.width = 100
-        rect1.height = 50
-        rect2 = Atspi.Rect()
-        rect2.x = 10
-        rect2.y = 20
-        rect2.width = 100
-        rect2.height = 50
-
-        def get_rect_for_obj(obj: MagicMock) -> Atspi.Rect:
-            return rect1 if obj == obj1 else rect2
-
-        essential_modules["orca.ax_component"].AXComponent.get_rect.side_effect = get_rect_for_obj
-
-        result = AXUtilitiesComponent.objects_have_same_rect(obj1, obj2)
-        assert result is True
-
-        rect2.width = 200
-        result = AXUtilitiesComponent.objects_have_same_rect(obj1, obj2)
-        assert result is False
-
     def test_objects_overlap(self, test_context: OrcaTestContext) -> None:
         """Test AXUtilitiesComponent.objects_overlap."""
 
