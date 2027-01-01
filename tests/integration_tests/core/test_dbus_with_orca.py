@@ -1059,6 +1059,25 @@ def _module_is_testing_only(bus: SessionMessageBus, module_name: str) -> bool:
 class TestOrcaDBusIntegration:
     """Integration tests for Orca D-Bus service using pytest features."""
 
+    @pytest.mark.parametrize(
+        "setting, value",
+        [
+            ("Language", "de"),
+            ("SpeechStyle", "SimpleSpeak"),
+            ("Verbosity", "Verbose"),
+            ("BrailleCode", "UEB"),
+        ],
+    )
+    def test_math_setting(self, bus: SessionMessageBus, setting: str, value: str) -> None:
+        """Changing a math setting updates its reported value."""
+
+        original = get_property(bus, "MathPresenter", setting)
+        try:
+            set_property(bus, "MathPresenter", setting, to_variant(value))
+            assert get_property(bus, "MathPresenter", setting) == value
+        finally:
+            set_property(bus, "MathPresenter", setting, to_variant(original))
+
     @pytest.mark.dbus
     def test_orca_dbus_service_running(self, dbus_service_proxy: Any) -> None:
         """Test that Orca D-Bus service is running and accessible."""

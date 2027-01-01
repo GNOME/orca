@@ -255,7 +255,7 @@ class MathPresenter(Extension):
         tokens = ["MATH PRESENTER: Setting language to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
-            self._SCHEMA, MathSettings.KEY_LANGUAGE, value, voice_type="s"
+            self._SCHEMA, MathSettings.KEY_LANGUAGE, value
         )
         if self._available:
             lang_code = value if value != "Auto" else language_utilities.get_current_language()
@@ -293,7 +293,7 @@ class MathPresenter(Extension):
         tokens = ["MATH PRESENTER: Setting speech style to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
-            self._SCHEMA, MathSettings.KEY_SPEECH_STYLE, value, voice_type="s"
+            self._SCHEMA, MathSettings.KEY_SPEECH_STYLE, value
         )
         if self._available:
             libmathcat_py.SetPreference("SpeechStyle", value)
@@ -331,7 +331,7 @@ class MathPresenter(Extension):
         tokens = ["MATH PRESENTER: Setting verbosity to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
-            self._SCHEMA, MathSettings.KEY_VERBOSITY, value, voice_type="s"
+            self._SCHEMA, MathSettings.KEY_VERBOSITY, value
         )
         if self._available:
             libmathcat_py.SetPreference("Verbosity", value)
@@ -357,7 +357,7 @@ class MathPresenter(Extension):
         tokens = ["MATH PRESENTER: Setting braille code to", value, "."]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
         gsettings_registry.get_registry().set_runtime_value(
-            self._SCHEMA, MathSettings.KEY_BRAILLE_CODE, value, voice_type="s"
+            self._SCHEMA, MathSettings.KEY_BRAILLE_CODE, value
         )
         if self._available:
             libmathcat_py.SetPreference("BrailleCode", value)
