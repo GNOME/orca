@@ -121,6 +121,36 @@ def test_spiel_provider_selection(spiel_server: SpeechServer) -> None:
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("feature", [1, 2])
+@pytest.mark.parametrize("character", ["<", "&"])
+def test_spiel_character_markup(
+    spiel_server: SpeechServer, test_context: OrcaTestContext, feature: int, character: str
+) -> None:
+    """Send literal characters to voices which use SSML for spelling."""
+
+    from orca import spiel
+
+    features = SimpleNamespace(SSML_SAY_AS_CHARACTERS=1, SSML_SAY_AS_CHARACTERS_GLYPHS=2)
+    test_context.patch_object(
+        spiel,
+        "Spiel",
+        new=SimpleNamespace(VoiceFeature=features, Utterance=SimpleNamespace),
+        create=True,
+    )
+    voice = spiel_server._get_voice(None)
+    assert voice is not None
+    voice.props.features = feature
+    speak = test_context.patch_object(spiel_server, "_speak_utterance")
+    spiel_server.speak_character(character)
+    utterance = speak.call_args.args[0]
+    assert utterance.is_ssml
+    escaped = "&lt;" if character == "<" else "&amp;"
+    attribute = ' format="glyphs"' if feature == 2 else ""
+    expected = f'<say-as interpret-as="characters"{attribute}>{escaped}</say-as>'
+    assert utterance.text == f"<speak>{expected}</speak>"
+
+
+@pytest.mark.unit
 def test_spiel_default_voice(spiel_server: SpeechServer) -> None:
     """Selecting the default voice releases the override set by the remote controller."""
 

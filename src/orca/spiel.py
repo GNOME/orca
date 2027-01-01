@@ -28,6 +28,7 @@
 
 from __future__ import annotations
 
+import html
 import time
 from typing import TYPE_CHECKING
 
@@ -381,14 +382,13 @@ class SpeechServer(speechserver.SpeechServer):
             return
 
         features = voice.props.features
-        if features & Spiel.VoiceFeature.SSML_SAY_AS_CHARACTERS_GLYPHS:
+        glyphs = features & Spiel.VoiceFeature.SSML_SAY_AS_CHARACTERS_GLYPHS
+        if glyphs or features & Spiel.VoiceFeature.SSML_SAY_AS_CHARACTERS:
+            attribute = ' format="glyphs"' if glyphs else ""
             text = (
-                "<speak>"
-                f'<say-as interpret-as="characters" format="glyphs">{character}</say-as>'
-                "</speak>"
+                f'<speak><say-as interpret-as="characters"{attribute}>'
+                f"{html.escape(character, quote=False)}</say-as></speak>"
             )
-        elif features & Spiel.VoiceFeature.SSML_SAY_AS_CHARACTERS:
-            text = f'<speak><say-as interpret-as="characters">{character}</say-as></speak>'
         else:
             text = character
 
