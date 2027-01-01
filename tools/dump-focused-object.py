@@ -154,10 +154,6 @@ def make_event_handler(dump_ancestry: bool) -> Callable[[Atspi.Event], None]:
                 print(f"{' ' * indent}--> {ancestor}")
                 indent += 2
 
-        if get_role(e.source) == Atspi.Role.TERMINAL:
-            print("Exiting.")
-            Atspi.event_quit()
-
     return on_event
 
 
@@ -181,8 +177,8 @@ def main() -> None:
         Atspi.event_quit()
         return GLib.SOURCE_REMOVE
 
-    GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGINT, on_sigint)
-    print("Listening for events. Press Ctrl+C or focus the terminal to exit.")
+    GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGINT, on_sigint)
+    print("Listening for events. Press Ctrl+C to stop.")
     Atspi.event_main()
 
 

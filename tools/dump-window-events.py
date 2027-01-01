@@ -29,6 +29,8 @@
 
 from __future__ import annotations
 
+import signal
+
 import gi
 
 gi.require_version("Atspi", "2.0")
@@ -170,18 +172,11 @@ def on_window_event(e: Atspi.Event) -> None:
             print(f"{i + 1:2}. {error}")
 
 
-def on_focus_event(e: Atspi.Event) -> None:
-    """Handle focus events for exit condition."""
+def on_sigint() -> bool:
+    """Handle Ctrl+C by quitting the event loop."""
 
-    if not e.detail1:
-        return
-
-    try:
-        if Atspi.Accessible.get_role(e.source) == Atspi.Role.TERMINAL:
-            print("Exiting.")
-            Atspi.event_quit()
-    except GLib.GError:
-        pass
+    Atspi.event_quit()
+    return GLib.SOURCE_REMOVE
 
 
 def main() -> None:
@@ -191,10 +186,8 @@ def main() -> None:
     window_listener.register("window:activate")
     window_listener.register("window:deactivate")
 
-    focus_listener = Atspi.EventListener.new(on_focus_event)
-    focus_listener.register("object:state-changed:focused")
-
-    print("Listening for window activation/deactivation events. Focus a terminal to exit.")
+    GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGINT, on_sigint)
+    print("Listening for window activation/deactivation events. Press Ctrl+C to stop.")
     Atspi.event_main()
 
 
