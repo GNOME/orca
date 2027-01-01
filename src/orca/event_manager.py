@@ -935,7 +935,7 @@ class EventManager:
             tokens = [
                 "\nvvvvv START ",
                 priority.name,
-                "-PRIORITY OBJECT EVENT",
+                "PRIORITY OBJECT EVENT",
                 event_name,
                 "(queue size:",
                 self._event_queue.qsize(),
@@ -948,7 +948,7 @@ class EventManager:
                 round(time.monotonic() - start_time, 4),
                 "\n^^^^^ FINISHED ",
                 priority.name,
-                "-PRIORITY OBJECT EVENT",
+                "PRIORITY OBJECT EVENT",
                 event_name,
                 "^^^^^\n",
             ]
