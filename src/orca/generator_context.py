@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from .acss import ACSS
     from .enums import ActivePresentationMode, PresentationReason
     from .extension import Extension
+    from .focus_manager import ReadingPosition
     from .speechserver import SpeechServer
 
 
@@ -137,3 +138,4 @@ class BrailleGeneratorContext(GeneratorContext):
     end_of_line_indicator: bool
     present_mnemonics: bool
     indicate_links: bool
+    reading_position: ReadingPosition | None = field(default=None, kw_only=True)

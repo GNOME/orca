@@ -647,6 +647,8 @@ class PresentationManager:
     def display_contents(
         self,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
+        *,
+        position: focus_manager.ReadingPosition | None = None,
     ) -> None:
         """Displays contents in braille."""
 
@@ -659,6 +661,7 @@ class PresentationManager:
         braille_presenter.get_presenter().display_generated_contents(
             active_script,
             contents,
+            position=position,
         )
 
     def present_window_title(self, script: default.Script, obj: Atspi.Accessible) -> None:

@@ -236,6 +236,34 @@ def test_key_echo_insertion_in_contenteditable(web_editing: BrowserSession) -> N
 
 
 @pytest.mark.native_app
+def test_backspace_after_misspelled_word(web_editing: BrowserSession) -> None:
+    """Tests BackSpace at the end of a line with a misspelled word."""
+
+    session = web_editing
+    helpers.reset_web_state(session)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_TAB)
+        helpers.capture(session)
+    keyboard.tap_key(keyboard.KEYSYM_END)
+    helpers.capture(session)
+
+    try:
+        keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
+        spoken, brailled = helpers.capture(session)
+        assert spoken == ["."]
+        assert brailled[-1] == helpers.expected_for_browser(
+            session,
+            helpers.BrailleLine(7, "I said  $l cheez $l there $l", " there $l", "\x00" * 28),
+            firefox=helpers.BrailleLine(
+                15, "I said  $l cheez $l spelling there $l", "spelling there $l", "\x00" * 37
+            ),
+        )
+    finally:
+        keyboard.tap_key(ord("."))
+        helpers.capture(session)
+
+
+@pytest.mark.native_app
 @pytest.mark.parametrize(
     "contracted,chromium,firefox",
     [

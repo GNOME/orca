@@ -470,3 +470,49 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
         keyboard.press_chord([keyboard.KEYSYM_CONTROL_L], keyboard.KEYSYM_LEFT)
         result.append(helpers.speech(session))
     assert result == expected
+
+
+@pytest.mark.native_app
+def test_routing_after_link(web_editable_embedded: BrowserSession) -> None:
+    """Tests inserting a letter after routing to text following a link."""
+
+    session = web_editable_embedded
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session, wait_async=True)
+    keyboard.tap_key(keyboard.KEYSYM_DOWN)
+    helpers.capture(session, wait_async=True)
+
+    session.orca.press_routing_key(21)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == []
+    assert brailled[-1] == helpers.BrailleLine(
+        5, "See  $l the link below. $l", " below. $l", _LINK_LINE_MASK
+    )
+
+    keyboard.tap_key(keyboard.KEYSYM_X)
+    spoken, brailled = helpers.capture(session, wait_async=True)
+    assert spoken == ["x"]
+    assert brailled[-1] == helpers.BrailleLine(
+        6, "See  $l the link belxow. $l", " belxow. $l", _LINK_LINE_MASK + "\x00"
+    )
+
+    for key, char, cell in (
+        (keyboard.KEYSYM_LEFT, "x", 5),
+        (keyboard.KEYSYM_RIGHT, "o", 6),
+    ):
+        keyboard.tap_key(key)
+        assert helpers.capture(session) == (
+            [char],
+            [
+                helpers.BrailleLine(
+                    cell, "See  $l the link belxow. $l", " belxow. $l", _LINK_LINE_MASK + "\x00"
+                )
+            ],
+        )
+
+    keyboard.tap_key(keyboard.KEYSYM_BACKSPACE)
+    assert helpers.capture(session) == (
+        ["x"],
+        [helpers.BrailleLine(5, "See  $l the link below. $l", " below. $l", _LINK_LINE_MASK)],
+    )

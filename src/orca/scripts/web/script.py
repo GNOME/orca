@@ -508,17 +508,32 @@ class Script(default.Script):
         tokens = ["WEB: updating braille via line contents:", handled_reason, obj]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
+        use_caret = False
         if offset is None:
-            _root, obj, offset = focus_manager.get_manager().resolve_reading_position(
-                self, document
-            )
+            focus = focus_manager.get_manager()
+            if (
+                focus_mode
+                and not reposition_cursor
+                and (is_content_editable or is_inline_editable)
+                and obj == focus.get_locus_of_focus()
+            ):
+                # An edit can update braille before we process the caret move.
+                caret = self.get_queued_event("object:text-caret-moved")
+                if caret and caret.source == obj and caret.detail1 >= 0:
+                    offset = caret.detail1
+                else:
+                    offset = AXText.get_caret_offset(obj)
+                use_caret = offset >= 0
+            if offset is None or offset < 0:
+                _root, obj, offset = focus.resolve_reading_position(self, document)
         if offset > 0 and is_content_editable and self.utilities.treat_as_text_object(obj):
             offset = min(offset, AXText.get_character_count(obj))
 
+        position = focus_manager.ReadingPosition(document, obj, offset) if use_caret else None
         manager = presentation_manager.get_manager()
         with manager.stable_tree_scope_for(obj):
             contents = self.utilities.get_line_contents_at_offset(obj, offset)
-            manager.display_contents(contents)
+            manager.display_contents(contents, position=position)
 
     def handle_braille_pan_at_edge(
         self,

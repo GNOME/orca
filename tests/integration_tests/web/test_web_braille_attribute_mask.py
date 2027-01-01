@@ -123,8 +123,9 @@ def test_select_words_across_links(web_attribute_mask: BrowserSession) -> None:
     helpers.capture(session)
 
     link_cursor = helpers.expected_for_browser(session, 1, firefox=10)
+    people_cursor = helpers.expected_for_browser(session, 1, firefox=16)
     visible_at_people = helpers.expected_for_browser(
-        session, "people for character", firefox="nd people for character"
+        session, "people for character", firefox="edge and people for character"
     )
     through_and = _LINK * 9 + "\xc0" * 4 + _LINKS_MASK[13:]
     through_space = _LINK * 9 + "\xc0" * 5 + _LINKS_MASK[14:]
@@ -132,7 +133,7 @@ def test_select_words_across_links(web_attribute_mask: BrowserSession) -> None:
     for word, cursor, visible, mask in (
         ("knowledge", link_cursor, _LINKS_VISIBLE, _LINKS_MASK),
         ("and", 14, _LINKS_VISIBLE, through_and),
-        ("people", link_cursor, visible_at_people, through_space),
+        ("people", people_cursor, visible_at_people, through_space),
     ):
         keyboard.press_chord(
             [keyboard.KEYSYM_CONTROL_L, keyboard.KEYSYM_SHIFT_L], keyboard.KEYSYM_RIGHT

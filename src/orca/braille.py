@@ -1607,9 +1607,9 @@ class Text(_AccessibleTextRegion):
             self._start_offset = start_offset - self._line_offset
 
         string = string[self._start_offset : self._end_offset]
-        self._caret_offset -= self._start_offset
-        cursor_offset = min(self._caret_offset - self._line_offset, len(string))
-        self._max_caret_offset = self._line_offset + len(string)
+        region_start = self._line_offset + self._start_offset
+        cursor_offset = min(self._caret_offset - region_start, len(string))
+        self._max_caret_offset = region_start + len(string)
 
         self._zero_width_offsets = frozenset(
             i for i, char in enumerate(string) if char == self._ZERO_WIDTH_NO_BREAK_SPACE
@@ -1644,19 +1644,17 @@ class Text(_AccessibleTextRegion):
     def reposition_cursor(self) -> bool:
         """Update caret/cursor when the caret moves within an unchanged line."""
 
-        if not _STATE.region_with_focus:
+        caret_offset = AXText.get_caret_offset(self._accessible)
+        region_start = self._line_offset + self._start_offset
+        if not region_start <= caret_offset <= self._max_caret_offset:
             return False
 
-        caret_offset = AXText.get_caret_offset(self._accessible)
         string, line_offset = AXText.get_line_at_offset(self._accessible, caret_offset)[0:2]
         if line_offset != self._line_offset or string != self._source_line:
             return False
 
-        cursor_offset = min(caret_offset - line_offset, len(string))
         self._caret_offset = caret_offset
-        self._line_offset = line_offset
-
-        cursor_offset = self._without_zero_width_offsets(cursor_offset)
+        cursor_offset = self._without_zero_width_offsets(caret_offset - region_start)
         cursor_offset += len(self._label)
 
         if self._contracted:
@@ -2038,22 +2036,19 @@ def try_reposition_cursor(accessible: Atspi.Accessible, *, selection_changed: bo
     if not _STATE.lines:
         return False
 
-    line = _STATE.lines[_STATE.viewport[1]]
-    for region in line.get_regions():
-        if isinstance(region, Text) and region.accessible == accessible:
-            old_string = region.string
-            if region.reposition_cursor():
-                if (
-                    selection_changed
-                    or region.string != old_string
-                    or region.has_selection_indicator()
-                ):
-                    line.invalidate_cache_internal()
-                refresh(pan_to_cursor=True)
-                return True
-            break
+    # Several regions on the line can belong to the same accessible.
+    region = _STATE.region_with_focus
+    if not isinstance(region, Text) or region.accessible != accessible:
+        return False
 
-    return False
+    old_string = region.string
+    if not region.reposition_cursor():
+        return False
+
+    if selection_changed or region.string != old_string or region.has_selection_indicator():
+        _STATE.lines[_STATE.viewport[1]].invalidate_cache_internal()
+    refresh(pan_to_cursor=True)
+    return True
 
 
 def _set_focus(

@@ -634,6 +634,8 @@ class BraillePresenter(Extension):
         reason: PresentationReason | None = None,
         prior_obj: Atspi.Accessible | None = None,
         offset: int | None = None,
+        *,
+        position: focus_manager.ReadingPosition | None = None,
     ) -> BrailleGeneratorContext:
         """Builds the settings context for braille generators."""
 
@@ -662,19 +664,22 @@ class BraillePresenter(Extension):
             end_of_line_indicator=self.get_end_of_line_indicator_is_enabled(),
             present_mnemonics=self.get_present_mnemonics(),
             indicate_links=True,
+            reading_position=position,
         )
 
     def display_generated_contents(
         self,
         script: default.Script,
         contents: list[tuple[Atspi.Accessible, int, int, str]],
+        *,
+        position: focus_manager.ReadingPosition | None = None,
     ) -> None:
         """Generates braille for contents and displays the flattened regions."""
 
         if not self.use_braille():
             return
 
-        context = self._build_generator_context()
+        context = self._build_generator_context(position=position)
         regions_list, focused_region = script.get_braille_generator().generate_contents(
             contents,
             context,
