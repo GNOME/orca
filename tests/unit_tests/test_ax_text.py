@@ -500,6 +500,19 @@ class TestAXText:
             end,
         ]
 
+    def test_shortened_selection(self, test_context: OrcaTestContext) -> None:
+        """A selection can shrink before we get its embedded objects."""
+
+        self._setup_dependencies(test_context)
+        from orca.ax_utilities_text import AXHypertext, AXObject, AXText, AXUtilitiesText
+
+        obj = test_context.Mock(spec=Atspi.Accessible)
+        test_context.patch_object(AXText, "get_substring", return_value="x\ufffc")
+        test_context.patch_object(AXHypertext, "get_child_at_offset", return_value=None)
+        test_context.patch_object(AXObject, "get_child_count", return_value=0)
+
+        assert AXUtilitiesText.get_text_selection_endpoints(obj, [(4, 9)]) == ((obj, 4), (obj, 4))
+
     def test_get_text_selection_endpoints_resolves_embedded_object(
         self,
         test_context: OrcaTestContext,
@@ -1618,6 +1631,24 @@ class TestAXText:
 
         result = AXText.get_line_at_offset(test_context.Mock(spec=Atspi.Accessible))
         assert result == case["expected_result"]
+
+    @pytest.mark.parametrize("offset, retry", [(0, None), (1, None), (1, GLib.GError("failed"))])
+    def test_line_starts_after_requested_offset(
+        self, test_context: OrcaTestContext, offset: int, retry: GLib.GError | None
+    ) -> None:
+        """A missing line at the previous character leaves no line to present."""
+
+        self._setup_dependencies(test_context)
+        from orca.ax_text import AXText
+
+        obj = test_context.Mock(spec=Atspi.Accessible)
+        test_context.patch_object(AXText, "get_character_count", return_value=10)
+        line = test_context.Mock(content="Next", start_offset=6, end_offset=10)
+        get_line = test_context.patch(
+            "gi.repository.Atspi.Text.get_string_at_offset", side_effect=[line, retry]
+        )
+        assert AXText.get_line_at_offset(obj, offset) == ("", 0, 0)
+        assert [call.args[1] for call in get_line.call_args_list] == ([1, 0] if offset else [0])
 
     @pytest.mark.parametrize("last_character", [".", "\n"])
     def test_get_line_at_end_of_text(

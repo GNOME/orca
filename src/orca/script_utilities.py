@@ -903,6 +903,9 @@ class Utilities:
         # Otherwise, attempt some smarts so that the user winds up with the same presentation
         # they would get were this an ongoing series of native navigation-by-word commands.
         word, start, end = AXText.get_word_at_offset(obj, offset)
+        if was_previous_word_nav and not word:
+            return word, start, end
+
         prev_word, prev_start, prev_end = AXText.get_word_at_offset(prev_obj, prev_offset)
         if was_previous_word_nav:
             # If we moved left via native nav, this should be the start of a native-navigation

@@ -246,6 +246,8 @@ class AXUtilitiesText:
             if not find_start and not string.endswith("\ufffc"):
                 return root, max(start, end - 1)
 
+            # The selection may have changed since we got its offsets.
+            end = min(end, start + len(string))
             searched_children: set[Atspi.Accessible] = set()
             offsets = range(start, end) if find_start else range(end - 1, start - 1, -1)
             for offset in offsets:
@@ -335,11 +337,13 @@ class AXUtilitiesText:
                 return False
             return AXUtilitiesObject.find_ancestor(x, AXUtilitiesRole.is_web_element) is not None
 
+        start_index = AXObject.get_index_in_parent(start_obj)
+        if start_index < 0:
+            return []
+
         elements = []
         start_parent = AXObject.get_parent(start_obj)
-        for i in range(
-            AXObject.get_index_in_parent(start_obj), AXObject.get_child_count(start_parent)
-        ):
+        for i in range(start_index, AXObject.get_child_count(start_parent)):
             child = AXObject.get_child(start_parent, i)
             if not _is_selection_element(child):
                 continue
@@ -358,8 +362,10 @@ class AXUtilitiesText:
             if not AXUtilitiesRole.is_code(end_obj):
                 elements.extend(AXUtilitiesObject.find_all_descendants(end_obj, _include, _exclude))
 
-        end_parent = AXObject.get_parent(end_obj)
         end_index = AXObject.get_index_in_parent(end_obj)
+        if end_index < 0:
+            return elements
+        end_parent = AXObject.get_parent(end_obj)
         last_obj = AXObject.get_child(end_parent, end_index + 1) or end_obj
         try:
             elements_end = elements.index(last_obj)

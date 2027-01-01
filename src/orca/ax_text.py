@@ -528,6 +528,13 @@ class AXText:
 
         try:
             result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
+            if result is not None and offset < result.start_offset:
+                if offset == 0:
+                    return "", 0, 0
+                offset -= 1
+                tokens = ["ERROR: Start offset is greater than offset. Trying with offset", offset]
+                debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
+                result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
         except GLib.GError as error:
             tokens = ["AXText: Exception in get_line_at_offset:", error]
             debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
@@ -566,28 +573,6 @@ class AXText:
             ")",
         ]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-
-        if 0 <= offset < result.start_offset:
-            offset -= 1
-            tokens = ["ERROR: Start offset is greater than offset. Trying with offset", offset]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-            result = Atspi.Text.get_string_at_offset(obj, offset, Atspi.TextGranularity.LINE)
-
-            debug_string = result.content.replace("\n", "\\n")
-            tokens = [
-                "AXText: Line at offset",
-                offset,
-                "in",
-                obj,
-                "'",
-                debug_string,
-                "' (",
-                result.start_offset,
-                "-",
-                result.end_offset,
-                ")",
-            ]
-            debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
 
         line = result.content, result.start_offset, result.end_offset
         if key is not None and 0 <= result.start_offset <= offset < result.end_offset:
