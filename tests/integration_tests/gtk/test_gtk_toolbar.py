@@ -64,3 +64,22 @@ def test_toolbar_arrow_navigation(gtk_toolbar: NativeAppSession) -> None:
     assert _press(session, keyboard.KEYSYM_RIGHT) == _tool_button("Paste", 51)
     assert _press(session, keyboard.KEYSYM_LEFT) == _tool_button("Copy", 50)
     assert _press(session, keyboard.KEYSYM_LEFT) == _tool_button("Cut", 49)
+
+
+@pytest.mark.native_app
+def test_flat_review_ends_of_toolbar(gtk_toolbar: NativeAppSession) -> None:
+    """Tests jumping to the bottom right and bottom left in Flat Review."""
+
+    session = gtk_toolbar
+    helpers.capture(session, wait_async=True)
+    line = "Cut Copy Paste $l"
+    last = helpers.BrailleLine(5, line, "Paste $l", "\x00" * len(line))
+    first = helpers.BrailleLine(1, line, line, "\x00" * len(line))
+
+    session.orca.press_orca_key(keyboard.KEYSYM_KP_PAGE_UP)
+    assert helpers.capture(session) == (["Cut Copy Paste"], [last])
+    assert _press(session, keyboard.KEYSYM_KP_BEGIN) == (["Paste"], [last])
+
+    session.orca.press_braille_key("BOT_LEFT")
+    assert helpers.capture(session) == ([], [first])
+    assert _press(session, keyboard.KEYSYM_KP_BEGIN) == (["Cut"], [first])

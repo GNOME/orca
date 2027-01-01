@@ -1350,7 +1350,7 @@ class Context:
 
         if review_type == Context.WINDOW:
             self._line_index = len(self._lines) - 1
-        elif review_type == Context.LINE:
+        if review_type in (Context.WINDOW, Context.LINE):
             self._zone_index = len(self._lines[self._line_index].get_zones()) - 1
 
         zone = self._get_current_zone()
