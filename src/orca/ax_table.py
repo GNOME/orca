@@ -1108,7 +1108,7 @@ class AXTable:
 
         row = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[0]
         table = AXTable.get_table(cell)
-        col = AXTable.get_column_count(table) - 1
+        col = AXTable.get_column_count(table, prefer_attribute=False) - 1
         return AXTable.get_cell_at(table, row, col)
 
     @staticmethod
@@ -1124,7 +1124,7 @@ class AXTable:
 
         col = AXTable.get_cell_coordinates(cell, prefer_attribute=False)[1]
         table = AXTable.get_table(cell)
-        row = AXTable.get_row_count(table) - 1
+        row = AXTable.get_row_count(table, prefer_attribute=False) - 1
         return AXTable.get_cell_at(table, row, col)
 
     @staticmethod
@@ -1146,7 +1146,13 @@ class AXTable:
         if table is None:
             return False
 
-        return col + 1 == AXTable.get_column_count(table, prefer_attribute=False)
+        count = AXTable.get_column_count(table, prefer_attribute=False)
+        if col + 1 == count:
+            return True
+
+        return (
+            col < count and col + AXTable.get_cell_spans(cell, prefer_attribute=False)[1] == count
+        )
 
     @staticmethod
     def is_top_of_column(cell: Atspi.Accessible) -> bool:
@@ -1167,4 +1173,10 @@ class AXTable:
         if table is None:
             return False
 
-        return row + 1 == AXTable.get_row_count(table, prefer_attribute=False)
+        count = AXTable.get_row_count(table, prefer_attribute=False)
+        if row + 1 == count:
+            return True
+
+        return (
+            row < count and row + AXTable.get_cell_spans(cell, prefer_attribute=False)[0] == count
+        )

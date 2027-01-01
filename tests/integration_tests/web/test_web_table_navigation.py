@@ -311,12 +311,24 @@ def test_table_navigation_across_spanned_cells(web_tables: BrowserSession) -> No
         [helpers.BrailleLine(1, "Wide", "Wide", "\x00" * 4)],
     )
 
+    _table_nav(keyboard.KEYSYM_RIGHT)
+    assert helpers.capture(session) == (
+        ["End of row."],
+        [helpers.BrailleLine(0, "End of row.", "End of row.", "\x00" * 11)],
+    )
+
     _table_nav(keyboard.KEYSYM_LEFT)
     helpers.capture(session)
     _table_nav(keyboard.KEYSYM_DOWN)
     assert helpers.capture(session) == (
         ["Tall", "Row 5, column 1.", "Cell spans 2 rows"],
         [helpers.BrailleLine(1, "Tall", "Tall", "\x00" * 4)],
+    )
+
+    _table_nav(keyboard.KEYSYM_DOWN)
+    assert helpers.capture(session) == (
+        ["Bottom of column."],
+        [helpers.BrailleLine(0, "Bottom of column.", "Bottom of column.", "\x00" * 17)],
     )
 
 

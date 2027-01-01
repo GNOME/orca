@@ -59,6 +59,31 @@ def test_first_and_last_cell(web_table_declared_size: BrowserSession) -> None:
 
 
 @pytest.mark.native_app
+def test_end_of_row_and_column(web_table_declared_size: BrowserSession) -> None:
+    """Tests jumping to the last available cell in a row and a column."""
+
+    session = web_table_declared_size
+    helpers.reset_web_state(session)
+    helpers.move_to_top(session)
+    modifiers = [keyboard.KEYSYM_ALT_L, keyboard.KEYSYM_SHIFT_L]
+
+    keyboard.tap_key(keyboard.KEYSYM_T)
+    helpers.capture(session)
+
+    session.orca.press_orca_key(keyboard.KEYSYM_RIGHT, extra_modifiers=modifiers)
+    assert helpers.capture(session) == (
+        ["Office", "column header", "Row 1, column 10."],
+        [helpers.BrailleLine(1, "Office", "Office", "\x00" * 6)],
+    )
+
+    session.orca.press_orca_key(keyboard.KEYSYM_DOWN, extra_modifiers=modifiers)
+    assert helpers.capture(session) == (
+        ["Boston", "Row 100, column 10."],
+        [helpers.BrailleLine(1, "Boston", "Boston", "\x00" * 6)],
+    )
+
+
+@pytest.mark.native_app
 def test_row_position(web_table_declared_size: BrowserSession) -> None:
     """Tab to a row and hear its position in the full table."""
 
