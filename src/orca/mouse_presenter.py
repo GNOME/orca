@@ -127,7 +127,8 @@ class _StringContext:
         this_rect.x, this_rect.y, this_rect.width, this_rect.height = this_box
         other_rect = Atspi.Rect()
         other_rect.x, other_rect.y, other_rect.width, other_rect.height = other_box
-        if AXUtilities.get_rect_intersection(this_rect, other_rect) != this_rect:
+        intersection = AXUtilities.get_rect_intersection(this_rect, other_rect)
+        if not AXUtilities.is_same_rect(intersection, this_rect):
             return False
 
         if not (self._string and self._string.strip() in other.get_string()):
