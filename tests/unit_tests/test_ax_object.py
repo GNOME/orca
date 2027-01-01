@@ -52,6 +52,14 @@ if TYPE_CHECKING:
 class TestAXObject:
     """Test AXObject class methods."""
 
+    def test_toolkit_without_application(self, test_context: OrcaTestContext) -> None:
+        """Return an empty toolkit name when the application is unavailable."""
+
+        from orca.ax_object import AXObject
+
+        test_context.patch_object(Atspi.Accessible, "get_application", return_value=None)
+        assert AXObject.get_toolkit_name(test_context.Mock()) == ""
+
     def _setup_soffice_collection_mocks(
         self,
         test_context: OrcaTestContext,
