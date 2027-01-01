@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from orca import debug, focus_manager, presentation_manager
+from orca import debug, focus_manager
 from orca.ax_object import AXObject
 from orca.ax_utilities import AXUtilities
 from orca.scripts import default
@@ -76,27 +76,6 @@ class Script(default.Script):
                 return True
 
         return super()._on_focused_changed(event)
-
-    def _on_name_changed(self, event: Atspi.Event) -> bool:
-        """Callback for object:property-change:accessible-name events."""
-
-        if not AXUtilities.is_label(event.source):
-            return super()._on_name_changed(event)
-
-        # If we're already in a dialog, and a label inside that dialog changes its name,
-        # present the new name. Example: the "Command not found" label in the Run dialog.
-        dialog = AXUtilities.find_ancestor(
-            focus_manager.get_manager().get_locus_of_focus(),
-            AXUtilities.is_dialog,
-        )
-        tokens = ["GNOME SHELL: focus is in dialog:", dialog]
-        debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-        if dialog and AXUtilities.is_ancestor(event.source, dialog):
-            msg = "GNOME SHELL: Label changed name in current dialog. Presenting."
-            debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)
-            presentation_manager.get_manager().present_message(AXObject.get_name(event.source))
-
-        return True
 
     def _on_selected_changed(self, event: Atspi.Event) -> bool:
         """Callback for object:state-changed:selected accessibility events."""
