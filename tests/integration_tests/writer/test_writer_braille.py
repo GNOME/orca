@@ -213,3 +213,18 @@ def test_pan_with_selection(writer: NativeAppSession, word_wrap: bool) -> None:
             spoken, brailled = helpers.capture(writer)
             assert spoken == []
             assert brailled[-1] == helpers.BrailleLine(cell, full, visible, mask)
+
+
+def test_pan_after_resizing_monitor(writer: NativeAppSession) -> None:
+    """Panning uses the new width after shrinking and widening the braille monitor."""
+
+    _start(writer, word_wrap=True, width=20)
+    full = _FIRST + " $l"
+    with helpers.bound_pan_keys(writer) as (left, right):
+        for width, key, cell, visible in ((12, right, 0, "morning. $l"), (20, left, 1, full)):
+            writer.orca.set("BraillePresenter", "MonitorCellCount", width)
+            writer.orca.press_bound_key(key)
+            assert helpers.capture(writer) == (
+                [],
+                [helpers.BrailleLine(cell, full, visible, "\x00" * len(full))],
+            )

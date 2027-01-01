@@ -35,7 +35,7 @@ import queue
 import re
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, cast
 
 from gi.repository import GLib
@@ -253,6 +253,7 @@ class _LineInfo:
     focus_offset: int
     attribute_mask: str
     ranges: list[list[int]]
+    display_width: int
 
 
 @dataclass(frozen=True)
@@ -514,6 +515,7 @@ def _mark_brlapi_dead(reason: str = "") -> None:
     _STATE.brlapi = None
     _STATE.idle = False
     _STATE.brlapi_ready = False
+    _STATE.display_size = [_STATE.monitor_cell_count or DEFAULT_DISPLAY_SIZE, 1]
     _STATE.brlapi_token += 1
     if _STATE.brlapi_inflight_timer_id:
         GLib.source_remove(_STATE.brlapi_inflight_timer_id)
@@ -700,19 +702,24 @@ def _poll_brlapi_display_size() -> bool:
     if not _STATE.brlapi_running or _STATE.brlapi_queue is None:
         return False
 
+    token = _STATE.brlapi_token
+
     def _read_display_size(brlapi: BRLAPI.Connection) -> None:
         """Read display size from BrlAPI and post update to main loop."""
 
         size = brlapi.displaySize
-        GLib.idle_add(_update_brlapi_display_size, size)
+        GLib.idle_add(_update_brlapi_display_size, token, size)
 
     if not _enqueue_brlapi_task("check display size", _read_display_size):
         return False
     return False
 
 
-def _update_brlapi_display_size(size: tuple[int, int]) -> bool:
+def _update_brlapi_display_size(token: int, size: tuple[int, int]) -> bool:
     """Apply display size and mark the device ready if valid."""
+
+    if token != _STATE.brlapi_token or not _STATE.brlapi_running:
+        return False
 
     if size[0] <= 0:
         _schedule_brlapi_display_size_poll()
@@ -913,7 +920,7 @@ def _finish_brlapi_connection(
         _STATE.brlapi_ready = True
         _cancel_brlapi_display_size_poll()
     else:
-        _STATE.display_size = [DEFAULT_DISPLAY_SIZE, 1]
+        _STATE.display_size = [_STATE.monitor_cell_count or DEFAULT_DISPLAY_SIZE, 1]
         _STATE.brlapi_ready = False
         _schedule_brlapi_display_size_poll()
 
@@ -1857,8 +1864,14 @@ class Line:
     def get_info(self) -> _LineInfo:
         """Compute rendered line info used for display and panning."""
 
-        if self._info_cache is not None:
-            return self._info_cache
+        width = _STATE.display_size[0]
+        info = self._info_cache
+        if info is not None:
+            if info.display_width != width:
+                ranges = Line._compute_ranges(info.string, info.focus_offset, width)
+                info = replace(info, ranges=ranges, display_width=width)
+                self._info_cache = info
+            return info
 
         string = ""
         focus_offset = -1
@@ -1874,8 +1887,8 @@ class Line:
         if any(mask for mask, _length in masks):
             attribute_mask = "".join(mask.ljust(length, "\x00") for mask, length in masks)
 
-        ranges = Line._compute_ranges(string, focus_offset, _STATE.display_size[0])
-        info = _LineInfo(string, focus_offset, attribute_mask, ranges)
+        ranges = Line._compute_ranges(string, focus_offset, width)
+        info = _LineInfo(string, focus_offset, attribute_mask, ranges, display_width=width)
         self._info_cache = info
         return info
 
@@ -2763,6 +2776,9 @@ def _get_range_for_offset(offset: int) -> list[int]:
 def pan_left(pan_amount: int = 0) -> bool:
     """Pan the viewport left and return True if it moved."""
 
+    if not _STATE.lines:
+        return False
+
     old_x = _STATE.viewport[0]
     if pan_amount == 0:
         old_start, _old_end = _get_range_for_offset(old_x)
@@ -2794,18 +2810,20 @@ def pan_left(pan_amount: int = 0) -> bool:
 def pan_right(pan_amount: int = 0) -> bool:
     """Pan the viewport right and return True if it moved."""
 
+    if not _STATE.lines:
+        return False
+
     old_x = _STATE.viewport[0]
     if pan_amount == 0:
         old_start, old_end = _get_range_for_offset(old_x)
         new_start, _new_end = _get_range_for_offset(old_end)
         pan_amount = max(0, min(new_start - old_start, _STATE.display_size[0]))
 
-    if len(_STATE.lines) > 0:
-        line_number = _STATE.viewport[1]
-        new_x = _STATE.viewport[0] + pan_amount
-        line_info = _STATE.lines[line_number].get_info()
-        if new_x < len(line_info.string):
-            _STATE.viewport[0] = new_x
+    line_number = _STATE.viewport[1]
+    new_x = _STATE.viewport[0] + pan_amount
+    line_info = _STATE.lines[line_number].get_info()
+    if new_x < len(line_info.string):
+        _STATE.viewport[0] = new_x
 
     tokens = [
         "BRAILLE: Panning right. Amount:",
@@ -3132,7 +3150,8 @@ def shutdown() -> None:
         _STATE.brlapi_worker = None
         _STATE.idle = False
 
-        _STATE.display_size = [DEFAULT_DISPLAY_SIZE, 1]
+        _STATE.brlapi_ready = False
+        _STATE.display_size = [_STATE.monitor_cell_count or DEFAULT_DISPLAY_SIZE, 1]
     else:
         msg = "BRAILLE: Braille was not running."
         debug.print_message(debug.LEVEL_INFO, msg, timestamp=True)

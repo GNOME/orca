@@ -66,7 +66,8 @@ def _read_line(
             id="accented",
             marks=pytest.mark.xfail(
                 terminal.selected_toolkit() == "gtk4",
-                reason="GTK4 VTE reports text attribute ranges in bytes instead of characters.",
+                reason="VTE reports byte offsets instead of character offsets "
+                "(https://gitlab.gnome.org/GNOME/vte/-/work_items/2987)",
                 raises=AssertionError,
                 strict=True,
             ),
@@ -99,7 +100,8 @@ def test_speak_underline(
 )
 @pytest.mark.xfail(
     terminal.selected_toolkit() in ("gtk3", "gtk4"),
-    reason="VTE returns an inclusive end offset, so we stop before the underlined word.",
+    reason="VTE returns an inclusive end offset for text attribute runs "
+    "(https://gitlab.gnome.org/GNOME/vte/-/work_items/2987)",
     raises=AssertionError,
     strict=True,
 )

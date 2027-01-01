@@ -307,6 +307,27 @@ class TestBrailleLineRanges:
         braille.shutdown.assert_not_called()
         assert braille._STATE.brlapi_running is True
 
+    def test_late_display_size_after_shutdown(self, test_context: OrcaTestContext) -> None:
+        """A disconnected display cannot override the monitor's width."""
+
+        self._setup_dependencies(test_context)
+        from orca import braille
+
+        test_context.patch_object(braille.GLib, "source_remove")
+        test_context.patch_object(braille.systemd, "get_manager")
+        state = braille._STATE
+        state.brlapi_running = state.brlapi_ready = True
+        token = state.brlapi_token
+        braille.set_monitor_cell_count(21)
+        braille.shutdown()
+        assert not braille.has_braille_device()
+        assert state.display_size == [21, 1]
+
+        state.brlapi_running = True
+        braille._update_brlapi_display_size(token, (40, 1))
+        assert not braille.has_braille_device()
+        assert state.display_size == [21, 1]
+
     def test_prepare_refresh_empty_lines_clears_braille(
         self,
         test_context: OrcaTestContext,
