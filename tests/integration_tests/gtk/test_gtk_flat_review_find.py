@@ -111,6 +111,7 @@ def test_find_wrap_around(gtk_two_entries: NativeAppSession) -> None:
     "option, query, word, cursor",
     [
         pytest.param(keyboard.KEYSYM_B, "pie", "pie ", 7, id="backwards"),
+        pytest.param(keyboard.KEYSYM_T, "pi.", "pie ", 7, id="regular-expression"),
         pytest.param(keyboard.KEYSYM_T, "apple", "Apple ", 1, id="from-top"),
         pytest.param(
             keyboard.KEYSYM_B,
@@ -149,20 +150,23 @@ def test_find_phrase(gtk_two_entries: NativeAppSession) -> None:
 @pytest.mark.native_app
 @_requires_entry_text
 @pytest.mark.parametrize(
-    "option, query",
+    "option, query, message",
     [
-        pytest.param(keyboard.KEYSYM_M, "apple", id="match-case"),
-        pytest.param(keyboard.KEYSYM_E, "rec", id="whole-word"),
+        pytest.param(keyboard.KEYSYM_M, "apple", "string not found", id="match-case"),
+        pytest.param(keyboard.KEYSYM_E, "rec", "string not found", id="whole-word"),
+        pytest.param(keyboard.KEYSYM_T, "[", "Invalid regular expression", id="invalid-pattern"),
     ],
 )
-def test_find_no_match(gtk_two_entries: NativeAppSession, option: int, query: str) -> None:
-    """An unsuccessful search announces no match and leaves review on the original word."""
+def test_find_no_match(
+    gtk_two_entries: NativeAppSession, option: int, query: str, message: str
+) -> None:
+    """An unsuccessful search announces the problem and keeps the original word."""
 
     session = gtk_two_entries
     keyboard.tap_key(keyboard.KEYSYM_HOME)
     session.reader.drain()
     _search(session, query, option)
-    assert helpers.capture(session) == (["string not found"], [_line(0, "string not found")])
+    assert helpers.capture(session) == ([message], [_line(0, message)])
 
     keyboard.tap_key(keyboard.KEYSYM_KP_BEGIN)
     spoken, brailled = helpers.capture(session)

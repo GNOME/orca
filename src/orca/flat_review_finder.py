@@ -184,9 +184,22 @@ class FlatReviewFinder(Extension):
         if query is None:
             return
 
+        flags = re.UNICODE
+        if not query.case_sensitive:
+            flags = flags | re.IGNORECASE
+        if query.match_entire_word:
+            regexp = "\\b" + query.search_string + "\\b"
+        else:
+            regexp = query.search_string
+        try:
+            pattern = re.compile(regexp, flags)
+        except (re.error, OverflowError, RecursionError):
+            presentation_manager.get_manager().present_message(messages.INVALID_REGULAR_EXPRESSION)
+            return
+
         presenter = flat_review_presenter.get_presenter()
         context = presenter.get_or_create_context(script)
-        location = self._do_find(query, context)
+        location = self._do_find(query, context, pattern)
         if not location:
             presentation_manager.get_manager().present_message(messages.STRING_NOT_FOUND)
         else:
@@ -252,22 +265,15 @@ class FlatReviewFinder(Extension):
                 context.go_to_start_of(Context.WINDOW)
         return True
 
-    def _do_find(self, query: SearchQuery, context: Context) -> Context | None:
+    def _do_find(
+        self, query: SearchQuery, context: Context, pattern: re.Pattern[str]
+    ) -> Context | None:
         """Performs the actual search."""
 
         tokens = ["FLAT REVIEW FINDER: Searching for", query]
         if self._match:
             tokens += [". Last match:", self._match]
         debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-
-        flags = re.UNICODE
-        if not query.case_sensitive:
-            flags = flags | re.IGNORECASE
-        if query.match_entire_word:
-            regexp = "\\b" + query.search_string + "\\b"
-        else:
-            regexp = query.search_string
-        pattern = re.compile(regexp, flags)
 
         self._save_location(context)
         if query.start_at_top:

@@ -1119,6 +1119,14 @@ INDENTATION_ON_FULL = presentables.Message("indentation-on-full", _("Spoken inde
 # that used for `C_("error", "invalid entry")` in object_properties.py.
 INVALID_ENTRY_FIXED = presentables.Message("invalid-entry-fixed", C_("error", "Entry valid."))
 
+INVALID_REGULAR_EXPRESSION = presentables.Message(
+    "invalid-regular-expression",
+    # Translators: the Orca "Find" dialog allows a user to search for text in a
+    # window using regular expressions. This message lets the user know that the
+    # regular expression they entered is invalid.
+    _("Invalid regular expression"),
+)
+
 LEARN_MODE_START_BRAILLE = presentables.Message(
     "learn-mode-start",
     # Translators: Orca has a "Learn Mode" that will allow the user to type any key
