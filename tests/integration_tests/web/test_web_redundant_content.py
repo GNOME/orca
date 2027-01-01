@@ -62,6 +62,7 @@ def test_say_all_omits_redundant_content(web_redundant_content: BrowserSession) 
         "image",
         "two",
         "image",
+        " B",
         "x ",
         "Red square",
         "image",

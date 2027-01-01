@@ -140,9 +140,16 @@ def test_line_navigation_to_inline_elements(web_editable_embedded: BrowserSessio
 
     link = (["Pick", "link", " one."], "Pick one. $l", "\xc0" * 4 + "\x00" * 8)
     code = (["ls", " works."], "ls $l works. $l", "\x00" * 15)
+    links = (
+        ["One", "link", "Two", "link", " after."],
+        "One  $l Two after. $l",
+        "\xc0" * 3 + "\x00" * 5 + "\xc0" * 3 + "\x00" * 10,
+    )
     for key, (speech, line, mask) in (
         (keyboard.KEYSYM_DOWN, link),
         (keyboard.KEYSYM_DOWN, code),
+        (keyboard.KEYSYM_DOWN, links),
+        (keyboard.KEYSYM_UP, code),
         (keyboard.KEYSYM_UP, link),
     ):
         keyboard.tap_key(key)
@@ -341,7 +348,7 @@ def test_character_navigation_right_to_left(web_editable_embedded: BrowserSessio
 
     stream = (
         "First line of notes.See the link below.Last line of notes."
-        "Pick one.ls works.BlueRed oakRose bush"
+        "Pick one.ls works.One Two after.BlueRed oakRose bush"
     )
     for char in reversed(stream):
         keyboard.tap_key(keyboard.KEYSYM_LEFT)
@@ -416,6 +423,10 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
         ["Red"],
         ["Blue"],
         ["."],
+        ["after"],
+        ["Two"],
+        ["One"],
+        ["."],
         ["works"],
         ["ls"],
         ["."],
@@ -447,6 +458,9 @@ def test_word_navigation_right_to_left(web_editable_embedded: BrowserSession) ->
             ["oak"],
             ["Red"],
             ["Blue"],
+            ["after."],
+            ["Two"],
+            ["One"],
             ["works."],
             ["ls"],
             ["one."],
@@ -515,4 +529,27 @@ def test_routing_after_link(web_editable_embedded: BrowserSession) -> None:
     assert helpers.capture(session) == (
         ["x"],
         [helpers.BrailleLine(5, "See  $l the link below. $l", " below. $l", _LINK_LINE_MASK)],
+    )
+
+
+@pytest.mark.native_app
+def test_space_between_links(web_editable_embedded: BrowserSession) -> None:
+    """Tests moving past the space between two links."""
+
+    session = web_editable_embedded
+    helpers.reset_web_state(session)
+    keyboard.tap_key(keyboard.KEYSYM_TAB)
+    helpers.capture(session, wait_async=True)
+    for _ in range(5):
+        keyboard.tap_key(keyboard.KEYSYM_DOWN)
+        helpers.capture(session, wait_async=True)
+    for _ in range(3):
+        keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+        helpers.capture(session)
+
+    keyboard.tap_key(keyboard.KEYSYM_RIGHT)
+    mask = "\xc0" * 3 + "\x00" * 5 + "\xc0" * 3 + "\x00" * 10
+    assert helpers.capture(session) == (
+        ["T"],
+        [helpers.BrailleLine(2, "One  $l Two after. $l", "  $l Two after. $l", mask)],
     )

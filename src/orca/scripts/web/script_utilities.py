@@ -92,7 +92,6 @@ class _WebUtilitiesCache:
     )
     WRAPS_ONLY_SKIPPABLE_ELEMENTS = "WebUtilities.wraps-only-skippable-elements"
     INFERRED_LABEL = "WebUtilities.inferred-label"
-    SHOULD_FILTER = "WebUtilities.should-filter"
     SHOULD_INFER_LABEL_FOR = "WebUtilities.should-infer-label-for"
     TREAT_AS_TEXT_OBJECT = "WebUtilities.treat-as-text-object"
     TREAT_NAMED_OBJECT_AS_WHOLE = "WebUtilities.treat-named-object-as-whole"
@@ -124,7 +123,6 @@ class _WebUtilitiesCache:
         HAS_NAME_AND_ACTION_AND_NO_USEFUL_CHILDREN,
         WRAPS_ONLY_SKIPPABLE_ELEMENTS,
         INFERRED_LABEL,
-        SHOULD_FILTER,
         SHOULD_INFER_LABEL_FOR,
         TREAT_AS_TEXT_OBJECT,
         TREAT_NAMED_OBJECT_AS_WHOLE,
@@ -198,12 +196,6 @@ class _WebUtilitiesCache:
         for namespace in self.OBJECT_DECISION_NAMESPACES:
             if cache := self._caches.get(namespace):
                 cache.invalidate(reason)
-
-    def clear_namespace(self, namespace: str, reason: str = "") -> None:
-        """Clears one cached web namespace."""
-
-        if cache := self._caches.get(namespace):
-            cache.invalidate(reason)
 
     def get_content(
         self,
@@ -2089,36 +2081,49 @@ class Utilities(script_utilities.Utilities):
     ) -> list[tuple[Atspi.Accessible, int, int, str]]:
         """Filters contents for presentation, removing objects that should not be included."""
 
-        # TODO - JD: Is this still needed?
+        if len(contents) == 1:
+            return contents
 
         inferred_labels: set[tuple[Atspi.Accessible, str]] | None = None
+        included: dict[Atspi.Accessible, bool] = {}
 
         def _include(x: tuple[Atspi.Accessible, int, int, str]) -> bool:
             nonlocal inferred_labels
 
             obj, _start, _end, string = x
-            if not obj:
-                return False
-            if AXObject.is_dead(obj):
+            if not obj or AXObject.is_dead(obj):
                 return False
 
-            namespace = self._cache.SHOULD_FILTER
-            cached = self._cache.get_for_object(namespace, obj)
-            if cached is not ax_cache_manager.MISSING:
-                return cached
+            # Different pieces of text from the same object can surround an embedded object.
+            if not string and self.is_content_editable_with_embedded_objects(obj):
+                return False
 
-            text = string or AXObject.get_name(obj)
-            rv = True
-            # TODO - JD: Audit this to see if they are now redundant.
+            if (
+                not string
+                and not AXObject.get_name(obj)
+                and (
+                    self.is_text_block_element(obj)
+                    or self.is_link(obj)
+                    or AXUtilities.has_no_size(obj)
+                )
+            ):
+                return False
+
+            if obj not in included:
+                included[obj] = _include_object(obj)
+            if not included[obj]:
+                return False
+            if AXUtilities.is_table_row(obj):
+                return AXUtilities.is_focused(obj) or AXUtilities.has_explicit_name(obj)
+
+            if inferred_labels is None:
+                inferred_labels = self._get_inferred_labels(contents, infer_labels=infer_labels)
+            return not inferred_labels or (obj, string.strip()) not in inferred_labels
+
+        def _include_object(obj: Atspi.Accessible) -> bool:
             reason = None
-            if not text and (self.is_text_block_element(obj) or self.is_link(obj)):
-                reason = "empty text block or link"
-            elif self.is_content_editable_with_embedded_objects(obj) and not string.strip():
-                reason = "empty editable host"
-            elif self._is_empty_anchor(obj):
+            if self._is_empty_anchor(obj):
                 reason = "empty anchor"
-            elif not text and AXUtilities.has_no_size(obj):
-                reason = "sizeless and nameless"
             elif self._is_off_screen_label(obj):
                 reason = "off-screen label"
             elif self._is_useless_image(obj):
@@ -2127,28 +2132,15 @@ class Utilities(script_utilities.Utilities):
                 reason = "error for contents"
             elif self._is_labelling_contents(obj, contents):
                 reason = "labels other contents"
-            elif AXUtilities.is_table_row(obj):
-                rv = AXUtilities.is_focused(obj) or AXUtilities.has_explicit_name(obj)
-            else:
-                if inferred_labels is None:
-                    inferred_labels = self._get_inferred_labels(contents, infer_labels=infer_labels)
-                if inferred_labels and (obj, string.strip()) in inferred_labels:
-                    rv = False
 
             if reason:
                 tokens = ["WEB: Excluding", obj, "from presentation:", reason]
                 debug.print_tokens(debug.LEVEL_INFO, tokens, timestamp=True)
-                rv = False
+                return False
 
-            self._cache.set_for_object(namespace, obj, rv)
-            return rv
+            return True
 
-        if len(contents) == 1:
-            return contents
-
-        rv = list(filter(_include, contents))
-        self._cache.clear_namespace(self._cache.SHOULD_FILTER, "web filter complete")
-        return rv
+        return list(filter(_include, contents))
 
     def _has_grid_descendant(self, obj: Atspi.Accessible) -> bool:
         if not obj:
